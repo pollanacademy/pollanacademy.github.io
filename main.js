@@ -479,10 +479,8 @@
       name = String(name || '').trim();
       if (!name) return;
       delete label.dataset.i18n;            /* a name stays the same in both languages */
-      var words = name.split(/\s+/), full = doc.createElement('span'), short = doc.createElement('span');
-      full.className = 'name-full'; full.textContent = name;
-      short.className = 'name-short'; short.textContent = words[words.length - 1];   /* given name, for small phones */
-      label.replaceChildren(full, short);
+      var words = name.split(/\s+/);
+      label.textContent = words.length > 2 ? words.slice(-2).join(' ') : name;   /* "Nguyễn Thị Hồng Lan" -> "Hồng Lan" */
       label.classList.add('login-name');
       btn.title = name;
     }

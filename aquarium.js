@@ -25,7 +25,7 @@
     newFish: 'Your new fish', busy: 'Working…', modeCut: 'Cut out paper', modeShape: 'Fish frame',
     modeNote: 'Drawing on paper: choose "Cut out paper". Any other photo: choose "Fish frame".',
     flip: 'Flip direction', name: 'Fish name (optional)', cancel: 'Cancel', drop: 'Drop in tank',
-    erase: 'Erase', water: 'Water colour:', thDay: 'Day', thSunset: 'Sunset', thNight: 'Night', thMint: 'Mint'
+    erase: 'Erase'
   };
   var VI_TXT = { count: '{n} chú cá', tank: 'Bể cá', fish: 'Cá', saved: 'bo-ca-pollan.png', err: 'Không đọc được ảnh này. Hãy thử ảnh khác.', upErr: 'Chưa thả được cá vào bể lớp. Kiểm tra mạng rồi thử lại.', meals: '{n} lần ăn', noMeals: 'Chưa có cá nào được cho ăn.', empty: 'Hãy vẽ một chú cá trước nhé!' };
   var EN_TXT = { count: '{n} fish', tank: 'Fish tank', fish: 'Fish', saved: 'pollan-aquarium.png', err: 'Could not read this photo. Please try another.', upErr: 'Could not add the fish to the class tank. Check your connection and try again.', meals: '{n} meals', noMeals: 'No fish has been fed yet.', empty: 'Draw a fish first!' };
@@ -38,6 +38,9 @@
   VI_TXT.hm = '{h} giờ {m} phút'; EN_TXT.hm = '{h} h {m} min';
   VI_TXT.mOnly = '{m} phút'; EN_TXT.mOnly = '{m} min';
   VI_TXT.feedErr = 'Chưa cho ăn được. Kiểm tra mạng rồi thử lại.'; EN_TXT.feedErr = 'Could not feed it. Check your connection and try again.';
+  VI_TXT.clock = 'Giờ Vĩnh Long {t} · {p}'; EN_TXT.clock = 'Vinh Long time {t} · {p}';
+  VI_TXT.sky = { night: 'Ban đêm', dawn: 'Bình minh', day: 'Ban ngày', sunset: 'Hoàng hôn' };
+  EN_TXT.sky = { night: 'Night', dawn: 'Sunrise', day: 'Daytime', sunset: 'Sunset' };
   VI_TXT.grew = 'Lên'; VI_TXT.lvl = 'Cấp {n}';
   VI_TXT.stages = ['Ấu trùng', 'Cá bột', 'Cá hương', 'Cá giống', 'Cá non', 'Cá trưởng thành', 'Cá lớn', 'Cá đầu đàn', 'Cá lão luyện', 'Cá khổng lồ'];
   VI_TXT.looks = ['Nhỏ xíu, nhạt màu, hơi trong suốt', 'Màu đậm dần', 'Mọc đốm', 'Nhiều đốm, vây dài ra', 'Có sọc', 'Lưng sẫm màu', 'Vảy lấp lánh', 'Vây dài, bơi khoẻ', 'Chấm phát sáng', 'To nhất bể'];
@@ -381,20 +384,60 @@
 
   /* Pollan Lagoon: sunny water, light rays, a hazy reef, sand dunes and a little school corner */
   var scene = null, fx = [];
-  /* water colour themes the player can pick */
+  /* water colours for the time of day */
   var THEMES = {
     day: ['#9BE7EF', '#45B8D2', '#1E78A6', '#155B85', '#F6E3B0', '#E2C688'],
     sunset: ['#FFD6A0', '#F59E8B', '#9B5FA8', '#4B3A80', '#F7D9B5', '#D9A982'],
-    night: ['#3A6FB0', '#24508F', '#163A70', '#0C2148', '#C9C2A8', '#9C947A'],
-    mint: ['#C8F5DC', '#7FD6B0', '#2F9E86', '#1B6B66', '#F3EBC8', '#D8C99A']
+    night: ['#3A6FB0', '#24508F', '#163A70', '#0C2148', '#C9C2A8', '#9C947A']
   };
-  var theme = 'day';
-  try { theme = localStorage.getItem('pollan-tank-theme') || 'day'; } catch (e) {}
-  if (!THEMES[theme]) theme = 'day';
-  var themeBtns = document.querySelectorAll('[data-theme]');
-  function showTheme() { themeBtns.forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-theme') === theme ? 'true' : 'false'); }); }
-  themeBtns.forEach(function (b) { b.addEventListener('click', function () { theme = b.getAttribute('data-theme'); showTheme(); try { localStorage.setItem('pollan-tank-theme', theme); } catch (e) {} }); });
-  showTheme();
+  try { localStorage.removeItem('pollan-tank-theme'); } catch (e) {}   /* the old colour picker is gone */
+  /* The tank follows the real time of day in Vinh Long (Vietnam time, whatever the phone's own clock zone):
+     night, then sunrise, daytime, sunset and night again, fading slowly between them. */
+  var VL_LAT = 10.2537, VL_LNG = 105.9722, VN_OFFSET = 420;   /* minutes ahead of UTC */
+  var theme = '', themePal = THEMES.day;
+  var fixedAt = (function () {   /* ?at=18:10 shows that time of day (for checking the colours) */
+    var m = /^(\d{1,2}):(\d{2})$/.exec(new URLSearchParams(location.search).get('at') || '');
+    return m ? +m[1] * 60 + +m[2] : null;
+  })();
+  function sunTimes(vn) {          /* sunrise and sunset in minutes after midnight, Vietnam time (NOAA approximation) */
+    var N = Math.floor((Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate()) - Date.UTC(vn.getUTCFullYear(), 0, 0)) / 864e5);
+    var g = 2 * Math.PI / 365 * (N - 1);
+    var eqt = 229.18 * (.000075 + .001868 * Math.cos(g) - .032077 * Math.sin(g) - .014615 * Math.cos(2 * g) - .040849 * Math.sin(2 * g));
+    var decl = .006918 - .399912 * Math.cos(g) + .070257 * Math.sin(g) - .006758 * Math.cos(2 * g) + .000907 * Math.sin(2 * g) - .002697 * Math.cos(3 * g) + .00148 * Math.sin(3 * g);
+    var la = VL_LAT * Math.PI / 180;
+    var ha = Math.acos(Math.cos(90.833 * Math.PI / 180) / (Math.cos(la) * Math.cos(decl)) - Math.tan(la) * Math.tan(decl)) * 180 / Math.PI;
+    var noon = 720 - 4 * VL_LNG - eqt + VN_OFFSET;
+    return { rise: noon - 4 * ha, set: noon + 4 * ha };
+  }
+  function skyAt(m, s) {           /* [from, to, how far, name] */
+    var r = s.rise, e = s.set;
+    if (m < r - 50 || m >= e + 50) return ['night', 'night', 0, 'night'];
+    if (m < r - 10) return ['night', 'sunset', (m - (r - 50)) / 40, 'dawn'];
+    if (m < r + 40) return ['sunset', 'day', (m - (r - 10)) / 50, 'dawn'];
+    if (m < e - 60) return ['day', 'day', 0, 'day'];
+    if (m < e) return ['day', 'sunset', (m - (e - 60)) / 60, 'sunset'];
+    return ['sunset', 'night', (m - e) / 50, 'sunset'];
+  }
+  function hexOf(c) { return '#' + c.map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join(''); }
+  var clockEl = document.getElementById('tank-clock-txt');
+  function updateSky() {
+    var vn = new Date(Date.now() + VN_OFFSET * 60000);
+    var m = fixedAt != null ? fixedAt : vn.getUTCHours() * 60 + vn.getUTCMinutes() + vn.getUTCSeconds() / 60;
+    var sk = skyAt(m, sunTimes(vn)), k = Math.round(Math.max(0, Math.min(1, sk[2])) * 20) / 20;
+    var key = sk[0] + '>' + sk[1] + ':' + k;
+    if (key !== theme) {
+      var A = THEMES[sk[0]], B = THEMES[sk[1]];
+      themePal = A.map(function (c, i) { return hexOf(mix(c, B[i], k)); });
+      theme = key;                 /* the scene repaints itself when this changes */
+    }
+    if (clockEl) {
+      var hh = Math.floor(m / 60) % 24, mm = Math.floor(m % 60);
+      clockEl.textContent = TXT.clock.replace('{t}', (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm).replace('{p}', TXT.sky[sk[3]]);
+    }
+  }
+  updateSky();
+  setInterval(updateSky, 20000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) updateSky(); });
   /* ---------- scene helpers ----------
      The static parts of the tank are painted once into offscreen canvases (on build, resize and
      theme change). Each frame only blits them and animates cheap things: light rays, surface
@@ -435,7 +478,7 @@
     return pts;
   }
   function palette() {
-    var T = THEMES[theme] || THEMES.day, dim = Math.max(0, Math.min(.55, (.45 - lum(T[2])) * 2.2));
+    var T = themePal, dim = Math.max(0, Math.min(.55, (.45 - lum(T[2])) * 2.2));
     return { T: T, dim: dim, bright: lum(T[0]), tint: function (c, k) { return mix(c, T[3], (k == null ? .03 : k) + dim * .55); } };
   }
   function shadeGrad(g, y0, y1, c) {

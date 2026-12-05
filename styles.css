@@ -176,7 +176,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .nav-lang { display: none; }
 .login-btn .btn-ico { width: 18px; height: 18px; }
 .login-btn .login-name { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.login-btn .name-short { display: none; }
 .menu-text { font: 600 .9375rem/1 var(--font-text); color: var(--white); }
 
 .header-actions { display: flex; align-items: center; gap: .75rem; }
@@ -739,9 +738,7 @@ a[href^="tel:"] { white-space: nowrap; }
 /* Very small phones: keep the header on one line */
 @media (max-width: 420px) {
   .login-btn .btn-ico { display: none; }
-  .login-btn .login-name { max-width: 6.5rem; }
-  .login-btn .name-full { display: none; }
-  .login-btn .name-short { display: inline; }
+  .login-btn .login-name { max-width: 6.25rem; }
 }
 @media (max-width: 370px) {
   .home .brand-name { display: none; }

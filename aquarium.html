@@ -88,12 +88,8 @@
     #pad-erase[aria-pressed=true]{background:var(--mint,#D7EEDD);border-color:#1A7D3D;color:#153F27}
     .subbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.85rem}
     .extra{display:flex;gap:.5rem;flex-wrap:wrap}
-    .themes{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-    .themes .lbl{font-weight:600;font-size:.95rem;margin-right:4px}
-    .themes button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px 6px 8px;border-radius:999px;border:2px solid #CFE3D4;background:#fff;font:inherit;font-size:.92rem;cursor:pointer}
-    .themes button .sw{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
-    .themes button[aria-checked=true]{border-color:#1A7D3D;background:#EAF4EC;font-weight:700}
-    .themes button:focus-visible{outline:3px solid #5DAE72;outline-offset:2px}
+    .tank-clock{display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:600;font-size:.95rem;color:var(--forest)}
+    .tank-clock svg{width:20px;height:20px;flex:none}
     .tools .btn{flex:1}
     #tank{display:block;width:100%;height:min(68vh,560px);min-height:340px;touch-action:manipulation;cursor:pointer}
     .count{position:absolute;top:.75rem;left:.75rem;padding:.3rem .7rem;border-radius:999px;background:rgba(255,255,255,.88);color:var(--forest);font-size:.8125rem;font-weight:600;pointer-events:none}
@@ -156,9 +152,7 @@
     .pop .pop-x:hover{background:var(--mist)}
     .pop .pop-x:focus-visible{outline:3px solid var(--sprout);outline-offset:-3px}
     .pop button{flex:1}
-    @media (max-width:520px){.actions{grid-template-columns:1fr 1fr}.actions #spawn{grid-column:1/-1}#tank{height:62vh}.subbar{flex-direction:column;align-items:stretch}.extra .btn{flex:1}
-      .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.themes .lbl{grid-column:1/-1}
-      .themes button{flex-direction:column;justify-content:center;padding:6px 2px;border-radius:14px;font-size:.78rem;gap:3px;min-height:58px}}
+    @media (max-width:520px){.actions{grid-template-columns:1fr 1fr}.actions #spawn{grid-column:1/-1}#tank{height:62vh}.subbar{flex-direction:column;align-items:stretch}.extra .btn{flex:1}}
   </style>
 </head>
 <body>
@@ -207,13 +201,10 @@
       <input class="visually-hidden" id="photo" type="file" accept="image/*">
     </div>
     <div class="subbar">
-      <div class="themes" role="radiogroup" aria-labelledby="themes-lbl">
-        <span class="lbl" id="themes-lbl" data-t="water">Màu nước:</span>
-        <button type="button" role="radio" data-theme="day"><span class="sw" style="background:linear-gradient(#9BE7EF,#1E78A6)"></span><span data-t="thDay">Ban ngày</span></button>
-        <button type="button" role="radio" data-theme="sunset"><span class="sw" style="background:linear-gradient(#FFD6A0,#9B5FA8)"></span><span data-t="thSunset">Hoàng hôn</span></button>
-        <button type="button" role="radio" data-theme="night"><span class="sw" style="background:linear-gradient(#3A6FB0,#0C2148)"></span><span data-t="thNight">Ban đêm</span></button>
-        <button type="button" role="radio" data-theme="mint"><span class="sw" style="background:linear-gradient(#C8F5DC,#2F9E86)"></span><span data-t="thMint">Bạc hà</span></button>
-      </div>
+      <p class="tank-clock" id="tank-clock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        <span id="tank-clock-txt">Giờ Vĩnh Long</span>
+      </p>
       <div class="extra">
         <button class="btn btn-ghost btn-sm" id="save" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>
@@ -353,7 +344,7 @@
     </form>
   </dialog>
 
-  <script src="aquarium.js?v=20261206d"></script>
+  <script src="aquarium.js?v=20261206e"></script>
   <script src="wheel.js?v=20261206b"></script>
 </body>
 </html>
