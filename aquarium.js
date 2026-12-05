@@ -353,7 +353,7 @@
      glow colour per rank (bronze, silver, gold, rare blue, epic purple, legendary orange, then rainbow),
      how many lights circle the creature, and whether it wears a crown / has a ring of light. */
   var GLORY = [
-    { c: '#D08A4E' }, { c: '#DDE6EE', spark: 3 }, { c: '#FFCB3D', spark: 4 },
+    { c: '#D08A4E' }, { c: '#7C96B6', spark: 5, sc: '#4F6A8C' }, { c: '#FFCB3D', spark: 4 },
     { c: '#4FA8FF', orb: 1, spark: 4 }, { c: '#A86BFF', orb: 2, spark: 5 }, { c: '#FF8A2A', orb: 3, spark: 5, flame: 1 },
     { c: 'rainbow', orb: 3, spark: 6 }, { c: 'rainbow', orb: 3, spark: 6, crown: 1 },
     { c: 'rainbow', orb: 4, spark: 7, crown: 1, halo: 1 }, { c: 'rainbow', orb: 5, spark: 9, crown: 2, halo: 1 }
@@ -370,7 +370,7 @@
       g.translate(cx, cy); g.scale(1, ry / rx);
       var gr = g.createRadialGradient(0, 0, rx * .2, 0, 0, rx * 1.15 * br);
       gr.addColorStop(0, rainbow ? hueCol(time, f.ph * 40, 75) : col); gr.addColorStop(.55, rainbow ? hueCol(time, f.ph * 40 + 120) : col); gr.addColorStop(1, 'rgba(255,255,255,0)');
-      g.globalAlpha = .38 + (s - 10) * .015; g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx * 1.15 * br, 0, 7); g.fill();
+      g.globalAlpha = Math.min(.72, .6 + (s - 10) * .012); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx * 1.15 * br, 0, 7); g.fill();
       g.restore(); return;
     }
     /* twinkling sparkles around the body */
@@ -379,7 +379,7 @@
       var ang = R() * 6.283, dist = .75 + R() * .45, tw = Math.sin(time * (2 + R() * 2) + k * 1.7);
       if (tw < .2) continue;
       var sx = cx + Math.cos(ang) * rx * dist, sy2 = cy + Math.sin(ang) * ry * dist, sz = (2 + R() * 2.5) * tw;
-      g.fillStyle = rainbow ? hueCol(time, k * 47, 80) : 'rgba(255,255,240,.95)';
+      g.fillStyle = rainbow ? hueCol(time, k * 47, 80) : (G.sc || 'rgba(255,255,240,.95)');   /* silver uses darker sparkles so they show on light water */
       g.beginPath(); g.moveTo(sx, sy2 - sz * 2); g.lineTo(sx + sz * .45, sy2 - sz * .45); g.lineTo(sx + sz * 2, sy2); g.lineTo(sx + sz * .45, sy2 + sz * .45);
       g.lineTo(sx, sy2 + sz * 2); g.lineTo(sx - sz * .45, sy2 + sz * .45); g.lineTo(sx - sz * 2, sy2); g.lineTo(sx - sz * .45, sy2 - sz * .45); g.closePath(); g.fill();
     }
