@@ -7,12 +7,18 @@
   try { var q = new URLSearchParams(location.search).get('lang'); var s = localStorage.getItem('pollan-lang'); lang = (q === 'en' || q === 'vi') ? q : (s === 'en' ? 'en' : 'vi'); } catch (e) {}
   var EN = {
     back: '← Home', title: 'Pollan Aquarium',
-    lead: 'Draw a fish on paper, take a photo and drop it into the tank. Tap the water to feed the fish, tap a fish to see its name.',
-    release: 'Release', add: 'Add a fish from a photo', save: 'Save tank picture',
+    lead: 'Raise your own sea creatures: add them to the tank, feed them and watch them grow through 10 evolutions.',
+    release: 'Release', add: 'From photo', save: 'Save picture', rename: 'Rename', renameTitle: 'Rename', newName: 'New name', saveName: 'Save name',
+    howTitle: 'How to play', h1b: 'Add', h1t: 'Pick one of 50 sea creatures, draw your own, or snap a photo of a drawing on paper.',
+    h2b: 'Feed', h2t: 'Tap the water to drop food. Creatures swim over to eat it.',
+    h3b: 'Evolve', h3t: 'Eat enough and a creature evolves: it changes, starts small and grows again. Each evolution takes longer.',
+    h4b: 'Care', h4t: 'Tap a creature to see its stage, rename it or release it.',
+    privacy: 'The on-device tank stays on your phone. A class tank is seen only by that class\'s teachers and parents.',
+    photoTip: 'Tip: draw on white paper with the head facing right, and shoot straight down in good light.',
     t1h: '1. Draw', t1: 'Draw a fish on white paper with its head facing right. Bold colours look best.',
     t2h: '2. Snap', t2: 'Shoot straight down in good light, with white paper all around the fish.',
     t3h: '3. Drop', t3: 'Name your fish and drop it in. A class tank is seen only by that class\'s teachers and parents. The on-device tank never uploads anything.',
-    spawnBtn: 'Add a sea creature', pickTitle: 'Choose a sea creature', pickName: 'Name (optional)', drawBtn: 'Draw a fish', boardTitle: 'Biggest fish in the tank', boardNote: 'Tap the water to drop food. The more a fish eats, the bigger it grows.',
+    spawnBtn: 'Add a sea creature', pickTitle: 'Choose a sea creature', pickName: 'Name (optional)', drawBtn: 'Draw', boardTitle: 'Leaderboard',
     drawTitle: 'Draw your fish', padHint: 'Draw the fish facing right →', thin: 'Thin', thick: 'Medium', fat: 'Thick', undo: 'Undo', clear: 'Clear',
     classTank: 'Class tank', localNote: 'This tank lives only on this device.', loginLink: 'Log in to open your class tank →', full: 'Full screen',
     newFish: 'Your new fish', busy: 'Working…', modeCut: 'Cut out paper', modeShape: 'Fish frame',
@@ -27,8 +33,13 @@
   EN_TXT.grew = 'Evolved:'; EN_TXT.bigger = 'Bigger!'; EN_TXT.stages = ['Larva', 'Newborn', 'Baby', 'Juvenile', 'Teen', 'Adult', 'Big', 'Leader', 'Elder', 'Giant'];
   EN_TXT.prog = '{a}/{b} meals'; EN_TXT.maxed = 'Top level!';
   VI_TXT.pickName = 'Tên (không bắt buộc)'; EN_TXT.pickName = 'Name (optional)';
-  VI_TXT.emptyA = 'Bể đang trống!'; VI_TXT.emptyB = 'Bấm “Thêm sinh vật biển” hoặc “Vẽ cá” bên dưới';
-  EN_TXT.emptyA = 'The tank is empty!'; EN_TXT.emptyB = 'Tap “Add a sea creature” or “Draw a fish” below';
+  VI_TXT.age = 'Bể đã sống {n} ngày'; EN_TXT.age = 'Tank age: {n} days'; EN_TXT.age1 = 'Tank age: 1 day';
+  VI_TXT.old = '{n} ngày tuổi'; EN_TXT.old = '{n} days old'; EN_TXT.old1 = '1 day old';
+  VI_TXT.renameErr = 'Chưa đổi được tên. Kiểm tra mạng rồi thử lại.'; EN_TXT.renameErr = 'Could not rename. Check your connection and try again.';
+  function daysSince(t) { return Math.max(1, Math.floor((Date.now() - t) / 864e5) + 1); }
+  function plural(key, n) { return (n === 1 && TXT[key + '1']) || TXT[key].replace('{n}', n); }
+  VI_TXT.emptyA = 'Bể đang trống!'; VI_TXT.emptyB = 'Bấm “Thêm sinh vật biển” hoặc “Tự vẽ” bên dưới';
+  EN_TXT.emptyA = 'The tank is empty!'; EN_TXT.emptyB = 'Tap “Add a sea creature” or “Draw” below';
   var TXT = lang === 'en' ? EN_TXT : VI_TXT;
   /* 10 evolutions; each one takes more meals than the last (3, 5, 7, 10, 15, 20, 30, 40, 70).
      Inside an evolution a creature grows in 3 size steps (start, 1/3, 2/3 of the way), then on
@@ -85,16 +96,67 @@
     if (f.lookStage === s) return;
     if (!f.base) f.base = f.img;
     f.lookStage = s;
-    var amt = PALE[s] || 0;
-    if (!amt) { f.img = f.base; return; }
-    var c = document.createElement('canvas'); c.width = f.base.width; c.height = f.base.height;
+    /* every evolution changes the look, not just the name: colour fills in, then markings
+       appear stage by stage (spots, stripes, dark back, scales, glowing dots), fins grow longer */
+    f.finGrow = [.6, .7, .8, .9, 1, 1.1, 1.2, 1.3, 1.4, 1.5][s];
+    var bw = f.base.width, bh = f.base.height;
+    var c = document.createElement('canvas'); c.width = bw; c.height = bh;
     var g = c.getContext('2d'); g.drawImage(f.base, 0, 0);
-    g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(235,248,255,' + amt + ')'; g.fillRect(0, 0, c.width, c.height);
+    var amt = PALE[s] || 0;
+    if (amt) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(235,248,255,' + amt + ')'; g.fillRect(0, 0, bw, bh); g.globalCompositeOperation = 'source-over'; }
+    if (s >= 2) {
+      var inn = innerMask(f), px = f.base.getContext('2d').getImageData(0, 0, bw, bh).data, R = seeded(f.id || f.name || 'x');
+      var pts = inn.pts; if (!pts.length) { f.img = c; return; }
+      var m = document.createElement('canvas'); m.width = bw; m.height = bh;
+      var mg = m.getContext('2d'), k, p, o;
+      function dark(p, a) { o = (p[1] * bw + p[0]) * 4; return 'rgba(' + (px[o] * .45 | 0) + ',' + (px[o + 1] * .45 | 0) + ',' + (px[o + 2] * .5 | 0) + ',' + a + ')'; }
+      var sz = Math.max(bw, bh);
+      for (k = 0; k < 4 + s * 2; k++) { p = pts[(R() * pts.length) | 0]; mg.fillStyle = dark(p, .5); mg.beginPath(); mg.arc(p[0], p[1], sz * (.018 + R() * .022), 0, 7); mg.fill(); }
+      if (s >= 4) {
+        mg.lineCap = 'round'; mg.lineWidth = sz * .045;
+        [.32, .5, .68].forEach(function (u) { var x = inn.x0 + (inn.x1 - inn.x0) * u; mg.strokeStyle = dark([Math.round(x), Math.round((inn.y0 + inn.y1) / 2)], .38); mg.beginPath(); mg.moveTo(x - 4, inn.y0); mg.quadraticCurveTo(x + 8, (inn.y0 + inn.y1) / 2, x - 2, inn.y1); mg.stroke(); });
+      }
+      if (s >= 5) { var cg = mg.createLinearGradient(0, inn.y0, 0, inn.y1); cg.addColorStop(0, 'rgba(10,30,60,' + (s >= 9 ? .42 : .26) + ')'); cg.addColorStop(.55, 'rgba(10,30,60,0)'); mg.fillStyle = cg; mg.fillRect(0, 0, bw, bh); }
+      if (s >= 6) {
+        mg.strokeStyle = 'rgba(255,255,255,.32)'; mg.lineWidth = 1.4; var st = Math.max(7, sz * .045);
+        for (var yy = inn.y0; yy < inn.y1; yy += st * .8) for (var xx = inn.x0 + ((yy / st) % 2 ? st / 2 : 0); xx < inn.x1; xx += st) { mg.beginPath(); mg.arc(xx, yy, st * .5, .2, Math.PI - .2); mg.stroke(); }
+      }
+      if (s >= 8) {
+        for (k = 0; k < 7; k++) { var ux = inn.x0 + (inn.x1 - inn.x0) * (.18 + k * .11), uy = inn.y0 + (inn.y1 - inn.y0) * .72;
+          var gl = mg.createRadialGradient(ux, uy, 0, ux, uy, sz * .04); gl.addColorStop(0, 'rgba(200,255,255,.95)'); gl.addColorStop(.4, 'rgba(90,220,255,.7)'); gl.addColorStop(1, 'rgba(90,220,255,0)');
+          mg.fillStyle = gl; mg.beginPath(); mg.arc(ux, uy, sz * .04, 0, 7); mg.fill(); }
+      }
+      mg.globalCompositeOperation = 'destination-in'; mg.drawImage(inn.c, 0, 0);
+      g.drawImage(m, 0, 0);
+    }
     f.img = c;
+  }
+  /* the inside of the body (away from the white edge), so markings never spill outside */
+  function innerMask(f) {
+    if (f.inner) return f.inner;
+    var bw = f.base.width, bh = f.base.height, d = f.base.getContext('2d').getImageData(0, 0, bw, bh).data, r = 7, x, y;
+    var c = document.createElement('canvas'); c.width = bw; c.height = bh;
+    var g = c.getContext('2d'), out = g.createImageData(bw, bh), od = out.data, pts = [], x0 = bw, y0 = bh, x1 = 0, y1 = 0;
+    function A(x, y) { return x < 0 || y < 0 || x >= bw || y >= bh ? 0 : d[(y * bw + x) * 4 + 3]; }
+    for (y = 0; y < bh; y++) for (x = 0; x < bw; x++) {
+      if (A(x, y) > 200 && A(x - r, y) > 200 && A(x + r, y) > 200 && A(x, y - r) > 200 && A(x, y + r) > 200 && A(x - r, y - r) > 200 && A(x + r, y + r) > 200) {
+        od[(y * bw + x) * 4 + 3] = 255;
+        if (!((x + y * 7) % 23)) pts.push([x, y]);
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+    }
+    g.putImageData(out, 0, 0);
+    f.inner = { c: c, pts: pts, x0: x0, y0: y0, x1: Math.max(x0, x1), y1: Math.max(y0, y1) };
+    return f.inner;
+  }
+  function seeded(str) {
+    var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return function () { h += 0x6D2B79F5; var t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
   function makeFish(img, name, id, fed, kind) {
     var sprite = shade(sticker(img));
     var f = { img: sprite, rig: rig(sprite), kind: kind || 'swim', name: name || '', id: id || null, fed: fed || 0,
+      born: (/^f\d{12,}$/.test(id || '') ? +String(id).slice(1) : Date.now()),
       x: Math.random() * (W || 300), y: 60 + Math.random() * ((H || 300) * .6),
       vx: 0, vy: 0, dir: Math.random() < .5 ? 1 : -1, ph: Math.random() * 6, finPh: Math.random() * 6,
       tx: 0, ty: 0, t: 0, pulse: 0, beat: .3,
@@ -233,12 +295,12 @@
       if (cb > ct) c.drawImage(img, sx0, ct, R.sw + .5, cb - ct, hx, y0, dw, y1 - y0);
       if (ct > 0.5) {                                   /* fin above the body */
         var fs = 1 + finA * Math.sin(f.finPh + i * .7), sk = .22 * Math.sin(f.finPh + i * .5);
-        c.save(); c.translate(0, y0); c.transform(1, 0, -sk, 1, 0, 0); c.scale(1, fs);
+        c.save(); c.translate(0, y0); c.transform(1, 0, -sk, 1, 0, 0); c.scale(1, fs * (f.finGrow || 1));
         c.drawImage(img, sx0, 0, R.sw + .5, ct, hx, -ct * k2, dw, ct * k2 + .8); c.restore();
       }
       if (cb < IH - .5) {                               /* fin / legs / tentacles below */
         var fs2 = 1 + finA * Math.sin(f.finPh + i * .7 + Math.PI), sk2 = .22 * Math.sin(f.finPh + i * .5 + 1.5);
-        c.save(); c.translate(0, y1); c.transform(1, 0, sk2, 1, 0, 0); c.scale(1, fs2);
+        c.save(); c.translate(0, y1); c.transform(1, 0, sk2, 1, 0, 0); c.scale(1, fs2 * (f.finGrow || 1));
         c.drawImage(img, sx0, cb, R.sw + .5, IH - cb, hx, -.8, dw, (IH - cb) * k2 + .8); c.restore();
       }
       c.restore();
@@ -742,9 +804,9 @@
     ctx.lineCap = 'round'; ctx.lineWidth = 2;
     for (i = 0; i < 2; i++) {
       ctx.globalAlpha = S.glintA * (i ? .55 : 1); ctx.strokeStyle = WHITE;
-      ctx.setLineDash(i ? [18, 34] : [30, 22]); ctx.lineDashOffset = (i ? -1 : 1) * t * 9;
+      ctx.setLineDash(i ? [18, 34] : [30, 22]); ctx.lineDashOffset = (i ? -1 : 1) * t * 2.5;
       ctx.beginPath();
-      for (var x = -12; x <= W + 24; x += 24) { var yy = 10 + i * 11 + Math.sin(x * .03 + t * 1.1 + i * 2) * 3 + Math.sin(x * .07 - t * .8 + i) * 1.5; if (x === -12) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); }
+      for (var x = -12; x <= W + 24; x += 24) { var yy = 10 + i * 11 + Math.sin(x * .03 + t * .45 + i * 2) * 3 + Math.sin(x * .07 - t * .35 + i) * 1.5; if (x === -12) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); }
       ctx.stroke();
     }
     ctx.setLineDash([]); ctx.globalAlpha = 1;
@@ -757,8 +819,8 @@
     S.weeds.forEach(function (b) { drawWeed(b, t, S); });
     /* slow caustic shimmer on the sand */
     var c = S.caus;
-    ctx.globalAlpha = S.causA; stripX(c, t * 7, S.yC);
-    ctx.globalAlpha = S.causA * .7; stripX(c, -t * 5 + c.w * .5, S.yC + 3);
+    ctx.globalAlpha = S.causA; stripX(c, t * 2.5, S.yC);
+    ctx.globalAlpha = S.causA * .7; stripX(c, -t * 1.8 + c.w * .5, S.yC + 3);
     ctx.globalAlpha = 1;
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (scene) scene.theme = null; });
@@ -849,6 +911,7 @@
     if (stageOf(f.fed) > before) {
       f.pulse = 1;
       for (var k = 0; k < 3 + stageOf(f.fed); k++) burst(f.x + (Math.random() - .5) * f.w, f.y + (Math.random() - .5) * f.h);
+      for (var rg = 0; rg < 3; rg++) fx.push({ type: 'ring', x: f.x, y: f.y, life: 1 - rg * .25 });
       fx.push({ type: 'grew', x: f.x, y: f.y - f.h / 2 - 10, vy: -26, life: 1.6, text: TXT.grew + ' ' + TXT.stages[stageOf(f.fed)] });
     } else if (stepOf(f.fed) > stepBefore) {
       f.pulse = 1; burst(f.x, f.y);
@@ -881,10 +944,11 @@
       var vent = scene && scene.vents.length && Math.random() < .6 ? scene.vents[Math.floor(Math.random() * scene.vents.length)] : null;
       bubbles.push(vent ? { x: vent.x + (Math.random() - .5) * 6, y: vent.y, r: 1.5 + Math.random() * 3, v: 28 + Math.random() * 30 } : { x: Math.random() * W, y: H, r: 2 + Math.random() * 4, v: 30 + Math.random() * 40 });
     }
-    bubbles.forEach(function (b) { b.y -= b.v * dt; b.x += Math.sin(b.y * .05) * .3; });
+    bubbles.forEach(function (b) { b.y -= b.v * dt; b.x += Math.sin(b.y * .05) * 12 * dt; });
     bubbles = bubbles.filter(function (b) { return b.y > -10; });
     var floor = SAND();
-    pellets.forEach(function (p) { if (p.y < floor - 4) p.y += 34 * dt; p.x += Math.sin(time * 2 + p.s) * .25; p.age += dt; });
+    /* food sinks slowly and sways only a little, the same on every screen speed */
+    pellets.forEach(function (p) { if (p.y < floor - 4) p.y += 20 * dt; p.x += Math.cos(time * .9 + p.s) * 3 * dt; p.age += dt; });
     pellets = pellets.filter(function (p) { return p.age < 14; });
     stepFx(dt);
 
@@ -966,14 +1030,40 @@
   function placePop() {
     var f = pop.fish;
     if (fish.indexOf(f) < 0) { hidePop(); return; }
-    var x = Math.max(90, Math.min(W - 90, f.x)), y = Math.max(56, f.y - f.h / 2 - 6);
+    var pw = (pop.offsetWidth || 180) / 2 + 6, x = Math.max(pw, Math.min(W - pw, f.x)), y = Math.max(pop.offsetHeight + 8 || 56, f.y - f.h / 2 - 6);
     pop.style.left = x + 'px'; pop.style.top = y + 'px';
   }
   function hidePop() { pop.hidden = true; pop.fish = null; }
+  /* rename a creature (on this device, or in the class tank for its owner / teacher / admin) */
+  var renameDlg = document.getElementById('rename-dlg'), rname = document.getElementById('rname'), renameFish = null;
+  document.getElementById('pop-rename').addEventListener('click', function () {
+    renameFish = pop.fish; if (!renameFish) return;
+    rname.value = renameFish.name || '';
+    if (typeof renameDlg.showModal === 'function') renameDlg.showModal(); else renameDlg.setAttribute('open', '');
+    rname.focus(); rname.select();
+  });
+  function saveRename() {
+    var f = renameFish, v = rname.value.trim().slice(0, 20), btn = document.getElementById('rename-save');
+    if (!f || !v) { rname.focus(); return; }
+    function done() { f.name = v; if (pop.fish === f) { showPopInfo(f); placePop(); } updateBoard(); renameDlg.close(); }
+    if (f.cloud) {
+      btn.disabled = true;
+      cloud.sb.rpc('rename_fish', { f: f.id, n: v }).then(function (r) {
+        btn.disabled = false;
+        if (r.error || !r.data) { alert(TXT.renameErr); return; }
+        done();
+      }, function () { btn.disabled = false; alert(TXT.renameErr); });
+      return;
+    }
+    if (f.id) { var list = loadSaved(); list.forEach(function (s) { if (s.id === f.id) s.name = v; }); writeSaved(list); }
+    done();
+  }
+  document.getElementById('rename-save').addEventListener('click', saveRename);
+  document.getElementById('rename-form').addEventListener('submit', function (e) { if (e.submitter && e.submitter.value === 'cancel') return; e.preventDefault(); saveRename(); });
   function showPopInfo(f) {
     var s = stageOf(f.fed), more = s < STAGE_AT.length - 1 ? TXT.prog.replace('{a}', f.fed).replace('{b}', STAGE_AT[s + 1]) : TXT.maxed;
     var sm = document.createElement('small');
-    sm.textContent = TXT.stages[s] + ' · ' + more;
+    sm.textContent = TXT.stages[s] + ' · ' + more + ' · ' + plural('old', daysSince(f.born || Date.now()));
     popName.textContent = f.name || TXT.fish; popName.appendChild(sm);
   }
   cv.addEventListener('click', function (e) {
@@ -983,6 +1073,7 @@
       if (Math.abs(x - f.x) < f.w * (f.ds || 1) / 2 + 8 && Math.abs(y - f.y) < f.h * (f.ds || 1) / 2 + 8) {
         pop.fish = f; pop.hidden = false; showPopInfo(f); placePop();
         document.getElementById('pop-remove').hidden = f.canDelete === false;
+        document.getElementById('pop-rename').hidden = f.canDelete === false;
         f.pulse = 1; f.vx += f.dir * 140; return;
       }
     }
@@ -999,7 +1090,12 @@
     if (!fish.length) addStarters();
     updateCount();
   });
-  function updateCount() { document.getElementById('count').textContent = TXT.count.replace('{n}', fish.length); updateBoard(); }
+  function updateCount() {
+    var txt = TXT.count.replace('{n}', fish.length);
+    if (fish.length) { var b = Math.min.apply(null, fish.map(function (f) { return f.born || Date.now(); })); txt += ' · ' + plural('age', daysSince(b)); }
+    document.getElementById('count').textContent = txt; updateBoard();
+  }
+  setInterval(function () { if (fish.length) updateCount(); }, 60000);
 
   /* ---------- photo -> fish ---------- */
   var dlg = document.getElementById('dlg'), pv = document.getElementById('pv'), busy = document.getElementById('busy');
@@ -1139,7 +1235,7 @@
     if (cloud && cloud.current) {
       var btn = btnEl; btn.disabled = true;
       var data = packImage(result);
-      cloud.sb.from('aquarium_fish').insert({ class_id: cloud.current, name: name, image: data, kind: kind }).select('id,name,image,created_by,fed,kind').single()
+      cloud.sb.from('aquarium_fish').insert({ class_id: cloud.current, name: name, image: data, kind: kind }).select('id,name,image,created_by,fed,kind,created_at').single()
         .then(function (r) {
           btn.disabled = false;
           if (r.error) { alert(TXT.upErr); return; }
@@ -1707,7 +1803,7 @@
   }
   function cloudFish(row, img) {
     var f = makeFish(img, row.name, row.id, row.fed, row.kind);
-    f.cloud = true; f.canDelete = cloud.manage || row.created_by === cloud.uid;
+    f.cloud = true; f.canDelete = cloud.manage || row.created_by === cloud.uid; f.born = Date.parse(row.created_at) || Date.now();
     return f;
   }
   function loadLocal() {
@@ -1715,7 +1811,7 @@
       .then(function (list) { return list.filter(Boolean); });
   }
   function loadClass(cid) {
-    return cloud.sb.from('aquarium_fish').select('id,name,image,created_by,fed,kind').eq('class_id', cid).order('created_at')
+    return cloud.sb.from('aquarium_fish').select('id,name,image,created_by,fed,kind,created_at').eq('class_id', cid).order('created_at')
       .then(function (r) {
         if (r.error) return [];
         return Promise.all(r.data.map(function (row) { return imgFromData(row.image).then(function (i) { return i ? cloudFish(row, i) : null; }); }));
@@ -1738,16 +1834,17 @@
   function poll() {
     if (!cloud || !cloud.current || document.hidden) return;
     var cid = cloud.current;
-    cloud.sb.from('aquarium_fish').select('id,fed').eq('class_id', cid).then(function (r) {
+    cloud.sb.from('aquarium_fish').select('id,fed,name').eq('class_id', cid).then(function (r) {
       if (r.error || cloud.current !== cid) return;
       var ids = r.data.map(function (x) { return x.id; });
-      var fedOf = {}; r.data.forEach(function (x) { fedOf[x.id] = x.fed; });
+      var fedOf = {}, nameOf = {}; r.data.forEach(function (x) { fedOf[x.id] = x.fed; nameOf[x.id] = x.name; });
+      fish.forEach(function (f) { if (f.cloud && nameOf[f.id] && nameOf[f.id] !== f.name) f.name = nameOf[f.id]; });
       fish.forEach(function (f) { if (f.cloud && fedOf[f.id] > f.fed) { f.fed = fedOf[f.id]; sizeFish(f); } });
       var have = {}; fish.forEach(function (f) { if (f.cloud) have[f.id] = 1; });
       fish = fish.filter(function (f) { return !f.cloud || ids.indexOf(f.id) >= 0; });
       var missing = ids.filter(function (id) { return !have[id]; });
       if (!missing.length) { if (!fish.length) addStarters(); updateCount(); return; }
-      cloud.sb.from('aquarium_fish').select('id,name,image,created_by,fed,kind').in('id', missing).then(function (r2) {
+      cloud.sb.from('aquarium_fish').select('id,name,image,created_by,fed,kind,created_at').in('id', missing).then(function (r2) {
         if (r2.error || cloud.current !== cid) return;
         Promise.all(r2.data.map(function (row) { return imgFromData(row.image).then(function (i) { return i ? cloudFish(row, i) : null; }); }))
           .then(function (list) {

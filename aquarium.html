@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bể cá Pollan | Pollan Academy</title>
-  <meta name="description" content="Chụp ảnh bức vẽ con cá của bé và thả vào bể cá Pollan.">
+  <meta name="description" content="Nuôi sinh vật biển, cho ăn và xem chúng tiến hoá trong bể cá Pollan.">
   <meta name="theme-color" content="#153F27">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="favicon.png">
@@ -24,11 +24,17 @@
     h1{font-family:"Bricolage Grotesque",sans-serif;color:var(--forest);font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.1;margin:0 0 .35rem}
     .lead{margin:0 0 1rem;color:var(--muted);max-width:46rem}
     .tank-wrap{position:relative;border-radius:26px;overflow:hidden;background:#155B85;box-shadow:0 26px 50px -26px rgba(21,91,133,.85),0 0 0 4px #fff,0 0 0 5px #CFE6EE}
-    .board{margin-top:1.5rem;background:#fff;border-radius:16px;padding:1rem 1.1rem;box-shadow:0 0 0 1px var(--mint)}
-    .board h2{margin:0 0 .4rem;font-family:"Bricolage Grotesque",sans-serif;color:var(--forest);font-size:1.2rem}
-    .board ol{margin:0 0 .4rem;padding-left:1.4rem}
-    .board li{padding:.15rem 0}
-    .board li span{color:var(--muted);font-size:.875rem}
+    .info{display:grid;gap:1rem;margin-top:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+    .card{background:#fff;border-radius:18px;padding:1.1rem 1.2rem;box-shadow:0 0 0 1px var(--mint)}
+    .card h2{margin:0 0 .7rem;font-family:"Bricolage Grotesque",sans-serif;color:var(--forest);font-size:1.25rem}
+    .how{list-style:none;margin:0 0 .85rem;padding:0;display:grid;gap:.7rem}
+    .how li{display:flex;gap:.7rem;align-items:flex-start}
+    .how .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--forest);font:800 .95rem "Bricolage Grotesque",sans-serif;display:grid;place-items:center}
+    .how p{margin:.2rem 0 0;color:var(--muted);font-size:.9375rem}
+    .how b{color:var(--forest)}
+    .board-list{margin:0;padding-left:1.4rem}
+    .board-list li{padding:.2rem 0;font-weight:600;color:var(--forest)}
+    .board-list li span{color:var(--muted);font-size:.875rem;font-weight:500}
     .pad-wrap{position:relative;border:2px solid #CFE6EE;border-radius:16px;overflow:hidden;background:#fff}
     #pad{display:block;width:100%;height:auto;aspect-ratio:640/420;touch-action:none;cursor:crosshair}
     .pad-hint{position:absolute;left:0;right:0;bottom:.5rem;text-align:center;color:#9AA89E;font-size:.875rem;pointer-events:none}
@@ -41,7 +47,9 @@
     .tools{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
     .seg.seg-3{grid-template-columns:repeat(3,1fr);flex:1 1 100%}
     #pad-erase[aria-pressed=true]{background:var(--mint,#D7EEDD);border-color:#1A7D3D;color:#153F27}
-    .themes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 18px}
+    .subbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.85rem}
+    .extra{display:flex;gap:.5rem;flex-wrap:wrap}
+    .themes{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
     .themes .lbl{font-weight:600;font-size:.95rem;margin-right:4px}
     .themes button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px 6px 8px;border-radius:999px;border:2px solid #CFE3D4;background:#fff;font:inherit;font-size:.92rem;cursor:pointer}
     .themes button .sw{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
@@ -54,7 +62,8 @@
     .pop[hidden]{display:none}
     #pop-name small{display:block;font-weight:500;font-size:.78rem;color:#1A7D3D;margin-top:1px}
     .pop button{min-height:36px}
-    .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem}
+    .actions{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.6rem;margin-top:1rem}
+    .actions .btn{width:100%;min-height:52px}
     .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:0 1.25rem;border-radius:999px;border:0;font:600 1rem "Be Vietnam Pro",sans-serif;cursor:pointer;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease,background .15s}
     .btn[hidden]{display:none}
     .btn svg{width:20px;height:20px;flex:none}
@@ -65,10 +74,7 @@
     .btn-danger{background:#FBEAEA;color:#A32020}
     .btn:active{transform:scale(.97)}
     .btn:focus-visible,.seg input:focus-visible+span,input[type=text]:focus-visible{outline:3px solid var(--sprout);outline-offset:2px}
-    .tips{display:grid;gap:.75rem;margin-top:1.5rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-    .tip{background:#fff;border-radius:16px;padding:1rem 1.1rem;box-shadow:0 0 0 1px var(--mint)}
-    .tip b{display:block;font-family:"Bricolage Grotesque",sans-serif;color:var(--forest);font-size:1.05rem;margin-bottom:.2rem}
-    .tip p{margin:0;color:var(--muted);font-size:.9375rem}
+
     dialog{border:0;border-radius:22px;padding:0;width:min(440px,calc(100vw - 1.5rem));max-height:calc(100dvh - 1.5rem);box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
     dialog::backdrop{background:rgba(13,35,22,.55)}
     .dlg{padding:1.1rem 1.1rem 1.2rem;display:grid;gap:.85rem}
@@ -103,7 +109,13 @@
     .pick:focus-visible{outline:3px solid var(--sprout);outline-offset:2px}
     .pick .em{font-size:2.4rem;line-height:1;display:grid;place-items:center;min-height:2.6rem}
     .pick:disabled{opacity:.5}
-    @media (max-width:520px){.actions .btn{flex:1 1 100%}#tank{height:62vh}}
+    .pop{gap:.4rem;flex-wrap:wrap;width:min(280px,calc(100% - 16px));white-space:normal}
+    .pop button{white-space:nowrap}
+    #pop-name{flex:1 1 100%}
+    .pop button{flex:1}
+    @media (max-width:520px){.actions{grid-template-columns:1fr 1fr}.actions #spawn{grid-column:1/-1}#tank{height:62vh}.subbar{flex-direction:column;align-items:stretch}.extra .btn{flex:1}
+      .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.themes .lbl{grid-column:1/-1}
+      .themes button{flex-direction:column;justify-content:center;padding:6px 2px;border-radius:14px;font-size:.78rem;gap:3px;min-height:58px}}
   </style>
 </head>
 <body>
@@ -114,7 +126,7 @@
 
   <main>
     <h1 data-t="title">Bể cá Pollan</h1>
-    <p class="lead" data-t="lead">Vẽ một chú cá lên giấy, chụp ảnh, rồi thả nó vào bể. Chạm vào nước để cho cá ăn, chạm vào cá để xem tên.</p>
+    <p class="lead" data-t="lead">Nuôi sinh vật biển của riêng bạn: thả vào bể, cho ăn và xem chúng lớn lên qua 10 lần tiến hoá.</p>
 
     <div class="tankbar" id="tankbar" hidden>
       <label for="tank-class" data-t="classTank">Bể cá của lớp</label>
@@ -127,6 +139,7 @@
       <span class="count" id="count"></span>
       <div class="pop" id="pop" hidden>
         <span id="pop-name"></span>
+        <button class="btn btn-ghost btn-sm" id="pop-rename" type="button" data-t="rename">Đổi tên</button>
         <button class="btn btn-danger btn-sm" id="pop-remove" type="button" data-t="release">Thả về biển</button>
       </div>
     </div>
@@ -138,42 +151,50 @@
       </button>
       <button class="btn btn-ghost" id="draw-open" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg>
-        <span data-t="drawBtn">Vẽ cá</span>
+        <span data-t="drawBtn">Tự vẽ</span>
       </button>
       <label class="btn btn-ghost" for="photo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-        <span data-t="add">Thêm cá từ ảnh</span>
+        <span data-t="add">Từ ảnh</span>
       </label>
       <input class="visually-hidden" id="photo" type="file" accept="image/*">
-      <button class="btn btn-ghost" id="save" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>
-        <span data-t="save">Lưu ảnh bể cá</span>
-      </button>
-      <button class="btn btn-ghost" id="full" type="button" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-        <span data-t="full">Toàn màn hình</span>
-      </button>
     </div>
-    <div class="themes" role="radiogroup" aria-labelledby="themes-lbl">
-      <span class="lbl" id="themes-lbl" data-t="water">Màu nước:</span>
-      <button type="button" role="radio" data-theme="day"><span class="sw" style="background:linear-gradient(#9BE7EF,#1E78A6)"></span><span data-t="thDay">Ban ngày</span></button>
-      <button type="button" role="radio" data-theme="sunset"><span class="sw" style="background:linear-gradient(#FFD6A0,#9B5FA8)"></span><span data-t="thSunset">Hoàng hôn</span></button>
-      <button type="button" role="radio" data-theme="night"><span class="sw" style="background:linear-gradient(#3A6FB0,#0C2148)"></span><span data-t="thNight">Ban đêm</span></button>
-      <button type="button" role="radio" data-theme="mint"><span class="sw" style="background:linear-gradient(#C8F5DC,#2F9E86)"></span><span data-t="thMint">Bạc hà</span></button>
+    <div class="subbar">
+      <div class="themes" role="radiogroup" aria-labelledby="themes-lbl">
+        <span class="lbl" id="themes-lbl" data-t="water">Màu nước:</span>
+        <button type="button" role="radio" data-theme="day"><span class="sw" style="background:linear-gradient(#9BE7EF,#1E78A6)"></span><span data-t="thDay">Ban ngày</span></button>
+        <button type="button" role="radio" data-theme="sunset"><span class="sw" style="background:linear-gradient(#FFD6A0,#9B5FA8)"></span><span data-t="thSunset">Hoàng hôn</span></button>
+        <button type="button" role="radio" data-theme="night"><span class="sw" style="background:linear-gradient(#3A6FB0,#0C2148)"></span><span data-t="thNight">Ban đêm</span></button>
+        <button type="button" role="radio" data-theme="mint"><span class="sw" style="background:linear-gradient(#C8F5DC,#2F9E86)"></span><span data-t="thMint">Bạc hà</span></button>
+      </div>
+      <div class="extra">
+        <button class="btn btn-ghost btn-sm" id="save" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>
+          <span data-t="save">Lưu ảnh</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="full" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          <span data-t="full">Toàn màn hình</span>
+        </button>
+      </div>
     </div>
 
-    <section class="board" aria-labelledby="board-title">
-      <h2 id="board-title" data-t="boardTitle">Cá to nhất bể</h2>
-      <ol id="board"></ol>
-      <p class="note" data-t="boardNote">Chạm vào nước để thả mồi. Cá ăn càng nhiều càng lớn.</p>
-    </section>
-
-    <div class="tips">
-      <div class="tip"><b data-t="t1h">1. Vẽ</b><p data-t="t1">Vẽ con cá trên giấy trắng, đầu quay sang phải. Tô màu đậm cho đẹp.</p></div>
-      <div class="tip"><b data-t="t2h">2. Chụp</b><p data-t="t2">Chụp thẳng từ trên xuống, đủ sáng, để giấy trắng bao quanh con cá.</p></div>
-      <div class="tip"><b data-t="t3h">3. Thả</b><p data-t="t3">Đặt tên cho cá và thả vào bể. Bể của lớp chỉ thầy cô và phụ huynh trong lớp xem được. Bể trên máy thì không gửi ảnh đi đâu.</p></div>
-    </div>
-  </main>
+    <div class="info">
+      <section class="card" aria-labelledby="how-title">
+        <h2 id="how-title" data-t="howTitle">Cách chơi</h2>
+        <ol class="how">
+          <li><span class="n" aria-hidden="true">1</span><p><b data-t="h1b">Thêm</b> <span data-t="h1t">Chọn 1 trong 50 sinh vật biển, tự vẽ, hoặc chụp ảnh bức vẽ trên giấy.</span></p></li>
+          <li><span class="n" aria-hidden="true">2</span><p><b data-t="h2b">Cho ăn</b> <span data-t="h2t">Chạm vào nước để thả mồi. Sinh vật sẽ bơi tới ăn.</span></p></li>
+          <li><span class="n" aria-hidden="true">3</span><p><b data-t="h3b">Tiến hoá</b> <span data-t="h3t">Ăn đủ thì tiến hoá, rồi bắt đầu nhỏ lại và lớn dần. Lần sau lâu hơn lần trước.</span></p></li>
+          <li><span class="n" aria-hidden="true">4</span><p><b data-t="h4b">Chăm sóc</b> <span data-t="h4t">Chạm vào sinh vật để xem cấp độ, đổi tên hoặc thả về biển.</span></p></li>
+        </ol>
+        <p class="note" data-t="privacy">Bể trên máy chỉ lưu trong điện thoại của bạn. Bể của lớp chỉ thầy cô và phụ huynh trong lớp xem được.</p>
+      </section>
+      <section class="card" aria-labelledby="board-title">
+        <h2 id="board-title" data-t="boardTitle">Bảng xếp hạng</h2>
+        <ol id="board" class="board-list"></ol>
+      </section>
+    </div>  </main>
 
   <dialog id="dlg" aria-labelledby="dlg-title">
     <form class="dlg" method="dialog" id="dlg-form">
@@ -184,6 +205,7 @@
         <label><input type="radio" name="mode" value="shape"><span data-t="modeShape">Khung hình cá</span></label>
       </div>
       <p class="note" data-t="modeNote">Ảnh bức vẽ: chọn "Cắt nền giấy". Ảnh bất kỳ: chọn "Khung hình cá".</p>
+      <p class="note" data-t="photoTip">Mẹo: vẽ trên giấy trắng, đầu cá quay sang phải, chụp thẳng từ trên xuống khi đủ sáng.</p>
       <button class="btn btn-ghost btn-sm" type="button" id="flip" data-t="flip">Lật hướng cá</button>
       <div class="field">
         <label for="fname" data-t="name">Tên cá (không bắt buộc)</label>
@@ -234,6 +256,20 @@
     </form>
   </dialog>
 
-  <script src="aquarium.js?v=20261205o"></script>
+  <dialog id="rename-dlg" aria-labelledby="rename-title">
+    <form class="dlg" method="dialog" id="rename-form">
+      <h2 id="rename-title" data-t="renameTitle">Đổi tên</h2>
+      <div class="field">
+        <label for="rname" data-t="newName">Tên mới</label>
+        <input id="rname" type="text" maxlength="20" autocomplete="off" required>
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost" value="cancel" type="submit" formnovalidate data-t="cancel">Huỷ</button>
+        <button class="btn btn-primary" id="rename-save" type="button" data-t="saveName">Lưu tên</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="aquarium.js?v=20261205p"></script>
 </body>
 </html>
