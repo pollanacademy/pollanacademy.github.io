@@ -29,6 +29,15 @@
   };
   var VI_TXT = { count: '{n} chú cá', tank: 'Bể cá', fish: 'Cá', saved: 'bo-ca-pollan.png', err: 'Không đọc được ảnh này. Hãy thử ảnh khác.', upErr: 'Chưa thả được cá vào bể lớp. Kiểm tra mạng rồi thử lại.', meals: '{n} lần ăn', noMeals: 'Chưa có cá nào được cho ăn.', empty: 'Hãy vẽ một chú cá trước nhé!' };
   var EN_TXT = { count: '{n} fish', tank: 'Fish tank', fish: 'Fish', saved: 'pollan-aquarium.png', err: 'Could not read this photo. Please try another.', upErr: 'Could not add the fish to the class tank. Check your connection and try again.', meals: '{n} meals', noMeals: 'No fish has been fed yet.', empty: 'Draw a fish first!' };
+  VI_TXT.viewOnly = 'Bạn đang xem bể của lớp. Chỉ giáo viên mới thêm, cho ăn hoặc đổi tên sinh vật.';
+  EN_TXT.viewOnly = 'You are viewing the class tank. Only teachers can add, feed or rename creatures.';
+  VI_TXT.viewFeed = 'Bạn đang xem bể của lớp. Phụ huynh được cho một sinh vật ăn mỗi 12 giờ (2 lần một ngày): chạm vào sinh vật rồi bấm "Cho ăn".';
+  EN_TXT.viewFeed = 'You are viewing the class tank. Parents can feed one creature every 12 hours (twice a day): tap a creature, then press "Feed".';
+  VI_TXT.feedNow = 'Cho ăn'; EN_TXT.feedNow = 'Feed';
+  VI_TXT.feedWait = 'Cho ăn lại sau {t}'; EN_TXT.feedWait = 'Feed again in {t}';
+  VI_TXT.hm = '{h} giờ {m} phút'; EN_TXT.hm = '{h} h {m} min';
+  VI_TXT.mOnly = '{m} phút'; EN_TXT.mOnly = '{m} min';
+  VI_TXT.feedErr = 'Chưa cho ăn được. Kiểm tra mạng rồi thử lại.'; EN_TXT.feedErr = 'Could not feed it. Check your connection and try again.';
   VI_TXT.grew = 'Lên'; VI_TXT.lvl = 'Cấp {n}';
   VI_TXT.stages = ['Ấu trùng', 'Cá bột', 'Cá hương', 'Cá giống', 'Cá non', 'Cá trưởng thành', 'Cá lớn', 'Cá đầu đàn', 'Cá lão luyện', 'Cá khổng lồ'];
   VI_TXT.looks = ['Nhỏ xíu, nhạt màu, hơi trong suốt', 'Màu đậm dần', 'Mọc đốm', 'Nhiều đốm, vây dài ra', 'Có sọc', 'Lưng sẫm màu', 'Vảy lấp lánh', 'Vây dài, bơi khoẻ', 'Chấm phát sáng', 'To nhất bể'];
@@ -911,17 +920,18 @@
   }
 
   /* ---------- feeding makes fish grow ---------- */
-  function feed(f) {
+  function feed(f, p) {
     if (f.fed >= MAX_FED) return;
-    var before = stageOf(f.fed);
-    f.fed++; sizeFish(f); updateBoard(); if (pop.fish === f) showPopInfo(f);
+    var before = stageOf(f.fed), paid = p && p.paid;   /* a parent's meal was already counted by the server */
+    if (paid) f.fed = Math.max(f.fed, Math.min(paid, MAX_FED)); else f.fed++; sizeFish(f); updateBoard(); if (pop.fish === f) showPopInfo(f);
     if (stageOf(f.fed) > before) {
       f.pulse = 1;
       for (var k = 0; k < 3 + stageOf(f.fed); k++) burst(f.x + (Math.random() - .5) * f.w, f.y + (Math.random() - .5) * f.h);
       for (var rg = 0; rg < 3; rg++) fx.push({ type: 'ring', x: f.x, y: f.y, life: 1 - rg * .25 });
       fx.push({ type: 'grew', x: f.x, y: f.y - f.h / 2 - 10, vy: -26, life: 1.6, text: TXT.grew + ' ' + levelName(stageOf(f.fed)) });
     }
-    if (f.cloud) cloud.sb.rpc('feed_fish', { f: f.id }).then(function () {});
+    if (paid) { /* nothing more to save */ }
+    else if (f.cloud) cloud.sb.rpc('feed_fish', { f: f.id }).then(function () {});
     else if (f.id) {
       var list = loadSaved();
       list.forEach(function (s) { if (s.id === f.id) s.fed = f.fed; });
@@ -1094,7 +1104,7 @@
       f.depth += (f.tdepth - f.depth) * Math.min(1, dt * .35);
       f.pulse = Math.max(0, f.pulse - dt * 2);
       if (target && Math.hypot(target.x - f.x - f.dir * f.w * f.ds * .35, target.y - f.y) < hh * .55 + 8) {
-        pellets.splice(pellets.indexOf(target), 1); f.pulse = 1; f.lastAte = time; if (!target.mine) f.turns = (f.turns || 0) + 1; burst(f.x + f.dir * f.w * f.ds * .4, f.y); feed(f);
+        pellets.splice(pellets.indexOf(target), 1); f.pulse = 1; f.lastAte = time; if (!target.mine) f.turns = (f.turns || 0) + 1; burst(f.x + f.dir * f.w * f.ds * .4, f.y); feed(f, target);
       }
     });
   }
@@ -1165,7 +1175,7 @@
         pop.fish = f; pop.hidden = false; showPopInfo(f); placePop();
         document.getElementById('pop-remove').hidden = f.canDelete === false || !canEdit();
         document.getElementById('pop-rename').hidden = f.canDelete === false || !canEdit();
-        document.getElementById('pop-feed').hidden = !canEdit() || f.fed >= MAX_FED;
+        setFeedBtn(f);
         f.pulse = 1; f.vx += f.dir * 140; return;
       }
     }
@@ -1176,12 +1186,40 @@
   });
   /* feed one chosen creature: the food lands just above it and nobody else may take it */
   document.getElementById('pop-feed').addEventListener('click', function () {
-    var f = pop.fish; if (!f || !canEdit()) return;
+    var f = pop.fish; if (!f) return;
+    if (canEdit()) { dropFor(f); return; }
+    if (!parentFeeds() || cloud.pf.busy || cloud.pf.next > Date.now()) return;
+    var pf = cloud.pf; pf.busy = true; setFeedBtn(f);
+    cloud.sb.rpc('parent_feed_fish', { f: f.id }).then(function (r) {
+      pf.busy = false;
+      var d = (r && r.data) || {};
+      if (d.next_at) pf.next = Date.parse(d.next_at) || 0;
+      if (d.ok) { if (fish.indexOf(f) >= 0) dropFor(f, d.fed); }
+      else if (!d.next_at) alert(TXT.feedErr);
+      setFeedBtn();
+    }, function () { pf.busy = false; setFeedBtn(); alert(TXT.feedErr); });
+  });
+  function dropFor(f, paid) {
     var x = Math.max(16, Math.min(W - 16, f.x + (Math.random() - .5) * 20)), y = Math.max(16, f.y - f.h * (f.ds || 1) / 2 - 30);
-    pellets.push({ x: x, y: y, s: Math.random() * 6, age: 0, owner: f, mine: true });
+    pellets.push({ x: x, y: y, s: Math.random() * 6, age: 0, owner: f, mine: true, paid: paid || 0 });
     fx.push({ type: 'ring', x: x, y: y, life: 1 });
     f.pulse = 1;
-  });
+  }
+  /* parents: one meal for any creature every 12 hours (the server keeps the clock) */
+  function parentFeeds() { return !!(cloud && cloud.current && !cloud.manage && cloud.pf && cloud.pf.allowed); }
+  function fmtWait(ms) {
+    var m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); m = m % 60;
+    return h ? TXT.hm.replace('{h}', h).replace('{m}', m) : TXT.mOnly.replace('{m}', m);
+  }
+  function setFeedBtn(f) {
+    f = f || pop.fish; if (!f) return;
+    var b = document.getElementById('pop-feed'), parent = !canEdit() && parentFeeds();
+    b.hidden = !(canEdit() || parent) || f.fed >= MAX_FED;
+    var wait = parent ? (cloud.pf.next || 0) - Date.now() : 0;
+    b.disabled = wait > 0 || (parent && !!cloud.pf.busy);
+    b.textContent = wait > 0 ? TXT.feedWait.replace('{t}', fmtWait(wait)) : TXT.feedNow;
+  }
+  setInterval(function () { if (pop.fish) setFeedBtn(); }, 30000);
   document.getElementById('pop-close').addEventListener('click', hidePop);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop.fish) hidePop(); });
   document.addEventListener('pointerdown', function (e) {   /* tap anywhere outside the tank closes the card */
@@ -1193,7 +1231,8 @@
     var ok = canEdit();
     document.querySelector('.actions').hidden = !ok;
     document.getElementById('photo').disabled = !ok;
-    document.getElementById('view-note').hidden = ok;
+    var note = document.getElementById('view-note');
+    note.hidden = ok; note.textContent = parentFeeds() ? TXT.viewFeed : TXT.viewOnly;
     if (!ok) hidePop();
   }
   document.getElementById('pop-remove').addEventListener('click', function () {
@@ -2160,7 +2199,13 @@
     cloud.current = cid;
     var t = cloud.tanks.filter(function (x) { return x.id === cid; })[0];
     cloud.manage = !!(t && t.can_manage);
+    cloud.pf = null;
     pellets = []; applyEdit();
+    if (!cloud.manage) cloud.sb.rpc('parent_feed_status', { c: cid }).then(function (r) {
+      if (cloud.current !== cid || !r || r.error || !r.data) return;
+      cloud.pf = { allowed: !!r.data.allowed, next: r.data.next_at ? Date.parse(r.data.next_at) || 0 : 0 };
+      applyEdit(); setFeedBtn();
+    }, function () {});
     try { localStorage.setItem('pollan-tank', cid); } catch (e) {}
     return loadClass(cid).then(function (list) { if (cloud.current === cid) show(list); });
   }

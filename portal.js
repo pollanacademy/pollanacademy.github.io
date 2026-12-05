@@ -1135,6 +1135,8 @@ async function showParent() {
   } catch (e) { return render(stuckState(e)); }
   try { await drawParent(links); } catch (e) { render(stuckState(e)); }
 }
+// One class per student, so the database may send a child's class as a single item instead of a list
+const asList = (x) => (Array.isArray(x) ? x : x ? [x] : []);
 async function drawParent(links) {
 
   const kids = links.map((l) => l.students).filter(Boolean).sort(byName);
@@ -1142,7 +1144,7 @@ async function drawParent(links) {
   let lessonNotes = [];
   let teacherById = {};
   try {
-    const classIds = [...new Set(kids.flatMap((k) => (k.class_students || []).map((cs) => cs.classes && cs.classes.id).filter(Boolean)))];
+    const classIds = [...new Set(kids.flatMap((k) => asList(k.class_students).map((cs) => cs.classes && cs.classes.id).filter(Boolean)))];
     if (classIds.length) {
       lessonNotes = (await withTimeout(check(sb.from('lessons').select('class_id, lesson_date, content, homework, teacher_ids')
         .in('class_id', classIds).order('lesson_date', { ascending: false }).limit(40)), 15000)).filter((l) => l.content || l.homework);
@@ -1155,9 +1157,9 @@ async function drawParent(links) {
 
   const month = todayISO().slice(0, 7);
   const cards = kids.map((kid) => {
-    const classes = (kid.class_students || []).map((cs) => cs.classes).filter(Boolean);
+    const classes = asList(kid.class_students).map((cs) => cs.classes).filter(Boolean);
     const classNames = Object.fromEntries(classes.map((c) => [c.id, c.name]));
-    const att = (kid.attendance || []).slice().sort((a, b) => b.lesson_date.localeCompare(a.lesson_date));
+    const att = asList(kid.attendance).slice().sort((a, b) => b.lesson_date.localeCompare(a.lesson_date));
     const thisMonth = att.filter((a) => a.lesson_date.startsWith(month));
     const n = (s) => thisMonth.filter((a) => a.status === s).length;
     return h('section', { class: 'card kid-card' },
@@ -1167,7 +1169,7 @@ async function drawParent(links) {
         h('p', { class: 'info-row' }, icon('calendar'), h('span', { text: c.schedule || t('class.noSchedule') })),
         classTime(c) ? h('p', { class: 'info-row' }, icon('clock'), h('span', { text: classTime(c) })) : null,
         h('p', { class: 'info-row' }, icon('user'), h('span', { text:
-          (c.class_teachers || []).map((ct) => ct.profiles && displayName(ct.profiles)).filter(Boolean).join(', ') || t('none') }))))
+          asList(c.class_teachers).map((ct) => ct.profiles && displayName(ct.profiles)).filter(Boolean).join(', ') || t('none') }))))
         : h('p', { class: 'note', text: t('noClass') }),
       h('h3', { class: 'kid-section', text: t('parent.month') }),
       h('div', { class: 'stats' },
