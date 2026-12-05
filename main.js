@@ -40,7 +40,7 @@
     lang = next;
     root.lang = next;
     textNodes.forEach(function (el) {
-      if (el.hasAttribute('data-split')) return;
+      if (el.hasAttribute('data-split') || !el.dataset.i18n) return;   /* e.g. the header login button now showing a name */
       el.textContent = t(el.dataset.i18n);
     });
     attrNodes.forEach(function (el) {
@@ -461,17 +461,46 @@
      ------------------------------------------------------------------ */
   if (new URLSearchParams(location.search).get('review') === '1') root.classList.add('review-mode');
 
-  // Already logged in to the portal on this device? Then the header button says "My account"
-  // instead of "Log in". (The portal keeps its login in this browser's storage; nothing is sent anywhere.)
+  // Already logged in to the portal on this device? Then the header button shows the person's name
+  // instead of "Log in" ("My account" until the name is known). The portal keeps its login and the
+  // name in this browser's storage; the name is only fetched from our own database with that login.
   (function markLoggedIn() {
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem('sb-tdnhmpcyfnhgbnfgengk-auth-token') || 'null'); } catch (e) {}
     if (!saved || !saved.refresh_token) return;
     var label = doc.querySelector('.login-btn [data-i18n="nav.login"]');
     if (!label) return;
+    var btn = label.parentNode;
     label.dataset.i18n = 'nav.account';
     label.textContent = t('nav.account');
-    label.parentNode.classList.add('is-logged-in');
+    btn.classList.add('is-logged-in');
+    var uid = saved.user && saved.user.id;
+    function showName(name) {
+      name = String(name || '').trim();
+      if (!name) return;
+      delete label.dataset.i18n;            /* a name stays the same in both languages */
+      var words = name.split(/\s+/), full = doc.createElement('span'), short = doc.createElement('span');
+      full.className = 'name-full'; full.textContent = name;
+      short.className = 'name-short'; short.textContent = words[words.length - 1];   /* given name, for small phones */
+      label.replaceChildren(full, short);
+      label.classList.add('login-name');
+      btn.title = name;
+    }
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem('pollan-me') || 'null'); } catch (e) {}
+    if (cached && cached.id === uid && cached.name) return showName(cached.name);
+    if (!uid || !saved.access_token || !(saved.expires_at * 1000 > Date.now())) return;
+    fetch(SB_URL + '/rest/v1/profiles?select=full_name&id=eq.' + encodeURIComponent(uid), {
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + saved.access_token }
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var name = rows && rows[0] && rows[0].full_name;
+        if (!name) return;
+        try { localStorage.setItem('pollan-me', JSON.stringify({ id: uid, name: String(name).trim() })); } catch (e) {}
+        showName(name);
+      })
+      .catch(function () { /* keep "My account" */ });
   })();
 
   /* ------------------------------------------------------------------

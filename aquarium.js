@@ -31,8 +31,8 @@
   var EN_TXT = { count: '{n} fish', tank: 'Fish tank', fish: 'Fish', saved: 'pollan-aquarium.png', err: 'Could not read this photo. Please try another.', upErr: 'Could not add the fish to the class tank. Check your connection and try again.', meals: '{n} meals', noMeals: 'No fish has been fed yet.', empty: 'Draw a fish first!' };
   VI_TXT.viewOnly = 'Bạn đang xem bể của lớp. Chỉ giáo viên mới thêm, cho ăn hoặc đổi tên sinh vật.';
   EN_TXT.viewOnly = 'You are viewing the class tank. Only teachers can add, feed or rename creatures.';
-  VI_TXT.viewFeed = 'Bạn đang xem bể của lớp. Phụ huynh được cho một sinh vật ăn mỗi 12 giờ (2 lần một ngày): chạm vào sinh vật rồi bấm "Cho ăn".';
-  EN_TXT.viewFeed = 'You are viewing the class tank. Parents can feed one creature every 12 hours (twice a day): tap a creature, then press "Feed".';
+  VI_TXT.viewFeed = 'Bạn đang xem bể của lớp. Phụ huynh được cho ăn tối đa 2 lần mỗi ngày, cách nhau ít nhất 6 giờ: chạm vào sinh vật rồi bấm "Cho ăn".';
+  EN_TXT.viewFeed = 'You are viewing the class tank. Parents can feed up to 2 times a day, at least 6 hours apart: tap a creature, then press "Feed".';
   VI_TXT.feedNow = 'Cho ăn'; EN_TXT.feedNow = 'Feed';
   VI_TXT.feedWait = 'Cho ăn lại sau {t}'; EN_TXT.feedWait = 'Feed again in {t}';
   VI_TXT.hm = '{h} giờ {m} phút'; EN_TXT.hm = '{h} h {m} min';
@@ -1205,7 +1205,7 @@
     fx.push({ type: 'ring', x: x, y: y, life: 1 });
     f.pulse = 1;
   }
-  /* parents: one meal for any creature every 12 hours (the server keeps the clock) */
+  /* parents: up to 2 meals a day for any creature, at least 6 hours apart (the server keeps the clock) */
   function parentFeeds() { return !!(cloud && cloud.current && !cloud.manage && cloud.pf && cloud.pf.allowed); }
   function fmtWait(ms) {
     var m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); m = m % 60;

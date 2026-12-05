@@ -770,12 +770,15 @@ async function routeForUser(userId, phone) {
   }
   logoutBtn.hidden = false;
   document.body.classList.remove('is-auth');
+  // The homepage header shows this name instead of "My account" (kept on this device only)
+  try { localStorage.setItem('pollan-me', JSON.stringify({ id: me.id, name: String(me.full_name || '').trim() })); } catch (e) {}
   if (me.role === 'admin') return showAdmin();
   if (me.role === 'teacher') return showTeacher();
   return showParent();
 }
 
 logoutBtn.addEventListener('click', async () => {
+  try { localStorage.removeItem('pollan-me'); } catch (e) {}
   await sb.auth.signOut();
   me = null;
   logoutBtn.hidden = true;
