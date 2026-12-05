@@ -10,9 +10,10 @@
     lead: 'Raise your own sea creatures: add them to the tank, feed them and watch them grow through 10 evolutions.',
     release: 'Release', add: 'From photo', save: 'Save picture', rename: 'Rename', renameTitle: 'Rename', newName: 'New name', saveName: 'Save name',
     howTitle: 'How to play', h1b: 'Add', h1t: 'Pick one of 50 sea creatures, draw your own, or snap a photo of a drawing on paper.',
-    h2b: 'Feed', h2t: 'Tap the water to drop food. After eating, a creature is full for a moment and leaves the next bite for the others.',
+    h2b: 'Feed', h2t: 'Tap the water to drop food; creatures take turns so everyone eats evenly. To feed one creature, tap it and press "Feed". As they grow the food changes: pellets, then shrimp, then little fish.',
     h3b: 'Evolve', h3t: 'Eat enough and a creature evolves: it changes, starts small and grows again. Each evolution takes longer.',
-    h4b: 'Care', h4t: 'Tap a creature to see its stage, rename it or release it.',
+    h4b: 'Care', h4t: 'Tap a creature to see its stage, feed it, rename it or release it.', feedOne: 'Feed',
+    viewOnly: 'You are viewing the class tank. Only teachers can add, feed or rename creatures.',
     privacy: 'The on-device tank stays on your phone. A class tank is seen only by that class\'s teachers and parents.',
     photoTip: 'Tip: draw on white paper with the head facing right, and shoot straight down in good light.',
     t1h: '1. Draw', t1: 'Draw a fish on white paper with its head facing right. Bold colours look best.',
@@ -46,7 +47,12 @@
   function plural(key, n) { return (n === 1 && TXT[key + '1']) || TXT[key].replace('{n}', n); }
   VI_TXT.emptyA = 'Bể đang trống!'; VI_TXT.emptyB = 'Bấm “Thêm sinh vật biển” hoặc “Tự vẽ” bên dưới';
   EN_TXT.emptyA = 'The tank is empty!'; EN_TXT.emptyB = 'Tap “Add a sea creature” or “Draw” below';
+  VI_TXT.foods = ['mồi viên', 'tôm nhỏ', 'cá nhỏ']; EN_TXT.foods = ['pellets', 'little shrimp', 'little fish'];
+  VI_TXT.eats = 'Ăn: '; EN_TXT.eats = 'Eats: ';
   var TXT = lang === 'en' ? EN_TXT : VI_TXT;
+  /* food grows up with the creature: pellets for levels 1-3, shrimp for 4-6, little fish from level 7 */
+  function foodTier(s) { return s < 3 ? 0 : s < 6 ? 1 : 2; }
+  var FOODS = ['pellet', 'shrimp', 'fish'];
   /* 10 levels; each one takes more meals than the last (3, 5, 7, 10, 15, 20, 30, 40, 70).
      Creatures grow slowly: every meal adds a tiny bit of size and each level is a little bigger
      than the one before (from 1x as a larva to 2.4x at the top). Each level also changes the look. */
@@ -57,7 +63,7 @@
     return 1 + .155 * (s + p);
   }
   function levelName(s) { return TXT.lvl.replace('{n}', s + 1) + ' · ' + TXT.stages[s]; }
-  var MAX_FED = STAGE_AT[STAGE_AT.length - 1], FULL_FOR = 5;   /* seconds a creature stays full after eating */
+  var MAX_FED = STAGE_AT[STAGE_AT.length - 1];
   function stageOf(fed) { var s = 0; for (var i = 1; i < STAGE_AT.length; i++) if ((fed || 0) >= STAGE_AT[i]) s = i; return s; }
   if (lang === 'en') {
     document.documentElement.lang = 'en';
@@ -335,7 +341,7 @@
   function shade(c) {
     var g = c.getContext('2d'), W2 = c.width, H2 = c.height, N = W2 * H2;
     var im = g.getImageData(0, 0, W2, H2), px = im.data, D = new Float32Array(N), x, y, i, BIG = 1e6;
-    for (i = 0; i < N; i++) D[i] = px[i * 4 + 3] > 40 ? BIG : 0;
+    for (i = 0; i < N; i++) { if (px[i * 4 + 3] <= 40) px[i * 4 + 3] = 0; D[i] = px[i * 4 + 3] ? BIG : 0; }   /* faint leftovers never show */
     for (y = 0; y < H2; y++) for (x = 0; x < W2; x++) { i = y * W2 + x; if (!D[i]) continue;   /* chamfer distance, 2 passes */
       var v = D[i];
       if (x > 0) v = Math.min(v, D[i - 1] + 1); else v = 1;
@@ -851,7 +857,7 @@
     ctx.fillText(b, W / 2, y + bh * .7, W - 64);
     ctx.restore();
   }
-  function drawOverlay() {
+  function drawOverlay(time) {
     if (scene && scene.fg) {
       /* dark corner silhouettes in front of everything, plus a glint on the glass */
       scene.fg.forEach(function (f) { ctx.drawImage(f.c, f.x, scene.yG, f.w, H - scene.yG); });
@@ -864,11 +870,7 @@
       ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill(); ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(b.x - b.r * .35, b.y - b.r * .35, b.r * .28, 0, 7); ctx.fill();
     });
-    pellets.forEach(function (p) {
-      var pg2 = ctx.createRadialGradient(p.x - 1.5, p.y - 1.5, .5, p.x, p.y, 6);
-      pg2.addColorStop(0, '#FFF3B0'); pg2.addColorStop(.5, '#F7B733'); pg2.addColorStop(1, '#E0662E');
-      ctx.fillStyle = pg2; ctx.beginPath(); ctx.arc(p.x, p.y, 5.5, 0, 7); ctx.fill();
-    });
+    pellets.forEach(function (p) { drawFood(p, time); });
     fx.forEach(function (e) {
       var a = Math.max(0, e.life);
       if (e.type === 'ring') {
@@ -940,6 +942,63 @@
 
   /* ---------- simulation ---------- */
   var last = 0, running = true;
+  /* the three foods: a round pellet, a little pink shrimp, a little silver fish */
+  function drawFood(p, time) {
+    var a = Math.min(1, (p.owner ? 45 : 40) - p.age);              /* fade out instead of popping away */
+    ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.translate(p.x, p.y);
+    if (p.food === 'fish') {
+      var wag = Math.sin(time * 14 + p.s);
+      ctx.scale(p.dir || 1, 1); ctx.rotate(Math.max(-.4, Math.min(.4, (p.vy || 0) * .012)));
+      ctx.fillStyle = '#8FA6B8';
+      ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(-13, -4.5 + wag * 2); ctx.lineTo(-12, 0); ctx.lineTo(-13, 4.5 + wag * 2); ctx.closePath(); ctx.fill();
+      var g = ctx.createLinearGradient(0, -4.5, 0, 4.5);
+      g.addColorStop(0, '#4F6E86'); g.addColorStop(.45, '#EEF5FA'); g.addColorStop(1, '#AFC3D2');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, 9.5, 4.2, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(-5, -.6, 9, 1);
+      ctx.fillStyle = '#16232D'; ctx.beginPath(); ctx.arc(5.4, -1, 1.3, 0, 7); ctx.fill();
+    } else if (p.food === 'shrimp') {
+      var flick = Math.sin(time * 5 + p.s) * .15 + (p.kick > 0 ? .35 : 0);
+      ctx.scale(p.dir || 1, 1);
+      ctx.strokeStyle = 'rgba(240,120,110,.9)'; ctx.lineWidth = .8;
+      ctx.beginPath(); ctx.moveTo(6, -1); ctx.quadraticCurveTo(11, -7, 15, -5); ctx.moveTo(6, -1); ctx.quadraticCurveTo(10, -4, 14, -1); ctx.stroke();
+      var seg = [[5, 0, 3.2], [2, 1, 3.1], [-1, 2.2, 2.8], [-3.6, 3.6 + flick * 4, 2.3], [-5.6, 5.2 + flick * 6, 1.8]];
+      seg.forEach(function (q) {
+        var g2 = ctx.createRadialGradient(q[0] - 1, q[1] - 1.2, .3, q[0], q[1], q[2]);
+        g2.addColorStop(0, '#FFD9CF'); g2.addColorStop(.6, '#F7907E'); g2.addColorStop(1, '#D9584A');
+        ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(q[0], q[1], q[2], 0, 7); ctx.fill();
+      });
+      ctx.fillStyle = '#E0685A';
+      ctx.beginPath(); ctx.moveTo(-6, 6 + flick * 6); ctx.lineTo(-10, 4 + flick * 8); ctx.lineTo(-9, 9 + flick * 8); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#2A1612'; ctx.beginPath(); ctx.arc(6.2, -1.4, .9, 0, 7); ctx.fill();
+    } else {
+      var pg2 = ctx.createRadialGradient(-1.5, -1.5, .5, 0, 0, 6);
+      pg2.addColorStop(0, '#FFF3B0'); pg2.addColorStop(.5, '#F7B733'); pg2.addColorStop(1, '#E0662E');
+      ctx.fillStyle = pg2; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function moveFood(p, dt, time, floor) {
+    p.age += dt;
+    if (p.food === 'fish') {                       /* drops in with a splash, then swims around until it is caught */
+      if (p.dir == null) p.dir = Math.random() < .5 ? -1 : 1;
+      if (p.vy == null) p.vy = 45;
+      p.vy += (Math.sin(time * 1.3 + p.s) * 8 - p.vy) * Math.min(1, dt * 1.4);
+      if (Math.random() < dt * .2) p.dir *= -1;
+      if (p.x < 24) p.dir = 1; if (p.x > W - 24) p.dir = -1;
+      p.x += p.dir * 24 * dt; p.y += p.vy * dt;
+      p.y = Math.max(22, Math.min(floor - 12, p.y));
+    } else if (p.food === 'shrimp') {              /* sinks slowly with little backward flicks */
+      if (p.dir == null) p.dir = Math.random() < .5 ? -1 : 1;
+      p.kick = (p.kick || 0) - dt;
+      if (p.kick < -.9 && Math.random() < dt * 1.2) p.kick = .3;
+      if (p.kick > 0) { p.y -= 26 * dt; p.x -= p.dir * 16 * dt; }
+      else if (p.y < floor - 6) p.y += 14 * dt;
+      p.x += Math.cos(time * .9 + p.s) * 3 * dt;
+      p.x = Math.max(10, Math.min(W - 10, p.x));
+    } else {
+      if (p.y < floor - 4) p.y += 20 * dt; p.x += Math.cos(time * .9 + p.s) * 3 * dt;
+    }
+  }
   function step(dt, time) {
     if (!reduce && Math.random() < dt * 2.2) {           /* most bubbles rise from the decor, some from anywhere on the floor */
       var vent = scene && scene.vents.length && Math.random() < .6 ? scene.vents[Math.floor(Math.random() * scene.vents.length)] : null;
@@ -949,17 +1008,40 @@
     bubbles = bubbles.filter(function (b) { return b.y > -10; });
     var floor = SAND();
     /* food sinks slowly and sways only a little, the same on every screen speed */
-    pellets.forEach(function (p) { if (p.y < floor - 4) p.y += 20 * dt; p.x += Math.cos(time * .9 + p.s) * 3 * dt; p.age += dt; });
-    pellets = pellets.filter(function (p) { return p.age < 14; });
+    pellets.forEach(function (p) { moveFood(p, dt, time, floor); });
+    /* fair turns: every bite belongs to one creature and only that creature goes for it. A creature
+       gets its next bite only after every other hungry creature has had as many bites, so in a busy
+       tank everyone eats evenly; spare food waits for its turn. */
+    var hungry = fish.filter(function (f) { return f.kind !== 'float' && f.fed < MAX_FED; });
+    var minT = Infinity;
+    hungry.forEach(function (f) { if (f.turns != null) minT = Math.min(minT, f.turns); });
+    if (minT === Infinity) minT = 0;
+    hungry.forEach(function (f) { if (f.turns == null) f.turns = minT; });   /* newcomers join the current round */
+    var taken = [];
+    pellets.forEach(function (p) {
+      if (p.owner && fish.indexOf(p.owner) >= 0 && p.owner.fed < MAX_FED) { taken.push(p.owner); if (!p.food) p.food = FOODS[foodTier(stageOf(p.owner.fed))]; }
+      else p.owner = null;
+    });
+    pellets.forEach(function (p) {
+      if (p.owner) return;
+      var pick = null;
+      fish.forEach(function (f) {
+        if (f.kind === 'float' || f.fed >= MAX_FED || taken.indexOf(f) >= 0 || f.turns > minT) return;
+        if (!pick || (f.lastAte || 0) < (pick.lastAte || 0)) pick = f;
+      });
+      if (pick) { p.owner = pick; taken.push(pick); if (!p.food || p.age < 1) p.food = FOODS[foodTier(stageOf(pick.fed))]; }
+    });
+    pellets = pellets.filter(function (p) {
+      if (p.age < (p.owner ? 45 : 40)) return true;
+      if (p.owner) p.owner.turns = (p.owner.turns || 0) + 1;   /* could not catch it: skip this turn */
+      return false;
+    });
     stepFx(dt);
 
-    var sight = Math.max(W, H) * .75;
     fish.forEach(function (f) {
-      var target = null, best = 1e9, excited = false, tx, ty;
-      /* a creature that just ate is full for a few seconds and leaves the next food for the others */
-      f.full = Math.max(0, (f.full || 0) - dt);
-      if (f.kind !== 'float' && !f.full) pellets.forEach(function (p) { var d = Math.hypot(p.x - f.x, p.y - f.y); if (d < best && d < sight) { best = d; target = p; } });
-      if (target) { tx = target.x; ty = target.y; excited = true; f.tdepth = .85; }
+      var target = null, excited = false, tx, ty;
+      pellets.forEach(function (p) { if (p.owner === f && (!target || p.age > target.age)) target = p; });
+      if (target) { tx = target.x; ty = target.y; excited = true; f.tdepth = .85; f.hurry = Math.min(1.7, 1 + target.age * .07); }
       else { f.t -= dt; if (f.t <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < 24) pickTarget(f); tx = f.tx; ty = f.ty; }
       var hh = f.h * (f.ds || 1);
       if (f.kind === 'bottom') ty = floor - hh * .4;
@@ -978,7 +1060,7 @@
       if (f.kickT <= 0) { f.kick = .3 + Math.random() * .35; f.kickT = (excited ? .45 : f.kickEvery) * (.7 + Math.random() * .6); }
       f.kick = Math.max(0, f.kick - dt);
       var thrust = f.kick > 0 ? 1 : 0;
-      var maxS = f.cruise * (excited ? 2.3 : 1) * (KIND_SPEED[f.kind] || 1);
+      var maxS = f.cruise * (excited ? 2.3 * (f.hurry || 1) : 1) * (KIND_SPEED[f.kind] || 1);
       var want = maxS * (.45 + .75 * thrust) * (excited ? 1 : .35 + .65 * Math.min(1, d / 80));
       var acc = (thrust ? 2.2 : .7) * f.agility;
       var vyScale = KIND_VY[f.kind] != null ? KIND_VY[f.kind] : .7;
@@ -1007,7 +1089,7 @@
       f.depth += (f.tdepth - f.depth) * Math.min(1, dt * .35);
       f.pulse = Math.max(0, f.pulse - dt * 2);
       if (target && Math.hypot(target.x - f.x - f.dir * f.w * f.ds * .35, target.y - f.y) < hh * .55 + 8) {
-        pellets.splice(pellets.indexOf(target), 1); f.pulse = 1; f.full = FULL_FOR; burst(f.x + f.dir * f.w * f.ds * .4, f.y); feed(f);
+        pellets.splice(pellets.indexOf(target), 1); f.pulse = 1; f.lastAte = time; f.turns = (f.turns || 0) + 1; burst(f.x + f.dir * f.w * f.ds * .4, f.y); feed(f);
       }
     });
   }
@@ -1018,7 +1100,7 @@
     drawScene(t);
     drawShadows();
     fish.slice().sort(function (a, b) { return a.depth - b.depth; }).forEach(function (f) { drawFish(f, t); });
-    drawOverlay();
+    drawOverlay(t);
     if (!fish.length) drawEmptyHint(t);
     if (pop.fish) placePop();
     requestAnimationFrame(frame);
@@ -1075,17 +1157,37 @@
       var f = fish[i];
       if (Math.abs(x - f.x) < f.w * (f.ds || 1) / 2 + 8 && Math.abs(y - f.y) < f.h * (f.ds || 1) / 2 + 8) {
         pop.fish = f; pop.hidden = false; showPopInfo(f); placePop();
-        document.getElementById('pop-remove').hidden = f.canDelete === false;
-        document.getElementById('pop-rename').hidden = f.canDelete === false;
+        document.getElementById('pop-remove').hidden = f.canDelete === false || !canEdit();
+        document.getElementById('pop-rename').hidden = f.canDelete === false || !canEdit();
+        document.getElementById('pop-feed').hidden = !canEdit() || f.kind === 'float' || f.fed >= MAX_FED;
         f.pulse = 1; f.vx += f.dir * 140; return;
       }
     }
     hidePop();
+    if (!canEdit()) return;                          /* class tank: only teachers feed */
     pellets.push({ x: x, y: Math.min(y, SAND() - 6), s: Math.random() * 6, age: 0 });
     fx.push({ type: 'ring', x: x, y: y, life: 1 });
   });
+  /* feed one chosen creature: the food lands just above it and nobody else may take it */
+  document.getElementById('pop-feed').addEventListener('click', function () {
+    var f = pop.fish; if (!f || !canEdit()) return;
+    pellets.forEach(function (p) { if (p.owner === f) p.owner = null; });
+    var x = Math.max(16, Math.min(W - 16, f.x + (Math.random() - .5) * 20)), y = Math.max(16, f.y - f.h * (f.ds || 1) / 2 - 30);
+    pellets.push({ x: x, y: y, s: Math.random() * 6, age: 0, owner: f });
+    fx.push({ type: 'ring', x: x, y: y, life: 1 });
+    f.pulse = 1;
+  });
+  /* class tanks: teachers edit; everyone else (parents, admins) only watches */
+  function canEdit() { return !cloud || !cloud.current || !!cloud.manage; }
+  function applyEdit() {
+    var ok = canEdit();
+    document.querySelector('.actions').hidden = !ok;
+    document.getElementById('photo').disabled = !ok;
+    document.getElementById('view-note').hidden = ok;
+    if (!ok) hidePop();
+  }
   document.getElementById('pop-remove').addEventListener('click', function () {
-    var f = pop.fish; if (!f) return;
+    var f = pop.fish; if (!f || !canEdit() || f.canDelete === false) return;
     fish.splice(fish.indexOf(f), 1);
     if (f.cloud) cloud.sb.from('aquarium_fish').delete().eq('id', f.id).then(function () {});
     else if (f.id) writeSaved(loadSaved().filter(function (s) { return s.id !== f.id; }));
@@ -1127,47 +1229,83 @@
   }
 
   /* Remove the paper: flood-fill from the edges through anything paper-coloured. */
+  /* Drawing on paper -> cut out. Photos of paper are darker in the corners and under shadows, so the
+     paper colour is measured locally (a coarse grid of the brightest nearby pixels), not once for the
+     whole photo. Then only the drawing itself is kept: the biggest connected piece plus any big parts,
+     never leftover bits of paper touching the photo's edge. */
   function cutOut(src) {
     var w = src.width, h = src.height, g = src.getContext('2d');
-    var id = g.getImageData(0, 0, w, h), d = id.data, n = w * h;
-    var br = 0, bg = 0, bb = 0, cnt = 0, i, p;
-    function addB(p) { br += d[p * 4]; bg += d[p * 4 + 1]; bb += d[p * 4 + 2]; cnt++; }
-    for (i = 0; i < w; i++) { addB(i); addB((h - 1) * w + i); }
-    for (i = 0; i < h; i++) { addB(i * w); addB(i * w + w - 1); }
-    br /= cnt; bg /= cnt; bb /= cnt;
-    var bl = .299 * br + .587 * bg + .114 * bb;
-    function paper(p) {
-      var r = d[p * 4], gg = d[p * 4 + 1], b = d[p * 4 + 2];
-      var dist = Math.abs(r - br) + Math.abs(gg - bg) + Math.abs(b - bb);
-      if (dist < 70) return true;
-      var mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = .299 * r + .587 * gg + .114 * b;
-      return (mx - mn) < 34 && l > bl * .72;            // greyish shadow of the paper
+    var id = g.getImageData(0, 0, w, h), d = id.data, n = w * h, i, p, x, y;
+    var GX = 12, GY = Math.max(6, Math.round(12 * h / w)), cw = w / GX, ch = h / GY;
+    var PR = new Float32Array(GX * GY), PG = new Float32Array(GX * GY), PB = new Float32Array(GX * GY), PL = new Float32Array(GX * GY);
+    for (var gy = 0; gy < GY; gy++) for (var gx = 0; gx < GX; gx++) {
+      var lums = [], xs = Math.floor(gx * cw), xe = Math.min(w, Math.ceil((gx + 1) * cw)), ys = Math.floor(gy * ch), ye = Math.min(h, Math.ceil((gy + 1) * ch));
+      var step2 = Math.max(1, Math.floor(Math.min(xe - xs, ye - ys) / 14));
+      for (y = ys; y < ye; y += step2) for (x = xs; x < xe; x += step2) { p = (y * w + x) * 4; lums.push([.299 * d[p] + .587 * d[p + 1] + .114 * d[p + 2], p]); }
+      lums.sort(function (a2, b2) { return a2[0] - b2[0]; });
+      var top2 = lums.slice(Math.floor(lums.length * .8)), r = 0, gg2 = 0, bb2 = 0;   /* the brightest fifth = paper */
+      top2.forEach(function (q) { r += d[q[1]]; gg2 += d[q[1] + 1]; bb2 += d[q[1] + 2]; });
+      var k = gy * GX + gx, m = top2.length || 1;
+      PR[k] = r / m; PG[k] = gg2 / m; PB[k] = bb2 / m; PL[k] = .299 * PR[k] + .587 * PG[k] + .114 * PB[k];
     }
-    var removed = new Uint8Array(n), stack = new Int32Array(n), top = 0;
-    function push(p) { if (!removed[p] && paper(p)) { removed[p] = 1; stack[top++] = p; } }
-    for (i = 0; i < w; i++) { push(i); push((h - 1) * w + i); }
-    for (i = 0; i < h; i++) { push(i * w); push(i * w + w - 1); }
-    while (top) {
-      p = stack[--top]; var x = p % w;
-      if (x > 0) push(p - 1); if (x < w - 1) push(p + 1);
-      if (p >= w) push(p - w); if (p < n - w) push(p + w);
+    function cell(arr, fx, fy) {                  /* smooth paper colour between grid cells */
+      var ax = Math.max(0, Math.min(GX - 1.001, fx - .5)), ay = Math.max(0, Math.min(GY - 1.001, fy - .5));
+      var x0 = Math.floor(ax), y0 = Math.floor(ay), tx = ax - x0, ty = ay - y0, x1 = Math.min(GX - 1, x0 + 1), y1 = Math.min(GY - 1, y0 + 1);
+      return (arr[y0 * GX + x0] * (1 - tx) + arr[y0 * GX + x1] * tx) * (1 - ty) + (arr[y1 * GX + x0] * (1 - tx) + arr[y1 * GX + x1] * tx) * ty;
     }
+    var keep = new Uint8Array(n);
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      i = y * w + x; p = i * 4;
+      var fx = x / cw, fy = y / ch, pr = cell(PR, fx, fy), pg = cell(PG, fx, fy), pb = cell(PB, fx, fy), pl = cell(PL, fx, fy);
+      var R0 = d[p], G0 = d[p + 1], B0 = d[p + 2], L = .299 * R0 + .587 * G0 + .114 * B0;
+      var dist = Math.abs(R0 - pr) + Math.abs(G0 - pg) + Math.abs(B0 - pb);
+      var sat = Math.max(R0, G0, B0) - Math.min(R0, G0, B0);
+      var paper = dist < 60 || (sat < 38 && L > pl * .74);  /* paper, or a grey shadow on the paper */
+      keep[i] = paper ? 0 : 1;
+    }
+    /* connected pieces of the drawing */
+    var lab = new Int32Array(n), stack = new Int32Array(n), sizes = [0], edgeHit = [false], top = 0, cur = 0;
+    for (i = 0; i < n; i++) {
+      if (!keep[i] || lab[i]) continue;
+      cur++; sizes.push(0); edgeHit.push(false); lab[i] = cur; stack[top++] = i;
+      while (top) {
+        p = stack[--top]; sizes[cur]++; x = p % w; y = (p / w) | 0;
+        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) edgeHit[cur] = true;
+        if (x > 0 && keep[p - 1] && !lab[p - 1]) { lab[p - 1] = cur; stack[top++] = p - 1; }
+        if (x < w - 1 && keep[p + 1] && !lab[p + 1]) { lab[p + 1] = cur; stack[top++] = p + 1; }
+        if (y > 0 && keep[p - w] && !lab[p - w]) { lab[p - w] = cur; stack[top++] = p - w; }
+        if (y < h - 1 && keep[p + w] && !lab[p + w]) { lab[p + w] = cur; stack[top++] = p + w; }
+      }
+    }
+    var best = 0; for (i = 1; i <= cur; i++) if (!best || sizes[i] > sizes[best]) best = i;
+    if (!best) return null;
+    var okLab = new Uint8Array(cur + 1); okLab[best] = 1;
+    for (i = 1; i <= cur; i++) if (i !== best && !edgeHit[i] && sizes[i] > sizes[best] * .04) okLab[i] = 1;
     var kept = 0, rows = new Int32Array(h), cols = new Int32Array(w);
     for (p = 0; p < n; p++) {
-      if (removed[p]) { d[p * 4 + 3] = 0; continue; }
+      if (!okLab[lab[p]]) { d[p * 4 + 3] = 0; continue; }
       kept++; rows[(p / w) | 0]++; cols[p % w]++;
     }
+    /* paper fully enclosed by the drawing (e.g. the white of an eye) is part of the creature */
+    var outside = new Uint8Array(n); top = 0;
+    function pushO(q) { if (!outside[q] && !okLab[lab[q]]) { outside[q] = 1; stack[top++] = q; } }
+    for (i = 0; i < w; i++) { pushO(i); pushO((h - 1) * w + i); }
+    for (i = 0; i < h; i++) { pushO(i * w); pushO(i * w + w - 1); }
+    while (top) { p = stack[--top]; x = p % w; if (x > 0) pushO(p - 1); if (x < w - 1) pushO(p + 1); if (p >= w) pushO(p - w); if (p < n - w) pushO(p + w); }
+    for (p = 0; p < n; p++) if (!outside[p] && !okLab[lab[p]]) { d[p * 4 + 3] = 255; kept++; rows[(p / w) | 0]++; cols[p % w]++; }
     var frac = kept / n;
     if (frac < .015 || frac > .92) return null;           // nothing (or everything) left: not a drawing on paper
     /* soften the edge one pixel deep */
     for (p = 0; p < n; p++) {
-      if (removed[p]) continue; var xx = p % w;
-      if ((xx > 0 && removed[p - 1]) || (xx < w - 1 && removed[p + 1]) || (p >= w && removed[p - w]) || (p < n - w && removed[p + w])) d[p * 4 + 3] = 150;
+      if (!outside[p] && d[p * 4 + 3]) {
+        var xx = p % w;
+        if ((xx > 0 && outside[p - 1]) || (xx < w - 1 && outside[p + 1]) || (p >= w && outside[p - w]) || (p < n - w && outside[p + w])) d[p * 4 + 3] = 150;
+      }
     }
     g.putImageData(id, 0, 0);
-    var minR = Math.max(2, w * .01), minC = Math.max(2, h * .01), y0 = 0, y1 = h - 1, x0 = 0, x1 = w - 1;
-    while (y0 < h && rows[y0] < minR) y0++; while (y1 > y0 && rows[y1] < minR) y1--;
-    while (x0 < w && cols[x0] < minC) x0++; while (x1 > x0 && cols[x1] < minC) x1--;
+    var y0 = 0, y1 = h - 1, x0 = 0, x1 = w - 1;
+    while (y0 < h && !rows[y0]) y0++; while (y1 > y0 && !rows[y1]) y1--;
+    while (x0 < w && !cols[x0]) x0++; while (x1 > x0 && !cols[x1]) x1--;
     if (x1 - x0 < 10 || y1 - y0 < 10) return null;
     var out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
     out.getContext('2d').drawImage(src, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
@@ -1191,7 +1329,6 @@
     g.drawImage(src, (340 - src.width * k) / 2 + 10, (220 - src.height * k) / 2, src.width * k, src.height * k);
     g.restore();
     g.lineJoin = 'round';
-    fishShape(g); g.lineWidth = 9; g.strokeStyle = '#fff'; g.stroke();
     fishShape(g); g.lineWidth = 3; g.strokeStyle = '#153F27'; g.stroke();
     g.fillStyle = '#fff'; g.beginPath(); g.arc(284, 92, 15, 0, 7); g.fill();
     g.lineWidth = 3; g.stroke();
@@ -1783,7 +1920,7 @@
       th.className = 'th'; c.style.height = Math.round(24 * sizeOf(at)) + 'px'; c.setAttribute('aria-hidden', 'true');
       if (fk.see < 1) c.style.opacity = fk.see;
       th.appendChild(c); li.appendChild(th);
-      [['lvn', TXT.lvl.replace('{n}', s + 1)], ['b', TXT.stages[s]], ['meal', at ? TXT.from.replace('{n}', at) : TXT.start], ['look', TXT.looks[s]]].forEach(function (p) {
+      [['lvn', TXT.lvl.replace('{n}', s + 1)], ['b', TXT.stages[s]], ['meal', at ? TXT.from.replace('{n}', at) : TXT.start], ['look', TXT.looks[s]], ['look', TXT.eats + TXT.foods[foodTier(s)]]].forEach(function (p) {
         var e = document.createElement(p[0] === 'b' ? 'b' : 'span'); if (p[0] !== 'b') e.className = p[0]; e.textContent = p[1]; li.appendChild(e);
       });
       ol.appendChild(li);
@@ -1826,7 +1963,7 @@
   }
   function cloudFish(row, img) {
     var f = makeFish(img, row.name, row.id, row.fed, row.kind);
-    f.cloud = true; f.canDelete = cloud.manage || row.created_by === cloud.uid; f.born = Date.parse(row.created_at) || Date.now();
+    f.cloud = true; f.canDelete = !!cloud.manage; f.born = Date.parse(row.created_at) || Date.now();
     return f;
   }
   function loadLocal() {
@@ -1850,6 +1987,7 @@
     cloud.current = cid;
     var t = cloud.tanks.filter(function (x) { return x.id === cid; })[0];
     cloud.manage = !!(t && t.can_manage);
+    pellets = []; applyEdit();
     try { localStorage.setItem('pollan-tank', cid); } catch (e) {}
     return loadClass(cid).then(function (list) { if (cloud.current === cid) show(list); });
   }
