@@ -63,9 +63,9 @@
     .field .err[hidden]{display:none}
     .levels .note{margin:-.3rem 0 .8rem}
     .lv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
-    .lv li{background:var(--mist);border-radius:14px;padding:.7rem .5rem;display:grid;gap:.1rem;justify-items:center;align-content:start;text-align:center}
-    .lv .th{min-height:62px;display:grid;place-items:center}
-    .lv canvas{width:auto;display:block}
+    .lv li{min-width:0;overflow:hidden;background:var(--mist);border-radius:14px;padding:.7rem .5rem;display:grid;gap:.1rem;justify-items:center;align-content:start;text-align:center}
+    .lv .th{height:96px;display:grid;place-items:center}
+    .lv canvas{width:auto;max-width:100%;object-fit:contain;display:block}
     .lv .lvn{font-size:.75rem;font-weight:700;color:var(--leaf);text-transform:uppercase;letter-spacing:.03em}
     .lv b{color:var(--forest);font-family:"Bricolage Grotesque",sans-serif;font-size:1rem}
     .lv .meal{font-size:.8125rem;font-weight:600;color:var(--forest)}
@@ -344,7 +344,7 @@
     </form>
   </dialog>
 
-  <script src="aquarium.js?v=20261206f"></script>
+  <script src="aquarium.js?v=20261206g"></script>
   <script src="wheel.js?v=20261206b"></script>
 </body>
 </html>

@@ -2254,11 +2254,12 @@
       var li = document.createElement('li'), th = document.createElement('span'), c = fk.img;
       th.className = 'th';
       if (s >= 10) {                                /* ranks: draw the glow, lights and crown around the fish */
-        var bw = c.width, bh = c.height, px = bw * .4, pt = bh * (s >= 17 ? .8 : .4), pb = bh * .4, cc = document.createElement('canvas');
+        var bw = c.width, bh = c.height, px = bw * .28, pt = bh * (s >= 17 ? .65 : .4), pb = bh * .4, cc = document.createElement('canvas');
         cc.width = Math.round(bw + px * 2); cc.height = Math.round(bh + pt + pb);
         var cg = cc.getContext('2d'), gf = { x: px + bw / 2, y: pt + bh / 2, w: bw, h: bh, left: false, ph: 1, id: 'level-chart' };
         glory(cg, gf, s, 1.2, true); cg.drawImage(c, px, pt); glory(cg, gf, s, 1.2, false);
-        c = cc; c.style.height = Math.round(24 * sizeOf(at) * cc.height / bh) + 'px';   /* the fish itself keeps its real size */
+        /* every picture area is the same height so the cards' text lines up; narrow cards shrink it to fit */
+        c = cc; c.style.height = Math.min(96, Math.round(24 * sizeOf(at) * cc.height / bh)) + 'px';
       } else c.style.height = Math.round(24 * sizeOf(at)) + 'px';
       c.setAttribute('aria-hidden', 'true');
       if (fk.see < 1) c.style.opacity = fk.see;
