@@ -12,7 +12,7 @@
     howTitle: 'How to play', h1b: 'Add', h1t: 'Pick one of 50 sea creatures, draw your own, or snap a photo of a drawing on paper.',
     h2b: 'Feed', h2t: 'Tap the water to drop food; creatures take turns so everyone eats evenly. To feed one creature, tap it and press "Feed". As they grow the food changes: pellets, then shrimp, then little fish.',
     h3b: 'Evolve', h3t: 'Eat enough and a creature evolves: it changes, starts small and grows again. Each evolution takes longer.',
-    h4b: 'Care', h4t: 'Tap a creature to see its stage, feed it, rename it or release it.', feedOne: 'Feed',
+    closeCard: 'Close', h4b: 'Care', h4t: 'Tap a creature to see its stage, feed it, rename it or release it.', feedOne: 'Feed',
     viewOnly: 'You are viewing the class tank. Only teachers can add, feed or rename creatures.',
     privacy: 'The on-device tank stays on your phone. A class tank is seen only by that class\'s teachers and parents.',
     photoTip: 'Tip: draw on white paper with the head facing right, and shoot straight down in good light.',
@@ -69,6 +69,7 @@
     document.documentElement.lang = 'en';
     document.title = 'Pollan Aquarium | Pollan Academy';
     document.querySelectorAll('[data-t]').forEach(function (el) { var k = el.getAttribute('data-t'); if (EN[k]) el.textContent = EN[k]; });
+    document.getElementById('pop-close').setAttribute('aria-label', EN.closeCard);
   }
 
   /* ---------- canvas setup ---------- */
@@ -944,7 +945,7 @@
   var last = 0, running = true;
   /* the three foods: a round pellet, a little pink shrimp, a little silver fish */
   function drawFood(p, time) {
-    var a = Math.min(1, (p.owner ? 45 : 40) - p.age);              /* fade out instead of popping away */
+    var a = Math.min(1, (p.mine ? 90 : p.owner ? 45 : 40) - p.age);              /* fade out instead of popping away */
     ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.translate(p.x, p.y);
     if (p.food === 'fish') {
       var wag = Math.sin(time * 14 + p.s);
@@ -1018,6 +1019,7 @@
     if (minT === Infinity) minT = 0;
     hungry.forEach(function (f) { if (f.turns == null) f.turns = minT; });   /* newcomers join the current round */
     var taken = [];
+    pellets = pellets.filter(function (p) { return !p.mine || (fish.indexOf(p.owner) >= 0 && p.owner.fed < MAX_FED); });
     pellets.forEach(function (p) {
       if (p.owner && fish.indexOf(p.owner) >= 0 && p.owner.fed < MAX_FED) { taken.push(p.owner); if (!p.food) p.food = FOODS[foodTier(stageOf(p.owner.fed))]; }
       else p.owner = null;
@@ -1032,15 +1034,18 @@
       if (pick) { p.owner = pick; taken.push(pick); if (!p.food || p.age < 1) p.food = FOODS[foodTier(stageOf(pick.fed))]; }
     });
     pellets = pellets.filter(function (p) {
-      if (p.age < (p.owner ? 45 : 40)) return true;
-      if (p.owner) p.owner.turns = (p.owner.turns || 0) + 1;   /* could not catch it: skip this turn */
+      if (p.age < (p.mine ? 90 : p.owner ? 45 : 40)) return true;
+      if (p.owner && !p.mine) p.owner.turns = (p.owner.turns || 0) + 1;   /* could not catch it: skip this turn */
       return false;
     });
     stepFx(dt);
 
     fish.forEach(function (f) {
       var target = null, excited = false, tx, ty;
-      pellets.forEach(function (p) { if (p.owner === f && (!target || p.age > target.age)) target = p; });
+      pellets.forEach(function (p) {
+        if (p.owner !== f) return;
+        if (!target || (p.mine && !target.mine) || (p.mine === target.mine && p.age > target.age)) target = p;
+      });
       if (target) { tx = target.x; ty = target.y; excited = true; f.tdepth = .85; f.hurry = Math.min(1.7, 1 + target.age * .07); }
       else { f.t -= dt; if (f.t <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < 24) pickTarget(f); tx = f.tx; ty = f.ty; }
       var hh = f.h * (f.ds || 1);
@@ -1089,7 +1094,7 @@
       f.depth += (f.tdepth - f.depth) * Math.min(1, dt * .35);
       f.pulse = Math.max(0, f.pulse - dt * 2);
       if (target && Math.hypot(target.x - f.x - f.dir * f.w * f.ds * .35, target.y - f.y) < hh * .55 + 8) {
-        pellets.splice(pellets.indexOf(target), 1); f.pulse = 1; f.lastAte = time; f.turns = (f.turns || 0) + 1; burst(f.x + f.dir * f.w * f.ds * .4, f.y); feed(f);
+        pellets.splice(pellets.indexOf(target), 1); f.pulse = 1; f.lastAte = time; if (!target.mine) f.turns = (f.turns || 0) + 1; burst(f.x + f.dir * f.w * f.ds * .4, f.y); feed(f);
       }
     });
   }
@@ -1156,6 +1161,7 @@
     for (var i = fish.length - 1; i >= 0; i--) {
       var f = fish[i];
       if (Math.abs(x - f.x) < f.w * (f.ds || 1) / 2 + 8 && Math.abs(y - f.y) < f.h * (f.ds || 1) / 2 + 8) {
+        if (pop.fish === f) { hidePop(); return; }      /* tap the same creature again to close its card */
         pop.fish = f; pop.hidden = false; showPopInfo(f); placePop();
         document.getElementById('pop-remove').hidden = f.canDelete === false || !canEdit();
         document.getElementById('pop-rename').hidden = f.canDelete === false || !canEdit();
@@ -1163,7 +1169,7 @@
         f.pulse = 1; f.vx += f.dir * 140; return;
       }
     }
-    hidePop();
+    if (pop.fish) { hidePop(); return; }            /* first tap on the water just closes the card */
     if (!canEdit()) return;                          /* class tank: only teachers feed */
     pellets.push({ x: x, y: Math.min(y, SAND() - 6), s: Math.random() * 6, age: 0 });
     fx.push({ type: 'ring', x: x, y: y, life: 1 });
@@ -1171,11 +1177,15 @@
   /* feed one chosen creature: the food lands just above it and nobody else may take it */
   document.getElementById('pop-feed').addEventListener('click', function () {
     var f = pop.fish; if (!f || !canEdit()) return;
-    pellets.forEach(function (p) { if (p.owner === f) p.owner = null; });
     var x = Math.max(16, Math.min(W - 16, f.x + (Math.random() - .5) * 20)), y = Math.max(16, f.y - f.h * (f.ds || 1) / 2 - 30);
-    pellets.push({ x: x, y: y, s: Math.random() * 6, age: 0, owner: f });
+    pellets.push({ x: x, y: y, s: Math.random() * 6, age: 0, owner: f, mine: true });
     fx.push({ type: 'ring', x: x, y: y, life: 1 });
     f.pulse = 1;
+  });
+  document.getElementById('pop-close').addEventListener('click', hidePop);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop.fish) hidePop(); });
+  document.addEventListener('pointerdown', function (e) {   /* tap anywhere outside the tank closes the card */
+    if (pop.fish && !e.target.closest('.tank-wrap') && !e.target.closest('dialog')) hidePop();
   });
   /* class tanks: teachers edit; everyone else (parents, admins) only watches */
   function canEdit() { return !cloud || !cloud.current || !!cloud.manage; }
