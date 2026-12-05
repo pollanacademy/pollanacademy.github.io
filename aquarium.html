@@ -32,7 +32,35 @@
     .how .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--forest);font:800 .95rem "Bricolage Grotesque",sans-serif;display:grid;place-items:center}
     .how p{margin:.2rem 0 0;color:var(--muted);font-size:.9375rem}
     .how b{color:var(--forest)}
-    .levels{grid-column:1/-1}
+    .layout{display:grid;gap:1.25rem;align-items:start}
+    .main-col{min-width:0}
+    .side{display:grid;gap:1rem;align-content:start}
+    @media (min-width:980px){.layout{grid-template-columns:minmax(0,1fr) 320px}.side{position:sticky;top:1rem}}
+    .levels{margin-top:1.5rem}
+    .wheel-box{position:relative;width:100%;max-width:300px;margin:0 auto}
+    #wheel{display:block;width:100%;height:auto;aspect-ratio:1;cursor:pointer;touch-action:manipulation}
+    .wheel-actions{display:grid;grid-template-columns:1fr auto;gap:.5rem;margin-top:.8rem}
+    .wheel-actions #wheel-spin{grid-column:1/-1}
+    .wheel-actions .btn{padding:0 .8rem}
+    .wheel-actions .icon-only{width:48px;padding:0}
+    .wheel-actions .icon-only[hidden]{display:none}
+    .wheel-opt{display:flex;align-items:center;gap:.55rem;margin-top:.5rem;min-height:44px;font-size:.9rem;color:var(--muted);cursor:pointer}
+    .wheel-opt input{width:20px;height:20px;accent-color:var(--leaf);flex:none}
+    .wheel-win{position:absolute;inset:16% 4%;display:grid;place-content:center;justify-items:center;gap:.45rem;text-align:center;background:rgba(255,255,255,.97);border-radius:20px;box-shadow:0 14px 34px -12px rgba(0,0,0,.45),0 0 0 3px #F7D038;padding:1rem;animation:winIn .4s cubic-bezier(.2,1.5,.4,1)}
+    .wheel-win[hidden]{display:none}
+    .wheel-win .lbl{margin:0;font-weight:700;color:var(--leaf);font-size:.95rem}
+    .wheel-win .txt{margin:0;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;color:var(--forest);font-size:clamp(1.3rem,4vw,2rem);line-height:1.15;overflow-wrap:anywhere}
+    @keyframes winIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+    @media (prefers-reduced-motion:reduce){.wheel-win{animation:none}}
+    .wheel-card:fullscreen{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:0;background:var(--mist);padding:1.5rem}
+    .wheel-card:fullscreen h2{font-size:2rem}
+    .wheel-card:fullscreen .wheel-box{max-width:min(74vh,92vw)}
+    .wheel-card:fullscreen .wheel-actions,.wheel-card:fullscreen .wheel-opt{width:min(74vh,92vw)}
+    .wheel-card:fullscreen .wheel-win .txt{font-size:clamp(2rem,7vw,4.5rem)}
+    .field textarea{width:100%;min-height:220px;border-radius:12px;border:1.5px solid #C9DCCF;padding:.7rem .9rem;font:500 1rem/1.5 "Be Vietnam Pro",sans-serif;color:var(--ink);resize:vertical}
+    .field textarea:focus-visible{outline:3px solid var(--sprout);outline-offset:2px}
+    .field .err{margin:.35rem 0 0;color:#A32020;font-size:.875rem;font-weight:600}
+    .field .err[hidden]{display:none}
     .levels .note{margin:-.3rem 0 .8rem}
     .lv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
     .lv li{background:var(--mist);border-radius:14px;padding:.7rem .5rem;display:grid;gap:.1rem;justify-items:center;align-content:start;text-align:center}
@@ -141,7 +169,6 @@
 
   <main>
     <h1 data-t="title">Bể cá Pollan</h1>
-    <p class="lead" data-t="lead">Nuôi sinh vật biển của riêng bạn: thả vào bể, cho ăn và xem chúng lớn lên qua 10 lần tiến hoá.</p>
 
     <div class="tankbar" id="tankbar" hidden>
       <label for="tank-class" data-t="classTank">Bể cá của lớp</label>
@@ -150,6 +177,8 @@
     <p class="login-note" id="login-note" hidden><span data-t="localNote">Đây là bể riêng trên máy này.</span> <a href="portal.html" data-t="loginLink">Đăng nhập để vào bể cá của lớp →</a></p>
     <p class="view-note" id="view-note" hidden data-t="viewOnly">Bạn đang xem bể của lớp. Chỉ giáo viên mới thêm, cho ăn hoặc đổi tên sinh vật.</p>
 
+    <div class="layout">
+    <div class="main-col">
     <div class="tank-wrap">
       <canvas id="tank" aria-label="Bể cá" role="img"></canvas>
       <span class="count" id="count"></span>
@@ -197,27 +226,41 @@
       </div>
     </div>
 
-    <div class="info">
-      <section class="card" aria-labelledby="how-title">
-        <h2 id="how-title" data-t="howTitle">Cách chơi</h2>
-        <ol class="how">
-          <li><span class="n" aria-hidden="true">1</span><p><b data-t="h1b">Thêm</b> <span data-t="h1t">Chọn 1 trong hơn 100 sinh vật biển, tự vẽ, hoặc chụp ảnh bức vẽ trên giấy.</span></p></li>
-          <li><span class="n" aria-hidden="true">2</span><p><b data-t="h2b">Cho ăn</b> <span data-t="h2t">Chạm vào nước để thả mồi, các bạn lần lượt ăn theo lượt nên ai cũng được ăn đều. Muốn cho một bạn ăn riêng, chạm vào bạn ấy rồi bấm “Cho ăn”. Lớn lên, thức ăn cũng đổi: mồi viên, rồi tôm, rồi cá nhỏ.</span></p></li>
-          <li><span class="n" aria-hidden="true">3</span><p><b data-t="h3b">Tiến hoá</b> <span data-t="h3t">Ăn đủ thì tiến hoá, rồi bắt đầu nhỏ lại và lớn dần. Lần sau lâu hơn lần trước.</span></p></li>
-          <li><span class="n" aria-hidden="true">4</span><p><b data-t="h4b">Chăm sóc</b> <span data-t="h4t">Chạm vào sinh vật để xem cấp độ, đổi tên hoặc thả về biển.</span></p></li>
-        </ol>
-        <p class="note" data-t="privacy">Bể trên máy chỉ lưu trong điện thoại của bạn. Bể của lớp chỉ thầy cô và phụ huynh trong lớp xem được.</p>
-      </section>
+    </div>
+    <aside class="side" aria-label="Bảng xếp hạng và vòng quay">
       <section class="card" aria-labelledby="board-title">
         <h2 id="board-title" data-t="boardTitle">Bảng xếp hạng</h2>
         <ol id="board" class="board-list"></ol>
       </section>
-      <section class="card levels" aria-labelledby="lv-title">
-        <h2 id="lv-title" data-t="lvTitle">Bảng cấp độ</h2>
-        <p class="note" data-t="lvNote">Mỗi bữa ăn giúp sinh vật lớn thêm một chút. Đủ bữa thì lên cấp: to hơn và đổi hình dạng.</p>
-        <ol class="lv" id="levels"></ol>
+      <section class="card wheel-card" id="wheel-card" aria-labelledby="wheel-title">
+        <h2 id="wheel-title">Vòng quay may mắn</h2>
+        <div class="wheel-box">
+          <canvas id="wheel" role="img" aria-label="Vòng quay may mắn"></canvas>
+          <div class="wheel-win" id="wheel-win" hidden>
+            <p class="lbl" id="wheel-win-lbl">Trúng rồi!</p>
+            <p class="txt" id="wheel-win-txt"></p>
+            <button class="btn btn-ghost btn-sm" id="wheel-win-ok" type="button">OK</button>
+          </div>
+        </div>
+        <p class="visually-hidden" id="wheel-live" aria-live="polite"></p>
+        <div class="wheel-actions">
+          <button class="btn btn-primary" id="wheel-spin" type="button">Quay</button>
+          <button class="btn btn-ghost" id="wheel-edit" type="button">Sửa nội dung</button>
+          <button class="btn btn-ghost icon-only" id="wheel-full" type="button" aria-label="Toàn màn hình" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+        </div>
+        <label class="wheel-opt"><input type="checkbox" id="wheel-remove"> <span id="wheel-remove-lbl">Bỏ ô đã trúng khỏi vòng quay</span></label>
       </section>
-    </div>  </main>
+    </aside>
+    </div>
+
+    <section class="card levels" aria-labelledby="lv-title">
+      <h2 id="lv-title" data-t="lvTitle">Bảng cấp độ</h2>
+      <p class="note" data-t="lvNote">Mỗi bữa ăn giúp sinh vật lớn thêm một chút. Đủ bữa thì lên cấp: to hơn và đổi hình dạng.</p>
+      <ol class="lv" id="levels"></ol>
+    </section>
+  </main>
 
   <dialog id="dlg" aria-labelledby="dlg-title">
     <form class="dlg" method="dialog" id="dlg-form">
@@ -293,6 +336,24 @@
     </form>
   </dialog>
 
-  <script src="aquarium.js?v=20261205v"></script>
+  <dialog id="wheel-dlg" aria-labelledby="wheel-dlg-title">
+    <form class="dlg" method="dialog" id="wheel-form">
+      <h2 id="wheel-dlg-title">Sửa vòng quay</h2>
+      <div class="field">
+        <label for="wheel-items" id="wheel-items-lbl">Mỗi dòng là một ô</label>
+        <textarea id="wheel-items" rows="10" aria-describedby="wheel-items-help wheel-items-err"></textarea>
+        <p class="note" id="wheel-items-help">Tối đa 40 ô, mỗi ô tối đa 40 chữ. Ví dụ: tên học sinh hoặc phần thưởng.</p>
+        <p class="err" id="wheel-items-err" role="alert" hidden></p>
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost" id="wheel-reset" type="button">Mặc định</button>
+        <button class="btn btn-ghost" value="cancel" type="submit" formnovalidate id="wheel-cancel">Huỷ</button>
+        <button class="btn btn-primary" id="wheel-save" type="button">Lưu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="aquarium.js?v=20261206a"></script>
+  <script src="wheel.js?v=20261206b"></script>
 </body>
 </html>
