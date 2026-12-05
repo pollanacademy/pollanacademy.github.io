@@ -28,9 +28,15 @@
   };
   var VI_TXT = { count: '{n} chú cá', tank: 'Bể cá', fish: 'Cá', saved: 'bo-ca-pollan.png', err: 'Không đọc được ảnh này. Hãy thử ảnh khác.', upErr: 'Chưa thả được cá vào bể lớp. Kiểm tra mạng rồi thử lại.', meals: '{n} lần ăn', noMeals: 'Chưa có cá nào được cho ăn.', empty: 'Hãy vẽ một chú cá trước nhé!' };
   var EN_TXT = { count: '{n} fish', tank: 'Fish tank', fish: 'Fish', saved: 'pollan-aquarium.png', err: 'Could not read this photo. Please try another.', upErr: 'Could not add the fish to the class tank. Check your connection and try again.', meals: '{n} meals', noMeals: 'No fish has been fed yet.', empty: 'Draw a fish first!' };
-  VI_TXT.grew = 'Tiến hoá:'; VI_TXT.bigger = 'Lớn hơn!'; VI_TXT.stages = ['Ấu trùng', 'Sơ sinh', 'Bé con', 'Nhóc', 'Thiếu niên', 'Trưởng thành', 'To lớn', 'Đầu đàn', 'Lão làng', 'Khổng lồ'];
+  VI_TXT.grew = 'Lên'; VI_TXT.lvl = 'Cấp {n}';
+  VI_TXT.stages = ['Ấu trùng', 'Cá bột', 'Cá hương', 'Cá giống', 'Cá non', 'Cá trưởng thành', 'Cá lớn', 'Cá đầu đàn', 'Cá lão luyện', 'Cá khổng lồ'];
+  VI_TXT.looks = ['Nhỏ xíu, nhạt màu, hơi trong suốt', 'Màu đậm dần', 'Mọc đốm', 'Nhiều đốm, vây dài ra', 'Có sọc', 'Lưng sẫm màu', 'Vảy lấp lánh', 'Vây dài, bơi khoẻ', 'Chấm phát sáng', 'To nhất bể'];
+  VI_TXT.from = 'từ {n} bữa'; VI_TXT.start = 'lúc mới thả';
   VI_TXT.prog = '{a}/{b} bữa'; VI_TXT.maxed = 'Cấp cao nhất!';
-  EN_TXT.grew = 'Evolved:'; EN_TXT.bigger = 'Bigger!'; EN_TXT.stages = ['Larva', 'Newborn', 'Baby', 'Juvenile', 'Teen', 'Adult', 'Big', 'Leader', 'Elder', 'Giant'];
+  EN_TXT.grew = 'Up to'; EN_TXT.lvl = 'Level {n}';
+  EN_TXT.stages = ['Larva', 'Fry', 'Fingerling', 'Juvenile', 'Young fish', 'Adult', 'Big fish', 'School leader', 'Veteran', 'Giant'];
+  EN_TXT.looks = ['Tiny, pale, a little see-through', 'Colour fills in', 'Spots appear', 'More spots, longer fins', 'Stripes', 'Dark back', 'Shiny scales', 'Long fins, strong swimmer', 'Glowing dots', 'Biggest in the tank'];
+  EN_TXT.from = 'from {n} meals'; EN_TXT.start = 'when added';
   EN_TXT.prog = '{a}/{b} meals'; EN_TXT.maxed = 'Top level!';
   VI_TXT.pickName = 'Tên (không bắt buộc)'; EN_TXT.pickName = 'Name (optional)';
   VI_TXT.age = 'Bể đã sống {n} ngày'; EN_TXT.age = 'Tank age: {n} days'; EN_TXT.age1 = 'Tank age: 1 day';
@@ -41,16 +47,16 @@
   VI_TXT.emptyA = 'Bể đang trống!'; VI_TXT.emptyB = 'Bấm “Thêm sinh vật biển” hoặc “Tự vẽ” bên dưới';
   EN_TXT.emptyA = 'The tank is empty!'; EN_TXT.emptyB = 'Tap “Add a sea creature” or “Draw” below';
   var TXT = lang === 'en' ? EN_TXT : VI_TXT;
-  /* 10 evolutions; each one takes more meals than the last (3, 5, 7, 10, 15, 20, 30, 40, 70).
-     Inside an evolution a creature grows in 3 size steps (start, 1/3, 2/3 of the way), then on
-     evolving it starts again at the smallest size. Early stages are pale and see-through;
-     colour fills in and swimming gets stronger with each evolution. */
-  var STAGE_AT = [0, 3, 8, 15, 25, 40, 60, 90, 130, 200], STEP_SIZE = [1, 1.45, 1.95];
-  function stepOf(fed) {
-    var s = stageOf(fed); if (s >= STAGE_AT.length - 1) return 2;
+  /* 10 levels; each one takes more meals than the last (3, 5, 7, 10, 15, 20, 30, 40, 70).
+     Creatures grow slowly: every meal adds a tiny bit of size and each level is a little bigger
+     than the one before (from 1x as a larva to 2.4x at the top). Each level also changes the look. */
+  var STAGE_AT = [0, 3, 8, 15, 25, 40, 60, 90, 130, 200];
+  function sizeOf(fed) {
+    var s = stageOf(fed); if (s >= STAGE_AT.length - 1) return 2.4;
     var p = ((fed || 0) - STAGE_AT[s]) / (STAGE_AT[s + 1] - STAGE_AT[s]);
-    return p >= 2 / 3 ? 2 : p >= 1 / 3 ? 1 : 0;
+    return 1 + .155 * (s + p);
   }
+  function levelName(s) { return TXT.lvl.replace('{n}', s + 1) + ' · ' + TXT.stages[s]; }
   var MAX_FED = STAGE_AT[STAGE_AT.length - 1];
   function stageOf(fed) { var s = 0; for (var i = 1; i < STAGE_AT.length; i++) if ((fed || 0) >= STAGE_AT[i]) s = i; return s; }
   if (lang === 'en') {
@@ -82,7 +88,7 @@
   var SAND = function () { return H - Math.max(26, H * .07); };
   function sizeFish(f) {
     /* every fish starts small and grows in stages (see STAGE_AT) */
-    var base = Math.max(46, Math.min(72, W * .12)) * STEP_SIZE[stepOf(f.fed)];
+    var base = Math.max(46, Math.min(72, W * .12)) * sizeOf(f.fed);
     var ar = f.img.height / f.img.width;
     f.w = base; f.h = base * ar;
     if (f.h > base * .9) { f.h = base * .9; f.w = f.h / ar; }
@@ -154,7 +160,7 @@
     return function () { h += 0x6D2B79F5; var t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
   function makeFish(img, name, id, fed, kind) {
-    var sprite = shade(sticker(img));
+    var sprite = shade(edge(img));
     var f = { img: sprite, rig: rig(sprite), kind: kind || 'swim', name: name || '', id: id || null, fed: fed || 0,
       born: (/^f\d{12,}$/.test(id || '') ? +String(id).slice(1) : Date.now()),
       x: Math.random() * (W || 300), y: 60 + Math.random() * ((H || 300) * .6),
@@ -348,7 +354,7 @@
       var nx = (Hh[i - 1] - Hh[i + 1]) * .5, ny = (Hh[i - W2] - Hh[i + W2]) * .5, nz = 1, nl = Math.hypot(nx, ny, nz);
       nx /= nl; ny /= nl; nz /= nl;
       var dif = Math.max(0, nx * lx + ny * ly + nz * lz), spec = Math.pow(Math.max(0, nx * hx + ny * hy + nz * hz), 28);
-      var k = Math.min(1, D[i] / 6);                      /* keep the white sticker edge crisp */
+      var k = Math.min(1, D[i] / 2.5);                    /* soften only the very edge pixels */
       var lit = 1 + k * ((.55 + .62 * dif) * (.8 + .2 * nz) - 1), sp = k * spec * 120, o = i * 4;
       px[o] = Math.min(255, px[o] * lit + sp); px[o + 1] = Math.min(255, px[o + 1] * lit + sp); px[o + 2] = Math.min(255, px[o + 2] * lit + sp);
     }
@@ -892,30 +898,24 @@
     for (var i = 0; i < 9; i++) { var a = Math.random() * 6.28, s = 30 + Math.random() * 60; fx.push({ type: 'spark', x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, rot: Math.random() * 6 }); }
     fx.push({ type: 'plus', x: x, y: y - 10, vy: -40, life: 1 });
   }
-  /* white sticker edge so any drawing reads clearly on the water */
-  function sticker(img) {
-    var pad = 7, c = document.createElement('canvas');
+  /* a little empty space around the creature (no white border: it made creatures look like cut-out pictures) */
+  function edge(img) {
+    var pad = 4, c = document.createElement('canvas');
     c.width = img.width + pad * 2; c.height = img.height + pad * 2;
-    var g = c.getContext('2d');
-    for (var a = 0; a < 16; a++) g.drawImage(img, pad + Math.cos(a * Math.PI / 8) * 5, pad + Math.sin(a * Math.PI / 8) * 5);
-    g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-    g.globalCompositeOperation = 'source-over'; g.drawImage(img, pad, pad);
+    c.getContext('2d').drawImage(img, pad, pad);
     return c;
   }
 
   /* ---------- feeding makes fish grow ---------- */
   function feed(f) {
     if (f.fed >= MAX_FED) return;
-    var before = stageOf(f.fed), stepBefore = stepOf(f.fed);
+    var before = stageOf(f.fed);
     f.fed++; sizeFish(f); updateBoard(); if (pop.fish === f) showPopInfo(f);
     if (stageOf(f.fed) > before) {
       f.pulse = 1;
       for (var k = 0; k < 3 + stageOf(f.fed); k++) burst(f.x + (Math.random() - .5) * f.w, f.y + (Math.random() - .5) * f.h);
       for (var rg = 0; rg < 3; rg++) fx.push({ type: 'ring', x: f.x, y: f.y, life: 1 - rg * .25 });
-      fx.push({ type: 'grew', x: f.x, y: f.y - f.h / 2 - 10, vy: -26, life: 1.6, text: TXT.grew + ' ' + TXT.stages[stageOf(f.fed)] });
-    } else if (stepOf(f.fed) > stepBefore) {
-      f.pulse = 1; burst(f.x, f.y);
-      fx.push({ type: 'grew', x: f.x, y: f.y - f.h / 2 - 10, vy: -26, life: 1.2, text: TXT.bigger });
+      fx.push({ type: 'grew', x: f.x, y: f.y - f.h / 2 - 10, vy: -26, life: 1.6, text: TXT.grew + ' ' + levelName(stageOf(f.fed)) });
     }
     if (f.cloud) cloud.sb.rpc('feed_fish', { f: f.id }).then(function () {});
     else if (f.id) {
@@ -932,7 +932,7 @@
     top.forEach(function (f) {
       var li = document.createElement('li'), sp = document.createElement('span');
       li.textContent = (f.name || TXT.fish) + ' ';
-      sp.textContent = '· ' + TXT.stages[stageOf(f.fed)] + ' · ' + TXT.meals.replace('{n}', f.fed);
+      sp.textContent = '· ' + levelName(stageOf(f.fed)) + ' · ' + TXT.meals.replace('{n}', f.fed);
       li.appendChild(sp); ol.appendChild(li);
     });
   }
@@ -1063,7 +1063,7 @@
   function showPopInfo(f) {
     var s = stageOf(f.fed), more = s < STAGE_AT.length - 1 ? TXT.prog.replace('{a}', f.fed).replace('{b}', STAGE_AT[s + 1]) : TXT.maxed;
     var sm = document.createElement('small');
-    sm.textContent = TXT.stages[s] + ' · ' + more + ' · ' + plural('old', daysSince(f.born || Date.now()));
+    sm.textContent = levelName(s) + ' · ' + more + ' · ' + plural('old', daysSince(f.born || Date.now()));
     popName.textContent = f.name || TXT.fish; popName.appendChild(sm);
   }
   cv.addEventListener('click', function (e) {
@@ -1767,6 +1767,26 @@
     document.getElementById('pname').value = '';
     if (typeof pickDlg.showModal === 'function') pickDlg.showModal(); else pickDlg.setAttribute('open', '');
   });
+
+  /* level chart: the same clownfish drawn at every level, so players see what each level looks like */
+  function buildLevels() {
+    var ol = document.getElementById('levels'); if (!ol) return;
+    var sprite = shade(edge(SPECIES[0][2]())), shared = null;
+    STAGE_AT.forEach(function (at, s) {
+      var fk = { base: sprite, img: sprite, fed: at, id: 'level-chart' };
+      if (shared) fk.inner = shared;
+      growLook(fk); shared = fk.inner || shared;
+      var li = document.createElement('li'), th = document.createElement('span'), c = fk.img;
+      th.className = 'th'; c.style.height = Math.round(24 * sizeOf(at)) + 'px'; c.setAttribute('aria-hidden', 'true');
+      if (fk.see < 1) c.style.opacity = fk.see;
+      th.appendChild(c); li.appendChild(th);
+      [['lvn', TXT.lvl.replace('{n}', s + 1)], ['b', TXT.stages[s]], ['meal', at ? TXT.from.replace('{n}', at) : TXT.start], ['look', TXT.looks[s]]].forEach(function (p) {
+        var e = document.createElement(p[0] === 'b' ? 'b' : 'span'); if (p[0] !== 'b') e.className = p[0]; e.textContent = p[1]; li.appendChild(e);
+      });
+      ol.appendChild(li);
+    });
+  }
+  setTimeout(buildLevels, 400);
 
   /* ---------- save picture ---------- */
   document.getElementById('save').addEventListener('click', function () {
