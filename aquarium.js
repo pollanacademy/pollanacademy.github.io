@@ -42,13 +42,17 @@
   VI_TXT.sky = { night: 'Ban đêm', dawn: 'Bình minh', day: 'Ban ngày', sunset: 'Hoàng hôn' };
   EN_TXT.sky = { night: 'Night', dawn: 'Sunrise', day: 'Daytime', sunset: 'Sunset' };
   VI_TXT.grew = 'Lên'; VI_TXT.lvl = 'Cấp {n}';
-  VI_TXT.stages = ['Ấu trùng', 'Cá bột', 'Cá hương', 'Cá giống', 'Cá non', 'Cá trưởng thành', 'Cá lớn', 'Cá đầu đàn', 'Cá lão luyện', 'Cá khổng lồ'];
-  VI_TXT.looks = ['Nhỏ xíu, nhạt màu, hơi trong suốt', 'Màu đậm dần', 'Mọc đốm', 'Nhiều đốm, vây dài ra', 'Có sọc', 'Lưng sẫm màu', 'Vảy lấp lánh', 'Vây dài, bơi khoẻ', 'Chấm phát sáng', 'To nhất bể'];
+  VI_TXT.stages = ['Ấu trùng', 'Cá bột', 'Cá hương', 'Cá giống', 'Cá non', 'Cá trưởng thành', 'Cá lớn', 'Cá đầu đàn', 'Cá lão luyện', 'Cá khổng lồ',
+    'Hiệp sĩ Đồng', 'Hiệp sĩ Bạc', 'Hiệp sĩ Vàng', 'Ngôi sao Hiếm', 'Sử thi', 'Huyền thoại', 'Thần thoại', 'Vương miện Biển', 'Thần Hộ vệ', 'Huyền thoại Đại dương'];
+  VI_TXT.looks = ['Nhỏ xíu, nhạt màu, hơi trong suốt', 'Màu đậm dần', 'Mọc đốm', 'Nhiều đốm, vây dài ra', 'Có sọc', 'Lưng sẫm màu', 'Vảy lấp lánh', 'Vây dài, bơi khoẻ', 'Chấm phát sáng', 'To nhất bể',
+    'Hào quang màu đồng', 'Hào quang màu bạc, lấp lánh', 'Hào quang vàng rực', 'Hào quang xanh, 1 đốm sáng bay quanh', 'Hào quang tím, 2 đốm sáng bay quanh', 'Hào quang cam rực lửa, 3 đốm sáng', 'Hào quang cầu vồng', 'Đội vương miện', 'Vương miện và vòng sáng', 'Vương miện đá quý, cầu vồng rực rỡ'];
   VI_TXT.from = 'từ {n} bữa'; VI_TXT.start = 'lúc mới thả';
   VI_TXT.prog = '{a}/{b} bữa'; VI_TXT.maxed = 'Cấp cao nhất!';
   EN_TXT.grew = 'Up to'; EN_TXT.lvl = 'Level {n}';
-  EN_TXT.stages = ['Larva', 'Fry', 'Fingerling', 'Juvenile', 'Young fish', 'Adult', 'Big fish', 'School leader', 'Veteran', 'Giant'];
-  EN_TXT.looks = ['Tiny, pale, a little see-through', 'Colour fills in', 'Spots appear', 'More spots, longer fins', 'Stripes', 'Dark back', 'Shiny scales', 'Long fins, strong swimmer', 'Glowing dots', 'Biggest in the tank'];
+  EN_TXT.stages = ['Larva', 'Fry', 'Fingerling', 'Juvenile', 'Young fish', 'Adult', 'Big fish', 'School leader', 'Veteran', 'Giant',
+    'Bronze Knight', 'Silver Knight', 'Gold Knight', 'Rare Star', 'Epic', 'Legend', 'Mythic', 'Sea Crown', 'Guardian Spirit', 'Ocean Legend'];
+  EN_TXT.looks = ['Tiny, pale, a little see-through', 'Colour fills in', 'Spots appear', 'More spots, longer fins', 'Stripes', 'Dark back', 'Shiny scales', 'Long fins, strong swimmer', 'Glowing dots', 'Biggest in the tank',
+    'Bronze glow', 'Silver glow with sparkles', 'Bright gold glow', 'Blue glow, 1 light circling', 'Purple glow, 2 lights circling', 'Fiery orange glow, 3 lights', 'Rainbow glow', 'Wears a crown', 'Crown and a ring of light', 'Jewelled crown, dazzling rainbow'];
   EN_TXT.from = 'from {n} meals'; EN_TXT.start = 'when added';
   EN_TXT.prog = '{a}/{b} meals'; EN_TXT.maxed = 'Top level!';
   VI_TXT.pickName = 'Tên (không bắt buộc)'; EN_TXT.pickName = 'Name (optional)';
@@ -59,20 +63,25 @@
   function plural(key, n) { return (n === 1 && TXT[key + '1']) || TXT[key].replace('{n}', n); }
   VI_TXT.emptyA = 'Bể đang trống!'; VI_TXT.emptyB = 'Bấm “Thêm sinh vật biển” hoặc “Tự vẽ” bên dưới';
   EN_TXT.emptyA = 'The tank is empty!'; EN_TXT.emptyB = 'Tap “Add a sea creature” or “Draw” below';
-  VI_TXT.foods = ['mồi viên', 'tôm nhỏ', 'cá nhỏ']; EN_TXT.foods = ['pellets', 'little shrimp', 'little fish'];
+  VI_TXT.foods = ['mồi viên', 'tôm nhỏ', 'cá nhỏ', 'cá vàng phát sáng']; EN_TXT.foods = ['pellets', 'little shrimp', 'little fish', 'glowing golden fish'];
   VI_TXT.eats = 'Ăn: '; EN_TXT.eats = 'Eats: ';
   var TXT = lang === 'en' ? EN_TXT : VI_TXT;
-  /* food grows up with the creature: pellets for levels 1-3, shrimp for 4-6, little fish from level 7 */
-  function foodTier(s) { return s < 3 ? 0 : s < 6 ? 1 : 2; }
-  var FOODS = ['pellet', 'shrimp', 'fish'];
-  /* 10 levels; each one takes more meals than the last (3, 5, 7, 10, 15, 20, 30, 40, 70).
+  /* food grows up with the creature: pellets for levels 1-3, shrimp for 4-6, little fish for 7-10,
+     glowing golden fish from level 11 */
+  function foodTier(s) { return s < 3 ? 0 : s < 6 ? 1 : s < 10 ? 2 : 3; }
+  var FOODS = ['pellet', 'shrimp', 'fish', 'gold'];
+  /* 20 levels; each one takes more meals than the last (3, 5, 7, 10, 15, 20, 30, 40, 70, then
+     40, 45, 50, 55, 60, 70, 80, 90, 100, 110 for the rank levels 11-20).
      Creatures grow slowly: every meal adds a tiny bit of size and each level is a little bigger
-     than the one before (from 1x as a larva to 2.4x at the top). Each level also changes the look. */
-  var STAGE_AT = [0, 3, 8, 15, 25, 40, 60, 90, 130, 200];
+     than the one before (1x as a larva, 2.4x at level 10, about 2.75x at level 20).
+     Levels 1-10 change the body (colour, spots, stripes...); levels 11-20 are ranks, like the
+     bronze / silver / gold and rare / epic / legendary tiers many games use: each one adds a
+     glow, circling lights, a rainbow and finally a crown. */
+  var STAGE_AT = [0, 3, 8, 15, 25, 40, 60, 90, 130, 200, 240, 285, 335, 390, 450, 520, 600, 690, 790, 900];
   function sizeOf(fed) {
-    var s = stageOf(fed); if (s >= STAGE_AT.length - 1) return 2.4;
-    var p = ((fed || 0) - STAGE_AT[s]) / (STAGE_AT[s + 1] - STAGE_AT[s]);
-    return 1 + .155 * (s + p);
+    var s = stageOf(fed), last = STAGE_AT.length - 1;
+    var x = s >= last ? s : s + ((fed || 0) - STAGE_AT[s]) / (STAGE_AT[s + 1] - STAGE_AT[s]);
+    return x <= 9 ? 1 + .155 * x : 2.395 + .035 * (x - 9);
   }
   function levelName(s) { return TXT.lvl.replace('{n}', s + 1) + ' · ' + TXT.stages[s]; }
   var MAX_FED = STAGE_AT[STAGE_AT.length - 1];
@@ -123,7 +132,7 @@
     f.lookStage = s;
     /* every evolution changes the look, not just the name: colour fills in, then markings
        appear stage by stage (spots, stripes, dark back, scales, glowing dots), fins grow longer */
-    f.finGrow = [.6, .7, .8, .9, 1, 1.1, 1.2, 1.3, 1.4, 1.5][s];
+    f.finGrow = s < 10 ? [.6, .7, .8, .9, 1, 1.1, 1.2, 1.3, 1.4, 1.5][s] : Math.min(1.7, 1.5 + (s - 9) * .02);
     var bw = f.base.width, bh = f.base.height;
     var c = document.createElement('canvas'); c.width = bw; c.height = bh;
     var g = c.getContext('2d'); g.drawImage(f.base, 0, 0);
@@ -332,10 +341,76 @@
       c.restore();
     }
     c.restore();
+    var gl = (f.lookStage || 0) >= 10 ? { x: f.x, y: f.y, w: w * ds * pul, h: h * ds * pul, left: left, ph: f.ph, id: f.id || f.name } : null;
+    if (gl) glory(ctx, gl, f.lookStage, time, true);
     ctx.save();
     ctx.globalAlpha = (.78 + .22 * f.depth) * (f.see || 1);
     ctx.drawImage(FB, 0, 0, SP, SP, f.x - S / 2, f.y - S / 2, S, S);
     ctx.restore();
+    if (gl) glory(ctx, gl, f.lookStage, time, false);
+  }
+  /* ---------- rank effects for levels 11-20 ----------
+     glow colour per rank (bronze, silver, gold, rare blue, epic purple, legendary orange, then rainbow),
+     how many lights circle the creature, and whether it wears a crown / has a ring of light. */
+  var GLORY = [
+    { c: '#D08A4E' }, { c: '#DDE6EE', spark: 3 }, { c: '#FFCB3D', spark: 4 },
+    { c: '#4FA8FF', orb: 1, spark: 4 }, { c: '#A86BFF', orb: 2, spark: 5 }, { c: '#FF8A2A', orb: 3, spark: 5, flame: 1 },
+    { c: 'rainbow', orb: 3, spark: 6 }, { c: 'rainbow', orb: 3, spark: 6, crown: 1 },
+    { c: 'rainbow', orb: 4, spark: 7, crown: 1, halo: 1 }, { c: 'rainbow', orb: 5, spark: 9, crown: 2, halo: 1 }
+  ];
+  function hueCol(time, off, l) { return 'hsl(' + Math.round((time * 50 + off) % 360) + ',95%,' + (l || 62) + '%)'; }
+  function glory(g, f, s, time, behind) {
+    var G = GLORY[Math.min(GLORY.length - 1, s - 10)]; if (!G) return;
+    var rx = f.w * .62, ry = f.h * .7 + 6, cx = f.x, cy = f.y, k, a;
+    var rainbow = G.c === 'rainbow', col = rainbow ? hueCol(time, f.ph * 40) : G.c;
+    g.save();
+    if (behind) {
+      /* soft glow behind the body, gently breathing (flickers like a flame for the legendary rank) */
+      var br = .82 + .12 * Math.sin(time * 2 + f.ph) + (G.flame ? .08 * Math.sin(time * 11 + f.ph * 3) : 0);
+      g.translate(cx, cy); g.scale(1, ry / rx);
+      var gr = g.createRadialGradient(0, 0, rx * .2, 0, 0, rx * 1.15 * br);
+      gr.addColorStop(0, rainbow ? hueCol(time, f.ph * 40, 75) : col); gr.addColorStop(.55, rainbow ? hueCol(time, f.ph * 40 + 120) : col); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.globalAlpha = .38 + (s - 10) * .015; g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx * 1.15 * br, 0, 7); g.fill();
+      g.restore(); return;
+    }
+    /* twinkling sparkles around the body */
+    var R = seeded(String(f.id || 'x') + s);
+    for (k = 0; k < (G.spark || 0); k++) {
+      var ang = R() * 6.283, dist = .75 + R() * .45, tw = Math.sin(time * (2 + R() * 2) + k * 1.7);
+      if (tw < .2) continue;
+      var sx = cx + Math.cos(ang) * rx * dist, sy2 = cy + Math.sin(ang) * ry * dist, sz = (2 + R() * 2.5) * tw;
+      g.fillStyle = rainbow ? hueCol(time, k * 47, 80) : 'rgba(255,255,240,.95)';
+      g.beginPath(); g.moveTo(sx, sy2 - sz * 2); g.lineTo(sx + sz * .45, sy2 - sz * .45); g.lineTo(sx + sz * 2, sy2); g.lineTo(sx + sz * .45, sy2 + sz * .45);
+      g.lineTo(sx, sy2 + sz * 2); g.lineTo(sx - sz * .45, sy2 + sz * .45); g.lineTo(sx - sz * 2, sy2); g.lineTo(sx - sz * .45, sy2 - sz * .45); g.closePath(); g.fill();
+    }
+    /* lights circling the creature */
+    for (k = 0; k < (G.orb || 0); k++) {
+      a = time * 1.6 + k * 6.283 / G.orb + f.ph;
+      var ox = cx + Math.cos(a) * rx * 1.02, oy = cy + Math.sin(a) * ry * .95, oc = rainbow ? hueCol(time, k * 90, 70) : col;
+      var og = g.createRadialGradient(ox, oy, 0, ox, oy, 7);
+      og.addColorStop(0, 'rgba(255,255,255,1)'); og.addColorStop(.35, oc); og.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = og; g.beginPath(); g.arc(ox, oy, 7, 0, 7); g.fill();
+    }
+    /* a ring of light floating above */
+    if (G.halo) {
+      var hy = cy - f.h * .5 - (G.crown ? 26 : 10) + Math.sin(time * 2) * 2;
+      g.strokeStyle = rainbow ? hueCol(time, 200, 78) : 'rgba(255,240,170,.9)'; g.lineWidth = 2.5; g.globalAlpha = .85;
+      g.beginPath(); g.ellipse(cx + (f.left ? -1 : 1) * f.w * .12, hy, Math.max(10, f.w * .16), 4, 0, 0, 7); g.stroke(); g.globalAlpha = 1;
+    }
+    /* a little crown on the head (bigger, with a colour-changing jewel, at the top rank) */
+    if (G.crown) {
+      var big = G.crown > 1, cw = Math.max(18, Math.min(40, f.w * .27)) * (big ? 1.25 : 1), ch = cw * .62;
+      var hx = cx + (f.left ? -1 : 1) * f.w * .14, by = cy - f.h * .42 + Math.sin(time * 2 + f.ph) * 1.2;
+      g.translate(hx, by); g.rotate((f.left ? 1 : -1) * .12);
+      g.beginPath(); g.moveTo(-cw / 2, 0); g.lineTo(-cw / 2, -ch * .7); g.lineTo(-cw / 4, -ch * .35); g.lineTo(0, -ch);
+      g.lineTo(cw / 4, -ch * .35); g.lineTo(cw / 2, -ch * .7); g.lineTo(cw / 2, 0); g.closePath();
+      var cgr = g.createLinearGradient(0, -ch, 0, 0); cgr.addColorStop(0, '#FFF1A8'); cgr.addColorStop(.5, '#FFC83A'); cgr.addColorStop(1, '#D48A12');
+      g.fillStyle = cgr; g.fill(); g.strokeStyle = '#8A5A0A'; g.lineWidth = 1.2; g.stroke();
+      g.fillStyle = big ? hueCol(time, 0, 58) : '#E8473A'; g.beginPath(); g.arc(0, -ch * .3, cw * .09, 0, 7); g.fill();
+      g.fillStyle = '#5BC0EB'; [-1, 1].forEach(function (d) { g.beginPath(); g.arc(d * cw * .3, -ch * .22, cw * .06, 0, 7); g.fill(); });
+      g.fillStyle = '#FFF6CC'; [-1, 0, 1].forEach(function (d) { g.beginPath(); g.arc(d * cw / 2 * (d ? 1 : 0), d ? -ch * .7 : -ch, cw * .055, 0, 7); g.fill(); });
+    }
+    g.restore();
   }
   var FB = document.createElement('canvas'), FBX = FB.getContext('2d');
   function drawShadows() {
@@ -1000,13 +1075,18 @@
   function drawFood(p, time) {
     var a = Math.min(1, (p.mine ? 90 : p.owner ? 45 : 40) - p.age);              /* fade out instead of popping away */
     ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.translate(p.x, p.y);
-    if (p.food === 'fish') {
-      var wag = Math.sin(time * 14 + p.s);
+    if (p.food === 'fish' || p.food === 'gold') {
+      var wag = Math.sin(time * 14 + p.s), gold = p.food === 'gold';
       ctx.scale(p.dir || 1, 1); ctx.rotate(Math.max(-.4, Math.min(.4, (p.vy || 0) * .012)));
-      ctx.fillStyle = '#8FA6B8';
+      if (gold) {                                   /* a soft golden glow around the food */
+        var hal = ctx.createRadialGradient(0, 0, 2, 0, 0, 16); hal.addColorStop(0, 'rgba(255,220,90,.55)'); hal.addColorStop(1, 'rgba(255,220,90,0)');
+        ctx.fillStyle = hal; ctx.beginPath(); ctx.arc(0, 0, 16, 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = gold ? '#E9A91E' : '#8FA6B8';
       ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(-13, -4.5 + wag * 2); ctx.lineTo(-12, 0); ctx.lineTo(-13, 4.5 + wag * 2); ctx.closePath(); ctx.fill();
       var g = ctx.createLinearGradient(0, -4.5, 0, 4.5);
-      g.addColorStop(0, '#4F6E86'); g.addColorStop(.45, '#EEF5FA'); g.addColorStop(1, '#AFC3D2');
+      if (gold) { g.addColorStop(0, '#C9780C'); g.addColorStop(.45, '#FFF0A0'); g.addColorStop(1, '#F2B630'); }
+      else { g.addColorStop(0, '#4F6E86'); g.addColorStop(.45, '#EEF5FA'); g.addColorStop(1, '#AFC3D2'); }
       ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, 9.5, 4.2, 0, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(-5, -.6, 9, 1);
       ctx.fillStyle = '#16232D'; ctx.beginPath(); ctx.arc(5.4, -1, 1.3, 0, 7); ctx.fill();
@@ -1033,7 +1113,7 @@
   }
   function moveFood(p, dt, time, floor) {
     p.age += dt;
-    if (p.food === 'fish') {                       /* drops in with a splash, then swims around until it is caught */
+    if (p.food === 'fish' || p.food === 'gold') {  /* drops in with a splash, then swims around until it is caught */
       if (p.dir == null) p.dir = Math.random() < .5 ? -1 : 1;
       if (p.vy == null) p.vy = 45;
       p.vy += (Math.sin(time * 1.3 + p.s) * 8 - p.vy) * Math.min(1, dt * 1.4);
@@ -2172,7 +2252,15 @@
       if (shared) fk.inner = shared;
       growLook(fk); shared = fk.inner || shared;
       var li = document.createElement('li'), th = document.createElement('span'), c = fk.img;
-      th.className = 'th'; c.style.height = Math.round(24 * sizeOf(at)) + 'px'; c.setAttribute('aria-hidden', 'true');
+      th.className = 'th';
+      if (s >= 10) {                                /* ranks: draw the glow, lights and crown around the fish */
+        var bw = c.width, bh = c.height, px = bw * .4, pt = bh * (s >= 17 ? .8 : .4), pb = bh * .4, cc = document.createElement('canvas');
+        cc.width = Math.round(bw + px * 2); cc.height = Math.round(bh + pt + pb);
+        var cg = cc.getContext('2d'), gf = { x: px + bw / 2, y: pt + bh / 2, w: bw, h: bh, left: false, ph: 1, id: 'level-chart' };
+        glory(cg, gf, s, 1.2, true); cg.drawImage(c, px, pt); glory(cg, gf, s, 1.2, false);
+        c = cc; c.style.height = Math.round(24 * sizeOf(at) * cc.height / bh) + 'px';   /* the fish itself keeps its real size */
+      } else c.style.height = Math.round(24 * sizeOf(at)) + 'px';
+      c.setAttribute('aria-hidden', 'true');
       if (fk.see < 1) c.style.opacity = fk.see;
       th.appendChild(c); li.appendChild(th);
       [['lvn', TXT.lvl.replace('{n}', s + 1)], ['b', TXT.stages[s]], ['meal', at ? TXT.from.replace('{n}', at) : TXT.start], ['look', TXT.looks[s]], ['look', TXT.eats + TXT.foods[foodTier(s)]]].forEach(function (p) {
