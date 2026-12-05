@@ -10,7 +10,7 @@
     lead: 'Raise your own sea creatures: add them to the tank, feed them and watch them grow through 10 evolutions.',
     release: 'Release', add: 'From photo', save: 'Save picture', rename: 'Rename', renameTitle: 'Rename', newName: 'New name', saveName: 'Save name',
     howTitle: 'How to play', h1b: 'Add', h1t: 'Pick one of 50 sea creatures, draw your own, or snap a photo of a drawing on paper.',
-    h2b: 'Feed', h2t: 'Tap the water to drop food. Creatures swim over to eat it.',
+    h2b: 'Feed', h2t: 'Tap the water to drop food. After eating, a creature is full for a moment and leaves the next bite for the others.',
     h3b: 'Evolve', h3t: 'Eat enough and a creature evolves: it changes, starts small and grows again. Each evolution takes longer.',
     h4b: 'Care', h4t: 'Tap a creature to see its stage, rename it or release it.',
     privacy: 'The on-device tank stays on your phone. A class tank is seen only by that class\'s teachers and parents.',
@@ -57,7 +57,7 @@
     return 1 + .155 * (s + p);
   }
   function levelName(s) { return TXT.lvl.replace('{n}', s + 1) + ' · ' + TXT.stages[s]; }
-  var MAX_FED = STAGE_AT[STAGE_AT.length - 1];
+  var MAX_FED = STAGE_AT[STAGE_AT.length - 1], FULL_FOR = 5;   /* seconds a creature stays full after eating */
   function stageOf(fed) { var s = 0; for (var i = 1; i < STAGE_AT.length; i++) if ((fed || 0) >= STAGE_AT[i]) s = i; return s; }
   if (lang === 'en') {
     document.documentElement.lang = 'en';
@@ -955,7 +955,9 @@
     var sight = Math.max(W, H) * .75;
     fish.forEach(function (f) {
       var target = null, best = 1e9, excited = false, tx, ty;
-      if (f.kind !== 'float') pellets.forEach(function (p) { var d = Math.hypot(p.x - f.x, p.y - f.y); if (d < best && d < sight) { best = d; target = p; } });
+      /* a creature that just ate is full for a few seconds and leaves the next food for the others */
+      f.full = Math.max(0, (f.full || 0) - dt);
+      if (f.kind !== 'float' && !f.full) pellets.forEach(function (p) { var d = Math.hypot(p.x - f.x, p.y - f.y); if (d < best && d < sight) { best = d; target = p; } });
       if (target) { tx = target.x; ty = target.y; excited = true; f.tdepth = .85; }
       else { f.t -= dt; if (f.t <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < 24) pickTarget(f); tx = f.tx; ty = f.ty; }
       var hh = f.h * (f.ds || 1);
@@ -1004,7 +1006,7 @@
       f.depth += (f.tdepth - f.depth) * Math.min(1, dt * .35);
       f.pulse = Math.max(0, f.pulse - dt * 2);
       if (target && Math.hypot(target.x - f.x - f.dir * f.w * f.ds * .35, target.y - f.y) < hh * .55 + 8) {
-        pellets.splice(pellets.indexOf(target), 1); f.pulse = 1; burst(f.x + f.dir * f.w * f.ds * .4, f.y); feed(f);
+        pellets.splice(pellets.indexOf(target), 1); f.pulse = 1; f.full = FULL_FOR; burst(f.x + f.dir * f.w * f.ds * .4, f.y); feed(f);
       }
     });
   }
