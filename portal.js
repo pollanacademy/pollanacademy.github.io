@@ -61,6 +61,8 @@ const TEXT = {
     'err.stuck': 'Chưa tải được thông tin', 'err.stuckText': 'Bấm “Thử lại”. Nếu vẫn không được, chụp màn hình này và nhắn Zalo cho trung tâm.', retry: 'Thử lại',
     working: 'Đang xử lý…',
     'signup.done': 'Đã gửi đăng ký! Trung tâm sẽ kiểm tra và duyệt tài khoản của bạn. Sau khi được duyệt, bạn đăng nhập tại đây.',
+    'who.useStaff': 'Đây là tài khoản nhân viên. Giáo viên và quản trị đăng nhập ở mục "Nhân viên": hãy nhập lại mật khẩu bên dưới.',
+    'who.useParent': 'Đây là tài khoản phụ huynh. Phụ huynh đăng nhập ở mục "Phụ huynh": hãy nhập lại mật khẩu bên dưới.',
     'wait.login': 'Tài khoản của bạn đang chờ trung tâm duyệt. Bạn sẽ đăng nhập được sau khi được duyệt. Cần nhanh hơn? Nhắn Zalo 0975 795 446.',
     'pending.rejected': 'Tài khoản này chưa được kích hoạt. Vui lòng liên hệ trung tâm qua Zalo 0975 795 446.',
     hello: 'Xin chào, {name}',
@@ -282,6 +284,8 @@ const TEXT = {
     'err.stuck': 'Couldn’t load your information', 'err.stuckText': 'Tap “Try again”. If it still doesn’t work, take a screenshot of this screen and message the centre on Zalo.', retry: 'Try again',
     working: 'Working…',
     'signup.done': 'Sign-up sent! The centre will check and approve your account. Once it’s approved, log in here.',
+    'who.useStaff': 'This is a staff account. Teachers and admins log in under "Staff": please enter your password again below.',
+    'who.useParent': 'This is a parent account. Parents log in under "Parent": please enter your password again below.',
     'wait.login': 'Your account is waiting for the centre to approve it. You can log in once it’s approved. In a hurry? Message 0975 795 446 on Zalo.',
     'pending.rejected': 'This account isn’t active. Please contact the centre on Zalo at 0975 795 446.',
     hello: 'Hello, {name}',
@@ -751,7 +755,8 @@ async function start() {
   await routeForUser(session.user.id);
 }
 
-async function routeForUser(userId, phone) {
+// via: which login tab was used ('parent' | 'staff'); only checked right after logging in
+async function routeForUser(userId, phone, via) {
   try {
     me = await withTimeout(check(sb.from('profiles').select('id, full_name, role, title').eq('id', userId).single()), 20000);
   } catch (e) {
@@ -767,6 +772,16 @@ async function routeForUser(userId, phone) {
     me = null;
     await sb.auth.signOut();
     return showAuth('login', notice);
+  }
+  // Staff (teachers, admins) log in only under "Staff", parents only under "Parent".
+  // Wrong tab: log out again and open the right tab with what they typed filled in.
+  const right = me.role === 'parent' ? 'parent' : 'staff';
+  if (via && via !== right) {
+    me = null;
+    await sb.auth.signOut();
+    authWho = right;
+    try { localStorage.setItem('pollan-who', right); } catch (e) {}
+    return showAuth('login', { kind: 'bad', key: right === 'staff' ? 'who.useStaff' : 'who.useParent', phone });
   }
   logoutBtn.hidden = false;
   document.body.classList.remove('is-auth');
@@ -897,7 +912,7 @@ function loginForm(prefill) {
     const { data, error } = await sb.auth.signInWithPassword({ email: target.email, password: pw.value });
     busy(btn, false);
     if (error) { setAlert(status, /fetch|network/i.test(error.message) ? t('err.network') : t('login.bad')); return; }
-    await routeForUser(data.user.id, target.id);
+    await routeForUser(data.user.id, target.id, staff ? 'staff' : 'parent');
     app.focus();
   });
   return form;
