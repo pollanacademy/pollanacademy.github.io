@@ -58,6 +58,7 @@ const TEXT = {
     'err.exists': 'Số điện thoại này đã có tài khoản. Hãy đăng nhập.',
     'err.network': 'Không kết nối được. Kiểm tra mạng và thử lại.',
     'err.generic': 'Đã có lỗi. Thử lại hoặc nhắn Zalo cho trung tâm.',
+    'err.stuck': 'Chưa tải được thông tin', 'err.stuckText': 'Bấm “Thử lại”. Nếu vẫn không được, chụp màn hình này và nhắn Zalo cho trung tâm.', retry: 'Thử lại',
     working: 'Đang xử lý…',
     'signup.done': 'Đã gửi đăng ký! Trung tâm sẽ kiểm tra và duyệt tài khoản của bạn. Sau khi được duyệt, bạn đăng nhập tại đây.',
     'wait.login': 'Tài khoản của bạn đang chờ trung tâm duyệt. Bạn sẽ đăng nhập được sau khi được duyệt. Cần nhanh hơn? Nhắn Zalo 0975 795 446.',
@@ -278,6 +279,7 @@ const TEXT = {
     'err.exists': 'This phone number already has an account. Log in instead.',
     'err.network': 'Couldn’t connect. Check your internet and try again.',
     'err.generic': 'Something went wrong. Try again or message the centre on Zalo.',
+    'err.stuck': 'Couldn’t load your information', 'err.stuckText': 'Tap “Try again”. If it still doesn’t work, take a screenshot of this screen and message the centre on Zalo.', retry: 'Try again',
     working: 'Working…',
     'signup.done': 'Sign-up sent! The centre will check and approve your account. Once it’s approved, log in here.',
     'wait.login': 'Your account is waiting for the centre to approve it. You can log in once it’s approved. In a hurry? Message 0975 795 446 on Zalo.',
@@ -517,6 +519,29 @@ function h(tag, props, ...kids) {
 function render(...nodes) {
   app.replaceChildren(...nodes);
 }
+/* Never leave someone looking at "Loading…" forever: slow or failed loads show this card with a
+   retry button and a short code the centre can pass on. */
+function withTimeout(promise, ms) {
+  let timer;
+  return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error('timeout'), { code: 'timeout' })), ms); })])
+    .finally(() => clearTimeout(timer));
+}
+function errCode(e) {
+  if (!e) return '';
+  return String(e.code || e.message || e).slice(0, 120);
+}
+function stuckState(e) {
+  console.error(e);
+  return h('div', { class: 'card empty' },
+    h('span', { class: 'state-ico' }, icon('alert')),
+    h('h2', { text: t('err.stuck') }),
+    h('p', { class: 'lead', text: t('err.stuckText') }),
+    h('button', { type: 'button', class: 'btn btn-primary', text: t('retry'), onclick: () => location.reload() }),
+    errCode(e) ? h('p', { class: 'note', text: 'Mã lỗi / Error: ' + errCode(e) }) : null);
+}
+const stillLoading = () => !!app.querySelector('[data-t="loading"], .is-loading') || app.textContent.trim() === t('loading');
+window.addEventListener('unhandledrejection', (ev) => { if (stillLoading()) render(stuckState(ev.reason)); });
+window.addEventListener('error', (ev) => { if (stillLoading()) render(stuckState(ev.error || ev.message)); });
 
 /* Totals count up quickly when they first appear or change (after "Number Ticker" on 21st.dev).
    Same number as last time: no animation, so saving or switching tabs stays calm. */
@@ -719,15 +744,18 @@ let rerender = () => {};
 
 async function start() {
   applyStaticText();
-  const { data: { session } } = await sb.auth.getSession();
+  let session;
+  try { ({ data: { session } } = await withTimeout(sb.auth.getSession(), 15000)); }
+  catch (e) { return render(stuckState(e)); }
   if (!session) return showAuth();
   await routeForUser(session.user.id);
 }
 
 async function routeForUser(userId, phone) {
   try {
-    me = await check(sb.from('profiles').select('id, full_name, role, title').eq('id', userId).single());
+    me = await withTimeout(check(sb.from('profiles').select('id, full_name, role, title').eq('id', userId).single()), 20000);
   } catch (e) {
+    if (e && e.code === 'timeout') return render(stuckState(e));
     await sb.auth.signOut();
     return showAuth();
   }
@@ -1098,13 +1126,16 @@ function annFeed() {
    ------------------------------------------------------------------ */
 async function showParent() {
   rerender = showParent;
-  render(h('p', { class: 'note', text: t('loading') }));
+  render(h('p', { class: 'note is-loading', text: t('loading') }));
   let links;
   try {
-    links = await check(sb.from('student_parents')
+    links = await withTimeout(check(sb.from('student_parents')
       .select('students(id, full_name, class_students(classes(id, name, schedule, start_time, end_time, class_teachers(profiles(full_name, title)))), attendance(lesson_date, status, class_id))')
-      .eq('parent_id', me.id));
-  } catch (e) { return render(h('p', { class: 'note bad', text: t('err.generic') })); }
+      .eq('parent_id', me.id)), 25000);
+  } catch (e) { return render(stuckState(e)); }
+  try { await drawParent(links); } catch (e) { render(stuckState(e)); }
+}
+async function drawParent(links) {
 
   const kids = links.map((l) => l.students).filter(Boolean).sort(byName);
   // Lesson notes (what was taught, homework, who taught) for the children's classes
@@ -1113,10 +1144,10 @@ async function showParent() {
   try {
     const classIds = [...new Set(kids.flatMap((k) => (k.class_students || []).map((cs) => cs.classes && cs.classes.id).filter(Boolean)))];
     if (classIds.length) {
-      lessonNotes = (await check(sb.from('lessons').select('class_id, lesson_date, content, homework, teacher_ids')
-        .in('class_id', classIds).order('lesson_date', { ascending: false }).limit(40))).filter((l) => l.content || l.homework);
+      lessonNotes = (await withTimeout(check(sb.from('lessons').select('class_id, lesson_date, content, homework, teacher_ids')
+        .in('class_id', classIds).order('lesson_date', { ascending: false }).limit(40)), 15000)).filter((l) => l.content || l.homework);
       const ids = [...new Set(lessonNotes.flatMap((l) => l.teacher_ids || []))];
-      if (ids.length) teacherById = Object.fromEntries((await check(sb.from('profiles').select('id, full_name, title').in('id', ids))).map((p) => [p.id, p]));
+      if (ids.length) teacherById = Object.fromEntries((await withTimeout(check(sb.from('profiles').select('id, full_name, title').in('id', ids)), 15000)).map((p) => [p.id, p]));
     }
   } catch (e) { lessonNotes = []; }
   const head = [pageHead(t('hello', { name: displayName(me) }), t('parent.lead'))];
