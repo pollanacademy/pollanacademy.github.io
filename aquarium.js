@@ -9,7 +9,7 @@
     back: '← Home', title: 'Pollan Aquarium',
     lead: 'Raise your own sea creatures: add them to the tank, feed them and watch them grow through 10 evolutions.',
     release: 'Release', add: 'From photo', save: 'Save picture', rename: 'Rename', renameTitle: 'Rename', newName: 'New name', saveName: 'Save name',
-    howTitle: 'How to play', h1b: 'Add', h1t: 'Pick one of 50 sea creatures, draw your own, or snap a photo of a drawing on paper.',
+    howTitle: 'How to play', h1b: 'Add', h1t: 'Pick one of over 100 sea creatures, draw your own, or snap a photo of a drawing on paper.',
     h2b: 'Feed', h2t: 'Tap the water to drop food; creatures take turns so everyone eats evenly. To feed one creature, tap it and press "Feed". As they grow the food changes: pellets, then shrimp, then little fish.',
     h3b: 'Evolve', h3t: 'Eat enough and a creature evolves: it changes, starts small and grows again. Each evolution takes longer.',
     closeCard: 'Close', h4b: 'Care', h4t: 'Tap a creature to see its stage, feed it, rename it or release it.', feedOne: 'Feed',
@@ -1013,7 +1013,7 @@
     /* fair turns: every bite belongs to one creature and only that creature goes for it. A creature
        gets its next bite only after every other hungry creature has had as many bites, so in a busy
        tank everyone eats evenly; spare food waits for its turn. */
-    var hungry = fish.filter(function (f) { return f.kind !== 'float' && f.fed < MAX_FED; });
+    var hungry = fish.filter(function (f) { return f.fed < MAX_FED; });
     var minT = Infinity;
     hungry.forEach(function (f) { if (f.turns != null) minT = Math.min(minT, f.turns); });
     if (minT === Infinity) minT = 0;
@@ -1028,7 +1028,7 @@
       if (p.owner) return;
       var pick = null;
       fish.forEach(function (f) {
-        if (f.kind === 'float' || f.fed >= MAX_FED || taken.indexOf(f) >= 0 || f.turns > minT) return;
+        if (f.fed >= MAX_FED || taken.indexOf(f) >= 0 || f.turns > minT) return;
         if (!pick || (f.lastAte || 0) < (pick.lastAte || 0)) pick = f;
       });
       if (pick) { p.owner = pick; taken.push(pick); if (!p.food || p.age < 1) p.food = FOODS[foodTier(stageOf(pick.fed))]; }
@@ -1050,7 +1050,7 @@
       else { f.t -= dt; if (f.t <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < 24) pickTarget(f); tx = f.tx; ty = f.ty; }
       var hh = f.h * (f.ds || 1);
       if (f.kind === 'bottom') ty = floor - hh * .4;
-      if (f.kind === 'float') ty = 26 + hh * .3;
+      if (f.kind === 'float' && !target) ty = 26 + hh * .3;      /* surface floaters dive for their food, then bob back up */
       var dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
       /* keep a little personal space */
       fish.forEach(function (o) {
@@ -1165,7 +1165,7 @@
         pop.fish = f; pop.hidden = false; showPopInfo(f); placePop();
         document.getElementById('pop-remove').hidden = f.canDelete === false || !canEdit();
         document.getElementById('pop-rename').hidden = f.canDelete === false || !canEdit();
-        document.getElementById('pop-feed').hidden = !canEdit() || f.kind === 'float' || f.fed >= MAX_FED;
+        document.getElementById('pop-feed').hidden = !canEdit() || f.fed >= MAX_FED;
         f.pulse = 1; f.vx += f.dir * 140; return;
       }
     }
@@ -1551,7 +1551,7 @@
     g.fillStyle = '#fff'; g.beginPath(); g.arc(103, 50, 1.6, 0, 7); g.fill();
     return c;
   }
-  /* ---------- 50 sea creatures, drawn in code in Pollan's own cartoon style ----------
+  /* ---------- 100 sea creatures, drawn in code in Pollan's own cartoon style ----------
      Side-view creatures face right with a clear tail joint so the body rig can bend them. */
   var INK2 = '#1F3B2B';
   function newArt(w, h) {
@@ -1832,6 +1832,118 @@
     return trimArt(c);
   }
 
+  /* ---------- 8 more special creatures ---------- */
+  function slugArt(c1, c2) {                         /* sea slug (nudibranch): frilly mantle, horns, gill plume */
+    var a = newArt(340, 200), c = a[0], g = a[1], i;
+    g.fillStyle = c2; for (var k = 0; k < 5; k++) { var an = -2.5 + k * .38; g.beginPath(); g.ellipse(96 + Math.cos(an) * 20, 92 + Math.sin(an) * 20, 6, 15, an + 1.57, 0, 7); g.fill(); g.stroke(); }
+    [[252, 84], [274, 86]].forEach(function (h) { g.fillStyle = c2; g.beginPath(); g.moveTo(h[0] - 6, h[1] + 20); g.quadraticCurveTo(h[0] - 7, h[1] - 10, h[0] + 2, h[1] - 24); g.quadraticCurveTo(h[0] + 9, h[1] - 8, h[0] + 6, h[1] + 20); g.closePath(); g.fill(); g.stroke(); });
+    var pts = [];
+    for (i = 0; i <= 24; i++) { var u = i / 24; pts.push([60 + u * 245, 104 - Math.sin(u * Math.PI) * 30 - (i % 2 ? 7 : 0)]); }
+    for (i = 24; i >= 0; i--) { var u2 = i / 24; pts.push([60 + u2 * 245, 128 + Math.sin(u2 * Math.PI) * 16 + (i % 2 ? 5 : 0)]); }
+    var gr = g.createLinearGradient(0, 70, 0, 150); gr.addColorStop(0, c1); gr.addColorStop(.6, c1); gr.addColorStop(1, c2);
+    g.fillStyle = gr; g.beginPath(); smoothPath(g, pts, true); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.85)'; for (var d = 0; d < 12; d++) { g.beginPath(); g.arc(rnd(100, 260), rnd(92, 122), rnd(3, 6), 0, 7); g.fill(); }
+    eyeAt(g, 268, 110, 8);
+    g.lineWidth = 3; g.beginPath(); g.arc(288, 120, 7, .3, 1.8); g.stroke(); g.lineWidth = 4.5;
+    return trimArt(c);
+  }
+  function cucumberArt(col, bump) {                  /* sea cucumber: a lumpy sausage on tiny tube feet */
+    var a = newArt(360, 190), c = a[0], g = a[1], k;
+    g.lineWidth = 5; g.strokeStyle = bump; for (k = 0; k < 11; k++) { g.beginPath(); g.moveTo(80 + k * 20, 126); g.lineTo(77 + k * 20, 146); g.stroke(); }
+    g.strokeStyle = INK2; g.lineWidth = 4.5;
+    g.fillStyle = bump; for (k = 0; k < 6; k++) { var an = -1.1 + k * .44; g.beginPath(); g.ellipse(300 + Math.cos(an) * 20, 104 + Math.sin(an) * 20, 10, 5, an, 0, 7); g.fill(); g.stroke(); }
+    var pts = [];
+    for (k = 0; k <= 20; k++) { var u = k / 20; pts.push([60 + u * 240, 104 - Math.sin(u * Math.PI) * 34 * (k % 2 ? .9 : 1.05)]); }
+    for (k = 20; k >= 0; k--) { var u2 = k / 20; pts.push([60 + u2 * 240, 104 + Math.sin(u2 * Math.PI) * 26]); }
+    var gr = g.createLinearGradient(0, 70, 0, 135); gr.addColorStop(0, col); gr.addColorStop(1, bump);
+    g.fillStyle = gr; g.beginPath(); smoothPath(g, pts, true); g.fill(); g.stroke();
+    g.fillStyle = bump; g.lineWidth = 2.5; for (k = 0; k < 14; k++) { g.beginPath(); g.arc(rnd(85, 280), rnd(82, 112), rnd(3, 5.5), 0, 7); g.fill(); g.stroke(); }
+    g.lineWidth = 4.5;
+    eyeAt(g, 268, 96, 8);
+    return trimArt(c);
+  }
+  function hermitArt(shellC, body) {                 /* hermit crab peeking out of a spiral shell */
+    var a = newArt(330, 240), c = a[0], g = a[1], k;
+    g.lineWidth = 9; g.strokeStyle = body; for (k = 0; k < 3; k++) { g.beginPath(); g.moveTo(200 + k * 12, 150); g.quadraticCurveTo(232 + k * 14, 168, 226 + k * 20, 204); g.stroke(); }
+    g.strokeStyle = INK2; g.lineWidth = 4.5;
+    var gr = g.createRadialGradient(125, 100, 10, 140, 130, 125); gr.addColorStop(0, '#FFF4E0'); gr.addColorStop(.35, shellC); gr.addColorStop(1, shellC);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(230, 168); g.bezierCurveTo(242, 88, 190, 38, 128, 48); g.bezierCurveTo(58, 58, 28, 120, 40, 150); g.quadraticCurveTo(52, 182, 110, 184); g.quadraticCurveTo(180, 188, 230, 168); g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(31,59,43,.5)';
+    g.beginPath(); for (var t = 0; t < 34; t++) { var an = t * .32, rr = 4 + t * 1.9; g.lineTo(118 + Math.cos(an) * rr, 116 + Math.sin(an) * rr * .85); } g.stroke();
+    g.strokeStyle = INK2; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(232, 124); g.lineTo(240, 84); g.moveTo(248, 126); g.lineTo(266, 90); g.stroke(); g.lineWidth = 4.5;
+    blob(g, [[218, 132], [262, 120], [294, 130], [274, 142], [296, 156], [258, 162], [220, 154]], body);
+    eyeAt(g, 240, 80, 9); eyeAt(g, 267, 86, 9);
+    return trimArt(c);
+  }
+  function horseshoeArt(col, lite) {                 /* horseshoe crab: domed shell, back plate and a spike tail */
+    var a = newArt(390, 220), c = a[0], g = a[1];
+    g.fillStyle = col; g.beginPath(); g.moveTo(132, 118); g.lineTo(12, 130); g.lineTo(132, 136); g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 4; for (var k = 0; k < 5; k++) { g.beginPath(); g.moveTo(200 + k * 24, 152); g.lineTo(194 + k * 24, 170); g.stroke(); } g.lineWidth = 4.5;
+    blob(g, [[122, 102], [180, 92], [192, 150], [122, 148], [112, 126]], col);
+    var gr = g.createLinearGradient(0, 40, 0, 160); gr.addColorStop(0, lite); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(170, 152); g.bezierCurveTo(180, 40, 340, 36, 360, 150); g.quadraticCurveTo(265, 166, 170, 152); g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(31,59,43,.45)'; g.beginPath(); g.moveTo(190, 120); g.quadraticCurveTo(265, 70, 345, 118); g.stroke(); g.strokeStyle = INK2; g.lineWidth = 4.5;
+    eyeAt(g, 300, 100, 8);
+    return trimArt(c);
+  }
+  function scallopArt(c1, c2) {                      /* scallop: a ribbed fan shell with a smiling face */
+    var a = newArt(280, 250), c = a[0], g = a[1], k, cx = 140, cy = 200;
+    blob(g, [[cx - 40, cy - 6], [cx - 70, cy - 4], [cx - 66, cy + 22], [cx - 30, cy + 20]], c2);
+    blob(g, [[cx + 40, cy - 6], [cx + 70, cy - 4], [cx + 66, cy + 22], [cx + 30, cy + 20]], c2);
+    var gr = g.createRadialGradient(cx, cy - 120, 10, cx, cy - 40, 160); gr.addColorStop(0, '#FFF6EA'); gr.addColorStop(.4, c1); gr.addColorStop(1, c2);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(cx - 26, cy + 14);
+    for (k = 0; k <= 9; k++) { var an = Math.PI * (1.08 + k * .093), an2 = an + Math.PI * .0465; g.quadraticCurveTo(cx + Math.cos(an2) * 128, cy + Math.sin(an2) * 128, cx + Math.cos(an) * 112, cy + Math.sin(an) * 112); }
+    g.lineTo(cx + 26, cy + 14); g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(31,59,43,.4)';
+    for (k = 1; k < 9; k++) { var an3 = Math.PI * (1.08 + k * .093); g.beginPath(); g.moveTo(cx, cy + 6); g.lineTo(cx + Math.cos(an3) * 108, cy + Math.sin(an3) * 108); g.stroke(); }
+    g.strokeStyle = INK2; g.lineWidth = 4.5;
+    eyeAt(g, cx - 20, cy - 70, 10); eyeAt(g, cx + 20, cy - 70, 10);
+    g.lineWidth = 3; g.beginPath(); g.arc(cx, cy - 56, 10, .3, 2.8); g.stroke(); g.lineWidth = 4.5;
+    return trimArt(c);
+  }
+  function otterArt() {                              /* sea otter floating on its back, holding a shell */
+    var a = newArt(390, 220), c = a[0], g = a[1], br = '#7A5236', lt = '#B98B62';
+    blob(g, [[72, 122], [20, 112], [14, 128], [72, 136]], br);
+    blob(g, [[96, 112], [82, 72], [100, 66], [114, 110]], br);
+    blob(g, [[122, 110], [114, 70], [132, 66], [138, 108]], br);
+    var gr = g.createLinearGradient(0, 92, 0, 162); gr.addColorStop(0, lt); gr.addColorStop(1, br);
+    g.fillStyle = gr; g.beginPath(); g.ellipse(192, 130, 112, 34, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = br; g.beginPath(); g.arc(282, 78, 11, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(334, 82, 11, 0, 7); g.fill(); g.stroke();
+    var hg = g.createRadialGradient(305, 100, 8, 308, 112, 50); hg.addColorStop(0, '#F3E3CC'); hg.addColorStop(1, '#D2B48E');
+    g.fillStyle = hg; g.beginPath(); g.ellipse(308, 110, 46, 40, 0, 0, 7); g.fill(); g.stroke();
+    eyeAt(g, 292, 100, 7); eyeAt(g, 324, 100, 7);
+    g.fillStyle = INK2; g.beginPath(); g.ellipse(308, 116, 7, 5, 0, 0, 7); g.fill();
+    g.lineWidth = 2; g.beginPath(); g.moveTo(296, 122); g.lineTo(272, 118); g.moveTo(296, 126); g.lineTo(272, 130); g.moveTo(320, 122); g.lineTo(344, 118); g.moveTo(320, 126); g.lineTo(344, 130); g.stroke();
+    g.lineWidth = 2.5; g.beginPath(); g.arc(308, 124, 6, .4, 2.7); g.stroke(); g.lineWidth = 4.5;
+    g.fillStyle = '#F7C8A0'; g.beginPath(); g.moveTo(222, 112); g.quadraticCurveTo(238, 84, 256, 112); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = br; g.beginPath(); g.ellipse(226, 114, 11, 8, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.ellipse(254, 114, 11, 8, 0, 0, 7); g.fill(); g.stroke();
+    return trimArt(c);
+  }
+  function stingrayArt(col, pc, electric) {          /* stingray (long whip tail) or electric ray (round, short tail) */
+    var a = newArt(390, 250), c = a[0], g = a[1];
+    if (electric) {
+      blob(g, [[130, 116], [60, 112], [40, 104], [30, 125], [40, 146], [60, 138], [130, 134]], col);
+      blob(g, [[62, 112], [74, 96], [84, 112]], col);
+    } else {
+      g.lineWidth = 9; g.beginPath(); g.moveTo(130, 125); g.quadraticCurveTo(70, 118, 8, 136); g.stroke();
+      g.lineWidth = 5; g.strokeStyle = col; g.stroke(); g.strokeStyle = INK2; g.lineWidth = 4.5;
+      g.fillStyle = '#F4EBD0'; g.beginPath(); g.moveTo(84, 120); g.lineTo(58, 112); g.lineTo(82, 126); g.closePath(); g.fill(); g.stroke();
+    }
+    var gr = g.createRadialGradient(250, 110, 10, 225, 125, 115); gr.addColorStop(0, pc === '#fff' ? '#F2E6D4' : col); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath();
+    if (electric) g.ellipse(225, 125, 98, 92, 0, 0, 7);
+    else { g.moveTo(120, 125); g.bezierCurveTo(140, 40, 300, 22, 335, 125); g.bezierCurveTo(300, 228, 140, 210, 120, 125); }
+    g.fill(); g.stroke();
+    g.save(); g.beginPath(); if (electric) g.ellipse(225, 125, 98, 92, 0, 0, 7); else { g.moveTo(120, 125); g.bezierCurveTo(140, 40, 300, 22, 335, 125); g.bezierCurveTo(300, 228, 140, 210, 120, 125); } g.clip();
+    if (electric) { g.fillStyle = 'rgba(255,240,170,.55)'; g.beginPath(); g.ellipse(250, 88, 30, 18, .3, 0, 7); g.fill(); g.beginPath(); g.ellipse(250, 162, 30, 18, -.3, 0, 7); g.fill(); }
+    g.fillStyle = pc; for (var k = 0; k < 22; k++) { g.beginPath(); g.arc(rnd(150, 310), rnd(60, 190), rnd(3, 7), 0, 7); g.fill(); }
+    g.restore();
+    eyeAt(g, 292, 106, 8); eyeAt(g, 292, 144, 8);
+    g.lineWidth = 3; g.beginPath(); g.arc(310, 125, 8, -1, 1); g.stroke(); g.lineWidth = 4.5;
+    return trimArt(c);
+  }
+
   /* the collection: [Vietnamese name, English name, art, swim style] */
   var SPECIES = [
     ['Cá hề', 'Clownfish', function () { return fishArt({ L: 170, H: 85, p: .9, q: .55, c1: '#FF8A2A', c2: '#FFB566', tail: 'round', dorsal: 'low', anal: 'low', pect: 'small', pat: 'bands', bands: [.8, .5, .14], eye: 9 }); }, 'swim'],
@@ -1884,7 +1996,58 @@
     ['Rùa biển', 'Sea turtle', function () { return turtleArt('hsl(100,35%,40%)', '#9CC47C'); }, 'slow'],
     ['Cá ngựa', 'Seahorse', seahorse, 'upright'],
     ['Cá đuối manta', 'Manta ray', function () { return mantaArt('hsl(210,30%,35%)'); }, 'slow'],
-    ['Ốc anh vũ', 'Nautilus', nautilusArt, 'slow']
+    ['Ốc anh vũ', 'Nautilus', nautilusArt, 'slow'],
+    /* 50 more */
+    ['Cá hoàng đế', 'Emperor angelfish', function () { return fishArt({ L: 150, H: 110, q: .8, c1: '#1E3F9E', c2: '#3B63C9', fin: '#F7C82E', tail: 'round', dorsal: 'long', anal: 'long', pat: 'stripes', pc: '#FFD23F', eye: 9 }); }, 'slow'],
+    ['Cá bàng chài', 'Wrasse', function () { return fishArt({ L: 190, H: 70, q: .6, c1: '#3FB68B', c2: '#B6F0D8', fin: '#F06292', tail: 'round', dorsal: 'long', anal: 'long', pat: 'wavy', pc: '#F06292', eye: 8 }); }, 'swim'],
+    ['Cá thia xanh', 'Blue damselfish', function () { return fishArt({ L: 140, H: 80, q: .8, c1: '#1F7BEA', c2: '#7EC3FF', tail: 'fork', dorsal: 'long', anal: 'low', pect: 'small', eye: 9 }); }, 'fast'],
+    ['Cá cam', 'Yellowtail', function () { return fishArt({ L: 210, H: 70, p: 1.2, q: .8, c1: '#3D7FB8', c2: '#E9F2F8', split: .45, fin: '#FFD21F', tailC: '#FFD21F', tail: 'fork', dorsal: 'low', anal: 'low', pat: 'dotline', pc: '#FFD21F', eye: 8 }); }, 'fast'],
+    ['Cá mặt quỷ', 'Stonefish', function () { return fishArt({ L: 170, H: 90, p: .6, q: .5, c1: '#7A6A55', c2: '#A89279', tail: 'round', dorsal: 'spiky', pat: 'spots', pc: '#4E4234', mouth: 'teeth', eye: 8 }); }, 'bottom'],
+    ['Cá trích', 'Herring', function () { return fishArt({ L: 200, H: 55, p: 1.1, q: .9, c1: '#4D6F8F', c2: '#EEF3F7', split: .45, tail: 'fork', dorsal: 'low', eye: 7 }); }, 'fast'],
+    ['Cá tuyết', 'Cod', function () { return fishArt({ L: 210, H: 80, q: .55, c1: '#9C8B5E', c2: '#EDE6CF', tail: 'fan', dorsal: 'long', anal: 'long', pect: 'small', pat: 'spots', pc: '#6F6340', eye: 8 }); }, 'slow'],
+    ['Cá nục', 'Scad', function () { return fishArt({ L: 190, H: 60, p: 1.2, q: .8, c1: '#5E86A8', c2: '#F0F4F8', split: .45, tail: 'crescent', dorsal: 'low', anal: 'low', pat: 'dotline', pc: '#F2C14E', eye: 9 }); }, 'fast'],
+    ['Cá chẽm', 'Barramundi', function () { return fishArt({ L: 210, H: 80, q: .6, c1: '#7E9298', c2: '#F1F4F2', tail: 'round', dorsal: 'spiky', anal: 'low', pect: 'small', eye: 9 }); }, 'swim'],
+    ['Cá bống biển', 'Goby', function () { return fishArt({ L: 140, H: 48, p: .8, q: .7, c1: '#E8C7A0', c2: '#FFF3E4', tail: 'round', dorsal: 'tall', anal: 'low', pat: 'spots', pc: '#F08A5D', eye: 10 }); }, 'bottom'],
+    ['Cá chim bạc', 'Silver moony', function () { return fishArt({ L: 120, H: 110, q: .9, c1: '#C9D2DA', c2: '#FFFFFF', fin: '#FFD23F', tail: 'fork', dorsal: 'tall', anal: 'tall', pat: 'mask', pc: '#5B6670', eye: 10 }); }, 'swim'],
+    ['Cá sơn', 'Cardinalfish', function () { return fishArt({ L: 140, H: 72, q: .8, c1: '#E85D75', c2: '#FFC2CC', tail: 'fork', dorsal: 'shark', anal: 'low', pat: 'stripes', pc: '#9E2A3F', eye: 12 }); }, 'swim'],
+    ['Cá sơn đá', 'Squirrelfish', function () { return fishArt({ L: 160, H: 75, q: .8, c1: '#E4442B', c2: '#FF9E80', tail: 'fork', dorsal: 'spiky', anal: 'low', pat: 'stripes', pc: '#FFE0D6', eye: 13 }); }, 'swim'],
+    ['Cá nhái', 'Needlefish', function () { return fishArt({ L: 240, H: 34, p: 1, q: 1, c1: '#4A8C7A', c2: '#E8F4EF', split: .45, tail: 'fork', ts: 1.2, dorsal: 'low', anal: 'low', beak: 1, eye: 6 }); }, 'fast'],
+    ['Cá mập rạn san hô', 'Reef shark', function () { return fishArt({ L: 240, H: 70, p: 1.3, q: .7, c1: '#7D8B99', c2: '#EEF1F4', split: .5, tail: 'shark', dorsal: 'shark', anal: 'shark', pect: 'long', gills: 5, mouth: 'teeth', eye: 7 }); }, 'fast'],
+    ['Cá mập mako', 'Mako shark', function () { return fishArt({ L: 250, H: 72, p: 1.5, q: .9, c1: '#3F5D8A', c2: '#E8EEF5', split: .45, tail: 'crescent', dorsal: 'shark', pect: 'long', gills: 5, mouth: 'teeth', eye: 8 }); }, 'fast'],
+    ['Cá mập y tá', 'Nurse shark', function () { return fishArt({ L: 250, H: 62, p: 1, q: .5, c1: '#B08D57', c2: '#E8D8B8', tail: 'shark', dorsal: 'low', anal: 'low', pect: 'long', gills: 5, eye: 6 }); }, 'bottom'],
+    ['Cá mập báo', 'Leopard shark', function () { return fishArt({ L: 240, H: 60, p: 1.2, q: .7, c1: '#9A9BA0', c2: '#EEEEF0', tail: 'shark', dorsal: 'shark', pect: 'small', pat: 'spots', pc: '#3E3F45', gills: 5, eye: 7 }); }, 'swim'],
+    ['Cá đao', 'Sawfish', function () { return fishArt({ L: 230, H: 55, p: 1, q: .6, c1: '#8E8F7A', c2: '#E7E4D2', tail: 'shark', dorsal: 'shark', pect: 'long', sword: .35, gills: 5, eye: 6 }); }, 'bottom'],
+    ['Cá mú đỏ', 'Coral grouper', function () { return fishArt({ L: 200, H: 90, q: .6, c1: '#D9363E', c2: '#FF8A80', tail: 'fan', dorsal: 'long', anal: 'low', pect: 'small', pat: 'spots', pc: '#7FD3FF', mouth: 'lips', eye: 8 }); }, 'slow'],
+    ['Cá dìa', 'Rabbitfish', function () { return fishArt({ L: 170, H: 85, q: .9, c1: '#E8C14E', c2: '#FFF0B3', tail: 'fork', dorsal: 'spiky', anal: 'long', pat: 'wavy', pc: '#3D78C2', eye: 10 }); }, 'swim'],
+    ['Cá kỳ lân', 'Unicornfish', function () { return fishArt({ L: 200, H: 85, q: .8, c1: '#6E8CA0', c2: '#C7D6E0', fin: '#4A6A80', tail: 'fork', dorsal: 'long', anal: 'long', tusk: 1, eye: 8 }); }, 'swim'],
+    ['Cá nóc nhím', 'Porcupinefish', function () { return fishArt({ L: 160, H: 120, p: .7, q: .5, c1: '#C9B27C', c2: '#FFF3D6', tail: 'round', ts: .45, dorsal: 'low', pat: 'spots', pc: '#6B5634', spikes: 1, eye: 14, mouth: 'lips' }); }, 'slow'],
+    ['Cá thù lù', 'Moorish idol', function () { return fishArt({ L: 130, H: 105, q: 1, c1: '#F5F0E1', c2: '#FFFFFF', fin: '#F7D038', tail: 'fork', dorsal: 'sail', anal: 'tall', pat: 'bands', bandC: '#2B2B33', bands: [.72, .3], eye: 8 }); }, 'swim'],
+    ['Cá hề đen', 'Black clownfish', function () { return fishArt({ L: 170, H: 85, p: .9, q: .55, c1: '#2E2E38', c2: '#4A4A58', fin: '#F28C28', tail: 'round', dorsal: 'low', anal: 'low', pect: 'small', pat: 'bands', bands: [.8, .5, .14], eye: 9 }); }, 'swim'],
+    ['Cá bướm mỏ dài', 'Longnose butterfly', function () { return fishArt({ L: 140, H: 110, q: 1.2, c1: '#FFD93D', c2: '#FFF3A6', tail: 'round', dorsal: 'long', anal: 'long', beak: 1, pat: ['mask', 'eyespot'], eye: 8 }); }, 'swim'],
+    ['Cá trác', 'Bigeye', function () { return fishArt({ L: 170, H: 80, q: .8, c1: '#E63946', c2: '#FF8FA0', tail: 'fork', dorsal: 'long', anal: 'long', pect: 'small', eye: 17 }); }, 'swim'],
+    ['Cá vược biển', 'Sea bass', function () { return fishArt({ L: 210, H: 85, q: .6, c1: '#4A5A6A', c2: '#D5DCE2', tail: 'fan', dorsal: 'spiky', anal: 'low', pect: 'small', pat: 'dotline', pc: '#9FB0BF', mouth: 'lips', eye: 8 }); }, 'swim'],
+    ['Cá nhà táng', 'Sperm whale', function () { return fishArt({ L: 270, H: 95, p: .25, q: .7, c1: '#5B6670', c2: '#9AA5AE', tail: 'fluke', pect: 'small', pat: 'grooves', blow: 1, eye: 6 }); }, 'slow'],
+    ['Bò biển', 'Dugong', function () { return fishArt({ L: 230, H: 80, p: .8, q: .45, c1: '#A69C94', c2: '#D8D0C8', tail: 'fluke', pect: 'long', eye: 7, mouth: 'lips' }); }, 'slow'],
+    ['Hải cẩu', 'Seal', function () { return fishArt({ L: 200, H: 70, p: .9, q: .5, c1: '#8D99A6', c2: '#D9E0E6', tail: 'fluke', pect: 'small', pat: 'spots', pc: '#5F6B77', eye: 12 }); }, 'swim'],
+    ['Rắn biển', 'Sea snake', function () { return fishArt({ L: 300, H: 28, p: 1, q: 1, c1: '#2D5DA8', c2: '#4C7BC4', tail: 'round', ts: .9, pat: 'vbars', pc: '#F3F3F3', eye: 6 }); }, 'swim'],
+    ['Sứa hộp', 'Box jellyfish', function () { return jellyArt('hsl(190,70%,62%)', 1); }, 'jelly'],
+    ['Sứa vàng', 'Golden jellyfish', function () { return jellyArt('hsl(46,90%,62%)'); }, 'jelly'],
+    ['Bạch tuộc đốm xanh', 'Blue-ringed octopus', function () { return octopusArt('#E9B949'); }, 'jelly'],
+    ['Cua xanh', 'Blue crab', function () { return crabArt('#3D7BD9'); }, 'bottom'],
+    ['Tôm tít', 'Mantis shrimp', function () { return shrimpArt('#2EC4B6'); }, 'swim'],
+    ['Tôm hùm gai', 'Spiny lobster', function () { return lobsterArt('#E08A2E'); }, 'bottom'],
+    ['Sao biển xanh', 'Blue sea star', function () { return starArt('#3A7BD5'); }, 'bottom'],
+    ['Mực đom đóm', 'Firefly squid', function () { return squidArt('hsl(215,70%,55%)'); }, 'swim'],
+    ['Rùa da', 'Leatherback turtle', function () { return turtleArt('hsl(210,12%,40%)', '#8A96A3'); }, 'slow'],
+    ['Cá đuối ó', 'Eagle ray', function () { return mantaArt('hsl(200,40%,35%)'); }, 'slow'],
+    ['Sên biển', 'Sea slug', function () { return slugArt('#8E5CF2', '#FFB347'); }, 'bottom'],
+    ['Hải sâm', 'Sea cucumber', function () { return cucumberArt('#8A3B2E', '#E8A87C'); }, 'bottom'],
+    ['Ốc mượn hồn', 'Hermit crab', function () { return hermitArt('#E8B07A', '#E4572E'); }, 'bottom'],
+    ['Sam biển', 'Horseshoe crab', function () { return horseshoeArt('#7A5C33', '#C9A66B'); }, 'bottom'],
+    ['Sò điệp', 'Scallop', function () { return scallopArt('#F7A9A8', '#D9646B'); }, 'bottom'],
+    ['Rái cá biển', 'Sea otter', otterArt, 'float'],
+    ['Cá đuối gai độc', 'Stingray', function () { return stingrayArt('#8C7356', '#5E4A35'); }, 'slow'],
+    ['Cá đuối điện', 'Electric ray', function () { return stingrayArt('#B98E5E', '#7A5A3A', 1); }, 'slow']
   ];
 
   var pickDlg = document.getElementById('pick-dlg'), picker = document.getElementById('picker'), built = false;
