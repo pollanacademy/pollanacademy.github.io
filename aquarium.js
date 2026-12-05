@@ -281,7 +281,8 @@
     var S = Math.ceil(Math.max(w, h) * ds * pul * 1.7 + 30), SP = Math.ceil(S * DPR);
     if (FB.width < SP || FB.height < SP) { FB.width = Math.max(FB.width, SP); FB.height = Math.max(FB.height, SP); }
     var c = FBX;
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, SP, SP);
+    /* wipe the whole buffer: leftovers from a bigger creature bled in as faint edge lines */
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, FB.width, FB.height);
     c.save();
     c.setTransform(DPR, 0, 0, DPR, 0, 0);
     c.translate(S / 2, S / 2);
