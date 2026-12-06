@@ -1056,16 +1056,20 @@
       writeSaved(list);
     }
   }
+  var BOARD_MEDALS = ['\uD83E\uDD47', '\uD83E\uDD48', '\uD83E\uDD49'];   /* gold, silver, bronze medals */
   function updateBoard() {
     var ol = document.getElementById('board'); if (!ol) return;
     var top = fish.filter(function (f) { return f.fed > 0; }).sort(function (a, b) { return b.fed - a.fed; }).slice(0, 5);
     ol.innerHTML = '';
-    if (!top.length) { var li0 = document.createElement('li'); li0.textContent = TXT.noMeals; li0.style.listStyle = 'none'; ol.appendChild(li0); return; }
-    top.forEach(function (f) {
-      var li = document.createElement('li'), sp = document.createElement('span');
-      li.textContent = (f.name || TXT.fish) + ' ';
-      sp.textContent = '· ' + levelName(stageOf(f.fed)) + ' · ' + TXT.meals.replace('{n}', f.fed);
-      li.appendChild(sp); ol.appendChild(li);
+    if (!top.length) { var li0 = document.createElement('li'); li0.className = 'empty'; li0.textContent = TXT.noMeals; ol.appendChild(li0); return; }
+    top.forEach(function (f, i) {   /* the top 3 get a medal and a coloured row; first place also shines */
+      var li = document.createElement('li'), m = document.createElement('b'), who = document.createElement('div');
+      var nm = document.createElement('strong'), sp = document.createElement('span');
+      if (i < 3) li.className = 'top top' + (i + 1);
+      m.className = 'medal'; m.setAttribute('aria-hidden', 'true'); m.textContent = i < 3 ? BOARD_MEDALS[i] : String(i + 1);
+      nm.textContent = f.name || TXT.fish;
+      sp.textContent = levelName(stageOf(f.fed)) + ' · ' + TXT.meals.replace('{n}', f.fed);
+      who.appendChild(nm); who.appendChild(sp); li.appendChild(m); li.appendChild(who); ol.appendChild(li);
     });
   }
 
@@ -2367,6 +2371,15 @@
       });
     });
   }
+  /* the lucky wheel is a classroom tool: only signed-in teachers (and admins) see it */
+  function showWheelForStaff(sb, uid) {
+    sb.from('profiles').select('role').eq('id', uid).maybeSingle().then(function (r) {
+      var role = r && r.data && r.data.role, card = document.getElementById('wheel-card');
+      if (!card || (role !== 'teacher' && role !== 'admin')) return;
+      card.hidden = false;
+      window.dispatchEvent(new Event('resize'));   /* the wheel sizes itself to its now-visible box */
+    }, function () {});
+  }
   function initCloud() {
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem('sb-tdnhmpcyfnhgbnfgengk-auth-token') || 'null'); } catch (e) {}
@@ -2376,6 +2389,7 @@
       return sb.auth.getSession().then(function (s) {
         var session = s.data && s.data.session;
         if (!session) return false;
+        showWheelForStaff(sb, session.user.id);
         return sb.rpc('my_tanks').then(function (r) {
           if (r.error || !r.data || !r.data.length) return false;
           cloud = { sb: sb, uid: session.user.id, tanks: r.data, current: null, manage: false };

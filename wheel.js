@@ -14,13 +14,13 @@
     title: 'Lucky wheel', spin: 'Spin', edit: 'Edit wheel', full: 'Full screen', remove: 'Take a slot off the wheel once it wins',
     won: 'The wheel picked:', ok: 'OK', dlgTitle: 'Edit the wheel', itemsLbl: 'One slot per line',
     help: 'Up to 40 slots, 40 letters each. For example: students’ names or prizes.', reset: 'Default', cancel: 'Cancel', save: 'Save',
-    tooFew: 'Write at least 2 slots, one per line.', empty: 'Add slots with “Edit wheel”', side: 'Leaderboard and lucky wheel',
+    tooFew: 'Write at least 2 slots, one per line.', empty: 'Add slots with “Edit wheel”', side: 'Leaderboard and lucky wheel', board: 'Leaderboard',
     live: 'The wheel picked: {x}', spinning: 'Spinning…'
   } : {
     title: 'Vòng quay may mắn', spin: 'Quay', edit: 'Sửa nội dung', full: 'Toàn màn hình', remove: 'Bỏ ô đã trúng khỏi vòng quay',
     won: 'Vòng quay chọn:', ok: 'OK', dlgTitle: 'Sửa vòng quay', itemsLbl: 'Mỗi dòng là một ô',
     help: 'Tối đa 40 ô, mỗi ô tối đa 40 chữ. Ví dụ: tên học sinh hoặc phần thưởng.', reset: 'Mặc định', cancel: 'Huỷ', save: 'Lưu',
-    tooFew: 'Hãy viết ít nhất 2 ô, mỗi ô một dòng.', empty: 'Thêm ô bằng nút “Sửa nội dung”', side: 'Bảng xếp hạng và vòng quay',
+    tooFew: 'Hãy viết ít nhất 2 ô, mỗi ô một dòng.', empty: 'Thêm ô bằng nút “Sửa nội dung”', side: 'Bảng xếp hạng và vòng quay', board: 'Bảng xếp hạng',
     live: 'Vòng quay chọn: {x}', spinning: 'Đang quay…'
   };
   var DEFAULTS = lang === 'en'
@@ -44,7 +44,7 @@
   $('wheel-dlg-title').textContent = T.dlgTitle; $('wheel-items-lbl').textContent = T.itemsLbl; $('wheel-items-help').textContent = T.help;
   $('wheel-reset').textContent = T.reset; $('wheel-cancel').textContent = T.cancel; $('wheel-save').textContent = T.save;
   cv.setAttribute('aria-label', T.title);
-  var side = card.closest('.side'); if (side) side.setAttribute('aria-label', T.side);
+  var side = card.closest('.side'); if (side) side.setAttribute('aria-label', card.hidden ? T.board : T.side);
 
   function clean(list) {
     return list.map(function (x) { return String(x).trim().slice(0, MAXLEN); }).filter(Boolean).slice(0, MAX);
