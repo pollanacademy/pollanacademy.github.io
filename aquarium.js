@@ -2111,6 +2111,388 @@
     return trimArt(c);
   }
 
+  /* ---------- 99 more sea creatures: penguins, seals, anemones, worms, stars, shells, jellies and more ---------- */
+  function inkStroke(g, col, w, path) {             /* a thick coloured line with an ink outline */
+    g.lineWidth = w + 5; g.strokeStyle = INK2; path(); g.stroke();
+    g.lineWidth = w; g.strokeStyle = col; g.stroke();
+    g.lineWidth = 4.5; g.strokeStyle = INK2;
+  }
+  function smileAt(g, x, y, r) { g.lineWidth = 3; g.beginPath(); g.arc(x, y, r || 9, .3, 2.8); g.stroke(); g.lineWidth = 4.5; }
+  function penguinArt(back, belly, beak, patch, crest) {   /* a penguin swimming, beak to the right */
+    var a = newArt(390, 220), c = a[0], g = a[1], k;
+    blob(g, [[84, 120], [40, 104], [50, 124], [38, 142], [84, 134]], '#F2A65A');
+    var body = [[66, 126], [104, 92], [180, 70], [262, 72], [314, 92], [334, 116], [316, 140], [254, 158], [164, 160], [96, 148]];
+    g.save(); g.beginPath(); smoothPath(g, body, true); g.fillStyle = back; g.fill(); g.clip();
+    g.fillStyle = belly; g.beginPath(); g.ellipse(196, 170, 150, 48, -.05, 0, 7); g.fill();
+    if (patch) { g.fillStyle = patch; g.beginPath(); g.ellipse(286, 108, 20, 12, .4, 0, 7); g.fill(); }
+    g.restore(); g.beginPath(); smoothPath(g, body, true); g.stroke();
+    if (crest) { for (k = 0; k < 4; k++) inkStroke(g, crest, 4, function () { g.beginPath(); g.moveTo(300, 90); g.quadraticCurveTo(280 - k * 6, 72 - k * 3, 254 - k * 10, 66 + k * 6); }); }
+    g.fillStyle = beak; g.beginPath(); g.moveTo(328, 104); g.quadraticCurveTo(358, 108, 378, 118); g.quadraticCurveTo(356, 128, 326, 128); g.closePath(); g.fill(); g.stroke();
+    blob(g, [[226, 112], [176, 138], [128, 158], [150, 166], [204, 148], [242, 124]], back);
+    eyeAt(g, 306, 102, 8);
+    return trimArt(c);
+  }
+  function pinnipedArt(col, belly, o) {             /* seals, sea lions and walruses swimming, nose to the right */
+    o = o || {}; var a = newArt(410, 240), c = a[0], g = a[1], k;
+    blob(g, [[86, 120], [26, 96], [40, 122], [24, 150], [86, 136]], col);
+    var body = [[70, 128], [118, 96], [200, 80], [276, 84], [322, 92], [356, 104], [376, 124], [358, 142], [304, 152], [222, 158], [128, 152]];
+    var gr = g.createLinearGradient(0, 80, 0, 158); gr.addColorStop(0, col); gr.addColorStop(.55, col); gr.addColorStop(1, belly);
+    g.fillStyle = gr; g.beginPath(); smoothPath(g, body, true); g.fill();
+    if (o.spots) { g.save(); g.beginPath(); smoothPath(g, body, true); g.clip(); g.fillStyle = o.spots; for (k = 0; k < 26; k++) { g.beginPath(); g.ellipse(rnd(110, 330), rnd(86, 148), rnd(3, 7), rnd(2, 5), rnd(0, 3), 0, 7); g.fill(); } g.restore(); }
+    g.beginPath(); smoothPath(g, body, true); g.stroke();
+    if (o.fluffy) { g.lineWidth = 2.5; g.strokeStyle = 'rgba(31,59,43,.22)'; for (k = 0; k < 16; k++) { g.beginPath(); g.arc(rnd(120, 320), rnd(94, 146), 6, 3.5, 5.8); g.stroke(); } g.strokeStyle = INK2; g.lineWidth = 4.5; }
+    blob(g, [[262, 140], [244, 184], [266, 190], [290, 148]], col);
+    if (o.nose) blob(g, [[350, 108], [388, 112], [396, 140], [370, 148], [356, 132]], col);
+    if (o.ear) { g.lineWidth = 3.5; g.beginPath(); g.moveTo(316, 96); g.quadraticCurveTo(306, 84, 298, 96); g.stroke(); g.lineWidth = 4.5; }
+    eyeAt(g, 334, 106, o.fluffy ? 11 : 8);
+    g.fillStyle = INK2; g.beginPath(); g.ellipse(o.nose ? 388 : 370, o.nose ? 130 : 118, 5, 4, 0, 0, 7); g.fill();
+    g.lineWidth = 2; g.beginPath(); for (k = 0; k < 3; k++) { g.moveTo(362, 126 + k * 4); g.lineTo(394, 120 + k * 8); } g.stroke(); g.lineWidth = 4.5;
+    if (o.tusk) [352, 366].forEach(function (tx) { inkStroke(g, '#F4EBD0', 6, function () { g.beginPath(); g.moveTo(tx, 136); g.quadraticCurveTo(tx + 2, 164, tx - 4, 192); }); });
+    smileAt(g, 356, 128, 7);
+    return trimArt(c);
+  }
+  function anemoneArt(col, tip, n) {                /* sea anemone: a soft column with a crown of waving tentacles */
+    var a = newArt(280, 280), c = a[0], g = a[1], k; n = n || 18;
+    for (k = 0; k < n; k++) {
+      var u = k / (n - 1), bx = 84 + u * 112, ang = -Math.PI / 2 + (u - .5) * 2.5, len = 72 + Math.sin(k * 1.7) * 14;
+      var ex = bx + Math.cos(ang) * len, ey = 134 + Math.sin(ang) * len, mx = bx + Math.cos(ang + .45) * len * .55, my = 134 + Math.sin(ang + .45) * len * .55;
+      inkStroke(g, col, 10, function () { g.beginPath(); g.moveTo(bx, 138); g.quadraticCurveTo(mx, my, ex, ey); });
+      g.fillStyle = tip; g.lineWidth = 3; g.beginPath(); g.arc(ex, ey, 7, 0, 7); g.fill(); g.stroke(); g.lineWidth = 4.5;
+    }
+    var gr = g.createLinearGradient(0, 130, 0, 250); gr.addColorStop(0, col); gr.addColorStop(1, tip);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(78, 136); g.quadraticCurveTo(98, 200, 84, 246); g.quadraticCurveTo(140, 262, 196, 246); g.quadraticCurveTo(182, 200, 202, 136); g.quadraticCurveTo(140, 152, 78, 136); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = tip; g.beginPath(); g.ellipse(140, 138, 62, 14, 0, 0, 7); g.fill(); g.stroke();
+    eyeAt(g, 122, 186, 10); eyeAt(g, 158, 186, 10); smileAt(g, 140, 202, 10);
+    return trimArt(c);
+  }
+  function spongeArt(col, dark) {                   /* barrel sponge: a tall vase with a wide mouth and little pores */
+    var a = newArt(240, 280), c = a[0], g = a[1], k;
+    var gr = g.createLinearGradient(40, 0, 200, 0); gr.addColorStop(0, dark); gr.addColorStop(.45, col); gr.addColorStop(1, dark);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(46, 48); g.quadraticCurveTo(72, 160, 76, 252); g.quadraticCurveTo(120, 268, 164, 252); g.quadraticCurveTo(168, 160, 194, 48); g.closePath(); g.fill(); g.stroke();
+    g.save(); g.beginPath(); g.moveTo(46, 48); g.quadraticCurveTo(72, 160, 76, 252); g.quadraticCurveTo(120, 268, 164, 252); g.quadraticCurveTo(168, 160, 194, 48); g.closePath(); g.clip();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(31,59,43,.3)'; for (k = 0; k < 5; k++) { g.beginPath(); g.moveTo(30, 88 + k * 36); g.quadraticCurveTo(120, 100 + k * 36, 210, 88 + k * 36); g.stroke(); }
+    g.fillStyle = 'rgba(31,59,43,.32)'; for (k = 0; k < 30; k++) { g.beginPath(); g.arc(rnd(70, 170), rnd(76, 246), rnd(2.5, 5), 0, 7); g.fill(); }
+    g.restore(); g.strokeStyle = INK2; g.lineWidth = 4.5;
+    g.fillStyle = dark; g.beginPath(); g.ellipse(120, 48, 74, 18, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(31,59,43,.6)'; g.beginPath(); g.ellipse(120, 50, 58, 11, 0, 0, 7); g.fill();
+    eyeAt(g, 102, 142, 10); eyeAt(g, 138, 142, 10); smileAt(g, 120, 158, 10);
+    return trimArt(c);
+  }
+  function tubeWormArt(tube, plume, type) {         /* tube worms: 'tree' (two spiral cones), 'duster' (feather fan), 'giant' (red plume) */
+    var a = newArt(260, 320), c = a[0], g = a[1], k, s, topY = type === 'giant' ? 118 : 190;
+    if (type === 'tree') {
+      [[96, 192], [164, 192]].forEach(function (b) { for (k = 0; k < 6; k++) { var w = 40 - k * 6, y = b[1] - k * 22; g.fillStyle = plume; g.beginPath(); g.moveTo(b[0] - w, y); g.quadraticCurveTo(b[0], y - 36, b[0] + w, y); g.quadraticCurveTo(b[0], y - 8, b[0] - w, y); g.closePath(); g.fill(); g.stroke(); } });
+    } else if (type === 'duster') {
+      for (k = 0; k < 13; k++) {
+        var an = -Math.PI + .15 + k * (Math.PI - .3) / 12, ca = Math.cos(an), sa = Math.sin(an);
+        g.lineWidth = 3; g.strokeStyle = INK2; g.beginPath(); g.moveTo(130, 192); g.lineTo(130 + ca * 112, 192 + sa * 112); g.stroke();
+        g.strokeStyle = plume; g.lineWidth = 4;
+        for (s = 2; s < 9; s++) { var px = 130 + ca * s * 13, py = 192 + sa * s * 13; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(an + 1.1) * 10, py + Math.sin(an + 1.1) * 10); g.moveTo(px, py); g.lineTo(px + Math.cos(an - 1.1) * 10, py + Math.sin(an - 1.1) * 10); g.stroke(); }
+      }
+      g.strokeStyle = INK2; g.lineWidth = 4.5;
+    } else {
+      blob(g, [[102, 126], [86, 62], [108, 22], [130, 52], [152, 18], [174, 62], [158, 126]], plume);
+      g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.55)'; for (k = 0; k < 4; k++) { g.beginPath(); g.moveTo(104 + k * 16, 118); g.quadraticCurveTo(110 + k * 14, 70, 116 + k * 12, 42); g.stroke(); } g.strokeStyle = INK2; g.lineWidth = 4.5;
+    }
+    var gr = g.createLinearGradient(106, 0, 154, 0); gr.addColorStop(0, tube); gr.addColorStop(.5, '#fff'); gr.addColorStop(1, tube);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(106, 312); g.lineTo(110, topY); g.lineTo(150, topY); g.lineTo(154, 312); g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 2.5; g.strokeStyle = 'rgba(31,59,43,.35)'; for (k = topY + 24; k < 306; k += 22) { g.beginPath(); g.moveTo(108, k); g.lineTo(152, k + 3); g.stroke(); } g.strokeStyle = INK2; g.lineWidth = 4.5;
+    eyeAt(g, 121, topY + 34, 7); eyeAt(g, 140, topY + 34, 7); smileAt(g, 130, topY + 46, 7);
+    return trimArt(c);
+  }
+  function brittleArt(col, basket) {                /* brittle star (thin wriggly arms) or basket star (branching arms) */
+    var a = newArt(300, 300), c = a[0], g = a[1], k;
+    for (k = 0; k < 5; k++) {
+      var an = -Math.PI / 2 + k * Math.PI * 2 / 5, pts = [], j;
+      for (j = 0; j <= 8; j++) { var r = 30 + j * 14, wob = Math.sin(j * .9 + k * 1.3) * .32 * (j / 8); pts.push([150 + Math.cos(an + wob) * r, 152 + Math.sin(an + wob) * r]); }
+      inkStroke(g, col, 9, function () { g.beginPath(); smoothPath(g, pts); });
+      if (basket) [4, 6, 8].forEach(function (jj) { var p = pts[jj], bd = an + (jj % 4 ? .9 : -.9);
+        inkStroke(g, col, 5, function () { g.beginPath(); g.moveTo(p[0], p[1]); g.quadraticCurveTo(p[0] + Math.cos(bd) * 14, p[1] + Math.sin(bd) * 14, p[0] + Math.cos(bd + .8) * 20, p[1] + Math.sin(bd + .8) * 20); }); });
+      g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.6)'; g.setLineDash([4, 8]); g.beginPath(); smoothPath(g, pts); g.stroke(); g.setLineDash([]); g.strokeStyle = INK2; g.lineWidth = 4.5;
+    }
+    var gr = g.createRadialGradient(140, 140, 6, 150, 152, 42); gr.addColorStop(0, '#fff'); gr.addColorStop(.35, col); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath(); g.arc(150, 152, 40, 0, 7); g.fill(); g.stroke();
+    eyeAt(g, 136, 148, 8); eyeAt(g, 164, 148, 8); smileAt(g, 150, 160, 8);
+    return trimArt(c);
+  }
+  function featherStarArt(col) {                    /* feather star: a little cup with ten feathery arms */
+    var a = newArt(320, 300), c = a[0], g = a[1], k, s;
+    for (k = 0; k < 10; k++) {
+      var an = -Math.PI + .2 + k * (Math.PI - .4) / 9, curl = k % 2 ? .5 : -.5, P = [], t;
+      var ex = 160 + Math.cos(an) * 130, ey = 200 + Math.sin(an) * 130 * .95, cxp = 160 + Math.cos(an + curl) * 80, cyp = 200 + Math.sin(an + curl) * 80;
+      for (t = 0; t <= 10; t++) { var tt = t / 10; P.push([(1 - tt) * (1 - tt) * 160 + 2 * tt * (1 - tt) * cxp + tt * tt * ex, (1 - tt) * (1 - tt) * 200 + 2 * tt * (1 - tt) * cyp + tt * tt * ey]); }
+      g.strokeStyle = col; g.lineWidth = 3.5;
+      for (s = 2; s < 10; s++) { var dx = P[s + 1][0] - P[s - 1][0], dy = P[s + 1][1] - P[s - 1][1], d = Math.sqrt(dx * dx + dy * dy) || 1; g.beginPath(); g.moveTo(P[s][0] - dy / d * 11, P[s][1] + dx / d * 11); g.lineTo(P[s][0] + dy / d * 11, P[s][1] - dx / d * 11); g.stroke(); }
+      inkStroke(g, col, 4, function () { g.beginPath(); smoothPath(g, P); });
+    }
+    g.lineWidth = 4; for (k = 0; k < 6; k++) { g.beginPath(); g.moveTo(140 + k * 8, 214); g.quadraticCurveTo(132 + k * 10, 240, 146 + k * 8, 252); g.stroke(); } g.lineWidth = 4.5;
+    blob(g, [[130, 196], [160, 184], [190, 196], [184, 222], [136, 222]], col);
+    eyeAt(g, 150, 202, 7); eyeAt(g, 171, 202, 7);
+    return trimArt(c);
+  }
+  function sandDollarArt(col) {                     /* sand dollar: a flat round shell with a five-petal flower */
+    var a = newArt(260, 240), c = a[0], g = a[1], k;
+    var gr = g.createRadialGradient(118, 100, 10, 130, 120, 110); gr.addColorStop(0, '#FBF3E8'); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath(); g.ellipse(130, 120, 104, 96, 0, 0, 7); g.fill(); g.stroke();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(31,59,43,.45)'; g.fillStyle = 'rgba(255,255,255,.55)';
+    for (k = 0; k < 5; k++) { var an = -Math.PI / 2 + k * Math.PI * 2 / 5; g.beginPath(); g.ellipse(130 + Math.cos(an) * 30, 112 + Math.sin(an) * 28, 9, 24, an + Math.PI / 2, 0, 7); g.fill(); g.stroke(); }
+    g.strokeStyle = INK2; g.lineWidth = 4.5;
+    eyeAt(g, 112, 176, 9); eyeAt(g, 148, 176, 9); smileAt(g, 130, 190, 9);
+    return trimArt(c);
+  }
+  function star2Art(col, o) {                       /* more sea stars: many arms, crown-of-thorns spikes, chocolate-chip knobs, a puffy cushion */
+    o = o || {}; var a = newArt(300, 300), c = a[0], g = a[1], n = o.arms || 5, R = o.R || 124, r = o.r || 50, pts = [], k, s;
+    for (k = 0; k < n * 2; k++) { var an = -Math.PI / 2 + k * Math.PI / n, rr = k % 2 ? r : R; pts.push([150 + Math.cos(an) * rr, 152 + Math.sin(an) * rr]); }
+    if (o.spikes) for (k = 0; k < n; k++) { var aa = -Math.PI / 2 + k * Math.PI * 2 / n, ux = Math.cos(aa), uy = Math.sin(aa);
+      for (s = 1; s <= 4; s++) { var d = r * .8 + (R - r * .8) * s / 5, w = (r * .55) * (1 - s / 5) + 8, px = 150 + ux * d, py = 152 + uy * d;
+        [-1, 1].forEach(function (sd) { g.fillStyle = o.spikes; g.beginPath(); g.moveTo(px - ux * 6, py - uy * 6); g.lineTo(px - uy * sd * (w + 14), py + ux * sd * (w + 14)); g.lineTo(px + ux * 6, py + uy * 6); g.closePath(); g.fill(); g.stroke(); }); } }
+    var gr = g.createRadialGradient(150, 140, 8, 150, 152, R); gr.addColorStop(0, o.light || '#FFE3B3'); gr.addColorStop(.4, col); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+    for (k = 1; k <= n * 2; k++) { var pq = pts[k % (n * 2)], pr = pts[(k - 1) % (n * 2)]; g.quadraticCurveTo(pr[0], pr[1], (pr[0] + pq[0]) / 2, (pr[1] + pq[1]) / 2); }
+    g.closePath(); g.fill(); g.stroke();
+    if (o.chips) { g.fillStyle = o.chips; g.lineWidth = 2.5; for (k = 0; k < n; k++) { var ab = -Math.PI / 2 + k * Math.PI * 2 / n; for (s = 1; s <= 3; s++) { var dd = 30 + s * 22; g.beginPath(); g.arc(150 + Math.cos(ab) * dd, 152 + Math.sin(ab) * dd, 7 - s, 0, 7); g.fill(); g.stroke(); } } g.lineWidth = 4.5; }
+    else { g.fillStyle = 'rgba(255,255,255,.6)'; for (k = 0; k < 18; k++) { var a3 = rnd(0, 6.28), r3 = rnd(18, r * 1.1); g.beginPath(); g.arc(150 + Math.cos(a3) * r3, 152 + Math.sin(a3) * r3, 2.5, 0, 7); g.fill(); } }
+    eyeAt(g, 135, 144, 9); eyeAt(g, 165, 144, 9); smileAt(g, 150, 158, 9);
+    return trimArt(c);
+  }
+  function clamArt(shell, mantle, o) {              /* clams, oysters and mussels: a wavy-lipped shell, open to show the mantle (or a pearl) */
+    o = o || {}; var a = newArt(320, 250), c = a[0], g = a[1], k, wd = o.wide || 1, cx = 160, cy = 128, rx = 130 * wd;
+    function seam(dy) { var p = []; for (k = 0; k <= 12; k++) p.push([cx - rx + k * rx / 6, cy + dy + (k % 2 ? 9 : -9) * (k % 12 ? 1 : 0)]); return p; }
+    var low = seam(10), up = seam(-10), gr;
+    gr = g.createLinearGradient(0, cy, 0, cy + 100); gr.addColorStop(0, shell); gr.addColorStop(1, '#fff');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(low[0][0], low[0][1]); low.forEach(function (p) { g.lineTo(p[0], p[1]); }); g.quadraticCurveTo(cx + rx * .7, cy + 96, cx, cy + 100); g.quadraticCurveTo(cx - rx * .7, cy + 96, low[0][0], low[0][1]); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = mantle; g.beginPath(); g.ellipse(cx, cy, rx * .9, 16, 0, 0, 7); g.fill(); g.stroke();
+    if (o.spots) { g.fillStyle = o.spots; for (k = 0; k < 9; k++) { g.beginPath(); g.arc(cx - rx * .75 + k * rx * .19, cy + (k % 2 ? 4 : -4), 3.5, 0, 7); g.fill(); } }
+    if (o.pearl) { var pg = g.createRadialGradient(cx - 5, cy - 6, 2, cx, cy, 18); pg.addColorStop(0, '#fff'); pg.addColorStop(1, '#D9D4E8'); g.fillStyle = pg; g.beginPath(); g.arc(cx, cy, 16, 0, 7); g.fill(); g.lineWidth = 3; g.stroke(); g.lineWidth = 4.5; }
+    gr = g.createLinearGradient(0, cy - 100, 0, cy); gr.addColorStop(0, '#fff'); gr.addColorStop(.5, shell); gr.addColorStop(1, shell);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(up[0][0], up[0][1]); g.quadraticCurveTo(cx - rx * .75, cy - 104, cx, cy - 108); g.quadraticCurveTo(cx + rx * .75, cy - 104, up[12][0], up[12][1]);
+    for (k = 12; k >= 0; k--) g.lineTo(up[k][0], up[k][1] - (o.pearl ? 6 : 0) * 0);
+    g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(31,59,43,.32)'; for (k = 1; k < 6; k++) { var xx = cx - rx + k * rx / 3; g.beginPath(); g.moveTo(xx, cy - 16); g.quadraticCurveTo(cx + (xx - cx) * .7, cy - 70, cx + (xx - cx) * .2, cy - 102); g.stroke(); } g.strokeStyle = INK2; g.lineWidth = 4.5;
+    eyeAt(g, cx - 24, cy - 52, 10); eyeAt(g, cx + 24, cy - 52, 10); smileAt(g, cx, cy - 36, 9);
+    return trimArt(c);
+  }
+  function snailArt(shell, body, type) {            /* sea snails: 'conch' (knobbly spire), 'cone' (patterned cone), 'cowrie' (glossy egg), 'moon' (round) */
+    var a = newArt(370, 250), c = a[0], g = a[1], k;
+    blob(g, [[36, 196], [120, 182], [240, 176], [300, 164], [334, 154], [350, 172], [324, 196], [200, 206], [64, 208]], body);
+    inkStroke(g, body, 5, function () { g.beginPath(); g.moveTo(304, 164); g.lineTo(296, 116); g.moveTo(326, 160); g.lineTo(338, 118); });
+    eyeAt(g, 296, 112, 9); eyeAt(g, 338, 114, 9); smileAt(g, 334, 174, 7);
+    var gr = g.createRadialGradient(150, 92, 10, 170, 130, 130); gr.addColorStop(0, '#FFF8EC'); gr.addColorStop(.45, shell); gr.addColorStop(1, shell);
+    g.fillStyle = gr; g.beginPath();
+    if (type === 'cowrie') g.ellipse(166, 134, 112, 62, 0, 0, 7);
+    else if (type === 'cone') { g.moveTo(40, 132); g.lineTo(236, 76); g.quadraticCurveTo(268, 122, 236, 184); g.closePath(); }
+    else if (type === 'moon') g.arc(166, 122, 82, 0, 7);
+    else { g.moveTo(256, 182); g.quadraticCurveTo(272, 98, 214, 70); g.lineTo(196, 44); g.lineTo(178, 66); g.lineTo(150, 40); g.lineTo(136, 70); g.lineTo(104, 54); g.lineTo(98, 86); g.lineTo(40, 98); g.lineTo(76, 126); g.quadraticCurveTo(86, 182, 160, 190); g.closePath(); }
+    g.fill(); g.stroke();
+    g.save(); g.clip();
+    if (type === 'cone') { g.fillStyle = '#7A4A22'; for (k = 0; k < 40; k++) { var tx = rnd(60, 250), ty = rnd(80, 180); g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + 8, ty + 10); g.lineTo(tx - 8, ty + 10); g.closePath(); g.fill(); } }
+    else if (type === 'cowrie') { g.fillStyle = 'rgba(92,60,30,.55)'; for (k = 0; k < 40; k++) { g.beginPath(); g.arc(rnd(60, 270), rnd(76, 190), rnd(3, 7), 0, 7); g.fill(); } g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(140, 98, 50, 12, -.1, 0, 7); g.fill(); }
+    else if (type === 'moon') { g.lineWidth = 4; g.strokeStyle = 'rgba(92,60,30,.45)'; g.beginPath(); for (k = 0; k < 40; k++) { var an = k * .32, rr = 6 + k * 1.9; g.lineTo(166 + Math.cos(an) * rr, 122 + Math.sin(an) * rr); } g.stroke(); }
+    else { g.fillStyle = '#F7B2B7'; g.beginPath(); g.ellipse(236, 150, 34, 42, .3, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(120,70,40,.35)'; for (k = 0; k < 5; k++) { g.beginPath(); g.moveTo(90 + k * 26, 90); g.quadraticCurveTo(110 + k * 26, 140, 100 + k * 26, 186); g.stroke(); } }
+    g.restore(); g.strokeStyle = INK2; g.lineWidth = 4.5;
+    return trimArt(c);
+  }
+  function combJellyArt(col) {                      /* comb jelly: a clear oval with shimmering rainbow comb rows */
+    var a = newArt(220, 320), c = a[0], g = a[1], k;
+    [[92, 230], [128, 230]].forEach(function (p, i) { g.lineWidth = 3; g.strokeStyle = col; g.beginPath(); g.moveTo(p[0], p[1]); for (var y = 0; y < 5; y++) g.quadraticCurveTo(p[0] + (y % 2 ? 14 : -14) * (i ? -1 : 1), p[1] + y * 16 + 8, p[0], p[1] + y * 16 + 16); g.stroke(); });
+    g.strokeStyle = INK2; g.lineWidth = 4.5;
+    var gr = g.createRadialGradient(96, 110, 8, 110, 140, 100); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, col);
+    g.globalAlpha = .8; g.fillStyle = gr; g.beginPath(); g.ellipse(110, 140, 72, 100, 0, 0, 7); g.fill(); g.globalAlpha = 1; g.stroke();
+    g.save(); g.beginPath(); g.ellipse(110, 140, 72, 100, 0, 0, 7); g.clip();
+    g.lineWidth = 5; g.setLineDash([7, 6]);
+    for (k = 0; k < 6; k++) { var off = (k - 2.5) * 22; g.strokeStyle = 'hsl(' + (k * 60) + ',90%,58%)'; g.beginPath(); g.moveTo(110 + off * .3, 42); g.quadraticCurveTo(110 + off * 1.35, 140, 110 + off * .3, 238); g.stroke(); }
+    g.setLineDash([]); g.restore(); g.strokeStyle = INK2; g.lineWidth = 4.5;
+    eyeAt(g, 94, 128, 9); eyeAt(g, 126, 128, 9); smileAt(g, 110, 142, 8);
+    return trimArt(c);
+  }
+  function sailJellyArt(col, velella) {             /* Portuguese man o' war (balloon float, long tentacles) or by-the-wind sailor (flat disc with a sail) */
+    var a = newArt(320, velella ? 230 : 340), c = a[0], g = a[1], k, gr;
+    if (velella) {
+      g.lineWidth = 3; g.strokeStyle = col; for (k = 0; k < 16; k++) { g.beginPath(); g.moveTo(54 + k * 14, 160); g.lineTo(52 + k * 14, 186 + (k % 3) * 5); g.stroke(); }
+      g.strokeStyle = INK2; g.lineWidth = 4.5;
+      g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.moveTo(96, 150); g.quadraticCurveTo(150, 60, 190, 30); g.quadraticCurveTo(196, 100, 222, 150); g.closePath(); g.fill(); g.stroke();
+      gr = g.createLinearGradient(0, 130, 0, 176); gr.addColorStop(0, '#9CC9FF'); gr.addColorStop(1, col);
+      g.fillStyle = gr; g.beginPath(); g.ellipse(160, 156, 124, 26, 0, 0, 7); g.fill(); g.stroke();
+      g.lineWidth = 2.5; g.strokeStyle = 'rgba(255,255,255,.6)'; for (k = 1; k < 4; k++) { g.beginPath(); g.ellipse(160, 156, 124 - k * 28, 26 - k * 6, 0, 0, 7); g.stroke(); } g.strokeStyle = INK2; g.lineWidth = 4.5;
+      eyeAt(g, 236, 154, 8); eyeAt(g, 262, 154, 8);
+    } else {
+      for (k = 0; k < 7; k++) { var x = 90 + k * 22; g.lineWidth = 4; g.strokeStyle = k % 2 ? '#3D5BD9' : col; g.beginPath(); g.moveTo(x, 126); for (var y = 126; y < 330; y += 24) g.quadraticCurveTo(x + (k % 2 ? 10 : -10), y + 12, x + 2, y + 24); g.stroke(); }
+      g.strokeStyle = INK2; g.lineWidth = 4.5;
+      blob(g, [[86, 70], [100, 26], [122, 52], [142, 18], [166, 50], [190, 22], [210, 56], [230, 34], [240, 76]], '#F28AB8');
+      gr = g.createLinearGradient(0, 40, 0, 140); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, col);
+      g.fillStyle = gr; g.beginPath(); g.moveTo(44, 120); g.bezierCurveTo(40, 50, 210, 40, 276, 92); g.quadraticCurveTo(296, 116, 268, 132); g.quadraticCurveTo(150, 146, 44, 120); g.closePath(); g.fill(); g.stroke();
+      eyeAt(g, 216, 104, 9); eyeAt(g, 246, 106, 9); smileAt(g, 232, 118, 8);
+    }
+    return trimArt(c);
+  }
+  function octo2Art(col, o) {                       /* more octopuses: dumbo ears, mimic stripes, webbed arms (vampire squid), a coconut-shell home, a blanket cape */
+    o = o || {}; var a = newArt(320, 320), c = a[0], g = a[1], k, cx = 160;
+    if (o.blanket) { g.globalAlpha = .8; blob(g, [[104, 140], [36, 220], [60, 304], [160, 262], [258, 304], [284, 220], [216, 140]], o.blanket); g.globalAlpha = 1; }
+    if (o.web) blob(g, [[96, 140], [52, 238], [110, 222], [160, 262], [210, 222], [268, 238], [224, 140]], o.web);
+    for (k = 0; k < 8; k++) {
+      var bx = cx - 60 + k * 17, dir = k < 4 ? -1 : 1, len = (o.ears ? 58 : 96) + (k % 3) * 16;
+      var path = function () { g.beginPath(); g.moveTo(bx, 140); g.bezierCurveTo(bx + dir * 20, 140 + len * .5, bx - dir * 30, 140 + len * .8, bx + dir * 25, 140 + len); };
+      inkStroke(g, col, 12, path);
+      if (o.stripes) { g.setLineDash([9, 11]); g.lineWidth = 12; g.strokeStyle = '#F7F1E3'; path(); g.stroke(); g.setLineDash([]); g.strokeStyle = INK2; g.lineWidth = 4.5; }
+    }
+    if (o.coconut) { var cg = g.createLinearGradient(0, 170, 0, 270); cg.addColorStop(0, '#A0693F'); cg.addColorStop(1, '#5E3A1F'); g.fillStyle = cg; g.beginPath(); g.ellipse(cx, 176, 104, 92, 0, 0, Math.PI); g.closePath(); g.fill(); g.stroke();
+      g.lineWidth = 2; g.strokeStyle = 'rgba(40,24,10,.6)'; for (k = 0; k < 18; k++) { var hx = rnd(76, 244), hy = rnd(190, 250); g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + 6, hy + 4); g.stroke(); } g.strokeStyle = INK2; g.lineWidth = 4.5; }
+    if (o.ears) { blob(g, [[104, 92], [58, 54], [62, 104], [98, 120]], col); blob(g, [[216, 92], [262, 54], [258, 104], [222, 120]], col); }
+    var gr = g.createRadialGradient(cx - 14, 76, 8, cx, 104, 90); gr.addColorStop(0, '#fff'); gr.addColorStop(.28, col); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath(); g.ellipse(cx, 104, 72, o.ears ? 62 : 70, 0, 0, 7); g.fill(); g.stroke();
+    if (o.spots) { g.fillStyle = o.spots; for (k = 0; k < 14; k++) { g.beginPath(); g.arc(rnd(cx - 50, cx + 50), rnd(60, 128), rnd(3, 6), 0, 7); g.fill(); } }
+    eyeAt(g, cx - 24, 118, 12); eyeAt(g, cx + 24, 118, 12); smileAt(g, cx, 136, 9);
+    return trimArt(c);
+  }
+  function crab2Art(col, o) {                       /* more crabs: long-legged spider crab, one-big-claw fiddler, spiky king crab, spotted crabs */
+    o = o || {}; var Wd = o.long ? 440 : 340, a = newArt(Wd, o.long ? 320 : 250), c = a[0], g = a[1], k, M = Wd / 2, L2 = o.long ? 2.3 : 1;
+    for (k = 0; k < (o.long ? 4 : 3); k++) [-1, 1].forEach(function (sd) { var bx = M + sd * 50;
+      inkStroke(g, col, o.long ? 6 : 8, function () { g.beginPath(); g.moveTo(bx, 150 + k * 10); g.quadraticCurveTo(bx + sd * 52 * L2, 136 + k * 12 - (o.long ? 50 : 0), bx + sd * 62 * L2, 190 + k * 12 + (o.long ? 70 : 0)); }); });
+    [-1, 1].forEach(function (sd) {
+      var big = o.fiddler ? (sd > 0 ? 1.9 : .6) : 1, ax = M + sd * (88 + 14 * (big - 1)), ay = 92 - 14 * (big - 1);
+      inkStroke(g, col, 9, function () { g.beginPath(); g.moveTo(M + sd * 60, 125); g.quadraticCurveTo(M + sd * 92, 112, ax, ay + 4); });
+      var cl = [[0, 0], [40, -44], [24, -20], [48, -10], [20, 12]].map(function (p) { return [ax + sd * p[0] * big, ay + p[1] * big]; });
+      blob(g, cl, o.fiddler && sd > 0 ? (o.claw || '#F7D038') : col);
+      g.lineWidth = 4; g.beginPath(); g.moveTo(M + sd * 24, 100); g.lineTo(M + sd * 30, 70); g.stroke(); g.lineWidth = 4.5;
+      eyeAt(g, M + sd * 30, 64, 10);
+    });
+    if (o.spiky) { g.fillStyle = col; for (k = 0; k < 9; k++) { var an = Math.PI * (1.08 + k * .105), px = M + Math.cos(an) * 74, py = 140 + Math.sin(an) * 46; g.beginPath(); g.moveTo(px - 6, py + 4); g.lineTo(px + Math.cos(an) * 14, py + Math.sin(an) * 14); g.lineTo(px + 6, py + 4); g.closePath(); g.fill(); g.stroke(); } }
+    var gr = g.createRadialGradient(M - 10, 120, 10, M, 140, 90); gr.addColorStop(0, '#fff'); gr.addColorStop(.2, col); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath(); g.ellipse(M, 140, 74, 46, 0, 0, 7); g.fill(); g.stroke();
+    if (o.spots) { g.save(); g.beginPath(); g.ellipse(M, 140, 74, 46, 0, 0, 7); g.clip(); g.fillStyle = o.spots; for (k = 0; k < 16; k++) { g.beginPath(); g.arc(rnd(M - 66, M + 66), rnd(100, 178), rnd(3, 7), 0, 7); g.fill(); } g.restore(); }
+    smileAt(g, M, 146, 12);
+    return trimArt(c);
+  }
+  function isopodArt(col, lite) {                   /* giant isopod: an armoured, many-legged bug of the deep sea */
+    var a = newArt(370, 230), c = a[0], g = a[1], k;
+    for (k = 0; k < 7; k++) inkStroke(g, lite, 5, function () { g.beginPath(); g.moveTo(90 + k * 30, 150); g.lineTo(84 + k * 30, 176); g.lineTo(92 + k * 30, 182); });
+    blob(g, [[64, 142], [24, 122], [30, 150], [24, 172], [64, 158]], col);
+    var gr = g.createLinearGradient(0, 60, 0, 156); gr.addColorStop(0, lite); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(52, 154); g.bezierCurveTo(60, 58, 280, 46, 304, 154); g.quadraticCurveTo(180, 164, 52, 154); g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(31,59,43,.45)'; for (k = 1; k < 9; k++) { var x = 60 + k * 27; g.beginPath(); g.moveTo(x, 156); g.quadraticCurveTo(x + 8, 110, x + 2, 66 + Math.abs(k - 4.5) * 5); g.stroke(); } g.strokeStyle = INK2; g.lineWidth = 4.5;
+    blob(g, [[290, 112], [326, 106], [342, 130], [324, 156], [292, 154]], lite);
+    g.lineWidth = 3; g.beginPath(); g.moveTo(334, 118); g.quadraticCurveTo(360, 96, 366, 74); g.moveTo(338, 126); g.quadraticCurveTo(364, 124, 368, 108); g.stroke(); g.lineWidth = 4.5;
+    eyeAt(g, 318, 124, 9); smileAt(g, 330, 140, 6);
+    return trimArt(c);
+  }
+  function barnacleArt(col) {                       /* barnacle: a little shell volcano waving feathery legs */
+    var a = newArt(260, 270), c = a[0], g = a[1], k, s;
+    for (k = 0; k < 6; k++) { var P = [[120, 124], [110 + k * 6, 90 - k * 4], [130 + k * 12, 50 + k * 4], [160 + k * 10, 46 + k * 10]];
+      inkStroke(g, '#F2D3A0', 4, function () { g.beginPath(); smoothPath(g, P); });
+      g.strokeStyle = '#F2D3A0'; g.lineWidth = 2.5; for (s = 1; s < 4; s++) { g.beginPath(); g.moveTo(P[s][0], P[s][1]); g.lineTo(P[s][0] - 8, P[s][1] - 8); g.stroke(); } g.strokeStyle = INK2; g.lineWidth = 4.5; }
+    var gr = g.createLinearGradient(40, 0, 200, 0); gr.addColorStop(0, '#fff'); gr.addColorStop(.5, col); gr.addColorStop(1, '#9C968A');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(36, 246); g.lineTo(82, 124); g.lineTo(158, 124); g.lineTo(204, 246); g.quadraticCurveTo(120, 262, 36, 246); g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(31,59,43,.35)'; [[96, 128, 74, 248], [120, 126, 120, 254], [144, 128, 166, 248]].forEach(function (l) { g.beginPath(); g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); g.stroke(); }); g.strokeStyle = INK2; g.lineWidth = 4.5;
+    g.fillStyle = '#4A3A30'; g.beginPath(); g.ellipse(120, 124, 40, 10, 0, 0, 7); g.fill(); g.stroke();
+    eyeAt(g, 102, 184, 10); eyeAt(g, 138, 184, 10); smileAt(g, 120, 200, 9);
+    return trimArt(c);
+  }
+  function seaSpiderArt(col) {                      /* sea spider: a tiny body on eight very long, knobbly legs */
+    var a = newArt(400, 280), c = a[0], g = a[1], k;
+    for (k = 0; k < 4; k++) [-1, 1].forEach(function (sd) { var bx = 190 + (k - 1.5) * 14, kx = 190 + sd * (70 + k * 22), ky = 52 + k * 10, fx = 190 + sd * (120 + k * 26), fy = 262;
+      inkStroke(g, col, 6, function () { g.beginPath(); g.moveTo(bx, 132); g.lineTo(kx, ky); g.lineTo(fx, fy); });
+      g.fillStyle = col; g.lineWidth = 3; g.beginPath(); g.arc(kx, ky, 6, 0, 7); g.fill(); g.stroke(); g.lineWidth = 4.5; });
+    blob(g, [[150, 124], [190, 116], [226, 122], [232, 140], [190, 146], [150, 142]], col);
+    blob(g, [[226, 124], [262, 126], [266, 138], [228, 140]], col);
+    eyeAt(g, 196, 116, 8); eyeAt(g, 214, 118, 7);
+    return trimArt(c);
+  }
+  function seadragonArt(col, leaf) {                /* sea dragon: a seahorse cousin covered in leafy frills */
+    var a = newArt(400, 270), c = a[0], g = a[1], k;
+    var P = [[24, 210], [44, 182], [84, 166], [134, 156], [186, 146], [232, 128], [262, 106], [286, 96]];
+    [1, 2, 3, 4, 5, 6].forEach(function (i) { var p = P[i]; blob(g, [[p[0] - 6, p[1] - 6], [p[0] - 20, p[1] - 44], [p[0] + 2, p[1] - 30], [p[0] + 14, p[1] - 50], [p[0] + 10, p[1] - 8]], leaf); blob(g, [[p[0] - 6, p[1] + 6], [p[0] - 18, p[1] + 40], [p[0] + 4, p[1] + 26], [p[0] + 12, p[1] + 8]], leaf); });
+    inkStroke(g, col, 22, function () { g.beginPath(); smoothPath(g, P); });
+    g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.55)'; g.setLineDash([3, 9]); g.beginPath(); smoothPath(g, P); g.stroke(); g.setLineDash([]); g.strokeStyle = INK2; g.lineWidth = 4.5;
+    g.fillStyle = col; g.beginPath(); g.moveTo(296, 90); g.lineTo(384, 102); g.lineTo(384, 114); g.lineTo(296, 112); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.ellipse(296, 100, 28, 22, -.2, 0, 7); g.fill(); g.stroke();
+    blob(g, [[284, 82], [276, 50], [296, 76]], leaf);
+    eyeAt(g, 300, 96, 9);
+    return trimArt(c);
+  }
+  function lizardArt(col, belly, croc) {            /* marine iguana (spiky crest, blunt nose) or saltwater crocodile (long toothy snout) */
+    var a = newArt(430, 230), c = a[0], g = a[1], k, nose = croc ? 414 : 372;
+    blob(g, [[150, 136], [126, 176], [150, 182], [170, 140]], col); blob(g, [[268, 138], [292, 176], [312, 170], [286, 136]], col);
+    if (!croc) { g.fillStyle = belly; for (k = 0; k < 12; k++) { var sx = 120 + k * 16; g.beginPath(); g.moveTo(sx - 6, 102 - Math.sin(k / 11 * 3) * 4); g.lineTo(sx, 74 - Math.sin(k / 11 * 3) * 10); g.lineTo(sx + 6, 102 - Math.sin(k / 11 * 3) * 4); g.closePath(); g.fill(); g.stroke(); } }
+    var pts = [[10, 120], [70, 112], [130, 104], [190, 98], [250, 98], [300, 102], [338, 106], [nose, 116], [nose - 2, 130], [338, 134], [290, 140], [210, 142], [140, 136], [70, 128], [14, 124]];
+    var gr = g.createLinearGradient(0, 96, 0, 144); gr.addColorStop(0, col); gr.addColorStop(.6, col); gr.addColorStop(1, belly);
+    g.fillStyle = gr; g.beginPath(); smoothPath(g, pts, true); g.fill(); g.stroke();
+    if (croc) { g.fillStyle = 'rgba(31,59,43,.35)'; for (k = 0; k < 14; k++) { g.beginPath(); g.arc(60 + k * 18, 108 - Math.sin(k / 13 * 3) * 6, 4, 0, 7); g.fill(); }
+      g.fillStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(344, 128); for (k = 0; k < 7; k++) { g.lineTo(348 + k * 9, 136); g.lineTo(352 + k * 9, 128); } g.stroke(); g.fill(); g.lineWidth = 4.5; }
+    else { g.fillStyle = 'rgba(255,255,255,.35)'; for (k = 0; k < 12; k++) { g.beginPath(); g.arc(rnd(300, 360), rnd(104, 128), 3, 0, 7); g.fill(); } }
+    eyeAt(g, croc ? 324 : 334, 100, 8);
+    g.fillStyle = INK2; g.beginPath(); g.arc(nose - 10, 112, 3, 0, 7); g.fill();
+    return trimArt(c);
+  }
+  function cetaceanArt(col, belly, o) {            /* dolphins, porpoises, whales and the manatee: smooth bodies, flat tails, snout to the right */
+    o = o || {}; var a = newArt(430, 250), c = a[0], g = a[1], k;
+    if (o.paddle) blob(g, [[92, 126], [40, 96], [18, 126], [40, 158], [92, 136]], col);           /* manatee: a round paddle tail */
+    else {                                                                                          /* a flat fluke tail, seen edge-on */
+      blob(g, [[94, 124], [58, 104], [30, 84], [44, 116], [40, 132], [30, 166], [58, 146], [94, 134]], col);
+    }
+    var head = o.round ? [[330, 92], [370, 98], [392, 124], [370, 146]] : [[324, 94], [356, 104], [372, 116]];
+    var body = [[80, 129], [140, 104], [220, 86], [290, 84]].concat(head, [[330, 154], [250, 162], [160, 156], [104, 140]]);
+    if (o.paddle) body = [[80, 130], [130, 96], [220, 78], [300, 84], [350, 102], [376, 128], [356, 156], [290, 166], [190, 166], [120, 152]];
+    var gr = g.createLinearGradient(0, 84, 0, 162); gr.addColorStop(0, col); gr.addColorStop(.5, col); gr.addColorStop(.62, belly); gr.addColorStop(1, belly);
+    g.fillStyle = gr; g.beginPath(); smoothPath(g, body, true); g.fill();
+    g.save(); g.beginPath(); smoothPath(g, body, true); g.clip();
+    if (o.spots) { g.fillStyle = o.spots; for (k = 0; k < 24; k++) { g.beginPath(); g.ellipse(rnd(120, 340), rnd(88, 140), rnd(3, 8), rnd(2, 5), rnd(0, 3), 0, 7); g.fill(); } }
+    if (o.grooves) { g.lineWidth = 2; g.strokeStyle = 'rgba(31,59,43,.35)'; for (k = 0; k < 6; k++) { g.beginPath(); g.moveTo(250, 142 + k * 4); g.lineTo(350, 128 + k * 4); g.stroke(); } }
+    if (o.wrinkles) { g.lineWidth = 2.5; g.strokeStyle = 'rgba(31,59,43,.25)'; for (k = 0; k < 7; k++) { g.beginPath(); g.arc(140 + k * 30, 126, 34, -.5, .5); g.stroke(); } }
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(230, 98, 80, 8, -.05, 0, 7); g.fill();
+    g.restore(); g.strokeStyle = INK2; g.lineWidth = 4.5; g.beginPath(); smoothPath(g, body, true); g.stroke();
+    if (o.beak) blob(g, [[360, 112], [384, 116], [412, 122], [400, 132], [372, 136], [358, 128]], col);   /* dolphin beak */
+    if (o.dorsal === 'tall') blob(g, [[196, 92], [222, 40], [234, 36], [232, 56], [250, 88]], col);
+    else if (o.dorsal === 'tri') blob(g, [[200, 90], [232, 54], [244, 88]], col);
+    else if (o.dorsal === 'low') blob(g, [[170, 96], [200, 80], [214, 92]], col);
+    else if (o.dorsal === 'hump') { blob(g, [[150, 104], [170, 86], [186, 98]], col); blob(g, [[112, 118], [124, 104], [136, 112]], col); }
+    blob(g, o.paddle ? [[300, 150], [290, 194], [312, 196], [324, 152]] : [[290, 146], [262, 188], [282, 192], [314, 150]], col);   /* flipper */
+    var ex = o.round ? 356 : o.paddle ? 344 : 334, ey = o.round ? 116 : o.paddle ? 112 : 112;
+    eyeAt(g, ex, ey, o.paddle ? 6 : 7);
+    if (!o.paddle) { g.fillStyle = INK2; g.beginPath(); g.ellipse(o.round ? 314 : 300, o.round ? 92 : 88, 6, 3, 0, 0, 7); g.fill(); }   /* blowhole */
+    if (o.blow) { g.fillStyle = 'rgba(214,236,250,.9)'; g.lineWidth = 2.5; [[300, 62, 8], [288, 46, 10], [314, 44, 9], [300, 28, 11]].forEach(function (b) { g.beginPath(); g.arc(b[0] + (o.round ? 14 : 0), b[1], b[2], 0, 7); g.fill(); g.stroke(); }); g.lineWidth = 4.5; }
+    if (o.paddle) {                                                                                 /* manatee whiskery snout */
+      g.fillStyle = INK2; [[368, 120], [372, 132], [364, 138]].forEach(function (d) { g.beginPath(); g.arc(d[0], d[1], 2.2, 0, 7); g.fill(); });
+      g.lineWidth = 2; g.beginPath(); g.moveTo(370, 128); g.lineTo(392, 122); g.moveTo(370, 134); g.lineTo(392, 138); g.stroke(); g.lineWidth = 4.5;
+      smileAt(g, 352, 132, 9);
+    } else { g.lineWidth = 3; g.beginPath(); g.moveTo(o.beak ? 398 : o.round ? 384 : 368, o.beak ? 128 : o.round ? 134 : 124); g.quadraticCurveTo(352, 138, 336, 126); g.stroke(); g.lineWidth = 4.5; }
+    return trimArt(c);
+  }
+  function seaPigArt(col, dark, apple) {            /* sea pig (pink, leg-tubes on its back, stubby feet) or sea apple (round, crown of feeding arms) */
+    var a = newArt(320, 260), c = a[0], g = a[1], k;
+    if (apple) {
+      for (k = 0; k < 9; k++) { var ang = -Math.PI / 2 + (k - 4) * .28; (function (an) { inkStroke(g, dark, 7, function () { g.beginPath(); g.moveTo(200, 110); g.quadraticCurveTo(200 + Math.cos(an - .3) * 50, 110 + Math.sin(an - .3) * 50, 200 + Math.cos(an) * 82, 110 + Math.sin(an) * 82); }); g.fillStyle = dark; g.lineWidth = 3; g.beginPath(); g.arc(200 + Math.cos(an) * 84, 110 + Math.sin(an) * 84, 6, 0, 7); g.fill(); g.stroke(); g.lineWidth = 4.5; })(ang); }
+      var gr = g.createRadialGradient(150, 130, 10, 160, 150, 90); gr.addColorStop(0, '#B56BD1'); gr.addColorStop(1, col);
+      g.fillStyle = gr; g.beginPath(); g.ellipse(160, 160, 92, 66, -.15, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = dark; for (k = 0; k < 4; k++) for (var j = 0; j < 9; j++) { g.beginPath(); g.arc(82 + j * 19, 130 + k * 20 + Math.sin(j) * 4, 3.4, 0, 7); g.fill(); }
+      eyeAt(g, 150, 150, 8); eyeAt(g, 182, 146, 8); smileAt(g, 168, 168, 9);
+      return trimArt(c);
+    }
+    for (k = 0; k < 5; k++) blob(g, [[90 + k * 34, 196], [86 + k * 34, 224], [100 + k * 34, 226], [104 + k * 34, 196]], col);   /* stubby feet */
+    [[150, 110], [172, 104], [194, 110]].forEach(function (b, i) { inkStroke(g, col, 9, function () { g.beginPath(); g.moveTo(b[0], b[1] + 14); g.quadraticCurveTo(b[0] - 10 + i * 6, b[1] - 30, b[0] + 8 - i * 10, b[1] - 56); }); });
+    var gr2 = g.createLinearGradient(0, 110, 0, 210); gr2.addColorStop(0, '#FCE3EA'); gr2.addColorStop(1, col);
+    g.fillStyle = gr2; g.beginPath(); smoothPath(g, [[60, 176], [80, 128], [150, 112], [230, 118], [276, 150], [272, 196], [200, 210], [110, 210], [62, 200]], true); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(229,143,165,.5)'; for (k = 0; k < 10; k++) { g.beginPath(); g.arc(rnd(100, 240), rnd(140, 196), rnd(3, 6), 0, 7); g.fill(); }
+    eyeAt(g, 236, 154, 8); eyeAt(g, 258, 160, 7); smileAt(g, 254, 178, 8);
+    g.fillStyle = dark; g.beginPath(); g.ellipse(272, 172, 4, 3, 0, 0, 7); g.fill();
+    return trimArt(c);
+  }
+  function seaAngelArt(col, butterfly) {            /* sea angel (clear body, flapping wings, orange heart) or sea butterfly (tiny shell with wings) */
+    var a = newArt(280, 280), c = a[0], g = a[1];
+    g.globalAlpha = .85; blob(g, [[120, 96], [40, 52], [30, 96], [64, 124], [118, 120]], col); blob(g, [[160, 96], [240, 52], [250, 96], [216, 124], [162, 120]], col); g.globalAlpha = 1;
+    if (butterfly) {
+      var sg = g.createLinearGradient(100, 0, 180, 0); sg.addColorStop(0, '#fff'); sg.addColorStop(1, '#F2C79B');
+      g.fillStyle = sg; g.beginPath(); g.moveTo(96, 110); g.quadraticCurveTo(140, 96, 184, 110); g.quadraticCurveTo(170, 200, 140, 262); g.quadraticCurveTo(110, 200, 96, 110); g.closePath(); g.fill(); g.stroke();
+      g.lineWidth = 3; g.strokeStyle = 'rgba(120,70,40,.35)'; for (var k = 0; k < 4; k++) { g.beginPath(); g.moveTo(104 + k * 3, 140 + k * 28); g.lineTo(176 - k * 3, 140 + k * 28); g.stroke(); } g.strokeStyle = INK2; g.lineWidth = 4.5;
+    } else {
+      g.globalAlpha = .85; g.fillStyle = col; g.beginPath(); g.moveTo(106, 100); g.quadraticCurveTo(140, 70, 174, 100); g.quadraticCurveTo(172, 190, 140, 262); g.quadraticCurveTo(108, 190, 106, 100); g.closePath(); g.fill(); g.globalAlpha = 1; g.stroke();
+      g.fillStyle = '#F28C28'; g.beginPath(); g.ellipse(140, 168, 16, 28, 0, 0, 7); g.fill(); g.lineWidth = 3; g.stroke(); g.lineWidth = 4.5;
+    }
+    g.fillStyle = col; g.beginPath(); g.arc(140, 82, 30, 0, 7); g.fill(); g.stroke();
+    g.lineWidth = 3.5; g.beginPath(); g.moveTo(126, 56); g.lineTo(118, 38); g.moveTo(154, 56); g.lineTo(162, 38); g.stroke(); g.lineWidth = 4.5;
+    eyeAt(g, 128, 80, 7); eyeAt(g, 152, 80, 7); smileAt(g, 140, 92, 6);
+    return trimArt(c);
+  }
+
   /* the collection: [Vietnamese name, English name, art, swim style] */
   var SPECIES = [
     ['Cá hề', 'Clownfish', function () { return fishArt({ L: 170, H: 85, p: .9, q: .55, c1: '#FF8A2A', c2: '#FFB566', tail: 'round', dorsal: 'low', anal: 'low', pect: 'small', pat: 'bands', bands: [.8, .5, .14], eye: 9 }); }, 'swim'],
@@ -2214,7 +2596,107 @@
     ['Sò điệp', 'Scallop', function () { return scallopArt('#F7A9A8', '#D9646B'); }, 'bottom'],
     ['Rái cá biển', 'Sea otter', otterArt, 'float'],
     ['Cá đuối gai độc', 'Stingray', function () { return stingrayArt('#8C7356', '#5E4A35'); }, 'slow'],
-    ['Cá đuối điện', 'Electric ray', function () { return stingrayArt('#B98E5E', '#7A5A3A', 1); }, 'slow']
+    ['Cá đuối điện', 'Electric ray', function () { return stingrayArt('#B98E5E', '#7A5A3A', 1); }, 'slow'],
+    /* 99 more: birds, mammals, reptiles, jellies, shells, worms, stars, crabs and deep-sea oddities */
+    ['Chim cánh cụt hoàng đế', 'Emperor penguin', function () { return penguinArt('#2B3440', '#FFFFFF', '#F28C28', '#F7C948'); }, 'fast'],
+    ['Chim cánh cụt vua', 'King penguin', function () { return penguinArt('#36414F', '#FFFFFF', '#F27A1A', '#F79A2E'); }, 'fast'],
+    ['Chim cánh cụt xanh nhỏ', 'Little blue penguin', function () { return penguinArt('#4F7FB8', '#FFFFFF', '#2B3440'); }, 'fast'],
+    ['Chim cánh cụt Gentoo', 'Gentoo penguin', function () { return penguinArt('#2E3742', '#FFFFFF', '#F25C2E', '#FFFFFF'); }, 'fast'],
+    ['Chim cánh cụt mào vàng', 'Rockhopper penguin', function () { return penguinArt('#2B3440', '#FFFFFF', '#D9482B', null, '#F7D038'); }, 'fast'],
+    ['Hải mã', 'Walrus', function () { return pinnipedArt('#9C6B4E', '#C69375', { tusk: 1 }); }, 'slow'],
+    ['Sư tử biển', 'Sea lion', function () { return pinnipedArt('#7A5A3F', '#A9825C', { ear: 1 }); }, 'fast'],
+    ['Hải tượng', 'Elephant seal', function () { return pinnipedArt('#8A7B6A', '#B5A694', { nose: 1 }); }, 'slow'],
+    ['Hải báo', 'Leopard seal', function () { return pinnipedArt('#7F8A93', '#C9D1D6', { spots: '#4A535B' }); }, 'swim'],
+    ['Hải cẩu con', 'Harp seal pup', function () { return pinnipedArt('#F1F4F7', '#FFFFFF', { fluffy: 1 }); }, 'swim'],
+    ['Lợn biển', 'Manatee', function () { return cetaceanArt('#8E8A86', '#B8B1A9', { paddle: 1, wrinkles: 1 }); }, 'slow'],
+    ['Cá heo Irrawaddy', 'Irrawaddy dolphin', function () { return cetaceanArt('#8DA0AE', '#D6DEE4', { round: 1, dorsal: 'low' }); }, 'swim'],
+    ['Cá heo xoay', 'Spinner dolphin', function () { return cetaceanArt('#4F5D6B', '#EDEFF1', { beak: 1, dorsal: 'tri' }); }, 'fast'],
+    ['Cá heo chuột', 'Porpoise', function () { return cetaceanArt('#5D6B78', '#DDE3E8', { dorsal: 'tri' }); }, 'swim'],
+    ['Cá voi hoa tiêu', 'Pilot whale', function () { return cetaceanArt('#2E3640', '#5E6A76', { round: 1, dorsal: 'tall', blow: 1 }); }, 'slow'],
+    ['Cá voi minke', 'Minke whale', function () { return cetaceanArt('#3D4A57', '#E2E7EB', { dorsal: 'low', grooves: 1, blow: 1 }); }, 'slow'],
+    ['Cá voi xám', 'Gray whale', function () { return cetaceanArt('#7D8790', '#A9B2BA', { dorsal: 'hump', spots: '#E8ECEF', blow: 1 }); }, 'slow'],
+    ['Hải quỳ', 'Sea anemone', function () { return anemoneArt('#F2789F', '#FFD1E0', 18); }, 'bottom'],
+    ['Hải quỳ khổng lồ', 'Magnificent anemone', function () { return anemoneArt('#B98CF2', '#FFE07A', 22); }, 'bottom'],
+    ['Hải quỳ ống', 'Tube anemone', function () { return anemoneArt('#F4A261', '#FFF1D6', 26); }, 'bottom'],
+    ['Hải quỳ dâu', 'Strawberry anemone', function () { return anemoneArt('#E63946', '#FFFFFF', 16); }, 'bottom'],
+    ['Bọt biển thùng', 'Barrel sponge', function () { return spongeArt('#C9764B', '#8F4B2E'); }, 'bottom'],
+    ['Giun cây thông', 'Christmas tree worm', function () { return tubeWormArt('#B8B2A7', '#F25C54', 'tree'); }, 'bottom'],
+    ['Giun lông vũ', 'Feather duster worm', function () { return tubeWormArt('#C9B79C', '#7B4FD8', 'duster'); }, 'bottom'],
+    ['Giun ống khổng lồ', 'Giant tube worm', function () { return tubeWormArt('#E9E4DA', '#E63946', 'giant'); }, 'bottom'],
+    ['Sao biển giòn', 'Brittle star', function () { return brittleArt('#B5838D'); }, 'bottom'],
+    ['Sao rổ', 'Basket star', function () { return brittleArt('#E9C46A', 1); }, 'bottom'],
+    ['Huệ biển', 'Feather star', function () { return featherStarArt('#F28482'); }, 'jelly'],
+    ['Sao biển dẹt', 'Sand dollar', function () { return sandDollarArt('#D9B99B'); }, 'bottom'],
+    ['Sao biển gai', 'Crown-of-thorns starfish', function () { return star2Art('#8E5CC2', { arms: 13, R: 118, r: 70, spikes: '#C9A7F2', light: '#E5D4FF' }); }, 'bottom'],
+    ['Sao biển chấm bi', 'Chocolate chip sea star', function () { return star2Art('#E8B776', { chips: '#4A2C1A' }); }, 'bottom'],
+    ['Sao biển hướng dương', 'Sunflower sea star', function () { return star2Art('#F28C38', { arms: 16, R: 132, r: 78 }); }, 'bottom'],
+    ['Sao biển gối', 'Cushion star', function () { return star2Art('#E85D75', { R: 112, r: 86, light: '#FFD3DC' }); }, 'bottom'],
+    ['Trai tai tượng', 'Giant clam', function () { return clamArt('#CFC7B8', '#2BB3A3', { spots: '#0B5ED7' }); }, 'bottom'],
+    ['Hàu', 'Oyster', function () { return clamArt('#9A9A8C', '#E8DCCB', { pearl: 1 }); }, 'bottom'],
+    ['Vẹm xanh', 'Green mussel', function () { return clamArt('#2F7D4F', '#F2B880', { wide: .8 }); }, 'bottom'],
+    ['Ốc xà cừ', 'Queen conch', function () { return snailArt('#F2C79B', '#B89A7A', 'conch'); }, 'bottom'],
+    ['Ốc nón', 'Cone snail', function () { return snailArt('#F4E1C1', '#8C6A4F', 'cone'); }, 'bottom'],
+    ['Ốc bảo bối', 'Cowrie', function () { return snailArt('#C9833E', '#5C4A3A', 'cowrie'); }, 'bottom'],
+    ['Ốc mặt trăng', 'Moon snail', function () { return snailArt('#D8CFC4', '#E7B9A3', 'moon'); }, 'bottom'],
+    ['Sứa lược', 'Comb jelly', function () { return combJellyArt('#9AD7FF'); }, 'jelly'],
+    ['Sứa lược hồng', 'Sea gooseberry', function () { return combJellyArt('#FFB3D9'); }, 'jelly'],
+    ['Sứa lửa', 'Portuguese man o\' war', function () { return sailJellyArt('#8E7CF2'); }, 'float'],
+    ['Sứa buồm', 'By-the-wind sailor', function () { return sailJellyArt('#3D7BD9', 1); }, 'float'],
+    ['Sứa pha lê', 'Crystal jelly', function () { return jellyArt('hsl(185,55%,62%)'); }, 'jelly'],
+    ['Sứa tầm ma', 'Sea nettle', function () { return jellyArt('hsl(20,85%,62%)', 1); }, 'jelly'],
+    ['Sứa thạch', 'Cannonball jelly', function () { return jellyArt('hsl(35,45%,62%)'); }, 'jelly'],
+    ['Sứa tím', 'Mauve stinger', function () { return jellyArt('hsl(285,60%,62%)', 1); }, 'jelly'],
+    ['Sứa lộn ngược', 'Upside-down jelly', function () { return jellyArt('hsl(150,45%,62%)'); }, 'jelly'],
+    ['Bạch tuộc Dumbo', 'Dumbo octopus', function () { return octo2Art('#F4A3B5', { ears: 1 }); }, 'jelly'],
+    ['Bạch tuộc bắt chước', 'Mimic octopus', function () { return octo2Art('#B07A4F', { stripes: 1 }); }, 'jelly'],
+    ['Bạch tuộc khổng lồ', 'Giant Pacific octopus', function () { return octo2Art('#C8553D', { spots: '#E8907A' }); }, 'jelly'],
+    ['Bạch tuộc dừa', 'Coconut octopus', function () { return octo2Art('#9C6B4E', { coconut: 1 }); }, 'bottom'],
+    ['Bạch tuộc áo choàng', 'Blanket octopus', function () { return octo2Art('#E07BB0', { blanket: '#B565D9' }); }, 'jelly'],
+    ['Mực ma cà rồng', 'Vampire squid', function () { return octo2Art('#8A2433', { web: '#5A1520' }); }, 'jelly'],
+    ['Mực khổng lồ', 'Giant squid', function () { return squidArt('hsl(5,65%,55%)'); }, 'swim'],
+    ['Mực Humboldt', 'Humboldt squid', function () { return squidArt('hsl(345,70%,55%)'); }, 'fast'],
+    ['Mực thủy tinh', 'Glass squid', function () { return squidArt('hsl(190,45%,55%)'); }, 'slow'],
+    ['Mực nang lòe loẹt', 'Flamboyant cuttlefish', function () { return squidArt('hsl(300,55%,55%)', 1); }, 'slow'],
+    ['Cua hoàng đế', 'King crab', function () { return crab2Art('#C8452E', { spiky: 1 }); }, 'bottom'],
+    ['Cua nhện Nhật Bản', 'Japanese spider crab', function () { return crab2Art('#E07A3A', { long: 1, spots: '#F7D3A8' }); }, 'bottom'],
+    ['Con còng', 'Fiddler crab', function () { return crab2Art('#3D7BD9', { fiddler: 1 }); }, 'bottom'],
+    ['Cua đá đỏ', 'Sally Lightfoot crab', function () { return crab2Art('#E63946', { spots: '#FFD166' }); }, 'bottom'],
+    ['Tôm krill', 'Krill', function () { return shrimpArt('#F28B82'); }, 'swim'],
+    ['Tôm bác sĩ', 'Cleaner shrimp', function () { return shrimpArt('#E63946'); }, 'swim'],
+    ['Tôm gõ mõ', 'Pistol shrimp', function () { return shrimpArt('#F4A259'); }, 'swim'],
+    ['Tôm hề', 'Harlequin shrimp', function () { return shrimpArt('#F2B5C8'); }, 'swim'],
+    ['Tôm mũ ni', 'Slipper lobster', function () { return lobsterArt('#C68A4A'); }, 'bottom'],
+    ['Tôm hùm xanh', 'Blue lobster', function () { return lobsterArt('#2E6FD8'); }, 'bottom'],
+    ['Bọ biển khổng lồ', 'Giant isopod', function () { return isopodArt('#B7A48F', '#E9DED2'); }, 'bottom'],
+    ['Con hà', 'Barnacle', function () { return barnacleArt('#D9D4C7'); }, 'bottom'],
+    ['Nhện biển', 'Sea spider', function () { return seaSpiderArt('#E9C46A'); }, 'bottom'],
+    ['Rùa xanh', 'Green sea turtle', function () { return turtleArt('hsl(95,40%,40%)', '#A7C88A'); }, 'slow'],
+    ['Đồi mồi', 'Hawksbill turtle', function () { return turtleArt('hsl(30,55%,40%)', '#D9B48A'); }, 'slow'],
+    ['Rùa quản đồng', 'Loggerhead turtle', function () { return turtleArt('hsl(18,50%,40%)', '#C99A6E'); }, 'slow'],
+    ['Rùa ô liu', 'Olive ridley turtle', function () { return turtleArt('hsl(75,30%,40%)', '#AEB48A'); }, 'slow'],
+    ['Rồng biển lá', 'Leafy sea dragon', function () { return seadragonArt('#F2B134', '#9CC47C'); }, 'slow'],
+    ['Rồng biển cỏ', 'Weedy sea dragon', function () { return seadragonArt('#D9534F', '#F2C14E'); }, 'slow'],
+    ['Cá chìa vôi', 'Pipefish', function () { return fishArt({ L: 260, H: 26, p: 1, q: 1, c1: '#C9853E', c2: '#F2C79B', tail: 'round', ts: .9, dorsal: 'low', pat: 'vbars', pc: '#7A4A22', beak: 1, eye: 6 }); }, 'slow'],
+    ['Cá đuối mũi bò', 'Cownose ray', function () { return mantaArt('hsl(30,35%,35%)'); }, 'slow'],
+    ['Cá đuối chấm xanh', 'Blue-spotted stingray', function () { return stingrayArt('#C9A66B', '#3D8BFF'); }, 'slow'],
+    ['Cá đuối đàn', 'Guitarfish', function () { return fishArt({ L: 240, H: 60, p: 1, q: .6, c1: '#B59B7A', c2: '#E8DCC8', tail: 'shark', dorsal: 'shark', pect: 'long', pat: 'spots', pc: '#8C7356', eye: 6 }); }, 'slow'],
+    ['Kỳ nhông biển', 'Marine iguana', function () { return lizardArt('#4A4E54', '#8A9098'); }, 'slow'],
+    ['Cá sấu nước mặn', 'Saltwater crocodile', function () { return lizardArt('#5E7A3A', '#C9C08A', 1); }, 'slow'],
+    ['Cá mandarin', 'Mandarinfish', function () { return fishArt({ L: 150, H: 70, p: .8, q: .6, c1: '#2F6FE0', c2: '#F28C28', tail: 'round', dorsal: 'tall', anal: 'low', pect: 'small', pat: 'wavy', pc: '#F28C28', eye: 8 }); }, 'slow'],
+    ['Cá ếch', 'Frogfish', function () { return fishArt({ L: 150, H: 110, p: .6, q: .35, c1: '#F2A541', c2: '#F7D08A', tail: 'round', ts: .5, pect: 'long', pat: 'spots', pc: '#C9762E', mouth: 'lips', eye: 8 }); }, 'slow'],
+    ['Cá răng nanh', 'Viperfish', function () { return fishArt({ L: 220, H: 55, p: 1, q: .8, c1: '#1F2A44', c2: '#3E4C72', tail: 'fork', dorsal: 'low', pat: 'dotline', pc: '#7FE3FF', mouth: 'teeth', eye: 9 }); }, 'swim'],
+    ['Cá giọt nước', 'Blobfish', function () { return fishArt({ L: 150, H: 100, p: .45, q: .9, c1: '#F2B5B5', c2: '#F7CFCF', tail: 'round', ts: .45, mouth: 'lips', eye: 7 }); }, 'slow'],
+    ['Cá mái chèo', 'Oarfish', function () { return fishArt({ L: 320, H: 34, p: 1, q: 1.2, c1: '#C9D3DC', c2: '#EEF2F5', tail: 'none', dorsal: 'long', finC: '#E63946', pat: 'spots', pc: '#7D8A96', eye: 7 }); }, 'slow'],
+    ['Cá vây tay', 'Coelacanth', function () { return fishArt({ L: 220, H: 80, q: .5, c1: '#2F4A6D', c2: '#4F6D91', tail: 'round', dorsal: 'low', anal: 'low', pect: 'long', pat: 'spots', pc: '#E8ECEF', eye: 8 }); }, 'slow'],
+    ['Cá đèn', 'Lanternfish', function () { return fishArt({ L: 170, H: 60, p: 1, q: .8, c1: '#3B4A6B', c2: '#8C9BB8', tail: 'fork', dorsal: 'low', pat: 'dotline', pc: '#B8F2FF', eye: 11 }); }, 'swim'],
+    ['Thiên thần biển', 'Sea angel', function () { return seaAngelArt('#CDE8FF'); }, 'jelly'],
+    ['Bướm biển', 'Sea butterfly', function () { return seaAngelArt('#FFD6A5', 1); }, 'jelly'],
+    ['Heo biển', 'Sea pig', function () { return seaPigArt('#F5B7C5', '#C9607E'); }, 'bottom'],
+    ['Táo biển', 'Sea apple', function () { return seaPigArt('#7B3A9A', '#F4D35E', 1); }, 'bottom'],
+    ['Sên biển vũ công', 'Spanish dancer', function () { return slugArt('#E63946', '#FFB4A2'); }, 'bottom'],
+    ['Thỏ biển', 'Sea hare', function () { return slugArt('#8C6A4F', '#C9A27E'); }, 'bottom'],
+    ['Giun dẹp biển', 'Marine flatworm', function () { return slugArt('#2B2D42', '#FFD60A'); }, 'bottom'],
+    ['Rồng xanh biển', 'Blue dragon', function () { return slugArt('#2F6FE0', '#BFE3FF'); }, 'float']
   ];
 
   var pickDlg = document.getElementById('pick-dlg'), picker = document.getElementById('picker'), built = false;
