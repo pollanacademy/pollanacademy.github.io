@@ -8,7 +8,7 @@
   var EN = {
     back: '← Home', title: 'Pollan Aquarium',
     brandSub: 'English centre', navAbout: 'About', navProgrammes: 'Programmes', navApproach: 'Our approach', navActivities: 'Activities',
-    navAdmissions: 'Admissions', navAquarium: 'Aquarium', navContact: 'Contact', langLabel: 'Language', login: 'Log in', menuOpen: 'Open menu',
+    navAdmissions: 'Admissions', navAquarium: 'Aquarium', navContact: 'Contact', langLabel: 'Language', login: 'Log in', account: 'My account', noTankLink: 'Go to my page →', menuOpen: 'Open menu',
     lead: 'Raise your own sea creatures: add them to the tank, feed them and watch them grow through 10 evolutions.',
     release: 'Release', add: 'From photo', save: 'Save picture', rename: 'Rename', renameTitle: 'Rename', newName: 'New name', saveName: 'Save name',
     howTitle: 'How to play', h1b: 'Add', h1t: 'Pick one of 200 sea creatures, draw your own, or snap a photo of a drawing on paper.',
@@ -106,6 +106,7 @@
         var u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.href);
       });
     });
+    accountButton();
     var nav = document.getElementById('main-nav'), toggle = document.querySelector('.menu-toggle');
     if (!nav || !toggle) return;
     var label = toggle.querySelector('.visually-hidden');
@@ -121,6 +122,36 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('is-open')) setMenu(false, true); });
     window.matchMedia('(min-width: 1081px)').addEventListener('change', function (mq) { if (mq.matches && nav.classList.contains('is-open')) setMenu(false); });
   })();
+
+  /* Already logged in to the portal on this device? Then the header button shows the person's name
+     (or "Tài khoản" / "My account" until the name is known) instead of "Đăng nhập", as on the homepage. */
+  function savedLogin() {
+    try { var v = JSON.parse(localStorage.getItem('sb-tdnhmpcyfnhgbnfgengk-auth-token') || 'null'); return v && v.refresh_token ? v : null; } catch (e) { return null; }
+  }
+  function accountButton(name, out) {
+    var label = document.querySelector('.site-header .login-btn [data-t="login"], .site-header .login-btn .acct');
+    if (!label) return;
+    var btn = label.parentNode;
+    if (out) {                                   /* the saved login has run out: back to "Đăng nhập" */
+      label.className = ''; label.setAttribute('data-t', 'login');
+      label.textContent = lang === 'en' ? EN.login : 'Đăng nhập';
+      btn.classList.remove('is-logged-in'); btn.removeAttribute('title');
+      return;
+    }
+    var saved = savedLogin();
+    if (!saved) return;
+    var uid = saved.user && saved.user.id;
+    if (!name) { try { var c = JSON.parse(localStorage.getItem('pollan-me') || 'null'); if (c && c.id === uid) name = c.name; } catch (e) {} }
+    label.removeAttribute('data-t');
+    label.className = 'acct';
+    btn.classList.add('is-logged-in');
+    name = String(name || '').trim();
+    if (!name) { label.textContent = lang === 'en' ? EN.account : 'Tài khoản'; return; }
+    var words = name.split(/\s+/);
+    label.textContent = words.length > 2 ? words.slice(-2).join(' ') : name;   /* "Nguyễn Thị Hồng Lan" -> "Hồng Lan" */
+    label.classList.add('login-name');
+    btn.title = name;
+  }
 
   /* ---------- canvas setup ---------- */
   var cv = document.getElementById('tank'), ctx = cv.getContext('2d');
@@ -3140,6 +3171,15 @@
       placeGallery();
     }, function () {});
   }
+  function fetchMyName(sb, uid) {
+    try { var c = JSON.parse(localStorage.getItem('pollan-me') || 'null'); if (c && c.id === uid && c.name) return; } catch (e) {}
+    sb.from('profiles').select('full_name').eq('id', uid).maybeSingle().then(function (r) {
+      var name = r && r.data && r.data.full_name;
+      if (!name) return;
+      try { localStorage.setItem('pollan-me', JSON.stringify({ id: uid, name: String(name).trim() })); } catch (e) {}
+      accountButton(name);
+    }, function () {});
+  }
   function initCloud() {
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem('sb-tdnhmpcyfnhgbnfgengk-auth-token') || 'null'); } catch (e) {}
@@ -3148,10 +3188,11 @@
       var sb = mod.createClient(SB_URL, SB_KEY);
       return sb.auth.getSession().then(function (s) {
         var session = s.data && s.data.session;
-        if (!session) return false;
+        if (!session) { accountButton(null, true); return false; }
         showWheelForStaff(sb, session.user.id);
+        fetchMyName(sb, session.user.id);
         return sb.rpc('my_tanks').then(function (r) {
-          if (r.error || !r.data || !r.data.length) return false;
+          if (r.error || !r.data || !r.data.length) return 'signed-in';
           cloud = { sb: sb, uid: session.user.id, tanks: r.data, current: null, manage: false };
           var sel = document.getElementById('tank-class');
           r.data.forEach(function (t) { var o = document.createElement('option'); o.value = t.id; o.textContent = t.name; sel.appendChild(o); });
@@ -3173,8 +3214,14 @@
   window.addEventListener('resize', resize);
   requestAnimationFrame(frame);
   initCloud().then(function (ok) {
-    if (ok) return;
-    document.getElementById('login-note').hidden = false;
+    if (ok === true) return;
+    var note = document.getElementById('login-note');
+    if (ok === 'signed-in') {                    /* logged in, but no class tank to show: no "log in" link */
+      var link = note.querySelector('a');
+      link.textContent = lang === 'en' ? EN.noTankLink : 'Về trang của tôi →';
+      link.removeAttribute('data-t');
+    }
+    note.hidden = false;
     return loadLocal().then(show);
   });
 })();
