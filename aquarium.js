@@ -7,9 +7,11 @@
   try { var q = new URLSearchParams(location.search).get('lang'); var s = localStorage.getItem('pollan-lang'); lang = (q === 'en' || q === 'vi') ? q : (s === 'en' ? 'en' : 'vi'); } catch (e) {}
   var EN = {
     back: '← Home', title: 'Pollan Aquarium',
+    brandSub: 'English centre', navAbout: 'About', navProgrammes: 'Programmes', navApproach: 'Our approach', navActivities: 'Activities',
+    navAdmissions: 'Admissions', navAquarium: 'Aquarium', navContact: 'Contact', langLabel: 'Language', login: 'Log in', menuOpen: 'Open menu',
     lead: 'Raise your own sea creatures: add them to the tank, feed them and watch them grow through 10 evolutions.',
     release: 'Release', add: 'From photo', save: 'Save picture', rename: 'Rename', renameTitle: 'Rename', newName: 'New name', saveName: 'Save name',
-    howTitle: 'How to play', h1b: 'Add', h1t: 'Pick one of over 100 sea creatures, draw your own, or snap a photo of a drawing on paper.',
+    howTitle: 'How to play', h1b: 'Add', h1t: 'Pick one of 200 sea creatures, draw your own, or snap a photo of a drawing on paper.',
     h2b: 'Feed', h2t: 'Tap the water to drop food; creatures take turns so everyone eats evenly. To feed one creature, tap it and press "Feed". As they grow the food changes: pellets, then shrimp, then little fish.',
     h3b: 'Evolve', h3t: 'Eat enough and a creature evolves: it changes, starts small and grows again. Each evolution takes longer.',
     closeCard: 'Close', h4b: 'Care', h4t: 'Tap a creature to see its stage, feed it, rename it or release it.', feedOne: 'Feed',
@@ -91,7 +93,34 @@
     document.title = 'Pollan Aquarium | Pollan Academy';
     document.querySelectorAll('[data-t]').forEach(function (el) { var k = el.getAttribute('data-t'); if (EN[k]) el.textContent = EN[k]; });
     document.getElementById('pop-close').setAttribute('aria-label', EN.closeCard);
+    document.getElementById('main-nav').setAttribute('aria-label', 'Main');
   }
+
+  /* ---------- the site header: language switch and the phone menu (same as the homepage) ---------- */
+  (function () {
+    document.querySelectorAll('.site-header .lang-switch button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+      b.addEventListener('click', function () {
+        if (b.dataset.lang === lang) return;
+        try { localStorage.setItem('pollan-lang', b.dataset.lang); } catch (e) {}
+        var u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.href);
+      });
+    });
+    var nav = document.getElementById('main-nav'), toggle = document.querySelector('.menu-toggle');
+    if (!nav || !toggle) return;
+    var label = toggle.querySelector('.visually-hidden');
+    function setMenu(open, back) {
+      toggle.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('is-open', open);
+      document.body.classList.toggle('nav-open', open);
+      label.textContent = lang === 'en' ? (open ? 'Close menu' : 'Open menu') : (open ? 'Đóng menu' : 'Mở menu');
+      if (open) { var a = nav.querySelector('a'); if (a) a.focus({ preventScroll: true }); } else if (back) toggle.focus();
+    }
+    toggle.addEventListener('click', function () { setMenu(toggle.getAttribute('aria-expanded') !== 'true'); });
+    nav.addEventListener('click', function (e) { if (e.target.closest('a') && nav.classList.contains('is-open')) setMenu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('is-open')) setMenu(false, true); });
+    window.matchMedia('(min-width: 1081px)').addEventListener('change', function (mq) { if (mq.matches && nav.classList.contains('is-open')) setMenu(false); });
+  })();
 
   /* ---------- canvas setup ---------- */
   var cv = document.getElementById('tank'), ctx = cv.getContext('2d');
