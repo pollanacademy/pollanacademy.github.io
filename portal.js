@@ -172,6 +172,9 @@ const TEXT = {
     'class.timeErr': 'Nhập cả giờ bắt đầu và giờ kết thúc, giờ kết thúc phải sau giờ bắt đầu.', 'class.time': '{a} – {b}', 'class.noTime': 'Chưa có giờ học',
     'class.hoursAuto': 'Chỉ cần nhập nếu lớp chưa có giờ học cố định. Có giờ học thì tự tính.',
     'tab.ann': 'Thông báo', 'tview.ann': 'Thông báo',
+    'fest.title': 'Giao diện lễ hội', 'fest.hint': 'Đổi giao diện cho cả trang web: trang chủ, bể cá và cổng thông tin. Mọi người sẽ thấy khi mở trang. Chỉ quản trị đổi được.',
+    'fest.none': 'Bình thường', 'fest.christmas': 'Giáng sinh', 'fest.tet': 'Tết Nguyên Đán', 'fest.midautumn': 'Trung thu', 'fest.halloween': 'Halloween',
+    'fest.saved': 'Đã đổi giao diện: {name}', 'fest.denied': 'Chỉ quản trị mới đổi được giao diện.', 'fest.label': 'Chọn giao diện lễ hội',
     'ann.kind.event': 'Sự kiện', 'ann.kind.notice': 'Thông báo', 'ann.kind.exam': 'Lịch thi', 'ann.kind.holiday': 'Nghỉ học',
     'ann.aud.public': 'Mọi người (hiện trên trang chủ)', 'ann.aud.members': 'Tất cả phụ huynh và giáo viên', 'ann.aud.class': 'Chỉ một lớp',
     'ann.audShort.public': 'Trang chủ', 'ann.audShort.members': 'Phụ huynh & giáo viên', 'ann.audShort.class': 'Lớp {name}',
@@ -395,6 +398,9 @@ const TEXT = {
     'class.timeErr': 'Enter both a start and an end time; the end must be after the start.', 'class.time': '{a} – {b}', 'class.noTime': 'No lesson time yet',
     'class.hoursAuto': 'Only needed if the class has no fixed time. With a time, it’s worked out for you.',
     'tab.ann': 'Notices', 'tview.ann': 'Notices',
+    'fest.title': 'Holiday theme', 'fest.hint': 'Changes the look of the whole website: homepage, aquarium and portal. Everyone sees it when they open the site. Only admins can change it.',
+    'fest.none': 'Normal', 'fest.christmas': 'Christmas', 'fest.tet': 'Lunar New Year (Tết)', 'fest.midautumn': 'Mid-Autumn', 'fest.halloween': 'Halloween',
+    'fest.saved': 'Theme changed: {name}', 'fest.denied': 'Only admins can change the theme.', 'fest.label': 'Choose a holiday theme',
     'ann.kind.event': 'Event', 'ann.kind.notice': 'Notice', 'ann.kind.exam': 'Exam', 'ann.kind.holiday': 'No class',
     'ann.aud.public': 'Everyone (shown on the homepage)', 'ann.aud.members': 'All parents and teachers', 'ann.aud.class': 'One class only',
     'ann.audShort.public': 'Homepage', 'ann.audShort.members': 'Parents & teachers', 'ann.audShort.class': 'Class {name}',
@@ -1091,6 +1097,33 @@ async function annDialog(existing, classes, isAdmin) {
     toast(t(existing ? 'ann.updated' : 'ann.saved'));
     return true;
   } catch (e) { toast(t('err.generic'), 'bad'); return false; }
+}
+
+// Holiday theme for the whole website (admin only; the database refuses anyone else)
+const FEST = [['none', '#1A7D3D'], ['christmas', '#B4232C'], ['tet', '#C21F1F'], ['midautumn', '#B4530A'], ['halloween', '#3B1F5C']];
+function themePicker() {
+  let cur = (window.PollanTheme && window.PollanTheme.current()) || 'none', busy = false;
+  const btns = FEST.map(([id, col]) => h('button', {
+    type: 'button', role: 'radio', class: 'fest-opt', 'data-fest': id, style: `--sw:${col}`, onclick: () => pick(id),
+  }, h('span', { class: 'fest-sw', 'aria-hidden': 'true' }), h('span', { text: t('fest.' + id) })));
+  const mark = () => btns.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.fest === cur)));
+  async function pick(id) {
+    if (busy || id === cur) return;
+    busy = true;
+    try {
+      const rows = await check(sb.from('site_theme').update({ theme: id }).eq('id', 1).select('theme'));
+      if (!rows || !rows.length) { toast(t('fest.denied'), 'bad'); return; }
+      cur = rows[0].theme; mark();
+      if (window.PollanTheme) window.PollanTheme.show(cur);
+      toast(t('fest.saved', { name: t('fest.' + cur) }));
+    } catch (e) { toast(t(e && e.code === '42501' ? 'fest.denied' : 'err.generic'), 'bad'); } finally { busy = false; }
+  }
+  mark();
+  check(sb.from('site_theme').select('theme').eq('id', 1).maybeSingle()).then((r) => { if (r && r.theme) { cur = r.theme; mark(); } }).catch(() => {});
+  return h('section', { class: 'fest-pick' },
+    h('h2', { text: t('fest.title') }),
+    h('p', { class: 'note', text: t('fest.hint') }),
+    h('div', { class: 'fest-opts', role: 'radiogroup', 'aria-label': t('fest.label') }, btns));
 }
 
 // List with "Now and coming up" first and "Past" folded below. Used by the admin and by teachers.
@@ -2077,7 +2110,7 @@ function drawAdmin() {
     pending: adminPending, classes: adminClasses, students: adminStudents, accounts: adminAccounts,
     attendance: () => attendanceTaker(db.classes.filter((c) => c.active), adminState.attendance),
     pay: adminPay,
-    ann: () => annManager({ classes: db.classes, isAdmin: true }),
+    ann: () => h('div', null, themePicker(), annManager({ classes: db.classes, isAdmin: true })),
   }[adminState.tab]();
   render(pageHead(t('admin.title'), t('hello', { name: displayName(me) })), overview, tabs, body);
 }

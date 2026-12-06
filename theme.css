@@ -1,0 +1,76 @@
+/* Festive themes for the whole site (Christmas, Tết, Mid-Autumn, Halloween).
+   The admin picks one in the portal; theme.js sets <html data-fest="…">.
+   Both colour sets are overridden: styles.css (--leaf, --ink…) and the aquarium (--forest, --sprout…). */
+
+html[data-fest="christmas"] {
+  --leaf: #B4232C; --leaf-dark: #8F1B22; --leaf-2: #C93A42; --leaf-3: #D9535B;
+  --mint: #F9DADB; --mint-2: #F2B5B8; --mist: #FDF1F1; --link: #B4232C;
+  --sprout: #D9535B; --fest-a: #B4232C; --fest-b: #1A6B3A; --fest-c: #F4C542; --fest-bg: #FDF1F1;
+}
+html[data-fest="tet"] {
+  --leaf: #C21F1F; --leaf-dark: #9A1515; --leaf-2: #D33A2C; --leaf-3: #E8A317;
+  --mint: #FFE9A8; --mint-2: #FFD86B; --mist: #FFF6DC; --link: #B01C1C;
+  --ink: #5A1A0E; --forest: #5A1A0E; --muted: #6E4A3A; --line: #EBD3B4;
+  --sprout: #E8A317; --fest-a: #C21F1F; --fest-b: #E8A317; --fest-c: #FFD23F; --fest-bg: #FFF6DC;
+}
+html[data-fest="midautumn"] {
+  --leaf: #B4530A; --leaf-dark: #8C3F06; --leaf-2: #C8650F; --leaf-3: #F29A3A;
+  --mint: #FFE3C2; --mint-2: #FFC98A; --mist: #FFF4E6; --link: #A44C09;
+  --ink: #26285C; --forest: #26285C; --muted: #4E4F72; --line: #E9D8C2;
+  --sprout: #F29A3A; --fest-a: #B4530A; --fest-b: #26285C; --fest-c: #FFD27A; --fest-bg: #FFF4E6;
+}
+html[data-fest="halloween"] {
+  --leaf: #C2410C; --leaf-dark: #9A3412; --leaf-2: #D4561E; --leaf-3: #8B5CF6;
+  --mint: #EBDDF7; --mint-2: #D3BDF0; --mist: #F6EFFC; --link: #B33C0B;
+  --ink: #3B1F5C; --forest: #3B1F5C; --muted: #5E4C72; --line: #DCCDEB;
+  --sprout: #8B5CF6; --fest-a: #C2410C; --fest-b: #3B1F5C; --fest-c: #FFB347; --fest-bg: #F6EFFC;
+}
+
+/* ---------- the greeting band under the header ---------- */
+.fest-band {
+  position: relative; z-index: 5; overflow: visible;
+  display: flex; align-items: center; justify-content: center; gap: .6rem;
+  min-height: 46px; padding: 14px 3.5rem 8px; text-align: center;
+  font: 700 .95rem/1.3 "Bricolage Grotesque", "Be Vietnam Pro", system-ui, sans-serif;
+  color: #fff; background: var(--fest-a);
+  background-image: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.12) 50%, rgba(255,255,255,0) 100%);
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.12);
+}
+html[data-fest="tet"] .fest-band { background-color: #B71C1C; color: #FFE38A; }
+html[data-fest="midautumn"] .fest-band { background-color: #26285C; color: #FFE2A8; }
+html[data-fest="halloween"] .fest-band { background-color: #2A1640; color: #FFB347; }
+.fest-band .fest-ico { flex: none; width: 22px; height: 22px; }
+.fest-band .fest-msg { text-wrap: balance; }
+/* the string along the top of the band (lights, bunting, lanterns) */
+.fest-band .fest-string { position: absolute; left: 0; right: 0; top: 0; height: 22px; pointer-events: none; }
+.fest-band .fest-string svg { display: block; width: 100%; height: 22px; }
+.fest-band .fest-bulb { animation: festTwinkle 1.6s ease-in-out infinite; }
+.fest-band .fest-bulb:nth-child(3n+1) { animation-delay: -.5s; }
+.fest-band .fest-bulb:nth-child(3n+2) { animation-delay: -1.1s; }
+/* hanging lanterns / ornaments at both ends */
+.fest-band .fest-hang { position: absolute; top: 0; width: 25px; height: 46px; pointer-events: none; transform-origin: 50% 0; animation: festSway 3.2s ease-in-out infinite; }
+.fest-band .fest-hang.l { left: 14px; }
+.fest-band .fest-hang.r { right: 14px; animation-delay: -1.6s; }
+.fest-band .fest-hang svg { width: 100%; height: 100%; }
+@keyframes festTwinkle { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes festSway { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@media (max-width: 560px) {
+  .fest-band { font-size: .875rem; padding: 14px 2.75rem 8px; }
+  .fest-band .fest-hang { width: 22px; height: 41px; }
+  .fest-band .fest-hang.l { left: 6px; } .fest-band .fest-hang.r { right: 6px; }
+}
+
+/* ---------- a festive hat on the penguin logo ---------- */
+.fest-logo { position: relative; display: inline-block; line-height: 0; flex: none; }
+.fest-hat { position: absolute; pointer-events: none; left: 40%; top: -30%; width: 68%; height: 68%; transform: rotate(14deg); }
+.fest-hat svg { width: 100%; height: 100%; overflow: visible; }
+html[data-fest="tet"] .fest-hat, html[data-fest="midautumn"] .fest-hat { left: 58%; top: -14%; width: 52%; height: 52%; transform: rotate(8deg); }
+
+/* ---------- falling / floating decorations over the page ---------- */
+.fest-sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fest-band .fest-bulb, .fest-band .fest-hang { animation: none; }
+  .fest-sky { display: none; }
+}
+@media print { .fest-band, .fest-sky, .fest-hat { display: none !important; } }

@@ -955,3 +955,15 @@ body.is-auth .portal-footer { display: none; }
   .table-wrap { padding: 0 .25rem .25rem; }
   .sh-table td, .sh-table th { padding-inline: .375rem; }
 }
+
+/* Holiday theme picker (admin, Notices tab) */
+.fest-pick { margin: 0 0 1.75rem; padding: 1.1rem 1.2rem 1.2rem; border-radius: 18px; background: var(--white); box-shadow: var(--shadow-soft); border: 1px solid var(--line); }
+.fest-pick h2 { margin: 0 0 .25rem; }
+.fest-pick .note { margin: 0 0 .9rem; }
+.fest-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
+.fest-opt { display: flex; align-items: center; gap: .6rem; min-height: 48px; padding: .5rem .85rem; border-radius: 12px; border: 1.5px solid var(--line); background: var(--white); color: var(--ink); font: 600 .9375rem/1.2 var(--font-text); text-align: left; cursor: pointer; }
+.fest-opt:hover { border-color: var(--sw); }
+.fest-opt:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.fest-opt[aria-checked="true"] { border-color: var(--sw); box-shadow: inset 0 0 0 1.5px var(--sw); background: color-mix(in srgb, var(--sw) 8%, white); }
+.fest-sw { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--sw); box-shadow: 0 0 0 3px var(--white), 0 0 0 4.5px var(--sw); opacity: .9; }
+.fest-opt[aria-checked="true"] .fest-sw { opacity: 1; }
