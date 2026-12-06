@@ -48,7 +48,7 @@
     .layout{display:grid;gap:1.25rem;align-items:start}
     .main-col{min-width:0}
     .side{display:grid;gap:1rem;align-content:start}
-    @media (min-width:980px){.layout{grid-template-columns:minmax(0,1fr) 320px}.side{position:sticky;top:1rem}}
+    @media (min-width:980px){.layout{grid-template-columns:minmax(0,1fr) 320px}.side{position:sticky;top:1rem;grid-column:2;grid-row:1 / span 2}.gal-card{grid-column:1;grid-row:2}.layout .gallery{max-height:250px}}
     .levels{margin-top:1.5rem}
     .wheel-box{position:relative;width:100%;max-width:300px;margin:0 auto}
     #wheel{display:block;width:100%;height:auto;aspect-ratio:1;cursor:pointer;touch-action:manipulation}
@@ -87,11 +87,10 @@
     .wheel-card[hidden]{display:none}
     .gal-n{display:inline-grid;place-items:center;min-width:1.7rem;height:1.7rem;padding:0 .45rem;margin-left:.2rem;border-radius:999px;background:var(--mint);color:var(--forest);font-size:.85rem;vertical-align:.15em}
     .gal-n:empty{display:none}
-    .gallery{list-style:none;margin:0;padding:2px 4px 2px 2px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;max-height:322px;overflow-y:auto;overscroll-behavior:contain}
+    .gallery{list-style:none;margin:0;padding:2px 4px 2px 2px;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.4rem;max-height:322px;overflow-y:auto;overscroll-behavior:contain}
     .gallery li{display:grid;justify-items:center;align-content:start;gap:.3rem;padding:.55rem .25rem .5rem;border-radius:12px;background:var(--mist);text-align:center;font-size:.75rem;font-weight:600;line-height:1.2;color:var(--forest)}
     .gallery .em{height:40px;display:grid;place-items:center}
     .gallery canvas{display:block;max-width:60px;max-height:40px;width:auto;height:auto}
-    @media (max-width:979px){.gallery{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}}
     .board-list{margin:0;padding:0;list-style:none;display:grid;gap:.4rem}
     .board-list li{position:relative;overflow:hidden;display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:center;gap:.55rem;padding:.45rem .6rem;border-radius:12px;font-weight:600;color:var(--forest)}
     .board-list li.empty{display:block;padding:.2rem 0;font-weight:500;color:var(--muted)}
@@ -258,10 +257,6 @@
         <h2 id="board-title" data-t="boardTitle">Bảng xếp hạng</h2>
         <ol id="board" class="board-list"></ol>
       </section>
-      <section class="card gal-card" aria-labelledby="gal-title">
-        <h2 id="gal-title"><span data-t="galTitle">Sinh vật biển có thể chọn</span> <span class="gal-n" id="gal-n"></span></h2>
-        <ul class="gallery" id="gallery"></ul>
-      </section>
       <section class="card wheel-card" id="wheel-card" aria-labelledby="wheel-title" hidden>
         <h2 id="wheel-title">Vòng quay may mắn</h2>
         <div class="wheel-box">
@@ -283,6 +278,10 @@
         <label class="wheel-opt"><input type="checkbox" id="wheel-remove"> <span id="wheel-remove-lbl">Bỏ ô đã trúng khỏi vòng quay</span></label>
       </section>
     </aside>
+    <section class="card gal-card" aria-labelledby="gal-title">
+      <h2 id="gal-title"><span data-t="galTitle">Sinh vật biển có thể chọn</span> <span class="gal-n" id="gal-n"></span></h2>
+      <ul class="gallery" id="gallery"></ul>
+    </section>
     </div>
 
     <section class="card levels" aria-labelledby="lv-title">
@@ -383,7 +382,7 @@
     </form>
   </dialog>
 
-  <script src="aquarium.js?v=20261207b"></script>
+  <script src="aquarium.js?v=20261207c"></script>
   <script src="wheel.js?v=20261207a"></script>
 </body>
 </html>
