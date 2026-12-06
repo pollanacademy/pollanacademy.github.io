@@ -1061,7 +1061,7 @@
     var ol = document.getElementById('board'); if (!ol) return;
     var top = fish.filter(function (f) { return f.fed > 0; }).sort(function (a, b) { return b.fed - a.fed; }).slice(0, 5);
     ol.innerHTML = '';
-    if (!top.length) { var li0 = document.createElement('li'); li0.className = 'empty'; li0.textContent = TXT.noMeals; ol.appendChild(li0); return; }
+    if (!top.length) { var li0 = document.createElement('li'); li0.className = 'empty'; li0.textContent = TXT.noMeals; ol.appendChild(li0); placeGallery(); return; }
     top.forEach(function (f, i) {   /* the top 3 get a medal and a coloured row; first place also shines */
       var li = document.createElement('li'), m = document.createElement('b'), who = document.createElement('div');
       var nm = document.createElement('strong'), sp = document.createElement('span');
@@ -1071,6 +1071,7 @@
       sp.textContent = levelName(stageOf(f.fed)) + ' · ' + TXT.meals.replace('{n}', f.fed);
       who.appendChild(nm); who.appendChild(sp); li.appendChild(m); li.appendChild(who); ol.appendChild(li);
     });
+    placeGallery();
   }
 
   /* ---------- simulation ---------- */
@@ -2286,8 +2287,32 @@
       li.appendChild(em); li.appendChild(nm); ul.appendChild(li);
     });
     var n = document.getElementById('gal-n'); if (n) n.textContent = SPECIES.length;
+    placeGallery();
   }
   setTimeout(buildGallery, 300);
+  /* Screens and accounts differ (teachers also get the wheel), so on wide screens the list goes where it
+     keeps the two columns even: in the sidebar under the leaderboard when there is room, else under the tank. */
+  function placeGallery() {
+    var card = document.querySelector('.gal-card'), list = document.getElementById('gallery');
+    var layout = document.querySelector('.layout'), side = document.querySelector('.side'), main = document.querySelector('.main-col');
+    if (!card || !list || !layout || !side || !main || !list.children.length) return;
+    var keep = list.scrollTop;   /* moving the list must not lose the viewer's place in it */
+    if (card.parentNode !== layout) layout.appendChild(card);
+    card.classList.add('gal-under'); list.style.maxHeight = '';
+    if (window.innerWidth >= 980) evenColumns(card, list, layout, side, main);
+    list.scrollTop = keep;
+  }
+  function evenColumns(card, list, layout, side, main) {
+    var unevenUnder = Math.abs(main.offsetHeight + 20 + card.offsetHeight - side.offsetHeight);
+    side.appendChild(card); card.classList.remove('gal-under'); list.style.maxHeight = '0px';
+    var h = Math.max(170, main.offsetHeight - side.offsetHeight);   /* at least two rows of creatures */
+    list.style.maxHeight = h + 'px';
+    if (Math.abs(side.offsetHeight - main.offsetHeight) > unevenUnder) {   /* under the tank is more even */
+      layout.appendChild(card); card.classList.add('gal-under'); list.style.maxHeight = '';
+    }
+  }
+  var galRaf = 0;
+  window.addEventListener('resize', function () { cancelAnimationFrame(galRaf); galRaf = requestAnimationFrame(placeGallery); });
 
   /* ---------- save picture ---------- */
   document.getElementById('save').addEventListener('click', function () {
@@ -2391,6 +2416,7 @@
       if (!card || (role !== 'teacher' && role !== 'admin')) return;
       card.hidden = false;
       window.dispatchEvent(new Event('resize'));   /* the wheel sizes itself to its now-visible box */
+      placeGallery();
     }, function () {});
   }
   function initCloud() {
