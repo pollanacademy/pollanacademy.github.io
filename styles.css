@@ -445,6 +445,23 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 .programme-facts dt { font-size: .875rem; color: var(--muted); }
 .programme-facts dd { margin: .125rem 0 0; font-weight: 600; }
 
+/* Fee lists (2026 price sheet) */
+.fee-card { padding: clamp(1.25rem, 3vw, 1.75rem); }
+.fee-card .programme-head h3 { font-size: var(--step-1); }
+.fee-list { margin: .25rem 0 0; }
+.fee-list li {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
+  padding: .75rem 0; border-bottom: 1px solid var(--line);
+}
+.fee-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.fee-name { min-width: 0; }
+.fee-name strong { display: block; font-weight: 600; }
+.fee-name > span { display: block; margin-top: .125rem; font-size: .875rem; color: var(--muted); }
+.fee-price { flex: none; text-align: right; }
+.fee-price strong { display: block; font-weight: 700; color: var(--leaf-dark); white-space: nowrap; }
+.fee-price strong span { font-weight: 500; font-size: .875rem; color: var(--muted); }
+.fee-price > span { display: block; margin-top: .125rem; font-size: .8125rem; color: var(--muted); }
+
 /* ---------- Approach ---------- */
 .feature-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
 .feature, .info-card { padding: 1.5rem; }
@@ -728,6 +745,8 @@ a[href^="tel:"] { white-space: nowrap; }
   .feature .ico-line { grid-row: span 2; }
   .feature h3 { margin-top: .5rem; }
   .programme-facts { grid-template-columns: 1fr; gap: .5rem; }
+  .fee-list li { gap: .75rem; }
+  .fee-price strong span { display: block; }
   .programme-facts div { display: flex; justify-content: space-between; gap: 1rem; }
   .programme-facts dd { margin: 0; text-align: right; }
   .footer-grid { grid-template-columns: 1fr; gap: 1.5rem; }
