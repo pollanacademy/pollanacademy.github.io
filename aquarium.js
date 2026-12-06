@@ -187,7 +187,7 @@
     var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
     return function () { h += 0x6D2B79F5; var t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
-  function makeFish(img, name, id, fed, kind) {
+  function makeFish(img, name, id, fed, kind, head) {
     var sprite = shade(edge(img));
     var f = { img: sprite, rig: rig(sprite), kind: kind || 'swim', name: name || '', id: id || null, fed: fed || 0,
       born: (/^f\d{12,}$/.test(id || '') ? +String(id).slice(1) : Date.now()),
@@ -200,8 +200,23 @@
     f.yaw = f.dir > 0 ? 0 : Math.PI; f.depth = Math.random(); f.tdepth = f.depth; f.ds = 1;
     if (f.kind === 'fast') { f.agility *= 1.4; f.kickEvery *= .7; }
     if (f.kind === 'slow' || f.kind === 'upright') { f.kickEvery *= 1.8; f.agility *= .7; }
+    f.head = head && head.length === 3
+      ? [(head[0] * img.width + 4) / sprite.width, (head[1] * img.height + 4) / sprite.height, head[2] * img.width / sprite.width]
+      : guessHead(f);
     sizeFish(f); pickTarget(f);
     return f;
+  }
+  /* No eyes recorded (drawings, photos, creatures added before): side-on creatures face right, so the
+     head is near the front, on top of the body (fins left out); jellies and upright ones get the top. */
+  function guessHead(f) {
+    var R = f.rig, n = R.cTop.length, IW = f.img.width, IH = f.img.height, i, a = -1, b = -1;
+    for (i = 0; i < n; i++) if (R.cBot[i] > R.cTop[i] + 1) { if (a < 0) a = i; b = i; }
+    if (a < 0) return [.75, .2, .05];
+    var k;
+    if (f.kind === 'jelly' || f.kind === 'upright') { k = a; for (i = a; i <= b; i++) if (R.cTop[i] < R.cTop[k] - .5 || (Math.abs(R.cTop[i] - R.cTop[k]) <= .5 && Math.abs(i - (a + b) / 2) < Math.abs(k - (a + b) / 2))) k = i; }
+    else k = Math.round(a + (b - a) * .8);
+    var bodyH = R.cBot[k] - R.cTop[k];
+    return [(k + .5) / n, R.cTop[k] / IH, Math.max(.01, bodyH * .16 / IW)];
   }
   function pickTarget(f) {
     var hover = Math.random() < .2;          /* sometimes just hang around nearby */
@@ -319,6 +334,7 @@
     if (f.kind === 'jelly') { var sq = Math.sin(f.jp); c.scale(1 + sq * .07, 1 - sq * .1); }
     else if (f.kind === 'upright') c.rotate(Math.sin(f.ph * .35) * .1);
     else c.rotate(Math.max(-.35, Math.min(.35, Math.atan2(f.vy, Math.abs(f.vx) + 20) * .8)));
+    var M = c.getTransform();   /* the body's place, size, mirror and tilt: the hat follows it */
     var finA = f.kind === 'jelly' ? .3 : .22;
     for (i = 0; i < NS; i++) {
       var a = P[i], b = P[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), pm = (a[2] + b[2]) / 2;
@@ -348,7 +364,17 @@
     ctx.drawImage(FB, 0, 0, SP, SP, f.x - S / 2, f.y - S / 2, S, S);
     ctx.restore();
     if (gl) glory(ctx, gl, f.lookStage, time, false);
-    if (fest !== 'none') festHat(f, w * ds * pul, h * ds * pul, left, time);
+    if ((fest === 'christmas' || fest === 'halloween') && f.head && (f.lookStage || 0) < 17) {
+      /* the head point on the picture -> its slice of the bent spine -> the screen */
+      var hu = Math.max(0, Math.min(.999, f.head[0])) * NS, si = Math.floor(hu), sf = hu - si, A = P[si], B = P[si + 1];
+      var sth = Math.atan2(B[1] - A[1], B[0] - A[0]), slen = Math.hypot(B[0] - A[0], B[1] - A[1]), spm = (A[2] + B[2]) / 2;
+      var lx = (sf - .5) * slen, ly = (f.head[1] * IH - IH / 2) * sy * spm;
+      var bx = (A[0] + B[0]) / 2 + lx * Math.cos(sth) - ly * Math.sin(sth), by = (A[1] + B[1]) / 2 + lx * Math.sin(sth) + ly * Math.cos(sth);
+      var hx = f.x - S / 2 + (M.a * bx + M.c * by + M.e) / DPR, hy = f.y - S / 2 + (M.b * bx + M.d * by + M.f) / DPR;
+      var dd = left ? -1 : 1, rot = Math.atan2(M.b, M.a * dd) + sth;
+      var eyeR = f.head[2] * w * ds * pul;
+      festHat(hx, hy, rot, dd, Math.max(13, Math.min(46, eyeR * 4.4)));
+    }
   }
   /* ---------- rank effects for levels 11-20 ----------
      glow colour per rank (bronze, silver, gold, rare blue, epic purple, legendary orange, then rainbow),
@@ -1108,11 +1134,9 @@
     ctx.restore();
   }
   /* hats on the creatures: Santa hats at Christmas, witch hats at Halloween (not on crowned top ranks) */
-  function festHat(f, w, h, left, time) {
-    if ((fest !== 'christmas' && fest !== 'halloween') || (f.lookStage || 0) >= 17) return;
-    var upright = f.kind === 'jelly' || f.kind === 'upright', d = left ? -1 : 1;
-    var cw = Math.max(14, Math.min(40, w * .3)), hx = f.x + (upright ? 0 : d * w * .16), hy = f.y - h * .4 + Math.sin(time * 2 + (f.ph || 0)) * 1;
-    ctx.save(); ctx.translate(hx, hy); ctx.rotate(upright ? 0 : -d * .22); if (!upright) ctx.scale(d, 1);
+  /* a hat at the top of the head (hx, hy), tilted with the body and slightly back, facing the way it swims */
+  function festHat(hx, hy, rot, d, cw) {
+    ctx.save(); ctx.translate(hx, hy); ctx.scale(d, 1); ctx.rotate(rot - .2); ctx.translate(0, cw * .14);
     ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.2, cw * .06);
     if (fest === 'christmas') {
       ctx.fillStyle = '#D8343D'; ctx.beginPath(); ctx.moveTo(-cw * .46, -cw * .15); ctx.quadraticCurveTo(-cw * .3, -cw * .95, -cw * .95, -cw * .72); ctx.quadraticCurveTo(-cw * .2, -cw * 1.1, cw * .46, -cw * .15); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -1667,6 +1691,7 @@
     g.restore();
     g.lineJoin = 'round';
     fishShape(g); g.lineWidth = 3; g.strokeStyle = '#153F27'; g.stroke();
+    markEye(g, 284, 92, 15);
     g.fillStyle = '#fff'; g.beginPath(); g.arc(284, 92, 15, 0, 7); g.fill();
     g.lineWidth = 3; g.stroke();
     g.fillStyle = '#153F27'; g.beginPath(); g.arc(289, 92, 7, 0, 7); g.fill();
@@ -1683,7 +1708,9 @@
     if (!out) out = framed(srcCanvas);
     if (flipped) {
       var f = document.createElement('canvas'); f.width = out.width; f.height = out.height;
-      var g = f.getContext('2d'); g.translate(f.width, 0); g.scale(-1, 1); g.drawImage(out, 0, 0); out = f;
+      var g = f.getContext('2d'); g.translate(f.width, 0); g.scale(-1, 1); g.drawImage(out, 0, 0);
+      if (out.__eyes) f.__eyes = out.__eyes.map(function (e) { return [f.width - e[0], e[1], e[2]]; });
+      out = f;
     }
     result = out;
     pv.width = out.width; pv.height = out.height;
@@ -1708,11 +1735,12 @@
   document.getElementById('drop').addEventListener('click', function () { if (result) dropFish(result, nameIn.value, this, dlg); });
   function dropFish(result, rawName, btnEl, dlg, kind) {
     kind = kind || 'swim';
+    var head = headOf(result);
     var name = rawName.trim().slice(0, 20), id = 'f' + Date.now();
     if (cloud && cloud.current) {
       var btn = btnEl; btn.disabled = true;
       var data = packImage(result);
-      cloud.sb.from('aquarium_fish').insert({ class_id: cloud.current, name: name, image: data, kind: kind }).select('id,name,image,created_by,fed,kind,created_at').single()
+      cloud.sb.from('aquarium_fish').insert({ class_id: cloud.current, name: name, image: data, kind: kind, head: head }).select('id,name,image,created_by,fed,kind,created_at,head').single()
         .then(function (r) {
           btn.disabled = false;
           if (r.error) { alert(TXT.upErr); return; }
@@ -1726,11 +1754,11 @@
     }
     var small = toCanvas(result, 260);
     removeStarters();
-    var f = makeFish(small, name, id, 0, kind);
+    var f = makeFish(small, name, id, 0, kind, head);
     f.x = 40 + Math.random() * Math.max(10, W - 80); f.y = 44; f.pulse = 1;
     fish.push(f);
     var list = loadSaved();
-    list.push({ id: id, name: name, kind: kind, img: small.toDataURL('image/png') });
+    list.push({ id: id, name: name, kind: kind, head: head, img: small.toDataURL('image/png') });
     if (list.length > 24) list = list.slice(-24);
     writeSaved(list);
     if (fish.length > 24) fish.shift();
@@ -1873,6 +1901,7 @@
     g.lineWidth = 2.5; g.strokeStyle = 'rgba(31,59,43,.45)';
     for (var r = 0; r < 5; r++) { g.beginPath(); g.moveTo(102 - r * 2, 96 + r * 15); g.lineTo(84 - r * 3, 100 + r * 15); g.stroke(); }
     /* eye */
+    markEye(g, 98, 52, 10);
     g.fillStyle = '#fff'; g.beginPath(); g.arc(98, 52, 10, 0, 7); g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#1F3B2B'; g.stroke();
     g.fillStyle = '#1F3B2B'; g.beginPath(); g.arc(101, 52, 5, 0, 7); g.fill();
     g.fillStyle = '#fff'; g.beginPath(); g.arc(103, 50, 1.6, 0, 7); g.fill();
@@ -1886,12 +1915,32 @@
     var g = c.getContext('2d'); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK2; g.lineWidth = 4.5;
     return [c, g];
   }
+  /* remember where each eye is drawn (in canvas pixels, whatever transform is active):
+     the head is found from the eyes, so holiday hats sit on the right spot */
+  function markEye(g, x, y, r) {
+    var m = g.getTransform ? g.getTransform() : null, c = g.canvas;
+    if (!m || !c) return;
+    (c.__eyes || (c.__eyes = [])).push([m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f, r * Math.hypot(m.a, m.b)]);
+  }
+  /* the top of the head right above the eyes, as fractions of the picture: [x, y, eye size] */
+  function headOf(c) {
+    var E = c && c.__eyes;
+    if (!E || !E.length) return null;
+    var w = c.width, h = c.height, ex = 0, ey = 1e9, er = 0;
+    E.forEach(function (e) { ex += e[0]; ey = Math.min(ey, e[1]); er = Math.max(er, e[2]); });
+    ex /= E.length;
+    var d = c.getContext('2d').getImageData(Math.max(0, Math.min(w - 1, Math.round(ex))), 0, 1, h).data, y = Math.round(ey), lim = Math.max(0, ey - er * 4.5);
+    while (y > lim && d[(y - 1) * 4 + 3] > 40) y--;
+    if (y <= lim) y = ey - er * 1.6;
+    return [Math.max(0, Math.min(1, ex / w)), Math.max(0, Math.min(1, y / h)), Math.max(.005, Math.min(1, er / w))];
+  }
   function trimArt(c) {
     var w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1;
     for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 < 0) return c;
     var o = document.createElement('canvas'); o.width = x1 - x0 + 5; o.height = y1 - y0 + 5;
     o.getContext('2d').drawImage(c, x0 - 2, y0 - 2, o.width, o.height, 0, 0, o.width, o.height);
+    if (c.__eyes) o.__eyes = c.__eyes.map(function (e) { return [e[0] - x0 + 2, e[1] - y0 + 2, e[2]]; });
     return o;
   }
   function smoothPath(g, pts, close) {
@@ -1902,6 +1951,7 @@
   }
   function blob(g, pts, fill) { g.fillStyle = fill; g.beginPath(); smoothPath(g, pts, true); g.fill(); g.stroke(); }
   function eyeAt(g, x, y, r) {
+    markEye(g, x, y, r);
     g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK2; g.stroke();
     g.fillStyle = INK2; g.beginPath(); g.arc(x + r * .25, y, r * .55, 0, 7); g.fill();
     g.fillStyle = '#fff'; g.beginPath(); g.arc(x + r * .45, y - r * .3, r * .2, 0, 7); g.fill();
@@ -2990,16 +3040,16 @@
     return url;
   }
   function cloudFish(row, img) {
-    var f = makeFish(img, row.name, row.id, row.fed, row.kind);
+    var f = makeFish(img, row.name, row.id, row.fed, row.kind, row.head);
     f.cloud = true; f.canDelete = !!cloud.manage; f.born = Date.parse(row.created_at) || Date.now();
     return f;
   }
   function loadLocal() {
-    return Promise.all(loadSaved().map(function (s) { return imgFromData(s.img).then(function (i) { return i ? makeFish(i, s.name, s.id, s.fed, s.kind) : null; }); }))
+    return Promise.all(loadSaved().map(function (s) { return imgFromData(s.img).then(function (i) { return i ? makeFish(i, s.name, s.id, s.fed, s.kind, s.head) : null; }); }))
       .then(function (list) { return list.filter(Boolean); });
   }
   function loadClass(cid) {
-    return cloud.sb.from('aquarium_fish').select('id,name,image,created_by,fed,kind,created_at').eq('class_id', cid).order('created_at')
+    return cloud.sb.from('aquarium_fish').select('id,name,image,created_by,fed,kind,created_at,head').eq('class_id', cid).order('created_at')
       .then(function (r) {
         if (r.error) return [];
         return Promise.all(r.data.map(function (row) { return imgFromData(row.image).then(function (i) { return i ? cloudFish(row, i) : null; }); }));
@@ -3039,7 +3089,7 @@
       fish = fish.filter(function (f) { return !f.cloud || ids.indexOf(f.id) >= 0; });
       var missing = ids.filter(function (id) { return !have[id]; });
       if (!missing.length) { if (!fish.length) addStarters(); updateCount(); return; }
-      cloud.sb.from('aquarium_fish').select('id,name,image,created_by,fed,kind,created_at').in('id', missing).then(function (r2) {
+      cloud.sb.from('aquarium_fish').select('id,name,image,created_by,fed,kind,created_at,head').in('id', missing).then(function (r2) {
         if (r2.error || cloud.current !== cid) return;
         Promise.all(r2.data.map(function (row) { return imgFromData(row.image).then(function (i) { return i ? cloudFish(row, i) : null; }); }))
           .then(function (list) {
