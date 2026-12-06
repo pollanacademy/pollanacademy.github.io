@@ -19,7 +19,7 @@
     t1h: '1. Draw', t1: 'Draw a fish on white paper with its head facing right. Bold colours look best.',
     t2h: '2. Snap', t2: 'Shoot straight down in good light, with white paper all around the fish.',
     t3h: '3. Drop', t3: 'Name your fish and drop it in. A class tank is seen only by that class\'s teachers and parents. The on-device tank never uploads anything.',
-    spawnBtn: 'Add a sea creature', pickTitle: 'Choose a sea creature', pickName: 'Name (optional)', drawBtn: 'Draw', boardTitle: 'Leaderboard',
+    spawnBtn: 'Add a sea creature', pickTitle: 'Choose a sea creature', galTitle: 'Sea creatures to pick from', pickName: 'Name (optional)', drawBtn: 'Draw', boardTitle: 'Leaderboard',
     drawTitle: 'Draw your fish', padHint: 'Draw the fish facing right →', thin: 'Thin', thick: 'Medium', fat: 'Thick', undo: 'Undo', clear: 'Clear',
     classTank: 'Class tank', localNote: 'This tank lives only on this device.', loginLink: 'Log in to open your class tank →', full: 'Full screen',
     newFish: 'Your new fish', busy: 'Working…', modeCut: 'Cut out paper', modeShape: 'Fish frame',
@@ -2275,6 +2275,19 @@
     });
   }
   setTimeout(buildLevels, 400);
+
+  /* sidebar: every creature you can pick, just to look at (anyone can see it) */
+  function buildGallery() {
+    var ul = document.getElementById('gallery'); if (!ul) return;
+    SPECIES.forEach(function (sp) {
+      var li = document.createElement('li'), em = document.createElement('span'), nm = document.createElement('span'), art = sp[2]();
+      em.className = 'em'; em.setAttribute('aria-hidden', 'true'); em.appendChild(art);
+      nm.textContent = lang === 'en' ? sp[1] : sp[0];
+      li.appendChild(em); li.appendChild(nm); ul.appendChild(li);
+    });
+    var n = document.getElementById('gal-n'); if (n) n.textContent = SPECIES.length;
+  }
+  setTimeout(buildGallery, 300);
 
   /* ---------- save picture ---------- */
   document.getElementById('save').addEventListener('click', function () {
