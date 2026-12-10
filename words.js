@@ -1,0 +1,372 @@
+/* Pollan word garden: words by Cambridge level. Each word: [English, Vietnamese meaning, example sentence]. */
+window.POLLAN_WORDS = [
+  /* ---------- STARTERS ---------- */
+  { level: 'starters', topic: ['Colours', 'Màu sắc'], words: [
+    ['red', 'màu đỏ', 'My ball is red.'],
+    ['blue', 'màu xanh dương', 'The sky is blue.'],
+    ['green', 'màu xanh lá', 'The grass is green.'],
+    ['yellow', 'màu vàng', 'The sun is yellow.'],
+    ['pink', 'màu hồng', 'She has a pink bag.'],
+    ['orange', 'màu cam', 'I have an orange T-shirt.'],
+    ['purple', 'màu tím', 'I have a purple pencil.'],
+    ['black', 'màu đen', 'The cat is black.'],
+    ['white', 'màu trắng', 'The milk in my cup is white.'],
+    ['brown', 'màu nâu', 'The dog is brown.']
+  ] },
+  { level: 'starters', topic: ['Animals', 'Động vật'], words: [
+    ['cat', 'con mèo', 'The cat is on the bed.'],
+    ['dog', 'con chó', 'My dog can run fast.'],
+    ['fish', 'con cá', 'The fish is in the water.'],
+    ['bird', 'con chim', 'The bird can fly.'],
+    ['horse', 'con ngựa', 'I can ride a horse.'],
+    ['cow', 'con bò', 'The cow is eating grass.'],
+    ['duck', 'con vịt', 'The duck can swim.'],
+    ['frog', 'con ếch', 'The frog is green.'],
+    ['monkey', 'con khỉ', 'The monkey likes bananas.'],
+    ['elephant', 'con voi', 'The elephant is very big.']
+  ] },
+  { level: 'starters', topic: ['Family', 'Gia đình'], words: [
+    ['mum', 'mẹ', 'My mum is a teacher.'],
+    ['dad', 'bố', 'My dad is tall.'],
+    ['brother', 'anh trai, em trai', 'I have one brother.'],
+    ['sister', 'chị gái, em gái', 'My sister is six.'],
+    ['baby', 'em bé', 'The baby is sleeping.'],
+    ['grandma', 'bà', 'My grandma makes cakes.'],
+    ['grandpa', 'ông', 'My grandpa reads books.'],
+    ['family', 'gia đình', 'I love my family.'],
+    ['boy', 'cậu bé', 'The boy is happy.'],
+    ['girl', 'cô bé', 'The girl has long hair.']
+  ] },
+  { level: 'starters', topic: ['My body', 'Cơ thể'], words: [
+    ['head', 'đầu', 'Touch your head with your hand.'],
+    ['eye', 'mắt', 'Please close one eye now.'],
+    ['ear', 'tai', 'Point to your ear.'],
+    ['nose', 'mũi', 'The clown has a red nose.'],
+    ['mouth', 'miệng', 'Open your mouth, please.'],
+    ['hand', 'bàn tay', 'Put up your hand.'],
+    ['arm', 'cánh tay', 'Raise your arm, please.'],
+    ['leg', 'chân', 'Stand on one leg.'],
+    ['foot', 'bàn chân', 'Kick the ball with your foot.'],
+    ['hair', 'tóc', 'Her hair is black.']
+  ] },
+  { level: 'starters', topic: ['Food', 'Đồ ăn'], words: [
+    ['apple', 'quả táo', 'I eat an apple every day.'],
+    ['banana', 'quả chuối', 'This banana is yellow.'],
+    ['bread', 'bánh mì', 'I have bread for breakfast.'],
+    ['rice', 'cơm', 'We eat rice for dinner.'],
+    ['egg', 'quả trứng', 'I want an egg, please.'],
+    ['milk', 'sữa', 'I drink milk every morning.'],
+    ['water', 'nước', 'Can I have some water?'],
+    ['cake', 'bánh ngọt', 'This cake is very nice.'],
+    ['ice cream', 'kem', 'I love chocolate ice cream.'],
+    ['carrot', 'củ cà rốt', 'The rabbit eats a carrot.']
+  ] },
+  { level: 'starters', topic: ['School and toys', 'Trường học và đồ chơi'], words: [
+    ['book', 'quyển sách', 'Open your book, please.'],
+    ['pen', 'bút mực', 'I write with a pen.'],
+    ['pencil', 'bút chì', 'Can I have a pencil?'],
+    ['ruler', 'thước kẻ', 'My ruler is long.'],
+    ['bag', 'cái cặp', 'My bag is on the chair.'],
+    ['eraser', 'cục tẩy', 'This is my eraser.'],
+    ['ball', 'quả bóng', "Let's play with the ball."],
+    ['doll', 'búp bê', 'She has a pretty doll.'],
+    ['kite', 'con diều', 'My kite is in the sky.'],
+    ['robot', 'người máy', 'My robot can walk.']
+  ] },
+
+  /* ---------- MOVERS ---------- */
+  { level: 'movers', topic: ['My home', 'Nhà của em'], words: [
+    ['house', 'ngôi nhà', 'Our house has a red door.'],
+    ['bedroom', 'phòng ngủ', 'My bedroom is small.'],
+    ['kitchen', 'nhà bếp', 'Mum is cooking in the kitchen.'],
+    ['bathroom', 'phòng tắm', 'The bathroom is upstairs.'],
+    ['garden', 'khu vườn', 'There are flowers in the garden.'],
+    ['bed', 'cái giường', 'I go to bed at nine.'],
+    ['sofa', 'ghế sofa', 'Dad is sitting on the sofa.'],
+    ['table', 'cái bàn', 'Put the cups on the table.'],
+    ['window', 'cửa sổ', 'Please open the window.'],
+    ['door', 'cửa ra vào', 'Close the door, please.']
+  ] },
+  { level: 'movers', topic: ['Clothes', 'Quần áo'], words: [
+    ['T-shirt', 'áo phông', 'He is wearing a white T-shirt.'],
+    ['dress', 'váy đầm', 'Her dress is very pretty.'],
+    ['skirt', 'chân váy', 'She has a long skirt.'],
+    ['trousers', 'quần dài', 'These trousers are too big.'],
+    ['shoes', 'đôi giày', 'Put on your shoes.'],
+    ['socks', 'đôi tất', 'My socks are blue.'],
+    ['hat', 'cái mũ', 'Wear a hat in the sun.'],
+    ['jacket', 'áo khoác', 'Take your jacket with you.'],
+    ['scarf', 'khăn quàng cổ', 'This scarf is warm.'],
+    ['glasses', 'kính mắt', 'Grandpa wears glasses to read.']
+  ] },
+  { level: 'movers', topic: ['Weather', 'Thời tiết'], words: [
+    ['weather', 'thời tiết', "What's the weather like today?"],
+    ['sunny', 'có nắng', 'It is sunny today.'],
+    ['rainy', 'có mưa', 'It is a rainy day.'],
+    ['windy', 'có gió', 'It is very windy outside.'],
+    ['cloudy', 'nhiều mây', 'The sky is cloudy.'],
+    ['hot', 'nóng', 'It is very hot in summer.'],
+    ['cold', 'lạnh', 'The water is very cold.'],
+    ['snow', 'tuyết', 'Children play in the snow.'],
+    ['rainbow', 'cầu vồng', 'I can see a rainbow.'],
+    ['umbrella', 'cái ô', 'Take an umbrella with you.']
+  ] },
+  { level: 'movers', topic: ['Places in town', 'Địa điểm trong phố'], words: [
+    ['park', 'công viên', 'We play football in the park.'],
+    ['shop', 'cửa hàng', 'The shop opens at eight.'],
+    ['market', 'chợ', 'Grandma buys fish at the market.'],
+    ['hospital', 'bệnh viện', 'The doctor works at the hospital.'],
+    ['library', 'thư viện', 'I read books in the library.'],
+    ['cinema', 'rạp chiếu phim', "Let's watch a film at the cinema."],
+    ['zoo', 'sở thú', 'We saw lions at the zoo.'],
+    ['street', 'đường phố', 'This street is very busy.'],
+    ['bus stop', 'trạm xe buýt', 'Wait for me at the bus stop.'],
+    ['swimming pool', 'bể bơi', 'The swimming pool is near my house.']
+  ] },
+  { level: 'movers', topic: ['Health', 'Sức khỏe'], words: [
+    ['ill', 'bị ốm', 'My brother is ill today.'],
+    ['headache', 'đau đầu', 'I have a headache.'],
+    ['toothache', 'đau răng', 'She has a bad toothache.'],
+    ['stomach-ache', 'đau bụng', 'I have a stomach-ache after lunch.'],
+    ['cough', 'cơn ho', 'He has a bad cough.'],
+    ['fever', 'sốt', 'The baby has a fever.'],
+    ['doctor', 'bác sĩ', 'You should see a doctor.'],
+    ['nurse', 'y tá', 'The nurse is very kind.'],
+    ['medicine', 'thuốc', 'Take this medicine after dinner.'],
+    ['dentist', 'nha sĩ', 'I go to the dentist twice a year.']
+  ] },
+  { level: 'movers', topic: ['Sports and hobbies', 'Thể thao và sở thích'], words: [
+    ['football', 'bóng đá', 'Boys play football after school.'],
+    ['basketball', 'bóng rổ', 'He is tall and good at basketball.'],
+    ['badminton', 'cầu lông', 'We play badminton in the park.'],
+    ['volleyball', 'bóng chuyền', 'They play volleyball on the beach.'],
+    ['tennis', 'quần vợt', 'Can you play tennis?'],
+    ['swim', 'bơi', 'I can swim very well.'],
+    ['dance', 'nhảy múa', 'She likes to dance.'],
+    ['sing', 'hát', "Let's sing a song together."],
+    ['draw', 'vẽ', 'I like to draw animals.'],
+    ['hobby', 'sở thích', 'My hobby is reading books.']
+  ] },
+
+  /* ---------- FLYERS ---------- */
+  { level: 'flyers', topic: ['Time', 'Thời gian'], words: [
+    ['morning', 'buổi sáng', 'I get up early in the morning.'],
+    ['afternoon', 'buổi chiều', 'We have English in the afternoon.'],
+    ['evening', 'buổi tối', 'I do my homework in the evening.'],
+    ['yesterday', 'hôm qua', 'I went to the zoo yesterday.'],
+    ['tomorrow', 'ngày mai', 'We will have a test tomorrow.'],
+    ['week', 'tuần', 'There are seven days in a week.'],
+    ['weekend', 'cuối tuần', 'What do you do at the weekend?'],
+    ['month', 'tháng', 'My birthday is next month.'],
+    ['hour', 'giờ đồng hồ', 'The lesson lasts one hour.'],
+    ['minute', 'phút', 'Please wait a minute.']
+  ] },
+  { level: 'flyers', topic: ['Jobs', 'Nghề nghiệp'], words: [
+    ['farmer', 'nông dân', 'The farmer grows rice.'],
+    ['pilot', 'phi công', 'The pilot flies the plane.'],
+    ['cook', 'đầu bếp', 'My uncle is a cook in a hotel.'],
+    ['driver', 'tài xế', 'The bus driver is very friendly.'],
+    ['artist', 'họa sĩ', 'The artist paints beautiful pictures.'],
+    ['singer', 'ca sĩ', 'She wants to be a singer.'],
+    ['police officer', 'cảnh sát', 'The police officer helps people.'],
+    ['firefighter', 'lính cứu hỏa', 'A firefighter is very brave.'],
+    ['engineer', 'kỹ sư', 'My dad is an engineer.'],
+    ['astronaut', 'phi hành gia', 'The astronaut went to the moon.']
+  ] },
+  { level: 'flyers', topic: ['Transport', 'Phương tiện giao thông'], words: [
+    ['bicycle', 'xe đạp', 'I ride my bicycle to school.'],
+    ['motorbike', 'xe máy', 'My mum goes to work by motorbike.'],
+    ['train', 'tàu hỏa', 'The train is very fast.'],
+    ['plane', 'máy bay', 'The plane is in the sky.'],
+    ['boat', 'con thuyền', 'We went on a boat on the river.'],
+    ['ship', 'tàu thủy', 'The ship sails across the sea.'],
+    ['helicopter', 'máy bay trực thăng', 'A helicopter is flying over the city.'],
+    ['taxi', 'xe taxi', "Let's take a taxi home."],
+    ['airport', 'sân bay', 'We arrived at the airport early.'],
+    ['station', 'nhà ga', 'The train leaves the station at ten.']
+  ] },
+  { level: 'flyers', topic: ['Nature', 'Thiên nhiên'], words: [
+    ['river', 'dòng sông', 'The river is long and wide.'],
+    ['mountain', 'ngọn núi', 'We climbed a high mountain.'],
+    ['forest', 'khu rừng', 'Many animals live in the forest.'],
+    ['lake', 'hồ nước', 'Ducks swim on the lake.'],
+    ['island', 'hòn đảo', 'They live on a small island.'],
+    ['beach', 'bãi biển', 'We play on the beach in summer.'],
+    ['sea', 'biển', 'The sea is blue and clean.'],
+    ['sky', 'bầu trời', 'There are no clouds in the sky.'],
+    ['star', 'ngôi sao', 'I can see a bright star.'],
+    ['moon', 'mặt trăng', 'The moon is round tonight.']
+  ] },
+  { level: 'flyers', topic: ['Describing words', 'Từ miêu tả'], words: [
+    ['happy', 'vui vẻ', 'I am happy to see you.'],
+    ['sad', 'buồn', 'Why are you sad today?'],
+    ['tired', 'mệt', 'I am tired after school.'],
+    ['hungry', 'đói', 'The baby is hungry again.'],
+    ['thirsty', 'khát nước', 'Are you thirsty after the game?'],
+    ['clever', 'thông minh', 'She is a clever girl.'],
+    ['quiet', 'yên lặng', 'Please be quiet in the library.'],
+    ['loud', 'to, ồn', 'The music is too loud.'],
+    ['beautiful', 'đẹp', 'This is a beautiful flower.'],
+    ['difficult', 'khó', 'This question is very difficult.']
+  ] },
+  { level: 'flyers', topic: ['Action verbs', 'Động từ hành động'], words: [
+    ['wash', 'rửa', 'Please wash your hands before lunch.'],
+    ['clean', 'dọn dẹp', 'I clean my room at the weekend.'],
+    ['help', 'giúp đỡ', 'Can you help me, please?'],
+    ['carry', 'mang, xách', 'Can you carry this bag?'],
+    ['climb', 'leo, trèo', 'The cat can climb the tree.'],
+    ['catch', 'bắt', 'Can you catch the ball?'],
+    ['throw', 'ném', 'Can you throw the ball to me?'],
+    ['listen', 'lắng nghe', 'Please listen to the teacher.'],
+    ['laugh', 'cười', 'We laugh at funny stories.'],
+    ['build', 'xây', 'They build a sandcastle on the beach.']
+  ] },
+
+  /* ---------- KET (A2) ---------- */
+  { level: 'ket', topic: ['Daily routine', 'Sinh hoạt hằng ngày'], words: [
+    ['breakfast', 'bữa sáng', 'I have breakfast with my family at seven.'],
+    ['lunch', 'bữa trưa', 'We have lunch in the school canteen.'],
+    ['dinner', 'bữa tối', 'My mother cooks dinner every evening.'],
+    ['shower', 'tắm vòi sen', 'I take a shower before bed.'],
+    ['homework', 'bài tập về nhà', 'I finish my homework before dinner.'],
+    ['housework', 'việc nhà', 'I help my parents with the housework.'],
+    ['usually', 'thường', 'I usually walk to school.'],
+    ['always', 'luôn luôn', 'She always gets up early.'],
+    ['sometimes', 'thỉnh thoảng', 'We sometimes eat out at the weekend.'],
+    ['never', 'không bao giờ', 'He never drinks coffee.']
+  ] },
+  { level: 'ket', topic: ['Food and drink', 'Đồ ăn và thức uống'], words: [
+    ['restaurant', 'nhà hàng', 'We had dinner at a new restaurant.'],
+    ['menu', 'thực đơn', 'Can I see the menu, please?'],
+    ['waiter', 'người phục vụ bàn', 'The waiter brought us some water.'],
+    ['vegetable', 'rau củ', 'Broccoli is my favourite vegetable.'],
+    ['soup', 'món súp', 'This chicken soup is very hot.'],
+    ['salad', 'món sa lát', 'I would like a green salad, please.'],
+    ['sandwich', 'bánh mì kẹp', 'He made a cheese sandwich for lunch.'],
+    ['dessert', 'món tráng miệng', 'We had ice cream for dessert.'],
+    ['delicious', 'ngon', 'This pizza is really delicious.'],
+    ['recipe', 'công thức nấu ăn', 'My grandmother gave me her cake recipe.']
+  ] },
+  { level: 'ket', topic: ['Shopping', 'Mua sắm'], words: [
+    ['price', 'giá tiền', 'What is the price of this bag?'],
+    ['cheap', 'rẻ', 'These shoes are cheap but nice.'],
+    ['expensive', 'đắt', 'That phone is too expensive for me.'],
+    ['buy', 'mua', 'I want to buy a present for my sister.'],
+    ['sell', 'bán', 'They sell fresh fruit at the market.'],
+    ['pay', 'trả tiền', 'Can I pay by card?'],
+    ['customer', 'khách hàng', 'The shop assistant smiled at the customer.'],
+    ['size', 'kích cỡ', 'Do you have this shirt in a bigger size?'],
+    ['receipt', 'hóa đơn', 'Please keep your receipt.'],
+    ['shopping centre', 'trung tâm mua sắm', "Let's meet at the shopping centre."]
+  ] },
+  { level: 'ket', topic: ['Travel and holidays', 'Du lịch và kỳ nghỉ'], words: [
+    ['holiday', 'kỳ nghỉ', 'We went to the beach for our summer holiday.'],
+    ['hotel', 'khách sạn', 'Our hotel was near the sea.'],
+    ['passport', 'hộ chiếu', 'You need a passport to travel abroad.'],
+    ['suitcase', 'va li', 'My suitcase is too heavy.'],
+    ['ticket', 'vé', 'I bought a train ticket online.'],
+    ['map', 'bản đồ', "Let's look at the map."],
+    ['journey', 'chuyến đi', 'The journey took three hours.'],
+    ['tourist', 'khách du lịch', 'A tourist asked me for directions.'],
+    ['visit', 'thăm', 'We will visit our grandparents next week.'],
+    ['souvenir', 'quà lưu niệm', 'I bought a small souvenir for my friend.']
+  ] },
+  { level: 'ket', topic: ['Feelings', 'Cảm xúc'], words: [
+    ['excited', 'hào hứng', 'I am excited about the school trip.'],
+    ['worried', 'lo lắng', 'She is worried about her exam.'],
+    ['bored', 'chán', 'I was bored, so I read a book.'],
+    ['nervous', 'hồi hộp', 'He felt nervous before the speaking test.'],
+    ['surprised', 'ngạc nhiên', 'I was surprised to get a letter.'],
+    ['proud', 'tự hào', 'My parents are proud of me.'],
+    ['angry', 'tức giận', 'Mum was angry because I was late.'],
+    ['relaxed', 'thư giãn', 'I feel relaxed after a hot bath.'],
+    ['friendly', 'thân thiện', 'Our new neighbours are very friendly.'],
+    ['upset', 'buồn bã', 'She was upset when she lost her keys.']
+  ] },
+  { level: 'ket', topic: ['Technology', 'Công nghệ'], words: [
+    ['computer', 'máy tính', 'I use the computer to do my homework.'],
+    ['laptop', 'máy tính xách tay', 'She takes her laptop to work.'],
+    ['mobile phone', 'điện thoại di động', 'Please turn off your mobile phone.'],
+    ['email', 'thư điện tử', 'I sent an email to my teacher.'],
+    ['internet', 'mạng internet', 'I found the answer on the internet.'],
+    ['website', 'trang web', 'This website has lots of English games.'],
+    ['keyboard', 'bàn phím', 'The keyboard on my laptop is broken.'],
+    ['screen', 'màn hình', 'Do not sit too close to the screen.'],
+    ['download', 'tải xuống', 'You can download the app for free.'],
+    ['message', 'tin nhắn', 'I will send you a message later.']
+  ] },
+
+  /* ---------- PET (B1) ---------- */
+  { level: 'pet', topic: ['Education', 'Giáo dục'], words: [
+    ['subject', 'môn học', 'My favourite subject at school is history.'],
+    ['timetable', 'thời khóa biểu', 'Check your timetable before you pack your bag.'],
+    ['uniform', 'đồng phục', 'Students must wear a uniform at our school.'],
+    ['exam', 'kỳ thi', 'I have an important exam next week.'],
+    ['revise', 'ôn tập', 'I need to revise for my English test.'],
+    ['course', 'khóa học', 'She is taking a cooking course this summer.'],
+    ['university', 'trường đại học', 'My brother wants to study at university.'],
+    ['certificate', 'chứng chỉ', 'You will get a certificate at the end of the course.'],
+    ['knowledge', 'kiến thức', 'Reading books can improve your knowledge.'],
+    ['improve', 'cải thiện', 'Practise every day to improve your speaking.']
+  ] },
+  { level: 'pet', topic: ['Work', 'Công việc'], words: [
+    ['career', 'sự nghiệp', 'She wants a career in medicine.'],
+    ['interview', 'buổi phỏng vấn', 'I have a job interview tomorrow morning.'],
+    ['salary', 'tiền lương', 'The salary for this job is quite good.'],
+    ['colleague', 'đồng nghiệp', 'A colleague helped me with the report.'],
+    ['manager', 'người quản lý', 'The manager is in a meeting.'],
+    ['office', 'văn phòng', 'My mother works in a big office.'],
+    ['experience', 'kinh nghiệm', 'Do you have any experience with children?'],
+    ['apply', 'ứng tuyển', 'I want to apply for a summer job.'],
+    ['part-time', 'bán thời gian', 'He has a part-time job at a café.'],
+    ['volunteer', 'tình nguyện viên', 'She works as a volunteer at the animal shelter.']
+  ] },
+  { level: 'pet', topic: ['Health and fitness', 'Sức khỏe và thể chất'], words: [
+    ['exercise', 'tập thể dục', 'Regular exercise is good for your heart.'],
+    ['healthy', 'khỏe mạnh', 'Eating fruit helps you stay healthy.'],
+    ['diet', 'chế độ ăn', 'A balanced diet includes fruit and vegetables.'],
+    ['gym', 'phòng tập gym', 'He goes to the gym three times a week.'],
+    ['fit', 'khỏe khoắn', 'Swimming keeps me fit.'],
+    ['muscle', 'cơ bắp', 'Stretch each muscle before you run.'],
+    ['energy', 'năng lượng', 'Bananas give you lots of energy.'],
+    ['stress', 'sự căng thẳng', 'Exams can cause a lot of stress.'],
+    ['appointment', 'cuộc hẹn', 'I have an appointment with the dentist today.'],
+    ['recover', 'hồi phục', 'It took him a week to recover from the flu.']
+  ] },
+  { level: 'pet', topic: ['Media and entertainment', 'Truyền thông và giải trí'], words: [
+    ['programme', 'chương trình', 'My favourite TV programme starts at eight.'],
+    ['channel', 'kênh', 'Which channel is the football match on?'],
+    ['documentary', 'phim tài liệu', 'We watched a documentary about whales.'],
+    ['advertisement', 'quảng cáo', 'I saw an advertisement for a new phone.'],
+    ['magazine', 'tạp chí', 'She reads a fashion magazine every month.'],
+    ['newspaper', 'tờ báo', 'My grandfather reads the newspaper every morning.'],
+    ['audience', 'khán giả', 'The audience clapped at the end of the show.'],
+    ['concert', 'buổi hòa nhạc', 'We went to a concert in the park.'],
+    ['festival', 'lễ hội', 'The town holds a music festival every summer.'],
+    ['exhibition', 'triển lãm', 'There is an art exhibition at the museum.']
+  ] },
+  { level: 'pet', topic: ['Personality', 'Tính cách'], words: [
+    ['confident', 'tự tin', 'She feels confident when she speaks English.'],
+    ['patient', 'kiên nhẫn', 'A good teacher is always patient.'],
+    ['honest', 'trung thực', 'Please be honest and tell me the truth.'],
+    ['generous', 'hào phóng', 'My uncle is very generous with his time.'],
+    ['polite', 'lịch sự', 'It is polite to say thank you.'],
+    ['shy', 'nhút nhát', 'He was shy on his first day.'],
+    ['hard-working', 'chăm chỉ', 'She is a hard-working student.'],
+    ['reliable', 'đáng tin cậy', 'You can trust him because he is reliable.'],
+    ['creative', 'sáng tạo', 'Our art teacher is very creative.'],
+    ['responsible', 'có trách nhiệm', 'Older students should be responsible and helpful.']
+  ] },
+  { level: 'pet', topic: ['Environment', 'Môi trường'], words: [
+    ['environment', 'môi trường', 'We must take care of the environment.'],
+    ['pollution', 'sự ô nhiễm', 'Air pollution is a big problem in cities.'],
+    ['recycle', 'tái chế', 'We recycle paper and glass at home.'],
+    ['rubbish', 'rác', 'Please put your rubbish in the bin.'],
+    ['plastic', 'nhựa', 'Try to use less plastic every day.'],
+    ['climate', 'khí hậu', 'The climate here is hot and wet.'],
+    ['protect', 'bảo vệ', 'We should protect forests and rivers.'],
+    ['wildlife', 'động vật hoang dã', 'The park is home to lots of wildlife.'],
+    ['save', 'tiết kiệm', 'Turn off the lights to save energy.'],
+    ['global warming', 'sự nóng lên toàn cầu', 'Cars and factories add to global warming.']
+  ] }
+];

@@ -19,6 +19,7 @@ const logoutBtn = document.getElementById('logout');
 const TEXT = {
   vi: {
     'portal.sub': 'Cổng thông tin', logout: 'Đăng xuất', loading: 'Đang tải…',
+    gardenLink: 'Vườn từ vựng', aquaLink: 'Bể cá',
     backHome: '← Về trang chủ Pollan Academy', help: 'Cần giúp đỡ? Gọi hoặc nhắn Zalo',
     'auth.title': 'Cổng phụ huynh và giáo viên',
     'auth.lead': 'Phụ huynh xem điểm danh của con. Giáo viên điểm danh lớp mình dạy.',
@@ -245,6 +246,7 @@ const TEXT = {
     'sh.otherHours': 'Số giờ', 'sh.otherHoursHint': 'Ví dụ: 1,5',  },
   en: {
     'portal.sub': 'Portal', logout: 'Log out', loading: 'Loading…',
+    gardenLink: 'Word garden', aquaLink: 'Aquarium',
     backHome: '← Back to Pollan Academy home', help: 'Need help? Call or message on Zalo',
     'auth.title': 'Parent and teacher portal',
     'auth.lead': 'Parents see their child’s attendance. Teachers take attendance for their classes.',

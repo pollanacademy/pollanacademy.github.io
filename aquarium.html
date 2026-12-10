@@ -68,6 +68,7 @@
     .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
     .site-header a:focus-visible,.site-header button:focus-visible{outline:3px solid #0B57D0;outline-offset:2px;border-radius:8px}
     @media (max-width:1180px){.main-nav ul{gap:1.125rem}}
+    @media (max-width:1180px) and (min-width:1081px){.main-nav ul{gap:.75rem}.main-nav a{font-size:.875rem}}
     @media (max-width:1080px){
       .menu-toggle{display:inline-flex}.header-lang{display:none}
       .nav-lang{display:flex;flex-direction:column;gap:.5rem}.nav-lang-label{font-size:.875rem;color:var(--muted)}
@@ -85,6 +86,7 @@
     @media (max-width:370px){.brand-name{display:none}}
     main{max-width:1100px;margin:0 auto;padding:1.25rem 1rem 2.5rem}
     h1{font-family:"Bricolage Grotesque",sans-serif;color:var(--forest);font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.1;margin:0 0 .35rem}
+    .garden-link{margin:0 0 .6rem;font-size:.95rem}.garden-link a{color:var(--leaf);font-weight:600;text-underline-offset:3px}
     .lead{margin:0 0 1rem;color:var(--muted);max-width:46rem}
     .tank-wrap{position:relative;border-radius:26px;overflow:hidden;background:#155B85;box-shadow:0 26px 50px -26px rgba(21,91,133,.85),0 0 0 4px #fff,0 0 0 5px #CFE6EE}
     .info{display:grid;gap:1rem;margin-top:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
@@ -253,7 +255,7 @@
           <li><a href="./#approach" data-t="navApproach">Phương pháp</a></li>
           <li><a href="./#activities" data-t="navActivities">Hoạt động</a></li>
           <li><a href="./#admissions" data-t="navAdmissions">Tuyển sinh</a></li>
-          <li><a href="aquarium.html" aria-current="page" data-t="navAquarium">Bể cá</a></li>
+          <li><a href="./#games" data-t="navGames">Trò chơi</a></li>
           <li><a href="./#contact" data-t="navContact">Liên hệ</a></li>
         </ul>
         <div class="nav-lang">
@@ -284,6 +286,7 @@
 
   <main>
     <h1 data-t="title">Bể cá Pollan</h1>
+    <p class="garden-link"><a href="garden.html" data-t="gardenLink">Chơi thêm: Vườn từ vựng →</a></p>
 
     <div class="tankbar" id="tankbar" hidden>
       <label for="tank-class" data-t="classTank">Bể cá của lớp</label>
@@ -469,7 +472,7 @@
     </form>
   </dialog>
 
-  <script src="aquarium.js?v=20261210b"></script>
+  <script src="aquarium.js?v=20261211a"></script>
   <script src="wheel.js?v=20261207a"></script>
 </body>
 </html>
