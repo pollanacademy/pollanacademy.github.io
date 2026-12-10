@@ -60,6 +60,8 @@
   VI_TXT.pickName = 'Tên (không bắt buộc)'; EN_TXT.pickName = 'Name (optional)';
   VI_TXT.age = 'Bể đã sống {n} ngày'; EN_TXT.age = 'Tank age: {n} days'; EN_TXT.age1 = 'Tank age: 1 day';
   VI_TXT.old = '{n} ngày tuổi'; EN_TXT.old = '{n} days old'; EN_TXT.old1 = '1 day old';
+  VI_TXT.guestNote = 'Bạn đang xem thử bể cá.'; EN_TXT.guestNote = 'You are just looking at the tank.';
+  VI_TXT.guestLink = 'Đăng nhập để thêm, cho ăn và chăm sinh vật biển →'; EN_TXT.guestLink = 'Log in to add, feed and look after sea creatures →';
   VI_TXT.renameErr = 'Chưa đổi được tên. Kiểm tra mạng rồi thử lại.'; EN_TXT.renameErr = 'Could not rename. Check your connection and try again.';
   function daysSince(t) { return Math.max(1, Math.floor((Date.now() - t) / 864e5) + 1); }
   function plural(key, n) { return (n === 1 && TXT[key + '1']) || TXT[key].replace('{n}', n); }
@@ -1556,6 +1558,7 @@
     popName.textContent = f.name || TXT.fish; popName.appendChild(sm);
   }
   cv.addEventListener('click', function (e) {
+    if (guest) return;
     var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     for (var i = fish.length - 1; i >= 0; i--) {
       var f = fish[i];
@@ -1615,13 +1618,13 @@
     if (pop.fish && !e.target.closest('.tank-wrap') && !e.target.closest('dialog')) hidePop();
   });
   /* class tanks: teachers edit; everyone else (parents, admins) only watches */
-  function canEdit() { return !cloud || !cloud.current || !!cloud.manage; }
+  function canEdit() { return !guest && (!cloud || !cloud.current || !!cloud.manage); }
   function applyEdit() {
     var ok = canEdit();
     document.querySelector('.actions').hidden = !ok;
     document.getElementById('photo').disabled = !ok;
     var note = document.getElementById('view-note');
-    note.hidden = ok; note.textContent = parentFeeds() ? TXT.viewFeed : TXT.viewOnly;
+    note.hidden = ok || guest; note.textContent = parentFeeds() ? TXT.viewFeed : TXT.viewOnly;
     if (!ok) hidePop();
   }
   document.getElementById('pop-remove').addEventListener('click', function () {
@@ -3110,6 +3113,8 @@
   var SB_URL = 'https://tdnhmpcyfnhgbnfgengk.supabase.co';
   var SB_KEY = 'sb_publishable__AwIQp-2I9ihm8pLJ3Lakg_e8Yplq0x'; // public key: the database rules decide what it can see
   var cloud = null;
+  /* not logged in: the tank only swims for you to watch; adding, feeding and changing creatures need a login */
+  var guest = !savedLogin();
   function packImage(c) {
     var s = toCanvas(c, 240), url = s.toDataURL('image/webp', .85);
     if (url.indexOf('data:image/webp') !== 0) url = s.toDataURL('image/png');
@@ -3223,22 +3228,36 @@
           return openClass(want).then(function () { return true; });
         });
       });
-    }).catch(function () { return false; });
+    }).catch(function () { return savedLogin() ? 'offline' : false; });   /* no connection: a logged-in person still plays on this device */
   }
 
   /* ---------- start ---------- */
   resize();
   window.addEventListener('resize', resize);
   requestAnimationFrame(frame);
+  applyEdit();
   initCloud().then(function (ok) {
     if (ok === true) return;
+    guest = ok === false; applyEdit();
     var note = document.getElementById('login-note');
+    if (guest) {
+      var lead = note.querySelector('span'), a = note.querySelector('a');
+      lead.removeAttribute('data-t'); lead.textContent = TXT.guestNote;
+      a.removeAttribute('data-t'); a.textContent = TXT.guestLink;
+    }
     if (ok === 'signed-in') {                    /* logged in, but no class tank to show: no "log in" link */
       var link = note.querySelector('a');
       link.textContent = lang === 'en' ? EN.noTankLink : 'Về trang của tôi →';
       link.removeAttribute('data-t');
     }
     note.hidden = false;
-    return loadLocal().then(show);
+    return loadLocal().then(function (list) {
+      show(list);
+      if (!guest || fish.length) return;
+      /* a visitor's empty tank gets a few creatures to watch (they are not saved) */
+      var pick = SPECIES.map(function (sp, i) { return i; }).sort(function () { return Math.random() - .5; }).slice(0, 6);
+      pick.forEach(function (i) { var c = SPECIES[i][2](); fish.push(makeFish(c, '', 'demo' + i, Math.floor(Math.random() * 60), SPECIES[i][3], headOf(c))); });
+      updateCount();
+    });
   });
 })();

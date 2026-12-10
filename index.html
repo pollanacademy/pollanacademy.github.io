@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap">
   <link rel="preload" as="image" href="img/hero-1400.webp" imagesrcset="img/hero-800.webp 800w, img/hero-1400.webp 1400w" imagesizes="(max-width: 900px) 92vw, 46vw">
   <!-- ?v= changes with every update so phones fetch the new files instead of an old saved copy -->
-  <link rel="stylesheet" href="styles.css?v=20261207a">
+  <link rel="stylesheet" href="styles.css?v=20261210a">
   <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">
   {
@@ -156,66 +156,71 @@
           <p data-i18n="programmes.lead">Học phí mỗi khoá, chưa bao gồm giáo trình. Trước khi vào học, học viên được kiểm tra trình độ để xếp vào lớp phù hợp.</p>
         </div>
 
-        <div class="programme-grid fee-grid">
+        <div class="fee-gate" id="fee-gate">
+          <svg class="fee-gate-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+          <p><strong data-i18n="fee.gate.t">Học phí dành cho phụ huynh và học viên</strong><span id="fee-gate-msg" data-i18n="fee.gate.d">Đăng nhập tài khoản của trung tâm để xem học phí từng khoá. Chưa có tài khoản? Gọi hoặc nhắn Zalo cho trung tâm.</span></p>
+          <a class="btn btn-primary btn-sm" id="fee-gate-btn" href="portal.html" data-i18n="fee.gate.btn">Đăng nhập để xem</a>
+        </div>
+        <div class="programme-grid fee-grid fees-locked" id="fee-grid">
           <article class="programme fee-card reveal" aria-labelledby="g-kids">
             <header class="programme-head"><h3 id="g-kids" data-i18n="fee.kids.t">Mầm non · Kids</h3><p class="tag" data-i18n="fee.kids.tag">40% giờ học với giáo viên nước ngoài</p></header>
             <ul class="fee-list">
-              <li><div class="fee-name"><strong>Kids 1</strong><span>Amanda 1</span></div><div class="fee-price"><strong>1.750.000đ</strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong>Kids 2</strong><span>Amanda 2</span></div><div class="fee-price"><strong>1.750.000đ</strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong>Kids 3</strong><span>Amanda 3</span></div><div class="fee-price"><strong>1.750.000đ</strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong>Kids 3, 4</strong><span>Amanda 3 + Phonics</span></div><div class="fee-price"><strong>1.750.000đ</strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>Kids 1</strong><span>Amanda 1</span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="kids1"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>Kids 2</strong><span>Amanda 2</span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="kids2"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>Kids 3</strong><span>Amanda 3</span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="kids3"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>Kids 3, 4</strong><span>Amanda 3 + Phonics</span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="kids34"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
             </ul>
           </article>
 
           <article class="programme fee-card reveal" aria-labelledby="g-pre">
             <header class="programme-head"><h3 id="g-pre" data-i18n="fee.pre.t">Sơ cấp · Pre-Starters</h3><p class="tag" data-i18n="fee.pre.tag">15–20% giờ học với giáo viên nước ngoài</p></header>
             <ul class="fee-list">
-              <li><div class="fee-name"><strong>Kids 5–6</strong><span>Everybody Up Starters</span></div><div class="fee-price"><strong>1.800.000đ</strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong>Pre-S0, 1, 2 <span data-i18n="fee.pre.nw">(chưa biết viết)</span></strong><span>Everybody Up 1</span></div><div class="fee-price"><strong>1.800.000đ</strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong>Pre-S1, 2 <span data-i18n="fee.pre.w">(đã biết viết)</span></strong><span>Everybody Up 1</span></div><div class="fee-price"><strong>1.800.000đ</strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong>Pre-S3, 4</strong><span>Everybody Up 2</span></div><div class="fee-price"><strong>1.800.000đ</strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>Kids 5–6</strong><span>Everybody Up Starters</span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="pre56"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>Pre-S0, 1, 2 <span data-i18n="fee.pre.nw">(chưa biết viết)</span></strong><span>Everybody Up 1</span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="pre012"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>Pre-S1, 2 <span data-i18n="fee.pre.w">(đã biết viết)</span></strong><span>Everybody Up 1</span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="pre12w"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>Pre-S3, 4</strong><span>Everybody Up 2</span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="pre34"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
             </ul>
           </article>
 
           <article class="programme fee-card reveal" aria-labelledby="g-cam">
             <header class="programme-head"><h3 id="g-cam" data-i18n="fee.cam.t">Trung cấp · Luyện thi Cambridge</h3><p class="tag" data-i18n="fee.cam.tag">Chỉ học Speaking với giáo viên nước ngoài</p></header>
             <ul class="fee-list">
-              <li><div class="fee-name"><strong>Starters</strong><span>S1, 2, 3: Get ready for Starters<br>S4, 5: Test 1, 2, 3, 4 + speaking</span></div><div class="fee-price"><strong>1.750.000đ</strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong>Movers</strong><span>M1, 2, 3: Get ready for Movers<br>M4, 5: Test 1, 2, 3, 4 + speaking</span></div><div class="fee-price"><strong>1.700.000đ</strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong>Flyers</strong><span>F1, 2, 3: Get ready for Flyers<br>F4, 5: Test 1, 2, 3, 4 + speaking</span></div><div class="fee-price"><strong>1.700.000đ</strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong>KET</strong><span>K1, 2, 3: Solution / Complete<br>K4, 5: Test 1, 2, 3, 4 + speaking</span></div><div class="fee-price"><strong>1.800.000đ</strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>Starters</strong><span>S1, 2, 3: Get ready for Starters<br>S4, 5: Test 1, 2, 3, 4 + speaking</span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="starters"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>Movers</strong><span>M1, 2, 3: Get ready for Movers<br>M4, 5: Test 1, 2, 3, 4 + speaking</span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="movers"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>Flyers</strong><span>F1, 2, 3: Get ready for Flyers<br>F4, 5: Test 1, 2, 3, 4 + speaking</span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="flyers"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>KET</strong><span>K1, 2, 3: Solution / Complete<br>K4, 5: Test 1, 2, 3, 4 + speaking</span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="ket"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n24">24 buổi</span></span></div></li>
             </ul>
           </article>
 
           <article class="programme fee-card reveal" aria-labelledby="g-adv">
             <header class="programme-head"><h3 id="g-adv" data-i18n="fee.adv.t">Cao cấp · PET và IELTS</h3><p class="tag" data-i18n="fee.adv.tag">Khoá 30 buổi</p></header>
             <ul class="fee-list">
-              <li><div class="fee-name"><strong>PET</strong><span>P1, 2, 3: Solution / Complete<br>P4, 5: Test 1, 2, 3, 4 + speaking</span></div><div class="fee-price"><strong>2.200.000đ</strong><span><span data-i18n="fee.n30">30 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong>IELTS 3.0</strong></div><div class="fee-price"><strong>3.100.000đ</strong><span><span data-i18n="fee.n30">30 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong>IELTS 4.0</strong></div><div class="fee-price"><strong>3.600.000đ</strong><span><span data-i18n="fee.n30">30 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong>IELTS 5.0</strong></div><div class="fee-price"><strong>4.100.000đ</strong><span><span data-i18n="fee.n30">30 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>PET</strong><span>P1, 2, 3: Solution / Complete<br>P4, 5: Test 1, 2, 3, 4 + speaking</span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="pet"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n30">30 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>IELTS 3.0</strong></div><div class="fee-price"><strong><span class="fee-amt" data-fee="ielts3"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n30">30 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>IELTS 4.0</strong></div><div class="fee-price"><strong><span class="fee-amt" data-fee="ielts4"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n30">30 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong>IELTS 5.0</strong></div><div class="fee-price"><strong><span class="fee-amt" data-fee="ielts5"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n30">30 buổi</span></span></div></li>
             </ul>
           </article>
 
           <article class="programme fee-card reveal" aria-labelledby="g-gram">
             <header class="programme-head"><h3 id="g-gram" data-i18n="fee.gram.t">Ngữ pháp cơ bản</h3><p class="tag" data-i18n="fee.gram.tag">Theo sách giáo khoa và nâng cao</p></header>
             <ul class="fee-list">
-              <li><div class="fee-name"><strong><span data-i18n="fee.g34">Phổ thông lớp 3, 4</span></strong><span><span data-i18n="fee.gbook">Sách giáo khoa</span></span></div><div class="fee-price"><strong>45.000đ <span data-i18n="fee.per">/ buổi</span></strong><span><span data-i18n="fee.n12">12 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong><span data-i18n="fee.g567">Phổ thông lớp 5, 6, 7</span></strong><span><span data-i18n="fee.gbook2">Sách giáo khoa</span></span></div><div class="fee-price"><strong>50.000đ <span data-i18n="fee.per">/ buổi</span></strong><span><span data-i18n="fee.n12">12 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong><span data-i18n="fee.g89">Phổ thông lớp 8, 9</span></strong><span><span data-i18n="fee.gbook3">Sách giáo khoa</span></span></div><div class="fee-price"><strong>60.000đ <span data-i18n="fee.per">/ buổi</span></strong><span><span data-i18n="fee.n12">12 buổi</span></span></div></li>
-              <li><div class="fee-name"><strong><span data-i18n="fee.gadv">Nâng cao: Grammar 3, 4, 5</span></strong><span>Grammar Time 3, 4, 5</span></div><div class="fee-price"><strong>1.600.000đ</strong><span><span data-i18n="fee.n24">24 buổi</span><br><span data-i18n="fee.gadvper">≈ 67.000đ / buổi</span></span></div></li>
+              <li><div class="fee-name"><strong><span data-i18n="fee.g34">Phổ thông lớp 3, 4</span></strong><span><span data-i18n="fee.gbook">Sách giáo khoa</span></span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="g34"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span> <span data-i18n="fee.per">/ buổi</span></strong><span><span data-i18n="fee.n12">12 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong><span data-i18n="fee.g567">Phổ thông lớp 5, 6, 7</span></strong><span><span data-i18n="fee.gbook2">Sách giáo khoa</span></span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="g567"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span> <span data-i18n="fee.per">/ buổi</span></strong><span><span data-i18n="fee.n12">12 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong><span data-i18n="fee.g89">Phổ thông lớp 8, 9</span></strong><span><span data-i18n="fee.gbook3">Sách giáo khoa</span></span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="g89"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span> <span data-i18n="fee.per">/ buổi</span></strong><span><span data-i18n="fee.n12">12 buổi</span></span></div></li>
+              <li><div class="fee-name"><strong><span data-i18n="fee.gadv">Nâng cao: Grammar 3, 4, 5</span></strong><span>Grammar Time 3, 4, 5</span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="gadv"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span></strong><span><span data-i18n="fee.n24">24 buổi</span><span class="fee-approx"><br>≈ <span class="fee-amt" data-fee="gadv_per"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span> <span data-i18n="fee.per">/ buổi</span></span></span></div></li>
             </ul>
           </article>
 
           <article class="programme fee-card reveal" aria-labelledby="g-talk">
             <header class="programme-head"><h3 id="g-talk" data-i18n="fee.talk.t">Đàm thoại · Giao tiếp</h3><p class="tag" data-i18n="fee.talk.tag">Học 1 kèm 1 hoặc nhóm nhỏ</p></header>
             <ul class="fee-list">
-              <li><div class="fee-name"><strong><span data-i18n="fee.t1">1 kèm 1, chọn giáo viên</span></strong><span><span data-i18n="fee.down">Từ trình độ Flyers trở xuống</span></span></div><div class="fee-price"><strong>200.000đ <span data-i18n="fee.per">/ buổi</span></strong></div></li>
-              <li><div class="fee-name"><strong><span data-i18n="fee.t2">1 kèm 1, không chọn giáo viên</span></strong><span><span data-i18n="fee.down2">Từ trình độ Flyers trở xuống</span></span></div><div class="fee-price"><strong>150.000đ <span data-i18n="fee.per">/ buổi</span></strong></div></li>
-              <li><div class="fee-name"><strong><span data-i18n="fee.t3">Giao tiếp 1 kèm 1, chọn giáo viên</span></strong><span><span data-i18n="fee.up">Từ trình độ Flyers trở lên</span></span></div><div class="fee-price"><strong>250.000đ <span data-i18n="fee.per">/ buổi</span></strong></div></li>
-              <li><div class="fee-name"><strong><span data-i18n="fee.t4">Giao tiếp 1 kèm 1, không chọn giáo viên</span></strong><span><span data-i18n="fee.up2">Từ trình độ Flyers trở lên</span></span></div><div class="fee-price"><strong>200.000đ <span data-i18n="fee.per">/ buổi</span></strong></div></li>
-              <li><div class="fee-name"><strong><span data-i18n="fee.t5">Giao tiếp nhóm dưới 3 học viên</span></strong><span><span data-i18n="fee.t5d">Không chọn giáo viên</span></span></div><div class="fee-price"><strong>150.000đ <span data-i18n="fee.per">/ buổi</span></strong></div></li>
-              <li><div class="fee-name"><strong><span data-i18n="fee.t6">Trường hợp đặc biệt, 1 kèm 1</span></strong></div><div class="fee-price"><strong>300.000đ <span data-i18n="fee.per">/ buổi</span></strong></div></li>
+              <li><div class="fee-name"><strong><span data-i18n="fee.t1">1 kèm 1, chọn giáo viên</span></strong><span><span data-i18n="fee.down">Từ trình độ Flyers trở xuống</span></span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="t1"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span> <span data-i18n="fee.per">/ buổi</span></strong></div></li>
+              <li><div class="fee-name"><strong><span data-i18n="fee.t2">1 kèm 1, không chọn giáo viên</span></strong><span><span data-i18n="fee.down2">Từ trình độ Flyers trở xuống</span></span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="t2"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span> <span data-i18n="fee.per">/ buổi</span></strong></div></li>
+              <li><div class="fee-name"><strong><span data-i18n="fee.t3">Giao tiếp 1 kèm 1, chọn giáo viên</span></strong><span><span data-i18n="fee.up">Từ trình độ Flyers trở lên</span></span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="t3"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span> <span data-i18n="fee.per">/ buổi</span></strong></div></li>
+              <li><div class="fee-name"><strong><span data-i18n="fee.t4">Giao tiếp 1 kèm 1, không chọn giáo viên</span></strong><span><span data-i18n="fee.up2">Từ trình độ Flyers trở lên</span></span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="t4"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span> <span data-i18n="fee.per">/ buổi</span></strong></div></li>
+              <li><div class="fee-name"><strong><span data-i18n="fee.t5">Giao tiếp nhóm dưới 3 học viên</span></strong><span><span data-i18n="fee.t5d">Không chọn giáo viên</span></span></div><div class="fee-price"><strong><span class="fee-amt" data-fee="t5"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span> <span data-i18n="fee.per">/ buổi</span></strong></div></li>
+              <li><div class="fee-name"><strong><span data-i18n="fee.t6">Trường hợp đặc biệt, 1 kèm 1</span></strong></div><div class="fee-price"><strong><span class="fee-amt" data-fee="t6"><span class="fee-lock" aria-hidden="true">0.000.000đ</span></span> <span data-i18n="fee.per">/ buổi</span></strong></div></li>
             </ul>
           </article>
         </div>
@@ -563,7 +568,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
   </a>
 
-  <script src="i18n.js?v=20261207b" defer></script>
-  <script src="main.js?v=20261206b" defer></script>
+  <script src="i18n.js?v=20261210a" defer></script>
+  <script src="main.js?v=20261210a" defer></script>
 </body>
 </html>

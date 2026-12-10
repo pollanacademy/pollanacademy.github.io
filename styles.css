@@ -461,6 +461,19 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 .fee-price strong { display: block; font-weight: 700; color: var(--leaf-dark); white-space: nowrap; }
 .fee-price strong span { font-weight: 500; font-size: .875rem; color: var(--muted); }
 .fee-price > span { display: block; margin-top: .125rem; font-size: .8125rem; color: var(--muted); }
+/* fees are only shown to signed-in, approved accounts: until then a blurred stand-in shows */
+.fee-gate { display: flex; align-items: center; gap: 1rem; margin: 0 0 1.5rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 16px; background: var(--mist); }
+.fee-gate[hidden] { display: none; }
+.fee-gate-ico { flex: none; width: 40px; height: 40px; padding: 9px; border-radius: 12px; background: #fff; fill: none; stroke: var(--leaf-dark); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.fee-gate p { flex: 1; min-width: 0; margin: 0; }
+.fee-gate p strong { display: block; font-weight: 700; color: var(--ink); }
+.fee-gate p span { display: block; margin-top: .125rem; font-size: .9375rem; color: var(--muted); }
+.fee-gate .btn { flex: none; }
+.fee-gate .btn[hidden] { display: none; }
+.fee-price strong .fee-amt, .fee-price strong .fee-lock { display: inline-block; font-size: inherit; font-weight: inherit; color: inherit; }
+.fee-lock { display: inline-block; filter: blur(5px); opacity: .55; user-select: none; }
+.fees-locked .fee-price strong > span[data-i18n="fee.per"], .fees-locked .fee-approx { display: none; }
+@media (max-width: 640px) { .fee-gate { flex-wrap: wrap; } .fee-gate .btn { width: 100%; } }
 
 /* ---------- Approach ---------- */
 .feature-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }

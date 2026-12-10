@@ -501,6 +501,45 @@
       .catch(function () { /* keep "My account" */ });
   })();
 
+  // Course fees are not in the page: they come from our database, which only gives them to
+  // signed-in accounts the centre has approved (parents, teachers, admins).
+  (function unlockFees() {
+    var grid = doc.getElementById('fee-grid'), gate = doc.getElementById('fee-gate');
+    if (!grid) return;
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem('sb-tdnhmpcyfnhgbnfgengk-auth-token') || 'null'); } catch (e) {}
+    if (!saved || !saved.refresh_token) return;
+    var fees = null;
+    function money(n) { return (lang === 'en' ? n.toLocaleString('en-US') : n.toLocaleString('de-DE')) + 'đ'; }   /* 1,750,000đ / 1.750.000đ */
+    function show() {
+      grid.querySelectorAll('.fee-amt').forEach(function (el) {
+        var n = fees[el.dataset.fee];
+        if (n) el.textContent = money(n);
+      });
+    }
+    import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(function (mod) {
+      var sb = mod.createClient(SB_URL, SB_KEY);
+      return sb.auth.getSession().then(function (s) {
+        if (!s.data || !s.data.session) return;
+        return sb.from('course_fees').select('id,amount').then(function (r) {
+          if (r.error || !r.data) return;
+          if (!r.data.length) {                       /* signed in, but the centre has not approved the account yet */
+            var msg = doc.getElementById('fee-gate-msg'), btn = doc.getElementById('fee-gate-btn');
+            if (msg) { msg.dataset.i18n = 'fee.gate.wait'; msg.textContent = t('fee.gate.wait'); }
+            if (btn) btn.hidden = true;
+            return;
+          }
+          fees = {};
+          r.data.forEach(function (row) { fees[row.id] = row.amount; });
+          show();
+          grid.classList.remove('fees-locked');
+          if (gate) gate.hidden = true;
+          new MutationObserver(show).observe(root, { attributes: true, attributeFilter: ['lang'] });
+        });
+      });
+    }).catch(function () { /* keep the fees hidden */ });
+  })();
+
   /* ------------------------------------------------------------------
      Motion: "blur fade" reveal (after Magic UI's Blur Fade on 21st.dev).
      Items in a grid come in one after another; each item animates once,
