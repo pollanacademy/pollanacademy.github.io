@@ -318,7 +318,12 @@
     for (i = 1; i < Math.floor(NS * .55); i++) if (hgt[i] < minH) { minH = hgt[i]; tail = i; }
     if (minH > maxH * .62) tail = Math.round(NS * .3);
     for (i = 0; i < tail; i++) { cTop[i] = top[i]; cBot[i] = bot[i]; }   /* the tail fin swings as one piece */
-    return { cTop: cTop, cBot: cBot, tail: tail, sw: w / NS };
+    /* fin pivot lines at the slice edges, shared by the two slices on each side. Taking the outer of the
+       two means a slice without a fin never stretches, and a fin stays joined to the slice beside it. */
+    var eT = [cTop[0]], eB = [cBot[0]];
+    for (i = 1; i < NS; i++) { eT.push(Math.min(cTop[i - 1], cTop[i])); eB.push(Math.max(cBot[i - 1], cBot[i])); }
+    eT.push(cTop[NS - 1]); eB.push(cBot[NS - 1]);
+    return { cTop: cTop, cBot: cBot, eT: eT, eB: eB, tail: tail, sw: w / NS };
   }
   /* starter fish, drawn in code so the tank is never empty */
   function starter(body, belly, fin) {
@@ -396,23 +401,35 @@
     else c.rotate(Math.max(-.35, Math.min(.35, Math.atan2(f.vy, Math.abs(f.vx) + 20) * .8)));
     var M = c.getTransform();   /* the body's place, size, mirror and tilt: the hat follows it */
     var finA = f.kind === 'jelly' ? .3 : .22;
+    /* Each slice keeps its sides upright and is sheared to follow the bent spine, so neighbouring
+       slices share their edges exactly. (Turning whole slices left gaps on the outside of every bend,
+       and the body tore apart like paper.) Fins stretch from a pivot line that runs smoothly from
+       slice to slice, and their flapping changes gently along the body, so they stay in one piece too. */
+    var sw = R.sw, IW = img.width, grow = f.finGrow || 1, eT = R.eT, eB = R.eB;
     for (i = 0; i < NS; i++) {
       var a = P[i], b = P[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), pm = (a[2] + b[2]) / 2;
-      var th = Math.atan2(b[1] - a[1], b[0] - a[0]), sx0 = i * R.sw;
-      var ct = R.cTop[i], cb = R.cBot[i];
+      var sx0 = i * sw, k2 = sy * pm, ct = R.cTop[i], cb = R.cBot[i];
+      if (cb <= ct) continue;
+      /* draw a little of the next slice too (at least about 1 screen pixel), hidden under it, so no seam shows */
+      var ov = Math.max(0, Math.min(sw, IW - sx0 - sw, 1.3 * sw / Math.max(.5, len))), ww = sw + ov;
+      var ph = f.finPh + (i + .5) * .25;
+      var sT = (1 + finA * Math.sin(ph)) * grow, kT = .22 * Math.sin(ph * .9 + .4);
+      var sB = (1 + finA * Math.sin(ph + Math.PI)) * grow, kB = .22 * Math.sin(ph * .9 + 1.9);
+      var t0 = eT[i], dt = (eT[i + 1] - t0) / sw, b0 = eB[i], db = (eB[i + 1] - b0) / sw;
+      var Ct = sT >= 1 ? Math.max(t0, eT[i + 1]) : Math.min(t0, eT[i + 1]);
+      var Cb = sB >= 1 ? Math.min(b0, eB[i + 1]) : Math.max(b0, eB[i + 1]);
+      Ct = Math.max(0, Math.min(Ct, cb)); Cb = Math.min(IH, Math.max(Cb, Ct));
       c.save();
-      c.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); c.rotate(th);
-      var dw = Math.max(.4, len) + 1.4, hx = -dw / 2, k2 = sy * pm, y0 = (ct - IH / 2) * k2, y1 = (cb - IH / 2) * k2;
-      if (cb > ct) c.drawImage(img, sx0, ct, R.sw + .5, cb - ct, hx, y0, dw, y1 - y0);
-      if (ct > 0.5) {                                   /* fin above the body */
-        var fs = 1 + finA * Math.sin(f.finPh + i * .7), sk = .22 * Math.sin(f.finPh + i * .5);
-        c.save(); c.translate(0, y0); c.transform(1, 0, -sk, 1, 0, 0); c.scale(1, fs * (f.finGrow || 1));
-        c.drawImage(img, sx0, 0, R.sw + .5, ct, hx, -ct * k2, dw, ct * k2 + .8); c.restore();
+      /* picture x across the slice -> along the spine; picture y -> straight down */
+      c.transform((b[0] - a[0]) / sw, (b[1] - a[1]) / sw, 0, k2, a[0], a[1] - IH / 2 * k2);
+      if (Cb > Ct) c.drawImage(img, sx0, Ct, ww, Cb - Ct, 0, Ct, ww, Cb - Ct);
+      if (Ct > .5) {                                    /* fin above the body: stretch up from the pivot line, lean with the flap */
+        c.save(); c.transform(1 + kT * dt, (1 - sT) * dt, -kT, sT, kT * t0, (1 - sT) * t0);
+        c.drawImage(img, sx0, 0, ww, Ct, 0, 0, ww, Ct); c.restore();
       }
-      if (cb < IH - .5) {                               /* fin / legs / tentacles below */
-        var fs2 = 1 + finA * Math.sin(f.finPh + i * .7 + Math.PI), sk2 = .22 * Math.sin(f.finPh + i * .5 + 1.5);
-        c.save(); c.translate(0, y1); c.transform(1, 0, sk2, 1, 0, 0); c.scale(1, fs2 * (f.finGrow || 1));
-        c.drawImage(img, sx0, cb, R.sw + .5, IH - cb, hx, -.8, dw, (IH - cb) * k2 + .8); c.restore();
+      if (Cb < IH - .5) {                               /* fin / legs / tentacles below */
+        c.save(); c.transform(1 - kB * db, (1 - sB) * db, kB, sB, -kB * b0, (1 - sB) * b0);
+        c.drawImage(img, sx0, Cb, ww, IH - Cb, 0, Cb, ww, IH - Cb); c.restore();
       }
       c.restore();
     }
@@ -427,9 +444,9 @@
     if ((fest === 'christmas' || fest === 'halloween') && f.head && (f.lookStage || 0) < 17) {
       /* the head point on the picture -> its slice of the bent spine -> the screen */
       var hu = Math.max(0, Math.min(.999, f.head[0])) * NS, si = Math.floor(hu), sf = hu - si, A = P[si], B = P[si + 1];
-      var sth = Math.atan2(B[1] - A[1], B[0] - A[0]), slen = Math.hypot(B[0] - A[0], B[1] - A[1]), spm = (A[2] + B[2]) / 2;
-      var lx = (sf - .5) * slen, ly = (f.head[1] * IH - IH / 2) * sy * spm;
-      var bx = (A[0] + B[0]) / 2 + lx * Math.cos(sth) - ly * Math.sin(sth), by = (A[1] + B[1]) / 2 + lx * Math.sin(sth) + ly * Math.cos(sth);
+      var sth = Math.atan2(B[1] - A[1], B[0] - A[0]), spm = (A[2] + B[2]) / 2;
+      var ly = (f.head[1] * IH - IH / 2) * sy * spm;
+      var bx = A[0] + sf * (B[0] - A[0]), by = A[1] + sf * (B[1] - A[1]) + ly;
       var hx = f.x - S / 2 + (M.a * bx + M.c * by + M.e) / DPR, hy = f.y - S / 2 + (M.b * bx + M.d * by + M.f) / DPR;
       var dd = left ? -1 : 1, rot = Math.atan2(M.b, M.a * dd) + sth;
       var eyeR = f.head[2] * w * ds * pul;
