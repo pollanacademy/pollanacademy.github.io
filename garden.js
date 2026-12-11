@@ -29,7 +29,7 @@
     bBook: 'Sổ từ', bBoard: 'Bảng tin', bBag: 'Túi đồ', bMap: 'Bản đồ', bReview: 'Ôn tập', bReviewL: 'Ôn tập hôm nay', bSet: 'Cài đặt',
     hintTouch: 'Dùng cần điều khiển ở góc dưới để đi', hintKeys: 'Phím mũi tên hoặc WASD để đi · E để làm',
     aSign: 'Sổ từ vựng', aLocked: 'Khu đang khóa', aBuyPlot: 'Mua ô đất', aPlant: 'Gieo hạt', aGrowing: '{crop} đang lớn', aLeft: 'còn {t}',
-    aHarvest: 'Thu hoạch', aShop: 'Shop Hạt Giống', aBarn: 'Chuồng trại', aBoard: 'Bảng Tin', aRest: 'Nhà Hàng', aHouse: 'Nhà của bạn', aTalk: 'Nói chuyện', aCollect: 'Thu {p}', aVisiting: 'Đang thăm',
+    aHarvest: 'Thu hoạch', aShop: 'Shop Hạt Giống', aBarn: 'Chuồng trại', aBoard: 'Bảng Tin', aRest: 'Nhà Bếp', aHouse: 'Nhà của bạn', aTalk: 'Nói chuyện', aCollect: 'Thu {p}', aVisiting: 'Đang thăm',
     noCoins: 'Chưa đủ xu. Trả lời đúng và thu hoạch để kiếm thêm xu nhé!', noSeeds: 'Túi chưa có hạt giống. Ghé Shop Hạt Giống nhé.',
     bought: 'Đã mua {what}', planted: 'Đã gieo {crop}', harvested: 'Thu hoạch {crop}: +{k} vào túi. Mang ra Shop Hạt Giống bán nhé.', penFull: 'Chuồng đã đầy (tối đa 8 con).',
     unlocked: 'Đã mở khóa Khu {n} · {cefr}!', visitOnly: 'Đây là nông trại của bạn khác, bạn chỉ xem thôi nhé.', notReady: '{a} sẽ có {p} sau {t}.',
@@ -40,10 +40,10 @@
     shopT: 'Shop Hạt Giống', shopNote: 'Mua hạt bỏ vào túi rồi gieo vào ô đất trống. Hạt rẻ lớn nhanh, hạt đắt lời nhiều. Bán nông sản cũng ở đây.', profit: 'lời +{n}', price: 'giá {n}', buy: 'Mua',
     lockedCrop: 'Mở khi mở khóa Khu {n}',
     barnT: 'Chuồng trại', barnNote: 'Thú nuôi cho sản phẩm sau mỗi khoảng thời gian. Đi tới con vật trong chuồng để thu.', owned: 'Đang nuôi {n}/8', every: 'mỗi {t}', gives: '{p} +{n} xu',
-    bagT: 'Túi đồ', bagSeeds: 'Hạt giống', bagCrops: 'Nông sản', bagDishes: 'Món ăn đã nấu', bagEmpty: 'Chưa có gì.', goShop: 'Đến Shop Hạt Giống', goRest: 'Đến Nhà Hàng',
+    bagT: 'Túi đồ', bagSeeds: 'Hạt giống', bagCrops: 'Nông sản', bagDishes: 'Món ăn đã nấu', bagEmpty: 'Chưa có gì.', goShop: 'Đến Shop Hạt Giống', goRest: 'Đến Nhà Bếp',
     sowT: 'Gieo hạt', sowNote: 'Chọn hạt để gieo. Mỗi lần gieo, bạn học 1 từ mới và trả lời đúng 1 câu kiểm tra nhanh.', plantBtn: 'Gieo', have: 'có {n}',
     newWordT: '+1 Từ mới', plantNow: 'Trồng cây', allLearned: 'Bạn đã học hết từ ở khu này. Cây vẫn lớn bình thường!', plusWord: '+1 từ',
-    restT: 'Nhà Hàng', restNote: 'Nấu nông sản thành món ăn rồi bán để được nhiều xu hơn.', basketT: 'Giỏ nông sản', basketEmpty: 'Giỏ đang trống. Thu hoạch cây để có nông sản.',
+    restT: 'Nhà Bếp', restNote: 'Nấu nông sản thành món ăn. Mang món đã nấu ra Quầy Đồ Ăn ngay bên cạnh để bán, được nhiều xu hơn bán nông sản.', basketT: 'Giỏ nông sản', basketEmpty: 'Giỏ đang trống. Thu hoạch cây để có nông sản.',
     readyT: 'Món đã nấu', menuT: 'Thực đơn', cook: 'Nấu', sellN: 'Bán {n}', cooked: 'Đã nấu {dish}', sold: 'Đã bán {n} {dish}: +{c} xu', dishLocked: 'Mở ở Khu {n}',
     boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tWorth: 'Tài sản', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tStreak: 'Streak',
     visit: 'Thăm', you: 'Bạn', rankEmpty: 'Chưa có ai trên bảng.', rankErr: 'Chưa tải được bảng xếp hạng.',
@@ -53,9 +53,9 @@
       'Gieo hạt: học 1 từ mới, rồi chọn đúng nghĩa của từ đó thì hạt mới được gieo. Biển nhỏ cạnh ô đất ghi từ của ô đó.',
       'Cây chỉ lớn khi được tưới, mỗi giai đoạn tưới 1 lần: nghe từ của ô đất rồi chọn nghĩa đúng. Để cây khát quá 1 ngày trong game (12 phút ngoài đời) thì cây héo, phải trả lời đúng mới cứu được.',
       'Ngày và đêm: 1 ngày trong game là 12 phút ngoài đời. Ban đêm cây lớn chậm một nửa và cửa hàng hạt giống đóng cửa. Làm xong “Ôn tập hôm nay” thì vào nhà ngủ đến sáng.',
-      'Ngữ pháp: mỗi khu dạy các chủ điểm ngữ pháp theo thứ tự (học ở Nông trại Ngữ pháp; bấm vào biển của nông trại để mở sổ ngữ pháp). Nấu món ở Nhà Hàng phải trả lời đúng 1 câu ngữ pháp của chủ điểm đang học.',
+      'Ngữ pháp: mỗi khu dạy các chủ điểm ngữ pháp theo thứ tự (học ở Nông trại Ngữ pháp; bấm vào biển của nông trại để mở sổ ngữ pháp). Nấu món ở Nhà Bếp phải trả lời đúng 1 câu ngữ pháp của chủ điểm đang học.',
       'Thu hoạch: gõ đúng từ của ô đất (gõ từ theo nghĩa, điền vào câu, hoặc nghe rồi gõ). Sai thì 1 phút sau mới thử lại được.',
-      'Xu chỉ đến từ câu trả lời đúng và từ việc bán: bán nông sản ở cửa hàng hạt giống, hoặc nấu ở nhà hàng rồi bán món ăn. Thu hoạch cho nông sản vào túi đồ, không cho xu.',
+      'Xu chỉ đến từ câu trả lời đúng và từ việc bán: bán nông sản ở cửa hàng hạt giống, hoặc nấu ở Nhà Bếp rồi bán món ăn ở Quầy Đồ Ăn. Thu hoạch cho nông sản vào túi đồ, không cho xu.',
       'Nông trại bé 🧸 (cho bé 3–6 tuổi) là một khu riêng ở góc dưới bên phải bản đồ, cạnh dòng sông: 90 từ đầu tiên có hình và âm thanh, không cần đọc hay gõ. Không bắt buộc, không cần học trước Khu 1.',
       'Mỗi ngày làm “Ôn tập hôm nay” để giữ chuỗi ngày 🔥. Từ đã học đến hạn ôn sau 1, 3, 7, 14… ngày.',
       'Mở khu mới: học đủ 40 từ ở khu trước rồi làm bài kiểm tra 10 từ, đúng từ 8 câu trở lên. Khu 1 · A1–A2, Khu 2 · B1, Khu 3 · B2, rồi C1 và C2.',
@@ -68,7 +68,7 @@
     doneReviewT: 'Ôn xong {n} từ!', doneReviewD: 'Đúng {r}/{n} từ. Từ nào đúng sẽ được hẹn ôn xa hơn.',
     donePracticeT: 'Luyện xong!', donePracticeD: 'Đúng {r}/{n} từ.', coinsWon: '+{n} xu', back: 'Về nông trại',
     qFirst: 'Đến ô đất trống để gieo hạt và học từ đầu tiên', qShop: 'Ghé Shop Hạt Giống để mua hạt', qPlant: 'Gieo hạt để học từ mới', qHarvest: 'Có cây chín rồi, thu hoạch thôi!',
-    qReview: 'Có {n} từ đến hạn ôn', qAnimal: 'Mua một con thú ở chuồng trại', qCollect: 'Thú nuôi có sản phẩm, đi thu nào!', qCook: 'Giỏ có nông sản rồi, đến Nhà Hàng nấu món ăn nhé',
+    qReview: 'Có {n} từ đến hạn ôn', qAnimal: 'Mua một con thú ở chuồng trại', qCollect: 'Thú nuôi có sản phẩm, đi thu nào!', qCook: 'Giỏ có nông sản rồi, đến Nhà Bếp nấu món ăn nhé',
     qBuyPlot: 'Mua thêm ô đất để trồng nhiều hơn', qWait: 'Cây đang lớn. Ôn từ cũ hoặc dạo quanh nông trại nhé', qGo: '(chạm để đi tới)',
     checkT: 'Kiểm tra nhanh', checkAsk: 'Chọn nghĩa đúng của từ vừa học', checkOk: 'Đúng rồi! Đã gieo hạt. +{n} xu', seeAgain: 'Xem lại thẻ từ',
     aWater: 'Tưới nước', aRevive: 'Cứu cây héo', waterT: 'Tưới cây', reviveT: 'Cứu cây héo', waterAsk: 'Nghe từ của ô đất rồi chọn nghĩa đúng',
@@ -89,11 +89,11 @@
     sleepNo: 'Làm xong “Ôn tập hôm nay” rồi mới được đi ngủ.', reviewNow: 'Ôn tập ngay', morningT: 'Chào buổi sáng! {c}', zzz: 'Ngủ ngon…',
     qShopNight: 'Cửa hàng đóng cửa ban đêm: vào nhà đi ngủ hoặc chờ trời sáng', qSleep: 'Trời tối rồi: vào nhà đi ngủ cho đến sáng',
     awayT: 'Chào mừng trở lại! Đã qua {n} ngày trên nông trại, cây vẫn lớn trong lúc bạn đi vắng.', awayT0: 'Chào mừng trở lại! Cây vẫn lớn trong lúc bạn đi vắng.',
-    bGram: 'Ngữ pháp', grT: 'Ngữ pháp · Khu {n} · {cefr}', grSub: '{d}/{t} chủ điểm xong', grNote: 'Học lần lượt từng chủ điểm, từ dễ đến khó. Mỗi chủ điểm: đúng {n} câu là xong và mở chủ điểm tiếp theo. Nấu món ở Nhà Hàng cũng hỏi chủ điểm đang học.',
+    bGram: 'Ngữ pháp', grT: 'Ngữ pháp · Khu {n} · {cefr}', grSub: '{d}/{t} chủ điểm xong', grNote: 'Học lần lượt từng chủ điểm, từ dễ đến khó. Mỗi chủ điểm: đúng {n} câu là xong và mở chủ điểm tiếp theo. Nấu món ở Nhà Bếp cũng hỏi chủ điểm đang học.',
     grLocked: 'Mở khóa Khu {n} trên nông trại trước đã.', grNone: 'Chưa có chủ điểm ngữ pháp cho khu này.', grRule: 'Quy tắc', grFormula: 'Công thức', grEx: 'Ví dụ', grPractise: 'Luyện tập ({d}/{n})', grReview: 'Ôn lại',
     grNow: 'Đang học', grDoneTag: 'Xong', grLockTag: 'Chưa mở', grCookT: 'Nấu ăn · Ngữ pháp', grLessonT: 'Chủ điểm mới', grToQ: 'Trả lời 1 câu để nấu', grAsk: 'Chọn từ đúng điền vào chỗ trống',
     grOkCook: 'Đúng rồi! Đã nấu xong {dish}. +{n} xu', grOk: 'Đúng rồi! +{n} xu', grNo: 'Chưa đúng, chưa nấu được món này.', grNoP: 'Chưa đúng.', grAns: 'Đáp án: {s}', grStep: 'Chủ điểm: {d}/{n} câu đúng', grFinished: 'Xong chủ điểm “{t}”!', grNext: 'Tiếp theo: {t}',
-    grReadRule: 'Xem lại quy tắc', grNextQ: 'Câu tiếp theo', grBackRest: 'Về Nhà Hàng', grBackBook: 'Về sổ ngữ pháp', grAllDone: 'Đã xong hết chủ điểm của khu này. Có thể luyện lại bất kỳ chủ điểm nào.', rGram: 'Ngữ pháp: {n} chủ điểm xong · Đang học: {t} · {d}/{m}', rGramAll: 'Ngữ pháp: {n} chủ điểm xong',
+    grReadRule: 'Xem lại quy tắc', grNextQ: 'Câu tiếp theo', grBackRest: 'Về Nhà Bếp', grBackBook: 'Về sổ ngữ pháp', grAllDone: 'Đã xong hết chủ điểm của khu này. Có thể luyện lại bất kỳ chủ điểm nào.', rGram: 'Ngữ pháp: {n} chủ điểm xong · Đang học: {t} · {d}/{m}', rGramAll: 'Ngữ pháp: {n} chủ điểm xong',
     plotBuyT: 'Mua ô đất', plotBuyQ: 'Mua ô đất này với {n} xu?', plotBuy: 'Mua', cancel: 'Huỷ', plotNeed: 'Bạn còn thiếu {n} xu.', plotSale: '🔒 {n} xu',
     seeStruct: 'Xem lại cấu trúc', seeWord: 'Xem lại từ', inVi: 'Tiếng Việt', inEn: 'English', meansT: '“{en}” nghĩa là “{vi}”',
     qGram: 'Ngữ pháp hôm nay: {t} · {d}/{n} (thưởng +{c} xu)', grBonus: 'Xong ngữ pháp hôm nay! Thưởng +{n} xu', grFarmT: 'Ngữ pháp',
@@ -104,7 +104,7 @@
     tut1Touch: 'Kéo cần điều khiển ở góc trái để đi. Chạm vào ô đất hoặc ngôi nhà để đi tới đó.', tut1Keys: 'Dùng phím mũi tên hoặc WASD để đi, phím E để làm việc. Bấm vào ô đất hoặc ngôi nhà để đi tới đó.',
     tut2T: 'Gieo hạt = học từ mới', tut2: 'Đến ô đất trống và gieo hạt. Mỗi hạt giống dạy bạn một từ mới. Hết hạt thì mua thêm ở Shop Hạt Giống.',
     tut3T: 'Tưới cây = ôn từ', tut3: 'Khi cây khát nước, trả lời đúng từ của cây để tưới. Trả lời sai sẽ có lời giải thích. Để lâu cây sẽ héo: trả lời đúng để cứu cây.',
-    tut4T: 'Thu hoạch và bán', tut4: 'Cây chín thì trả lời thêm một câu để thu hoạch. Mang nông sản tới Shop Hạt Giống để bán lấy xu, hoặc nấu món ở Nhà Hàng.',
+    tut4T: 'Thu hoạch và bán', tut4: 'Cây chín thì trả lời thêm một câu để thu hoạch. Mang nông sản tới Shop Hạt Giống để bán lấy xu, hoặc nấu món ở Nhà Bếp rồi bán ở Quầy Đồ Ăn.',
     tut5T: 'Mỗi ngày một chút', tut5: 'Bấm Ôn tập mỗi ngày để giữ chuỗi ngày. Gieo hạt ở Nông trại Ngữ pháp để học ngữ pháp và được thưởng xu. Không biết làm gì tiếp? Đi theo mũi tên vàng.',
     sellAway: 'Muốn bán nông sản, hãy đi tới Shop Hạt Giống.', shopNoteAway: 'Mua hạt bỏ vào túi rồi gieo vào ô đất trống. Hạt rẻ lớn nhanh, hạt đắt lời nhiều.', siteMenu: 'Menu trang web', grToday: 'Ngữ pháp hôm nay: {t} · {d}/{n}. Học xong được thưởng +{c} xu.',
     rGramT: 'Ngữ pháp', rGramDone: 'Chủ điểm đã xong: {d}/{t}', rGramNow: 'Đang học: {t} ({d}/{n})', rGramAllDone: 'Đã xong mọi chủ điểm đang mở', rGramNone: 'Chưa trả lời câu ngữ pháp nào.',
@@ -118,12 +118,12 @@
     littleSow: 'Nông trại bé: từ có hình và âm thanh cho bé 3–6 tuổi. Không bắt buộc trước Khu 1.', littleT: 'Nông trại bé', littleOpt: 'Bé nhỏ (3–6 tuổi): học bằng hình và âm thanh, không cần đọc', littleSet: 'Nông trại bé: hình và âm thanh cho bé 3–6 tuổi',
     littleDone: 'Bé đã học xong Nông trại bé! Sang Khu 1 để học từ A1.', askPic: 'Nghe rồi chạm vào hình đúng', picN: 'Hình {n}', cookPicT: 'Nấu ăn',
     sellT: 'Bán nông sản', buySeedsT: 'Mua hạt giống', sell1: 'Bán 1 · {n}', sellAll: 'Bán hết · {n}', sold: 'Đã bán {n} × {crop}: +{c} xu', each: '{n} xu một cái',
-    qSell: 'Túi có nông sản: mang ra Shop Hạt Giống bán nhé', penEmpty: '🐔 Mua thú nuôi ở đây', bagSell: 'Bán nông sản ở Shop Hạt Giống, hoặc nấu món ở Nhà Hàng.',
+    qSell: 'Túi có nông sản: mang ra Shop Hạt Giống bán nhé', penEmpty: '🐔 Mua thú nuôi ở đây', bagSell: 'Bán nông sản ở Shop Hạt Giống, hoặc nấu món ở Nhà Bếp rồi bán ở Quầy Đồ Ăn.',
     unzoom: 'Về cỡ bình thường', fsT: 'Chơi toàn màn hình trên iPhone',
     fsD: 'Safari trên iPhone không cho trang web phóng to hết màn hình, nên thanh địa chỉ vẫn còn. Muốn chơi toàn màn hình thì thêm nông trại vào màn hình chính:',
     fsSteps: ['Bấm nút Chia sẻ (ô vuông có mũi tên lên) trên thanh của Safari.', 'Kéo xuống, chọn “Thêm vào MH chính” (Add to Home Screen), rồi bấm “Thêm”.', 'Mở nông trại bằng biểu tượng Pollan mới trên màn hình chính: game sẽ chiếm cả màn hình.'],
     fsNote: 'Lần đầu mở từ biểu tượng, bạn đăng nhập lại 1 lần rồi vào Nông trại từ menu. Xoay ngang điện thoại để thấy rộng hơn.', fsOk: 'Đã hiểu',
-    min: '{n} phút', hr: '{n} giờ', hrmin: '{h} giờ {m} phút', labelShop: 'Shop Hạt Giống', labelBarn: 'Chuồng', labelBoard: 'Bảng Tin', labelHouse: 'Nhà', labelRest: 'Nhà Hàng'
+    min: '{n} phút', hr: '{n} giờ', hrmin: '{h} giờ {m} phút', labelShop: 'Shop Hạt Giống', labelBarn: 'Chuồng', labelBoard: 'Bảng Tin', labelHouse: 'Nhà', labelRest: 'Nhà Bếp', labelStall: 'Quầy Đồ Ăn', aStall: 'Quầy Đồ Ăn', stallT: 'Quầy Đồ Ăn', stallNote: 'Bán món đã nấu ở đây. Món ăn bán được nhiều xu hơn nông sản.', stallEmpty: 'Chưa có món nào để bán. Nấu món ở Nhà Bếp trước nhé.', stallSub: '{n} món chờ bán', goStall: 'Đến Quầy Đồ Ăn', goKitchen: 'Đến Nhà Bếp', qStall: 'Bạn có món đã nấu: mang ra Quầy Đồ Ăn để bán', cookedGo: 'Món đã nấu: {n}. Bán ở Quầy Đồ Ăn bên cạnh.'
   };
   var EN = {
     mapLabel: 'Farm map. Use the joystick, the arrow keys or WASD to walk, the E key or the big button to act.',
@@ -139,7 +139,7 @@
     bBook: 'Words', bBoard: 'Board', bBag: 'Bag', bMap: 'Map', bReview: 'Review', bReviewL: 'Today\'s review', bSet: 'Settings',
     hintTouch: 'Use the joystick at the bottom to walk', hintKeys: 'Arrow keys or WASD to walk · E to act',
     aSign: 'Word book', aLocked: 'Area locked', aBuyPlot: 'Buy this plot', aPlant: 'Sow seeds', aGrowing: '{crop} growing', aLeft: '{t} left',
-    aHarvest: 'Harvest', aShop: 'Seed shop', aBarn: 'Barn', aBoard: 'Notice board', aRest: 'Restaurant', aHouse: 'Your house', aTalk: 'Talk', aCollect: 'Collect {p}', aVisiting: 'Visiting',
+    aHarvest: 'Harvest', aShop: 'Seed shop', aBarn: 'Barn', aBoard: 'Notice board', aRest: 'Kitchen', aHouse: 'Your house', aTalk: 'Talk', aCollect: 'Collect {p}', aVisiting: 'Visiting',
     noCoins: 'Not enough coins. Answer words correctly and harvest to earn more!', noSeeds: 'Your bag has no seeds. Visit the seed shop.',
     bought: 'Bought {what}', planted: 'Sowed {crop}', harvested: 'Harvested {crop}: +{k} in your bag. Sell them at the seed shop.', penFull: 'The pen is full (8 animals max).',
     unlocked: 'Area {n} · {cefr} unlocked!', visitOnly: 'This is someone else\'s farm. You can only look.', notReady: 'The {a} will have {p} in {t}.',
@@ -150,10 +150,10 @@
     shopT: 'Seed shop', shopNote: 'Buy seeds for your bag, then sow them in an empty plot. Cheap seeds grow fast, dear ones earn more. Sell your harvest here too.', profit: 'profit +{n}', price: 'price {n}', buy: 'Buy',
     lockedCrop: 'Opens with Area\u00a0{n}',
     barnT: 'Barn', barnNote: 'Animals give something every so often. Walk up to an animal in the pen to collect it.', owned: '{n}/8 animals', every: 'every {t}', gives: '{p} +{n} coins',
-    bagT: 'Bag', bagSeeds: 'Seeds', bagCrops: 'Crops', bagDishes: 'Cooked dishes', bagEmpty: 'Nothing yet.', goShop: 'Go to the seed shop', goRest: 'Go to the restaurant',
+    bagT: 'Bag', bagSeeds: 'Seeds', bagCrops: 'Crops', bagDishes: 'Cooked dishes', bagEmpty: 'Nothing yet.', goShop: 'Go to the seed shop', goRest: 'Go to the kitchen',
     sowT: 'Sow seeds', sowNote: 'Choose seeds to sow. Every time you sow, you learn 1 new word and answer a quick check.', plantBtn: 'Sow', have: '{n} in bag',
     newWordT: '+1 New word', plantNow: 'Plant', allLearned: 'You have learnt every word in this area. Your crop grows as usual!', plusWord: '+1 word',
-    restT: 'Restaurant', restNote: 'Cook your crops into dishes, then sell them for more coins.', basketT: 'Crop basket', basketEmpty: 'The basket is empty. Harvest crops to fill it.',
+    restT: 'Kitchen', restNote: 'Cook your crops into dishes. Take them to the Food stall next door: dishes sell for more coins than crops.', basketT: 'Crop basket', basketEmpty: 'The basket is empty. Harvest crops to fill it.',
     readyT: 'Ready to sell', menuT: 'Menu', cook: 'Cook', sellN: 'Sell {n}', cooked: 'Cooked {dish}', sold: 'Sold {n} {dish}: +{c} coins', dishLocked: 'Opens with Area {n}',
     boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tWorth: 'Assets', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tStreak: 'Streak',
     visit: 'Visit', you: 'You', rankEmpty: 'Nobody is on the board yet.', rankErr: 'Could not load the leaderboard.',
@@ -163,9 +163,9 @@
       'Sowing: learn 1 new word, then choose its meaning correctly before the seeds go in. A little sign next to each plot shows its word.',
       'Crops only grow while watered, once per growth stage: listen to the plot\'s word and choose its meaning. Leave a crop thirsty for 1 game day (12 real minutes) and it wilts until you answer its word.',
       'Day and night: one game day is 12 real minutes. At night crops grow at half speed and the seed shop is closed. After “Today\'s review” you can sleep in your house until morning.',
-      'Grammar: each area teaches grammar topics in order (learn them in the Grammar Farm; tap its sign to open the grammar book). Cooking a dish at the restaurant needs one right answer on the topic you are learning.',
+      'Grammar: each area teaches grammar topics in order (learn them in the Grammar Farm; tap its sign to open the grammar book). Cooking a dish in the kitchen needs one right answer on the topic you are learning.',
       'Harvesting: type the plot\'s word (from its meaning, into its example sentence, or from what you hear). Wrong means waiting 1 minute before trying again. The crops go into your bag.',
-      'Coins come only from correct answers and from selling: sell crops at the seed shop, or cook them at the restaurant and sell the dishes for more. Animals (buy them at the Barn) ask a word too before they give you something.',
+      'Coins come only from correct answers and from selling: sell crops at the seed shop, or cook them in the kitchen and sell the dishes at the Food stall for more. Animals (buy them at the Barn) ask a word too before they give you something.',
       'Little Farm 🧸 (for kids 3–6) is its own field at the bottom right of the map, by the river: 90 first words with pictures and sounds, no reading or typing. It is optional, never needed for Area 1.',
       'Do “Today\'s review” every day to keep your streak 🔥. Learnt words come back after 1, 3, 7, 14… days.',
       'A new area opens when you have learnt 40 words in the area before and pass a 10-word test with 8 or more correct. Area 1 · A1–A2, Area 2 · B1, Area 3 · B2, then C1 and C2.',
@@ -178,7 +178,7 @@
     doneReviewT: 'You reviewed {n} words!', doneReviewD: '{r}/{n} correct. Correct words come back later next time.',
     donePracticeT: 'Practice finished!', donePracticeD: '{r}/{n} correct.', coinsWon: '+{n} coins', back: 'Back to the farm',
     qFirst: 'Go to an empty plot to sow seeds and learn your first word', qShop: 'Visit the seed shop to buy seeds', qPlant: 'Sow seeds to learn new words', qHarvest: 'Crops are ripe, time to harvest!',
-    qReview: '{n} words are due for review', qAnimal: 'Buy an animal at the barn', qCollect: 'Your animals have something for you!', qCook: 'You have crops: cook a dish at the restaurant',
+    qReview: '{n} words are due for review', qAnimal: 'Buy an animal at the barn', qCollect: 'Your animals have something for you!', qCook: 'You have crops: cook a dish in the kitchen',
     qBuyPlot: 'Buy another plot to grow more', qWait: 'Your crops are growing. Review old words or walk around the farm', qGo: '(tap to go there)',
     checkT: 'Quick check', checkAsk: 'Choose the meaning of the word you just learnt', checkOk: 'Correct! Seeds sown. +{n} coins', seeAgain: 'See the word card again',
     aWater: 'Water', aRevive: 'Save the wilted crop', waterT: 'Watering', reviveT: 'Save the wilted crop', waterAsk: 'Listen to this plot\'s word, then choose its meaning',
@@ -199,11 +199,11 @@
     sleepNo: 'Finish “Today\'s review” before you can sleep.', reviewNow: 'Review now', morningT: 'Good morning! {c}', zzz: 'Sleep well…',
     qShopNight: 'The shop is closed at night: sleep in your house or wait for morning', qSleep: 'It is dark: sleep in your house until morning',
     awayT: 'Welcome back! {n} farm days passed and your crops kept growing while you were away.', awayT0: 'Welcome back! Your crops kept growing while you were away.',
-    bGram: 'Grammar', grT: 'Grammar · Area {n} · {cefr}', grSub: '{d}/{t} topics done', grNote: 'Learn the topics in order, from easy to hard. Get {n} answers right in a topic to finish it and open the next one. Cooking at the restaurant also asks about the topic you are on.',
+    bGram: 'Grammar', grT: 'Grammar · Area {n} · {cefr}', grSub: '{d}/{t} topics done', grNote: 'Learn the topics in order, from easy to hard. Get {n} answers right in a topic to finish it and open the next one. Cooking in the kitchen also asks about the topic you are on.',
     grLocked: 'Unlock Area {n} on the farm first.', grNone: 'No grammar topics for this area yet.', grRule: 'Rule', grFormula: 'Formula', grEx: 'Examples', grPractise: 'Practise ({d}/{n})', grReview: 'Review',
     grNow: 'Now', grDoneTag: 'Done', grLockTag: 'Locked', grCookT: 'Cooking · Grammar', grLessonT: 'New grammar topic', grToQ: 'Answer a question to cook', grAsk: 'Choose the word that fills the gap',
     grOkCook: 'Right! {dish} is cooked. +{n} coins', grOk: 'Right! +{n} coins', grNo: 'Not quite, so the dish is not cooked yet.', grNoP: 'Not quite.', grAns: 'Answer: {s}', grStep: 'Topic: {d}/{n} right', grFinished: 'Topic “{t}” done!', grNext: 'Next: {t}',
-    grReadRule: 'Read the rule', grNextQ: 'Next question', grBackRest: 'Back to the restaurant', grBackBook: 'Back to grammar', grAllDone: 'All topics in this area are done. Practise any of them again.', rGram: 'Grammar: {n} topics done · Now: {t} · {d}/{m}', rGramAll: 'Grammar: {n} topics done',
+    grReadRule: 'Read the rule', grNextQ: 'Next question', grBackRest: 'Back to the kitchen', grBackBook: 'Back to grammar', grAllDone: 'All topics in this area are done. Practise any of them again.', rGram: 'Grammar: {n} topics done · Now: {t} · {d}/{m}', rGramAll: 'Grammar: {n} topics done',
     plotBuyT: 'Buy a plot', plotBuyQ: 'Buy this plot for {n} coins?', plotBuy: 'Buy', cancel: 'Cancel', plotNeed: 'You need {n} more coins.', plotSale: '🔒 {n} coins',
     seeStruct: 'See the structure', seeWord: 'See the word', inVi: 'Tiếng Việt', inEn: 'English', meansT: '“{en}” means “{vi}”',
     qGram: 'Today’s grammar: {t} · {d}/{n} (+{c} coins bonus)', grBonus: 'Today’s grammar done! +{n} coins bonus', grFarmT: 'Grammar',
@@ -214,7 +214,7 @@
     tut1Touch: 'Drag the joystick in the bottom-left corner to walk. Tap a plot or a building to walk there.', tut1Keys: 'Walk with the arrow keys or WASD, and press E to act. Click a plot or a building to walk there.',
     tut2T: 'Sow seeds = learn new words', tut2: 'Go to an empty plot and sow seeds. Every seed teaches you one new word. Out of seeds? Buy more at the Seed Shop.',
     tut3T: 'Water = review words', tut3: 'When a crop is thirsty, answer its word to water it. A wrong answer shows you why. Wait too long and it wilts: answer right to save it.',
-    tut4T: 'Harvest and sell', tut4: 'When a crop is ripe, answer one more question to harvest it. Sell your crops at the Seed Shop for coins, or cook them at the restaurant.',
+    tut4T: 'Harvest and sell', tut4: 'When a crop is ripe, answer one more question to harvest it. Sell your crops at the Seed Shop for coins, or cook them in the kitchen.',
     tut5T: 'A little every day', tut5: 'Press Review every day to keep your streak. Sow seeds in the Grammar Farm to learn grammar and earn bonus coins. Not sure what to do next? Follow the yellow arrow.',
     sellAway: 'To sell your crops, walk to the Seed Shop.', shopNoteAway: 'Buy seeds for your bag, then sow them in an empty plot. Cheap seeds grow fast; dear seeds earn more.', siteMenu: 'Website menu', grToday: 'Today’s grammar: {t} · {d}/{n}. Finish it for +{c} coins bonus.',
     rGramT: 'Grammar', rGramDone: 'Topics done: {d}/{t}', rGramNow: 'Now: {t} ({d}/{n})', rGramAllDone: 'All open topics are done', rGramNone: 'No grammar answers yet.',
@@ -228,12 +228,12 @@
     littleSow: 'Little Farm: picture and sound words for small kids (3–6). Not needed before Area 1.', littleT: 'Little Farm', littleOpt: 'Little learner (3–6 years): pictures and sounds, no reading', littleSet: 'Little Farm: pictures and sounds for small kids (3–6)',
     littleDone: 'Little Farm is finished! Go to Area 1 for new A1 words.', askPic: 'Listen and tap the picture', picN: 'Picture {n}', cookPicT: 'Cooking',
     sellT: 'Sell your crops', buySeedsT: 'Buy seeds', sell1: 'Sell 1 · {n}', sellAll: 'Sell all · {n}', sold: 'Sold {n} × {crop}: +{c} coins', each: '{n} coins each',
-    qSell: 'You have crops in your bag: sell them at the seed shop', penEmpty: '🐔 Buy animals here', bagSell: 'Sell crops at the seed shop, or cook them at the restaurant.',
+    qSell: 'You have crops in your bag: sell them at the seed shop', penEmpty: '🐔 Buy animals here', bagSell: 'Sell crops at the seed shop, or cook them in the kitchen.',
     unzoom: 'Back to normal size', fsT: 'Full screen on iPhone',
     fsD: 'Safari on iPhone does not let a web page fill the whole screen, so the address bar stays. To play full screen, add the farm to your Home Screen:',
     fsSteps: ['Tap the Share button (a square with an arrow pointing up) in Safari\'s bar.', 'Scroll down, choose “Add to Home Screen”, then tap “Add”.', 'Open the farm from the new Pollan icon on your Home Screen: the game fills the whole screen.'],
     fsNote: 'The first time you open it from the icon, log in once more, then open the farm from the menu. Turn your phone sideways to see more.', fsOk: 'Got it',
-    min: '{n} min', hr: '{n} h', hrmin: '{h} h {m} min', labelShop: 'Seed shop', labelBarn: 'Barn', labelBoard: 'Notice board', labelHouse: 'Home', labelRest: 'Restaurant'
+    min: '{n} min', hr: '{n} h', hrmin: '{h} h {m} min', labelShop: 'Seed shop', labelBarn: 'Barn', labelBoard: 'Notice board', labelHouse: 'Home', labelRest: 'Kitchen', labelStall: 'Food stall', aStall: 'Food stall', stallT: 'Food stall', stallNote: 'Sell your cooked dishes here. Dishes sell for more coins than crops.', stallEmpty: 'Nothing to sell yet. Cook a dish in the kitchen first.', stallSub: '{n} dishes to sell', goStall: 'Go to the food stall', goKitchen: 'Go to the kitchen', qStall: 'You have cooked dishes: sell them at the Food stall', cookedGo: 'Cooked dishes: {n}. Sell them at the Food stall next door.'
   };
   var EN_STATIC = {
     title: 'Word farm', brandSub: 'English centre', navAbout: 'About', navProgrammes: 'Programmes', navApproach: 'Our approach',
@@ -777,6 +777,7 @@
     list.push({ type: 'board', x: SP.board.x + 18, y: SP.board.y + SP.board.h + 6, r: 24, box: SP.board });
     list.push({ type: 'barn', x: SP.barn.x + 42, y: SP.barn.y + SP.barn.h + 6, r: 28, box: SP.barn });
     list.push({ type: 'restaurant', x: SP.restaurant.x + 42, y: SP.restaurant.y + SP.restaurant.h + 6, r: 30, box: SP.restaurant });
+    list.push({ type: 'stall', x: SP.stall.x + 22, y: SP.stall.y + SP.stall.h + 6, r: 24, box: SP.stall });
     list.push({ type: 'house', x: SP.house.x + 42, y: SP.house.y + SP.house.h + 8, r: 24, box: SP.house });
     list.push({ type: 'truck', x: TRUCK.x, y: TRUCK.y + 8, r: 30, box: { x: TRUCK.x - 26, y: TRUCK.y - 26, w: 52, h: 28 } });
     return list;
@@ -848,7 +849,7 @@
       ['I love your farm. It is so green!', 'Nông trại của em xanh mướt, đẹp quá!'],
       ['Don’t forget to review your old words.', 'Đừng quên ôn lại các từ cũ nhé.'],
       ['Small steps every day make big progress.', 'Mỗi ngày một bước nhỏ sẽ thành tiến bộ lớn.'],
-      ['The restaurant needs fresh vegetables!', 'Nhà hàng đang cần rau tươi đó!'],
+      ['The kitchen needs fresh vegetables!', 'Nhà Bếp đang cần rau tươi đó!'],
       ['English is more fun with friends.', 'Học tiếng Anh cùng bạn bè vui hơn nhiều.']
     ],
     guard: [
@@ -1354,6 +1355,7 @@
       case 'barn': return { label: t('aBarn') };
       case 'board': return { label: t('aBoard') };
       case 'restaurant': return { label: t('aRest') };
+      case 'stall': var nd = dishCount(); return { label: t('aStall'), sub: nd ? t('stallSub', { n: nd }) : null };
       case 'house': return mode === 'play' && sleepTime() ? { label: t('aSleep'), sub: t('aSleepSub') } : { label: t('aHouse'), sub: t('bSet') };
       case 'animal':
         var def = animalDef(it.a.k);
@@ -1373,6 +1375,7 @@
       case 'barn': return openBarn();
       case 'board': return openBoard('rank');
       case 'restaurant': return openRestaurant();
+      case 'stall': return openStall();
       case 'house': return sleepTime() ? openBed() : openSettings();
       case 'animal': return collect(it.a);
       case 'plot':
@@ -1837,12 +1840,14 @@
     toast(t('cooked', { dish: dishName(d) }));
     var rs = spotOf('restaurant'); addXP(3, rs.x, rs.y - 52);
   }
-  function sellDish(d) {
-    var n = farm.dishes[d.id] || 0; if (!n) return;
-    var c = n * d.price, s = spotOf('restaurant');
-    delete farm.dishes[d.id]; farm.rest = (farm.rest || 0) + c;
-    addCoins(c); sfx('coin'); floatAt(s.x, s.y - 40, '+' + c, '#FFE08A');
-    toast(t('sold', { n: n, dish: dishName(d), c: c }));
+  function dishCount() { return farm ? Object.keys(farm.dishes).reduce(function (a, k) { return a + (farm.dishes[k] || 0); }, 0) : 0; }
+  function sellDish(d, one) {
+    var have = farm.dishes[d.id] || 0; if (!have) return;
+    var n = one ? 1 : have, c = n * d.price, s = spotOf('stall');
+    farm.dishes[d.id] = have - n; if (!farm.dishes[d.id]) delete farm.dishes[d.id];
+    farm.rest = (farm.rest || 0) + c; queueFarm();
+    addCoins(c); sfx('coin'); floatAt(s.x, s.y - 54, '+' + c, '#FFE08A'); addXP(n);
+    toast(t('sold', { n: n, dish: dishName(d), crop: dishName(d), c: c }));
   }
 
   /* ---------- game feel: floating numbers, pops, a small shake ---------- */
@@ -2260,7 +2265,7 @@
     if (truckHere()) { var tq = sxy(TRUCK.x, TRUCK.y - 34), tr = truckReady(); chip(tq[0], tq[1], '🚚 ' + t('aTruck') + (tr ? '  ✓' : ''), 'rgba(255,250,238,.96)', tr ? '#1A7D3D' : '#3B2A1A', tr ? '#1A7D3D' : null); }
     var SP = A.spots;
     [[SP.shop.x + 34, SP.shop.y - 6, t('labelShop')], [SP.barn.x + 42, SP.barn.y - 6, t('labelBarn')], [SP.board.x + 18, SP.board.y - 6, t('labelBoard')],
-      [SP.restaurant.x + 42, SP.restaurant.y - 6, t('labelRest')],
+      [SP.restaurant.x + 42, SP.restaurant.y - 6, t('labelRest')], [SP.stall.x + 22, SP.stall.y - 6, t('labelStall')],
       [SP.house.x + 42, SP.house.y - 6, mode === 'visit' && visitView ? visitView.name : t('labelHouse')]].forEach(function (l) {
       if (z < 1.6 * dpr) return;   // too small to read on the whole-map view
       var p = sxy(l[0], l[1]); chip(p[0], p[1], l[2], 'rgba(29,43,34,.82)', '#fff', 'rgba(29,43,34,.82)');
@@ -2679,6 +2684,7 @@
     else if (learned && emptyG && hasSeeds && gramToday()) { q = t('qGramFarm'); tgt = plotOf(emptyG); }
     else if (testZ > 0) { q = t('qTest', { n: testZ + 1 }); actn = function () { startTest(testZ); }; }
     else if (farm.animals.some(animalReady)) { q = t('qCollect'); var ra = herd.filter(function (x) { return animalReady(x.rec); })[0]; tgt = ra ? { type: 'animal', a: ra, x: ra.x, y: ra.y + 6 } : spotOf('barn'); }
+    else if (dishCount()) { q = t('qStall'); tgt = spotOf('stall'); }
     else if (DISHES.some(canCook)) { q = t('qCook'); tgt = spotOf('restaurant'); }
     else if (truckReady()) { q = t('qTruck', { c: farm.tk.c }); tgt = spotOf('truck'); }
     else if (!isNight() && Object.keys(farm.basket).some(function (k) { return farm.basket[k] > 0; })) { q = t('qSell'); tgt = spotOf('shop'); }
@@ -2912,7 +2918,8 @@
       body.appendChild(sectionTitle(t('bagDishes'))); body.appendChild(bagGrid(farm.dishes, dishDef, 'dish', dishName));
       body.appendChild(h('div', { 'class': 'two-btns' }, [
         joyOnly ? null : h('button', { type: 'button', 'class': 'gbuy', text: t('goShop'), onclick: function () { closePanel(); goUse(spotOf('shop')); } }),
-        joyOnly ? null : h('button', { type: 'button', 'class': 'gbuy blue', text: t('goRest'), onclick: function () { closePanel(); goUse(spotOf('restaurant')); } })]));
+        joyOnly ? null : h('button', { type: 'button', 'class': 'gbuy blue', text: t('goRest'), onclick: function () { closePanel(); goUse(spotOf('restaurant')); } }),
+        joyOnly || !dishCount() ? null : h('button', { type: 'button', 'class': 'gbuy', text: t('goStall'), onclick: function () { closePanel(); goUse(spotOf('stall')); } })]));
     });
   }
   function openRestaurant() {
@@ -2922,15 +2929,9 @@
       var bk = Object.keys(farm.basket).filter(function (k) { return farm.basket[k] > 0; });
       body.appendChild(bk.length ? h('div', { 'class': 'basket' }, bk.map(function (k) { return h('span', { 'class': 'stock' }, [iconImg(A.icon(k, 'crop'), 28), '× ' + farm.basket[k]]); }))
         : h('p', { 'class': 'pn-note', text: t('basketEmpty') }));
-      var ready = DISHES.filter(function (d) { return farm.dishes[d.id] > 0; });
-      if (ready.length) {
-        body.appendChild(sectionTitle(t('readyT')));
-        body.appendChild(h('ul', { 'class': 'rows' }, ready.map(function (d) {
-          var n = farm.dishes[d.id];
-          return h('li', { 'class': 'row' }, [iconImg(A.icon(d.id, 'dish')), h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: dishName(d) + '  × ' + n })]),
-            h('button', { type: 'button', 'class': 'gbuy', text: t('sellN', { n: n * d.price }), onclick: function () { sellDish(d); openRestaurant(); } })]);
-        })));
-      }
+      var nd = dishCount();
+      if (nd) body.appendChild(h('div', { 'class': 'go-note' }, [h('span', { text: t('cookedGo', { n: nd }) }),
+        joyOnly ? null : h('button', { type: 'button', 'class': 'gbuy', text: t('goStall'), onclick: function () { closePanel(); goUse(spotOf('stall')); } })]));
       body.appendChild(sectionTitle(t('menuT')));
       body.appendChild(h('ul', { 'class': 'rows' }, DISHES.map(function (d) {
         var open = isOpen(d);
@@ -2942,6 +2943,26 @@
           h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: dishName(d) }), ing, h('span', { 'class': 'chipl g', text: '+' + d.price + ' ' + t('coins') })]),
           open ? h('button', { type: 'button', 'class': 'gbuy', disabled: !canCook(d), text: t('cook'), onclick: function () { cookAsk(d); } })
             : h('span', { 'class': 'lockl', text: '🔒 ' + t('dishLocked', { n: d.area + 1 }) })]);
+      })));
+    });
+  }
+  /* the food stall next to the kitchen: cooked dishes are sold here */
+  function openStall() {
+    openPanel(t('stallT'), coinSub(), function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('stallNote') }));
+      var ready = DISHES.filter(function (d) { return farm.dishes[d.id] > 0; });
+      if (!ready.length) {
+        body.appendChild(h('p', { 'class': 'pn-note warn', text: t('stallEmpty') }));
+        if (!joyOnly) body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%', text: t('goKitchen'), onclick: function () { closePanel(); goUse(spotOf('restaurant')); } }));
+        return;
+      }
+      body.appendChild(h('ul', { 'class': 'rows' }, ready.map(function (d) {
+        var n = farm.dishes[d.id];
+        return h('li', { 'class': 'row sell-row' }, [iconImg(A.icon(d.id, 'dish')),
+          h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: dishName(d) + '  × ' + n }), h('span', { 'class': 's', text: t('each', { n: d.price }) })]),
+          h('span', { 'class': 'sell-btns' }, [
+            h('button', { type: 'button', 'class': 'gbuy blue', text: t('sell1', { n: d.price }), onclick: function () { sellDish(d, true); openStall(); } }),
+            n > 1 ? h('button', { type: 'button', 'class': 'gbuy', text: t('sellAll', { n: n * d.price }), onclick: function () { sellDish(d); openStall(); } }) : null])]);
       })));
     });
   }

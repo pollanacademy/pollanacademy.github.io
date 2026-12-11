@@ -219,6 +219,20 @@
     R(g, 2, 66, 8, 8, '#8E5E38'); circ(g, 6, 63, 4, '#3FA34D'); R(g, 74, 66, 8, 8, '#8E5E38'); circ(g, 78, 63, 4, '#3FA34D');   // pot plants
     return c;
   }
+  function stall() {   // the food stall: a striped awning over a counter of plates and a steaming pot
+    var c = cv(44, 50), g = c.getContext('2d');
+    R(g, 3, 12, 3, 37, '#6E452A'); R(g, 38, 12, 3, 37, '#6E452A');
+    R(g, 1, 9, 42, 4, '#7A4E2D');
+    for (var i = 0; i < 7; i++) { R(g, 1 + i * 6, 13, 6, 7, i % 2 ? '#FFF1D6' : '#F28C28'); circ(g, 4 + i * 6, 20, 3, i % 2 ? '#FFF1D6' : '#F28C28'); }
+    R(g, 12, 0, 20, 9, '#6E452A'); R(g, 13, 1, 18, 7, '#FFF6E2'); oval(g, 22, 5, 5, 2, '#E0412F'); R(g, 17, 3, 10, 1, '#FFF6E2');   // sign: a bowl
+    R(g, 2, 32, 40, 17, '#B3392F'); R(g, 2, 32, 40, 3, '#D8574B'); R(g, 2, 46, 40, 3, '#7A2620');
+    for (var x = 8; x < 40; x += 8) R(g, x, 35, 1, 11, '#9C2F27');
+    oval(g, 10, 30, 5, 2, '#D9D2C2'); oval(g, 10, 29, 4, 1, '#FFFFFF'); R(g, 8, 27, 4, 2, '#E9A13B');   // bread on a plate
+    R(g, 18, 23, 10, 8, '#5A5F66'); R(g, 17, 22, 12, 2, '#3B3F46'); R(g, 19, 24, 8, 2, '#C8E6A0');      // soup pot
+    R(g, 20, 18, 1, 3, '#E6EEF2'); R(g, 24, 17, 1, 4, '#E6EEF2');
+    oval(g, 35, 30, 5, 2, '#D9D2C2'); oval(g, 35, 29, 4, 1, '#FFFFFF'); R(g, 33, 27, 2, 2, '#6CC24A'); R(g, 36, 27, 2, 2, '#E0412F');   // salad
+    return c;
+  }
   function mill() {
     var c = cv(48, 80), g = c.getContext('2d');
     for (var y = 22; y < 78; y++) { var w = Math.round(10 + (y - 22) * .12); R(g, 24 - w, y, 2 * w, 1, y % 6 < 1 ? '#D8C9A8' : '#EFE3C8'); R(g, 24 + w - 3, y, 3, 1, '#D8C9A8'); }
@@ -243,7 +257,7 @@
     return c;
   });
 
-  var PROPS = { round: treeRound(), apple: treeRound('#E0412F'), orange: treeRound('#F28C28'), pine: treePine(), bush: bush(), bushF: bush('#FF6B8A'), bushY: bush('#FFD84D'), house: house(), barn: barn(), shop: shop(), board: board(), sign: signpost(), lamp: lamp(), well: well(), restaurant: restaurant(), mill: mill() };
+  var PROPS = { round: treeRound(), apple: treeRound('#E0412F'), orange: treeRound('#F28C28'), pine: treePine(), bush: bush(), bushF: bush('#FF6B8A'), bushY: bush('#FFD84D'), stall: stall(), house: house(), barn: barn(), shop: shop(), board: board(), sign: signpost(), lamp: lamp(), well: well(), restaurant: restaurant(), mill: mill() };
 
   /* ---------- the map ---------- */
   var blocked = new Uint8Array(GW * GH), reserved = new Uint8Array(GW * GH);
@@ -270,6 +284,7 @@
     barn: { x: 37 * T, y: 18 * T, w: 84, h: 80 },
     pen: { x: 43 * T + 8, y: 18 * T + 8, w: 11 * T, h: 11 * T },
     restaurant: { x: 17 * T, y: 37 * T, w: 84, h: 76 },
+    stall: { x: 14 * T + 3, y: 38 * T + 6, w: 44, h: 50 },
     mill: { x: 23 * T + 4, y: 36 * T, w: 48, h: 80 },
     well: { x: 41 * T + 4, y: 38 * T, w: 30, h: 32 }
   };
@@ -289,6 +304,7 @@
   var B = SPOTS.barn; mark(blocked, B.x + 6, B.y + 26, B.w - 12, B.h - 30);
   var S = SPOTS.shop; mark(blocked, S.x + 4, S.y + 34, S.w - 8, S.h - 36);
   var RS = SPOTS.restaurant; mark(blocked, RS.x + 6, RS.y + 30, RS.w - 12, RS.h - 34);
+  var FS = SPOTS.stall; mark(blocked, FS.x + 2, FS.y + 32, FS.w - 4, FS.h - 34);
   var ML = SPOTS.mill; mark(blocked, ML.x + 12, ML.y + 44, ML.w - 24, ML.h - 46);
   var BD = SPOTS.board; mark(blocked, BD.x + 4, BD.y + 32, 6, 8); mark(blocked, BD.x + 27, BD.y + 32, 6, 8);
   var WL = SPOTS.well; mark(blocked, WL.x + 3, WL.y + 18, 24, 12);
@@ -299,6 +315,7 @@
   var PATHS = [[H.x + 34, H.y + H.h - 2, 16, 33 * T - H.y - H.h + 2], [H.x + 50, H.y + H.h + 4, 28 * T - H.x - 50, 14],
     [S.x + 10, S.y + S.h - 2, 48, 6], [B.x + 28, B.y + B.h - 2, 28, 33 * T - B.y - B.h + 2],
     [RS.x + 30, RS.y + RS.h - 2, 24, 8], [RS.x + 50, RS.y + RS.h, 28 * T - RS.x - 50, 8],
+    [FS.x + 12, FS.y + FS.h - 2, 20, 10], [FS.x + 12, RS.y + RS.h, RS.x + 40 - FS.x - 12, 8],
     [B.x + B.w - 2, P.gate.y + 4, P.x - B.x - B.w + 4, 24]];
 
   /* places trees and flowers may not go (a tree's leaves reach up, so keep more room below a road) */
@@ -321,6 +338,7 @@
   addProp('shop', S.x + 34, S.y + S.h);
   addProp('board', BD.x + 18, BD.y + BD.h);
   addProp('restaurant', RS.x + 42, RS.y + RS.h);
+  addProp('stall', FS.x + 22, FS.y + FS.h);
   addProp('mill', ML.x + 24, ML.y + ML.h);
   addProp('well', WL.x + 15, WL.y + WL.h);
   FIELDS.forEach(function (f) { props.push({ kind: 'sign', img: PROPS.sign, x: f.sign.x, y: f.sign.y + 2, field: f.area }); });
