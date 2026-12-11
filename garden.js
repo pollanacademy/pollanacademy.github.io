@@ -45,7 +45,7 @@
     newWordT: '+1 Từ mới', plantNow: 'Trồng cây', allLearned: 'Bạn đã học hết từ ở khu này. Cây vẫn lớn bình thường!', plusWord: '+1 từ',
     restT: 'Nhà Bếp', restNote: 'Nấu nông sản thành món ăn. Mang món đã nấu ra Quầy Đồ Ăn ngay bên cạnh để bán, được nhiều xu hơn bán nông sản.', basketT: 'Giỏ nông sản', basketEmpty: 'Giỏ đang trống. Thu hoạch cây để có nông sản.',
     readyT: 'Món đã nấu', menuT: 'Thực đơn', cook: 'Nấu', sellN: 'Bán {n}', cooked: 'Đã nấu {dish}', sold: 'Đã bán {n} {dish}: +{c} xu', dishLocked: 'Mở ở Khu {n}',
-    boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tabBans: 'Đã chặn', banBtn: 'Chặn', unbanBtn: 'Bỏ chặn', banReason: 'Tên không phù hợp', banT: 'Tài khoản này không chơi được Nông trại', banD: 'Thầy cô đã chặn nhân vật “{name}” vì tên không phù hợp. Tài khoản vẫn dùng bình thường cho các phần khác của trang. Hãy nhờ thầy cô mở lại.', banDone: 'Đã chặn “{name}”. Tài khoản này không chơi được Nông trại cho tới khi được bỏ chặn.', banErr: 'Chưa chặn được. Thử lại nhé.', banStaff: 'Không thể chặn tài khoản admin hoặc chính bạn.', bansEmpty: 'Chưa chặn ai.', unbanDone: 'Đã bỏ chặn. Tên cũ được đổi thành một tên đơn giản; bạn ấy có thể tự đổi tên trong Cài đặt.', banBy: 'Chặn bởi {who} · {d}', banNote: 'Thầy cô: bấm Chặn (2 lần) nếu tên người chơi không phù hợp. Người bị chặn vẫn dùng tài khoản được nhưng không chơi Nông trại được.', bansNote: 'Bỏ chặn sẽ đổi tên cũ thành một tên đơn giản.', ipaT: 'Cách phát âm (giọng Anh)', tWorth: 'Tài sản', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tLevel: 'Cấp độ', tCoins: 'Xu', lvShort: 'Cấp {n}', cefrNone: 'Chưa có', tStreak: 'Chuỗi ngày',
+    boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tabBans: 'Đã chặn', banBtn: 'Chặn', unbanBtn: 'Bỏ chặn', banReason: 'Tên không phù hợp', banT: 'Tài khoản này không chơi được Nông trại', banD: 'Thầy cô đã chặn nhân vật “{name}” vì tên không phù hợp. Tài khoản vẫn dùng bình thường cho các phần khác của trang. Hãy nhờ thầy cô mở lại.', banDone: 'Đã chặn “{name}”. Tài khoản này không chơi được Nông trại cho tới khi được bỏ chặn.', banErr: 'Chưa chặn được. Thử lại nhé.', banStaff: 'Không thể chặn tài khoản admin hoặc chính bạn.', bansEmpty: 'Chưa chặn ai.', unbanDone: 'Đã bỏ chặn. Tên cũ được đổi thành một tên đơn giản; bạn ấy có thể tự đổi tên trong Cài đặt.', banBy: 'Chặn bởi {who} · {d}', banNote: 'Thầy cô: bấm Chặn (2 lần) nếu tên người chơi không phù hợp. Người bị chặn vẫn dùng tài khoản được nhưng không chơi Nông trại được.', bansNote: 'Bỏ chặn sẽ đổi tên cũ thành một tên đơn giản.', ipaT: 'Cách phát âm (giọng Anh)', cropsHere: 'Cây trồng được ở khu này', cropsHigher: 'Cần khu cao hơn: {list}', zoneUp: 'từ Khu {n}', notHere: 'Không trồng được ở đây: {list}', noCropHere: 'Hạt trong túi không trồng được ở {area}: {list}. Mua hạt khác ở Shop Hạt Giống nhé.', tWorth: 'Tài sản', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tLevel: 'Cấp độ', tCoins: 'Xu', lvShort: 'Cấp {n}', cefrNone: 'Chưa có', tStreak: 'Chuỗi ngày',
     visit: 'Thăm', you: 'Bạn', rankEmpty: 'Chưa có ai trên bảng.', rankErr: 'Chưa tải được bảng xếp hạng.',
     visiting: 'Nông trại của {name}', goHome: 'Về nhà',
     setT: 'Cài đặt', sound: 'Âm thanh', motion: 'Giảm chuyển động',
@@ -123,7 +123,7 @@
     fsD: 'Safari trên iPhone không cho trang web phóng to hết màn hình, nên thanh địa chỉ vẫn còn. Muốn chơi toàn màn hình thì thêm nông trại vào màn hình chính:',
     fsSteps: ['Bấm nút Chia sẻ (ô vuông có mũi tên lên) trên thanh của Safari.', 'Kéo xuống, chọn “Thêm vào MH chính” (Add to Home Screen), rồi bấm “Thêm”.', 'Mở nông trại bằng biểu tượng Pollan mới trên màn hình chính: game sẽ chiếm cả màn hình.'],
     fsNote: 'Lần đầu mở từ biểu tượng, bạn đăng nhập lại 1 lần rồi vào Nông trại từ menu. Xoay ngang điện thoại để thấy rộng hơn.', fsOk: 'Đã hiểu',
-    min: '{n} phút', hr: '{n} giờ', hrmin: '{h} giờ {m} phút', labelShop: 'Shop Hạt Giống', labelBarn: 'Chuồng', labelBoard: 'Bảng Tin', labelHouse: 'Nhà', labelRest: 'Nhà Bếp', labelStall: 'Quầy Đồ Ăn', labelMap: 'Bản đồ', guideT: 'Biển chỉ đường', guideLead: 'Mũi tên chỉ hướng đi từ ngã tư này. Bấm “Đi” để đi tới nơi đó.', goBtn: 'Đi', steps: '{n} bước', aGuide: 'Xem biển chỉ đường', aStreet: 'Đọc tên đường', aMapB: 'Xem bản đồ', mapT: 'Bản đồ nông trại', mapLead: 'Bấm vào một nơi trên bản đồ để đi tới đó.', youHere: 'Bạn đang ở đây', nextJob: 'Việc tiếp theo', dich: 'Dịch', dichHide: 'Ẩn', dirAria: 'Chỉ đường', dirClose: 'Đóng chỉ đường', dUp: 'Phía trên', dDown: 'Phía dưới', dLeft: 'Bên trái', dRight: 'Bên phải', aStall: 'Quầy Đồ Ăn', stallT: 'Quầy Đồ Ăn', stallNote: 'Bán món đã nấu ở đây. Món ăn bán được nhiều xu hơn nông sản.', stallEmpty: 'Chưa có món nào để bán. Nấu món ở Nhà Bếp trước nhé.', stallSub: '{n} món chờ bán', goStall: 'Đến Quầy Đồ Ăn', goKitchen: 'Đến Nhà Bếp', qStall: 'Bạn có món đã nấu: mang ra Quầy Đồ Ăn để bán', cookedGo: 'Món đã nấu: {n}. Bán ở Quầy Đồ Ăn bên cạnh.'
+    min: '{n} phút', hr: '{n} giờ', hrmin: '{h} giờ {m} phút', sec: '{n} giây', minsec: '{m} phút {s} giây', labelShop: 'Shop Hạt Giống', labelBarn: 'Chuồng', labelBoard: 'Bảng Tin', labelHouse: 'Nhà', labelRest: 'Nhà Bếp', labelStall: 'Quầy Đồ Ăn', labelMap: 'Bản đồ', guideT: 'Biển chỉ đường', guideLead: 'Mũi tên chỉ hướng đi từ ngã tư này. Bấm “Đi” để đi tới nơi đó.', goBtn: 'Đi', steps: '{n} bước', aGuide: 'Xem biển chỉ đường', aStreet: 'Đọc tên đường', aMapB: 'Xem bản đồ', mapT: 'Bản đồ nông trại', mapLead: 'Bấm vào một nơi trên bản đồ để đi tới đó.', youHere: 'Bạn đang ở đây', nextJob: 'Việc tiếp theo', dich: 'Dịch', dichHide: 'Ẩn', dirAria: 'Chỉ đường', dirClose: 'Đóng chỉ đường', dUp: 'Phía trên', dDown: 'Phía dưới', dLeft: 'Bên trái', dRight: 'Bên phải', aStall: 'Quầy Đồ Ăn', stallT: 'Quầy Đồ Ăn', stallNote: 'Bán món đã nấu ở đây. Món ăn bán được nhiều xu hơn nông sản.', stallEmpty: 'Chưa có món nào để bán. Nấu món ở Nhà Bếp trước nhé.', stallSub: '{n} món chờ bán', goStall: 'Đến Quầy Đồ Ăn', goKitchen: 'Đến Nhà Bếp', qStall: 'Bạn có món đã nấu: mang ra Quầy Đồ Ăn để bán', cookedGo: 'Món đã nấu: {n}. Bán ở Quầy Đồ Ăn bên cạnh.'
   };
   var EN = {
     mapLabel: 'Farm map. Use the joystick, the arrow keys or WASD to walk, the E key or the big button to act.',
@@ -155,7 +155,7 @@
     newWordT: '+1 New word', plantNow: 'Plant', allLearned: 'You have learnt every word in this area. Your crop grows as usual!', plusWord: '+1 word',
     restT: 'Kitchen', restNote: 'Cook your crops into dishes. Take them to the Food stall next door: dishes sell for more coins than crops.', basketT: 'Crop basket', basketEmpty: 'The basket is empty. Harvest crops to fill it.',
     readyT: 'Ready to sell', menuT: 'Menu', cook: 'Cook', sellN: 'Sell {n}', cooked: 'Cooked {dish}', sold: 'Sold {n} {dish}: +{c} coins', dishLocked: 'Opens with Area {n}',
-    boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tabBans: 'Banned', banBtn: 'Ban', unbanBtn: 'Unban', banReason: 'Inappropriate name', banT: 'This account can’t play the Word Farm', banD: 'A teacher blocked the character “{name}” because of its name. The account still works for the rest of the site. Ask your teacher to unblock it.', banDone: 'Banned “{name}”. This account can’t play the Word Farm until it is unbanned.', banErr: 'Couldn’t ban. Please try again.', banStaff: 'Admin accounts and your own can’t be banned.', bansEmpty: 'Nobody is banned.', unbanDone: 'Unbanned. The old name was replaced with a plain one; they can rename in Settings.', banBy: 'Banned by {who} · {d}', banNote: 'Staff: tap Ban (twice) if a player’s name is inappropriate. A banned account still works but can’t play the Word Farm.', bansNote: 'Unbanning replaces the old name with a plain one.', ipaT: 'Pronunciation (British)', tWorth: 'Assets', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tLevel: 'Level', tCoins: 'Coins', lvShort: 'Lv {n}', cefrNone: 'None yet', tStreak: 'Streak',
+    boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tabBans: 'Banned', banBtn: 'Ban', unbanBtn: 'Unban', banReason: 'Inappropriate name', banT: 'This account can’t play the Word Farm', banD: 'A teacher blocked the character “{name}” because of its name. The account still works for the rest of the site. Ask your teacher to unblock it.', banDone: 'Banned “{name}”. This account can’t play the Word Farm until it is unbanned.', banErr: 'Couldn’t ban. Please try again.', banStaff: 'Admin accounts and your own can’t be banned.', bansEmpty: 'Nobody is banned.', unbanDone: 'Unbanned. The old name was replaced with a plain one; they can rename in Settings.', banBy: 'Banned by {who} · {d}', banNote: 'Staff: tap Ban (twice) if a player’s name is inappropriate. A banned account still works but can’t play the Word Farm.', bansNote: 'Unbanning replaces the old name with a plain one.', ipaT: 'Pronunciation (British)', cropsHere: 'Crops you can plant here', cropsHigher: 'Need a higher area: {list}', zoneUp: 'Area {n} and up', notHere: 'Can’t be planted here: {list}', noCropHere: 'The seeds in your bag can’t be planted in {area}: {list}. Buy other seeds at the Seed shop.', tWorth: 'Assets', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tLevel: 'Level', tCoins: 'Coins', lvShort: 'Lv {n}', cefrNone: 'None yet', tStreak: 'Streak',
     visit: 'Visit', you: 'You', rankEmpty: 'Nobody is on the board yet.', rankErr: 'Could not load the leaderboard.',
     visiting: '{name}\'s farm', goHome: 'Go home',
     setT: 'Settings', sound: 'Sound', motion: 'Reduce motion',
@@ -233,7 +233,7 @@
     fsD: 'Safari on iPhone does not let a web page fill the whole screen, so the address bar stays. To play full screen, add the farm to your Home Screen:',
     fsSteps: ['Tap the Share button (a square with an arrow pointing up) in Safari\'s bar.', 'Scroll down, choose “Add to Home Screen”, then tap “Add”.', 'Open the farm from the new Pollan icon on your Home Screen: the game fills the whole screen.'],
     fsNote: 'The first time you open it from the icon, log in once more, then open the farm from the menu. Turn your phone sideways to see more.', fsOk: 'Got it',
-    min: '{n} min', hr: '{n} h', hrmin: '{h} h {m} min', labelShop: 'Seed shop', labelBarn: 'Barn', labelBoard: 'Notice board', labelHouse: 'Home', labelRest: 'Kitchen', labelStall: 'Food stall', labelMap: 'Map', guideT: 'Signpost', guideLead: 'The arrows show the way from this crossroads. Press “Go” to walk there.', goBtn: 'Go', steps: '{n} steps', aGuide: 'Read the signpost', aStreet: 'Read the street name', aMapB: 'Look at the map', mapT: 'Farm map', mapLead: 'Tap a place on the map to walk there.', youHere: 'You are here', nextJob: 'Next job', dich: 'Vietnamese', dichHide: 'Hide', dirAria: 'Directions', dirClose: 'Close directions', dUp: 'Up', dDown: 'Down', dLeft: 'Left', dRight: 'Right', aStall: 'Food stall', stallT: 'Food stall', stallNote: 'Sell your cooked dishes here. Dishes sell for more coins than crops.', stallEmpty: 'Nothing to sell yet. Cook a dish in the kitchen first.', stallSub: '{n} dishes to sell', goStall: 'Go to the food stall', goKitchen: 'Go to the kitchen', qStall: 'You have cooked dishes: sell them at the Food stall', cookedGo: 'Cooked dishes: {n}. Sell them at the Food stall next door.'
+    min: '{n} min', hr: '{n} h', hrmin: '{h} h {m} min', sec: '{n} s', minsec: '{m} min {s} s', labelShop: 'Seed shop', labelBarn: 'Barn', labelBoard: 'Notice board', labelHouse: 'Home', labelRest: 'Kitchen', labelStall: 'Food stall', labelMap: 'Map', guideT: 'Signpost', guideLead: 'The arrows show the way from this crossroads. Press “Go” to walk there.', goBtn: 'Go', steps: '{n} steps', aGuide: 'Read the signpost', aStreet: 'Read the street name', aMapB: 'Look at the map', mapT: 'Farm map', mapLead: 'Tap a place on the map to walk there.', youHere: 'You are here', nextJob: 'Next job', dich: 'Vietnamese', dichHide: 'Hide', dirAria: 'Directions', dirClose: 'Close directions', dUp: 'Up', dDown: 'Down', dLeft: 'Left', dRight: 'Right', aStall: 'Food stall', stallT: 'Food stall', stallNote: 'Sell your cooked dishes here. Dishes sell for more coins than crops.', stallEmpty: 'Nothing to sell yet. Cook a dish in the kitchen first.', stallSub: '{n} dishes to sell', goStall: 'Go to the food stall', goKitchen: 'Go to the kitchen', qStall: 'You have cooked dishes: sell them at the Food stall', cookedGo: 'Cooked dishes: {n}. Sell them at the Food stall next door.'
   };
   var EN_STATIC = {
     title: 'Word farm', brandSub: 'English centre', navAbout: 'About', navProgrammes: 'Programmes', navApproach: 'Our approach',
@@ -319,11 +319,12 @@
   function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return dayStr(d); }
   function fmtNum(n) { return Math.round(n).toLocaleString(lang === 'en' ? 'en-US' : 'de-DE'); }
   function secs(ms) { var x = Math.max(1, Math.ceil(ms / 1000)); return Math.floor(x / 60) + ':' + pad(x % 60); }
-  function fmtDur(ms) {   // game time: 1 game hour is 30 real seconds
-    var m = Math.max(1, Math.ceil(ms / 500));
-    if (m < 60) return t('min', { n: m });
-    var hh = Math.floor(m / 60), mm = m % 60;
-    return mm ? t('hrmin', { h: hh, m: mm }) : t('hr', { n: hh });
+  function fmtDur(ms) {   // real time, as on a clock: 45 giây, 2 phút, 1 phút 30 giây
+    var x = Math.max(1, Math.ceil(ms / 1000));
+    if (x < 60) return t('sec', { n: x });
+    var m = Math.floor(x / 60), r = x % 60;
+    if (m >= 60) { var hh = Math.floor(m / 60), mm = m % 60; return mm ? t('hrmin', { h: hh, m: mm }) : t('hr', { n: hh }); }
+    return r ? t('minsec', { m: m, s: r }) : t('min', { n: m });
   }
   var ICON = {
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -586,6 +587,8 @@
   function cropDef(id) { id = OLD_CROP[id] || id; return CROPS.filter(function (c) { return c.id === id; })[0] || CROPS[0]; }
   function animalDef(id) { return ANIMALS.filter(function (c) { return c.id === id; })[0] || ANIMALS[0]; }
   function isOpen(d) { return !d.area || unlocked(d.area); }
+  function canHere(c, ai) { return (c.area || 0) <= (ai > 0 ? ai : 0); }   // a crop grows in its own area and the ones after it
+  function cropsHere(ai) { return CROPS.filter(function (c) { return canHere(c, ai); }); }
   function cropName(c) { return lang === 'en' ? c.en : c.vi + ' (' + c.en + ')'; }
   function dishName(d) { return lang === 'en' ? d.en : d.vi + ' (' + d.en + ')'; }
   function productName(a) { return lang === 'en' ? a.pen : a.pvi + ' (' + a.pen + ')'; }
@@ -935,6 +938,7 @@
     { vi: 'Cô Duyên', en: 'Ms Duyên', kind: 'teacher', look: { skin: SKIN[1], hair: DARK, style: 'bun', glasses: true, shirt: '#D9534F', bottom: '#33384A' } },
     { vi: 'Cô Huyền', en: 'Ms Huyền', kind: 'teacher', look: { skin: SKIN[2], hair: BLACK, style: 'pony', shirt: '#4A90E2', skirt: true, bottom: '#E9E4D8', book: '#F2A93B' } },
     { vi: 'Cô Mai', en: 'Ms Mai', kind: 'teacher', look: { skin: SKIN[0], hair: BLACK, style: 'long', shirt: '#F28CB1', skirt: true, bottom: '#5B4A7A' } },
+    { vi: 'Thầy Duy', en: 'Mr Duy', kind: 'teacher', look: { skin: SKIN[2], hair: BLACK, style: 'short', shirt: '#7B4FD6', bottom: '#2E2E2E', book: '#2FA3A3' } },
     { vi: 'Chú bảo vệ', en: 'The guard', kind: 'guard', look: { skin: SKIN[3], cap: '#2B3A67', shirt: '#7FA7C9', shirtD: '#5F86A8', bottom: '#2B3A67', badge: true } },
     { vi: 'Cô lao công', en: 'The cleaner', kind: 'cleaner', look: { skin: SKIN[1], scarf: '#E9A23B', shirt: '#5B9E5B', apron: '#BFE3F2', skirt: true, bottom: '#3E5F3E', broom: true } }
   ];
@@ -999,7 +1003,8 @@
     [['Learning is a game. Let’s play!', 'Học cũng là chơi. Cùng chơi nào!'], ['Guess my favourite fruit. It is yellow and long!', 'Đoán xem cô thích quả gì? Nó màu vàng và dài!']],
     [['Slow is fine. Say it clearly.', 'Nói chậm cũng được, miễn là rõ nhé.'], ['Listen for the stress: ba-NA-na!', 'Nghe trọng âm nhé: ba-NA-na!']],
     [['Once upon a time, there was a little penguin…', 'Ngày xửa ngày xưa, có một chú chim cánh cụt nhỏ…'], ['Tell me a story with three new words.', 'Kể cô nghe một câu chuyện có ba từ mới nhé.']],
-    [['How are you today?', 'Hôm nay em thế nào?'], ['Answer in a full sentence: "I am happy."', 'Trả lời bằng câu đầy đủ nhé: "I am happy."']]
+    [['How are you today?', 'Hôm nay em thế nào?'], ['Answer in a full sentence: "I am happy."', 'Trả lời bằng câu đầy đủ nhé: "I am happy."']],
+    [['Let’s learn five new words today!', 'Hôm nay mình học năm từ mới nhé!'], ['Use English every day, even one sentence.', 'Ngày nào cũng dùng tiếng Anh nhé, một câu thôi cũng được.']]
   ];
   /* a quick hello when the farmer walks past */
   var GREET = [['Hi!', 'Chào {you}!'], ['Hello there!', 'Xin chào!'], ['Nice to see you!', 'Gặp {you} vui quá!'], ['Have fun!', 'Chơi vui nhé!'], ['Keep it up!', 'Cố lên nhé!'], ['Hi, little farmer!', 'Chào bác nông dân nhí!']];
@@ -1559,11 +1564,13 @@
   }
   /* sowing is how new words are learnt: one new word from the plot's area for every seed */
   function openSow(it) {
-    var kinds = CROPS.filter(function (c) { return farm.bag[c.id] > 0; });
-    if (!kinds.length) { sfx('wrong'); return needSeeds(); }   // seeds are bought at the Seed Shop only: walk there
+    var inBag = CROPS.filter(function (c) { return farm.bag[c.id] > 0; }), kinds = inBag.filter(function (c) { return canHere(c, it.area); }), notHere = inBag.filter(function (c) { return !canHere(c, it.area); });
+    if (!inBag.length) { sfx('wrong'); return needSeeds(); }   // seeds are bought at the Seed Shop only: walk there
+    if (!kinds.length) { sfx('wrong'); return toast(t('noCropHere', { area: areaName(it.area), list: notHere.map(function (c) { return cropName(c) + ': ' + t('zoneUp', { n: c.area + 1 }); }).join('; ') })); }
     openPanel(t('sowT'), areaName(it.area) + ' · ' + AR(it.area).cefr, function (body) {
       body.appendChild(h('p', { 'class': 'pn-note' + (it.area === -2 ? ' gr-today' : ''), text: t(it.area === -2 ? 'gfSow' : 'sowNote') }));
       if (it.area === -1) body.appendChild(h('p', { 'class': 'pn-note', text: t('littleSow') }));
+      if (notHere.length) body.appendChild(h('p', { 'class': 'pn-note not-here', text: '🔒 ' + t('notHere', { list: notHere.map(function (c) { return cropName(c) + ': ' + t('zoneUp', { n: c.area + 1 }); }).join('; ') }) }));
       body.appendChild(h('ul', { 'class': 'rows' }, kinds.map(function (c) {
         return h('li', { 'class': 'row' }, [iconImg(A.icon(c.id, 'seedbag')), h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: cropName(c) }), facts([[t('sdHave'), String(farm.bag[c.id])], [t('sdTime'), fmtDur(c.min * 60000)], [t('sdSell'), t('xuN', { n: c.sell })], [t('sdProfit'), '+' + t('xuN', { n: c.sell - c.cost }), 'g']])]),
           h('button', { type: 'button', 'class': 'gbuy', text: t('plantBtn'), onclick: function () { closePanel(); sow(it, c.id); } })]);
@@ -2573,6 +2580,14 @@
     A.fields.forEach(function (f) {
       var ai = f.area, lockd = !unlocked(ai, c.farm, c.prog), pos = sxy(f.sign.x, f.sign.y - 28), dueN = mode === 'play' && !lockd ? dueIn(ai).length : 0;
       var cw = areaTag(pos[0], pos[1], ai, lockd, dueN, c); fixedBoxes.push([pos[0] - cw[0] / 2, pos[1] - cw[1] / 2, pos[0] + cw[0] / 2, pos[1] + cw[1] / 2]);
+      if (!lockd && z >= 1.6 * dpr) {   // what grows here: the crop pictures (greyed until the player's level allows them)
+        var hc = cropsHere(ai), ic2 = 15 * dpr, gp = 2 * dpr, pd = 4 * dpr, sw3 = hc.length * (ic2 + gp) - gp + pd * 2, sh3 = ic2 + pd * 1.5, sx3 = pos[0] - sw3 / 2, sy3 = pos[1] + cw[1] / 2 + 2 * dpr;
+        ctx.fillStyle = 'rgba(255,248,236,.95)'; roundRect(sx3, sy3, sw3, sh3, 4 * dpr); ctx.fill(); ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#8B5A3C'; ctx.stroke();
+        ctx.imageSmoothingEnabled = true;
+        hc.forEach(function (cc, k) { var im = A.icon(cc.id, 'crop'); if (!im) return; ctx.globalAlpha = mode === 'play' && !lvOpen(LV_CROP, cc.id) ? .3 : 1; ctx.drawImage(im, sx3 + pd + k * (ic2 + gp), sy3 + pd * .75, ic2, ic2); });
+        ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;
+        fixedBoxes.push([sx3, sy3, sx3 + sw3, sy3 + sh3]);
+      }
       if (ai === -2 && gramToday()) {   // today's grammar bonus is not earned yet
         var rx = pos[0] + cw[0] / 2 - 2 * dpr, ry = pos[1] - cw[1] / 2 + 1 * dpr, pr = (calm ? 7 : 7 + Math.sin(clock * 4)) * dpr;
         ctx.fillStyle = '#E0412F'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(rx, ry, pr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -2606,10 +2621,10 @@
             ctx.fillStyle = '#5C3D00'; ctx.fillText(tx, cp[0], cp[1] + .5 * dpr); }
           return;
         }
-        var pst = plotState(s).s; if (pst === 'wilted') wiltd.push(s);
+        var psO = plotState(s), pst = psO.s; if (pst === 'wilted') wiltd.push(s);
         var wd = cr.w && WORD[cr.w], shown = wd && mode === 'play' && pst === 'growing' && revealAt[s.key] && nowT - revealAt[s.key] < REVEAL_MS;   // never while it can be asked
         var ic = A.icon(cr.c, 'crop'), is = 13 * dpr, sh = sfs + 6 * dpr;
-        var txt = shown ? (wd.en.length > 14 ? wd.en.slice(0, 13) + '…' : wd.en) : '', sw = (txt ? ctx.measureText(txt).width + 6 * dpr : 0) + is + 8 * dpr;
+        var txt = shown ? (wd.en.length > 14 ? wd.en.slice(0, 13) + '…' : wd.en) : pst === 'growing' && psO.left > 0 ? '⏱ ' + secs(psO.left) : '', sw = (txt ? ctx.measureText(txt).width + 6 * dpr : 0) + is + 8 * dpr;
         ctx.fillStyle = '#E9C58E'; roundRect(pp[0] - sw / 2, pp[1] - sh / 2, sw, sh, 3 * dpr); ctx.fill();
         ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#6B4226'; ctx.stroke();
         if (ic) { ctx.imageSmoothingEnabled = true; ctx.drawImage(ic, pp[0] - sw / 2 + 4 * dpr, pp[1] - is / 2, is, is); ctx.imageSmoothingEnabled = false; }
@@ -3322,6 +3337,12 @@
   function setCoinSub() { var s = panel.querySelector('.pn-head .sub'); if (s) s.textContent = '  ' + coinSub(); }
   function sectionTitle(text) { return h('h4', { 'class': 'pn-h4', text: text }); }
 
+  function cropsBox(ai) {   // the crops this area can grow; ones that need a higher player level are greyed with their level
+    return h('div', { 'class': 'crops-here' }, [h('p', { 'class': 'ch-t', text: t('cropsHere') }), h('div', { 'class': 'ch-list' }, cropsHere(ai).map(function (c) {
+      var lv = LV_CROP[c.id] || 1, ok = mode !== 'play' || lvOpen(LV_CROP, c.id);
+      return h('span', { 'class': 'ch' + (ok ? '' : ' off') }, [iconImg(A.icon(c.id, 'crop'), 22), h('span', { text: cropName(c) }), ok ? null : h('b', { text: t('lvShort', { n: lv }) })]);
+    })), CROPS.length > cropsHere(ai).length ? h('p', { 'class': 'ch-more', text: t('cropsHigher', { list: CROPS.filter(function (c) { return !canHere(c, ai); }).map(function (c) { return cropName(c) + ': ' + t('zoneUp', { n: c.area + 1 }); }).join('; ') }) }) : null]);
+  }
   function openBook(ai) {
     var area = AR(ai), open = ai < 0 || unlocked(ai), have = learnedIn(ai), lt = true;
     openPanel(ai < 0 ? t('littleT') + ' · ' + area.cefr : t('bookT', { n: ai + 1, cefr: area.cefr }), t('learned', { n: have, t: area.words.length }), function (body) {
@@ -3341,6 +3362,7 @@
       var due = dueIn(ai);
       body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%;margin:0 0 .7rem;min-height:48px', disabled: !due.length, text: due.length ? t('reviewDue', { n: due.length }) : t('noDue'), onclick: function () { closePanel(); startReview(due.slice(0, 15), 'review'); } }));
       if (have < area.words.length) body.appendChild(h('p', { 'class': 'pn-note', text: '🌱 ' + t('sowToLearn') }));
+      body.appendChild(cropsBox(ai));
       body.appendChild(h('ul', { 'class': 'rows' }, area.topics.map(function (tp) {
         var known = tp.words.filter(function (w) { return !!st(w); }), dueT = tp.words.filter(function (w) { return isDue(st(w)); }).length;
         var list = h('ul', { 'class': 'words-mini', hidden: true }, tp.words.map(function (w) {
