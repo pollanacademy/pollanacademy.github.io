@@ -535,6 +535,30 @@
     R(g, 25, 57, 18, 3, '#BDA9B6'); R(g, 25, 57, 18, 1, '#D6C6D0');                                    // door step
     return c;
   }
+  function marketStall() {   // the Market (Chợ Phiên): an open stall with a long striped awning, crates of produce and a hanging sign
+    var c = cv(76, 60), g = c.getContext('2d'), W1 = '#8E5E38', W2 = '#B98C5A', W0 = '#6E452A';
+    R(g, 26, 0, 24, 1, W0); R(g, 26, 0, 2, 12, W0); R(g, 48, 0, 2, 12, W0);                                 // sign frame
+    R(g, 24, 2, 28, 11, W0); R(g, 25, 3, 26, 9, '#FFE9B0');                                                  // the sign: a basket of goods
+    R(g, 31, 8, 14, 3, '#C99A65'); R(g, 32, 10, 12, 1, W1); circ(g, 34, 7, 2, '#E0412F'); circ(g, 38, 6, 2, '#F2C230'); circ(g, 42, 7, 2, '#5DAE72');
+    R(g, 4, 12, 3, 40, W0); R(g, 69, 12, 3, 40, W0); R(g, 5, 12, 1, 40, W2); R(g, 70, 12, 1, 40, W2);        // posts
+    R(g, 0, 12, 76, 3, '#B4232C'); R(g, 0, 12, 76, 1, '#E0565E');                                            // awning
+    for (var i = 0; i < 10; i++) { var col = i % 2 ? '#FFF6E0' : '#E8483F'; R(g, i * 8 - 2, 15, 8, 8, col); circ(g, i * 8 + 2, 23, 3, col); }
+    R(g, 7, 30, 62, 3, W1); R(g, 7, 30, 62, 1, W2);                                                         // back shelf
+    [[11, '#E0412F'], [19, '#F28C28'], [27, '#F2C230'], [47, '#5DAE72'], [55, '#B06AD0'], [63, '#E0412F']].forEach(function (q) { circ(g, q[0], 28, 2, q[1]); circ(g, q[0] + 3, 28, 2, q[1]); R(g, q[0] - 1, 26, 1, 1, '#FFFFFF'); });
+    R(g, 33, 24, 10, 7, '#FFFBF0'); oval(g, 36, 27, 2, 3, '#FFFBF0'); oval(g, 40, 27, 2, 3, '#D8F0EA');       // eggs in a box
+    R(g, 33, 30, 10, 1, '#C99A65');
+    R(g, 3, 36, 70, 18, W1); R(g, 3, 36, 70, 2, W2); R(g, 3, 53, 70, 1, W0);                                 // the counter
+    for (var x = 9; x < 73; x += 12) R(g, x, 38, 1, 15, W0);
+    [[6, '#E0412F', 'tomato'], [20, '#F28C28', 'carrot'], [34, '#FFE9B0', 'bread'], [48, '#5DAE72', 'melon'], [60, '#FFF9EA', 'wool']].forEach(function (q) {   // crates on the counter
+      R(g, q[0], 33, 11, 6, '#C99A65'); R(g, q[0], 33, 11, 1, '#E3BE8A'); R(g, q[0], 38, 11, 1, W1);
+      for (var k = 0; k < 3; k++) circ(g, q[0] + 2 + k * 3.5, 33, 2, q[1]);
+    });
+    R(g, 21, 31, 2, 2, '#3F8F3A'); R(g, 24, 31, 2, 2, '#3F8F3A');
+    R(g, 30, 42, 16, 8, '#FFF1C9'); R(g, 31, 43, 14, 6, '#FFE08A'); R(g, 33, 45, 10, 2, '#B4232C');              // price board
+    oval(g, 12, 56, 7, 3, '#C99A65'); R(g, 6, 50, 12, 6, '#C99A65'); R(g, 6, 50, 12, 1, '#E3BE8A'); circ(g, 9, 50, 2, '#E0412F'); circ(g, 14, 50, 2, '#F2C230');   // baskets on the ground
+    oval(g, 64, 56, 7, 3, '#C99A65'); R(g, 58, 50, 12, 6, '#C99A65'); R(g, 58, 50, 12, 1, '#E3BE8A'); circ(g, 61, 50, 2, '#5DAE72'); circ(g, 66, 50, 2, '#F28C28');
+    return c;
+  }
   function mill() {
     var c = cv(48, 80), g = c.getContext('2d');
     for (var y = 22; y < 78; y++) { var w = Math.round(10 + (y - 22) * .12); R(g, 24 - w, y, 2 * w, 1, y % 6 < 1 ? '#D8C9A8' : '#EFE3C8'); R(g, 24 + w - 3, y, 3, 1, '#D8C9A8'); }
@@ -559,7 +583,7 @@
     return c;
   });
 
-  var PROPS = { round: treeRound(), apple: treeRound('#E0412F'), orange: treeRound('#F28C28'), pine: treePine(), bush: bush(), bushF: bush('#FF6B8A'), bushY: bush('#FFD84D'), stall: stall(), rock: rock(true), rockS: rock(false), log: log(), stump: stump(), hay: hay(), crate: crate(), barrel: barrel(), wheelbarrow: wheelbarrow(), scarecrow: scarecrow(), mailbox: mailbox(), woodpile: woodpile(), bench: bench(), picnic: picnic(), stoneWell: stoneWell(), house: house(), barn: barn(), shop: shop(), board: board(), sign: signpost(), lamp: lamp(), well: well(), restaurant: restaurant(), mill: mill(), costume: costumeShop() };
+  var PROPS = { round: treeRound(), apple: treeRound('#E0412F'), orange: treeRound('#F28C28'), pine: treePine(), bush: bush(), bushF: bush('#FF6B8A'), bushY: bush('#FFD84D'), stall: stall(), market: marketStall(), rock: rock(true), rockS: rock(false), log: log(), stump: stump(), hay: hay(), crate: crate(), barrel: barrel(), wheelbarrow: wheelbarrow(), scarecrow: scarecrow(), mailbox: mailbox(), woodpile: woodpile(), bench: bench(), picnic: picnic(), stoneWell: stoneWell(), house: house(), barn: barn(), shop: shop(), board: board(), sign: signpost(), lamp: lamp(), well: well(), restaurant: restaurant(), mill: mill(), costume: costumeShop() };
 
   /* ---------- the map ---------- */
   var blocked = new Uint8Array(GW * GH), reserved = new Uint8Array(GW * GH);
@@ -590,7 +614,8 @@
     paddock: { x: 31 * T - 2, y: 25 * T, w: 7 * T, h: 6 * T },
     mill: { x: 23 * T + 4, y: 36 * T, w: 48, h: 80 },
     well: { x: 41 * T + 4, y: 38 * T, w: 30, h: 32 },
-    costume: { x: 3 * T + 8, y: 28 * T - 4, w: 68, h: 60 }
+    costume: { x: 3 * T + 8, y: 28 * T - 4, w: 68, h: 60 },
+    market: { x: 9 * T, y: 28 * T - 4, w: 76, h: 60 }
   };
   var spawn = { x: SPOTS.house.x + 42, y: SPOTS.house.y + 92 };
 
@@ -610,6 +635,7 @@
   var RS = SPOTS.restaurant; mark(blocked, RS.x + 6, RS.y + 30, RS.w - 12, RS.h - 34);
   var FS = SPOTS.stall; mark(blocked, FS.x + 2, FS.y + 32, FS.w - 4, FS.h - 34);
   var CS = SPOTS.costume; mark(blocked, CS.x + 4, CS.y + 34, CS.w - 8, CS.h - 36);
+  var MS = SPOTS.market; mark(blocked, MS.x + 3, MS.y + 36, MS.w - 6, MS.h - 38);
   var ML = SPOTS.mill; mark(blocked, ML.x + 12, ML.y + 44, ML.w - 24, ML.h - 46);
   var BD = SPOTS.board; mark(blocked, BD.x + 4, BD.y + 32, 6, 8); mark(blocked, BD.x + 27, BD.y + 32, 6, 8);
   var WL = SPOTS.well; mark(blocked, WL.x + 3, WL.y + 18, 24, 12);
@@ -622,7 +648,7 @@
     [S.x + 10, S.y + S.h - 2, 48, 6], [B.x + 28, B.y + B.h - 2, 28, 33 * T - B.y - B.h + 2],
     [RS.x + 30, RS.y + RS.h - 2, 24, 8], [RS.x + 50, RS.y + RS.h, 28 * T - RS.x - 50, 8],
     [FS.x + 12, FS.y + FS.h - 2, 20, 10], [FS.x + 12, RS.y + RS.h, RS.x + 40 - FS.x - 12, 8],
-    [B.x + B.w - 2, P.gate.y + 4, P.x - B.x - B.w + 4, 24], [CS.x + 26, CS.y + CS.h - 2, 16, 33 * T - CS.y - CS.h + 2]];
+    [B.x + B.w - 2, P.gate.y + 4, P.x - B.x - B.w + 4, 24], [CS.x + 26, CS.y + CS.h - 2, 16, 33 * T - CS.y - CS.h + 2], [MS.x + 30, MS.y + MS.h - 2, 16, 33 * T - MS.y - MS.h + 2]];
 
   /* places trees and flowers may not go (a tree's leaves reach up, so keep more room below a road) */
   ROADS.forEach(function (r) { mark(reserved, r[0] - T, r[1] - T, r[2] + 2 * T, r[3] + 2 * T + 20); });
@@ -646,6 +672,7 @@
   addProp('restaurant', RS.x + 42, RS.y + RS.h);
   addProp('stall', FS.x + 22, FS.y + FS.h);
   addProp('costume', CS.x + 34, CS.y + CS.h);
+  addProp('market', MS.x + 38, MS.y + MS.h);
   addProp('mill', ML.x + 24, ML.y + ML.h);
   addProp('well', WL.x + 15, WL.y + WL.h);
   FIELDS.forEach(function (f) { props.push({ kind: 'sign', img: PROPS.sign, x: f.sign.x, y: f.sign.y + 2, field: f.area }); });
@@ -801,6 +828,16 @@
     watermelon: function (c, x, y) { oval(c, x, y - 3, 5, 3, '#2F8F3A'); R(c, x - 3, y - 5, 1, 5, '#6CC24A'); R(c, x, y - 6, 1, 6, '#6CC24A'); R(c, x + 3, y - 5, 1, 4, '#6CC24A'); R(c, x - 2, y - 5, 1, 1, '#B9F0A0'); }
   };
   /* dishes from the restaurant: x, y = the middle of the plate */
+  /* animal products for the bag and the market: x, y = the middle of the item's base */
+  var GOOD_ART = {
+    egg: function (x, cx, by) { oval(x, cx, by + 5, 7, 2, 'rgba(0,0,0,.15)'); oval(x, cx, by - 3, 7, 9, '#D9CFB8'); oval(x, cx, by - 3, 6, 8, '#FFFBF0'); R(x, cx - 3, by - 8, 2, 3, '#FFFFFF'); },
+    duckegg: function (x, cx, by) { oval(x, cx, by + 5, 7, 2, 'rgba(0,0,0,.15)'); oval(x, cx, by - 3, 7, 9, '#8DB8AE'); oval(x, cx, by - 3, 6, 8, '#D8F0EA'); R(x, cx - 3, by - 8, 2, 3, '#F2FBF8'); [[2, -1], [-2, 2], [1, -6], [3, 3], [-1, -3]].forEach(function (q) { R(x, cx + q[0], by + q[1], 1, 1, '#6F9A90'); }); },
+    truffle: function (x, cx, by) { oval(x, cx, by + 5, 8, 2, 'rgba(0,0,0,.15)'); oval(x, cx, by - 1, 8, 6, '#2E1D12'); oval(x, cx - 1, by - 2, 7, 5, '#4E3220'); [[-4, -4], [2, -5], [4, -1], [-2, 0], [0, -3], [-5, 0]].forEach(function (q) { R(x, cx + q[0], by + q[1], 2, 1, '#7A5236'); }); R(x, cx - 3, by - 6, 3, 1, '#8C6444'); },
+    wool: function (x, cx, by) { oval(x, cx, by + 5, 9, 2, 'rgba(0,0,0,.15)'); [[-5, 0, 5], [5, 0, 5], [0, -4, 6], [0, 1, 6]].forEach(function (q) { oval(x, cx + q[0], by + q[1], q[2], q[2] - 1, '#D9CFB8'); });
+      [[-5, 0, 4], [5, 0, 4], [0, -4, 5], [0, 1, 5]].forEach(function (q) { oval(x, cx + q[0], by + q[1], q[2], q[2] - 1, '#FFF9EA'); }); R(x, cx - 4, by - 3, 3, 1, '#E8DFC9'); R(x, cx + 2, by - 6, 3, 1, '#E8DFC9'); R(x, cx + 1, by + 1, 4, 1, '#E8DFC9'); R(x, cx - 7, by + 1, 3, 1, '#E8DFC9'); },
+    milk: function (x, cx, by) { oval(x, cx, by + 5, 6, 2, 'rgba(0,0,0,.15)'); R(x, cx - 5, by - 9, 10, 15, '#AFC2CE'); R(x, cx - 4, by - 8, 8, 13, '#FFFFFF'); R(x, cx - 3, by - 13, 6, 5, '#AFC2CE'); R(x, cx - 2, by - 12, 4, 4, '#FFFFFF');
+      R(x, cx - 3, by - 15, 6, 3, '#2F6FD0'); R(x, cx - 3, by - 15, 6, 1, '#5A93E6'); R(x, cx - 4, by - 4, 8, 5, '#8FC3F0'); R(x, cx - 2, by - 3, 4, 3, '#FFFFFF'); R(x, cx - 3, by - 7, 1, 2, '#F2F6F9'); }
+  };
   var DISH_ART = {
     salad: function (c, x, y) { circ(c, x, y - 2, 6, '#5DB54A'); circ(c, x - 2, y - 3, 3, '#7CCB5B'); [[-3, -1], [2, -4], [3, 0], [-1, -5]].forEach(function (p) { R(c, x + p[0], y + p[1], 2, 2, '#D8345F'); }); },
     bread: function (c, x, y) { oval(c, x, y - 2, 8, 4, '#C98A3F'); oval(c, x, y - 3, 7, 3, '#E2A85A'); [-4, 0, 4].forEach(function (d) { R(c, x + d, y - 5, 2, 1, '#F3CE8A'); }); },
@@ -929,6 +966,7 @@
     var c = cv(48, 48), x = c.getContext('2d');
     x.translate(8, 8);
     if (what === 'animal') drawAnimal(x, kind, 15, 26, 1, 0);
+    else if (what === 'good') (GOOD_ART[kind] || GOOD_ART.egg)(x, 16, 22);
     else if (what === 'dish') { oval(x, 16, 25, 9, 3, '#D9D2C2'); oval(x, 16, 24, 8, 3, '#FFFFFF'); (DISH_ART[kind] || DISH_ART.salad)(x, 16, 22); }
     else if (what === 'seedbag') { R(x, 9, 8, 14, 18, '#C99A65'); R(x, 10, 9, 12, 16, '#E9D2A6'); R(x, 9, 6, 14, 3, '#8E5E38'); (CROP_ART[kind] || CROP_ART.radish)(x, 16, 22); }
     else { x.save(); x.translate(2, 2); (CROP_ART[kind] || CROP_ART.radish)(x, 14, 24); x.restore(); }
