@@ -832,6 +832,10 @@
     .vol-miss{grid-column:1/-1;margin:0;font-size:.8rem}
     /* long names wrap onto a second line instead of ending in … */
     .mk-who>span:not(.rk-av),.rk-nm{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;text-align:left}
+    /* levels have no top: a 3- or 4-digit level gets a smaller number so it stays inside the star */
+    .lvstar.lv3 b{font-size:.78rem;letter-spacing:-.03em}.lvstar.lv4 b{font-size:.62rem;letter-spacing:-.04em}
+    .lvstar.big.lv3 b{font-size:1.2rem}.lvstar.big.lv4 b{font-size:.98rem}
+    .lvstar.huge.lv3 b{font-size:1.6rem}.lvstar.huge.lv4 b{font-size:1.3rem}
   </style>
 </head>
 <body class="farm-page">
@@ -905,6 +909,6 @@
   <script src="audio/staff/times.js?v=20261212a" defer></script>
   <script src="farm-art.js?v=20261212a" defer></script>
   <script src="pixel-icons.js?v=20261212a" defer></script>
-  <script src="garden.js?v=20261225b" defer></script>
+  <script src="garden.js?v=20261225c" defer></script>
 </body>
 </html>

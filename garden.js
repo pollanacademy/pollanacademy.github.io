@@ -660,9 +660,9 @@
   /* ---------- levels: XP from farm work and learning; each level opens more seeds and animals ---------- */
   var LV_CROP = { radish: 1, wheat: 1, potato: 2, carrot: 3, bean: 4, sunflower: 5, corn: 6, watermelon: 7 };
   var LV_ANIMAL = { chicken: 2, duck: 4, pig: 6, sheep: 8, cow: 10 };
-  var MAX_LV = 30, lvEl = null, lvStar = null, xpFill = null, xpText = null;
+  var MAX_LV = Infinity, lvEl = null, lvStar = null, xpFill = null, xpText = null;
   var STAR_SVG = PX.star ? PX.star.replace(' width="24" height="24"', '') : '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 L62.5 35.5 L95.5 38 L70 59.5 L78.5 92 L50 74.5 L21.5 92 L30 59.5 L4.5 38 L37.5 35.5 Z" fill="#FFD23F" stroke="#7A4A00" stroke-width="7" stroke-linejoin="round"/><path d="M50 19 L58 39.5 L79 41.5" fill="none" stroke="#FFF2A6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function lvNeed(l) { return 15 + 10 * (l - 1); }   // XP to go from level l to l + 1
+  function lvNeed(l) { return 15 + 10 * (l - 1); }   // XP to go from level l to l + 1: each level needs more than the last, and there is no top level
   function lvInfo(xp) { var l = 1, x = xp || 0; while (l < MAX_LV && x >= lvNeed(l)) { x -= lvNeed(l); l++; } return { l: l, x: x, need: lvNeed(l) }; }
   function level(f) { f = f || farm; return lvInfo(f ? f.xp : 0).l; }
   /* ---------- costumes (skins): bought with coins one after another; only the one being worn gives its perk ---------- */
@@ -698,9 +698,10 @@
     ANIMALS.forEach(function (a) { if (LV_ANIMAL[a.id] === l) out.push(lang === 'en' ? a.en : a.vi); });
     return out;
   }
+  function lvDigits(l) { return l >= 1000 ? ' lv4' : l >= 100 ? ' lv3' : ''; }   // a smaller number when it has 3 or 4 digits
   function hudLevel() {   // the star shows the level; the bar under the name shows XP to the next level
     if (!lvEl || !me) return;
-    var li = lvInfo(farm ? farm.xp : 0), l = li.l; lvEl.textContent = String(l);
+    var li = lvInfo(farm ? farm.xp : 0), l = li.l; lvEl.textContent = String(l); lvStar.classList.toggle('lv3', l >= 100 && l < 1000); lvStar.classList.toggle('lv4', l >= 1000);
     if (xpFill) { xpFill.style.width = (l < MAX_LV ? Math.round(100 * li.x / li.need) : 100) + '%'; xpText.textContent = l < MAX_LV ? li.x + ' / ' + li.need : 'MAX'; }
     lvStar.setAttribute('aria-label', t('lvStarL', { n: l }));
     meBtn.setAttribute('aria-label', me.name + ' · ' + t('lvT', { n: l }));
@@ -716,10 +717,10 @@
   function openLevel() {   // tapping the star: level, XP still needed, what opens next and how to earn XP
     var li = lvInfo(farm ? farm.xp : 0), l = li.l;
     openPanel(t('lvT', { n: l }), l < MAX_LV ? t('lvXP', { x: li.x, need: li.need }) : t('lvMax'), function (body) {
-      body.appendChild(h('div', { 'class': 'lvhero' }, [h('span', { 'class': 'lvstar big', 'aria-hidden': 'true', html: STAR_SVG + '<b>' + l + '</b>' }),
+      body.appendChild(h('div', { 'class': 'lvhero' }, [h('span', { 'class': 'lvstar big' + lvDigits(l), 'aria-hidden': 'true', html: STAR_SVG + '<b>' + l + '</b>' }),
         h('div', { 'class': 'lvhero-r' }, [xpBar(li, true), h('p', { text: l < MAX_LV ? t('lvLeft', { n: li.need - li.x, l: l + 1 }) : t('lvMax') })])]));
       var nl = 0, items = [];
-      for (var k = l + 1; k <= MAX_LV && !nl; k++) { items = unlockItems(k); if (items.length) nl = k; }
+      for (var k = l + 1; k <= Math.max(l + 1, 100) && !nl; k++) { items = unlockItems(k); if (items.length) nl = k; }
       if (nl) { body.appendChild(sectionTitle(t('lvNextT', { n: nl }))); body.appendChild(unlockList(items)); }
       else body.appendChild(h('p', { 'class': 'pn-note', text: t('lvNone') }));
       body.appendChild(sectionTitle(t('lvAreasT')));   // each area's level badge and what it still needs (these were on the map signs)
@@ -753,7 +754,7 @@
     if (!calm) for (var i = 0; i < 48; i++) conf.appendChild(h('i', { style: 'left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * .7).toFixed(2) + 's;animation-duration:' + (1.9 + Math.random() * 1.5).toFixed(2) + 's' + (i % 3 ? '' : ';border-radius:50%;width:9px;height:9px') }));
     var ok = h('button', { type: 'button', 'class': 'gbuy', text: t('lvOk'), onclick: function () { close(); } });
     var el = h('div', { 'class': 'lvup', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('lvBig') + ' ' + t('lvT', { n: l }) }, [conf, h('div', { 'class': 'lvcard' }, [
-      h('span', { 'class': 'lvstar huge', 'aria-hidden': 'true', html: STAR_SVG + '<b>' + l + '</b>' }),
+      h('span', { 'class': 'lvstar huge' + lvDigits(l), 'aria-hidden': 'true', html: STAR_SVG + '<b>' + l + '</b>' }),
       h('h3', { text: t('lvBig') }), h('p', { 'class': 'lvsub', text: t('lvT', { n: l }) }),
       h('h4', { text: t('lvGot') }),
       h('ul', { 'class': 'lvun' }, [h('li', {}, [h('span', { 'class': 'coinic', html: ICON.coin }), h('span', { text: t('lvCoins', { n: bonus }) })])].concat(items.map(function (it) { return h('li', {}, [iconImg(it.ic, 44), h('span', { text: it.name })]); }))),
