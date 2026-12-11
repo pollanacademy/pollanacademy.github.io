@@ -123,6 +123,28 @@
     .gbtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
     .gbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(60,35,15,.4)}
     .gbtn .badge{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#C2410C;color:#fff;font-size:.75rem;display:grid;place-items:center;border:2px solid #fff}
+    .gbtn .badge.bagn{background:#1A7D3D}
+    .gbtn.bump{animation:bagbump .6s ease}
+    @keyframes bagbump{0%{transform:scale(1)}30%{transform:scale(1.22) rotate(-6deg)}60%{transform:scale(.96) rotate(4deg)}100%{transform:scale(1)}}
+    .bag-grid{list-style:none;margin:.3rem 0 .9rem;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:.5rem}
+    .bag-it{display:flex;flex-direction:column;align-items:center;gap:2px;padding:.55rem .3rem;border:2px solid #E6D3B3;border-radius:12px;background:#FFFBF2;text-align:center;font-size:.8rem;line-height:1.2;color:#3B2A1A}
+    .bag-it b{font-size:1.05rem}
+    .sell-row{flex-wrap:wrap}.sell-btns{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}
+    @media (max-width:560px){.sell-btns{flex-basis:100%}.sell-btns .gbuy{flex:1}}
+    .lit-opt{margin-top:.7rem;text-align:left;font-size:.9rem;border-bottom:0}
+    .pic{display:inline-grid;place-items:center;width:84px;height:84px;font-size:56px;line-height:1;font-style:normal}
+    .pic.big{display:grid;width:128px;height:128px;font-size:90px;margin:0 auto .2rem}
+    .pic.mini{width:30px;height:30px;font-size:22px;flex:none}
+    .pic .blob{display:block;width:74%;height:74%;border-radius:50%;border:3px solid rgba(0,0,0,.2);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
+    .pic .shape{width:84%;height:84%;fill:#F2A93B;stroke:#8B5A3C;stroke-width:2.5;stroke-linejoin:round}
+    .pic.count{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:0 2px;font-size:22px}
+    .pic.count i{font-style:normal}.pic.count.n1,.pic.count.n2{font-size:38px}.pic.count.n3,.pic.count.n4{font-size:30px}
+    .pic.big.count{font-size:32px}.pic.big.count.n1,.pic.big.count.n2{font-size:56px}
+    .pic.num{font:800 1.1rem/1 'Bricolage Grotesque',system-ui,sans-serif;color:#1A7D3D;background:#E3F4E8;border-radius:8px}
+    .pic-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:.6rem 0}
+    .pic-opts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .opt.pic-opt{display:grid;place-items:center;min-height:104px;min-width:0;padding:.3rem}.pic-opt .pic{width:100%;max-width:84px;font-size:min(56px,15vw)}.pic-opt .pic.count{font-size:min(22px,5.6vw)}.pic-opt .pic.count.n1,.pic-opt .pic.count.n2{font-size:min(40px,10vw)}.pic-opt .pic.count.n3,.pic-opt .pic.count.n4{font-size:min(30px,7.5vw)}
+    @media (prefers-reduced-motion:reduce){.gbtn.bump{animation:none}}
     .gbtns{display:flex;gap:.45rem}
     .act{min-width:150px;max-width:min(260px,60vw);min-height:58px;padding:.45rem 1.1rem;border-radius:16px;border:2px solid #1D5E2C;background:#3FA34D;color:#fff;font-weight:800;font-size:1rem;line-height:1.2;cursor:pointer;box-shadow:0 4px 0 #1D5E2C;text-align:center}
     .act small{display:block;font-weight:600;font-size:.78rem;opacity:.92}
@@ -440,11 +462,11 @@
   <dialog id="panel" class="panel" aria-labelledby="pn-title"></dialog>
   <dialog id="player" aria-label="Học từ"></dialog>
 
-  <script src="words.js?v=20261212a" defer></script>
+  <script src="words.js?v=20261214a" defer></script>
   <script src="grammar.js?v=20261213a" defer></script>
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
   <script src="farm-art.js?v=20261212c" defer></script>
-  <script src="garden.js?v=20261213d" defer></script>
+  <script src="garden.js?v=20261214a" defer></script>
 </body>
 </html>

@@ -2,9 +2,60 @@
    Each word: ['English', 'nghĩa tiếng Việt', 'English example sentence.', 'part of speech', 'Câu ví dụ tiếng Việt.']
    Part of speech: n (danh từ), v (động từ), adj (tính từ), adv (trạng từ), phr (cụm từ), prep, pron, det, conj, int.
    To add your own words, copy a line into a topic (or add a new { level, topic, words } group). Levels:
-   starters, movers, flyers, ket → Khu 1 (A1–A2), pet → Khu 2 (B1), b2 → Khu 3 (B2), c1 → Khu 4, c2 → Khu 5.
+   little → Little Farm (Pre-A1, picture words for kids 3–6, see below) · starters, movers, flyers, ket → Khu 1 (A1–A2), pet → Khu 2 (B1), b2 → Khu 3 (B2), c1 → Khu 4, c2 → Khu 5.
    New words are read by the device voice; the 480 words here also have a recorded voice (audio/words). */
 window.POLLAN_WORDS = [
+  /* ---------- LITTLE FARM (Pre-A1, for kids 3–6): the 6th item is the picture ----------
+     A picture is an emoji ('🐱'), a colour ('#E53935'), a count ('3*🍎') or a shape ('shape:circle', square, rectangle, triangle, star, heart).
+     Kids hear the word and tap the right picture: no reading or typing. */
+  { level: 'little', topic: ['Colours', 'Màu sắc'], words: [
+    ['red', 'màu đỏ', '', 'adj', '', '#E53935'], ['blue', 'màu xanh dương', '', 'adj', '', '#1E88E5'], ['yellow', 'màu vàng', '', 'adj', '', '#FDD835'],
+    ['green', 'màu xanh lá', '', 'adj', '', '#43A047'], ['orange', 'màu cam', '', 'adj', '', '#FB8C00'], ['pink', 'màu hồng', '', 'adj', '', '#F48FB1'],
+    ['purple', 'màu tím', '', 'adj', '', '#8E24AA'], ['black', 'màu đen', '', 'adj', '', '#212121'], ['white', 'màu trắng', '', 'adj', '', '#FFFFFF'],
+    ['brown', 'màu nâu', '', 'adj', '', '#795548']
+  ] },
+  { level: 'little', topic: ['Numbers 1–10', 'Số đếm 1–10'], words: [
+    ['one', 'số một', '', 'n', '', '1*🍎'], ['two', 'số hai', '', 'n', '', '2*🍎'], ['three', 'số ba', '', 'n', '', '3*🍎'], ['four', 'số bốn', '', 'n', '', '4*🍎'],
+    ['five', 'số năm', '', 'n', '', '5*🍎'], ['six', 'số sáu', '', 'n', '', '6*🍎'], ['seven', 'số bảy', '', 'n', '', '7*🍎'], ['eight', 'số tám', '', 'n', '', '8*🍎'],
+    ['nine', 'số chín', '', 'n', '', '9*🍎'], ['ten', 'số mười', '', 'n', '', '10*🍎']
+  ] },
+  { level: 'little', topic: ['Shapes', 'Hình dạng'], words: [
+    ['circle', 'hình tròn', '', 'n', '', 'shape:circle'], ['square', 'hình vuông', '', 'n', '', 'shape:square'], ['triangle', 'hình tam giác', '', 'n', '', 'shape:triangle'],
+    ['rectangle', 'hình chữ nhật', '', 'n', '', 'shape:rectangle'], ['star', 'ngôi sao', '', 'n', '', 'shape:star'], ['heart', 'trái tim', '', 'n', '', 'shape:heart']
+  ] },
+  { level: 'little', topic: ['Animals', 'Con vật'], words: [
+    ['cat', 'con mèo', '', 'n', '', '🐱'], ['dog', 'con chó', '', 'n', '', '🐶'], ['bird', 'con chim', '', 'n', '', '🐦'], ['fish', 'con cá', '', 'n', '', '🐟'],
+    ['duck', 'con vịt', '', 'n', '', '🦆'], ['cow', 'con bò', '', 'n', '', '🐄'], ['pig', 'con heo', '', 'n', '', '🐷'], ['horse', 'con ngựa', '', 'n', '', '🐴'],
+    ['rabbit', 'con thỏ', '', 'n', '', '🐰'], ['frog', 'con ếch', '', 'n', '', '🐸'], ['chicken', 'con gà', '', 'n', '', '🐔'], ['sheep', 'con cừu', '', 'n', '', '🐑']
+  ] },
+  { level: 'little', topic: ['My family', 'Gia đình'], words: [
+    ['mum', 'mẹ', '', 'n', '', '👩'], ['dad', 'bố', '', 'n', '', '👨'], ['baby', 'em bé', '', 'n', '', '👶'], ['grandma', 'bà', '', 'n', '', '👵'],
+    ['grandpa', 'ông', '', 'n', '', '👴'], ['brother', 'anh / em trai', '', 'n', '', '👦'], ['sister', 'chị / em gái', '', 'n', '', '👧']
+  ] },
+  { level: 'little', topic: ['My body', 'Cơ thể'], words: [
+    ['eye', 'mắt', '', 'n', '', '👁️'], ['ear', 'tai', '', 'n', '', '👂'], ['nose', 'mũi', '', 'n', '', '👃'], ['mouth', 'miệng', '', 'n', '', '👄'],
+    ['hand', 'bàn tay', '', 'n', '', '✋'], ['foot', 'bàn chân', '', 'n', '', '🦶'], ['leg', 'chân', '', 'n', '', '🦵'], ['tooth', 'răng', '', 'n', '', '🦷']
+  ] },
+  { level: 'little', topic: ['Food', 'Đồ ăn'], words: [
+    ['apple', 'quả táo', '', 'n', '', '🍎'], ['banana', 'quả chuối', '', 'n', '', '🍌'], ['grapes', 'quả nho', '', 'n', '', '🍇'], ['milk', 'sữa', '', 'n', '', '🥛'],
+    ['water', 'nước', '', 'n', '', '💧'], ['bread', 'bánh mì', '', 'n', '', '🍞'], ['cake', 'bánh kem', '', 'n', '', '🎂'], ['egg', 'quả trứng', '', 'n', '', '🥚'],
+    ['ice cream', 'kem', '', 'n', '', '🍦'], ['rice', 'cơm', '', 'n', '', '🍚'], ['cheese', 'phô mai', '', 'n', '', '🧀'], ['carrot', 'cà rốt', '', 'n', '', '🥕']
+  ] },
+  { level: 'little', topic: ['Toys', 'Đồ chơi'], words: [
+    ['ball', 'quả bóng', '', 'n', '', '⚽'], ['teddy bear', 'gấu bông', '', 'n', '', '🧸'], ['car', 'xe ô tô', '', 'n', '', '🚗'], ['train', 'tàu hỏa', '', 'n', '', '🚂'],
+    ['balloon', 'bóng bay', '', 'n', '', '🎈'], ['robot', 'người máy', '', 'n', '', '🤖'], ['drum', 'cái trống', '', 'n', '', '🥁'], ['boat', 'con thuyền', '', 'n', '', '⛵']
+  ] },
+  { level: 'little', topic: ['Clothes', 'Quần áo'], words: [
+    ['hat', 'cái mũ', '', 'n', '', '🧢'], ['shoes', 'đôi giày', '', 'n', '', '👟'], ['T-shirt', 'áo phông', '', 'n', '', '👕'], ['dress', 'váy đầm', '', 'n', '', '👗'],
+    ['socks', 'đôi tất', '', 'n', '', '🧦'], ['coat', 'áo khoác', '', 'n', '', '🧥']
+  ] },
+  { level: 'little', topic: ['Weather and nature', 'Thời tiết và thiên nhiên'], words: [
+    ['sun', 'mặt trời', '', 'n', '', '☀️'], ['rain', 'mưa', '', 'n', '', '🌧️'], ['cloud', 'đám mây', '', 'n', '', '☁️'], ['snow', 'tuyết', '', 'n', '', '❄️'],
+    ['moon', 'mặt trăng', '', 'n', '', '🌙'], ['tree', 'cái cây', '', 'n', '', '🌳'], ['flower', 'bông hoa', '', 'n', '', '🌸']
+  ] },
+  { level: 'little', topic: ['Feelings', 'Cảm xúc'], words: [
+    ['happy', 'vui', '', 'adj', '', '😀'], ['sad', 'buồn', '', 'adj', '', '😢'], ['angry', 'tức giận', '', 'adj', '', '😠'], ['sleepy', 'buồn ngủ', '', 'adj', '', '😴']
+  ] },
   /* ---------- STARTERS ---------- */
   { level: 'starters', topic: ['Colours', 'Màu sắc'], words: [
     ['red', 'màu đỏ', 'My ball is red.', 'adj', 'Quả bóng của em màu đỏ.'],
