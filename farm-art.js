@@ -260,32 +260,33 @@
   /* someone sitting sideways on a chair with a coffee cup: frame 0 holds the cup low, frame 1 lifts it for a sip */
   function sitterFrame(o, f) {
     var p = personFrame(o, 'right', 0), S = o.skin || '#F1C7A0', Sh = o.shirt, B = o.bottom || '#33384A', SH = o.shoes || '#3B2A1A', CUP = '#F6F2E7', COF = '#6B3F22';
-    if (o.big) {   // a little bigger: a wider back and a taller body, same head
-      var cb = cv(17, 26), gb = cb.getContext('2d'); gb.imageSmoothingEnabled = false;
-      gb.drawImage(p, 0, 0, 16, 11, 1, 3, 16, 11);   // the head
-      gb.drawImage(p, 0, 11, 16, 5, 1, 14, 16, 7);   // the body, two rows taller
-      R(gb, 5, 14, 1, 7, Sh); R(gb, 6, 14, 1, 1, Sh);   // one pixel broader across the back
-      R(gb, 5, 21, 8, 2, B); R(gb, 11, 23, 2, 2, o.skirt ? S : B); R(gb, 11, 25, 3, 1, SH);
-      if (!f) { R(gb, 9, 18, 4, 2, Sh); R(gb, 13, 18, 1, 1, S); R(gb, 13, 16, 3, 3, CUP); R(gb, 13, 16, 3, 1, COF); R(gb, 16, 17, 1, 1, CUP); }
-      else { R(gb, 10, 14, 2, 5, Sh); R(gb, 12, 13, 1, 1, S); R(gb, 12, 11, 3, 3, CUP); R(gb, 12, 11, 3, 1, COF); R(gb, 15, 12, 1, 1, CUP); }
-      return cb;
-    }
-    var c = cv(16, 24), g = c.getContext('2d');
-    g.drawImage(p, 0, 0, 16, 16, 0, 3, 16, 16);   // head and body, three rows lower
-    R(g, 5, 19, 7, 2, B); R(g, 10, 21, 2, 2, o.skirt ? S : B); R(g, 10, 23, 3, 1, SH);   // thighs forward on the seat, shins down
-    if (!f) { R(g, 8, 16, 4, 2, Sh); R(g, 12, 16, 1, 1, S); R(g, 12, 14, 3, 3, CUP); R(g, 12, 14, 3, 1, COF); R(g, 15, 15, 1, 1, CUP); }
-    else { R(g, 9, 13, 2, 4, Sh); R(g, 11, 12, 1, 1, S); R(g, 11, 10, 3, 3, CUP); R(g, 11, 10, 3, 1, COF); R(g, 14, 11, 1, 1, CUP); }
+    var big = o.big ? 1 : 0, W = 17 + big, H = 24 + 2 * big, c = cv(W, H), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    var hip = H - 6;   // the seat is at knee height: the person's hips rest on it
+    /* the chair, behind the person: a back post behind their back, the seat under their thighs, two legs to the ground */
+    var CH = '#6E452A', CS = '#8E5E38';
+    R(g, 0, hip - 11, 2, 17, CH); R(g, 0, hip - 11, 2, 1, CS);
+    R(g, 1, hip, 11 + big, 2, CS); R(g, 1, hip + 1, 11 + big, 1, CH);
+    R(g, 2, hip + 2, 1, 4, CH); R(g, 10 + big, hip + 2, 1, 4, CH);
+    /* the person: head and body above the seat, thighs along it, shins down to the ground */
+    if (big) {
+      g.drawImage(p, 0, 0, 16, 11, 2, hip - 18, 16, 11);   // the head
+      g.drawImage(p, 0, 11, 16, 5, 2, hip - 7, 16, 7);      // the body, two rows taller
+      R(g, 6, hip - 7, 1, 6, Sh); R(g, 7, hip - 7, 1, 1, Sh);   // one pixel broader across the back
+    } else g.drawImage(p, 0, 0, 16, 16, 1, hip - 16, 16, 16);
+    var kx = 11 + big;   // the knee
+    R(g, 5 + big, hip - 2, kx - 4 - big, 2, B); R(g, kx, hip - 2, 2, 6, o.skirt ? S : B); R(g, kx, hip - 2, 2, 2, B); R(g, kx, H - 1, 3, 1, SH);
+    var ay = hip - 5 - big;   // the arm with the cup
+    if (!f) { R(g, kx - 2, ay, 3, 2, Sh); R(g, kx + 1, ay, 1, 1, S); R(g, kx + 1, ay - 2, 3, 3, CUP); R(g, kx + 1, ay - 2, 3, 1, COF); R(g, kx + 4, ay - 1, 1, 1, CUP); }
+    else { R(g, kx - 1, ay - 2, 2, 3, Sh); R(g, kx + 1, ay - 2, 1, 1, S); R(g, kx + 1, ay - 4, 3, 3, CUP); R(g, kx + 1, ay - 4, 3, 1, COF); R(g, kx + 4, ay - 3, 1, 1, CUP); }   // the cup at the mouth
     return c;
   }
   function makeSitter(o) { var r = [sitterFrame(o, 0), sitterFrame(o, 1)]; return { right: r, left: r.map(mirror) }; }
   function drawSitter(c, frames, x, y, dir, f) { var im = (frames[dir] || frames.right)[f ? 1 : 0]; c.drawImage(im, x - Math.floor(im.width / 2), y - im.height); }
-  function cafeSet() {   // a little outdoor café: a striped parasol, a round table with two cups, a chair each side
+  function cafeSet() {   // a little outdoor café: a striped parasol and a round table with two cups (the chairs come with the people)
     var c = cv(56, 36), g = c.getContext('2d');
     R(g, 27, 6, 2, 26, '#7A7A7A');
     for (var i = 0; i < 7; i++) { var w = 16 + i * 6; for (var x = 0; x < w; x++) R(g, 28 - w / 2 + x, i, 1, 1, Math.floor((x + i) / 6) % 2 ? '#F6F2E7' : '#D9534F'); }
     R(g, 7, 7, 42, 1, '#A8322E'); R(g, 27, 0, 2, 1, '#7A7A7A');
-    R(g, 4, 20, 2, 16, '#6E452A'); R(g, 5, 29, 11, 2, '#8E5E38'); R(g, 6, 31, 1, 5, '#6E452A'); R(g, 14, 31, 1, 5, '#6E452A');   // left chair: its back on the left
-    R(g, 50, 20, 2, 16, '#6E452A'); R(g, 40, 29, 11, 2, '#8E5E38'); R(g, 41, 31, 1, 5, '#6E452A'); R(g, 49, 31, 1, 5, '#6E452A');
     oval(g, 28, 24, 10, 2, '#A9744A'); R(g, 18, 24, 21, 1, '#8E5E38'); R(g, 27, 26, 2, 9, '#6E452A'); R(g, 23, 35, 10, 1, '#5A3A22');
     [[22, 21], [32, 21]].forEach(function (q) { R(g, q[0], q[1], 3, 2, '#F6F2E7'); R(g, q[0], q[1], 3, 1, '#6B3F22'); });
     R(g, 25, 18, 1, 1, '#E6E6E6'); R(g, 26, 17, 1, 1, '#E6E6E6');   // a little steam

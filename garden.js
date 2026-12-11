@@ -1053,6 +1053,7 @@
     { vi: 'Cô Duyên', en: 'Ms Duyên', kind: 'teacher', look: { skin: SKIN[1], hair: DARK, style: 'bun', glasses: true, shirt: '#D9534F', bottom: '#33384A' } },
     { vi: 'Cô Huyền', en: 'Ms Huyền', kind: 'teacher', look: { skin: SKIN[2], hair: BLACK, style: 'pony', shirt: '#4A90E2', skirt: true, bottom: '#E9E4D8', book: '#F2A93B' } },
     { vi: 'Cô Mai', en: 'Ms Mai', kind: 'teacher', look: { skin: SKIN[0], hair: BLACK, style: 'long', shirt: '#F28CB1', skirt: true, bottom: '#5B4A7A' } },
+    { vi: 'Cô Nhung', en: 'Ms Nhung', kind: 'teacher', look: { skin: SKIN[1], hair: BLACK, style: 'long', shirt: '#3FA7D6', skirt: true, bottom: '#2F3A5C', book: '#F28CB1' } },
     { vi: 'Thầy Duy', en: 'Mr Duy', kind: 'teacher', look: { skin: SKIN[2], hair: BLACK, style: 'short', shirt: '#7B4FD6', bottom: '#2E2E2E', book: '#2FA3A3' } },
     { vi: 'Chú bảo vệ', en: 'The guard', kind: 'guard', look: { skin: SKIN[3], cap: '#2B3A67', shirt: '#7FA7C9', shirtD: '#5F86A8', bottom: '#2B3A67', badge: true } },
     { vi: 'Cô lao công', en: 'The cleaner', kind: 'cleaner', look: { skin: SKIN[1], scarf: '#E9A23B', shirt: '#5B9E5B', apron: '#BFE3F2', skirt: true, bottom: '#3E5F3E', broom: true } }
