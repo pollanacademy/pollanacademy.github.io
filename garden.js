@@ -45,7 +45,7 @@
     newWordT: '+1 Từ mới', plantNow: 'Trồng cây', allLearned: 'Bạn đã học hết từ ở khu này. Cây vẫn lớn bình thường!', plusWord: '+1 từ',
     restT: 'Nhà Bếp', restNote: 'Nấu nông sản thành món ăn. Mang món đã nấu ra Quầy Đồ Ăn ngay bên cạnh để bán, được nhiều xu hơn bán nông sản.', basketT: 'Giỏ nông sản', basketEmpty: 'Giỏ đang trống. Thu hoạch cây để có nông sản.',
     readyT: 'Món đã nấu', menuT: 'Thực đơn', cook: 'Nấu', sellN: 'Bán {n}', cooked: 'Đã nấu {dish}', sold: 'Đã bán {n} {dish}: +{c} xu', dishLocked: 'Mở ở Khu {n}',
-    boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tabBans: 'Đã chặn', banBtn: 'Chặn', unbanBtn: 'Bỏ chặn', banReason: 'Tên không phù hợp', banT: 'Tài khoản này không chơi được Nông trại', banD: 'Thầy cô đã chặn nhân vật “{name}” vì tên không phù hợp. Tài khoản vẫn dùng bình thường cho các phần khác của trang. Hãy nhờ thầy cô mở lại.', banDone: 'Đã chặn “{name}”. Tài khoản này không chơi được Nông trại cho tới khi được bỏ chặn.', banErr: 'Chưa chặn được. Thử lại nhé.', banStaff: 'Không thể chặn tài khoản admin hoặc chính bạn.', bansEmpty: 'Chưa chặn ai.', unbanDone: 'Đã bỏ chặn. Tên cũ được đổi thành một tên đơn giản; bạn ấy có thể tự đổi tên trong Cài đặt.', banBy: 'Chặn bởi {who} · {d}', banNote: 'Thầy cô: bấm Chặn (2 lần) nếu tên người chơi không phù hợp. Người bị chặn vẫn dùng tài khoản được nhưng không chơi Nông trại được.', bansNote: 'Bỏ chặn sẽ đổi tên cũ thành một tên đơn giản.', tWorth: 'Tài sản', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tStreak: 'Chuỗi ngày',
+    boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tabBans: 'Đã chặn', banBtn: 'Chặn', unbanBtn: 'Bỏ chặn', banReason: 'Tên không phù hợp', banT: 'Tài khoản này không chơi được Nông trại', banD: 'Thầy cô đã chặn nhân vật “{name}” vì tên không phù hợp. Tài khoản vẫn dùng bình thường cho các phần khác của trang. Hãy nhờ thầy cô mở lại.', banDone: 'Đã chặn “{name}”. Tài khoản này không chơi được Nông trại cho tới khi được bỏ chặn.', banErr: 'Chưa chặn được. Thử lại nhé.', banStaff: 'Không thể chặn tài khoản admin hoặc chính bạn.', bansEmpty: 'Chưa chặn ai.', unbanDone: 'Đã bỏ chặn. Tên cũ được đổi thành một tên đơn giản; bạn ấy có thể tự đổi tên trong Cài đặt.', banBy: 'Chặn bởi {who} · {d}', banNote: 'Thầy cô: bấm Chặn (2 lần) nếu tên người chơi không phù hợp. Người bị chặn vẫn dùng tài khoản được nhưng không chơi Nông trại được.', bansNote: 'Bỏ chặn sẽ đổi tên cũ thành một tên đơn giản.', tWorth: 'Tài sản', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tLevel: 'Cấp độ', tCoins: 'Xu', lvShort: 'Cấp {n}', cefrNone: 'Chưa có', tStreak: 'Chuỗi ngày',
     visit: 'Thăm', you: 'Bạn', rankEmpty: 'Chưa có ai trên bảng.', rankErr: 'Chưa tải được bảng xếp hạng.',
     visiting: 'Nông trại của {name}', goHome: 'Về nhà',
     setT: 'Cài đặt', sound: 'Âm thanh', motion: 'Giảm chuyển động',
@@ -155,7 +155,7 @@
     newWordT: '+1 New word', plantNow: 'Plant', allLearned: 'You have learnt every word in this area. Your crop grows as usual!', plusWord: '+1 word',
     restT: 'Kitchen', restNote: 'Cook your crops into dishes. Take them to the Food stall next door: dishes sell for more coins than crops.', basketT: 'Crop basket', basketEmpty: 'The basket is empty. Harvest crops to fill it.',
     readyT: 'Ready to sell', menuT: 'Menu', cook: 'Cook', sellN: 'Sell {n}', cooked: 'Cooked {dish}', sold: 'Sold {n} {dish}: +{c} coins', dishLocked: 'Opens with Area {n}',
-    boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tabBans: 'Banned', banBtn: 'Ban', unbanBtn: 'Unban', banReason: 'Inappropriate name', banT: 'This account can’t play the Word Farm', banD: 'A teacher blocked the character “{name}” because of its name. The account still works for the rest of the site. Ask your teacher to unblock it.', banDone: 'Banned “{name}”. This account can’t play the Word Farm until it is unbanned.', banErr: 'Couldn’t ban. Please try again.', banStaff: 'Admin accounts and your own can’t be banned.', bansEmpty: 'Nobody is banned.', unbanDone: 'Unbanned. The old name was replaced with a plain one; they can rename in Settings.', banBy: 'Banned by {who} · {d}', banNote: 'Staff: tap Ban (twice) if a player’s name is inappropriate. A banned account still works but can’t play the Word Farm.', bansNote: 'Unbanning replaces the old name with a plain one.', tWorth: 'Assets', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tStreak: 'Streak',
+    boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tabBans: 'Banned', banBtn: 'Ban', unbanBtn: 'Unban', banReason: 'Inappropriate name', banT: 'This account can’t play the Word Farm', banD: 'A teacher blocked the character “{name}” because of its name. The account still works for the rest of the site. Ask your teacher to unblock it.', banDone: 'Banned “{name}”. This account can’t play the Word Farm until it is unbanned.', banErr: 'Couldn’t ban. Please try again.', banStaff: 'Admin accounts and your own can’t be banned.', bansEmpty: 'Nobody is banned.', unbanDone: 'Unbanned. The old name was replaced with a plain one; they can rename in Settings.', banBy: 'Banned by {who} · {d}', banNote: 'Staff: tap Ban (twice) if a player’s name is inappropriate. A banned account still works but can’t play the Word Farm.', bansNote: 'Unbanning replaces the old name with a plain one.', tWorth: 'Assets', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tLevel: 'Level', tCoins: 'Coins', lvShort: 'Lv {n}', cefrNone: 'None yet', tStreak: 'Streak',
     visit: 'Visit', you: 'You', rankEmpty: 'Nobody is on the board yet.', rankErr: 'Could not load the leaderboard.',
     visiting: '{name}\'s farm', goHome: 'Go home',
     setT: 'Settings', sound: 'Sound', motion: 'Reduce motion',
@@ -3553,7 +3553,17 @@
     });
   }
   /* the notice board: the ranking and how to play */
-  var rankCache = null, rankTab = 'worth';
+  var rankCache = null, rankTab = 'level';
+  /* English level shown on the ranking: the highest level with at least 10 learned words (else the highest with any) — same rule as the server */
+  var CEFR_OF = { little: ['Pre-A1', 0], starters: ['A1', 1], movers: ['A1', 1], flyers: ['A2', 2], ket: ['A2', 2], pet: ['B1', 3], b2: ['B2', 4], c1: ['C1', 5], c2: ['C2', 6] };
+  var CEFR_CHIP = { 'Pre-A1': '#D9548F', A1: '#2E9E44', A2: '#1F7A36', B1: '#2F6FD0', B2: '#7B4FD6', C1: '#E2781B', C2: '#D23A3A' };
+  function myCefr() {
+    var n = {}, rk = {};
+    Object.keys(prog || {}).forEach(function (id) { var c = CEFR_OF[String(id).split(':')[0]]; if (c) { n[c[0]] = (n[c[0]] || 0) + 1; rk[c[0]] = c[1]; } });
+    var ks = Object.keys(n).sort(function (a, b) { return ((n[b] >= 10) - (n[a] >= 10)) || (rk[b] - rk[a]); });
+    return ks[0] || null;
+  }
+  function rankVal(r, k) { return k === 'level' ? (r.xp || 0) * 1e6 + Math.min(999999, r.coins || 0) : (r[k] || 0); }   // level: by XP, then coins
   function openBoard(tab) {
     openPanel(t('boardT'), null, function (body) {
       body.appendChild(h('div', { 'class': 'tabs big', role: 'tablist' }, [['rank', t('tabRank')], ['how', t('tabHow')]].concat(isStaffMe() && sb ? [['bans', t('tabBans')]] : []).map(function (x) {
@@ -3570,21 +3580,24 @@
       function note(text) { list.textContent = ''; list.appendChild(h('li', { 'class': 'pn-note', text: text })); }
       function drawRank() {
         tabs.textContent = '';
-        [['worth', t('tWorth')], ['plots', t('tPlots')], ['words', t('tWords')], ['rest', t('tRest')], ['streak', t('tStreak')]].forEach(function (tb) {
+        [['level', t('tLevel')], ['coins', t('tCoins')], ['words', t('tWords')], ['streak', t('tStreak')], ['worth', t('tWorth')]].forEach(function (tb) {
           tabs.appendChild(h('button', { type: 'button', 'class': 'tab', role: 'tab', 'aria-selected': String(rankTab === tb[0]), text: tb[1], onclick: function () { rankTab = tb[0]; drawRank(); } }));
         });
         if (!rankCache) return note(t('loading'));
         if (!rankCache.length) return note(t('rankEmpty'));
         list.textContent = '';
         var staffNow = isStaffMe() && sb;
-        rankCache.slice().sort(function (a, b) { return (b[rankTab] || 0) - (a[rankTab] || 0); }).slice(0, staffNow ? 300 : 50).forEach(function (r, i) {
+        rankCache.slice().sort(function (a, b) { return rankVal(b, rankTab) - rankVal(a, rankTab); }).slice(0, staffNow ? 300 : 50).forEach(function (r, i) {
+          var lvN = lvInfo(r.xp || 0).l, cf = r.cefr || null;
           var mineRow = me && r.id === me.id;
           var visitB = mineRow || !sb ? null : h('button', { type: 'button', 'class': 'gbuy', text: t('visit') + ' ›', onclick: function () { visit(r); } });
           var banB = staffNow && !mineRow ? h('button', { type: 'button', 'class': 'gbuy ban', text: t('banBtn'), onclick: function () { var b = this; sure(b, function () { banPlayer(r, b); }); } }) : null;
           list.appendChild(h('li', { 'class': 'row' + (mineRow ? ' me-row' : '') }, [
             h('span', { 'class': 'rank' + (i < 3 ? ' r' + (i + 1) : ''), text: String(i + 1) }), avatar(r.name),
-            h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: r.name + (mineRow ? ' (' + t('you') + ')' : '') })]),
-            h('span', { 'class': 'score', text: fmtNum(r[rankTab] || 0) }),
+            h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: r.name + (mineRow ? ' (' + t('you') + ')' : '') }),
+              h('span', { 'class': 's rk-sub' }, [h('b', { 'class': 'cefr-chip', style: 'background:' + (CEFR_CHIP[cf] || '#9A8A78'), text: cf || t('cefrNone') }),
+                h('span', { text: rankTab === 'level' ? fmtNum(r.coins || 0) + ' ' + t('coins') : rankTab === 'coins' ? t('lvShort', { n: lvN }) : t('lvShort', { n: lvN }) + ' · ' + fmtNum(r.coins || 0) + ' ' + t('coins') })])]),
+            h('span', { 'class': 'score', text: rankTab === 'level' ? t('lvShort', { n: lvN }) : fmtNum(r[rankTab] || 0) }),
             banB ? h('span', { 'class': 'row-btns' }, [visitB, banB]) : visitB
           ]));
         });
@@ -3596,7 +3609,7 @@
         if (res.error) return note(t('rankErr'));
         rankCache = (res.data || []).map(function (r) {
           // show my own row with what is on screen now, even before the last save lands
-          if (me && r.id === me.id && farm) return { id: r.id, name: me.name, worth: worthOf(farm, coins()), plots: farm.owned.length, words: totalLearned(), rest: farm.rest || 0, streak: liveStreak(), mine: true };
+          if (me && r.id === me.id && farm) return { id: r.id, name: me.name, worth: worthOf(farm, coins()), plots: farm.owned.length, words: totalLearned(), rest: farm.rest || 0, streak: liveStreak(), mine: true, xp: farm.xp || 0, coins: coins(), cefr: myCefr() };
           return r;
         });
         drawRank();
