@@ -53,7 +53,7 @@
       'Gieo hạt: học 1 từ mới, rồi chọn đúng nghĩa của từ đó thì hạt mới được gieo. Biển nhỏ cạnh ô đất ghi từ của ô đó.',
       'Cây chỉ lớn khi được tưới, mỗi giai đoạn tưới 1 lần: nghe từ của ô đất rồi chọn nghĩa đúng. Để cây khát quá 1 ngày trong game (12 phút ngoài đời) thì cây héo, phải trả lời đúng mới cứu được.',
       'Ngày và đêm: 1 ngày trong game là 12 phút ngoài đời. Ban đêm cây lớn chậm một nửa và cửa hàng hạt giống đóng cửa. Làm xong “Ôn tập hôm nay” thì vào nhà ngủ đến sáng.',
-      'Ngữ pháp: mỗi khu dạy các chủ điểm ngữ pháp theo thứ tự (nút Ngữ pháp). Nấu món ở Nhà Hàng phải trả lời đúng 1 câu ngữ pháp của chủ điểm đang học.',
+      'Ngữ pháp: mỗi khu dạy các chủ điểm ngữ pháp theo thứ tự (học ở Nông trại Ngữ pháp; bấm vào biển của nông trại để mở sổ ngữ pháp). Nấu món ở Nhà Hàng phải trả lời đúng 1 câu ngữ pháp của chủ điểm đang học.',
       'Thu hoạch: gõ đúng từ của ô đất (gõ từ theo nghĩa, điền vào câu, hoặc nghe rồi gõ). Sai thì 1 phút sau mới thử lại được.',
       'Xu chỉ đến từ câu trả lời đúng và từ việc bán: bán nông sản ở cửa hàng hạt giống, hoặc nấu ở nhà hàng rồi bán món ăn. Thu hoạch cho nông sản vào túi đồ, không cho xu.',
       'Nông trại bé 🧸 (cho bé 3–6 tuổi) là một khu riêng ở góc dưới bên phải bản đồ, cạnh dòng sông: 90 từ đầu tiên có hình và âm thanh, không cần đọc hay gõ. Không bắt buộc, không cần học trước Khu 1.',
@@ -161,7 +161,7 @@
       'Sowing: learn 1 new word, then choose its meaning correctly before the seeds go in. A little sign next to each plot shows its word.',
       'Crops only grow while watered, once per growth stage: listen to the plot\'s word and choose its meaning. Leave a crop thirsty for 1 game day (12 real minutes) and it wilts until you answer its word.',
       'Day and night: one game day is 12 real minutes. At night crops grow at half speed and the seed shop is closed. After “Today\'s review” you can sleep in your house until morning.',
-      'Grammar: each area teaches grammar topics in order (the Grammar button). Cooking a dish at the restaurant needs one right answer on the topic you are learning.',
+      'Grammar: each area teaches grammar topics in order (learn them in the Grammar Farm; tap its sign to open the grammar book). Cooking a dish at the restaurant needs one right answer on the topic you are learning.',
       'Harvesting: type the plot\'s word (from its meaning, into its example sentence, or from what you hear). Wrong means waiting 1 minute before trying again. The crops go into your bag.',
       'Coins come only from correct answers and from selling: sell crops at the seed shop, or cook them at the restaurant and sell the dishes for more. Animals (buy them at the Barn) ask a word too before they give you something.',
       'Little Farm 🧸 (for kids 3–6) is its own field at the bottom right of the map, by the river: 90 first words with pictures and sounds, no reading or typing. It is optional, never needed for Area 1.',
@@ -1870,6 +1870,7 @@
       ctx.fillStyle = bg; roundRect(x - w / 2, y - hgt / 2, w, hgt, 6 * dpr); ctx.fill();
       ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = border || '#8B5A3C'; ctx.stroke();
       ctx.fillStyle = fg; ctx.fillText(text, x, y + .5 * dpr);
+      return [w, hgt];
     }
     function sxy(x, y) { return [ox + x * z, oy + y * z]; }
     function bubble(x, y, say, who) {
@@ -1901,8 +1902,12 @@
     var c = cur();
     A.fields.forEach(function (f) {
       var ai = f.area, lockd = !unlocked(ai, c.farm, c.prog), pos = sxy(f.sign.x, f.sign.y - 28), dueN = mode === 'play' && !lockd ? dueIn(ai).length : 0;
-      chip(pos[0], pos[1], (lockd ? '🔒 ' : '') + (ai === -2 ? '📘 ' : ai < 0 ? '🧸 ' : '') + areaName(ai) + ' · ' + AR(ai).cefr + (dueN ? '  ● ' + dueN : ''),
+      var cw = chip(pos[0], pos[1], (lockd ? '🔒 ' : '') + (ai === -2 ? '📘 ' : ai < 0 ? '🧸 ' : '') + areaName(ai) + ' · ' + AR(ai).cefr + (dueN ? '  ● ' + dueN : ''),
         lockd ? 'rgba(235,228,214,.95)' : 'rgba(255,250,238,.96)', lockd ? '#6B5440' : '#3B2A1A', dueN ? '#E2621B' : null);
+      if (ai === -2 && gramToday()) {   // today's grammar bonus is not earned yet
+        var rx = pos[0] + cw[0] / 2 - 2 * dpr, ry = pos[1] - cw[1] / 2 + 1 * dpr, pr = (calm ? 7 : 7 + Math.sin(clock * 4)) * dpr;
+        ctx.fillStyle = '#E0412F'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(rx, ry, pr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
     });
     var SP = A.spots;
     [[SP.shop.x + 34, SP.shop.y - 6, t('labelShop')], [SP.barn.x + 42, SP.barn.y - 6, t('labelBarn')], [SP.board.x + 18, SP.board.y - 6, t('labelBoard')],
@@ -2111,7 +2116,7 @@
 
   /* ---------- heads-up display ---------- */
   var overlay = h('div', { 'class': 'overlay', hidden: true });
-  var gramBtn, menuBtn, menuEl, menuGram, joyHintEl, bagBtn, bagBadge, fullBtn, hudCoinsEl, hudWordsEl, hudStreakEl, clockEl, langBtn, meBtn, mapBtn, reviewBtn, reviewBadge, actBtn, questBtn, visitBar, saveNoteEl, gbtnsEl, joyEl, joyKnob, hudEls = [];
+  var menuBtn, menuEl, joyHintEl, bagBtn, bagBadge, fullBtn, hudCoinsEl, hudWordsEl, hudStreakEl, clockEl, langBtn, meBtn, mapBtn, reviewBtn, reviewBadge, actBtn, questBtn, visitBar, saveNoteEl, gbtnsEl, joyEl, joyKnob, hudEls = [];
   function setOverview(on) { overview = on; zoomTarget = on ? fitZoom() : baseZoom; if (mapBtn) mapBtn.setAttribute('aria-pressed', String(on)); }
   function gbtn(icon, label, onclick, aria) { return h('button', { type: 'button', 'class': 'gbtn', 'aria-label': aria || null, title: aria || label, onclick: onclick, html: icon + '<span>' + label + '</span>' }); }
   function buildHud() {
@@ -2125,12 +2130,12 @@
       html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>VN</span><span' + (lang === 'en' ? ' class="on"' : '') + '>EN</span>' });
     mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false');
     fullBtn = gbtn(ICON.expand, t('bFull'), function () { setFull(!isFull()); }, t('bFullL')); fullBtn.setAttribute('aria-pressed', 'false');
-    var tr = h('div', { 'class': 'hud hud-tr' }, [langBtn, mapBtn, fullBtn, gbtn(ICON.report, t('bReport'), openReport, t('bReportL')), gramBtn = gbtn(ICON.grammar, t('bGram'), function () { openGrammar(); })]);
+    var tr = h('div', { 'class': 'hud hud-tr' }, [langBtn, mapBtn, fullBtn, gbtn(ICON.report, t('bReport'), openReport, t('bReportL'))]);   // grammar: the book opens from the Grammar Farm's sign
     menuBtn = gbtn(ICON.menu, t('bMenu'), function () { toggleMenu(); }); menuBtn.classList.add('menu-b'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-controls', 'hud-menu'); tr.appendChild(menuBtn);
     function mItem(icon, label, fn) { return h('button', { type: 'button', role: 'menuitem', html: icon + '<span>' + label + '</span>', onclick: function () { toggleMenu(false); fn(); } }); }
     menuEl = h('div', { 'class': 'hud-menu', id: 'hud-menu', role: 'menu', hidden: true }, [
       mItem(ICON.map, t('bMap'), function () { setOverview(!overview); }), mItem(ICON.expand, t('bFull'), function () { setFull(!isFull()); }),
-      mItem(ICON.report, t('bReport'), openReport), menuGram = mItem(ICON.grammar, t('bGram'), function () { openGrammar(); }),
+      mItem(ICON.report, t('bReport'), openReport),
       mItem(ICON.menu, t('siteMenu'), function () { var tg = doc.querySelector('.site-header .menu-toggle'); if (tg) tg.click(); }),
       h('button', { type: 'button', role: 'menuitem', 'class': 'm-lang', 'aria-label': t('langAria'), html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>Tiếng Việt</span><span' + (lang === 'en' ? ' class="on"' : '') + '>English</span>', onclick: function () { setLang(lang === 'en' ? 'vi' : 'en'); } })]);
     joyHintEl = h('div', { 'class': 'joy-hint', role: 'note', hidden: true, text: t('joyHint'), onclick: function () { hideJoyHint(); } });
@@ -2159,7 +2164,7 @@
   function toggleMenu(on) {
     if (on == null) on = menuEl.hidden;
     menuEl.hidden = !on; menuBtn.setAttribute('aria-expanded', String(on));
-    if (on) { menuGram.hidden = littleNow(); var b = menuEl.querySelector('button:not([hidden])'); if (b) b.focus({ preventScroll: true }); }
+    if (on) { var b = menuEl.querySelector('button:not([hidden])'); if (b) b.focus({ preventScroll: true }); }
   }
   /* the first time on a touch screen: how to move and use things */
   /* ---------- a short guide the first time a student plays (remembered in the farm, so once per student) ---------- */
@@ -2296,8 +2301,7 @@
     hudStreakEl.querySelector('b').textContent = String(liveStreak());
     var d = dueAll().length, todo = totalLearned() > 0 && !dailyDone();
     reviewBadge.textContent = d > 99 ? '99+' : d ? String(d) : '!'; reviewBadge.hidden = !d && !todo; reviewBtn.disabled = !totalLearned();
-    gramBtn.hidden = littleNow(); updBag();
-    var gDot = gramToday(); [gramBtn, menuBtn, menuGram].forEach(function (b) { if (b) b.classList.toggle('has-dot', gDot); });
+    updBag();
     refreshQuest();
   }
 
