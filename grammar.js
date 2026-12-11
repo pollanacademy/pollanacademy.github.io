@@ -14,7 +14,7 @@
                   whyVi: "the reason in Vietnamese (B1 and up; A1–A2 reasons are already in Vietnamese)" }  (the game shuffles the answers) */
 window.POLLAN_GRAMMAR = [
   {
-    level: "A1", category: "Tenses", topic: "be (am / is / are)",
+    level: "A1", category: "Tenses", topic: "be (am / is / are)", topicVi: "Động từ be (am / is / are)",
     explain: [
       "We use am with I, is with he, she, it, and are with you, we, they.",
       "Dùng am với I, is với he / she / it, và are với you / we / they."
@@ -39,7 +39,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Tenses", topic: "Present simple (+ / − / ?)",
+    level: "A1", category: "Tenses", topic: "Present simple (+ / − / ?)", topicVi: "Thì hiện tại đơn (+ / − / ?)",
     explain: [
       "We use the present simple for habits and things that are always true. Add -s or -es with he, she, it.",
       "Thì hiện tại đơn dùng cho thói quen và sự thật. Thêm -s hoặc -es khi chủ ngữ là he, she, it."
@@ -65,7 +65,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Tenses", topic: "Present continuous",
+    level: "A1", category: "Tenses", topic: "Present continuous", topicVi: "Thì hiện tại tiếp diễn",
     explain: [
       "We use the present continuous for things happening now: am / is / are + verb-ing.",
       "Thì hiện tại tiếp diễn dùng cho việc đang xảy ra ngay lúc này: am / is / are + động từ thêm -ing."
@@ -90,7 +90,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Tenses", topic: "was / were",
+    level: "A1", category: "Tenses", topic: "was / were", topicVi: "Quá khứ của động từ be: was / were",
     explain: [
       "Was and were are the past of be. Use was with I, he, she, it and were with you, we, they.",
       "Was và were là quá khứ của động từ be. Dùng was với I / he / she / it và were với you / we / they."
@@ -115,7 +115,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Tenses", topic: "Past simple: regular verbs",
+    level: "A1", category: "Tenses", topic: "Past simple: regular verbs", topicVi: "Thì quá khứ đơn: động từ có quy tắc",
     explain: [
       "We use the past simple for finished actions in the past. For regular verbs, add -ed.",
       "Thì quá khứ đơn dùng cho hành động đã xong trong quá khứ. Với động từ có quy tắc, ta thêm -ed."
@@ -140,7 +140,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Prepositions", topic: "Prepositions of place",
+    level: "A1", category: "Prepositions", topic: "Prepositions of place", topicVi: "Giới từ chỉ nơi chốn",
     explain: [
       "Prepositions of place tell us where something is.",
       "Giới từ chỉ nơi chốn cho biết đồ vật hoặc người ở đâu."
@@ -168,7 +168,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Prepositions", topic: "Time: in / on / at (basics)",
+    level: "A1", category: "Prepositions", topic: "Time: in / on / at (basics)", topicVi: "Giới từ chỉ thời gian: in / on / at (cơ bản)",
     explain: [
       "Use in with parts of the day, on with days, and at with clock times.",
       "Dùng in với buổi trong ngày, on với thứ trong tuần, và at với giờ."
@@ -193,7 +193,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Modals", topic: "can / can't",
+    level: "A1", category: "Modals", topic: "can / can't", topicVi: "can / can't (có thể / không thể)",
     explain: [
       "Use can to say you are able to do something and can't when you are not able. The verb after can has no -s.",
       "Dùng can để nói mình có thể làm gì, can't khi không thể. Động từ sau can giữ nguyên, không thêm -s."
@@ -218,7 +218,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Modals", topic: "must / have to",
+    level: "A1", category: "Modals", topic: "must / have to", topicVi: "must / have to (phải)",
     explain: [
       "Use must or have to when something is necessary. Use has to with he, she, it.",
       "Dùng must hoặc have to khi việc gì đó là bắt buộc. Dùng has to với he, she, it."
@@ -244,7 +244,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Nouns & Determiners", topic: "a / an / the",
+    level: "A1", category: "Nouns & Determiners", topic: "a / an / the", topicVi: "Mạo từ a / an / the",
     explain: [
       "Use a before consonant sounds and an before vowel sounds (a, e, i, o, u). Use the when we know which one.",
       "Dùng a trước âm phụ âm, an trước âm nguyên âm (a, e, i, o, u). Dùng the khi đã biết rõ là vật nào."
@@ -269,7 +269,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Nouns & Determiners", topic: "Plural nouns (regular and irregular)",
+    level: "A1", category: "Nouns & Determiners", topic: "Plural nouns (regular and irregular)", topicVi: "Danh từ số nhiều (có quy tắc và bất quy tắc)",
     explain: [
       "To make most nouns plural, add -s or -es. Some nouns are irregular: child → children, mouse → mice.",
       "Hầu hết danh từ số nhiều được tạo bằng cách thêm -s hoặc -es. Một số danh từ bất quy tắc: child → children, mouse → mice."
@@ -296,7 +296,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Nouns & Determiners", topic: "this / that / these / those",
+    level: "A1", category: "Nouns & Determiners", topic: "this / that / these / those", topicVi: "Từ chỉ định: this / that / these / those",
     explain: [
       "Use this and these for things near you, that and those for things far away. This and that are for one thing; these and those are for more than one.",
       "This / these dùng cho vật ở gần, that / those cho vật ở xa. This / that dùng cho một vật, these / those dùng cho nhiều vật."
@@ -322,7 +322,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Nouns & Determiners", topic: "some / any",
+    level: "A1", category: "Nouns & Determiners", topic: "some / any", topicVi: "Lượng từ some / any",
     explain: [
       "Use some in positive sentences. Use any in negative sentences and questions.",
       "Dùng some trong câu khẳng định. Dùng any trong câu phủ định và câu hỏi."
@@ -347,7 +347,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Nouns & Determiners", topic: "there is / there are",
+    level: "A1", category: "Nouns & Determiners", topic: "there is / there are", topicVi: "Cấu trúc there is / there are",
     explain: [
       "Use there is with one thing and there are with two or more things.",
       "Dùng there is với một vật và there are với hai vật trở lên."
@@ -372,7 +372,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Pronouns & Possessives", topic: "I / me / my / mine",
+    level: "A1", category: "Pronouns & Possessives", topic: "I / me / my / mine", topicVi: "Đại từ và sở hữu: I / me / my / mine",
     explain: [
       "I is the subject, me is the object, my goes before a noun, and mine is used alone.",
       "I làm chủ ngữ, me làm tân ngữ, my đứng trước danh từ, còn mine đứng một mình (nghĩa là của tôi)."
@@ -398,7 +398,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Pronouns & Possessives", topic: "Possessive 's",
+    level: "A1", category: "Pronouns & Possessives", topic: "Possessive 's", topicVi: "Sở hữu cách 's",
     explain: [
       "Add 's to a person or animal to show who has something. With plural nouns ending in -s, add only '.",
       "Thêm 's sau người hoặc con vật để chỉ sự sở hữu. Với danh từ số nhiều tận cùng bằng -s, chỉ thêm dấu '."
@@ -423,7 +423,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Adjectives & Adverbs", topic: "Comparatives and superlatives (short adjectives)",
+    level: "A1", category: "Adjectives & Adverbs", topic: "Comparatives and superlatives (short adjectives)", topicVi: "So sánh hơn và so sánh nhất (tính từ ngắn)",
     explain: [
       "Add -er to compare two things and -est to say something is number one. Use than after the comparative and the before the superlative.",
       "Thêm -er để so sánh hai vật, thêm -est để nói vật đứng nhất. Dùng than sau so sánh hơn và the trước so sánh nhất."
@@ -449,7 +449,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Adjectives & Adverbs", topic: "Adverbs of frequency",
+    level: "A1", category: "Adjectives & Adverbs", topic: "Adverbs of frequency", topicVi: "Trạng từ chỉ tần suất",
     explain: [
       "Always, usually, sometimes and never tell us how often. They go before the main verb but after be.",
       "Always, usually, sometimes, never cho biết mức độ thường xuyên. Chúng đứng trước động từ thường nhưng đứng sau động từ be."
@@ -476,7 +476,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Sentences & Questions", topic: "have got",
+    level: "A1", category: "Sentences & Questions", topic: "have got", topicVi: "Cấu trúc have got (có)",
     explain: [
       "Use have got / has got to talk about things you own and your family. Use has got with he, she, it.",
       "Dùng have got / has got để nói về đồ vật mình có hoặc người trong gia đình. Dùng has got với he, she, it."
@@ -501,7 +501,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Sentences & Questions", topic: "Question words",
+    level: "A1", category: "Sentences & Questions", topic: "Question words", topicVi: "Từ để hỏi",
     explain: [
       "Question words start questions: what (thing), where (place), who (person), how many (number), how old (age), whose (owner).",
       "Từ để hỏi: what (cái gì), where (ở đâu), who (ai), how many (bao nhiêu), how old (bao nhiêu tuổi), whose (của ai)."
@@ -529,7 +529,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Sentences & Questions", topic: "Imperatives",
+    level: "A1", category: "Sentences & Questions", topic: "Imperatives", topicVi: "Câu mệnh lệnh",
     explain: [
       "Use the base verb to tell someone what to do. Use Don't + verb to tell someone not to do something.",
       "Dùng động từ nguyên mẫu để yêu cầu ai đó làm gì. Dùng Don't + động từ để bảo ai đó đừng làm gì."
@@ -554,7 +554,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Sentences & Questions", topic: "like / love + -ing",
+    level: "A1", category: "Sentences & Questions", topic: "like / love + -ing", topicVi: "like / love + -ing (thích làm gì)",
     explain: [
       "After like, love and hate we often use a verb with -ing.",
       "Sau like, love, hate ta thường dùng động từ thêm -ing."
@@ -579,7 +579,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A1", category: "Sentences & Questions", topic: "and / but / or",
+    level: "A1", category: "Sentences & Questions", topic: "and / but / or", topicVi: "Liên từ and / but / or",
     explain: [
       "Use and to add ideas, but to show a difference, and or to give a choice.",
       "Dùng and để nối thêm ý, but để chỉ sự trái ngược, or để đưa ra lựa chọn."
@@ -604,7 +604,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Tenses", topic: "Past simple: irregular verbs",
+    level: "A2", category: "Tenses", topic: "Past simple: irregular verbs", topicVi: "Thì quá khứ đơn: động từ bất quy tắc",
     explain: [
       "Many common verbs do not add -ed in the past. You need to learn them: go → went, eat → ate.",
       "Nhiều động từ thông dụng không thêm -ed ở quá khứ. Cần học thuộc: go → went, eat → ate."
@@ -630,7 +630,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Tenses", topic: "Past continuous",
+    level: "A2", category: "Tenses", topic: "Past continuous", topicVi: "Thì quá khứ tiếp diễn",
     explain: [
       "Use the past continuous for an action that was in progress at a time in the past: was / were + verb-ing.",
       "Thì quá khứ tiếp diễn diễn tả hành động đang xảy ra tại một thời điểm trong quá khứ: was / were + động từ -ing."
@@ -655,7 +655,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Tenses", topic: "Present perfect (ever, never, just, already, yet)",
+    level: "A2", category: "Tenses", topic: "Present perfect (ever, never, just, already, yet)", topicVi: "Thì hiện tại hoàn thành (ever, never, just, already, yet)",
     explain: [
       "Use have / has + past participle for experiences and for things that happened very recently. Ever and yet are used in questions and negatives.",
       "Dùng have / has + quá khứ phân từ để nói về trải nghiệm hoặc việc vừa mới xảy ra. Ever và yet thường dùng trong câu hỏi và câu phủ định."
@@ -682,7 +682,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Tenses", topic: "be going to",
+    level: "A2", category: "Tenses", topic: "be going to", topicVi: "Thì tương lai gần: be going to",
     explain: [
       "Use be going to for plans and for things we can see will happen soon.",
       "Dùng be going to để nói về dự định, hoặc điều sắp xảy ra mà ta có thể thấy trước."
@@ -707,7 +707,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Tenses", topic: "will for predictions",
+    level: "A2", category: "Tenses", topic: "will for predictions", topicVi: "Thì tương lai đơn: will (dự đoán)",
     explain: [
       "Use will + verb to say what we think will happen in the future.",
       "Dùng will + động từ để dự đoán điều sẽ xảy ra trong tương lai."
@@ -732,7 +732,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Prepositions", topic: "Time: in, on, at, before, after, until, during",
+    level: "A2", category: "Prepositions", topic: "Time: in, on, at, before, after, until, during", topicVi: "Giới từ thời gian: in, on, at, before, after, until, during",
     explain: [
       "Use in for months and years, on for days and dates, and at for times. Before, after, until and during show order and how long.",
       "Dùng in với tháng, năm; on với thứ, ngày; at với giờ. Before, after, until, during cho biết thứ tự và khoảng thời gian."
@@ -760,7 +760,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Prepositions", topic: "Movement: into, out of, across, along, through, up, down",
+    level: "A2", category: "Prepositions", topic: "Movement: into, out of, across, along, through, up, down", topicVi: "Chuyển động: into, out of, across, along, through, up, down",
     explain: [
       "Prepositions of movement show where someone or something is going.",
       "Giới từ chỉ sự chuyển động cho biết người hoặc vật di chuyển theo hướng nào."
@@ -788,7 +788,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Prepositions", topic: "by / with / for",
+    level: "A2", category: "Prepositions", topic: "by / with / for", topicVi: "Giới từ by / with / for",
     explain: [
       "Use by for transport (by bus), with for people or tools (with my friend, with a pen), and for to show purpose or who gets something (for you).",
       "Dùng by với phương tiện (by bus), with với người đi cùng hoặc dụng cụ (with a pen), for để chỉ mục đích hoặc người nhận (for you)."
@@ -813,7 +813,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Modals", topic: "could, should, might, may",
+    level: "A2", category: "Modals", topic: "could, should, might, may", topicVi: "Động từ khuyết thiếu could, should, might, may",
     explain: [
       "Could is the past of can and is also used for polite requests. Should gives advice. Might and may mean something is possible.",
       "Could là quá khứ của can và còn dùng để nhờ vả lịch sự. Should dùng để khuyên. Might và may nghĩa là có thể sẽ xảy ra."
@@ -841,7 +841,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Nouns & Determiners", topic: "Countable and uncountable nouns",
+    level: "A2", category: "Nouns & Determiners", topic: "Countable and uncountable nouns", topicVi: "Danh từ đếm được và không đếm được",
     explain: [
       "Countable nouns can be counted (one apple, two apples). Uncountable nouns cannot be counted and have no plural (water, bread, money).",
       "Danh từ đếm được có thể đếm (one apple, two apples). Danh từ không đếm được thì không đếm trực tiếp và không có số nhiều (water, bread, money)."
@@ -867,7 +867,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Nouns & Determiners", topic: "much / many / a lot of / a few / a little",
+    level: "A2", category: "Nouns & Determiners", topic: "much / many / a lot of / a few / a little", topicVi: "Lượng từ: much / many / a lot of / a few / a little",
     explain: [
       "Use many and a few with countable nouns, and much and a little with uncountable nouns. A lot of works with both.",
       "Dùng many và a few với danh từ đếm được, much và a little với danh từ không đếm được. A lot of dùng được với cả hai."
@@ -893,7 +893,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Adjectives & Adverbs", topic: "Long and irregular comparatives / superlatives",
+    level: "A2", category: "Adjectives & Adverbs", topic: "Long and irregular comparatives / superlatives", topicVi: "So sánh với tính từ dài và bất quy tắc",
     explain: [
       "With long adjectives, use more and the most. Some adjectives are irregular: good → better → best, bad → worse → worst.",
       "Với tính từ dài, dùng more và the most. Một số tính từ bất quy tắc: good → better → best, bad → worse → worst."
@@ -918,7 +918,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Adjectives & Adverbs", topic: "too / enough",
+    level: "A2", category: "Adjectives & Adverbs", topic: "too / enough", topicVi: "too / enough (quá / đủ)",
     explain: [
       "Too means more than we want or need. Enough means as much as we need. Too goes before the adjective; enough goes after it.",
       "Too nghĩa là quá (nhiều hơn mức cần). Enough nghĩa là đủ. Too đứng trước tính từ; enough đứng sau tính từ."
@@ -944,7 +944,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Adjectives & Adverbs", topic: "Adverbs of manner",
+    level: "A2", category: "Adjectives & Adverbs", topic: "Adverbs of manner", topicVi: "Trạng từ chỉ cách thức",
     explain: [
       "Adverbs of manner tell us how we do something. We usually add -ly to the adjective. Some are irregular: good → well, fast → fast, hard → hard.",
       "Trạng từ chỉ cách thức cho biết ta làm việc gì như thế nào. Thường thêm -ly vào tính từ. Một số bất quy tắc: good → well, fast → fast, hard → hard."
@@ -969,7 +969,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Sentences & Questions", topic: "Relative clauses (who, which, where)",
+    level: "A2", category: "Sentences & Questions", topic: "Relative clauses (who, which, where)", topicVi: "Mệnh đề quan hệ (who, which, where)",
     explain: [
       "Use who for people, which for things and animals, and where for places.",
       "Dùng who cho người, which cho đồ vật và con vật, where cho nơi chốn."
@@ -994,7 +994,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Sentences & Questions", topic: "Question tags",
+    level: "A2", category: "Sentences & Questions", topic: "Question tags", topicVi: "Câu hỏi đuôi",
     explain: [
       "A question tag is a short question at the end of a sentence. A positive sentence has a negative tag, and a negative sentence has a positive tag.",
       "Câu hỏi đuôi là câu hỏi ngắn ở cuối câu. Câu khẳng định dùng đuôi phủ định, câu phủ định dùng đuôi khẳng định."
@@ -1021,7 +1021,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Sentences & Questions", topic: "Zero conditional (if + present)",
+    level: "A2", category: "Sentences & Questions", topic: "Zero conditional (if + present)", topicVi: "Câu điều kiện loại 0 (if + hiện tại đơn)",
     explain: [
       "Use if + present simple, present simple for things that are always true.",
       "Dùng if + hiện tại đơn, hiện tại đơn để nói về những điều luôn luôn đúng."
@@ -1048,7 +1048,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Sentences & Questions", topic: "so / because",
+    level: "A2", category: "Sentences & Questions", topic: "so / because", topicVi: "Liên từ so / because",
     explain: [
       "Use because to give a reason. Use so to give a result.",
       "Dùng because để nêu lý do. Dùng so để nêu kết quả."
@@ -1072,7 +1072,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2", category: "Sentences & Questions", topic: "Verb + to / verb + -ing",
+    level: "A2", category: "Sentences & Questions", topic: "Verb + to / verb + -ing", topicVi: "Động từ + to / động từ + -ing",
     explain: [
       "Some verbs are followed by to + verb (want, hope, decide). Others are followed by verb-ing (enjoy, finish, stop).",
       "Một số động từ đi với to + động từ (want, hope, decide). Một số khác đi với động từ thêm -ing (enjoy, finish, stop)."
@@ -1096,7 +1096,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Tenses", topic: "Present perfect vs past simple",
+    level: "A2+", category: "Tenses", topic: "Present perfect vs past simple", topicVi: "Thì hiện tại hoàn thành vs quá khứ đơn",
     explain: [
       "Use the past simple when we say when something happened (yesterday, last year). Use the present perfect for experiences or results now, without a finished time.",
       "Dùng quá khứ đơn khi nói rõ thời điểm (yesterday, last year). Dùng hiện tại hoàn thành cho trải nghiệm hoặc kết quả còn liên quan đến hiện tại, không nói rõ thời điểm."
@@ -1122,7 +1122,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Tenses", topic: "for / since",
+    level: "A2+", category: "Tenses", topic: "for / since", topicVi: "for / since với thì hiện tại hoàn thành",
     explain: [
       "Use for with a period of time (for two years). Use since with a starting point (since 2020, since Monday).",
       "Dùng for với một khoảng thời gian (for two years). Dùng since với mốc thời gian bắt đầu (since 2020, since Monday)."
@@ -1147,7 +1147,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Tenses", topic: "Past continuous vs past simple (when / while)",
+    level: "A2+", category: "Tenses", topic: "Past continuous vs past simple (when / while)", topicVi: "Quá khứ tiếp diễn vs quá khứ đơn (when / while)",
     explain: [
       "Use the past continuous for a longer action and the past simple for a short action that interrupted it. While goes with the longer action, when with the short one.",
       "Dùng quá khứ tiếp diễn cho hành động dài đang diễn ra và quá khứ đơn cho hành động ngắn xen vào. While đi với hành động dài, when đi với hành động ngắn."
@@ -1172,7 +1172,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Tenses", topic: "Future forms (will, going to, present continuous)",
+    level: "A2+", category: "Tenses", topic: "Future forms (will, going to, present continuous)", topicVi: "Thì tương lai: will, going to, hiện tại tiếp diễn",
     explain: [
       "Use will for quick decisions and predictions, going to for plans, and the present continuous for fixed arrangements with a time or place.",
       "Dùng will cho quyết định tức thời và dự đoán, going to cho dự định, và hiện tại tiếp diễn cho kế hoạch đã sắp xếp cụ thể."
@@ -1197,7 +1197,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Tenses", topic: "used to",
+    level: "A2+", category: "Tenses", topic: "used to", topicVi: "used to (đã từng)",
     explain: [
       "Use used to + verb for habits or states in the past that are not true now.",
       "Dùng used to + động từ cho thói quen hoặc trạng thái trong quá khứ mà bây giờ không còn nữa."
@@ -1222,7 +1222,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Prepositions", topic: "Prepositions after adjectives",
+    level: "A2+", category: "Prepositions", topic: "Prepositions after adjectives", topicVi: "Giới từ đi sau tính từ",
     explain: [
       "Some adjectives are followed by a special preposition. Learn them together.",
       "Một số tính từ luôn đi kèm một giới từ nhất định. Hãy học chúng cùng nhau."
@@ -1250,7 +1250,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Prepositions", topic: "Prepositions after verbs",
+    level: "A2+", category: "Prepositions", topic: "Prepositions after verbs", topicVi: "Giới từ đi sau động từ",
     explain: [
       "Some verbs need a preposition before the object. Learn the verb and the preposition together.",
       "Một số động từ cần giới từ đi kèm trước tân ngữ. Hãy học động từ và giới từ cùng nhau."
@@ -1276,7 +1276,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Prepositions", topic: "in / on / at for places",
+    level: "A2+", category: "Prepositions", topic: "in / on / at for places", topicVi: "Giới từ chỉ nơi chốn: in / on / at",
     explain: [
       "Use at for a point or usual places (at home, at school), in for inside an area (in the city, in the kitchen), and on for surfaces and public transport (on the bus, on the wall).",
       "Dùng at cho một điểm hoặc nơi quen thuộc (at home, at school), in cho bên trong một khu vực (in the city, in the kitchen), on cho bề mặt và phương tiện công cộng (on the bus, on the wall)."
@@ -1301,7 +1301,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Modals", topic: "must / mustn't / have to / don't have to",
+    level: "A2+", category: "Modals", topic: "must / mustn't / have to / don't have to", topicVi: "Sự bắt buộc: must / mustn't / have to / don't have to",
     explain: [
       "Must and have to mean it is necessary. Mustn't means it is not allowed. Don't have to means it is not necessary, but you can if you want.",
       "Must và have to nghĩa là cần phải làm. Mustn't nghĩa là không được phép. Don't have to nghĩa là không cần thiết, nhưng muốn thì vẫn có thể làm."
@@ -1327,7 +1327,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Modals", topic: "should / shouldn't for advice",
+    level: "A2+", category: "Modals", topic: "should / shouldn't for advice", topicVi: "should / shouldn't (lời khuyên)",
     explain: [
       "Use should to say something is a good idea and shouldn't to say it is a bad idea.",
       "Dùng should để khuyên nên làm gì và shouldn't để khuyên không nên làm gì."
@@ -1352,7 +1352,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Conditionals", topic: "Zero and first conditional",
+    level: "A2+", category: "Conditionals", topic: "Zero and first conditional", topicVi: "Câu điều kiện loại 0 và loại 1",
     explain: [
       "Zero conditional (if + present, present) is for things that are always true. First conditional (if + present, will + verb) is for possible future situations.",
       "Câu điều kiện loại 0 (if + hiện tại, hiện tại) dùng cho sự thật luôn đúng. Câu điều kiện loại 1 (if + hiện tại, will + động từ) dùng cho tình huống có thể xảy ra trong tương lai."
@@ -1378,7 +1378,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Passive", topic: "Present simple and past simple passive",
+    level: "A2+", category: "Passive", topic: "Present simple and past simple passive", topicVi: "Câu bị động thì hiện tại đơn và quá khứ đơn",
     explain: [
       "Use the passive when the action is more important than who does it: be + past participle. Use by to say who did it.",
       "Dùng câu bị động khi hành động quan trọng hơn người làm: be + quá khứ phân từ. Dùng by để nói ai làm việc đó."
@@ -1405,7 +1405,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Nouns & Determiners", topic: "Quantifiers (all, both, each, every, none)",
+    level: "A2+", category: "Nouns & Determiners", topic: "Quantifiers (all, both, each, every, none)", topicVi: "Lượng từ (all, both, each, every, none)",
     explain: [
       "All means everything in a group. Both means the two of them. Each and every go with a singular noun. None means not one.",
       "All = tất cả. Both = cả hai. Each và every đi với danh từ số ít. None = không ai / không cái nào."
@@ -1432,7 +1432,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Nouns & Determiners", topic: "Reflexive pronouns (myself, yourself…)",
+    level: "A2+", category: "Nouns & Determiners", topic: "Reflexive pronouns (myself, yourself…)", topicVi: "Đại từ phản thân (myself, yourself…)",
     explain: [
       "Use reflexive pronouns when the subject and the object are the same person. They end in -self or -selves.",
       "Dùng đại từ phản thân khi chủ ngữ và tân ngữ là cùng một người. Chúng kết thúc bằng -self hoặc -selves."
@@ -1456,7 +1456,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Sentences", topic: "Gerund vs infinitive",
+    level: "A2+", category: "Sentences", topic: "Gerund vs infinitive", topicVi: "Danh động từ và động từ nguyên mẫu",
     explain: [
       "Some verbs are followed by -ing (enjoy, avoid, mind), and some by to + verb (decide, hope, promise). After prepositions, always use -ing.",
       "Một số động từ theo sau là -ing (enjoy, avoid, mind), một số khác là to + động từ (decide, hope, promise). Sau giới từ luôn dùng -ing."
@@ -1482,7 +1482,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Sentences", topic: "Relative clauses (who, which, that, where)",
+    level: "A2+", category: "Sentences", topic: "Relative clauses (who, which, that, where)", topicVi: "Mệnh đề quan hệ (who, which, that, where)",
     explain: [
       "Use who or that for people, which or that for things, and where for places.",
       "Dùng who hoặc that cho người, which hoặc that cho đồ vật, và where cho nơi chốn."
@@ -1507,7 +1507,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Sentences", topic: "Connectors (although, however, so, then, after that)",
+    level: "A2+", category: "Sentences", topic: "Connectors (although, however, so, then, after that)", topicVi: "Từ nối (although, however, so, then, after that)",
     explain: [
       "Connectors join ideas: although and however show a contrast, so shows a result, and then / after that show order.",
       "Từ nối giúp liên kết các ý: although và however chỉ sự tương phản, so chỉ kết quả, then / after that chỉ thứ tự."
@@ -1533,7 +1533,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "A2+", category: "Sentences", topic: "Reported speech with said / told (basic)",
+    level: "A2+", category: "Sentences", topic: "Reported speech with said / told (basic)", topicVi: "Câu tường thuật với said / told (cơ bản)",
     explain: [
       "Use said (that) with no person after it. Use told + person (told me, told us). The tense usually moves back: is → was, like → liked.",
       "Dùng said (that) không có người nghe đi sau. Dùng told + người nghe (told me, told us). Thì thường lùi lại: is → was, like → liked."
@@ -1558,7 +1558,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Tenses", topic: "Past perfect",
+    level: "B1", category: "Tenses", topic: "Past perfect", topicVi: "Thì quá khứ hoàn thành",
     explain: [
       "We use the past perfect to show that one past action happened before another past action or a past time.",
       "Thì quá khứ hoàn thành diễn tả một hành động đã xảy ra trước một hành động khác hoặc trước một thời điểm trong quá khứ."
@@ -1583,7 +1583,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Tenses", topic: "Present perfect continuous",
+    level: "B1", category: "Tenses", topic: "Present perfect continuous", topicVi: "Thì hiện tại hoàn thành tiếp diễn",
     explain: [
       "We use the present perfect continuous for an activity that started in the past and is still going on, or has just stopped and we can see the result. We often use it with for and since.",
       "Thì hiện tại hoàn thành tiếp diễn diễn tả một hoạt động bắt đầu trong quá khứ và vẫn đang tiếp diễn, hoặc vừa kết thúc và còn để lại kết quả. Thường đi với for và since."
@@ -1608,7 +1608,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Tenses", topic: "Past perfect vs past simple",
+    level: "B1", category: "Tenses", topic: "Past perfect vs past simple", topicVi: "Quá khứ hoàn thành vs quá khứ đơn",
     explain: [
       "Use the past simple for finished past actions, especially when they happen one after another. Use the past perfect when you need to show that one action happened earlier than another past action.",
       "Dùng quá khứ đơn cho các hành động đã kết thúc, nhất là khi chúng xảy ra nối tiếp nhau. Dùng quá khứ hoàn thành khi cần cho thấy một hành động xảy ra sớm hơn một hành động khác trong quá khứ."
@@ -1634,7 +1634,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Tenses", topic: "used to vs be used to",
+    level: "B1", category: "Tenses", topic: "used to vs be used to", topicVi: "used to và be used to",
     explain: [
       "Used to + infinitive talks about past habits or states that are not true now. Be used to + noun or -ing means that something is normal and familiar for you.",
       "Used to + động từ nguyên mẫu nói về thói quen hoặc trạng thái trong quá khứ mà nay không còn. Be used to + danh từ hoặc V-ing nghĩa là đã quen với điều gì đó."
@@ -1660,7 +1660,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Prepositions", topic: "Dependent prepositions with nouns",
+    level: "B1", category: "Prepositions", topic: "Dependent prepositions with nouns", topicVi: "Giới từ đi kèm danh từ",
     explain: [
       "Some nouns are always followed by the same preposition, for example a reason for, an advantage of, an increase in. Learn the noun and its preposition together.",
       "Một số danh từ luôn đi kèm một giới từ cố định, ví dụ a reason for, an advantage of, an increase in. Hãy học danh từ cùng với giới từ của nó."
@@ -1686,7 +1686,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Prepositions", topic: "Prepositional phrases (by mistake, on purpose, in time vs on time)",
+    level: "B1", category: "Prepositions", topic: "Prepositional phrases (by mistake, on purpose, in time vs on time)", topicVi: "Cụm giới từ (by mistake, on purpose, in time vs on time)",
     explain: [
       "Some fixed phrases begin with a preposition. On time means at the planned time; in time means early enough. By mistake means accidentally; on purpose means deliberately.",
       "Một số cụm cố định bắt đầu bằng giới từ. On time là đúng giờ; in time là kịp lúc. By mistake là do nhầm lẫn; on purpose là cố ý."
@@ -1711,7 +1711,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Modals", topic: "Modals of deduction (must / might / can't be)",
+    level: "B1", category: "Modals", topic: "Modals of deduction (must / might / can't be)", topicVi: "Suy đoán với must / might / can't be",
     explain: [
       "Use must when you are sure something is true, can't when you are sure it is not true, and might, may or could when it is possibly true.",
       "Dùng must khi chắc chắn điều gì đó đúng, can't khi chắc chắn điều đó không đúng, và might, may hoặc could khi điều đó có thể đúng."
@@ -1736,7 +1736,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Modals", topic: "had to",
+    level: "B1", category: "Modals", topic: "had to", topicVi: "had to (đã phải)",
     explain: [
       "Had to is the past form of must and have to. We use it for things that were necessary in the past. Didn't have to means it was not necessary.",
       "Had to là dạng quá khứ của must và have to, dùng cho những việc cần phải làm trong quá khứ. Didn't have to nghĩa là không cần thiết."
@@ -1761,7 +1761,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Modals", topic: "was able to",
+    level: "B1", category: "Modals", topic: "was able to", topicVi: "was able to (đã có thể)",
     explain: [
       "Was / were able to describes a specific success on one occasion in the past (like managed to). Could is used for general ability in the past, but not for one specific success in positive sentences.",
       "Was / were able to diễn tả việc đã làm được một việc cụ thể trong quá khứ (giống managed to). Could dùng cho khả năng chung trong quá khứ, không dùng cho một lần thành công cụ thể trong câu khẳng định."
@@ -1787,7 +1787,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Conditionals", topic: "Second conditional",
+    level: "B1", category: "Conditionals", topic: "Second conditional", topicVi: "Câu điều kiện loại 2",
     explain: [
       "Use the second conditional for imaginary or unlikely situations in the present or future: If + past simple, would + infinitive.",
       "Câu điều kiện loại 2 dùng cho tình huống tưởng tượng hoặc khó xảy ra ở hiện tại hay tương lai: If + quá khứ đơn, would + động từ nguyên mẫu."
@@ -1813,7 +1813,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Conditionals", topic: "unless",
+    level: "B1", category: "Conditionals", topic: "unless", topicVi: "unless (trừ khi)",
     explain: [
       "Unless means 'if … not'. It is used in conditional sentences and is followed by a positive verb.",
       "Unless nghĩa là 'nếu … không' (trừ khi). Nó dùng trong câu điều kiện và theo sau là động từ ở dạng khẳng định."
@@ -1838,7 +1838,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Passive", topic: "Present perfect, future and modal passives",
+    level: "B1", category: "Passive", topic: "Present perfect, future and modal passives", topicVi: "Bị động: hiện tại hoàn thành, tương lai, khuyết thiếu",
     explain: [
       "We use the passive when the action is more important than who does it. Present perfect: has / have been + past participle; future: will be + past participle; modals: can / must / should be + past participle.",
       "Dùng câu bị động khi hành động quan trọng hơn người thực hiện. Hiện tại hoàn thành: has / have been + V3; tương lai: will be + V3; động từ khuyết thiếu: can / must / should be + V3."
@@ -1865,7 +1865,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Reported Speech", topic: "Reported statements, questions and commands",
+    level: "B1", category: "Reported Speech", topic: "Reported statements, questions and commands", topicVi: "Câu tường thuật: câu kể, câu hỏi, câu mệnh lệnh",
     explain: [
       "In reported speech we usually move the tense back (is → was, will → would). Reported questions use statement word order (She asked where I lived). Commands use tell / ask + person + (not) to + infinitive.",
       "Trong câu tường thuật, ta thường lùi thì (is → was, will → would). Câu hỏi tường thuật dùng trật tự câu khẳng định (She asked where I lived). Câu mệnh lệnh dùng tell / ask + người + (not) to + động từ."
@@ -1891,7 +1891,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Sentences", topic: "Defining vs non-defining relative clauses",
+    level: "B1", category: "Sentences", topic: "Defining vs non-defining relative clauses", topicVi: "Mệnh đề quan hệ xác định và không xác định",
     explain: [
       "A defining relative clause tells us which person or thing we mean, and has no commas. A non-defining clause adds extra information, needs commas and cannot use that.",
       "Mệnh đề quan hệ xác định cho biết ta đang nói về người hay vật nào, và không có dấu phẩy. Mệnh đề không xác định bổ sung thông tin thêm, phải có dấu phẩy và không dùng that."
@@ -1916,7 +1916,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Sentences", topic: "wish + past simple",
+    level: "B1", category: "Sentences", topic: "wish + past simple", topicVi: "Câu ước: wish + quá khứ đơn",
     explain: [
       "We use wish + past simple to talk about present situations that we would like to be different. With be, we can use were for all persons.",
       "Dùng wish + quá khứ đơn để nói về tình huống hiện tại mà ta mong nó khác đi. Với động từ be, có thể dùng were cho mọi ngôi."
@@ -1942,7 +1942,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Sentences", topic: "so / such … that",
+    level: "B1", category: "Sentences", topic: "so / such … that", topicVi: "Cấu trúc so / such … that",
     explain: [
       "Use so + adjective / adverb and such (a / an) + (adjective) + noun, followed by that, to show a result.",
       "Dùng so + tính từ / trạng từ và such (a / an) + (tính từ) + danh từ, theo sau là that, để diễn tả kết quả (quá … đến nỗi)."
@@ -1967,7 +1967,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Sentences", topic: "Verbs that change meaning (stop, remember, forget, try)",
+    level: "B1", category: "Sentences", topic: "Verbs that change meaning (stop, remember, forget, try)", topicVi: "Động từ đổi nghĩa (stop, remember, forget, try)",
     explain: [
       "Some verbs change meaning with -ing or to-infinitive. Stop doing = not do any more; stop to do = stop in order to do. Remember / forget doing = a memory; remember / forget to do = a task. Try to do = make an effort; try doing = test something.",
       "Một số động từ đổi nghĩa khi đi với V-ing hoặc to V. Stop doing = thôi làm; stop to do = dừng lại để làm. Remember / forget doing = nhớ / quên việc đã làm; remember / forget to do = nhớ / quên phải làm. Try to do = cố gắng; try doing = thử làm."
@@ -1993,7 +1993,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Sentences", topic: "too / enough + to-infinitive",
+    level: "B1", category: "Sentences", topic: "too / enough + to-infinitive", topicVi: "Cấu trúc too / enough + to V",
     explain: [
       "Too + adjective means more than is good or possible. Adjective + enough means as much as is needed. Enough goes after an adjective but before a noun.",
       "Too + tính từ nghĩa là quá mức (nên không thể). Tính từ + enough nghĩa là đủ. Enough đứng sau tính từ nhưng đứng trước danh từ."
@@ -2019,7 +2019,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B1", category: "Sentences", topic: "Indirect questions (Could you tell me where…?)",
+    level: "B1", category: "Sentences", topic: "Indirect questions (Could you tell me where…?)", topicVi: "Câu hỏi gián tiếp (Could you tell me where…?)",
     explain: [
       "Indirect questions sound more polite. After phrases like Could you tell me…? or Do you know…?, we use statement word order (subject + verb) and no do / does / did.",
       "Câu hỏi gián tiếp nghe lịch sự hơn. Sau các cụm như Could you tell me…? hay Do you know…?, ta dùng trật tự câu khẳng định (chủ ngữ + động từ) và không dùng do / does / did."
@@ -2044,7 +2044,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Tenses", topic: "Future continuous",
+    level: "B2", category: "Tenses", topic: "Future continuous", topicVi: "Thì tương lai tiếp diễn",
     explain: [
       "The future continuous describes an action that will be in progress at a particular time in the future. It is also used to ask politely about someone's plans.",
       "Thì tương lai tiếp diễn diễn tả một hành động sẽ đang diễn ra tại một thời điểm cụ thể trong tương lai. Nó cũng dùng để hỏi lịch sự về kế hoạch của ai đó."
@@ -2069,7 +2069,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Tenses", topic: "Future perfect",
+    level: "B2", category: "Tenses", topic: "Future perfect", topicVi: "Thì tương lai hoàn thành",
     explain: [
       "The future perfect describes an action that will be completed before a certain time in the future. It is often used with by (by then, by Friday, by the time…).",
       "Thì tương lai hoàn thành diễn tả một hành động sẽ hoàn tất trước một thời điểm trong tương lai. Thường đi với by (by then, by Friday, by the time…)."
@@ -2095,7 +2095,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Tenses", topic: "Narrative tenses together",
+    level: "B2", category: "Tenses", topic: "Narrative tenses together", topicVi: "Kết hợp các thì khi kể chuyện",
     explain: [
       "In stories we use the past simple for the main events, the past continuous for background actions, the past perfect for earlier events, and the past perfect continuous for longer actions that continued up to a past moment.",
       "Khi kể chuyện, ta dùng quá khứ đơn cho các sự kiện chính, quá khứ tiếp diễn cho bối cảnh, quá khứ hoàn thành cho việc xảy ra trước đó, và quá khứ hoàn thành tiếp diễn cho hành động kéo dài đến một thời điểm trong quá khứ."
@@ -2121,7 +2121,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Tenses", topic: "get used to",
+    level: "B2", category: "Tenses", topic: "get used to", topicVi: "get used to (dần quen với)",
     explain: [
       "Get used to + noun / -ing describes the process of something becoming normal or familiar. Unlike used to, it can be used in any tense.",
       "Get used to + danh từ / V-ing diễn tả quá trình dần quen với điều gì đó. Khác với used to, cấu trúc này dùng được ở mọi thì."
@@ -2148,7 +2148,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Prepositions", topic: "Phrasal verbs with prepositions (look forward to, put up with, come up with)",
+    level: "B2", category: "Prepositions", topic: "Phrasal verbs with prepositions (look forward to, put up with, come up with)", topicVi: "Cụm động từ (look forward to, put up with, come up with)",
     explain: [
       "Some phrasal verbs have three parts: verb + particle + preposition. The preposition is followed by a noun, pronoun or -ing form, never an infinitive.",
       "Một số cụm động từ có ba phần: động từ + tiểu từ + giới từ. Sau giới từ là danh từ, đại từ hoặc V-ing, không bao giờ là động từ nguyên mẫu."
@@ -2175,7 +2175,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Prepositions", topic: "Prepositions in fixed expressions (in charge of, on behalf of, at risk of)",
+    level: "B2", category: "Prepositions", topic: "Prepositions in fixed expressions (in charge of, on behalf of, at risk of)", topicVi: "Cụm giới từ cố định (in charge of, on behalf of, at risk of)",
     explain: [
       "Many fixed expressions follow the pattern preposition + noun + preposition. They should be learned as whole chunks.",
       "Nhiều cụm cố định có dạng giới từ + danh từ + giới từ. Nên học cả cụm như một khối."
@@ -2200,7 +2200,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Modals", topic: "Modal perfects (should have, could have, must have, might have, needn't have)",
+    level: "B2", category: "Modals", topic: "Modal perfects (should have, could have, must have, might have, needn't have)", topicVi: "should / could / must / might / needn't have + V3",
     explain: [
       "Modal + have + past participle talks about the past. Should have = a past mistake; could have = a possibility that didn't happen; must / might / can't have = deductions; needn't have = something done that wasn't necessary.",
       "Động từ khuyết thiếu + have + V3 nói về quá khứ. Should have = lẽ ra nên; could have = lẽ ra có thể; must / might / can't have = suy đoán; needn't have = đã làm nhưng không cần thiết."
@@ -2227,7 +2227,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Conditionals", topic: "Third and mixed conditionals",
+    level: "B2", category: "Conditionals", topic: "Third and mixed conditionals", topicVi: "Câu điều kiện loại 3 và hỗn hợp",
     explain: [
       "The third conditional imagines a different past: If + past perfect, would have + past participle. Mixed conditionals link a past condition to a present result (If + past perfect, would + infinitive), or a present situation to a past result.",
       "Câu điều kiện loại 3 tưởng tượng một quá khứ khác: If + quá khứ hoàn thành, would have + V3. Câu điều kiện hỗn hợp nối điều kiện quá khứ với kết quả hiện tại (If + quá khứ hoàn thành, would + V), hoặc tình huống hiện tại với kết quả quá khứ."
@@ -2253,7 +2253,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Conditionals", topic: "as long as / provided that / in case",
+    level: "B2", category: "Conditionals", topic: "as long as / provided that / in case", topicVi: "Liên từ điều kiện: as long as / provided that / in case",
     explain: [
       "As long as and provided (that) mean 'only if' – they introduce a condition. In case means 'because something might happen' – it is about being prepared, not a condition.",
       "As long as và provided (that) nghĩa là 'miễn là / chỉ khi' – chúng nêu điều kiện. In case nghĩa là 'phòng khi' – nói về sự phòng bị, không phải điều kiện."
@@ -2278,7 +2278,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Passive", topic: "Advanced passive (It is said that… / He is believed to…)",
+    level: "B2", category: "Passive", topic: "Advanced passive (It is said that… / He is believed to…)", topicVi: "Bị động đặc biệt (It is said that… / He is believed to…)",
     explain: [
       "With reporting verbs (say, believe, think, expect, report) there are two passive patterns: It is said that + clause, or Subject + is said + to-infinitive. Use to have + past participle for earlier actions.",
       "Với các động từ tường thuật (say, believe, think, expect, report) có hai dạng bị động: It is said that + mệnh đề, hoặc Chủ ngữ + is said + to V. Dùng to have + V3 cho hành động xảy ra trước đó."
@@ -2304,7 +2304,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Passive", topic: "Causative (have / get something done)",
+    level: "B2", category: "Passive", topic: "Causative (have / get something done)", topicVi: "Câu nhờ vả (have / get something done)",
     explain: [
       "We use have / get + object + past participle when someone else does a job for us, usually because we pay them. Get is slightly more informal.",
       "Dùng have / get + tân ngữ + V3 khi người khác làm một việc cho ta, thường là ta trả tiền để họ làm. Get mang tính thân mật hơn một chút."
@@ -2331,7 +2331,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Sentences", topic: "wish / if only (past and would)",
+    level: "B2", category: "Sentences", topic: "wish / if only (past and would)", topicVi: "Câu ước với wish / if only (quá khứ và would)",
     explain: [
       "Use wish / if only + past perfect to express regret about the past. Use wish / if only + would to complain about someone's annoying behaviour or to show you want something to change.",
       "Dùng wish / if only + quá khứ hoàn thành để bày tỏ sự hối tiếc về quá khứ. Dùng wish / if only + would để phàn nàn về hành vi gây khó chịu của người khác hoặc mong điều gì đó thay đổi."
@@ -2356,7 +2356,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Sentences", topic: "Inversion basics (Never have I…)",
+    level: "B2", category: "Sentences", topic: "Inversion basics (Never have I…)", topicVi: "Đảo ngữ cơ bản (Never have I…)",
     explain: [
       "When a negative adverb such as never, rarely, seldom or little begins a sentence, the auxiliary comes before the subject, as in a question. This sounds formal or dramatic.",
       "Khi câu bắt đầu bằng trạng từ phủ định như never, rarely, seldom hay little, trợ động từ đứng trước chủ ngữ giống như câu hỏi. Cách nói này trang trọng hoặc nhấn mạnh."
@@ -2382,7 +2382,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Sentences", topic: "Participle clauses (Having finished…, Written in 1990…)",
+    level: "B2", category: "Sentences", topic: "Participle clauses (Having finished…, Written in 1990…)", topicVi: "Mệnh đề phân từ (Having finished…, Written in 1990…)",
     explain: [
       "Participle clauses make sentences shorter. A present participle (-ing) has an active meaning, a past participle has a passive meaning, and Having + past participle shows that one action finished before another.",
       "Mệnh đề phân từ giúp câu ngắn gọn hơn. Phân từ hiện tại (-ing) mang nghĩa chủ động, phân từ quá khứ mang nghĩa bị động, và Having + V3 cho thấy một hành động đã xong trước hành động khác."
@@ -2407,7 +2407,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Sentences", topic: "Linking words (despite, in spite of, whereas, while, even though)",
+    level: "B2", category: "Sentences", topic: "Linking words (despite, in spite of, whereas, while, even though)", topicVi: "Từ nối (despite, in spite of, whereas, while, even though)",
     explain: [
       "Despite and in spite of are followed by a noun or -ing form. Although and even though are followed by a clause. Whereas and while compare two different facts.",
       "Despite và in spite of đi với danh từ hoặc V-ing. Although và even though đi với mệnh đề. Whereas và while dùng để so sánh hai sự việc trái ngược."
@@ -2432,7 +2432,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Sentences", topic: "Reporting verbs (suggest, deny, admit, warn)",
+    level: "B2", category: "Sentences", topic: "Reporting verbs (suggest, deny, admit, warn)", topicVi: "Động từ tường thuật (suggest, deny, admit, warn)",
     explain: [
       "Each reporting verb has its own pattern: suggest + -ing or that-clause; deny / admit + -ing; warn / advise + person + (not) to + infinitive; refuse / agree / offer + to-infinitive.",
       "Mỗi động từ tường thuật có cấu trúc riêng: suggest + V-ing hoặc mệnh đề that; deny / admit + V-ing; warn / advise + người + (not) to V; refuse / agree / offer + to V."
@@ -2458,7 +2458,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "B2", category: "Sentences", topic: "Emphasis with do / did (I did tell you)",
+    level: "B2", category: "Sentences", topic: "Emphasis with do / did (I did tell you)", topicVi: "Nhấn mạnh với do / did (I did tell you)",
     explain: [
       "We can add do / does / did before the main verb in a positive sentence to add emphasis, to contradict someone or to show strong feeling. The main verb stays in the base form.",
       "Có thể thêm do / does / did trước động từ chính trong câu khẳng định để nhấn mạnh, phản bác ai đó hoặc thể hiện cảm xúc mạnh. Động từ chính giữ nguyên dạng."
@@ -2483,7 +2483,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C1", category: "Tenses", topic: "Future in the past (was going to, was about to, would)",
+    level: "C1", category: "Tenses", topic: "Future in the past (was going to, was about to, would)", topicVi: "Tương lai trong quá khứ (was going to, was about to, would)",
     explain: [
       "Future in the past describes what someone planned or expected at a moment in the past: was / were going to, was / were about to, would, was / were to. Often the plan did not happen.",
       "Tương lai trong quá khứ diễn tả điều ai đó dự định hoặc dự đoán tại một thời điểm trong quá khứ: was / were going to, was / were about to, would, was / were to. Thường thì dự định ấy đã không xảy ra."
@@ -2509,7 +2509,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C1", category: "Tenses", topic: "Continuous forms for politeness and tentativeness (I was wondering if…)",
+    level: "C1", category: "Tenses", topic: "Continuous forms for politeness and tentativeness (I was wondering if…)", topicVi: "Thể tiếp diễn để lịch sự (I was wondering if…)",
     explain: [
       "Past and continuous forms make requests, offers and suggestions softer and more polite because they create distance: I was wondering if…, I was hoping…, We were thinking of…, Will you be…?",
       "Dạng quá khứ và tiếp diễn làm cho lời đề nghị, yêu cầu nghe nhẹ nhàng và lịch sự hơn vì tạo khoảng cách: I was wondering if…, I was hoping…, We were thinking of…, Will you be…?"
@@ -2535,7 +2535,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C1", category: "Prepositions", topic: "Prepositional phrases in formal English (in accordance with, with regard to, by virtue of)",
+    level: "C1", category: "Prepositions", topic: "Prepositional phrases in formal English (in accordance with, with regard to, by virtue of)", topicVi: "Cụm giới từ trang trọng (in accordance with, by virtue of…)",
     explain: [
       "Formal writing often uses complex prepositional phrases instead of simple words: in accordance with (= following), with regard to (= about), by virtue of (= because of), in the light of (= considering).",
       "Văn phong trang trọng thường dùng cụm giới từ phức thay cho từ đơn giản: in accordance with (= theo đúng), with regard to (= về việc), by virtue of (= nhờ vào), in the light of (= xét đến)."
@@ -2561,7 +2561,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C1", category: "Modals", topic: "Hedging and speculation (would appear to, is likely to, may well, is bound to)",
+    level: "C1", category: "Modals", topic: "Hedging and speculation (would appear to, is likely to, may well, is bound to)", topicVi: "Rào đón và suy đoán (would appear to, is likely to…)",
     explain: [
       "Formal and academic English uses hedging to sound cautious and speculation phrases to show degrees of certainty: would appear to (cautious), is likely to (probable), may well (quite possible), is bound to (almost certain).",
       "Tiếng Anh trang trọng và học thuật dùng cách nói rào đón để thận trọng và các cụm suy đoán để thể hiện mức độ chắc chắn: would appear to (có vẻ), is likely to (có khả năng), may well (rất có thể), is bound to (gần như chắc chắn)."
@@ -2587,7 +2587,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C1", category: "Passive", topic: "Passive with perfect infinitives (is thought to have been…)",
+    level: "C1", category: "Passive", topic: "Passive with perfect infinitives (is thought to have been…)", topicVi: "Bị động với to have + V3 (is thought to have been…)",
     explain: [
       "With reporting verbs we use to have + past participle for an earlier action, and to have been + past participle when that earlier action is passive.",
       "Với động từ tường thuật, ta dùng to have + V3 cho hành động xảy ra trước đó, và to have been + V3 khi hành động đó ở dạng bị động."
@@ -2612,7 +2612,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C1", category: "Sentences", topic: "Advanced inversion (Not only…, Hardly… when, No sooner… than, Under no circumstances…)",
+    level: "C1", category: "Sentences", topic: "Advanced inversion (Not only…, Hardly… when, No sooner… than, Under no circumstances…)", topicVi: "Đảo ngữ nâng cao (Not only…, Hardly… when, No sooner…)",
     explain: [
       "After certain negative or limiting expressions at the start of a sentence, the auxiliary comes before the subject. Note the fixed pairs Hardly / Scarcely … when and No sooner … than.",
       "Sau một số cụm phủ định hoặc giới hạn ở đầu câu, trợ động từ đứng trước chủ ngữ. Lưu ý các cặp cố định Hardly / Scarcely … when và No sooner … than."
@@ -2639,7 +2639,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C1", category: "Sentences", topic: "Cleft sentences (What I need is…, It was… that…)",
+    level: "C1", category: "Sentences", topic: "Cleft sentences (What I need is…, It was… that…)", topicVi: "Câu chẻ (What I need is…, It was… that…)",
     explain: [
       "Cleft sentences split information into two parts to emphasise one element. What … is / was … focuses on an action or thing; It is / was … that / who … focuses on a person, thing, time or place.",
       "Câu chẻ tách thông tin thành hai phần để nhấn mạnh một yếu tố. What … is / was … nhấn mạnh hành động hoặc sự vật; It is / was … that / who … nhấn mạnh người, vật, thời gian hoặc nơi chốn."
@@ -2664,7 +2664,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C1", category: "Sentences", topic: "Subjunctive in formal suggestions (I suggest he be…)",
+    level: "C1", category: "Sentences", topic: "Subjunctive in formal suggestions (I suggest he be…)", topicVi: "Thể giả định trong lời đề nghị (I suggest he be…)",
     explain: [
       "After verbs such as suggest, recommend, insist, demand and propose, formal English can use the base form of the verb (the subjunctive) for every person – no -s and no tense change. British English also uses should + infinitive.",
       "Sau các động từ như suggest, recommend, insist, demand và propose, tiếng Anh trang trọng dùng động từ nguyên mẫu (thể giả định) cho mọi ngôi – không thêm -s, không lùi thì. Tiếng Anh Anh cũng dùng should + động từ."
@@ -2689,7 +2689,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C1", category: "Sentences", topic: "Ellipsis and substitution (so do I, I hope so, I'd like to)",
+    level: "C1", category: "Sentences", topic: "Ellipsis and substitution (so do I, I hope so, I'd like to)", topicVi: "Tỉnh lược và thay thế (so do I, I hope so, I'd like to)",
     explain: [
       "To avoid repetition, we leave words out (ellipsis) or replace them with so, not, do, one or an auxiliary (substitution): So do I, I hope so, I'm afraid not, I'd like to.",
       "Để tránh lặp từ, ta lược bỏ từ (tỉnh lược) hoặc thay thế bằng so, not, do, one hoặc trợ động từ: So do I, I hope so, I'm afraid not, I'd like to."
@@ -2716,7 +2716,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C1", category: "Sentences", topic: "Nominalisation (decide → the decision to…)",
+    level: "C1", category: "Sentences", topic: "Nominalisation (decide → the decision to…)", topicVi: "Danh từ hoá (decide → the decision to…)",
     explain: [
       "Nominalisation means turning verbs or adjectives into nouns (decide → decision, fail → failure). It makes writing more formal and academic, and changes the grammar around the word.",
       "Danh từ hóa là biến động từ hoặc tính từ thành danh từ (decide → decision, fail → failure). Cách này làm văn viết trang trọng, học thuật hơn và thay đổi cấu trúc ngữ pháp xung quanh."
@@ -2743,7 +2743,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C1", category: "Sentences", topic: "Complex linking (notwithstanding, insofar as, given that)",
+    level: "C1", category: "Sentences", topic: "Complex linking (notwithstanding, insofar as, given that)", topicVi: "Từ nối nâng cao (notwithstanding, insofar as, given that)",
     explain: [
       "Formal linking expressions show precise logical relations: notwithstanding (= despite, + noun), insofar as (= to the extent that, + clause), given that (= considering that, + clause).",
       "Các từ nối trang trọng thể hiện quan hệ logic chính xác: notwithstanding (= bất chấp, + danh từ), insofar as (= trong chừng mực mà, + mệnh đề), given that (= xét đến việc, + mệnh đề)."
@@ -2769,7 +2769,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C1", category: "Sentences", topic: "whatever / whoever / however",
+    level: "C1", category: "Sentences", topic: "whatever / whoever / however", topicVi: "whatever / whoever / however (bất cứ… nào)",
     explain: [
       "Whatever, whoever, wherever, whenever and however mean 'it doesn't matter what / who / where / when / how'. However + adjective / adverb means 'no matter how'.",
       "Whatever, whoever, wherever, whenever và however nghĩa là 'dù cái gì / ai / ở đâu / khi nào / thế nào'. However + tính từ / trạng từ nghĩa là 'dù … đến đâu'."
@@ -2795,7 +2795,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C2", category: "Tenses", topic: "Subtle tense choices for distance and attitude (I was hoping…, I'd have thought…)",
+    level: "C2", category: "Tenses", topic: "Subtle tense choices for distance and attitude (I was hoping…, I'd have thought…)", topicVi: "Thì thể hiện sắc thái (I was hoping…, I'd have thought…)",
     explain: [
       "Past and perfect forms can express distance, politeness or a tentative opinion rather than past time: I was hoping… (polite), I'd have thought… (mild surprise), I'd hoped… (a hope that was not fulfilled), I'd rather you + past.",
       "Dạng quá khứ và hoàn thành có thể thể hiện khoảng cách, sự lịch sự hoặc ý kiến dè dặt chứ không chỉ thời gian quá khứ: I was hoping… (lịch sự), I'd have thought… (hơi ngạc nhiên), I'd hoped… (hy vọng không thành), I'd rather you + quá khứ."
@@ -2821,7 +2821,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C2", category: "Tenses", topic: "would for past habits vs used to",
+    level: "C2", category: "Tenses", topic: "would for past habits vs used to", topicVi: "would và used to (thói quen trong quá khứ)",
     explain: [
       "Both would and used to describe repeated past actions, but only used to can describe past states (with verbs like be, have, live, know). Would needs a clear past time context.",
       "Cả would và used to đều diễn tả hành động lặp lại trong quá khứ, nhưng chỉ used to dùng được cho trạng thái trong quá khứ (với các động từ như be, have, live, know). Would cần ngữ cảnh quá khứ rõ ràng."
@@ -2847,7 +2847,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C2", category: "Prepositions", topic: "Rare dependent prepositions and collocations (oblivious to, adhere to, in lieu of)",
+    level: "C2", category: "Prepositions", topic: "Rare dependent prepositions and collocations (oblivious to, adhere to, in lieu of)", topicVi: "Giới từ đi kèm hiếm (oblivious to, adhere to, in lieu of)",
     explain: [
       "At C2 level, many adjectives, verbs and fixed phrases take less common prepositions that must be learned as chunks: oblivious to, adhere to, conducive to, in lieu of, at odds with.",
       "Ở trình độ C2, nhiều tính từ, động từ và cụm cố định đi với giới từ ít gặp và cần học theo cụm: oblivious to, adhere to, conducive to, in lieu of, at odds with."
@@ -2872,7 +2872,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C2", category: "Modals", topic: "Nuanced modality (might have been expected to, should it be necessary, needn't have vs didn't need to)",
+    level: "C2", category: "Modals", topic: "Nuanced modality (might have been expected to, should it be necessary, needn't have vs didn't need to)", topicVi: "Khuyết thiếu nâng cao (needn't have vs didn't need to)",
     explain: [
       "Advanced modal structures express fine shades of meaning: might have been expected to (a reasonable expectation that was not met), Should + subject (a formal 'if'), needn't have + pp (it was done, but was unnecessary) and didn't need to (it was not necessary, so usually not done).",
       "Các cấu trúc khuyết thiếu nâng cao thể hiện sắc thái tinh tế: might have been expected to (lẽ ra được kỳ vọng nhưng không đạt), Should + chủ ngữ (= 'nếu' trang trọng), needn't have + V3 (đã làm nhưng không cần thiết) và didn't need to (không cần nên thường đã không làm)."
@@ -2898,7 +2898,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C2", category: "Conditionals", topic: "Inverted conditionals (Had I known…, Should you need…, Were it not for…)",
+    level: "C2", category: "Conditionals", topic: "Inverted conditionals (Had I known…, Should you need…, Were it not for…)", topicVi: "Đảo ngữ câu điều kiện (Had I known…, Should you need…)",
     explain: [
       "In formal English we can omit if and invert the subject and auxiliary: Had + subject + pp (third conditional), Should + subject + infinitive (first conditional), Were + subject + to-infinitive / Were it not for (second conditional).",
       "Trong tiếng Anh trang trọng, có thể bỏ if và đảo trợ động từ lên trước chủ ngữ: Had + S + V3 (loại 3), Should + S + V (loại 1), Were + S + to V / Were it not for (loại 2)."
@@ -2925,7 +2925,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C2", category: "Conditionals", topic: "were to / if it hadn't been for",
+    level: "C2", category: "Conditionals", topic: "were to / if it hadn't been for", topicVi: "Câu điều kiện: were to / if it hadn't been for",
     explain: [
       "If + subject + were to + infinitive makes a future condition sound more hypothetical or formal. If it hadn't been for + noun means 'without this, in the past'; if it weren't for + noun refers to the present.",
       "If + S + were to + V làm điều kiện ở tương lai nghe giả định hoặc trang trọng hơn. If it hadn't been for + danh từ nghĩa là 'nếu không có điều này (trong quá khứ)'; if it weren't for + danh từ nói về hiện tại."
@@ -2950,7 +2950,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C2", category: "Conditionals", topic: "but for",
+    level: "C2", category: "Conditionals", topic: "but for", topicVi: "but for (nếu không có)",
     explain: [
       "But for + noun phrase is a formal way of saying 'if it were not for' or 'if it had not been for'. It is followed by a noun phrase, not a clause.",
       "But for + cụm danh từ là cách nói trang trọng của 'if it were not for' hoặc 'if it had not been for' (nếu không có / nếu không nhờ). Theo sau là cụm danh từ, không phải mệnh đề."
@@ -2975,7 +2975,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C2", category: "Sentences", topic: "Fronting for emphasis (Strange as it may seem…, Much as I like…)",
+    level: "C2", category: "Sentences", topic: "Fronting for emphasis (Strange as it may seem…, Much as I like…)", topicVi: "Nhấn mạnh với cấu trúc đảo (Strange as it may seem…)",
     explain: [
       "Fronting moves an adjective, adverb or verb to the start of a clause for emphasis or concession: Strange as it may seem…, Much as I like…, Try as he might… (all meaning 'although').",
       "Đảo lên đầu (fronting) đưa tính từ, trạng từ hoặc động từ lên đầu mệnh đề để nhấn mạnh hoặc nhượng bộ: Strange as it may seem…, Much as I like…, Try as he might… (đều mang nghĩa 'mặc dù')."
@@ -3000,7 +3000,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C2", category: "Sentences", topic: "Absolute constructions (The work done, we left.)",
+    level: "C2", category: "Sentences", topic: "Absolute constructions (The work done, we left.)", topicVi: "Cấu trúc độc lập (The work done, we left.)",
     explain: [
       "An absolute construction has its own subject and a participle, and is attached to the main clause without a conjunction. It is formal and mostly used in writing.",
       "Cấu trúc tuyệt đối có chủ ngữ riêng và một phân từ, gắn vào mệnh đề chính mà không cần liên từ. Cấu trúc này trang trọng và chủ yếu dùng trong văn viết."
@@ -3026,7 +3026,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C2", category: "Sentences", topic: "the more… the more",
+    level: "C2", category: "Sentences", topic: "the more… the more", topicVi: "So sánh kép: the more… the more",
     explain: [
       "Use the + comparative …, the + comparative … to show that two things change together. Short fixed forms often leave out the verb, as in The sooner, the better.",
       "Dùng the + so sánh hơn …, the + so sánh hơn … để diễn tả hai sự việc thay đổi song song (càng … càng …). Dạng ngắn cố định thường lược bỏ động từ, như The sooner, the better."
@@ -3051,7 +3051,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C2", category: "Sentences", topic: "it's high time / it's about time + past",
+    level: "C2", category: "Sentences", topic: "it's high time / it's about time + past", topicVi: "Đã đến lúc: it's high time / it's about time + quá khứ",
     explain: [
       "It's (high / about) time + subject + past simple means something should already have happened; it often sounds critical. It's time + to-infinitive is a neutral statement.",
       "It's (high / about) time + chủ ngữ + quá khứ đơn nghĩa là việc gì đó lẽ ra đã phải xảy ra rồi; thường mang ý phê phán. It's time + to V là câu nói trung tính."
@@ -3076,7 +3076,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C2", category: "Sentences", topic: "Mandative subjunctive (It is essential that she attend…)",
+    level: "C2", category: "Sentences", topic: "Mandative subjunctive (It is essential that she attend…)", topicVi: "Thể giả định (It is essential that she attend…)",
     explain: [
       "After adjectives such as essential, vital, crucial, important and imperative in 'It is … that' structures, formal English uses the base form of the verb for every person, with no -s and no tense change.",
       "Sau các tính từ như essential, vital, crucial, important và imperative trong cấu trúc 'It is … that', tiếng Anh trang trọng dùng động từ nguyên mẫu cho mọi ngôi, không thêm -s và không lùi thì."
@@ -3101,7 +3101,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C2", category: "Sentences", topic: "Complex noun phrases",
+    level: "C2", category: "Sentences", topic: "Complex noun phrases", topicVi: "Cụm danh từ phức",
     explain: [
       "Academic and formal English packs a lot of information into noun phrases, using pre-modifiers (adjectives, nouns) and post-modifiers (prepositional phrases, participle clauses, to-infinitives). The verb agrees with the head noun.",
       "Tiếng Anh học thuật và trang trọng gói nhiều thông tin vào cụm danh từ, dùng bổ ngữ đứng trước (tính từ, danh từ) và bổ ngữ đứng sau (cụm giới từ, mệnh đề phân từ, to V). Động từ chia theo danh từ chính."
@@ -3129,7 +3129,7 @@ window.POLLAN_GRAMMAR = [
     ]
   },
   {
-    level: "C2", category: "Sentences", topic: "Discourse markers for argument (admittedly, by the same token, be that as it may)",
+    level: "C2", category: "Sentences", topic: "Discourse markers for argument (admittedly, by the same token, be that as it may)", topicVi: "Từ nối lập luận (admittedly, by the same token…)",
     explain: [
       "Discourse markers organise an argument: admittedly (conceding a point), by the same token (applying the same reasoning), be that as it may (= even so), conversely (the opposite), consequently (result).",
       "Từ nối diễn ngôn giúp tổ chức lập luận: admittedly (phải thừa nhận), by the same token (tương tự như vậy), be that as it may (= dù vậy), conversely (ngược lại), consequently (do đó)."

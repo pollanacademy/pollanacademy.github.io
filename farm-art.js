@@ -109,7 +109,7 @@
   }
   function drawPerson(c, frames, x, y, dir, f) {
     oval(c, x, y - 1, 6, 2, 'rgba(0,0,0,.2)');
-    c.drawImage((frames[dir] || frames.down)[f ? 1 : 0], Math.round(x - 8), Math.round(y - 24));
+    c.drawImage((frames[dir] || frames.down)[f ? 1 : 0], x - 8, y - 24);   // x, y come snapped to screen pixels
   }
 
   /* ---------- trees, bushes and buildings (drawn once into small canvases) ---------- */
@@ -458,7 +458,7 @@
   function drawPenguin(c, x, y, dir, f) {
     var img = (PENGUIN[dir] || PENGUIN.down)[f ? 1 : 0];
     oval(c, x, y - 1, 6, 2, 'rgba(0,0,0,.2)');
-    c.drawImage(img, Math.round(x - 8), Math.round(y - 16 - (f ? 1 : 0)));
+    c.drawImage(img, x - 8, y - 16 - (f ? 1 : 0));
   }
   function drawProp(c, pr, t) {
     c.drawImage(pr.img, Math.round(pr.x - pr.img.width / 2), Math.round(pr.y - pr.img.height));

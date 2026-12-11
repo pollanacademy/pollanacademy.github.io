@@ -443,6 +443,31 @@
       .pill svg{width:16px;height:16px}
       .joy-hint{bottom:calc(7.8rem + env(safe-area-inset-bottom))}
     }
+
+    /* fix pack 2 */
+    .gbtn.has-dot::after,.hud-menu button.has-dot::after{content:'';position:absolute;top:5px;right:5px;width:12px;height:12px;border-radius:50%;background:#E0412F;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+    .hud-menu button{position:relative}.hud-menu button.has-dot::after{top:50%;right:10px;margin-top:-6px}
+    .gr-en-t{margin:-.2rem 0 .5rem;color:#6B5440;font-size:.9rem;font-style:italic}
+    .gr-today{background:#FFF3C4;border-radius:10px;padding:.45rem .65rem;color:#5C3D00;font-weight:700}
+    .hud-tr .gbtn{background:rgba(255,250,238,.74);font-size:.62rem;white-space:nowrap;backdrop-filter:blur(1px)}
+    .gbtn span{white-space:nowrap}
+    .hud-tr .gbtn{width:auto;min-width:56px;padding:0 5px}
+    .hud-br .gbtn{width:auto;min-width:48px;padding:0 4px}
+    .hud-tr .pill.lang{background:rgba(255,250,238,.8)}
+    .hud-tr .gbtn:hover,.hud-tr .gbtn:focus-visible{background:rgba(255,250,238,.97)}
+    .joy{width:110px;height:110px;background:rgba(255,250,238,.22);border-color:rgba(139,90,60,.45)}
+    .joy i{width:50px;height:50px;opacity:.9}
+    .joy-hint{bottom:calc(8.4rem + env(safe-area-inset-bottom))}
+    .rp-gr{margin-top:.8rem;padding-top:.6rem;border-top:2px solid #E5EFE8}
+    .rp-sub{margin:.55rem 0 .15rem;font-size:.82rem;font-weight:800;color:#1D2B22;text-transform:uppercase;letter-spacing:.03em}
+    .rp-acc li{counter-increment:none}.rp-acc li::before{content:none}
+    .rp-miss .n.ok{color:#146C2E}
+    @media (max-width:560px){.joy{width:110px;height:110px}.joy i{width:50px;height:50px}}
+    @media (max-width:499px){
+      body.farm-on:not(.nav-open) .site-header .menu-toggle{display:none!important}
+      .joy-hint{bottom:calc(8.4rem + env(safe-area-inset-bottom))}
+      .gbtn span{white-space:nowrap;font-size:.6rem;letter-spacing:-.01em}
+    }
   </style>
 </head>
 <body class="farm-page">
@@ -510,10 +535,10 @@
   <dialog id="player" aria-label="Học từ"></dialog>
 
   <script src="words.js?v=20261214a" defer></script>
-  <script src="grammar.js?v=20261215a" defer></script>
+  <script src="grammar.js?v=20261217a" defer></script>
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
-  <script src="farm-art.js?v=20261216a" defer></script>
-  <script src="garden.js?v=20261216a" defer></script>
+  <script src="farm-art.js?v=20261217a" defer></script>
+  <script src="garden.js?v=20261217a" defer></script>
 </body>
 </html>
