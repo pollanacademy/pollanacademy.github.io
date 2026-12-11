@@ -97,7 +97,7 @@
     plotBuyT: 'Mua ô đất', plotBuyQ: 'Mua ô đất này với {n} xu?', plotBuy: 'Mua', cancel: 'Huỷ', plotNeed: 'Bạn còn thiếu {n} xu.', plotSale: '🔒 {n} xu',
     seeStruct: 'Xem lại cấu trúc', seeWord: 'Xem lại từ', inVi: 'Tiếng Việt', inEn: 'English', meansT: '“{en}” nghĩa là “{vi}”',
     qGram: 'Ngữ pháp hôm nay: {t} · {d}/{n} (thưởng +{c} xu)', grBonus: 'Xong ngữ pháp hôm nay! Thưởng +{n} xu', grFarmT: 'Ngữ pháp',
-    joyHint: 'Kéo để di chuyển, chạm ô đất để dùng.', bMenu: 'Menu',
+    joyHint: 'Kéo để di chuyển', seeAll: 'Xem tất cả ({n})', lvAreasT: 'Khu học và cấp độ', lvOpenA: 'Đã mở', bMenu: 'Menu',
     rGramAcc: 'Trả lời đúng: {p}% ({r}/{n})', rWeak: 'Chủ điểm yếu nhất: {list}',
     tutT: 'Hướng dẫn nhanh', tutStep: 'Bước {n}/{t}', tutNext: 'Tiếp', tutBack: 'Quay lại', tutSkip: 'Bỏ qua', tutGo: 'Bắt đầu chơi!', tutAgain: 'Xem lại hướng dẫn',
     tut1T: 'Chào mừng đến nông trại!', tut1: 'Bạn là chú chim cánh cụt nông dân của Pollan. Trồng cây ở đây chính là học từ vựng tiếng Anh.',
@@ -207,7 +207,7 @@
     plotBuyT: 'Buy a plot', plotBuyQ: 'Buy this plot for {n} coins?', plotBuy: 'Buy', cancel: 'Cancel', plotNeed: 'You need {n} more coins.', plotSale: '🔒 {n} coins',
     seeStruct: 'See the structure', seeWord: 'See the word', inVi: 'Tiếng Việt', inEn: 'English', meansT: '“{en}” means “{vi}”',
     qGram: 'Today’s grammar: {t} · {d}/{n} (+{c} coins bonus)', grBonus: 'Today’s grammar done! +{n} coins bonus', grFarmT: 'Grammar',
-    joyHint: 'Drag the circle to move. Tap a plot next to you to use it.', bMenu: 'Menu',
+    joyHint: 'Drag to move', seeAll: 'See all ({n})', lvAreasT: 'Areas and levels', lvOpenA: 'Open', bMenu: 'Menu',
     rGramAcc: 'Right answers: {p}% ({r}/{n})', rWeak: 'Weakest topics: {list}',
     tutT: 'Quick guide', tutStep: 'Step {n} of {t}', tutNext: 'Next', tutBack: 'Back', tutSkip: 'Skip', tutGo: 'Start playing!', tutAgain: 'Show the guide again',
     tut1T: 'Welcome to the farm!', tut1: 'You are the Pollan penguin farmer. Growing crops here is how you learn English words.',
@@ -619,6 +619,12 @@
       for (var k = l + 1; k <= MAX_LV && !nl; k++) { items = unlockItems(k); if (items.length) nl = k; }
       if (nl) { body.appendChild(sectionTitle(t('lvNextT', { n: nl }))); body.appendChild(unlockList(items)); }
       else body.appendChild(h('p', { 'class': 'pn-note', text: t('lvNone') }));
+      body.appendChild(sectionTitle(t('lvAreasT')));   // each area's level badge and what it still needs (these were on the map signs)
+      body.appendChild(h('ul', { 'class': 'rows lv-areas' }, AREAS.map(function (ar, ai) {
+        var open = unlocked(ai);
+        return h('li', { 'class': 'row' + (open ? '' : ' locked') }, [h('span', { 'class': 'cefr-b', style: 'background:' + (CEFR_COL[ar.cefr] || '#2E9E44'), text: ar.cefr }),
+          h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: (open ? '' : '🔒 ') + areaName(ai) }), h('span', { 'class': 's', text: open ? t('lvOpenA') + ' · ' + t('learned', { n: learnedIn(ai), t: ar.words.length }) : lockNeed(ai) })])]);
+      })));
       body.appendChild(sectionTitle(t('lvHowT'))); body.appendChild(h('p', { 'class': 'pn-note', text: t('lvHow') }));
     });
   }
@@ -834,7 +840,7 @@
   var joyOnly = touchy && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   function fitZoom() { return Math.min(canvas.width / A.PW, canvas.height / A.PH) * .98; }
   function resize() {
-    var r = game.getBoundingClientRect();
+    var r = canvas.getBoundingClientRect();   // the map sits under the top bar and beside the side strip
     dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     canvas.width = Math.max(1, Math.round(r.width * dpr)); canvas.height = Math.max(1, Math.round(r.height * dpr));
     var css = Math.max(2, Math.min(4, Math.floor(Math.min(r.width / 300, r.height / 200))));
@@ -842,7 +848,7 @@
     zoomTarget = overview ? fitZoom() : baseZoom;
     if (!zoom) zoom = zoomTarget;
   }
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(game); else window.addEventListener('resize', resize);
+  if (window.ResizeObserver) { var ro0 = new ResizeObserver(function () { layoutBars(); resize(); }); ro0.observe(game); ro0.observe(canvas); } else window.addEventListener('resize', function () { layoutBars(); resize(); });
   resize();
   function busy() { return panel.open || dlg.open || !overlay.hidden; }
   function live() { return mode === 'play' || mode === 'visit'; }
@@ -1015,14 +1021,34 @@
   };
   var DUE_LINE = ['You have words to review today!', 'Hôm nay em có {n} từ cần ôn đó!'];
   function staffName(n) { return lang === 'en' ? n.d.en : n.d.vi; }
-  /* where each kind likes to walk: teachers use every road, the guard stays near the gate, the cleaner near the buildings */
+  /* places to stand, spread over the whole town (field gates, the pond, the bridge, the mill, the pen...), not all by the house */
+  var STAND = (function () {
+    var SP = A.spots, D = A.deco, L = [];
+    function add(x, y) {
+      var st = standBy(Math.round(x), Math.round(y), [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10], [14, 8], [-14, 8], [20, 0], [-20, 0]]);
+      if (st && Math.hypot(st.x - A.spawn.x, st.y - A.spawn.y) > 110 && !L.some(function (q) { return Math.hypot(q.x - st.x, q.y - st.y) < 44; })) L.push(st);
+    }
+    A.fields.forEach(function (f) { add(f.x + f.w - 14, f.gate === 'bottom' ? f.y + f.h + 24 : f.y - 16); add(f.x + 14, f.gate === 'bottom' ? f.y + f.h + 24 : f.y - 16); });
+    [SP.shop, SP.barn, SP.restaurant, SP.stall, SP.mill].forEach(function (b) { add(b.x + b.w + 16, b.y + b.h + 12); });
+    add(D.pond.x + 74, D.pond.y + 8); add(D.pond.x, D.pond.y + 54); add(SP.pen.x - 16, SP.pen.y + SP.pen.h - 24); add(SP.paddock.x + SP.paddock.w + 18, SP.paddock.y + 40);
+    add(520, D.river.y - 18); add(400, D.river.y - 18); add(D.center.x + 34, D.center.y + 8); add(SP.well.x - 18, SP.well.y + 22);
+    return L;
+  })();
+  var staffAll = [];
+  function freeStand(n) {   // a standing place nobody else is at or walking to
+    var others = staffAll.filter(function (m) { return m !== n; }).map(function (m) { return m.goal || m; });
+    var free = STAND.filter(function (q) { return (n.x == null || Math.hypot(q.x - n.x, q.y - n.y) > 24) && !others.some(function (o) { return Math.hypot(o.x - q.x, o.y - q.y) < 60; }); });
+    return free.length ? free[Math.floor(Math.random() * free.length)] : null;
+  }
+  /* where each kind likes to walk: teachers go from one standing place to another (sometimes along a road), the guard stays by the bridge, the cleaner by the buildings */
   function staffSpot(n) {
     var SP = A.spots, rs = A.roads;
+    if (n.d.kind === 'teacher' && (n.x == null || Math.random() < .75)) { var fs0 = freeStand(n); if (fs0) return { x: fs0.x, y: fs0.y }; }
     for (var k = 0; k < 20; k++) {
       var x, y;
-      if (n.d.kind === 'guard') { x = A.spawn.x + (Math.random() - .5) * 260; y = A.spawn.y + 30 + (Math.random() - .5) * 120; }
+      if (n.d.kind === 'guard') { x = 464 + (Math.random() - .5) * 200; y = A.deco.river.y - 30 - Math.random() * 50; }
       else if (n.d.kind === 'cleaner') {
-        var b = [SP.shop, SP.board, SP.restaurant, SP.house, SP.barn][Math.floor(Math.random() * 5)];
+        var b = [SP.shop, SP.restaurant, SP.barn, SP.stall][Math.floor(Math.random() * 4)];
         x = b.x + Math.random() * b.w; y = b.y + b.h + 8 + Math.random() * 24;
       } else { var r = rs[Math.floor(Math.random() * rs.length)]; x = r[0] + 8 + Math.random() * (r[2] - 16); y = r[1] + 10 + Math.random() * (r[3] - 14); }
       if (!hit(x, y)) return { x: x, y: y };
@@ -1031,7 +1057,7 @@
   }
   var staff = STAFF.map(function (d, i) {
     var n = { d: d, i: i, art: A.makePerson(d.look), dir: 'down', f: 0, anim: Math.random() * 2, path: null, wait: Math.random() * 3, say: null, recent: [], chatCd: 4 + Math.random() * 16, greetCd: 0 };
-    var p = staffSpot(n); n.x = p.x; n.y = p.y;
+    var p = staffSpot(n); n.x = p.x; n.y = p.y; n.goal = p; staffAll.push(n);
     return n;
   });
   /* things staff do around the map. Only for show: nothing here touches a student's farm, and new trees last until the page is closed */
@@ -1163,7 +1189,7 @@
       if (!n.path || !n.path.length) {
         if (pathBudget <= 0) return;
         pathBudget--;
-        var tg = (Math.random() < .55 && pickTask(n)) || staffSpot(n); n.path = findPath(tg.x, tg.y, n);
+        var tg = (Math.random() < .55 && pickTask(n)) || staffSpot(n); n.goal = tg; n.path = findPath(tg.x, tg.y, n);
         if (!n.path || !n.path.length) { n.path = null; n.task = null; n.wait = 1 + Math.random() * 2; }
         return;
       }
@@ -1968,9 +1994,9 @@
   }
   function nextToast() {
     var m = toastQ.shift();
-    if (!m) { toastOn = false; toastEl.hidden = true; if (questBtn && mode === 'play') refreshQuest(); return; }
+    if (!m) { toastOn = false; toastEl.hidden = true; if (questBtn && mode === 'play') refreshQuest(); slotTick(); return; }
     toastOn = true; toastEl.textContent = m; placeQuest(); toastEl.hidden = false; toastEl.style.opacity = '1';
-    if (questBtn) questBtn.hidden = true;
+    slotTick();
     clearTimeout(toastTimer); toastTimer = setTimeout(endToast, 4000);
   }
   function endToast() { clearTimeout(toastTimer); toastEl.style.opacity = '0'; toastTimer = setTimeout(nextToast, 220); }
@@ -2474,27 +2500,17 @@
       return [w, hgt];
     }
     function sxy(x, y) { return [ox + x * z, oy + y * z]; }
-    function areaTag(x, y, ai, lockd, dueN, c) {
-      var name = (ai === -2 ? '📘 ' : ai < 0 ? '🧸 ' : '') + areaName(ai), cefr = AR(ai).cefr, fb = Math.round(fs * .88), F1 = '800 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif', F2 = '800 ' + fb + 'px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.font = F1; var nw = ctx.measureText(name).width + 16 * dpr; ctx.font = F2; var bw = ctx.measureText(cefr).width + 14 * dpr;
-      var hgt = fs + 11 * dpr, gap = 4 * dpr, w = nw + gap + bw, x0 = x - w / 2, top = y - hgt / 2, bh = hgt - 4 * dpr, bx = x0 + nw + gap;
-      ctx.fillStyle = lockd ? '#8E7E69' : '#9A5F30'; roundRect(x0, top, nw, hgt, 5 * dpr); ctx.fill();   // the wooden board
+    function areaTag(x, y, ai, lockd, dueN, c) {   // just the name on a wooden board; its level (B1...) and what it still needs are in the level panel
+      var name = (lockd ? '🔒 ' : ai === -2 ? '📘 ' : ai < 0 ? '🧸 ' : '') + areaName(ai), F1 = '800 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif';
+      ctx.font = F1; var w = ctx.measureText(name).width + 16 * dpr, hgt = fs + 11 * dpr, x0 = x - w / 2, top = y - hgt / 2;
+      ctx.fillStyle = lockd ? '#8E7E69' : '#9A5F30'; roundRect(x0, top, w, hgt, 5 * dpr); ctx.fill();
       ctx.lineWidth = 2 * dpr; ctx.strokeStyle = lockd ? '#5A4C3C' : '#5E3418'; ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(x0 + 4 * dpr, top + 3 * dpr, nw - 8 * dpr, 1.5 * dpr);
-      ctx.fillStyle = '#FFF6E2'; ctx.font = F1; ctx.fillText(name, x0 + nw / 2, y + .5 * dpr);
-      ctx.fillStyle = CEFR_COL[cefr] || '#2E9E44'; roundRect(bx, y - bh / 2, bw, bh, bh / 2); ctx.fill();   // the level badge
-      ctx.lineWidth = 2 * dpr; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
-      ctx.fillStyle = '#FFFFFF'; ctx.font = F2; ctx.fillText(cefr, bx + bw / 2, y + .5 * dpr);
+      ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(x0 + 4 * dpr, top + 3 * dpr, w - 8 * dpr, 1.5 * dpr);
+      ctx.fillStyle = '#FFF6E2'; ctx.fillText(name, x, y + .5 * dpr);
       if (dueN) {   // words due for review here
         var dr = 8 * dpr, dx = x0 + 2 * dpr, dy = top + 1 * dpr;
         ctx.fillStyle = '#E2621B'; ctx.beginPath(); ctx.arc(dx, dy, dr, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#fff'; ctx.stroke();
         ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.round(fs * .78) + 'px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillText(dueN > 99 ? '99' : String(dueN), dx, dy + .5 * dpr);
-      }
-      if (lockd) {   // what it needs, on its own little label under the sign
-        var lt = '🔒 ' + lockNeed(ai, c); ctx.font = '700 ' + fb + 'px "Be Vietnam Pro", system-ui, sans-serif';
-        var lw = ctx.measureText(lt).width + 14 * dpr, lh = fb + 8 * dpr, ly = top + hgt + 4 * dpr + lh / 2;
-        ctx.fillStyle = 'rgba(59,42,26,.92)'; roundRect(x - lw / 2, ly - lh / 2, lw, lh, lh / 2); ctx.fill();
-        ctx.fillStyle = '#FFE9A8'; ctx.fillText(lt, x, ly + .5 * dpr);
       }
       return [w, hgt];
     }
@@ -2513,11 +2529,22 @@
       ctx.font = fVi; vi.forEach(function (l) { w = Math.max(w, ctx.measureText(l).width); });
       w += pad * 2;
       var lh1 = f1 * 1.3, lh2 = f2 * 1.3, hgt = pad * 2 + lh2 + en.length * lh1 + vi.length * lh2;
-      var bx = Math.max(8 * dpr, Math.min(W - w - 8 * dpr, x - w / 2)), by = Math.max(8 * dpr, y - hgt - 8 * dpr);
+      // above the speaker if there is room; else beside or under them. Never over the farmer, a door, a name tag or a sign: then it waits.
+      var band1 = topBand() + 4 * dpr, cands = [[x - w / 2, y - hgt - 8 * dpr], [x - w - 10 * dpr, y - hgt + 6 * dpr], [x + 10 * dpr, y - hgt + 6 * dpr], [x - w / 2, y + 34 * z]], bx, by, ok = false;
+      for (var ci = 0; ci < cands.length && !ok; ci++) {
+        bx = Math.max(8 * dpr, Math.min(W - w - 8 * dpr, cands[ci][0])); by = Math.max(band1, Math.min(Hh - hgt - 8 * dpr, cands[ci][1]));
+        ok = !tagBoxes.some(function (b) { return bx < b[2] && bx + w > b[0] && by < b[3] && by + hgt > b[1]; });
+      }
+      if (!ok) return false;
+      tagBoxes.push([bx, by, bx + w, by + hgt]);
+      var tx = Math.max(bx + 12 * dpr, Math.min(bx + w - 12 * dpr, x)), below = by > y;
       ctx.globalAlpha = Math.min(1, say.t * 2);
       ctx.fillStyle = '#FFFFFF'; roundRect(bx, by, w, hgt, 10 * dpr); ctx.fill();
       ctx.lineWidth = 2 * dpr; ctx.strokeStyle = '#8B5A3C'; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x - 6 * dpr, by + hgt - 1); ctx.lineTo(x, by + hgt + 8 * dpr); ctx.lineTo(x + 6 * dpr, by + hgt - 1); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      if (below) { ctx.moveTo(tx - 6 * dpr, by + 1); ctx.lineTo(tx, by - 8 * dpr); ctx.lineTo(tx + 6 * dpr, by + 1); }
+      else { ctx.moveTo(tx - 6 * dpr, by + hgt - 1); ctx.lineTo(tx, by + hgt + 8 * dpr); ctx.lineTo(tx + 6 * dpr, by + hgt - 1); }
+      ctx.closePath(); ctx.fill();
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       var ty = by + pad;
       ctx.font = fWho; ctx.fillStyle = '#1A7D3D'; ctx.fillText(who, bx + pad, ty); ty += lh2;
@@ -2525,10 +2552,10 @@
       ctx.font = fVi; ctx.fillStyle = '#6B5440'; vi.forEach(function (l) { ctx.fillText(l, bx + pad, ty); ty += lh2; });
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = 1;
     }
-    var c = cur();
+    var c = cur(), fixedBoxes = [];
     A.fields.forEach(function (f) {
       var ai = f.area, lockd = !unlocked(ai, c.farm, c.prog), pos = sxy(f.sign.x, f.sign.y - 28), dueN = mode === 'play' && !lockd ? dueIn(ai).length : 0;
-      var cw = areaTag(pos[0], pos[1], ai, lockd, dueN, c);
+      var cw = areaTag(pos[0], pos[1], ai, lockd, dueN, c); fixedBoxes.push([pos[0] - cw[0] / 2, pos[1] - cw[1] / 2, pos[0] + cw[0] / 2, pos[1] + cw[1] / 2]);
       if (ai === -2 && gramToday()) {   // today's grammar bonus is not earned yet
         var rx = pos[0] + cw[0] / 2 - 2 * dpr, ry = pos[1] - cw[1] / 2 + 1 * dpr, pr = (calm ? 7 : 7 + Math.sin(clock * 4)) * dpr;
         ctx.fillStyle = '#E0412F'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(rx, ry, pr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -2540,7 +2567,7 @@
       [SP.restaurant.x + 42, SP.restaurant.y - 6, t('labelRest')], [SP.stall.x + 22, SP.stall.y - 6, t('labelStall')],
       [SP.house.x + 42, SP.house.y - 6, mode === 'visit' && visitView ? visitView.name : t('labelHouse')], [SG.map.x, SG.map.y - 44, '🗺️ ' + t('labelMap')]].forEach(function (l) {
       if (z < 1.6 * dpr) return;   // too small to read on the whole-map view
-      var p = sxy(l[0], l[1]); chip(p[0], p[1], l[2], 'rgba(29,43,34,.82)', '#fff', 'rgba(29,43,34,.82)');
+      var p = sxy(l[0], l[1]), lw = chip(p[0], p[1], l[2], 'rgba(29,43,34,.82)', '#fff', 'rgba(29,43,34,.82)'); fixedBoxes.push([p[0] - lw[0] / 2, p[1] - lw[1] / 2, p[0] + lw[0] / 2, p[1] + lw[1] / 2]);
     });
     if (mode === 'play' && farm && !farm.animals.length && z >= 1.2 * dpr) { var pe = sxy(SP.barn.x + SP.barn.w / 2, SP.barn.y + SP.barn.h + 30); chip(pe[0], pe[1], t('penEmpty'), 'rgba(255,250,238,.96)', '#3B2A1A', '#8B5A3C'); }
     if (mode === 'play' && sk && isNight(sk.hr) && z >= 1.2 * dpr) { var sp2 = sxy(SP.shop.x + 34, SP.shop.y + 30); chip(sp2[0], sp2[1], t('signShut'), '#B3392F', '#FFFFFF', '#6E2A22'); }
@@ -2587,48 +2614,52 @@
       });
     }
     // a yellow arrow over where the quest hint points (phones walk there with the joystick)
-    if (questTarget && live() && mode === 'play' && !busy()) {
+    if (questTarget && live() && mode === 'play' && !busy() && slotNow !== 'dir') {
       var qt = questTarget, qa = qt.a || qt, qy = qt.a ? qt.a.y - 22 : qt.p ? qt.p.y - 6 : qt.box ? qt.box.y - 6 : qt.y - 34;
-      var qp = sxy(qa.x, qy), qb = Math.sin(performance.now() / 180) * 4 * dpr, qs = 11 * dpr, qm = 44 * dpr, qx = qp[0], qyy = qp[1], qang = 0;
-      var qoff = qx < qm || qx > W - qm || qyy < qm * 2.6 || qyy > Hh - qm * 3;   // computers: only when it is off screen
+      var qp = sxy(qa.x, qy), qb = Math.sin(performance.now() / 180) * 4 * dpr, qs = 11 * dpr, qm = 44 * dpr, qx = qp[0], qyy = qp[1], qang = 0, qtop = topBand() + qm * .9;
+      var qoff = qx < qm || qx > W - qm || qyy < qtop || qyy > Hh - qm * 3;
       if (qoff) {   // off screen: point at it from the edge
         var pc = sxy(player.x, player.y - 12); qang = Math.atan2(qyy - pc[1], qx - pc[0]) - Math.PI / 2;
-        var kx = (qx - pc[0]), ky = (qyy - pc[1]), sc = Math.min(Math.abs(kx) > 1 ? ((kx > 0 ? W - qm : qm) - pc[0]) / kx : 1e9, Math.abs(ky) > 1 ? ((ky > 0 ? Hh - qm * 3 : qm * 2.6) - pc[1]) / ky : 1e9);
+        var kx = (qx - pc[0]), ky = (qyy - pc[1]), sc = Math.min(Math.abs(kx) > 1 ? ((kx > 0 ? W - qm : qm) - pc[0]) / kx : 1e9, Math.abs(ky) > 1 ? ((ky > 0 ? Hh - qm * 3 : qtop) - pc[1]) / ky : 1e9);
         qx = pc[0] + kx * sc; qyy = pc[1] + ky * sc;
       }
-      if (joyOnly || qoff) { ctx.save(); ctx.translate(qx, qyy); ctx.rotate(qang); ctx.translate(0, qb);
+      { ctx.save(); ctx.translate(qx, qyy); ctx.rotate(qang); ctx.translate(0, qb);
       ctx.fillStyle = '#FFD23F'; ctx.strokeStyle = '#7A5200'; ctx.lineWidth = 2.5 * dpr; ctx.beginPath();
       ctx.moveTo(0, 0); ctx.lineTo(-qs, -qs * 1.3); ctx.lineTo(-qs * .4, -qs * 1.3); ctx.lineTo(-qs * .4, -qs * 2.3);
       ctx.lineTo(qs * .4, -qs * 2.3); ctx.lineTo(qs * .4, -qs * 1.3); ctx.lineTo(qs, -qs * 1.3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
     }
     // every teacher and staff member wears a name tag with a role badge; what they are saying goes on top
-    var tagBoxes = [];
-    // road signs: standing near a signpost writes out its arrow boards; street names show near their blue signs (NPC name tags keep out of the way)
+    var tagBoxes = fixedBoxes;
+    // road signs, readable without tapping: every signpost board shows an icon and a short name; the blue street signs show their name in white.
+    // Anything over the farmer is see-through; NPC name tags keep out of their way.
     guideHit = [];
-    if (z >= 1.2 * dpr && live() && !dlg.open) {
+    var pBox = null;
+    if (live()) { var pa0 = sxy(player.x - 9, player.y - 28), pb0 = sxy(player.x + 9, player.y + 3); pBox = [pa0[0], pa0[1], pb0[0], pb0[1]]; }
+    function overP(x0, y0, x1, y1) { return pBox && x0 < pBox[2] && x1 > pBox[0] && y0 < pBox[3] && y1 > pBox[1]; }
+    if (z >= 1.2 * dpr && !dlg.open) {
+      var band0 = topBand();
       SG.posts.forEach(function (pst, pi) {
-        if (Math.hypot(player.x - pst.x, player.y - pst.y) > 130) return;
-        var bs = guideBoards(pi), base = sxy(pst.x, pst.y - 37);
-        var f1 = Math.round(11.5 * dpr), f2 = Math.round(9.5 * dpr), F1 = '800 ' + f1 + 'px "Be Vietnam Pro", system-ui, sans-serif', F2 = '600 ' + f2 + 'px "Be Vietnam Pro", system-ui, sans-serif';
-        var pad = 7 * dpr, tip = 9 * dpr, bh = f1 + f2 + 11 * dpr, gap = 3 * dpr, tot = bs.length * (bh + gap) - gap, top0 = Math.max(topBand() + 6 * dpr, base[1] - tot);   // on the post, under the top bar and messages
+        var base = sxy(pst.x, pst.y - 37);
+        if (base[0] < -140 * dpr || base[0] > W + 140 * dpr || base[1] < -20 * dpr || base[1] > Hh + 150 * dpr) return;
+        var bs = guideBoards(pi), f1 = Math.round(11.5 * dpr), F1 = '800 ' + f1 + 'px "Be Vietnam Pro", system-ui, sans-serif';
+        var pad = 7 * dpr, tip = 8 * dpr, bh = f1 + 10 * dpr, gap = 2 * dpr, tot = bs.length * (bh + gap) - gap, top0 = Math.max(band0 + 6 * dpr, base[1] - tot);
+        ctx.font = F1;
         for (var k = 0; k < bs.length; k++) {
-          var y = top0 + k * (bh + gap) + bh / 2;
-          var b = bs[k], lk = placeLocked(b.pl), up = b.dir === 'up' || b.dir === 'down';
-          var l1 = (up ? ARROW[b.dir] + ' ' : '') + (lk ? '🔒 ' : b.pl.ic + ' ') + mainL(b.pl.nm) + ' · ' + mainL(both('steps', { n: b.steps })), l2 = otherL(b.pl.nm);
-          ctx.font = F1; var w = ctx.measureText(l1).width; ctx.font = F2; w = Math.max(w, ctx.measureText(l2).width) + pad * 2;
-          var tl = b.dir === 'left' ? tip : 0, tr = b.dir === 'right' ? tip : 0, x0 = Math.max(4 * dpr + tl, Math.min(W - 4 * dpr - tr - w, b.dir === 'left' ? base[0] + 10 * dpr - w : b.dir === 'right' ? base[0] - 10 * dpr : base[0] - w / 2)), x1 = x0 + w, top = y - bh / 2;
+          var b = bs[k], lk = placeLocked(b.pl), up = b.dir === 'up' || b.dir === 'down', y = top0 + k * (bh + gap) + bh / 2;
+          var l1 = (up ? ARROW[b.dir] + ' ' : '') + (lk ? '🔒' : b.pl.ic) + ' ' + mainL(b.pl.sh), w = ctx.measureText(l1).width + pad * 2;
+          var tl = b.dir === 'left' ? tip : 0, tr = b.dir === 'right' ? tip : 0, x0 = Math.max(4 * dpr + tl, Math.min(W - 4 * dpr - tr - w, b.dir === 'left' ? base[0] + 8 * dpr - w : b.dir === 'right' ? base[0] - 8 * dpr : base[0] - w / 2)), x1 = x0 + w, top = y - bh / 2;
+          ctx.globalAlpha = overP(x0 - tl, top, x1 + tr, top + bh) ? .3 : 1;
           ctx.beginPath(); ctx.moveTo(x0, top); ctx.lineTo(x1, top); if (tr) ctx.lineTo(x1 + tr, y); ctx.lineTo(x1, top + bh); ctx.lineTo(x0, top + bh); if (tl) ctx.lineTo(x0 - tl, y); ctx.closePath();
           ctx.fillStyle = lk ? '#8E7E69' : '#9A5F30'; ctx.fill(); ctx.lineWidth = 2 * dpr; ctx.strokeStyle = lk ? '#5A4C3C' : '#5E3418'; ctx.stroke();
-          ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(x0 + 3 * dpr, top + 3 * dpr, w - 6 * dpr, 1.5 * dpr);
-          ctx.fillStyle = '#FFF6E2'; ctx.font = F1; ctx.fillText(l1, (x0 + x1) / 2, top + 5 * dpr + f1 / 2);
-          ctx.fillStyle = '#F3D9B4'; ctx.font = F2; ctx.fillText(l2, (x0 + x1) / 2, top + bh - 5 * dpr - f2 / 2);
+          ctx.fillStyle = '#FFF6E2'; ctx.fillText(l1, (x0 + x1) / 2, y + .5 * dpr);
+          ctx.globalAlpha = 1;
           tagBoxes.push([x0 - tl, top, x1 + tr, top + bh]); guideHit.push([x0 - tl, top, x1 + tr, top + bh, pi]);
         }
       });
-      SG.streets.forEach(function (ss) {
-        if (Math.hypot(player.x - ss.x, player.y - ss.y) > 140) return;
-        var p = sxy(ss.x, ss.y - 32); if (p[0] < -80 * dpr || p[0] > W + 80 * dpr || p[1] < 0 || p[1] > Hh) return;
-        var cw = chip(p[0], p[1], '🪧 ' + STREETS[ss.st].en, '#2C6BC4', '#FFFFFF', '#FFFFFF');
+      SG.streets.forEach(function (ss) {   // the name sits on the blue plate itself
+        var p = sxy(ss.x, ss.y - 21); if (p[0] < -80 * dpr || p[0] > W + 80 * dpr || p[1] < band0 || p[1] > Hh) return;
+        var on = overP(p[0] - 40 * dpr, p[1] - 10 * dpr, p[0] + 40 * dpr, p[1] + 10 * dpr); if (on) ctx.globalAlpha = .3;
+        var cw = chip(p[0], p[1], STREETS[ss.st].en, '#2C6BC4', '#FFFFFF', '#FFFFFF'); ctx.globalAlpha = 1;
         tagBoxes.push([p[0] - cw[0] / 2, p[1] - cw[1] / 2, p[0] + cw[0] / 2, p[1] + cw[1] / 2]);
       });
     }
@@ -2648,16 +2679,21 @@
       ctx.font = Math.round(rr * 1.2) + 'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif'; ctx.fillText(role, x, cy + 1 * dpr);
     }
     if (z >= 1.2 * dpr) {
-      staff.slice().sort(function (a, b) { return Math.hypot(player.x - a.x, player.y - a.y) - Math.hypot(player.x - b.x, player.y - b.y); }).forEach(function (n) {
-        if (n.say) return;
-        if (live() && Math.hypot(player.x - n.x, player.y - n.y) > 230) return;   // far away: no name
+      if (pBox) tagBoxes.push(pBox);   // keep clear: the farmer and the building doors
+      DOORS.forEach(function (d) { var a = sxy(d.x, d.y), b = sxy(d.x + d.w, d.y + d.h); tagBoxes.push([a[0], a[1], b[0], b[1]]); });
+      var byNear = staff.slice().sort(function (a, b) { return Math.hypot(player.x - a.x, player.y - a.y) - Math.hypot(player.x - b.x, player.y - b.y); });
+      // one speech bubble at a time: whoever is talking nearest the farmer
+      var talker = byNear.filter(function (n) { return n.say && onScreen(n) && (!live() || Math.hypot(player.x - n.x, player.y - n.y) < 300); })[0];
+      if (talker) { var tq0 = sxy(talker.x, talker.y - 27); if (bubble(tq0[0], tq0[1] - 4 * dpr, talker.say, staffName(talker)) === false) talker = null; }
+      byNear.forEach(function (n) {
+        if (n === talker) return;
+        if (live() && Math.hypot(player.x - n.x, player.y - n.y) > 8 * A.T) return;   // more than 8 tiles away: no name
         if (!onScreen(n)) return;
         var p = sxy(n.x, n.y - 27);
         if (soundOn && live() && !staffBuf[staffVoice(n)] && Math.hypot(player.x - n.x, player.y - n.y) < 110) loadStaff(staffVoice(n));
         npcTag(p[0], p[1], staffName(n), n.d.kind === 'teacher' ? 'rgba(26,125,61,.92)' : 'rgba(139,90,60,.92)', n.d.kind === 'teacher' ? (/^Thầy/.test(n.d.vi) ? '👨‍🏫' : '👩‍🏫') : n.d.kind === 'guard' ? '🛡️' : '🧹');
       });
-      // bubbles on top, only for people you can see (and not too far off)
-      staff.forEach(function (n) { if (n.say && onScreen(n) && (!live() || Math.hypot(player.x - n.x, player.y - n.y) < 300)) { var p = sxy(n.x, n.y - 27); bubble(p[0], p[1] - 4 * dpr, n.say, staffName(n)); } });
+
     }
     ctx.font = '800 ' + Math.round(16 * dpr) + 'px "Be Vietnam Pro", system-ui, sans-serif';
     var band = floats.length ? topBand() + 14 * dpr : 0;
@@ -2814,14 +2850,16 @@
     joyEl.addEventListener('pointerup', joyEnd); joyEl.addEventListener('pointercancel', joyEnd); joyEl.addEventListener('lostpointercapture', joyEnd);
     questBtn = h('button', { type: 'button', 'class': 'quest', hidden: true, onclick: goQuest });
     dirEn = h('b'); dirVi = h('i', { hidden: true });
-    dirBtn = h('button', { type: 'button', 'class': 'dir-tr', text: t('dich'), 'aria-expanded': 'false', onclick: function () { dirShowVi = !dirShowVi; dirVi.hidden = !dirShowVi; dirBtn.textContent = t(dirShowVi ? 'dichHide' : 'dich'); dirBtn.setAttribute('aria-expanded', String(dirShowVi)); dirUntil = Math.max(dirUntil, Date.now() + 15000); canvas.focus({ preventScroll: true }); } });
-    dirEl = h('div', { 'class': 'dirc', hidden: true, 'aria-label': t('dirAria') }, [h('span', { 'class': 'dir-ic', 'aria-hidden': 'true', text: '🧭' }), h('p', { 'class': 'dir-tx' }, [dirEn, dirVi]), dirBtn,
-      h('button', { type: 'button', 'class': 'dir-x', 'aria-label': t('dirClose'), html: ICON.close, onclick: function () { dirUntil = 0; dirEl.hidden = true; canvas.focus({ preventScroll: true }); } })]);
+    dirBtn = h('button', { type: 'button', 'class': 'dir-tr', text: t('dich'), 'aria-expanded': 'false', onclick: function (e) { e.stopPropagation(); dirShowVi = !dirShowVi; dirVi.hidden = !dirShowVi; dirBtn.textContent = t(dirShowVi ? 'dichHide' : 'dich'); dirBtn.setAttribute('aria-expanded', String(dirShowVi)); dirLeft = Math.max(dirLeft, 8000); canvas.focus({ preventScroll: true }); } });
+    dirEl = h('div', { 'class': 'dirc', hidden: true, 'aria-label': t('dirAria'), onclick: function () { dirLeft = 0; slotTick(); canvas.focus({ preventScroll: true }); } }, [h('span', { 'class': 'dir-ic', 'aria-hidden': 'true', text: '🧭' }), h('p', { 'class': 'dir-tx' }, [dirEn, dirVi]), dirBtn,
+      h('button', { type: 'button', 'class': 'dir-x', 'aria-label': t('dirClose'), html: ICON.close, onclick: function (e) { e.stopPropagation(); dirLeft = 0; slotTick(); canvas.focus({ preventScroll: true }); } })]);
     visitBar = h('div', { 'class': 'visit-bar', hidden: true });
     toastEl = h('div', { 'class': 'toast', role: 'status', 'aria-live': 'polite', hidden: true, onclick: function () { endToast(); } });
     saveNoteEl = h('p', { 'class': 'note-err', role: 'status', hidden: true, text: t('saveErr') });
     hudEls = [tl, tr, br];
-    [tl, tr, br, joyEl, questBtn, dirEl, visitBar, toastEl, saveNoteEl, menuEl, joyHintEl, overlay].forEach(function (el) { game.appendChild(el); });
+    topbarEl = h('div', { 'class': 'topbar', 'aria-hidden': 'true', hidden: true }); sideEl = h('div', { 'class': 'sidestrip', 'aria-hidden': 'true', hidden: true });
+    if (window.ResizeObserver) { var ro1 = new ResizeObserver(layoutBars); ro1.observe(tl); ro1.observe(tr); }
+    [topbarEl, sideEl, tl, tr, br, joyEl, questBtn, dirEl, visitBar, toastEl, saveNoteEl, menuEl, joyHintEl, overlay].forEach(function (el) { game.appendChild(el); });
     game.addEventListener('pointerdown', function (e) { if (!menuEl.hidden && !menuEl.contains(e.target) && !menuBtn.contains(e.target)) toggleMenu(false); });
     showHud(false);
   }
@@ -2931,7 +2969,23 @@
   doc.addEventListener('fullscreenchange', fsChange); doc.addEventListener('webkitfullscreenchange', fsChange);
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isFull() && !fsEl() && !busy()) setFull(false); });
   function resetInput() { keys = {}; stick = null; joyEnd(); }
-  function showHud(on) { doc.body.classList.toggle('farm-on', !!on); hudEls.forEach(function (el) { el.hidden = !on; }); joyEl.hidden = !on || !joyOnly; if (!on) { questBtn.hidden = true; if (menuEl) toggleMenu(false); if (joyHintEl) joyHintEl.hidden = true; } }   // joystick on phones and tablets only, never on a computer
+  var topbarEl = null, sideEl = null;
+  function layoutBars() {   // how tall the top bar is, and how wide the side strip (computers and tablets), so the map starts below and beside them
+    if (!hudEls || !hudEls[0] || !topbarEl) return;
+    var on = !hudEls[0].hidden, bh = 0, sw = 0;
+    if (on) {
+      var g = game.getBoundingClientRect(), tlr = hudEls[0].getBoundingClientRect(), tr = hudEls[1], kids = tr ? [].filter.call(tr.children, function (el) { return el.offsetParent !== null; }) : [];
+      bh = tlr.bottom - g.top;
+      if (kids.length) { bh = Math.max(bh, kids[0].getBoundingClientRect().bottom - g.top); if (kids.length > 1) sw = g.right - tr.getBoundingClientRect().left + 8; }
+      bh = Math.round(bh + 7);
+    }
+    var ob = game.style.getPropertyValue('--barh'), os = game.style.getPropertyValue('--strip');
+    if (ob !== bh + 'px') game.style.setProperty('--barh', bh + 'px');
+    if (os !== Math.round(sw) + 'px') game.style.setProperty('--strip', Math.round(sw) + 'px');
+    topbarEl.hidden = !on; sideEl.hidden = !sw;
+    if (typeof placeSlot === 'function') placeSlot();
+  }
+  function showHud(on) { doc.body.classList.toggle('farm-on', !!on); hudEls.forEach(function (el) { el.hidden = !on; }); setTimeout(layoutBars, 0); joyEl.hidden = !on || !joyOnly; if (!on) { questBtn.hidden = true; if (menuEl) toggleMenu(false); if (joyHintEl) joyHintEl.hidden = true; } }   // joystick on phones and tablets only, never on a computer
   function setAct(d) {
     actBtn.textContent = '';
     actBtn.appendChild(doc.createTextNode(d.label));
@@ -3008,15 +3062,15 @@
     }
     questTarget = tgt || null; questAction = actn;
     var qt = q + (tgt && !joyOnly ? ' ' + t('qGo') : actn ? ' ' + t('qStart') : '');
-    if (qt !== questText) { questText = qt; questBtn.textContent = qt; questUntil = Date.now() + 4000; clearTimeout(questTimer); questTimer = setTimeout(function () { questBtn.hidden = true; placeDir(); }, 4100); if (tgt) showDir(tgt); }
+    if (qt !== questText) { questText = qt; questBtn.textContent = qt; questLeft = 4000; if (tgt) showDir(tgt); else { dirTg = null; dirLeft = 0; } }
     if (dirTg && tgt && sameThing(dirTg, tgt)) dirTg = tgt;
-    questBtn.hidden = toastOn || Date.now() > questUntil; placeQuest();
+    slotTick();
   }
   /* the top bar wraps to two rows on a narrow phone: keep the hint just under it */
-  function placeQuest() { var tl = hudEls[0]; if (tl && !tl.hidden) { var y = (tl.offsetTop + tl.offsetHeight + 6) + 'px'; questBtn.style.top = y; if (toastEl) toastEl.style.top = y; } placeDir(); }
+  function placeQuest() { placeSlot(); }
   window.addEventListener('resize', function () { if (questBtn && !questBtn.hidden) placeQuest(); });
   function goQuest() {
-    questBtn.hidden = true; questUntil = 0;
+    questLeft = 0; slotTick();
     if (questAction) return questAction();
     if (!questTarget) return;
     var s = questTarget; if (overview) setOverview(false);
@@ -3026,6 +3080,7 @@
   }
 
   /* ---------- road signs: a signpost at each crossroads, a name on every street, the map board by the house, and directions in English ---------- */
+  var DOORS = ['house', 'shop', 'barn', 'restaurant', 'stall'].map(function (k) { var b = A.spots[k]; return { x: b.x + b.w / 2 - 13, y: b.y + b.h - 26, w: 26, h: 32 }; });
   var SG = A.signs, guideHit = [], guideCache = [], PLACES = null, mapBase = null;
   var STREETS = { farm: { en: 'Farm Road', vi: 'đường Nông Trại' }, barn: { en: 'Barn Way', vi: 'đường Chuồng Trại' }, market: { en: 'Market Street', vi: 'đường Chợ' }, school: { en: 'School Road', vi: 'đường Trường Học' }, river: { en: 'River Lane', vi: 'đường Bờ Sông' } };
   var ARROW = { up: '↑', down: '↓', left: '←', right: '→' }, DIRK = { up: 'dUp', down: 'dDown', left: 'dLeft', right: 'dRight' }, CW = ['up', 'right', 'down', 'left'];
@@ -3035,8 +3090,9 @@
   function areaBoth(ai) { return ai === -2 ? both('gfT') : ai < 0 ? both('littleT') : both('zone', { n: ai + 1 }); }
   function places() {
     if (PLACES) return PLACES;
-    PLACES = [['house', '🏠', 'labelHouse'], ['shop', '🌱', 'labelShop'], ['board', '📋', 'labelBoard'], ['barn', '🐄', 'labelBarn'], ['restaurant', '🍲', 'labelRest'], ['stall', '🥪', 'labelStall']].map(function (p) { return { id: p[0], ic: p[1], nm: both(p[2]), s: spotOf(p[0]) }; });
-    A.fields.forEach(function (f) { PLACES.push({ id: 'f' + f.area, ic: f.area === -2 ? '📘' : f.area === -1 ? '🧸' : '🌾', area: f.area, nm: areaBoth(f.area), s: signOf(f.area), f: f }); });
+    var SH = { house: ['Nhà', 'Home'], shop: ['Shop', 'Shop'], board: ['Bảng tin', 'Board'], barn: ['Chuồng', 'Barn'], restaurant: ['Bếp', 'Kitchen'], stall: ['Quầy ăn', 'Food stall'] };   // short names for the boards
+    PLACES = [['house', '🏠', 'labelHouse'], ['shop', '🌱', 'labelShop'], ['board', '📋', 'labelBoard'], ['barn', '🐄', 'labelBarn'], ['restaurant', '🍲', 'labelRest'], ['stall', '🥪', 'labelStall']].map(function (p) { return { id: p[0], ic: p[1], nm: both(p[2]), sh: { vi: SH[p[0]][0], en: SH[p[0]][1] }, s: spotOf(p[0]) }; });
+    A.fields.forEach(function (f) { var a = f.area; PLACES.push({ id: 'f' + a, ic: a === -2 ? '📘' : a === -1 ? '🧸' : '🌾', area: a, nm: areaBoth(a), sh: a === -2 ? { vi: 'Ngữ pháp', en: 'Grammar' } : a === -1 ? { vi: 'Trại bé', en: 'Little Farm' } : areaBoth(a), s: signOf(a), f: f }); });
     return PLACES;
   }
   function placeLocked(pl) { if (pl.area == null) return false; var c = cur(); return !unlocked(pl.area, c.farm, c.prog); }
@@ -3058,21 +3114,27 @@
     guideRoutes(pi).forEach(function (r) { if (!best[r.dir] || r.steps < best[r.dir].steps) best[r.dir] = r; });
     return ['up', 'left', 'right', 'down'].filter(function (d) { return best[d]; }).map(function (d) { return best[d]; });
   }
-  function openGuide(pi) {
+  function guideRow(r, d) {
+    var lk = placeLocked(r.pl), nm = mainL(r.pl.nm) + (r.pl.area != null ? ' · ' + AR(r.pl.area).cefr : '');
+    return h('li', { 'class': 'gd-row' + (lk ? ' locked' : '') }, [
+      h('span', { 'class': 'gd-board ' + d }, [h('span', { 'class': 'gd-dir', 'aria-label': mainL(both(DIRK[d])), text: ARROW[d] }), h('span', { 'class': 'gd-ic', 'aria-hidden': 'true', text: lk ? '🔒' : r.pl.ic }), h('span', { 'class': 'gd-nm' }, [h('b', { text: nm }), h('small', { text: otherL(r.pl.nm) })]),
+        h('span', { 'class': 'gd-st', text: t('steps', { n: r.steps }) })]),
+      h('button', { type: 'button', 'class': 'gd-go', text: t('goBtn'), 'aria-label': t('goBtn') + ': ' + mainL(r.pl.nm), onclick: function () { closePanel(); if (overview) setOverview(false); walkTo(r.pl.s.x, r.pl.s.y); } })]);
+  }
+  function openGuide(pi, all) {   // the 4 nearest places first; "see all" lists every place by direction
     var pst = SG.posts[pi], rs = guideRoutes(pi).slice().sort(function (a, b) { return a.steps - b.steps; });
     openPanel(t('guideT'), pst.st.map(function (k) { return STREETS[k].en; }).join(' · '), function (body) {
       body.appendChild(h('p', { 'class': 'pn-note', text: t('guideLead') }));
+      if (!all) {
+        body.appendChild(h('ul', { 'class': 'gd-list' }, rs.slice(0, 4).map(function (r) { return guideRow(r, r.dir); })));
+        if (rs.length > 4) body.appendChild(h('button', { type: 'button', 'class': 'btn btn-ghost gd-all', text: t('seeAll', { n: rs.length }), onclick: function () { openGuide(pi, true); } }));
+        return;
+      }
       ['up', 'left', 'right', 'down'].forEach(function (d) {
         var list = rs.filter(function (r) { return r.dir === d; }); if (!list.length) return;
         var dw = both(DIRK[d]);
         body.appendChild(h('h4', { 'class': 'pn-h4 gd-h' }, [h('span', { 'class': 'gd-big', 'aria-hidden': 'true', text: ARROW[d] }), mainL(dw) + ' · ', h('span', { 'class': 'gd-o', text: otherL(dw) })]));
-        body.appendChild(h('ul', { 'class': 'gd-list' }, list.map(function (r) {
-          var lk = placeLocked(r.pl), nm = mainL(r.pl.nm) + (r.pl.area != null ? ' · ' + AR(r.pl.area).cefr : '');
-          return h('li', { 'class': 'gd-row' + (lk ? ' locked' : '') }, [
-            h('span', { 'class': 'gd-board ' + d }, [h('span', { 'class': 'gd-ic', 'aria-hidden': 'true', text: lk ? '🔒' : r.pl.ic }), h('span', { 'class': 'gd-nm' }, [h('b', { text: nm }), h('small', { text: otherL(r.pl.nm) })]),
-              h('span', { 'class': 'gd-st', text: t('steps', { n: r.steps }) })]),
-            h('button', { type: 'button', 'class': 'gd-go', text: t('goBtn'), 'aria-label': t('goBtn') + ': ' + mainL(r.pl.nm), onclick: function () { closePanel(); if (overview) setOverview(false); walkTo(r.pl.s.x, r.pl.s.y); } })]);
-        })));
+        body.appendChild(h('ul', { 'class': 'gd-list' }, list.map(function (r) { return guideRow(r, d); })));
       });
     });
   }
@@ -3179,29 +3241,32 @@
     function join(p, then) { return p.length === 1 ? p[0] + '.' : p.slice(0, -1).join(', ') + ', ' + then + ' ' + p[p.length - 1] + '.'; }
     return { en: join(en, 'then') + ' ' + w.en, vi: join(vi, 'rồi') + ' ' + w.vi };
   }
-  var dirEl = null, dirEn = null, dirVi = null, dirBtn = null, dirTg = null, dirUntil = 0, dirWait = false, dirShowVi = false, dirAt = { x: -999, y: -999 };
-  function showDir(tg) { dirTg = tg; dirShowVi = false; dirUntil = Date.now() + 25000; if (dirVi) { dirVi.hidden = true; dirBtn.textContent = t('dich'); dirBtn.setAttribute('aria-expanded', 'false'); } updDir(true); }
-  function updDir(force) {
-    if (!dirEl) return;
-    if (!dirTg || !sameThing(dirTg, questTarget) || mode !== 'play') { dirEl.hidden = true; return; }
-    if (busy() || (loaderEl && !loaderEl.hidden)) { if (dirUntil) dirWait = true; dirEl.hidden = true; return; }   // wait until the farm is in view
-    if (dirWait) { dirWait = false; if (dirUntil) dirUntil = Math.max(dirUntil, Date.now() + 20000); }
-    if (Date.now() > dirUntil) { dirEl.hidden = true; return; }
-    if (force || Math.hypot(player.x - dirAt.x, player.y - dirAt.y) >= 40) {
+  var dirEl = null, dirEn = null, dirVi = null, dirBtn = null, dirTg = null, dirShowVi = false, dirAt = { x: -999, y: -999 };
+  /* ONE message slot under the top bar, one thing at a time: a message (4 s each, the rest wait), then the job hint (4 s),
+     then the way there in English (8 s, or until tapped). Time only counts while it is on screen; then the way shrinks to the yellow arrow. */
+  var questLeft = 0, dirLeft = 0, slotNow = '', slotLast = 0;
+  function showDir(tg) { dirTg = tg; dirLeft = 8000; dirShowVi = false; dirAt = { x: -999, y: -999 }; if (dirVi) { dirVi.hidden = true; dirBtn.textContent = t('dich'); dirBtn.setAttribute('aria-expanded', 'false'); } }
+  function slotTick() {
+    if (!questBtn || !dirEl) return;
+    var now = Date.now(), dt = slotLast ? Math.min(1000, now - slotLast) : 0; slotLast = now;
+    var paused = busy() || (loaderEl && !loaderEl.hidden) || doc.hidden || mode !== 'play';
+    if (!paused) { if (slotNow === 'quest') questLeft -= dt; else if (slotNow === 'dir') dirLeft -= dt; }
+    var want = toastOn ? 'toast' : paused ? '' : questLeft > 0 ? 'quest' : dirTg && dirLeft > 0 && sameThing(dirTg, questTarget) ? 'dir' : '';
+    if (want === 'dir' && (slotNow !== 'dir' || Math.hypot(player.x - dirAt.x, player.y - dirAt.y) >= 40)) {
       var d = dirLine(dirTg); dirAt = { x: player.x, y: player.y };
-      if (!d) { dirEl.hidden = true; return; }
-      if (d.here) dirUntil = Math.min(dirUntil, Date.now() + 4000);
-      dirEn.textContent = d.en; dirVi.textContent = d.vi;
+      if (!d) { dirLeft = 0; want = ''; }
+      else { if (d.here) dirLeft = Math.min(dirLeft, 3000); dirEn.textContent = d.en; dirVi.textContent = d.vi; }
     }
-    if (dirEl.hidden) { dirEl.hidden = false; placeDir(); }
+    slotNow = want;
+    questBtn.hidden = want !== 'quest'; dirEl.hidden = want !== 'dir';
+    if (want) placeSlot();
   }
-  function placeDir() {
-    if (!dirEl || dirEl.hidden) return;
-    var tl = hudEls[0], top = tl && !tl.hidden ? tl.offsetTop + tl.offsetHeight + 6 : 56;
-    if (questBtn && !questBtn.hidden) top = questBtn.offsetTop + questBtn.offsetHeight + 6;
-    dirEl.style.top = top + 'px';
+  function placeSlot() {
+    var bh = parseFloat(game.style.getPropertyValue('--barh')) || 0;
+    [questBtn, toastEl, dirEl].forEach(function (el) { if (el) el.style.top = bh ? (bh + 6) + 'px' : ''; });
   }
-  setInterval(function () { if (dirTg) updDir(false); }, 1200);
+  function placeDir() { placeSlot(); }
+  setInterval(slotTick, 250);
 
   /* ---------- menus ---------- */
   function openPanel(title, sub, fill) {

@@ -552,6 +552,20 @@
       .joy-hint{bottom:calc(8.4rem + env(safe-area-inset-bottom))}
       .gbtn span{white-space:nowrap;font-size:.6rem;letter-spacing:-.01em}
     }
+
+    /* tidy pack: one message slot, a solid top bar and side strip, signs, joystick */
+    .topbar{position:absolute;z-index:4;left:0;right:0;top:0;height:var(--barh,0px);background:#FFF8EC;border-bottom:3px solid #8B5A3C;box-shadow:0 2px 0 rgba(60,35,15,.2)}
+    .sidestrip{position:absolute;z-index:4;right:0;top:var(--barh,0px);bottom:0;width:var(--strip,0px);background:#F3E6CF;border-left:3px solid #8B5A3C}
+    #world{position:absolute;left:0;top:var(--barh,0px);width:calc(100% - var(--strip,0px));height:calc(100% - var(--barh,0px))}
+    .hud-tr .gbtn,.hud-tr .pill.lang{background:#FFF8EC;backdrop-filter:none}
+    .quest,.toast,.dirc{max-width:min(32rem,calc(100% - 2 * var(--strip,0px) - 1.2rem))}
+    .dirc{cursor:pointer}
+    .gd-dir{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:6px;background:rgba(0,0,0,.2);font-weight:800}
+    .gd-all{display:block;width:100%;min-height:46px;margin-top:.6rem;font-weight:700}
+    .cefr-b{flex:none;min-width:48px;padding:.3rem .55rem;border-radius:999px;color:#fff;font-weight:800;font-size:.85rem;text-align:center}
+    .lv-areas .row.locked{opacity:.85}
+    @media (max-width:560px){.quest,.toast,.dirc{left:.6rem;right:.6rem;width:auto;transform:none;max-width:none}}
+    @media (max-width:380px){.hud-br .gbtns{display:grid;grid-template-columns:repeat(2,auto);gap:.3rem}}   /* narrow phones: two rows of buttons, clear of the joystick */
   </style>
 </head>
 <body class="farm-page">
@@ -623,6 +637,6 @@
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
   <script src="farm-art.js?v=20261222a" defer></script>
-  <script src="garden.js?v=20261222a" defer></script>
+  <script src="garden.js?v=20261222b" defer></script>
 </body>
 </html>
