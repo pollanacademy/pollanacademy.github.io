@@ -257,11 +257,11 @@
   var ROAD = '#E7AE9E', ROAD_EDGE = '#C98B7C', ROAD_D = '#DA9C8C', ROAD_L = '#F3C9BB';   // pink dirt
   var RIVER = { y: 47 * T, h: 2 * T }, BRIDGE = { x: 27 * T + 8, w: 3 * T };
   var POND = { x: 10 * T, y: 24 * T, rx: 54, ry: 36 };
-  var FIELD_POS = [[5, 3, 'bottom'], [16, 3, 'bottom'], [33, 3, 'bottom'], [45, 3, 'bottom'], [5, 36, 'top']];
+  var FIELD_POS = [[5, 3, 'bottom'], [16, 3, 'bottom'], [33, 3, 'bottom'], [45, 3, 'bottom'], [5, 36, 'top'], [44, 36, 'top', -1]];   // the last one is the Little Farm (area -1)
   var FIELDS = FIELD_POS.map(function (p, n) {
     var fx = p[0] * T, fy = p[1] * T, fw = 9 * T, fh = 10 * T, gate = p[2], plots = [];
     for (var r = 0; r < 4; r++) for (var c2 = 0; c2 < 4; c2++) plots.push({ x: fx + 10 + c2 * 32, y: fy + 18 + r * 32, w: 28, h: 28 });
-    return { area: n, x: fx, y: fy, w: fw, h: fh, gate: gate, plots: plots, sign: { x: fx + fw / 2 + 30, y: gate === 'bottom' ? fy + fh + 14 : fy - 2 } };
+    return { area: p[3] != null ? p[3] : n, x: fx, y: fy, w: fw, h: fh, gate: gate, plots: plots, sign: { x: fx + fw / 2 + 30, y: gate === 'bottom' ? fy + fh + 14 : fy - 2 } };
   });
   var SPOTS = {
     house: { x: 19 * T + 4, y: 18 * T, w: 84, h: 76 },

@@ -55,7 +55,8 @@
       'Ngày và đêm: 1 ngày trong game là 12 phút ngoài đời. Ban đêm cây lớn chậm một nửa và cửa hàng hạt giống đóng cửa. Làm xong “Ôn tập hôm nay” thì vào nhà ngủ đến sáng.',
       'Ngữ pháp: mỗi khu dạy các chủ điểm ngữ pháp theo thứ tự (nút Ngữ pháp). Nấu món ở Nhà Hàng phải trả lời đúng 1 câu ngữ pháp của chủ điểm đang học.',
       'Thu hoạch: gõ đúng từ của ô đất (gõ từ theo nghĩa, điền vào câu, hoặc nghe rồi gõ). Sai thì 1 phút sau mới thử lại được.',
-      'Xu chỉ đến từ câu trả lời đúng và thu hoạch. Thú nuôi cũng hỏi 1 từ trước khi cho sản phẩm. Nấu nông sản ở Nhà Hàng rồi bán để được nhiều xu hơn.',
+      'Xu chỉ đến từ câu trả lời đúng và từ việc bán: bán nông sản ở cửa hàng hạt giống, hoặc nấu ở nhà hàng rồi bán món ăn. Thu hoạch cho nông sản vào túi đồ, không cho xu.',
+      'Nông trại bé 🧸 (cho bé 3–6 tuổi) là một khu riêng ở góc dưới bên phải bản đồ, cạnh dòng sông: 90 từ đầu tiên có hình và âm thanh, không cần đọc hay gõ. Không bắt buộc, không cần học trước Khu 1.',
       'Mỗi ngày làm “Ôn tập hôm nay” để giữ chuỗi ngày 🔥. Từ đã học đến hạn ôn sau 1, 3, 7, 14… ngày.',
       'Mở khu mới: học đủ 40 từ ở khu trước rồi làm bài kiểm tra 10 từ, đúng từ 8 câu trở lên. Khu 1 · A1–A2, Khu 2 · B1, Khu 3 · B2, rồi C1 và C2.',
       'Bấm “Báo cáo” ở góc trên bên phải để xem kết quả học, chụp màn hình gửi cho giáo viên.'],
@@ -99,8 +100,8 @@
     joyHint: 'Kéo để di chuyển, chạm ô đất để dùng.', bMenu: 'Menu',
     rGramAcc: 'Ngữ pháp: đúng {p}% ({r}/{n})', rWeak: 'Chủ điểm yếu nhất: {list}',
     srcT: 'Học từ mới từ', srcLittleS: 'hình ảnh · {n}/{t}',
-    littleT: 'Nông trại bé', littleOpt: 'Bé nhỏ (3–6 tuổi): học bằng hình và âm thanh, không cần đọc', littleSet: 'Nông trại bé: hình và âm thanh cho bé 3–6 tuổi',
-    littleDone: 'Bé đã học xong Nông trại bé! Từ mới bây giờ lấy từ Khu 1.', askPic: 'Nghe rồi chạm vào hình đúng', picN: 'Hình {n}', cookPicT: 'Nấu ăn',
+    littleSow: 'Nông trại bé: từ có hình và âm thanh cho bé 3–6 tuổi. Không bắt buộc trước Khu 1.', littleT: 'Nông trại bé', littleOpt: 'Bé nhỏ (3–6 tuổi): học bằng hình và âm thanh, không cần đọc', littleSet: 'Nông trại bé: hình và âm thanh cho bé 3–6 tuổi',
+    littleDone: 'Bé đã học xong Nông trại bé! Sang Khu 1 để học từ A1.', askPic: 'Nghe rồi chạm vào hình đúng', picN: 'Hình {n}', cookPicT: 'Nấu ăn',
     sellT: 'Bán nông sản', buySeedsT: 'Mua hạt giống', sell1: 'Bán 1 · {n}', sellAll: 'Bán hết · {n}', sold: 'Đã bán {n} × {crop}: +{c} xu', each: '{n} xu một cái',
     qSell: 'Túi có nông sản: mang ra Shop Hạt Giống bán nhé', penEmpty: '🐔 Mua thú nuôi ở đây', bagSell: 'Bán nông sản ở Shop Hạt Giống, hoặc nấu món ở Nhà Hàng.',
     unzoom: 'Về cỡ bình thường', fsT: 'Chơi toàn màn hình trên iPhone',
@@ -150,7 +151,7 @@
       'Grammar: each area teaches grammar topics in order (the Grammar button). Cooking a dish at the restaurant needs one right answer on the topic you are learning.',
       'Harvesting: type the plot\'s word (from its meaning, into its example sentence, or from what you hear). Wrong means waiting 1 minute before trying again. The crops go into your bag.',
       'Coins come only from correct answers and from selling: sell crops at the seed shop, or cook them at the restaurant and sell the dishes for more. Animals (buy them at the Barn) ask a word too before they give you something.',
-      'Little Farm (for kids 3–6) is optional, never needed for Area 1: when you sow in Area 1, choose “Little Farm” for 90 first words with pictures and sounds (no reading or typing) or “Area 1” for A1 words. You can switch any time.',
+      'Little Farm 🧸 (for kids 3–6) is its own field at the bottom right of the map, by the river: 90 first words with pictures and sounds, no reading or typing. It is optional, never needed for Area 1.',
       'Do “Today\'s review” every day to keep your streak 🔥. Learnt words come back after 1, 3, 7, 14… days.',
       'A new area opens when you have learnt 40 words in the area before and pass a 10-word test with 8 or more correct. Area 1 · A1–A2, Area 2 · B1, Area 3 · B2, then C1 and C2.',
       'Tap “Report” (top right) to see your results and send a screenshot to your teacher.'],
@@ -194,8 +195,8 @@
     joyHint: 'Drag the circle to move. Tap a plot next to you to use it.', bMenu: 'Menu',
     rGramAcc: 'Grammar answers: {p}% right ({r}/{n})', rWeak: 'Weakest topics: {list}',
     srcT: 'New words from', srcLittleS: 'pictures · {n}/{t}',
-    littleT: 'Little Farm', littleOpt: 'Little learner (3–6 years): pictures and sounds, no reading', littleSet: 'Little Farm: pictures and sounds for small kids (3–6)',
-    littleDone: 'Little Farm is finished! New words now come from Area 1.', askPic: 'Listen and tap the picture', picN: 'Picture {n}', cookPicT: 'Cooking',
+    littleSow: 'Little Farm: picture and sound words for small kids (3–6). Not needed before Area 1.', littleT: 'Little Farm', littleOpt: 'Little learner (3–6 years): pictures and sounds, no reading', littleSet: 'Little Farm: pictures and sounds for small kids (3–6)',
+    littleDone: 'Little Farm is finished! Go to Area 1 for new A1 words.', askPic: 'Listen and tap the picture', picN: 'Picture {n}', cookPicT: 'Cooking',
     sellT: 'Sell your crops', buySeedsT: 'Buy seeds', sell1: 'Sell 1 · {n}', sellAll: 'Sell all · {n}', sold: 'Sold {n} × {crop}: +{c} coins', each: '{n} coins each',
     qSell: 'You have crops in your bag: sell them at the seed shop', penEmpty: '🐔 Buy animals here', bagSell: 'Sell crops at the seed shop, or cook them at the restaurant.',
     unzoom: 'Back to normal size', fsT: 'Full screen on iPhone',
@@ -544,8 +545,9 @@
     Object.keys(keep).forEach(function (k) { var cr = f.crops[k], b = growStart(now, keep[k]); if (cr.s == null) cr.t = b; else cr.ws = b; });
     queueFarm(); return true;
   }
-  function plotPrice(f) { return 100 + 25 * Math.max(0, (f.owned || []).length - FREE_PLOTS); }
-  function newFarm() { return { v: 2, start: Date.now(), owned: ['0-0', '0-1', '0-2', '0-3'], crops: {}, bag: { radish: 4 }, basket: {}, dishes: {}, rest: 0, animals: [], worth: 0, acc: { r: 0, n: 0 }, hq: 0, gram: {}, gseen: {} }; }
+  var LITTLE_FREE = ['L-0', 'L-1', 'L-2', 'L-3'];
+  function plotPrice(f) { return 100 + 25 * Math.max(0, (f.owned || []).filter(function (k) { return k.charAt(0) !== 'L'; }).length - FREE_PLOTS); }
+  function newFarm() { return { v: 2, start: Date.now(), owned: ['0-0', '0-1', '0-2', '0-3'].concat(LITTLE_FREE), crops: {}, bag: { radish: 4 }, basket: {}, dishes: {}, rest: 0, animals: [], worth: 0, acc: { r: 0, n: 0 }, hq: 0, gram: {}, gseen: {} }; }
   function counts(o) {
     var out = {};
     if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { var n = Math.floor(+o[k]) || 0, k2 = OLD_CROP[k] || k; if (n > 0) out[k2] = Math.min(9999, (out[k2] || 0) + n); });
@@ -567,7 +569,8 @@
     f = f && typeof f === 'object' ? f : {};
     if (!f.v) return null;
     if (f.v < 2) upgradeFarm(f);
-    f.owned = Array.isArray(f.owned) ? f.owned.filter(function (k) { return /^[0-4]-([0-9]|1[0-5])$/.test(k); }) : [];
+    f.owned = Array.isArray(f.owned) ? f.owned.filter(function (k) { return /^[0-4L]-([0-9]|1[0-5])$/.test(k); }) : [];
+    LITTLE_FREE.forEach(function (k) { if (f.owned.indexOf(k) < 0) f.owned.push(k); });   // every farm gets 4 free Little Farm plots
     f.crops = f.crops && typeof f.crops === 'object' ? f.crops : {};
     Object.keys(f.crops).forEach(function (k) { var c = f.crops[k]; if (!c || f.owned.indexOf(k) < 0) delete f.crops[k]; else c.c = OLD_CROP[c.c] || c.c; });
     f.bag = counts(f.bag); f.basket = counts(f.basket); f.dishes = counts(f.dishes);
@@ -603,10 +606,13 @@
   function st(w) { return prog[w.id] || null; }
   function isDue(p) { return !!p && p.due_on <= today(); }
   function AR(ai) { return ai < 0 ? LITTLE : AREAS[ai]; }
+  function areaName(ai) { return ai < 0 ? t('littleT') : t('zone', { n: ai + 1 }); }
+  function keyArea(k) { k = String(k); return k.charAt(0) === 'L' ? -1 : +k.split('-')[0]; }   // plot keys: '0-3' (Area 1) … 'L-3' (Little Farm)
   function learnedIn(ai, pg) { pg = pg || prog; var n = 0; AR(ai).words.forEach(function (w) { if (pg[w.id]) n++; }); return n; }
   /* a new area opens after a 10-word test on the area before it (farm.zt); farms from before the test use the old rule */
   function oldUnlocked(ai, pg) { return ai === 0 || learnedIn(ai - 1, pg) >= need(ai - 1); }
-  function unlocked(ai, f, pg) { if (ai === 0) return true; f = f || cur().farm; return f && f.zt ? !!f.zt[ai] : oldUnlocked(ai, pg); }
+  function unlocked(ai, f, pg) { if (ai <= 0) return true;   // Area 1 and the Little Farm are always open
+    f = f || cur().farm; return f && f.zt ? !!f.zt[ai] : oldUnlocked(ai, pg); }
   function canTest(ai) { return ai > 0 && ai < AREAS.length && !!farm && !unlocked(ai, farm) && unlocked(ai - 1, farm) && learnedIn(ai - 1) >= need(ai - 1); }
   function learnedWords(ai) { return (ai == null ? ALL : AR(ai).words).filter(function (w) { return !!st(w); }); }
   function pickWord(ai) { var l = learnedWords(ai); if (!l.length) l = learnedWords(); return l.length ? l[Math.floor(Math.random() * l.length)] : null; }
@@ -692,7 +698,7 @@
     var list = [], SP = A.spots;
     A.fields.forEach(function (f) {
       list.push({ type: 'sign', area: f.area, x: f.sign.x, y: f.sign.y + (f.gate === 'bottom' ? 8 : -2), r: 22 });
-      f.plots.forEach(function (p, i) { list.push({ type: 'plot', area: f.area, i: i, key: f.area + '-' + i, p: p, x: p.x + p.w / 2, y: p.y + p.h / 2 + 4, r: 18 }); });
+      f.plots.forEach(function (p, i) { list.push({ type: 'plot', area: f.area, i: i, key: (f.area < 0 ? 'L' : f.area) + '-' + i, p: p, x: p.x + p.w / 2, y: p.y + p.h / 2 + 4, r: 18 }); });
     });
     list.push({ type: 'shop', x: SP.shop.x + 34, y: SP.shop.y + SP.shop.h + 6, r: 30, box: SP.shop });
     list.push({ type: 'board', x: SP.board.x + 18, y: SP.board.y + SP.board.h + 6, r: 24, box: SP.board });
@@ -968,10 +974,10 @@
     if (it.type === 'npc') return { label: t('aTalk'), sub: staffName(it.n) };
     if (mode === 'visit' && it.type !== 'board') return { label: t('aVisiting'), sub: visitView.name, idle: true };
     switch (it.type) {
-      case 'sign': return { label: t('aSign'), sub: t('bookT', { n: it.area + 1, cefr: AREAS[it.area].cefr }) };
+      case 'sign': return { label: t('aSign'), sub: areaName(it.area) + ' · ' + AR(it.area).cefr };
       case 'plot':
         var ps = plotState(it);
-        if (ps.s === 'locked') return { label: t('aLocked'), sub: t('zone', { n: it.area + 1 }) + ' · ' + AREAS[it.area].cefr };
+        if (ps.s === 'locked') return { label: t('aLocked'), sub: areaName(it.area) + ' · ' + AR(it.area).cefr };
         if (ps.s === 'forsale') return { label: t('aBuyPlot'), sub: plotPrice(farm) + ' ' + t('coins') };
         if (ps.s === 'empty') return { label: t('aPlant'), sub: t('plusWord') };
         // never the plot's word here: it is the answer to the question
@@ -1045,17 +1051,9 @@
   function openSow(it) {
     var kinds = CROPS.filter(function (c) { return farm.bag[c.id] > 0; });
     if (!kinds.length) { sfx('wrong'); toast(t('noSeeds')); return openShop(); }
-    openPanel(t('sowT'), it.area === 0 && littleNow() ? t('littleT') + ' · ' + LITTLE.cefr : t('zone', { n: it.area + 1 }) + ' · ' + AREAS[it.area].cefr, function (body) {
+    openPanel(t('sowT'), areaName(it.area) + ' · ' + AR(it.area).cefr, function (body) {
       body.appendChild(h('p', { 'class': 'pn-note', text: t('sowNote') }));
-      // Area 1 plots: the Little Farm is a choice, never a step you must finish before A1
-      if (it.area === 0 && learnedIn(-1) < LITTLE.words.length) {
-        var lit = !!farm.little;
-        function srcBtn(on, label, sub, v) {
-          return h('button', { type: 'button', 'aria-pressed': String(on), onclick: function () { if (v) farm.little = true; else delete farm.little; queueFarm(); refreshHud(); openSow(it); } }, [h('b', { text: label }), h('small', { text: sub })]);
-        }
-        body.appendChild(h('p', { 'class': 'src-t', text: t('srcT') }));
-        body.appendChild(h('div', { 'class': 'src-switch' }, [srcBtn(lit, t('littleT'), t('srcLittleS', { n: learnedIn(-1), t: LITTLE.words.length }), true), srcBtn(!lit, t('zone', { n: 1 }), AREAS[0].cefr, false)]));
-      }
+      if (it.area < 0) body.appendChild(h('p', { 'class': 'pn-note', text: t('littleSow') }));
       body.appendChild(h('ul', { 'class': 'rows' }, kinds.map(function (c) {
         return h('li', { 'class': 'row' }, [iconImg(A.icon(c.id, 'seedbag')), h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: cropName(c) }), h('span', { 'class': 's', text: t('have', { n: farm.bag[c.id] }) + ' · ' + fmtDur(c.min * 60000) + ' · ' + t('profit', { n: c.sell - c.cost }) })]),
           h('button', { type: 'button', 'class': 'gbuy', text: t('plantBtn'), onclick: function () { closePanel(); sow(it, c.id); } })]);
@@ -1063,8 +1061,7 @@
     });
   }
   function nextWord(ai) {
-    if (ai === 0 && littleOn()) { var lw = LITTLE.words.filter(function (w) { return !st(w); })[0]; if (lw) return lw; }
-    return AREAS[ai].words.filter(function (w) { return !st(w); })[0] || null;
+    return AR(ai).words.filter(function (w) { return !st(w); })[0] || null;
   }
   /* sowing: the "+1 Từ mới" card, then a quick check (choose the meaning); wrong shows the card again */
   function sow(it, cropId) {
@@ -1707,7 +1704,7 @@
     var c = cur();
     A.fields.forEach(function (f) {
       var ai = f.area, lockd = !unlocked(ai, c.farm, c.prog), pos = sxy(f.sign.x, f.sign.y - 28), dueN = mode === 'play' && !lockd ? dueIn(ai).length : 0;
-      chip(pos[0], pos[1], (lockd ? '🔒 ' : '') + t('zone', { n: ai + 1 }) + ' · ' + AREAS[ai].cefr + (dueN ? '  ● ' + dueN : ''),
+      chip(pos[0], pos[1], (lockd ? '🔒 ' : '') + (ai < 0 ? '🧸 ' : '') + areaName(ai) + ' · ' + AR(ai).cefr + (dueN ? '  ● ' + dueN : ''),
         lockd ? 'rgba(235,228,214,.95)' : 'rgba(255,250,238,.96)', lockd ? '#6B5440' : '#3B2A1A', dueN ? '#E2621B' : null);
     });
     var SP = A.spots;
@@ -2076,7 +2073,7 @@
     cropKeys.forEach(function (k) { var sp = plotOf(k); pst[k] = sp ? plotState(sp) : { s: 'none' }; });
     function firstIn(state) { return cropKeys.filter(function (k) { return pst[k].s === state && !pst[k].lock; })[0]; }
     var wilt = firstIn('wilted'), ripe = firstIn('ripe'), thirsty = firstIn('thirsty'), learned = totalLearned(), testZ = -1, gq = null;
-    var emptyPlot = farm.owned.filter(function (k) { return !farm.crops[k] && unlocked(+k.split('-')[0]); })[0];
+    var emptyPlot = farm.owned.filter(function (k) { return !farm.crops[k] && unlocked(keyArea(k)) && (keyArea(k) < 0) === littleNow(); })[0];
     var hasSeeds = Object.keys(farm.bag).length > 0;
     for (var zi = 1; zi < AREAS.length; zi++) if (!unlocked(zi)) { if (canTest(zi)) testZ = zi; break; }
     if (!learned && emptyPlot && hasSeeds) { q = t('qFirst'); tgt = plotOf(emptyPlot); }
@@ -2094,7 +2091,7 @@
     else if (emptyPlot) { q = t('qShop'); tgt = spotOf('shop'); }
     else if (isNight() && (dailyDone() || !learned)) { q = t('qSleep'); tgt = spotOf('house'); }
     else {
-      var ca = currentArea(), sale = SPOTS.filter(function (s) { return s.type === 'plot' && s.area === ca && farm.owned.indexOf(s.key) < 0; })[0];
+      var ca = littleNow() ? -1 : currentArea(), sale = SPOTS.filter(function (s) { return s.type === 'plot' && s.area === ca && farm.owned.indexOf(s.key) < 0; })[0];
       if (sale && coins() >= plotPrice(farm) + 20) { q = t('qBuyPlot'); tgt = sale; }
       else if (!farm.animals.length && coins() >= ANIMALS[0].price) { q = t('qAnimal'); tgt = spotOf('barn'); }
       else q = t('qWait');
@@ -2467,7 +2464,7 @@
         var fr = Math.max(0, (now - (cr.t || now)) / (def.min * 60000)), part = fr * STAGES;
         cr.s = fr >= 1 ? STAGES : Math.floor(part); cr.ws = fr >= 1 ? 0 : now - (part - Math.floor(part)) * stageLen(def); cr.dry = 0; changed = true;
       }
-      if (!cr.w || !WORD[cr.w]) { var pw = pickWord(+k.split('-')[0]); if (pw) { cr.w = pw.id; changed = true; } }
+      if (!cr.w || !WORD[cr.w]) { var pw = pickWord(keyArea(k)); if (pw) { cr.w = pw.id; changed = true; } }
     });
     return changed;
   }
