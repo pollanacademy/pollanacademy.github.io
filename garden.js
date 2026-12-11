@@ -115,7 +115,7 @@
     tagNew: 'New', tagDue: 'Due', tagGrow: 'Learning', tagDone: 'Learnt',
     lockT: 'Area {n} is locked', lockD: 'Learn at least {need} words in Area {prev}, then pass a 10-word test (8 or more correct) to open this area. You have learnt {have}/{need}.',
     shopT: 'Seed shop', shopNote: 'Buy seeds for your bag, then sow them in an empty plot. Cheap seeds grow fast, dear ones earn more.', profit: 'profit +{n}', price: 'price {n}', buy: 'Buy',
-    lockedCrop: 'Opens with Area {n}',
+    lockedCrop: 'Opens with Area\u00a0{n}',
     barnT: 'Barn', barnNote: 'Animals give something every so often. Walk up to an animal in the pen to collect it.', owned: '{n}/8 animals', every: 'every {t}', gives: '{p} +{n} coins',
     bagT: 'Bag', bagSeeds: 'Seeds', bagCrops: 'Crops in the basket', bagDishes: 'Cooked dishes', bagEmpty: 'Nothing yet.', goShop: 'Go to the seed shop', goRest: 'Go to the restaurant',
     sowT: 'Sow seeds', sowNote: 'Choose seeds to sow. Every time you sow, you learn 1 new word and answer a quick check.', plantBtn: 'Sow', have: '{n} in bag',
