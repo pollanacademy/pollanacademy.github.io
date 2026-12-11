@@ -1192,9 +1192,9 @@
     [[2, 'Can we use your 3D farm in our lessons?', 'Dùng nông trại 3D này trong bài học được không?'], [1, 'Yes! The kids can walk around in it.', 'Được chứ! Các bé có thể đi dạo trong đó.'], [0, 'And learn the English names of everything!', 'Và học tên tiếng Anh của mọi thứ!']]
   ];
   var CAFE_BYE = [[2, 'Time to go back to class. See you!', 'Tới giờ vào lớp rồi, gặp lại sau nhé!'], [0, 'Bye! Come back for coffee!', 'Tạm biệt! Lát ghé uống cà phê nha!'], [1, 'See you later!', 'Hẹn gặp lại!']];
-  /* Mr Minh and Mr Duy sometimes walk over to the café and join in (Mr Minh more often); one visitor at a time */
+  /* Mr Duy and Mr Minh sometimes walk over to the café and join in (Mr Duy more often); one visitor at a time */
   var cafeGuest = null, cafeCd = 20;
-  var CAFE_VISIT = { 'Thầy Minh': .3, 'Thầy Duy': .12 };
+  var CAFE_VISIT = { 'Thầy Duy': .3, 'Thầy Minh': .12 };   // Mr Duy comes more often
   function cafeSitters() { return staff.filter(function (m) { return m.sit; }); }
   function cafeWant(n) {
     if (!A.cafe || cafeGuest || cafeCd > 0 || Math.random() >= (CAFE_VISIT[n.d.vi] || 0)) return null;
@@ -1251,7 +1251,7 @@
   });
   /* Phúc and Phong: they sit at the café table drinking coffee and chat about Blender. They never walk. */
   if (A.cafe && A.makeSitter) [
-    { vi: 'Phúc', en: 'Phúc', kind: 'friend', look: { skin: SKIN[0], hair: BLACK, style: 'short', glasses: true, shirt: '#3B6FB6', bottom: '#2E2E3A' }, dx: -16, dir: 'right' },
+    { vi: 'Phúc', en: 'Phúc', kind: 'friend', look: { skin: SKIN[0], hair: BLACK, style: 'short', big: true, shirt: '#3B6FB6', bottom: '#2E2E3A' }, dx: -16, dir: 'right' },
     { vi: 'Phong', en: 'Phong', kind: 'friend', look: { skin: SKIN[1], hair: DARK, style: 'short', shirt: '#E8833A', shirtD: '#C46A28', bottom: '#3A4150' }, dx: 16, dir: 'left' }
   ].forEach(function (d) {
     staff.push({ d: d, i: -1, art: A.makeSitter(d.look), sit: true, x: A.cafe.x + d.dx, y: A.cafe.y + 1, dir: d.dir, f: 0, anim: 0, path: null, wait: 0, say: null, recent: [], chatCd: 3 + Math.random() * 6, greetCd: 0, sip: 2 + Math.random() * 6 });
