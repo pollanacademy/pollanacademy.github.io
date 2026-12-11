@@ -572,7 +572,7 @@
       ['What a beautiful day!', 'Hôm nay trời đẹp quá!']
     ]
   };
-  var DUE_LINE = ['You have {n} words to review today!', 'Hôm nay em có {n} từ cần ôn đó!'];
+  var DUE_LINE = ['You have words to review today!', 'Hôm nay em có {n} từ cần ôn đó!'];
   function staffName(n) { return lang === 'en' ? n.d.en : n.d.vi; }
   /* where each kind likes to walk: teachers use every road, the guard stays near the gate, the cleaner near the buildings */
   function staffSpot(n) {
@@ -624,12 +624,42 @@
       n.anim += dt * 5; n.f = Math.floor(n.anim) % 2;
     });
   }
+  /* their voices: ElevenLabs recordings (audio/staff), the device voice only if a recording cannot load */
+  var STAFF_REC = window.POLLAN_STAFF_AUDIO || {}, staffBuf = {};
+  function staffVoice(n) { return /^Thầy/.test(n.d.vi) || n.d.kind === 'guard' ? 'male' : 'female'; }
+  function loadStaff(v) {
+    if (!staffBuf[v] && window.fetch && (window.AudioContext || window.webkitAudioContext)) {
+      var c = audio();
+      staffBuf[v] = fetch('audio/staff/' + v + '.mp3?v=20261212a').then(function (r) {
+        if (!r.ok) throw new Error('audio ' + r.status);
+        return r.arrayBuffer();
+      }).then(function (ab) { return new Promise(function (ok, no) { c.decodeAudioData(ab, ok, no); }); });
+      staffBuf[v].catch(function () { staffBuf[v] = null; });
+    }
+    return staffBuf[v];
+  }
+  function sayStaff(v, i, text) {
+    var tm = STAFF_REC[v] && STAFF_REC[v][i], c;
+    if (!tm) { tts(text); return; }
+    var my = ++recSeq, late = false;
+    try { c = audio(); if (canTTS) speechSynthesis.cancel(); } catch (e) { tts(text); return; }
+    if (recSrc) { try { recSrc.stop(); } catch (e) {} recSrc = null; }
+    var timer = setTimeout(function () { if (my === recSeq) { late = true; tts(text); } }, 2500);
+    var p = loadStaff(v);
+    if (!p) { clearTimeout(timer); tts(text); return; }
+    p.then(function (buf) {
+      clearTimeout(timer);
+      if (my !== recSeq || late) return;
+      var s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination);
+      s.start(0, tm[0], Math.max(.1, tm[1] - tm[0])); recSrc = s;
+    }).catch(function () { clearTimeout(timer); if (my === recSeq && !late) tts(text); });
+  }
   function talkTo(n) {
-    var due = mode === 'play' ? dueAll().length : 0, ln;
-    if (n.d.kind === 'teacher' && due && !n.toldDue) { n.toldDue = true; ln = [DUE_LINE[0].replace('{n}', due), DUE_LINE[1].replace('{n}', due)]; }
-    else { var L = LINES[n.d.kind]; ln = L[n.line % L.length]; n.line++; }
+    var due = mode === 'play' ? dueAll().length : 0, ln, idx;
+    if (n.d.kind === 'teacher' && due && !n.toldDue) { n.toldDue = true; ln = [DUE_LINE[0], DUE_LINE[1].replace('{n}', due)]; idx = 8; }
+    else { var L = LINES[n.d.kind], k = n.line % L.length; ln = L[k]; n.line++; idx = n.d.kind === 'teacher' ? k : 9 + k; }
     n.say = { en: ln[0], vi: ln[1], t: 5 }; n.wait = Math.max(n.wait, 5);
-    if (soundOn) tts(ln[0]); else sfx('coin');
+    if (soundOn) sayStaff(staffVoice(n), idx, ln[0]); else sfx('coin');
   }
 
   function animalReady(rec) { return Date.now() - (rec.t || 0) >= animalDef(rec.k).min * 60000; }
@@ -1033,6 +1063,7 @@
     if (z >= 1.6 * dpr) {
       staff.forEach(function (n) {
         if (n.say || !live() || Math.hypot(player.x - n.x, player.y - n.y) > 110) return;
+        if (soundOn && !staffBuf[staffVoice(n)]) loadStaff(staffVoice(n));
         var p = sxy(n.x, n.y - 27);
         chip(p[0], p[1], staffName(n), n.d.kind === 'teacher' ? 'rgba(26,125,61,.9)' : 'rgba(139,90,60,.9)', '#fff', 'rgba(255,255,255,.7)');
       });
