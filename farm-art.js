@@ -481,8 +481,9 @@
   for (k = 0; k < 2600; k++) { var gx2 = Math.floor(rand() * PW), gy2 = Math.floor(rand() * PH); R(g, gx2, gy2, 2, 1, rand() < .5 ? '#62B142' : '#7DCB58'); }
   for (k = 0; k < 420; k++) { gx2 = Math.floor(rand() * PW); gy2 = Math.floor(rand() * PH); R(g, gx2, gy2, 1, 3, '#57A63B'); R(g, gx2 + 2, gy2 + 1, 1, 2, '#57A63B'); }
   // roads
+  ROADS.forEach(function (r) { R(g, r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2, ROAD_EDGE); });   // every edge first, so no edge line runs across a crossing
+  ROADS.forEach(function (r) { R(g, r[0], r[1], r[2], r[3], ROAD); });
   ROADS.forEach(function (r) {
-    R(g, r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2, ROAD_EDGE); R(g, r[0], r[1], r[2], r[3], ROAD);
     for (var n = 0; n < r[2] * r[3] / 90; n++) R(g, r[0] + Math.floor(rand() * r[2]), r[1] + Math.floor(rand() * r[3]), 2, 1, rand() < .5 ? ROAD_D : ROAD_L);
   });
   // river, bridge and pond
