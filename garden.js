@@ -1117,6 +1117,14 @@
     }
     return staffBuf[v];
   }
+  var staffClips = {};
+  function clipOf(c, v, i, buf, tm) {
+    var key = v + i; if (staffClips[key]) return staffClips[key];
+    var sr = buf.sampleRate, a = Math.max(0, Math.floor(tm[0] * sr)), b = Math.min(buf.length, Math.ceil(tm[1] * sr) + Math.floor(sr * .05)), len = Math.max(1, b - a);
+    var out = c.createBuffer(buf.numberOfChannels, len, sr);
+    for (var ch = 0; ch < buf.numberOfChannels; ch++) out.getChannelData(ch).set(buf.getChannelData(ch).subarray(a, a + len));
+    return (staffClips[key] = out);
+  }
   function sayStaff(v, i, text) {
     var tm = STAFF_REC[v] && STAFF_REC[v][i], c;
     if (!tm) { tts(text); return; }
@@ -1129,8 +1137,8 @@
     p.then(function (buf) {
       clearTimeout(timer);
       if (my !== recSeq || late) return;
-      var s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination);
-      s.start(0, tm[0], Math.max(.1, tm[1] - tm[0])); recSrc = s;
+      var s = c.createBufferSource(); s.buffer = clipOf(c, v, i, buf, tm); s.connect(c.destination);
+      s.start(0); recSrc = s;   // its own short clip: some browsers (iPhone Safari) ignore a start offset and would always play the first sentence
     }).catch(function () { clearTimeout(timer); if (my === recSeq && !late) tts(text); });
   }
   /* how a speaker calls the listener in Vietnamese */
@@ -1184,12 +1192,14 @@
     sp.say = { en: ln[1], vi: fillLine(ln[2], sp, ls), t: 2.9 }; ch.i++; ch.t = 3.1;
     if (soundOn && live() && Math.hypot(player.x - sp.x, player.y - sp.y) < 90) sfx('talk');
   }
+  var TALK_CD = 6, talkGapAt = 0;   // seconds before the same person can be asked again (and a short gap before anyone can)
+  function talkWait(n) { return Math.max(0, (n.talkAt || 0) - Date.now(), talkGapAt - Date.now()) / 1000; }
   function talkTo(n) {
     var due = mode === 'play' ? dueAll().length : 0, ln, idx;
     if (n.chat) { n.chat.s.forEach(function (m) { m.say = null; }); endChat(n.chat, 15); }
     if (n.d.kind === 'teacher' && due && !n.toldDue) { n.toldDue = true; ln = [DUE_LINE[0], DUE_LINE[1].replace('{n}', due)]; idx = 8; }
     else { var p = pickLine(n); ln = p.ln; idx = p.rec; }
-    n.say = { en: ln[0], vi: fillLine(ln[1], n), t: 5 }; n.wait = Math.max(n.wait, 5); n.greetCd = 30;
+    n.say = { en: ln[0], vi: fillLine(ln[1], n), t: 5 }; n.wait = Math.max(n.wait, 5); n.greetCd = 30; n.talkAt = Date.now() + TALK_CD * 1000; talkGapAt = Date.now() + 1500;
     if (!soundOn) return;
     if (idx >= 0) sayStaff(staffVoice(n), idx, ln[0]); else sfx('talk');
   }
@@ -1335,7 +1345,7 @@
   }
   function describe(it) {
     if (!it) return { label: joyOnly ? t('hintTouch') : t('hintKeys'), idle: true };
-    if (it.type === 'npc') return { label: t('aTalk'), sub: staffName(it.n) };
+    if (it.type === 'npc') return talkWait(it.n) > 0 ? { label: t('aTalk'), sub: staffName(it.n) + ' · ' + Math.ceil(talkWait(it.n)) + 's', idle: true } : { label: t('aTalk'), sub: staffName(it.n) };
     if (mode === 'visit' && it.type !== 'board') return { label: t('aVisiting'), sub: visitView.name, idle: true };
     switch (it.type) {
       case 'sign': return { label: t('aSign'), sub: areaName(it.area) + ' · ' + AR(it.area).cefr };
@@ -1366,7 +1376,7 @@
   }
   function act(it) {
     if (!it || !live()) return;
-    if (it.type === 'npc') return talkTo(it.n);
+    if (it.type === 'npc') { if (talkWait(it.n) > 0) return; return talkTo(it.n); }   // a short wait between talks, so tapping fast does not spam
     if (mode === 'visit') { if (it.type === 'board') openBoard('rank'); else toast(t('visitOnly')); return; }
     switch (it.type) {
       case 'sign': return it.area === -2 ? openGrammar() : openBook(it.area);
