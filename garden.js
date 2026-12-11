@@ -451,7 +451,7 @@
     if (!warmedArea) { warmedArea = true; setTimeout(warmArea, 400); }
     musicStart();
   }
-  ['touchend', 'pointerdown', 'click', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { if (!warmedArea || !actx || actx.state !== 'running') unlockAudio(); if (musicOn && !musicMissing && (!musicEl || musicEl.paused) && !doc.hidden) musicStart(); }, true); });
+  ['touchend', 'pointerdown', 'click', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { if (!warmedArea || !actx || actx.state !== 'running') unlockAudio(); if (MUSIC_SRC && musicOn && !musicMissing && (!musicEl || musicEl.paused) && !doc.hidden) musicStart(); }, true); });
   function warmArea() {
     try {
       if (mode !== 'play' || !farm) return;
@@ -460,7 +460,7 @@
     } catch (e) {}
   }
   var recBuf = {}, recBad = {}, recSrc = null, recSeq = 0;
-  var MUSIC_SRC = 'audio/music/farm.mp3';   // the background music file (loops)
+  var MUSIC_SRC = '';   // background music: off until a file is added (e.g. 'audio/music/farm.mp3'); then the Settings switch appears
   var musicOn = pref('bgm', true), musicVol = (function () { try { var v = parseInt(localStorage.getItem('pollan-farm-bgmvol'), 10); return isNaN(v) ? 35 : Math.max(0, Math.min(100, v)); } catch (e) { return 35; } })();
   var musicEl = null, musicGain = null, musicMissing = false, duckT = 0, ducked = false;
   function musicLevel() { return musicOn ? musicVol / 100 * (ducked ? .25 : 1) : 0; }
@@ -470,7 +470,7 @@
     else musicEl.volume = Math.min(1, musicLevel());
   }
   function musicStart() {   // after the first tap: browsers do not let a page play sound before that
-    if (!musicOn || musicMissing || doc.hidden) return;
+    if (!MUSIC_SRC || !musicOn || musicMissing || doc.hidden) return;
     if (!musicEl) {
       musicEl = new Audio(MUSIC_SRC); musicEl.loop = true; musicEl.preload = 'auto';
       musicEl.addEventListener('error', function () { musicMissing = true; musicEl = null; musicGain = null; });
@@ -4608,7 +4608,7 @@
       mIn.addEventListener('input', function () { musicVol = parseInt(mIn.value, 10) || 0; mNum.textContent = musicVol + '%'; try { localStorage.setItem('pollan-farm-bgmvol', String(musicVol)); } catch (e) {} musicApply(); });
       var mCb = h('input', { type: 'checkbox', id: 'music-on', 'aria-label': t('musicL') }); mCb.checked = musicOn;
       mCb.addEventListener('change', function () { musicOn = mCb.checked; setPref('bgm', musicOn); mIn.disabled = !musicOn; if (musicOn) musicStart(); else { musicApply(); musicStop(); } });
-      body.appendChild(h('div', { 'class': 'vol-row' }, [h('label', { 'for': 'music-on' }, [h('span', { 'aria-hidden': 'true', html: ICON.music || '♪' }), t('musicL')]), mCb,
+      if (MUSIC_SRC) body.appendChild(h('div', { 'class': 'vol-row' }, [h('label', { 'for': 'music-on' }, [h('span', { 'aria-hidden': 'true', html: ICON.music || '♪' }), t('musicL')]), mCb,
         h('div', { 'class': 'vol-ctl' }, [h('span', { 'class': 'vol-sub', text: t('musicVol') }), mIn, mNum]),
         musicMissing ? h('p', { 'class': 'pn-note vol-miss', text: t('musicMissing') }) : null]));
       body.appendChild(toggleRow(t('sound'), soundOn, function (v) { soundOn = v; setPref('sound', v); if (v) sfx('coin'); }));
