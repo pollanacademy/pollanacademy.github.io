@@ -191,6 +191,33 @@
     R(g, 9, 9, 3, 15, '#6E452A'); R(g, 1, 1, 18, 10, '#6E452A'); R(g, 2, 2, 16, 8, '#C99A65'); R(g, 4, 4, 12, 1, '#8E5E38'); R(g, 4, 7, 9, 1, '#8E5E38');
     return c;
   }
+  function guidepost() {   // a crossroads post with arrow boards (the words are drawn on top, so they stay sharp)
+    var c = cv(26, 36), g = c.getContext('2d');
+    R(g, 11, 3, 4, 33, '#6E452A'); R(g, 11, 3, 1, 33, '#8F5E38'); R(g, 8, 34, 10, 2, '#5A3A22'); R(g, 11, 1, 4, 2, '#8F5E38');
+    [[5, -1, '#D09A5E'], [11, 1, '#C18749'], [17, -1, '#C18749'], [23, 1, '#D09A5E']].forEach(function (b) {
+      var y = b[0], x = b[1] < 0 ? 3 : 13;
+      R(g, x, y, 10, 5, '#6E452A'); R(g, x + 1, y + 1, 8, 3, b[2]); R(g, x + 2, y + 2, 5, 1, '#8E5E38');
+      var tx = b[1] < 0 ? x - 1 : x + 10; R(g, tx, y + 1, 1, 3, '#6E452A'); R(g, b[1] < 0 ? tx - 1 : tx + 1, y + 2, 1, 1, '#6E452A');
+    });
+    return c;
+  }
+  function streetSign() {   // a small blue street-name sign on a grey pole
+    var c = cv(20, 26), g = c.getContext('2d');
+    R(g, 9, 8, 2, 18, '#7D838C'); R(g, 9, 8, 1, 18, '#A7ADB6'); R(g, 7, 25, 6, 1, '#5E636B');
+    R(g, 0, 0, 20, 10, '#FFFFFF'); R(g, 1, 1, 18, 8, '#2C6BC4'); R(g, 3, 3, 14, 1, '#DCE9FF'); R(g, 3, 5, 10, 1, '#DCE9FF'); R(g, 1, 8, 18, 1, '#1F4F95');
+    return c;
+  }
+  function mapBoard() {   // the town map on two legs, with a little roof
+    var c = cv(40, 38), g = c.getContext('2d');
+    R(g, 5, 22, 3, 16, '#6E452A'); R(g, 32, 22, 3, 16, '#6E452A');
+    R(g, 1, 3, 38, 3, '#8F3A20'); R(g, 3, 1, 34, 2, '#B0482A');
+    R(g, 2, 6, 36, 22, '#6E452A'); R(g, 3, 7, 34, 20, '#8FD06A');
+    R(g, 3, 12, 34, 2, '#F0D9BC'); R(g, 3, 21, 34, 2, '#F0D9BC'); R(g, 19, 7, 2, 20, '#F0D9BC');
+    [[5, 8], [11, 8], [23, 8], [30, 8], [5, 24], [23, 24], [30, 24]].forEach(function (f) { R(g, f[0], f[1], 5, 3, '#9A6A40'); });
+    R(g, 5, 16, 5, 3, '#4DA3E0'); R(g, 13, 15, 4, 4, '#E9E1D0'); R(g, 13, 14, 4, 1, '#C0392B'); R(g, 23, 15, 4, 3, '#C0392B');
+    R(g, 15, 19, 2, 2, '#FF2D2D'); R(g, 14, 20, 1, 1, '#FF2D2D'); R(g, 17, 20, 1, 1, '#FF2D2D');
+    return c;
+  }
   function lamp() {
     var c = cv(10, 30), g = c.getContext('2d');
     R(g, 4, 8, 2, 21, '#3B3F46'); R(g, 2, 28, 6, 2, '#3B3F46'); R(g, 1, 1, 8, 8, '#3B3F46'); R(g, 2, 2, 6, 6, '#FFE59A'); R(g, 3, 3, 2, 2, '#FFF7D6');
@@ -475,6 +502,22 @@
     mark(reserved, tx - 16, ty - 16, 32, 24);
   }
 
+  /* ---------- road signs, placed last on free grass beside the roads (so the trees above keep their places) ---------- */
+  PROPS.guide = guidepost(); PROPS.street = streetSign(); PROPS.mapboard = mapBoard();
+  var SIGNS = {
+    // a signpost at each crossroads (cx, cy: the middle of the crossing it points from)
+    posts: [{ x: 436, y: 282, cx: 464, cy: 256, st: ['farm', 'barn', 'river'] }, { x: 492, y: 570, cx: 464, cy: 544, st: ['market', 'school', 'river'] }],
+    // a blue name sign at each end of every street
+    streets: [{ x: 48, y: 284, st: 'farm' }, { x: 398, y: 234, st: 'farm' }, { x: 520, y: 236, st: 'barn' }, { x: 880, y: 284, st: 'barn' },
+      { x: 48, y: 572, st: 'market' }, { x: 410, y: 520, st: 'market' }, { x: 520, y: 520, st: 'school' }, { x: 880, y: 572, st: 'school' },
+      { x: 492, y: 56, st: 'river' }, { x: 514, y: 722, st: 'river' }],
+    map: { x: 316, y: 406 }
+  };
+  SIGNS.posts.forEach(function (p) { props.push({ kind: 'guide', img: PROPS.guide, x: p.x, y: p.y }); mark(blocked, p.x - 3, p.y - 3, 6, 3); });
+  SIGNS.streets.forEach(function (p) { props.push({ kind: 'street', img: PROPS.street, x: p.x, y: p.y }); mark(blocked, p.x - 2, p.y - 2, 4, 2); });
+  props.push({ kind: 'mapboard', img: PROPS.mapboard, x: SIGNS.map.x, y: SIGNS.map.y });
+  mark(blocked, SIGNS.map.x - 15, SIGNS.map.y - 3, 4, 3); mark(blocked, SIGNS.map.x + 11, SIGNS.map.y - 3, 4, 3);
+
   /* ---------- the ground, drawn once ---------- */
   var world = cv(PW, PH), g = world.getContext('2d');
   R(g, 0, 0, PW, PH, '#6DBE4B');
@@ -711,7 +754,7 @@
     T: T, PW: PW, PH: PH, C8: C8, GW: GW, GH: GH, world: world, blocked: blocked, isBlockedPx: isBlockedPx,
     fields: FIELDS, spots: SPOTS, props: props, spawn: spawn,
     drawPlot: drawPlot, drawCrop: drawCrop, drawWilt: drawWilt, drawAnimal: drawAnimal, drawPenguin: drawPenguin, drawProp: drawProp, drawSparkles: drawSparkles,
-    makePerson: makePerson, drawPerson: drawPerson, roads: ROADS, isFree: freeArea,
+    makePerson: makePerson, drawPerson: drawPerson, roads: ROADS, isFree: freeArea, signs: SIGNS,
     deco: { pond: POND, river: RIVER, dock: DOCK, cliff: CLIFF, fall: FALL, center: CENTER, grass: GRASS, blooms: BLOOMS },
     icon: icon, oval: oval, rect: R
   };

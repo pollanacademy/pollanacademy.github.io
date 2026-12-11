@@ -30,7 +30,7 @@
     hintTouch: 'Dùng cần điều khiển ở góc dưới để đi', hintKeys: 'Phím mũi tên hoặc WASD để đi · E để làm',
     aSign: 'Sổ từ vựng', aLocked: 'Khu đang khóa', aBuyPlot: 'Mua ô đất', aPlant: 'Gieo hạt', aGrowing: '{crop} đang lớn', aLeft: 'còn {t}',
     aHarvest: 'Thu hoạch', aShop: 'Shop Hạt Giống', aBarn: 'Chuồng trại', aBoard: 'Bảng Tin', aRest: 'Nhà Bếp', aHouse: 'Nhà của bạn', aTalk: 'Nói chuyện', aCollect: 'Thu {p}', aVisiting: 'Đang thăm',
-    noCoins: 'Chưa đủ xu. Trả lời đúng và thu hoạch để kiếm thêm xu nhé!', noSeeds: 'Túi chưa có hạt giống. Ghé Shop Hạt Giống nhé.',
+    noCoins: 'Chưa đủ xu. Trả lời đúng và thu hoạch để kiếm thêm xu nhé!', noSeeds: 'Túi chưa có hạt giống. Hạt giống chỉ bán ở Shop Hạt Giống, hãy đi tới đó nhé.', noSeedsT: 'Hết hạt giống',
     bought: 'Đã mua {what}', planted: 'Đã gieo {crop}', harvested: 'Thu hoạch {crop}: +{k} vào túi. Mang ra Shop Hạt Giống bán nhé.', penFull: 'Chuồng đã đầy (tối đa 8 con).',
     unlocked: 'Đã mở khóa Khu {n} · {cefr}!', visitOnly: 'Đây là nông trại của bạn khác, bạn chỉ xem thôi nhé.', notReady: '{a} sẽ có {p} sau {t}.',
     zone: 'Khu {n}', bookT: 'Khu {n} · {cefr}', learned: '{n}/{t} từ đã học', reviewDue: 'Ôn từ đến hạn ({n})', noDue: 'Chưa có từ nào đến hạn ôn trong khu này.',
@@ -123,7 +123,7 @@
     fsD: 'Safari trên iPhone không cho trang web phóng to hết màn hình, nên thanh địa chỉ vẫn còn. Muốn chơi toàn màn hình thì thêm nông trại vào màn hình chính:',
     fsSteps: ['Bấm nút Chia sẻ (ô vuông có mũi tên lên) trên thanh của Safari.', 'Kéo xuống, chọn “Thêm vào MH chính” (Add to Home Screen), rồi bấm “Thêm”.', 'Mở nông trại bằng biểu tượng Pollan mới trên màn hình chính: game sẽ chiếm cả màn hình.'],
     fsNote: 'Lần đầu mở từ biểu tượng, bạn đăng nhập lại 1 lần rồi vào Nông trại từ menu. Xoay ngang điện thoại để thấy rộng hơn.', fsOk: 'Đã hiểu',
-    min: '{n} phút', hr: '{n} giờ', hrmin: '{h} giờ {m} phút', labelShop: 'Shop Hạt Giống', labelBarn: 'Chuồng', labelBoard: 'Bảng Tin', labelHouse: 'Nhà', labelRest: 'Nhà Bếp', labelStall: 'Quầy Đồ Ăn', aStall: 'Quầy Đồ Ăn', stallT: 'Quầy Đồ Ăn', stallNote: 'Bán món đã nấu ở đây. Món ăn bán được nhiều xu hơn nông sản.', stallEmpty: 'Chưa có món nào để bán. Nấu món ở Nhà Bếp trước nhé.', stallSub: '{n} món chờ bán', goStall: 'Đến Quầy Đồ Ăn', goKitchen: 'Đến Nhà Bếp', qStall: 'Bạn có món đã nấu: mang ra Quầy Đồ Ăn để bán', cookedGo: 'Món đã nấu: {n}. Bán ở Quầy Đồ Ăn bên cạnh.'
+    min: '{n} phút', hr: '{n} giờ', hrmin: '{h} giờ {m} phút', labelShop: 'Shop Hạt Giống', labelBarn: 'Chuồng', labelBoard: 'Bảng Tin', labelHouse: 'Nhà', labelRest: 'Nhà Bếp', labelStall: 'Quầy Đồ Ăn', labelMap: 'Bản đồ', guideT: 'Biển chỉ đường', guideLead: 'Mũi tên chỉ hướng đi từ ngã tư này. Bấm “Đi” để đi tới nơi đó.', goBtn: 'Đi', steps: '{n} bước', aGuide: 'Xem biển chỉ đường', aStreet: 'Đọc tên đường', aMapB: 'Xem bản đồ', mapT: 'Bản đồ nông trại', mapLead: 'Bấm vào một nơi trên bản đồ để đi tới đó.', youHere: 'Bạn đang ở đây', nextJob: 'Việc tiếp theo', dich: 'Dịch', dichHide: 'Ẩn', dirAria: 'Chỉ đường', dirClose: 'Đóng chỉ đường', dUp: 'Phía trên', dDown: 'Phía dưới', dLeft: 'Bên trái', dRight: 'Bên phải', aStall: 'Quầy Đồ Ăn', stallT: 'Quầy Đồ Ăn', stallNote: 'Bán món đã nấu ở đây. Món ăn bán được nhiều xu hơn nông sản.', stallEmpty: 'Chưa có món nào để bán. Nấu món ở Nhà Bếp trước nhé.', stallSub: '{n} món chờ bán', goStall: 'Đến Quầy Đồ Ăn', goKitchen: 'Đến Nhà Bếp', qStall: 'Bạn có món đã nấu: mang ra Quầy Đồ Ăn để bán', cookedGo: 'Món đã nấu: {n}. Bán ở Quầy Đồ Ăn bên cạnh.'
   };
   var EN = {
     mapLabel: 'Farm map. Use the joystick, the arrow keys or WASD to walk, the E key or the big button to act.',
@@ -140,7 +140,7 @@
     hintTouch: 'Use the joystick at the bottom to walk', hintKeys: 'Arrow keys or WASD to walk · E to act',
     aSign: 'Word book', aLocked: 'Area locked', aBuyPlot: 'Buy this plot', aPlant: 'Sow seeds', aGrowing: '{crop} growing', aLeft: '{t} left',
     aHarvest: 'Harvest', aShop: 'Seed shop', aBarn: 'Barn', aBoard: 'Notice board', aRest: 'Kitchen', aHouse: 'Your house', aTalk: 'Talk', aCollect: 'Collect {p}', aVisiting: 'Visiting',
-    noCoins: 'Not enough coins. Answer words correctly and harvest to earn more!', noSeeds: 'Your bag has no seeds. Visit the seed shop.',
+    noCoins: 'Not enough coins. Answer words correctly and harvest to earn more!', noSeeds: 'Your bag has no seeds. Seeds are only sold at the seed shop, so walk over there.', noSeedsT: 'No seeds',
     bought: 'Bought {what}', planted: 'Sowed {crop}', harvested: 'Harvested {crop}: +{k} in your bag. Sell them at the seed shop.', penFull: 'The pen is full (8 animals max).',
     unlocked: 'Area {n} · {cefr} unlocked!', visitOnly: 'This is someone else\'s farm. You can only look.', notReady: 'The {a} will have {p} in {t}.',
     zone: 'Area {n}', bookT: 'Area {n} · {cefr}', learned: '{n}/{t} words learnt', reviewDue: 'Review due words ({n})', noDue: 'No words are due for review in this area.',
@@ -233,7 +233,7 @@
     fsD: 'Safari on iPhone does not let a web page fill the whole screen, so the address bar stays. To play full screen, add the farm to your Home Screen:',
     fsSteps: ['Tap the Share button (a square with an arrow pointing up) in Safari\'s bar.', 'Scroll down, choose “Add to Home Screen”, then tap “Add”.', 'Open the farm from the new Pollan icon on your Home Screen: the game fills the whole screen.'],
     fsNote: 'The first time you open it from the icon, log in once more, then open the farm from the menu. Turn your phone sideways to see more.', fsOk: 'Got it',
-    min: '{n} min', hr: '{n} h', hrmin: '{h} h {m} min', labelShop: 'Seed shop', labelBarn: 'Barn', labelBoard: 'Notice board', labelHouse: 'Home', labelRest: 'Kitchen', labelStall: 'Food stall', aStall: 'Food stall', stallT: 'Food stall', stallNote: 'Sell your cooked dishes here. Dishes sell for more coins than crops.', stallEmpty: 'Nothing to sell yet. Cook a dish in the kitchen first.', stallSub: '{n} dishes to sell', goStall: 'Go to the food stall', goKitchen: 'Go to the kitchen', qStall: 'You have cooked dishes: sell them at the Food stall', cookedGo: 'Cooked dishes: {n}. Sell them at the Food stall next door.'
+    min: '{n} min', hr: '{n} h', hrmin: '{h} h {m} min', labelShop: 'Seed shop', labelBarn: 'Barn', labelBoard: 'Notice board', labelHouse: 'Home', labelRest: 'Kitchen', labelStall: 'Food stall', labelMap: 'Map', guideT: 'Signpost', guideLead: 'The arrows show the way from this crossroads. Press “Go” to walk there.', goBtn: 'Go', steps: '{n} steps', aGuide: 'Read the signpost', aStreet: 'Read the street name', aMapB: 'Look at the map', mapT: 'Farm map', mapLead: 'Tap a place on the map to walk there.', youHere: 'You are here', nextJob: 'Next job', dich: 'Vietnamese', dichHide: 'Hide', dirAria: 'Directions', dirClose: 'Close directions', dUp: 'Up', dDown: 'Down', dLeft: 'Left', dRight: 'Right', aStall: 'Food stall', stallT: 'Food stall', stallNote: 'Sell your cooked dishes here. Dishes sell for more coins than crops.', stallEmpty: 'Nothing to sell yet. Cook a dish in the kitchen first.', stallSub: '{n} dishes to sell', goStall: 'Go to the food stall', goKitchen: 'Go to the kitchen', qStall: 'You have cooked dishes: sell them at the Food stall', cookedGo: 'Cooked dishes: {n}. Sell them at the Food stall next door.'
   };
   var EN_STATIC = {
     title: 'Word farm', brandSub: 'English centre', navAbout: 'About', navProgrammes: 'Programmes', navApproach: 'Our approach',
@@ -862,6 +862,10 @@
     list.push({ type: 'stall', x: SP.stall.x + 22, y: SP.stall.y + SP.stall.h + 6, r: 24, box: SP.stall });
     list.push({ type: 'house', x: SP.house.x + 42, y: SP.house.y + SP.house.h + 8, r: 24, box: SP.house });
     list.push({ type: 'truck', x: TRUCK.x, y: TRUCK.y + 8, r: 30, box: { x: TRUCK.x - 26, y: TRUCK.y - 26, w: 52, h: 28 } });
+    var SG0 = A.signs;   // road signs: the crossroads signposts, the street names and the map board by the house
+    SG0.posts.forEach(function (p, i) { list.push({ type: 'guide', i: i, x: p.x, y: p.y + 8, r: 22, box: { x: p.x - 12, y: p.y - 36, w: 24, h: 38 } }); });
+    SG0.streets.forEach(function (p) { list.push({ type: 'street', st: p.st, x: p.x, y: p.y + 7, r: 18, box: { x: p.x - 10, y: p.y - 26, w: 20, h: 28 } }); });
+    list.push({ type: 'mapb', x: SG0.map.x, y: SG0.map.y + 8, r: 24, box: { x: SG0.map.x - 20, y: SG0.map.y - 38, w: 40, h: 40 } });
     return list;
   })();
   function spotOf(type) { return SPOTS.filter(function (s) { return s.type === type; })[0]; }
@@ -1271,9 +1275,10 @@
   var TALK_CD = 6, talkGapAt = 0;   // seconds before the same person can be asked again (and a short gap before anyone can)
   function talkWait(n) { return Math.max(0, (n.talkAt || 0) - Date.now(), talkGapAt - Date.now()) / 1000; }
   function talkTo(n) {
-    var due = mode === 'play' ? dueAll().length : 0, ln, idx;
+    var due = mode === 'play' ? dueAll().length : 0, ln, idx, wl;
     if (n.chat) { n.chat.s.forEach(function (m) { m.say = null; }); endChat(n.chat, 15); }
     if (n.d.kind === 'teacher' && due && !n.toldDue) { n.toldDue = true; ln = [DUE_LINE[0], DUE_LINE[1].replace('{n}', due)]; idx = 8; }
+    else if (mode === 'play' && questTarget && Math.random() < .35 && (wl = dirLine(questTarget)) && !wl.here) { ln = [wl.en, wl.vi]; idx = -1; }
     else { var p = pickLine(n); ln = p.ln; idx = p.rec; }
     n.say = { en: ln[0], vi: fillLine(ln[1], n), t: 5 }; n.wait = Math.max(n.wait, 5); n.greetCd = 30; n.talkAt = Date.now() + TALK_CD * 1000; talkGapAt = Date.now() + 1500;
     if (!soundOn) return;
@@ -1422,6 +1427,9 @@
   function describe(it) {
     if (!it) return { label: joyOnly ? t('hintTouch') : t('hintKeys'), idle: true };
     if (it.type === 'npc') return talkWait(it.n) > 0 ? { label: t('aTalk'), sub: staffName(it.n) + ' · ' + Math.ceil(talkWait(it.n)) + 's', idle: true } : { label: t('aTalk'), sub: staffName(it.n) };
+    if (it.type === 'guide') return { label: t('aGuide'), sub: SG.posts[it.i].st.map(function (k) { return STREETS[k].en; }).join(' · ') };
+    if (it.type === 'street') return { label: t('aStreet'), sub: STREETS[it.st].en };
+    if (it.type === 'mapb') return { label: t('aMapB') };
     if (mode === 'visit' && it.type !== 'board') return { label: t('aVisiting'), sub: visitView.name, idle: true };
     switch (it.type) {
       case 'sign': return { label: t('aSign'), sub: areaName(it.area) + ' · ' + AR(it.area).cefr };
@@ -1453,6 +1461,9 @@
   function act(it) {
     if (!it || !live()) return;
     if (it.type === 'npc') { if (talkWait(it.n) > 0) return; return talkTo(it.n); }   // a short wait between talks, so tapping fast does not spam
+    if (it.type === 'guide') return openGuide(it.i);
+    if (it.type === 'street') return readStreet(it.st);
+    if (it.type === 'mapb') return openMap();
     if (mode === 'visit') { if (it.type === 'board') openBoard('rank'); else toast(t('visitOnly')); return; }
     switch (it.type) {
       case 'sign': return it.area === -2 ? openGrammar() : openBook(it.area);
@@ -1507,7 +1518,7 @@
   /* sowing is how new words are learnt: one new word from the plot's area for every seed */
   function openSow(it) {
     var kinds = CROPS.filter(function (c) { return farm.bag[c.id] > 0; });
-    if (!kinds.length) { sfx('wrong'); toast(t('noSeeds')); return openShop(false); }   // seeds only: selling is at the shop
+    if (!kinds.length) { sfx('wrong'); return needSeeds(); }   // seeds are bought at the Seed Shop only: walk there
     openPanel(t('sowT'), areaName(it.area) + ' · ' + AR(it.area).cefr, function (body) {
       body.appendChild(h('p', { 'class': 'pn-note' + (it.area === -2 ? ' gr-today' : ''), text: t(it.area === -2 ? 'gfSow' : 'sowNote') }));
       if (it.area === -1) body.appendChild(h('p', { 'class': 'pn-note', text: t('littleSow') }));
@@ -1941,7 +1952,7 @@
   function floatAt(x, y, text, color) { floats.push({ x: x, y: y - 8, text: text, color: color || '#fff', t: 0 }); }   // drawn above the plot or the player
   function topBand() {   // canvas pixels covered by the top bar and the top message
     var cr = canvas.getBoundingClientRect(), k = canvas.height / (cr.height || 1), b = 0;
-    [hudEls[0], questBtn, toastEl].forEach(function (el) { if (el && !el.hidden) { var r = el.getBoundingClientRect(); if (r.height) b = Math.max(b, (r.bottom - cr.top) * k); } });
+    [hudEls[0], questBtn, toastEl, dirEl].forEach(function (el) { if (el && !el.hidden) { var r = el.getBoundingClientRect(); if (r.height) b = Math.max(b, (r.bottom - cr.top) * k); } });
     return b;
   }
   function pop(key) { pops[key] = performance.now(); }
@@ -2527,7 +2538,7 @@
     var SP = A.spots;
     [[SP.shop.x + 34, SP.shop.y - 6, t('labelShop')], [SP.barn.x + 42, SP.barn.y - 6, t('labelBarn')], [SP.board.x + 18, SP.board.y - 6, t('labelBoard')],
       [SP.restaurant.x + 42, SP.restaurant.y - 6, t('labelRest')], [SP.stall.x + 22, SP.stall.y - 6, t('labelStall')],
-      [SP.house.x + 42, SP.house.y - 6, mode === 'visit' && visitView ? visitView.name : t('labelHouse')]].forEach(function (l) {
+      [SP.house.x + 42, SP.house.y - 6, mode === 'visit' && visitView ? visitView.name : t('labelHouse')], [SG.map.x, SG.map.y - 44, '🗺️ ' + t('labelMap')]].forEach(function (l) {
       if (z < 1.6 * dpr) return;   // too small to read on the whole-map view
       var p = sxy(l[0], l[1]); chip(p[0], p[1], l[2], 'rgba(29,43,34,.82)', '#fff', 'rgba(29,43,34,.82)');
     });
@@ -2576,21 +2587,51 @@
       });
     }
     // a yellow arrow over where the quest hint points (phones walk there with the joystick)
-    if (joyOnly && questTarget && live() && mode === 'play' && !busy()) {
+    if (questTarget && live() && mode === 'play' && !busy()) {
       var qt = questTarget, qa = qt.a || qt, qy = qt.a ? qt.a.y - 22 : qt.p ? qt.p.y - 6 : qt.box ? qt.box.y - 6 : qt.y - 34;
       var qp = sxy(qa.x, qy), qb = Math.sin(performance.now() / 180) * 4 * dpr, qs = 11 * dpr, qm = 44 * dpr, qx = qp[0], qyy = qp[1], qang = 0;
-      if (qx < qm || qx > W - qm || qyy < qm * 2.6 || qyy > Hh - qm * 3) {   // off screen: point at it from the edge
+      var qoff = qx < qm || qx > W - qm || qyy < qm * 2.6 || qyy > Hh - qm * 3;   // computers: only when it is off screen
+      if (qoff) {   // off screen: point at it from the edge
         var pc = sxy(player.x, player.y - 12); qang = Math.atan2(qyy - pc[1], qx - pc[0]) - Math.PI / 2;
         var kx = (qx - pc[0]), ky = (qyy - pc[1]), sc = Math.min(Math.abs(kx) > 1 ? ((kx > 0 ? W - qm : qm) - pc[0]) / kx : 1e9, Math.abs(ky) > 1 ? ((ky > 0 ? Hh - qm * 3 : qm * 2.6) - pc[1]) / ky : 1e9);
         qx = pc[0] + kx * sc; qyy = pc[1] + ky * sc;
       }
-      ctx.save(); ctx.translate(qx, qyy); ctx.rotate(qang); ctx.translate(0, qb);
+      if (joyOnly || qoff) { ctx.save(); ctx.translate(qx, qyy); ctx.rotate(qang); ctx.translate(0, qb);
       ctx.fillStyle = '#FFD23F'; ctx.strokeStyle = '#7A5200'; ctx.lineWidth = 2.5 * dpr; ctx.beginPath();
       ctx.moveTo(0, 0); ctx.lineTo(-qs, -qs * 1.3); ctx.lineTo(-qs * .4, -qs * 1.3); ctx.lineTo(-qs * .4, -qs * 2.3);
-      ctx.lineTo(qs * .4, -qs * 2.3); ctx.lineTo(qs * .4, -qs * 1.3); ctx.lineTo(qs, -qs * 1.3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      ctx.lineTo(qs * .4, -qs * 2.3); ctx.lineTo(qs * .4, -qs * 1.3); ctx.lineTo(qs, -qs * 1.3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
     }
     // every teacher and staff member wears a name tag with a role badge; what they are saying goes on top
     var tagBoxes = [];
+    // road signs: standing near a signpost writes out its arrow boards; street names show near their blue signs (NPC name tags keep out of the way)
+    guideHit = [];
+    if (z >= 1.2 * dpr && live() && !dlg.open) {
+      SG.posts.forEach(function (pst, pi) {
+        if (Math.hypot(player.x - pst.x, player.y - pst.y) > 130) return;
+        var bs = guideBoards(pi), base = sxy(pst.x, pst.y - 37);
+        var f1 = Math.round(11.5 * dpr), f2 = Math.round(9.5 * dpr), F1 = '800 ' + f1 + 'px "Be Vietnam Pro", system-ui, sans-serif', F2 = '600 ' + f2 + 'px "Be Vietnam Pro", system-ui, sans-serif';
+        var pad = 7 * dpr, tip = 9 * dpr, bh = f1 + f2 + 11 * dpr, gap = 3 * dpr, tot = bs.length * (bh + gap) - gap, top0 = Math.max(topBand() + 6 * dpr, base[1] - tot);   // on the post, under the top bar and messages
+        for (var k = 0; k < bs.length; k++) {
+          var y = top0 + k * (bh + gap) + bh / 2;
+          var b = bs[k], lk = placeLocked(b.pl), up = b.dir === 'up' || b.dir === 'down';
+          var l1 = (up ? ARROW[b.dir] + ' ' : '') + (lk ? '🔒 ' : b.pl.ic + ' ') + mainL(b.pl.nm) + ' · ' + mainL(both('steps', { n: b.steps })), l2 = otherL(b.pl.nm);
+          ctx.font = F1; var w = ctx.measureText(l1).width; ctx.font = F2; w = Math.max(w, ctx.measureText(l2).width) + pad * 2;
+          var tl = b.dir === 'left' ? tip : 0, tr = b.dir === 'right' ? tip : 0, x0 = Math.max(4 * dpr + tl, Math.min(W - 4 * dpr - tr - w, b.dir === 'left' ? base[0] + 10 * dpr - w : b.dir === 'right' ? base[0] - 10 * dpr : base[0] - w / 2)), x1 = x0 + w, top = y - bh / 2;
+          ctx.beginPath(); ctx.moveTo(x0, top); ctx.lineTo(x1, top); if (tr) ctx.lineTo(x1 + tr, y); ctx.lineTo(x1, top + bh); ctx.lineTo(x0, top + bh); if (tl) ctx.lineTo(x0 - tl, y); ctx.closePath();
+          ctx.fillStyle = lk ? '#8E7E69' : '#9A5F30'; ctx.fill(); ctx.lineWidth = 2 * dpr; ctx.strokeStyle = lk ? '#5A4C3C' : '#5E3418'; ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(x0 + 3 * dpr, top + 3 * dpr, w - 6 * dpr, 1.5 * dpr);
+          ctx.fillStyle = '#FFF6E2'; ctx.font = F1; ctx.fillText(l1, (x0 + x1) / 2, top + 5 * dpr + f1 / 2);
+          ctx.fillStyle = '#F3D9B4'; ctx.font = F2; ctx.fillText(l2, (x0 + x1) / 2, top + bh - 5 * dpr - f2 / 2);
+          tagBoxes.push([x0 - tl, top, x1 + tr, top + bh]); guideHit.push([x0 - tl, top, x1 + tr, top + bh, pi]);
+        }
+      });
+      SG.streets.forEach(function (ss) {
+        if (Math.hypot(player.x - ss.x, player.y - ss.y) > 140) return;
+        var p = sxy(ss.x, ss.y - 32); if (p[0] < -80 * dpr || p[0] > W + 80 * dpr || p[1] < 0 || p[1] > Hh) return;
+        var cw = chip(p[0], p[1], '🪧 ' + STREETS[ss.st].en, '#2C6BC4', '#FFFFFF', '#FFFFFF');
+        tagBoxes.push([p[0] - cw[0] / 2, p[1] - cw[1] / 2, p[0] + cw[0] / 2, p[1] + cw[1] / 2]);
+      });
+    }
     function npcTag(x, y, name, bg, role) {   // the name only; a small round badge above it says what they do
       ctx.font = '700 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif'; var nw = ctx.measureText(name).width;
       var w = nw + 14 * dpr, hgt = fs + 9 * dpr, m = 4 * dpr, rr = 8.5 * dpr, up = rr * 1.6;
@@ -2641,7 +2682,7 @@
     var r = canvas.getBoundingClientRect(), o = camOffset();
     return { x: ((cx - r.left) * dpr - o.x) / zoom, y: ((cy - r.top) * dpr - o.y) / zoom };
   }
-  function sameThing(a, b) { return a && b && a.type === b.type && (a.type === 'npc' ? a.n === b.n : a.type === 'animal' ? a.a === b.a : a.type === 'plot' || a.type === 'sign' ? a.key === b.key && a.area === b.area : true); }
+  function sameThing(a, b) { return a && b && a.type === b.type && (a.type === 'npc' ? a.n === b.n : a.type === 'animal' ? a.a === b.a : a.type === 'guide' || a.type === 'street' ? a === b : a.type === 'plot' || a.type === 'sign' ? a.key === b.key && a.area === b.area : true); }
   function tapAt(cx, cy, noWalk) {
     var w = screenToWorld(cx, cy);
     if (overview) { setOverview(false); if (!noWalk) walkTo(w.x, w.y); return; }
@@ -2654,6 +2695,9 @@
     });
     herd.forEach(function (a) { if (Math.abs(w.x - a.x) < 11 && w.y > a.y - 18 && w.y < a.y + 3) target = { type: 'animal', a: a, x: a.x, y: a.y }; });
     staff.forEach(function (n) { if (Math.abs(w.x - n.x) < 10 && w.y > n.y - 26 && w.y < n.y + 3) target = { type: 'npc', n: n, x: n.x, y: n.y }; });
+    var r0 = canvas.getBoundingClientRect(), px = (cx - r0.left) * dpr, py = (cy - r0.top) * dpr;
+    guideHit.forEach(function (b) { if (px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3]) target = SPOTS.filter(function (s) { return s.type === 'guide' && s.i === b[4]; })[0]; });
+    if (target && (target.type === 'guide' || target.type === 'street' || target.type === 'mapb')) { act(target); return; }
     if (sameThing(near, target)) { act(near); return; }   // already next to it: use it
     if (noWalk && !target) return;                         // phones: tap a plot or a building to walk there, the joystick for the rest
     if (!target) { walkTo(w.x, w.y); return; }
@@ -2769,11 +2813,15 @@
     joyEl.addEventListener('pointerdown', joyStart); joyEl.addEventListener('pointermove', joyMove);
     joyEl.addEventListener('pointerup', joyEnd); joyEl.addEventListener('pointercancel', joyEnd); joyEl.addEventListener('lostpointercapture', joyEnd);
     questBtn = h('button', { type: 'button', 'class': 'quest', hidden: true, onclick: goQuest });
+    dirEn = h('b'); dirVi = h('i', { hidden: true });
+    dirBtn = h('button', { type: 'button', 'class': 'dir-tr', text: t('dich'), 'aria-expanded': 'false', onclick: function () { dirShowVi = !dirShowVi; dirVi.hidden = !dirShowVi; dirBtn.textContent = t(dirShowVi ? 'dichHide' : 'dich'); dirBtn.setAttribute('aria-expanded', String(dirShowVi)); dirUntil = Math.max(dirUntil, Date.now() + 15000); canvas.focus({ preventScroll: true }); } });
+    dirEl = h('div', { 'class': 'dirc', hidden: true, 'aria-label': t('dirAria') }, [h('span', { 'class': 'dir-ic', 'aria-hidden': 'true', text: '🧭' }), h('p', { 'class': 'dir-tx' }, [dirEn, dirVi]), dirBtn,
+      h('button', { type: 'button', 'class': 'dir-x', 'aria-label': t('dirClose'), html: ICON.close, onclick: function () { dirUntil = 0; dirEl.hidden = true; canvas.focus({ preventScroll: true }); } })]);
     visitBar = h('div', { 'class': 'visit-bar', hidden: true });
     toastEl = h('div', { 'class': 'toast', role: 'status', 'aria-live': 'polite', hidden: true, onclick: function () { endToast(); } });
     saveNoteEl = h('p', { 'class': 'note-err', role: 'status', hidden: true, text: t('saveErr') });
     hudEls = [tl, tr, br];
-    [tl, tr, br, joyEl, questBtn, visitBar, toastEl, saveNoteEl, menuEl, joyHintEl, overlay].forEach(function (el) { game.appendChild(el); });
+    [tl, tr, br, joyEl, questBtn, dirEl, visitBar, toastEl, saveNoteEl, menuEl, joyHintEl, overlay].forEach(function (el) { game.appendChild(el); });
     game.addEventListener('pointerdown', function (e) { if (!menuEl.hidden && !menuEl.contains(e.target) && !menuBtn.contains(e.target)) toggleMenu(false); });
     showHud(false);
   }
@@ -2960,11 +3008,12 @@
     }
     questTarget = tgt || null; questAction = actn;
     var qt = q + (tgt && !joyOnly ? ' ' + t('qGo') : actn ? ' ' + t('qStart') : '');
-    if (qt !== questText) { questText = qt; questBtn.textContent = qt; questUntil = Date.now() + 4000; clearTimeout(questTimer); questTimer = setTimeout(function () { questBtn.hidden = true; }, 4100); }
+    if (qt !== questText) { questText = qt; questBtn.textContent = qt; questUntil = Date.now() + 4000; clearTimeout(questTimer); questTimer = setTimeout(function () { questBtn.hidden = true; placeDir(); }, 4100); if (tgt) showDir(tgt); }
+    if (dirTg && tgt && sameThing(dirTg, tgt)) dirTg = tgt;
     questBtn.hidden = toastOn || Date.now() > questUntil; placeQuest();
   }
   /* the top bar wraps to two rows on a narrow phone: keep the hint just under it */
-  function placeQuest() { var tl = hudEls[0]; if (tl && !tl.hidden) { var y = (tl.offsetTop + tl.offsetHeight + 6) + 'px'; questBtn.style.top = y; if (toastEl) toastEl.style.top = y; } }
+  function placeQuest() { var tl = hudEls[0]; if (tl && !tl.hidden) { var y = (tl.offsetTop + tl.offsetHeight + 6) + 'px'; questBtn.style.top = y; if (toastEl) toastEl.style.top = y; } placeDir(); }
   window.addEventListener('resize', function () { if (questBtn && !questBtn.hidden) placeQuest(); });
   function goQuest() {
     questBtn.hidden = true; questUntil = 0;
@@ -2975,6 +3024,184 @@
     goUse(s);
     canvas.focus({ preventScroll: true });
   }
+
+  /* ---------- road signs: a signpost at each crossroads, a name on every street, the map board by the house, and directions in English ---------- */
+  var SG = A.signs, guideHit = [], guideCache = [], PLACES = null, mapBase = null;
+  var STREETS = { farm: { en: 'Farm Road', vi: 'đường Nông Trại' }, barn: { en: 'Barn Way', vi: 'đường Chuồng Trại' }, market: { en: 'Market Street', vi: 'đường Chợ' }, school: { en: 'School Road', vi: 'đường Trường Học' }, river: { en: 'River Lane', vi: 'đường Bờ Sông' } };
+  var ARROW = { up: '↑', down: '↓', left: '←', right: '→' }, DIRK = { up: 'dUp', down: 'dDown', left: 'dLeft', right: 'dRight' }, CW = ['up', 'right', 'down', 'left'];
+  function both(k, v) { function f(T) { var x = T[k] != null ? T[k] : k; if (v) Object.keys(v).forEach(function (n) { x = String(x).split('{' + n + '}').join(v[n]); }); return x; } return { vi: f(VI), en: f(EN) }; }
+  function mainL(o) { return lang === 'en' ? o.en : o.vi; }     // the sign's big line: Vietnamese first in VN, English first in EN
+  function otherL(o) { return lang === 'en' ? o.vi : o.en; }
+  function areaBoth(ai) { return ai === -2 ? both('gfT') : ai < 0 ? both('littleT') : both('zone', { n: ai + 1 }); }
+  function places() {
+    if (PLACES) return PLACES;
+    PLACES = [['house', '🏠', 'labelHouse'], ['shop', '🌱', 'labelShop'], ['board', '📋', 'labelBoard'], ['barn', '🐄', 'labelBarn'], ['restaurant', '🍲', 'labelRest'], ['stall', '🥪', 'labelStall']].map(function (p) { return { id: p[0], ic: p[1], nm: both(p[2]), s: spotOf(p[0]) }; });
+    A.fields.forEach(function (f) { PLACES.push({ id: 'f' + f.area, ic: f.area === -2 ? '📘' : f.area === -1 ? '🧸' : '🌾', area: f.area, nm: areaBoth(f.area), s: signOf(f.area), f: f }); });
+    return PLACES;
+  }
+  function placeLocked(pl) { if (pl.area == null) return false; var c = cur(); return !unlocked(pl.area, c.farm, c.prog); }
+  function headOf(dx, dy) { return Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
+  /* every place, as seen from one signpost: which road to take out of the crossroads, and how many steps (one step = one tile) */
+  function guideRoutes(pi) {
+    if (guideCache[pi]) return guideCache[pi];
+    var pst = SG.posts[pi], from = { x: pst.cx, y: pst.cy }, out = [];
+    places().forEach(function (pl) {
+      var pts = findPath(pl.s.x, pl.s.y, from); if (!pts || !pts.length) return;
+      var len = 0, a = from, dir = null;
+      pts.forEach(function (p) { len += Math.hypot(p.x - a.x, p.y - a.y); a = p; if (!dir && Math.hypot(p.x - from.x, p.y - from.y) >= 26) dir = headOf(p.x - from.x, p.y - from.y); });
+      out.push({ pl: pl, dir: dir || headOf(pl.s.x - from.x, pl.s.y - from.y), steps: Math.max(1, Math.round(len / A.T)) });
+    });
+    return (guideCache[pi] = out);
+  }
+  function guideBoards(pi) {   // up to four boards: the nearest place down each road
+    var best = {};
+    guideRoutes(pi).forEach(function (r) { if (!best[r.dir] || r.steps < best[r.dir].steps) best[r.dir] = r; });
+    return ['up', 'left', 'right', 'down'].filter(function (d) { return best[d]; }).map(function (d) { return best[d]; });
+  }
+  function openGuide(pi) {
+    var pst = SG.posts[pi], rs = guideRoutes(pi).slice().sort(function (a, b) { return a.steps - b.steps; });
+    openPanel(t('guideT'), pst.st.map(function (k) { return STREETS[k].en; }).join(' · '), function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('guideLead') }));
+      ['up', 'left', 'right', 'down'].forEach(function (d) {
+        var list = rs.filter(function (r) { return r.dir === d; }); if (!list.length) return;
+        var dw = both(DIRK[d]);
+        body.appendChild(h('h4', { 'class': 'pn-h4 gd-h' }, [h('span', { 'class': 'gd-big', 'aria-hidden': 'true', text: ARROW[d] }), mainL(dw) + ' · ', h('span', { 'class': 'gd-o', text: otherL(dw) })]));
+        body.appendChild(h('ul', { 'class': 'gd-list' }, list.map(function (r) {
+          var lk = placeLocked(r.pl), nm = mainL(r.pl.nm) + (r.pl.area != null ? ' · ' + AR(r.pl.area).cefr : '');
+          return h('li', { 'class': 'gd-row' + (lk ? ' locked' : '') }, [
+            h('span', { 'class': 'gd-board ' + d }, [h('span', { 'class': 'gd-ic', 'aria-hidden': 'true', text: lk ? '🔒' : r.pl.ic }), h('span', { 'class': 'gd-nm' }, [h('b', { text: nm }), h('small', { text: otherL(r.pl.nm) })]),
+              h('span', { 'class': 'gd-st', text: t('steps', { n: r.steps }) })]),
+            h('button', { type: 'button', 'class': 'gd-go', text: t('goBtn'), 'aria-label': t('goBtn') + ': ' + mainL(r.pl.nm), onclick: function () { closePanel(); if (overview) setOverview(false); walkTo(r.pl.s.x, r.pl.s.y); } })]);
+        })));
+      });
+    });
+  }
+  function readStreet(k) { var st = STREETS[k]; if (soundOn) speak(st.en); toast('🪧 ' + st.en + ' – ' + st.vi); }
+  /* the town map: the whole farm drawn once (ground, plots, everything standing), then names, a red "you are here" dot and the next job */
+  function mapImage() {
+    if (mapBase) return mapBase;
+    var c = document.createElement('canvas'); c.width = A.PW; c.height = A.PH; var g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.drawImage(A.world, 0, 0);
+    SPOTS.forEach(function (sp) { if (sp.type === 'plot') A.drawPlot(g, sp.p, 'soil'); });
+    A.props.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (pr) { A.drawProp(g, pr, 0); });
+    return (mapBase = c);
+  }
+  function openMap() {
+    var cssW = Math.round(Math.max(560, Math.min(720, Math.min(760, window.innerWidth - 16) - 34))), k = cssW / A.PW, cssH = Math.round(A.PH * k), r = Math.min(2, window.devicePixelRatio || 1);
+    var wrap = h('div', { 'class': 'map-wrap' }), cvs = document.createElement('canvas'), spots = [];
+    cvs.className = 'map-cv'; cvs.width = Math.round(cssW * r); cvs.height = Math.round(cssH * r); cvs.style.width = cssW + 'px'; cvs.style.height = cssH + 'px';
+    cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', t('mapT'));
+    var g = cvs.getContext('2d'), m = k * r, boxes = [];
+    g.imageSmoothingEnabled = true; g.drawImage(mapImage(), 0, 0, cvs.width, cvs.height);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    function rr(x, y, w, hh, rad) { g.beginPath(); g.moveTo(x + rad, y); g.arcTo(x + w, y, x + w, y + hh, rad); g.arcTo(x + w, y + hh, x, y + hh, rad); g.arcTo(x, y + hh, x, y, rad); g.arcTo(x, y, x + w, y, rad); g.closePath(); }
+    function label(wx, wy, l1, l2, bg, fg, fg2, at) {   // at: 'dry' only keeps the room; {x, y}: draw there
+      var f1 = Math.round(12 * r), f2 = Math.round(10 * r), F1 = '800 ' + f1 + 'px "Be Vietnam Pro", system-ui, sans-serif', F2 = '600 ' + f2 + 'px "Be Vietnam Pro", system-ui, sans-serif';
+      g.font = F1; var w = g.measureText(l1).width; if (l2) { g.font = F2; w = Math.max(w, g.measureText(l2).width); } w += 12 * r;
+      var hh = f1 + (l2 ? f2 + 2 * r : 0) + 8 * r, x = Math.max(2 * r, Math.min(cvs.width - w - 2 * r, wx * m - w / 2)), y = wy * m - hh / 2;
+      if (at && at.x != null) { x = at.x; y = at.y; }
+      else {
+        for (var tries = 0; tries < 5 && boxes.some(function (b) { return x < b[2] && x + w > b[0] && y < b[3] && y + hh > b[1]; }); tries++) y += hh / 2 + 2 * r;   // keep names apart
+        boxes.push([x, y, x + w, y + hh]);
+        if (at === 'dry') return { x: x, y: y };
+      }
+      g.fillStyle = bg; rr(x, y, w, hh, 6 * r); g.fill(); g.lineWidth = 1.5 * r; g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke();
+      g.fillStyle = fg; g.font = F1; g.fillText(l1, x + w / 2, y + 4 * r + f1 / 2 + .5 * r);
+      if (l2) { g.fillStyle = fg2 || fg; g.font = F2; g.fillText(l2, x + w / 2, y + hh - 4 * r - f2 / 2); }
+    }
+    var px = player.x * m, py = (player.y - 6) * m, dr = 7 * r, meAt = null;   // you are here: its room is kept first, it is drawn last
+    if (live()) { boxes.push([px - dr * 2, py - dr * 2, px + dr * 2, py + dr * 2]); meAt = label(player.x, player.y + 16 / k, '📍 ' + t('youHere'), null, '#E02828', '#FFFFFF', null, 'dry'); }
+    [['farm', 240, 256], ['barn', 700, 256], ['market', 240, 544], ['school', 700, 544], ['river', 464, 650]].forEach(function (q) { label(q[1], q[2], STREETS[q[0]].en, null, '#2C6BC4', '#FFFFFF'); });
+    places().forEach(function (pl) {
+      var lk = placeLocked(pl), x, y;
+      if (pl.f) { x = pl.f.x + pl.f.w / 2; y = pl.f.y + pl.f.h / 2; } else { var b = pl.s.box; x = b.x + b.w / 2; y = b.y + b.h / 2; }
+      spots.push({ pl: pl, x: x, y: y });
+      label(x, y, (lk ? '🔒 ' : pl.ic + ' ') + mainL(pl.nm) + (pl.f ? ' · ' + AR(pl.area).cefr : ''), otherL(pl.nm), lk ? 'rgba(90,76,60,.9)' : 'rgba(29,43,34,.86)', '#FFFFFF', '#D7EEDD');
+    });
+    if (questTarget && mode === 'play') {   // the next job: a yellow star
+      var qa = questTarget.a || questTarget, sx = qa.x * m, sy = (questTarget.p ? questTarget.p.y + questTarget.p.h / 2 : qa.y - 10) * m;
+      g.font = Math.round(18 * r) + 'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif'; g.fillText('⭐', sx, sy);
+      label(qa.x, (sy / m) - 18, t('nextJob'), null, '#FFD23F', '#4A3300');
+    }
+    if (live()) {
+      g.fillStyle = 'rgba(224,40,40,.28)'; g.beginPath(); g.arc(px, py, dr * 2.2, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#E02828'; g.beginPath(); g.arc(px, py, dr, 0, Math.PI * 2); g.fill(); g.lineWidth = 2.5 * r; g.strokeStyle = '#FFFFFF'; g.stroke();
+      label(player.x, 0, '📍 ' + t('youHere'), null, '#E02828', '#FFFFFF', null, meAt);
+    }
+    cvs.addEventListener('click', function (e) {   // tap a place to walk there
+      var rc = cvs.getBoundingClientRect(), wx = (e.clientX - rc.left) / k, wy = (e.clientY - rc.top) / k, best = null, bd = 60;
+      spots.forEach(function (q) { var d = Math.hypot(q.x - wx, q.y - wy); if (d < bd) { bd = d; best = q; } });
+      if (!best || !live()) return;
+      closePanel(); if (overview) setOverview(false); walkTo(best.pl.s.x, best.pl.s.y);
+    });
+    wrap.appendChild(cvs);
+    openPanel(t('mapT'), '', function (body) { body.appendChild(h('p', { 'class': 'pn-note', text: t('mapLead') })); body.appendChild(wrap); });
+    panel.classList.add('map-open');
+    setTimeout(function () { wrap.scrollLeft = Math.max(0, px / r - wrap.clientWidth / 2); wrap.scrollTop = Math.max(0, py / r - wrap.clientHeight / 2); }, 30);
+  }
+  /* directions in simple English, worked out from the real walk: "Go right, then turn left. The seed shop is opposite the notice board." */
+  function whereLine(tg) {
+    var B = function (k) { return both(k); }, id = tg.type === 'plot' || tg.type === 'sign' ? 'f' + tg.area : tg.type;
+    if (id === 'animal') return { en: 'The animals are behind the fence, next to the barn.', vi: 'Các con vật ở sau hàng rào, cạnh ' + B('labelBarn').vi + '.' };
+    var W = {
+      house: ['Your home is next to the notice board.', 'Nhà của bạn ở cạnh ' + B('labelBoard').vi + '.'],
+      board: ['The notice board is next to your home.', B('labelBoard').vi + ' ở cạnh nhà của bạn.'],
+      shop: ['The seed shop is opposite the notice board.', B('labelShop').vi + ' ở đối diện ' + B('labelBoard').vi + '.'],
+      barn: ['The barn is next to the seed shop.', B('labelBarn').vi + ' ở cạnh ' + B('labelShop').vi + '.'],
+      restaurant: ['The kitchen is next to the food stall.', B('labelRest').vi + ' ở cạnh ' + B('labelStall').vi + '.'],
+      stall: ['The food stall is next to the kitchen.', B('labelStall').vi + ' ở cạnh ' + B('labelRest').vi + '.'],
+      truck: ['The truck is in front of the seed shop.', 'Xe tải ở phía trước ' + B('labelShop').vi + '.']
+    };
+    if (W[id]) return { en: W[id][0], vi: W[id][1] };
+    var ai = tg.area, an = areaBoth(ai), en = (ai < 0 ? 'The ' : '') + an.en, vi = an.vi;
+    var F = { 0: ['is at the end of Farm Road.', 'ở cuối đường Farm Road.'], 1: ['is opposite your home.', 'ở đối diện nhà của bạn.'], 2: ['is opposite the barn.', 'ở đối diện ' + B('labelBarn').vi + '.'],
+      3: ['is at the end of Barn Way.', 'ở cuối đường Barn Way.'], 4: ['is at the end of Market Street.', 'ở cuối đường Market Street.'], '-1': ['is at the end of School Road.', 'ở cuối đường School Road.'],
+      '-2': ['is between River Lane and the Little Farm.', 'ở giữa đường River Lane và ' + B('littleT').vi + '.'] }[ai] || ['is near here.', 'ở gần đây.'];
+    return { en: en + ' ' + F[0], vi: vi + ' ' + F[1] };
+  }
+  var GO_EN = { up: 'Go up', down: 'Go down', left: 'Go left', right: 'Go right', straight: 'Go straight' }, GO_VI = { up: 'Đi lên', down: 'Đi xuống', left: 'Đi sang trái', right: 'Đi sang phải', straight: 'Đi thẳng' };
+  function dirLine(tg) {
+    if (!tg) return null;
+    var gx = tg.a ? tg.a.x : tg.x, gy = tg.a ? tg.a.y + 6 : tg.y, pts = findPath(gx, gy), w = whereLine(tg);
+    if (!pts) return null;
+    var legs = [], a = { x: player.x, y: player.y }, len = 0;
+    pts.forEach(function (p) {
+      var dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy); len += d; a = p; if (d < 1) return;
+      var hd = headOf(dx, dy); if (legs.length && legs[legs.length - 1].h === hd) legs[legs.length - 1].d += d; else legs.push({ h: hd, d: d });
+    });
+    legs = legs.filter(function (l) { return l.d >= 26; }).reduce(function (o, l) { if (o.length && o[o.length - 1].h === l.h) o[o.length - 1].d += l.d; else o.push({ h: l.h, d: l.d }); return o; }, []);
+    if (len < 40 || !legs.length) return { en: 'It is right here! ' + w.en, vi: 'Ở ngay đây! ' + w.vi, here: true };
+    var en = [legs[0].h === player.dir ? GO_EN.straight : GO_EN[legs[0].h]], vi = [legs[0].h === player.dir ? GO_VI.straight : GO_VI[legs[0].h]];
+    for (var i = 1; i < legs.length && en.length < 3; i++) {
+      var tn = (CW.indexOf(legs[i].h) - CW.indexOf(legs[i - 1].h) + 4) % 4;
+      if (tn === 1) { en.push('turn right'); vi.push('rẽ phải'); } else if (tn === 3) { en.push('turn left'); vi.push('rẽ trái'); }
+    }
+    function join(p, then) { return p.length === 1 ? p[0] + '.' : p.slice(0, -1).join(', ') + ', ' + then + ' ' + p[p.length - 1] + '.'; }
+    return { en: join(en, 'then') + ' ' + w.en, vi: join(vi, 'rồi') + ' ' + w.vi };
+  }
+  var dirEl = null, dirEn = null, dirVi = null, dirBtn = null, dirTg = null, dirUntil = 0, dirWait = false, dirShowVi = false, dirAt = { x: -999, y: -999 };
+  function showDir(tg) { dirTg = tg; dirShowVi = false; dirUntil = Date.now() + 25000; if (dirVi) { dirVi.hidden = true; dirBtn.textContent = t('dich'); dirBtn.setAttribute('aria-expanded', 'false'); } updDir(true); }
+  function updDir(force) {
+    if (!dirEl) return;
+    if (!dirTg || !sameThing(dirTg, questTarget) || mode !== 'play') { dirEl.hidden = true; return; }
+    if (busy() || (loaderEl && !loaderEl.hidden)) { if (dirUntil) dirWait = true; dirEl.hidden = true; return; }   // wait until the farm is in view
+    if (dirWait) { dirWait = false; if (dirUntil) dirUntil = Math.max(dirUntil, Date.now() + 20000); }
+    if (Date.now() > dirUntil) { dirEl.hidden = true; return; }
+    if (force || Math.hypot(player.x - dirAt.x, player.y - dirAt.y) >= 40) {
+      var d = dirLine(dirTg); dirAt = { x: player.x, y: player.y };
+      if (!d) { dirEl.hidden = true; return; }
+      if (d.here) dirUntil = Math.min(dirUntil, Date.now() + 4000);
+      dirEn.textContent = d.en; dirVi.textContent = d.vi;
+    }
+    if (dirEl.hidden) { dirEl.hidden = false; placeDir(); }
+  }
+  function placeDir() {
+    if (!dirEl || dirEl.hidden) return;
+    var tl = hudEls[0], top = tl && !tl.hidden ? tl.offsetTop + tl.offsetHeight + 6 : 56;
+    if (questBtn && !questBtn.hidden) top = questBtn.offsetTop + questBtn.offsetHeight + 6;
+    dirEl.style.top = top + 'px';
+  }
+  setInterval(function () { if (dirTg) updDir(false); }, 1200);
 
   /* ---------- menus ---------- */
   function openPanel(title, sub, fill) {
@@ -2989,7 +3216,7 @@
     resetInput();
   }
   function closePanel() { if (typeof panel.close === 'function' && panel.open) panel.close(); else panel.removeAttribute('open'); }
-  panel.addEventListener('close', function () { refreshHud(); canvas.focus({ preventScroll: true }); });
+  panel.addEventListener('close', function () { panel.classList.remove('map-open'); refreshHud(); canvas.focus({ preventScroll: true }); });
   panel.addEventListener('click', function (e) { if (e.target === panel) closePanel(); });
   function coinSub() { return '· ' + fmtNum(coins()) + ' ' + t('coins'); }
   function setCoinSub() { var s = panel.querySelector('.pn-head .sub'); if (s) s.textContent = '  ' + coinSub(); }
@@ -3102,6 +3329,16 @@
     R(cx + 18, by - 15, 7, 9, '#3FA35F'); R(cx + 23, by - 13, 2, 2, '#FFE07A'); R(cx + 7, by - 13, 3, 1, '#1E6B38');
     R(cx - 26, by - 7, 52, 2, '#5A5F66');
     [cx - 15, cx + 15].forEach(function (wx) { A.oval(ctx, Math.round(wx), Math.round(by - 4), 4, 4, '#2B2B2B'); R(wx - 1, by - 5, 2, 2, '#A9AFB8'); });
+  }
+  function needSeeds() {
+    var sp = spotOf('shop'), d = dirLine(sp), shut = mode === 'play' && isNight();
+    openPanel(t('noSeedsT'), '', function (body) {
+      body.appendChild(h('p', { 'class': 'confirm-q', text: shut ? t('shopShut') : t('noSeeds') }));
+      if (d && !d.here && !shut) body.appendChild(h('p', { 'class': 'pn-note seed-way' }, ['🧭 ', h('b', { text: d.en }), lang === 'en' ? null : h('span', { text: d.vi })]));
+      body.appendChild(h('div', { 'class': 'confirm-btns' }, [
+        shut ? null : h('button', { type: 'button', 'class': 'gbuy', text: t('goShop'), onclick: function () { closePanel(); if (overview) setOverview(false); goUse(sp); } }),
+        h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('close'), onclick: closePanel })]));
+    });
   }
   function openShop(here) {
     if (here !== undefined) shopAt = !!here;

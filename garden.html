@@ -206,12 +206,32 @@
     .act:active{transform:translateY(3px);box-shadow:0 1px 0 #1D5E2C}
     .act.idle{background:rgba(255,250,238,.95);color:#5C4632;border-color:#8B5A3C;box-shadow:0 4px 0 rgba(60,35,15,.4);font-weight:700}
     .quest{position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:3.6rem;max-width:min(92%,30rem);margin:0;padding:.35rem .9rem;border-radius:999px;background:rgba(29,43,34,.78);color:#fff;font-size:.875rem;font-weight:600;text-align:center;cursor:pointer;border:0}
+    /* road signs: the direction card under the quest hint, the signpost list and the town map */
+    .dirc{position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:6.2rem;width:max-content;max-width:min(92%,32rem);display:flex;align-items:flex-start;gap:.45rem;margin:0;padding:.4rem .35rem .4rem .7rem;border-radius:14px;background:rgba(255,250,238,.97);color:#1D2B22;border:2px solid #8B5A3C;box-shadow:0 3px 0 rgba(60,35,15,.3)}
+    .dirc .dir-ic{font-size:1.15rem;line-height:1.5}
+    .dir-tx{flex:1;min-width:0;margin:0;font-size:.875rem;line-height:1.35}.dir-tx b{display:block;font-weight:700}.dir-tx i{display:block;margin-top:.2rem;font-style:normal;color:#6B5440;font-size:.8125rem}
+    .dir-tr{flex:none;min-height:36px;padding:0 .75rem;border-radius:999px;border:2px solid #1A7D3D;background:#fff;color:#1A7D3D;font:inherit;font-weight:700;font-size:.8125rem;cursor:pointer}
+    .dir-x{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:#5C4632;cursor:pointer}.dir-x svg{width:18px;height:18px}
+    .gd-h{display:flex;align-items:center;gap:.4rem}.gd-big{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#9A5F30;color:#FFF6E2;font-size:1.1rem;font-weight:800}.gd-o{font-weight:600;color:#8B6A4E}
+    .gd-list{list-style:none;margin:0 0 .4rem;padding:0;display:grid;gap:.45rem}
+    .gd-row{display:flex;align-items:center;gap:.5rem}
+    .gd-board{flex:1;min-width:0;display:flex;align-items:center;gap:.5rem;min-height:50px;padding:.35rem .7rem;background:#9A5F30;color:#FFF6E2;border:2px solid #5E3418;border-radius:8px}
+    .gd-board.left{clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);padding-left:1.3rem;border-left:0}
+    .gd-board.right{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%);padding-right:1.3rem;border-right:0}
+    .gd-row.locked .gd-board{background:#8E7E69;border-color:#5A4C3C}
+    .gd-ic{font-size:1.25rem}.gd-nm{flex:1;min-width:0}.gd-nm b{display:block;font-size:.95rem;line-height:1.25}.gd-nm small{display:block;font-size:.78rem;opacity:.88}
+    .gd-st{flex:none;font-weight:700;font-size:.8125rem;white-space:nowrap;background:rgba(0,0,0,.18);padding:.15rem .5rem;border-radius:999px}
+    .gd-go{flex:none;min-width:56px;min-height:44px;border:0;border-radius:12px;background:#3FA34D;color:#fff;font:inherit;font-weight:800;box-shadow:0 3px 0 #1D5E2C;cursor:pointer}
+    .gd-go:active{transform:translateY(2px);box-shadow:0 1px 0 #1D5E2C}
+    dialog.panel.map-open{width:min(760px,calc(100% - 1rem))}
+    .map-wrap{overflow:auto;max-height:min(70dvh,620px);border:3px solid #6E452A;border-radius:10px;background:#6DBE4B;-webkit-overflow-scrolling:touch}
+    .map-cv{display:block;cursor:pointer;image-rendering:auto}
     .visit-bar{position:absolute;z-index:6;left:50%;top:.6rem;transform:translateX(-50%);display:flex;align-items:center;gap:.6rem;padding:.35rem .4rem .35rem .9rem;border-radius:999px;background:#1F6FB2;color:#fff;font-weight:700;box-shadow:0 3px 0 #164E7E;white-space:nowrap;max-width:94%}
     .visit-bar span{overflow:hidden;text-overflow:ellipsis}
     .visit-bar button{min-height:38px;border:0;border-radius:999px;padding:0 .9rem;background:#fff;color:#1F6FB2;font-weight:700;cursor:pointer}
     .toast{position:absolute;z-index:7;left:50%;bottom:6.5rem;transform:translateX(-50%);padding:.55rem 1rem;border-radius:12px;background:rgba(29,43,34,.9);color:#fff;font-weight:600;font-size:.9375rem;max-width:90%;text-align:center;pointer-events:none;transition:opacity .25s}
     .note-err{position:absolute;z-index:7;right:.6rem;top:12rem;margin:0;padding:.35rem .7rem;border-radius:10px;background:#FDEBE3;color:#8A2D08;font-size:.85rem;font-weight:600}
-    @media (max-width:560px){.pill{min-height:34px;font-size:.875rem}.pill .nm{max-width:5.5rem}.gbtn{width:50px;height:50px}.quest{top:3.1rem;left:.6rem;right:4.4rem;transform:none;max-width:none;font-size:.8rem;border-radius:12px}.act{min-width:120px}}
+    @media (max-width:560px){.dirc{left:.6rem;right:.6rem;width:auto;transform:none;max-width:none}.dir-tx{font-size:.8125rem}.pill{min-height:34px;font-size:.875rem}.pill .nm{max-width:5.5rem}.gbtn{width:50px;height:50px}.quest{top:3.1rem;left:.6rem;right:4.4rem;transform:none;max-width:none;font-size:.8rem;border-radius:12px}.act{min-width:120px}}
     @media (max-width:560px){.pill.words{display:none}.pill.me .nm{display:none}.pill.me{padding-right:.45rem}.joy{width:104px;height:104px}.joy i{width:48px;height:48px}.gbtns{gap:.35rem}.gbtn{width:48px;height:50px}}
 
     /* overlays: log in, waiting, who is playing */
@@ -462,6 +482,7 @@
     @keyframes gain-dn{0%{opacity:0;transform:translate(-50%,-4px)}15%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,6px)}}
     @keyframes gain-up{0%{opacity:0;transform:translate(-50%,4px)}15%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-6px)}}
     .confirm-q{margin:.2rem 0 .8rem;font-size:1.1rem;font-weight:700;text-align:center;color:#1D2B22}
+    .seed-way b,.seed-way span{display:block}.seed-way b{color:#1D2B22}.seed-way span{margin-top:.2rem}
     .confirm-btns{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
     .confirm-btns .gbuy{width:100%;min-height:48px}.confirm-btns .gbuy:disabled{opacity:.5;cursor:not-allowed}
     .pn-note.warn{color:#8A2D08;font-weight:700;text-align:center}
@@ -601,7 +622,7 @@
   <script src="grammar.js?v=20261217a" defer></script>
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
-  <script src="farm-art.js?v=20261220h" defer></script>
-  <script src="garden.js?v=20261220i" defer></script>
+  <script src="farm-art.js?v=20261222a" defer></script>
+  <script src="garden.js?v=20261222a" defer></script>
 </body>
 </html>
