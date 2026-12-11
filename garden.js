@@ -1103,7 +1103,19 @@
       ['Thank you for helping!', 'Cảm ơn cháu đã giúp nhé!']
     ]
   };
-  var REC_N = { teacher: 8, guard: 3, cleaner: 3 };   // how many lines at the top of each list have a recording
+  /* Phúc and Phong at the café table: when you talk to them */
+  LINES.friend = [
+    ['We are talking about 3D models.', 'Tụi anh đang nói chuyện về mô hình 3D.'],
+    ['Blender is free. You can try it too!', 'Blender miễn phí đó, em thử xem!'],
+    ['A 3D model is made of vertices, edges and faces.', 'Mô hình 3D gồm các đỉnh, cạnh và mặt.'],
+    ['First the shape, then the colours, then the lights.', 'Làm hình dáng trước, rồi tô màu, rồi chiếu sáng.'],
+    ['Every 3D artist starts with a cube.', 'Ai làm 3D cũng bắt đầu từ một khối lập phương.'],
+    ['Practise a little every day, just like English.', 'Luyện mỗi ngày một chút, giống học tiếng Anh vậy.'],
+    ['One day we will make this farm in 3D!', 'Một ngày tụi anh sẽ làm nông trại này bằng 3D!'],
+    ['This coffee is really good.', 'Cà phê này ngon thật.']
+  ];
+  var FRIEND_HI = [['Hi there!', 'Chào em!'], ['Hello!', 'Xin chào!'], ['Have a nice day!', 'Chúc em một ngày vui!']];
+  var REC_N = { teacher: 8, guard: 3, cleaner: 3, friend: 0 };   // how many lines at the top of each list have a recording
   /* each teacher's own tips (same order as STAFF) */
   var OWN = [
     [['I just finished a good book. Do you like reading?', 'Thầy vừa đọc xong một cuốn sách hay. Em có thích đọc sách không?'], ['Read the word, then read the sentence.', 'Đọc từ trước, rồi đọc cả câu nhé.']],
@@ -1155,6 +1167,20 @@
       [[1, 'The farm looks great today.', 'Hôm nay nông trại đẹp quá.'], [0, 'Thanks to the kids. They work hard!', 'Nhờ các bé chăm chỉ đó!']]
     ]
   };
+  CHATS['friend|friend'] = [   // Phúc and Phong talk about making 3D things in Blender
+    [[0, 'Have you tried the new Blender yet?', '{X} thử bản Blender mới chưa?'], [1, 'Yes! The new lights look amazing.', 'Rồi! Ánh sáng mới đẹp lắm.']],
+    [[0, 'I modelled a little penguin last night.', 'Tối qua mình làm một chú chim cánh cụt nhỏ.'], [1, 'Low poly or high poly?', 'Low poly hay high poly?'], [0, 'Low poly. Only five hundred faces!', 'Low poly thôi, có năm trăm mặt!']],
+    [[0, 'My render took three hours!', 'Render của mình mất ba tiếng luôn!'], [1, 'Try Eevee. It is much faster.', 'Thử Eevee đi, nhanh hơn nhiều.'], [0, 'But Cycles looks more real.', 'Nhưng Cycles nhìn thật hơn.']],
+    [[0, 'How do you make it look smooth?', 'Làm sao cho bề mặt mịn vậy {x}?'], [1, 'Add a Subdivision Surface modifier.', 'Thêm modifier Subdivision Surface.'], [0, 'Then click Shade Smooth. Thanks!', 'Rồi bấm Shade Smooth. Cảm ơn nha!']],
+    [[0, 'Press Tab to go into Edit Mode.', 'Bấm Tab để vào Edit Mode.'], [1, 'And G to move, R to rotate, S to scale.', 'Còn G để di chuyển, R để xoay, S để đổi kích thước.']],
+    [[0, 'My UV map is a mess.', 'UV map của mình rối tung.'], [1, 'Mark the seams first, then unwrap it.', 'Đánh dấu seam trước rồi mới unwrap.']],
+    [[0, 'I am learning to rig a character.', 'Mình đang học rig nhân vật.'], [1, 'Bones and weight painting? That is hard!', 'Xương với weight paint hả? Khó đó!'], [0, 'Yes, but the animation is so much fun.', 'Ừ, nhưng làm hoạt hình vui lắm.']],
+    [[0, 'Let us make this farm in 3D!', 'Mình làm nông trại này bằng 3D đi!'], [1, 'Great idea! I will model the barn.', 'Ý hay! Mình làm cái chuồng.'], [0, 'And I will make the windmill.', 'Còn mình làm cối xay gió.']],
+    [[0, 'Do not forget to save your file!', 'Nhớ lưu file nha!'], [1, 'Blender crashed once and I lost everything.', 'Có lần Blender bị treo, mình mất hết luôn.']],
+    [[0, 'What is your favourite node?', 'Node {x} thích nhất là gì?'], [1, 'Noise Texture. It makes things look natural.', 'Noise Texture, làm gì cũng tự nhiên hơn.']],
+    [[0, 'This coffee is so good.', 'Cà phê này ngon ghê.'], [1, 'Coffee and Blender. A perfect day!', 'Cà phê với Blender, ngày hoàn hảo!']],
+    [[0, 'Should the grass be real 3D hair?', 'Cỏ có nên làm bằng hair 3D thật không?'], [1, 'Yes, but your computer may get very hot!', 'Được, nhưng máy sẽ nóng lắm đó!']]
+  ];
   var DUE_LINE = ['You have words to review today!', 'Hôm nay em có {n} từ cần ôn đó!'];
   function staffName(n) { return lang === 'en' ? n.d.en : n.d.vi; }
   /* places to stand, spread over the whole town (field gates, the pond, the bridge, the mill, the pen...), not all by the house */
@@ -1196,6 +1222,23 @@
     var p = staffSpot(n); n.x = p.x; n.y = p.y; n.goal = p; staffAll.push(n);
     return n;
   });
+  /* Phúc and Phong: they sit at the café table drinking coffee and chat about Blender. They never walk. */
+  if (A.cafe && A.makeSitter) [
+    { vi: 'Phúc', en: 'Phúc', kind: 'friend', look: { skin: SKIN[0], hair: BLACK, style: 'short', glasses: true, shirt: '#3B6FB6', bottom: '#2E2E3A' }, dx: -16, dir: 'right' },
+    { vi: 'Phong', en: 'Phong', kind: 'friend', look: { skin: SKIN[1], hair: DARK, style: 'short', shirt: '#E8833A', shirtD: '#C46A28', bottom: '#3A4150' }, dx: 16, dir: 'left' }
+  ].forEach(function (d) {
+    staff.push({ d: d, i: -1, art: A.makeSitter(d.look), sit: true, x: A.cafe.x + d.dx, y: A.cafe.y + 1, dir: d.dir, f: 0, anim: 0, path: null, wait: 0, say: null, recent: [], chatCd: 3 + Math.random() * 6, greetCd: 0, sip: 2 + Math.random() * 6 });
+  });
+  function stepSitter(n, dt) {
+    n.dir = n.d.dir;
+    if (n.chat) { if (n.chat.s[0] === n) stepChat(n.chat, dt); }
+    else if (n.chatCd > 10) n.chatCd = 10;   // they talk often
+    var dp = Math.hypot(player.x - n.x, player.y - n.y);
+    if (live() && dp < 40 && !n.say && !n.chat && !(n.greetCd > 0)) { n.greetCd = 50 + Math.random() * 40; if (Math.random() < .6) { var gl = pickFrom(FRIEND_HI, n, function (l) { return l[0]; }); n.say = { en: gl[0], vi: gl[1], t: 2.6 }; } }
+    if (n.say || calm) { n.f = 0; return; }
+    n.sip -= dt; n.f = n.sip <= 0 ? 1 : 0;   // a sip now and then
+    if (n.sip < -1.4) n.sip = 4 + Math.random() * 7;
+  }
   /* things staff do around the map. Only for show: nothing here touches a student's farm, and new trees last until the page is closed */
   var TREE_KINDS = { round: 1, apple: 1, orange: 1, pine: 1, bush: 1, bushF: 1, bushY: 1 }, saplings = [], MAX_SAPS = 10, plantCd = 15;
   function standBy(x, y, offs) { for (var k = 0; k < offs.length; k++) { var sx = x + offs[k][0], sy = y + offs[k][1]; if (!hit(sx, sy)) return { x: sx, y: sy }; } return null; }
@@ -1296,6 +1339,7 @@
       if (n.say) { n.say.t -= dt; if (n.say.t <= 0) n.say = null; }
       if (n.chatCd > 0) n.chatCd -= dt;
       if (n.greetCd > 0) n.greetCd -= dt;
+      if (n.sit) return stepSitter(n, dt);
       if (n.chat && n.chat.s[0] === n) stepChat(n.chat, dt);
       if (n.chat) {   // talking with another person: stand still, face them
         var o = n.chat.s[0] === n ? n.chat.s[1] : n.chat.s[0];
@@ -1346,6 +1390,7 @@
     for (var i = 0; i < staff.length; i++) for (var j = i + 1; j < staff.length; j++) {
       var a = staff[i], b = staff[j];
       if (a.chat || b.chat || a.say || b.say || a.doing || b.doing || a.chatCd > 0 || b.chatCd > 0) continue;
+      if (!a.sit !== !b.sit) continue;   // the two at the café only talk to each other
       if (Math.hypot(a.x - b.x, a.y - b.y) > 38) continue;
       if (live() && (Math.hypot(player.x - a.x, player.y - a.y) < 30 || Math.hypot(player.x - b.x, player.y - b.y) < 30)) continue;
       if (Math.random() < .6) startChat(a, b); else { a.chatCd = b.chatCd = 6; }
@@ -2628,7 +2673,7 @@
         }
       }
       else if (e.fd) e.fd();
-      else if (e.n) { A.drawPerson(ctx, e.n.art, snapPx(e.n.x), snapPx(e.n.y), e.n.dir, e.n.f); if (e.n.doing) drawTool(e.n); }
+      else if (e.n) { if (e.n.sit) A.drawSitter(ctx, e.n.art, snapPx(e.n.x), snapPx(e.n.y), e.n.dir, e.n.f); else A.drawPerson(ctx, e.n.art, snapPx(e.n.x), snapPx(e.n.y), e.n.dir, e.n.f); if (e.n.doing) drawTool(e.n); }
       else if (e.sap) drawSapling(e.sap);
       else if (e.gate) drawGate(e.gate);
       else if (e.truck != null) drawTruck(TRUCK.x + e.truck, TRUCK.y);
@@ -2748,7 +2793,9 @@
       var p = sxy(l[0], l[1]); ctx.font = '700 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif';
       var lw0 = ctx.measureText(l[2]).width + 14 * dpr, lh0 = fs + 9 * dpr, m0 = 4 * dpr;
       if (p[0] + lw0 / 2 < 0 || p[0] - lw0 / 2 > W || p[1] < -lh0 || p[1] > Hh + lh0) return;
-      var px0 = Math.max(lw0 / 2 + m0, Math.min(W - lw0 / 2 - m0, p[0])), py0 = p[1];   // inside the screen
+      var px0 = Math.max(lw0 / 2 + m0, Math.min(W - lw0 / 2 - m0, p[0])), py0 = Math.max(lh0 / 2 + m0, p[1]);   // inside the screen: not cut at the edges
+      var lbHud = lbHud || hudBoxes();
+      if (lbHud.some(function (b) { return px0 - lw0 / 2 < b[2] && px0 + lw0 / 2 > b[0] && py0 - lh0 / 2 < b[3] && py0 + lh0 / 2 > b[1]; })) return;   // never half-hidden under the buttons
       function clash(yy) { return fixedBoxes.some(function (b) { return px0 - lw0 / 2 < b[2] && px0 + lw0 / 2 > b[0] && yy - lh0 / 2 < b[3] && yy + lh0 / 2 > b[1]; }); }
       if (clash(py0)) py0 -= lh0 + 2 * dpr;   // two names in the same place: lift one, or leave it out
       if (clash(py0)) return;
@@ -3022,7 +3069,7 @@
     mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false'); mapBtn.classList.add('map-b');
     fullBtn = gbtn(ICON.expand, t('bFull'), function () { setFull(!isFull()); }, t('bFullL')); fullBtn.setAttribute('aria-pressed', 'false'); fullBtn.classList.add('full-b');
     var gramBtn = gbtn(ICON.grammar, t('bGram'), function () { if (mode === 'play') openGrammar(); }); gramBtn.classList.add('gram-b');
-    var tr = h('div', { 'class': 'hud hud-tr' }, [langBtn, mapBtn, fullBtn, gramBtn, gbtn(ICON.report, t('bReport'), openReport, t('bReportL'))]);
+    var tr = h('div', { 'class': 'hud hud-tr' }, [langBtn, fullBtn, gramBtn, gbtn(ICON.report, t('bReport'), openReport, t('bReportL'))]);
     menuBtn = gbtn(ICON.menu, t('bMenu'), function () { toggleMenu(); }); menuBtn.classList.add('menu-b'); menuBtn.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-controls', 'hud-menu'); tr.appendChild(menuBtn);
     function mItem(icon, label, fn) { return h('button', { type: 'button', role: 'menuitem', html: icon + '<span>' + label + '</span>', onclick: function () { toggleMenu(false); fn(); } }); }
     menuEl = h('div', { 'class': 'hud-menu', id: 'hud-menu', role: 'menu', hidden: true }, [

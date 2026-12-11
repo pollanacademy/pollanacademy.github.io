@@ -836,6 +836,30 @@
     .lvstar.lv3 b{font-size:.78rem;letter-spacing:-.03em}.lvstar.lv4 b{font-size:.62rem;letter-spacing:-.04em}
     .lvstar.big.lv3 b{font-size:1.2rem}.lvstar.big.lv4 b{font-size:.98rem}
     .lvstar.huge.lv3 b{font-size:1.6rem}.lvstar.huge.lv4 b{font-size:1.3rem}
+    /* phones: one slim row on top (level, name, coins, words, streak, settings) and a tab bar along the bottom edge */
+    @media (max-width:499px){
+      #game .hud-tl{left:calc(.4rem + var(--sal));right:calc(.4rem + var(--sar));top:calc(.35rem + env(safe-area-inset-top));flex-wrap:nowrap;gap:.25rem;align-items:center}
+      #game .hud-tl .brk,#game .hud-tl .pill.clock{display:none}
+      #game .hud-tl .pme{flex:1 1 auto;min-width:0;order:0}
+      #game .hud-tl .lvstar{width:42px;height:42px;flex:none}
+      #game .hud-tl .pinfo{flex:1 1 auto;min-width:0;min-height:34px;margin-left:-13px;padding:.15rem .45rem .2rem 15px;gap:2px}
+      #game .hud-tl .pinfo .nm{max-width:none;font-size:.8rem}
+      #game .hud-tl .pill{min-height:30px;padding:.1rem .4rem .1rem .25rem;gap:.15rem;font-size:.78rem;flex:none;box-shadow:0 2px 0 rgba(60,35,15,.25)}
+      #game .hud-tl .pill svg.px-ic{width:16px;height:16px;margin:0}
+      #game .hud-tl .pill.pop{order:1}#game .hud-tl .pill.words{order:2;display:inline-flex}#game .hud-tl .pill.streak{order:3}
+      #game .hud-tl .pill.set-b{order:4;padding:.1rem .2rem;min-width:32px;justify-content:center}
+      #game .hud-tl .pill.set-b svg.px-ic{width:22px;height:22px;margin:0}
+      #game .hud-br{left:0;right:0;bottom:0;gap:.45rem}
+      #game .hud-br .act{margin-right:.5rem}
+      #game .hud-br .gbtns{border-radius:16px 16px 0 0;border-width:2px 0 0;padding:.2rem .3rem calc(.25rem + env(safe-area-inset-bottom));gap:0;background:#FFF8EC;box-shadow:0 -2px 0 rgba(60,35,15,.12)}
+      #game .hud-br .gbtns .gbtn{flex:1;max-width:none;height:50px;border:0;border-radius:12px;background:transparent;box-shadow:none;backdrop-filter:none;font-size:.68rem}
+      #game .hud-br .gbtns .gbtn+.gbtn{border-left:1px solid rgba(139,90,60,.25);border-radius:0}
+      #game .hud-br .gbtns .gbtn:active{background:rgba(139,90,60,.12)}
+      #game .hud-br .gbtns .gbtn svg.px-ic{width:28px;height:28px}
+      #game .joy{bottom:calc(5rem + env(safe-area-inset-bottom))}
+      #game .hud-br .gbtns .gbtn .badge{top:-1px;right:calc(50% - 30px)}
+    }
+    @media (max-width:360px){#game .hud-tl .pill.words{display:none}}
   </style>
 </head>
 <body class="farm-page">
@@ -907,8 +931,8 @@
   <script src="grammar.js?v=20261217a" defer></script>
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
-  <script src="farm-art.js?v=20261212a" defer></script>
+  <script src="farm-art.js?v=20261212b" defer></script>
   <script src="pixel-icons.js?v=20261212a" defer></script>
-  <script src="garden.js?v=20261225c" defer></script>
+  <script src="garden.js?v=20261226a" defer></script>
 </body>
 </html>
