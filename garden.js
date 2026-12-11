@@ -92,6 +92,7 @@
     grNow: 'Đang học', grDoneTag: 'Xong', grLockTag: 'Chưa mở', grCookT: 'Nấu ăn · Ngữ pháp', grLessonT: 'Chủ điểm mới', grToQ: 'Trả lời 1 câu để nấu', grAsk: 'Chọn từ đúng điền vào chỗ trống',
     grOkCook: 'Đúng rồi! Đã nấu xong {dish}. +{n} xu', grOk: 'Đúng rồi! +{n} xu', grNo: 'Chưa đúng, chưa nấu được món này.', grNoP: 'Chưa đúng.', grAns: 'Đáp án: {s}', grStep: 'Chủ điểm: {d}/{n} câu đúng', grFinished: 'Xong chủ điểm “{t}”!', grNext: 'Tiếp theo: {t}',
     grReadRule: 'Xem lại quy tắc', grNextQ: 'Câu tiếp theo', grBackRest: 'Về Nhà Hàng', grBackBook: 'Về sổ ngữ pháp', grAllDone: 'Đã xong hết chủ điểm của khu này. Có thể luyện lại bất kỳ chủ điểm nào.', rGram: 'Ngữ pháp: {n} chủ điểm xong · Đang học: {t}', rGramAll: 'Ngữ pháp: {n} chủ điểm xong',
+    srcT: 'Học từ mới từ', srcLittleS: 'hình ảnh · {n}/{t}',
     littleT: 'Nông trại bé', littleOpt: 'Bé nhỏ (3–6 tuổi): học bằng hình và âm thanh, không cần đọc', littleSet: 'Nông trại bé: hình và âm thanh cho bé 3–6 tuổi',
     littleDone: 'Bé đã học xong Nông trại bé! Từ mới bây giờ lấy từ Khu 1.', askPic: 'Nghe rồi chạm vào hình đúng', picN: 'Hình {n}', cookPicT: 'Nấu ăn',
     sellT: 'Bán nông sản', buySeedsT: 'Mua hạt giống', sell1: 'Bán 1 · {n}', sellAll: 'Bán hết · {n}', sold: 'Đã bán {n} × {crop}: +{c} xu', each: '{n} xu một cái',
@@ -143,7 +144,7 @@
       'Grammar: each area teaches grammar topics in order (the Grammar button). Cooking a dish at the restaurant needs one right answer on the topic you are learning.',
       'Harvesting: type the plot\'s word (from its meaning, into its example sentence, or from what you hear). Wrong means waiting 1 minute before trying again. The crops go into your bag.',
       'Coins come only from correct answers and from selling: sell crops at the seed shop, or cook them at the restaurant and sell the dishes for more. Animals (buy them at the Barn) ask a word too before they give you something.',
-      'Little Farm (for kids 3–6): tick it when you make a character, or turn it on in Settings. Kids learn their first 90 words from pictures and sounds, with no reading or typing.',
+      'Little Farm (for kids 3–6) is optional, never needed for Area 1: when you sow in Area 1, choose “Little Farm” for 90 first words with pictures and sounds (no reading or typing) or “Area 1” for A1 words. You can switch any time.',
       'Do “Today\'s review” every day to keep your streak 🔥. Learnt words come back after 1, 3, 7, 14… days.',
       'A new area opens when you have learnt 40 words in the area before and pass a 10-word test with 8 or more correct. Area 1 · A1–A2, Area 2 · B1, Area 3 · B2, then C1 and C2.',
       'Tap “Report” (top right) to see your results and send a screenshot to your teacher.'],
@@ -181,6 +182,7 @@
     grNow: 'Now', grDoneTag: 'Done', grLockTag: 'Locked', grCookT: 'Cooking · Grammar', grLessonT: 'New grammar topic', grToQ: 'Answer a question to cook', grAsk: 'Choose the word that fills the gap',
     grOkCook: 'Right! {dish} is cooked. +{n} coins', grOk: 'Right! +{n} coins', grNo: 'Not quite, so the dish is not cooked yet.', grNoP: 'Not quite.', grAns: 'Answer: {s}', grStep: 'Topic: {d}/{n} right', grFinished: 'Topic “{t}” done!', grNext: 'Next: {t}',
     grReadRule: 'Read the rule', grNextQ: 'Next question', grBackRest: 'Back to the restaurant', grBackBook: 'Back to grammar', grAllDone: 'All topics in this area are done. Practise any of them again.', rGram: 'Grammar: {n} topics done · Now: {t}', rGramAll: 'Grammar: {n} topics done',
+    srcT: 'New words from', srcLittleS: 'pictures · {n}/{t}',
     littleT: 'Little Farm', littleOpt: 'Little learner (3–6 years): pictures and sounds, no reading', littleSet: 'Little Farm: pictures and sounds for small kids (3–6)',
     littleDone: 'Little Farm is finished! New words now come from Area 1.', askPic: 'Listen and tap the picture', picN: 'Picture {n}', cookPicT: 'Cooking',
     sellT: 'Sell your crops', buySeedsT: 'Buy seeds', sell1: 'Sell 1 · {n}', sellAll: 'Sell all · {n}', sold: 'Sold {n} × {crop}: +{c} coins', each: '{n} coins each',
@@ -1015,6 +1017,15 @@
     if (!kinds.length) { sfx('wrong'); toast(t('noSeeds')); return openShop(); }
     openPanel(t('sowT'), it.area === 0 && littleNow() ? t('littleT') + ' · ' + LITTLE.cefr : t('zone', { n: it.area + 1 }) + ' · ' + AREAS[it.area].cefr, function (body) {
       body.appendChild(h('p', { 'class': 'pn-note', text: t('sowNote') }));
+      // Area 1 plots: the Little Farm is a choice, never a step you must finish before A1
+      if (it.area === 0 && learnedIn(-1) < LITTLE.words.length) {
+        var lit = !!farm.little;
+        function srcBtn(on, label, sub, v) {
+          return h('button', { type: 'button', 'aria-pressed': String(on), onclick: function () { if (v) farm.little = true; else delete farm.little; queueFarm(); refreshHud(); openSow(it); } }, [h('b', { text: label }), h('small', { text: sub })]);
+        }
+        body.appendChild(h('p', { 'class': 'src-t', text: t('srcT') }));
+        body.appendChild(h('div', { 'class': 'src-switch' }, [srcBtn(lit, t('littleT'), t('srcLittleS', { n: learnedIn(-1), t: LITTLE.words.length }), true), srcBtn(!lit, t('zone', { n: 1 }), AREAS[0].cefr, false)]));
+      }
       body.appendChild(h('ul', { 'class': 'rows' }, kinds.map(function (c) {
         return h('li', { 'class': 'row' }, [iconImg(A.icon(c.id, 'seedbag')), h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: cropName(c) }), h('span', { 'class': 's', text: t('have', { n: farm.bag[c.id] }) + ' · ' + fmtDur(c.min * 60000) + ' · ' + t('profit', { n: c.sell - c.cost }) })]),
           h('button', { type: 'button', 'class': 'gbuy', text: t('plantBtn'), onclick: function () { closePanel(); sow(it, c.id); } })]);
@@ -1951,7 +1962,7 @@
   function sectionTitle(text) { return h('h4', { 'class': 'pn-h4', text: text }); }
 
   function openBook(ai) {
-    var area = AR(ai), open = ai < 0 || unlocked(ai), have = learnedIn(ai), lt = littleOn() || learnedIn(-1) > 0;
+    var area = AR(ai), open = ai < 0 || unlocked(ai), have = learnedIn(ai), lt = true;
     openPanel(ai < 0 ? t('littleT') + ' · ' + area.cefr : t('bookT', { n: ai + 1, cefr: area.cefr }), t('learned', { n: have, t: area.words.length }), function (body) {
       body.appendChild(h('div', { 'class': 'tabs', role: 'tablist' }, (lt ? [h('button', { type: 'button', 'class': 'tab', role: 'tab', 'aria-selected': String(ai < 0), onclick: function () { openBook(-1); }, text: t('littleT') })] : []).concat(AREAS.map(function (a, i) {
         return h('button', { type: 'button', 'class': 'tab', role: 'tab', 'aria-selected': String(i === ai), onclick: function () { openBook(i); }, text: (unlocked(i) ? '' : '🔒 ') + t('zone', { n: i + 1 }) });
