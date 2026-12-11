@@ -80,7 +80,20 @@ const TEXT = {
     'att.savedShort': 'Đã lưu', 'att.savedAt': 'Đã lưu {n} học viên lúc {time}.', 'att.savedBefore': 'Điểm danh ngày này đã được lưu.',
     'att.progress': 'Đã đánh dấu {n}/{total}', 'att.discard': 'Bạn chưa lưu điểm danh. Bỏ các thay đổi?',
     'att.saved': 'Đã lưu điểm danh cho {n} học viên.', 'att.pick': 'Chưa đánh dấu học viên nào.',
-    'att.noStudents': 'Lớp này chưa có học viên.', 'att.recent': 'Các buổi đã điểm danh', 'att.unsaved': 'Chưa lưu',
+    'att.noStudents': 'Lớp này chưa có học viên.', 'att.recent': 'Các buổi đã điểm danh',
+    'reg.daily': 'Từng buổi', 'reg.book': 'Sổ điểm danh', 'reg.modes': 'Cách xem',
+    'reg.classLine': 'Lớp: {cls}', 'reg.fromLine': 'DS ĐIỂM DANH KHÓA TỪ {date}',
+    'reg.start': 'Khóa học bắt đầu từ', 'reg.startHint': 'Các buổi được đánh số từ ngày này theo lịch học của lớp.',
+    'reg.range': 'Buổi {a}–{b}', 'reg.prev': 'Xem buổi trước', 'reg.next': 'Xem buổi sau',
+    'reg.no': 'SỐ BUỔI', 'reg.date': 'NGÀY', 'reg.nick': 'Nickname', 'reg.total': 'Có mặt',
+    'reg.legend': '✓ có mặt · T đi trễ · V vắng · ô trống: chưa điểm danh. Bấm số buổi để mở buổi đó, bấm tên để sửa nickname.',
+    'reg.openDay': 'Buổi {n}, {date}: mở để điểm danh', 'reg.noDays': 'Lớp chưa có ngày học trong tuần, nên sổ chỉ hiện các buổi đã điểm danh.',
+    'reg.nickTitle': 'Nickname của {name}', 'reg.nickLabel': 'Nickname (tên tiếng Anh)', 'reg.nickSaved': 'Đã lưu nickname', 'reg.addNick': '+ nickname',
+    'reg.startSaved': 'Đã lưu ngày bắt đầu khóa', 'reg.excel': 'Tải file Excel', 'reg.excelBusy': 'Đang tạo file…',
+    'reg.excelDone': 'Đã tải {file}', 'reg.excelFail': 'Không tạo được file Excel. Vui lòng thử lại.',
+    'reg.sheet': 'Buổi {a}-{b}', 'reg.mk.present': '✓', 'reg.mk.late': 'T', 'reg.mk.absent': 'V',
+    'reg.xLegend': '✓ = có mặt    T = đi trễ    V = vắng', 'reg.file': 'Diem-danh',
+    'class.courseStart': 'Ngày bắt đầu khóa (không bắt buộc)', 'class.courseStartHint': 'Sổ điểm danh đánh số buổi 1, 2, 3… từ ngày này.', 'att.unsaved': 'Chưa lưu',
     'admin.title': 'Quản lý trung tâm',
     'tab.pending': 'Chờ duyệt', 'tab.classes': 'Lớp học', 'tab.students': 'Học viên', 'tab.accounts': 'Tài khoản', 'tab.attendance': 'Điểm danh',
     'pending.none': 'Không có tài khoản nào đang chờ duyệt.',
@@ -307,7 +320,20 @@ const TEXT = {
     'att.savedShort': 'Saved', 'att.savedAt': '{n} students saved at {time}.', 'att.savedBefore': 'This day’s attendance is saved.',
     'att.progress': 'Marked {n} of {total}', 'att.discard': 'You haven’t saved this attendance. Discard your changes?',
     'att.saved': 'Attendance saved for {n} students.', 'att.pick': 'No students marked yet.',
-    'att.noStudents': 'This class has no students yet.', 'att.recent': 'Lessons already marked', 'att.unsaved': 'Not saved',
+    'att.noStudents': 'This class has no students yet.', 'att.recent': 'Lessons already marked',
+    'reg.daily': 'One lesson', 'reg.book': 'Register', 'reg.modes': 'View',
+    'reg.classLine': 'Class: {cls}', 'reg.fromLine': 'ATTENDANCE FROM {date}',
+    'reg.start': 'Course starts on', 'reg.startHint': 'Lessons are numbered from this day, following the class days.',
+    'reg.range': 'Lessons {a}–{b}', 'reg.prev': 'Earlier lessons', 'reg.next': 'Later lessons',
+    'reg.no': 'LESSON', 'reg.date': 'DATE', 'reg.nick': 'Nickname', 'reg.total': 'Present',
+    'reg.legend': '✓ present · L late · A absent · blank: not marked yet. Tap a lesson number to open it, tap a name to edit the nickname.',
+    'reg.openDay': 'Lesson {n}, {date}: open to mark', 'reg.noDays': 'This class has no class days set, so the register only shows lessons already marked.',
+    'reg.nickTitle': 'Nickname for {name}', 'reg.nickLabel': 'Nickname (English name)', 'reg.nickSaved': 'Nickname saved', 'reg.addNick': '+ nickname',
+    'reg.startSaved': 'Course start saved', 'reg.excel': 'Download Excel', 'reg.excelBusy': 'Making the file…',
+    'reg.excelDone': 'Downloaded {file}', 'reg.excelFail': 'Could not make the Excel file. Please try again.',
+    'reg.sheet': 'Lessons {a}-{b}', 'reg.mk.present': '✓', 'reg.mk.late': 'L', 'reg.mk.absent': 'A',
+    'reg.xLegend': '✓ = present    L = late    A = absent', 'reg.file': 'Attendance',
+    'class.courseStart': 'Course start date (optional)', 'class.courseStartHint': 'The register numbers lessons 1, 2, 3… from this day.', 'att.unsaved': 'Not saved',
     'admin.title': 'Manage the centre',
     'tab.pending': 'Waiting', 'tab.classes': 'Classes', 'tab.students': 'Students', 'tab.accounts': 'Accounts', 'tab.attendance': 'Attendance',
     'pending.none': 'No accounts are waiting for approval.',
@@ -1296,6 +1322,20 @@ function attendanceTaker(classes, state = {}) {
   const saveBtn = h('button', { type: 'button', class: 'btn btn-light', text: t('att.save') });
   const bar = h('div', { class: 'att-bar' }, h('div', { class: 'att-bar-text' }, progress, status), saveBtn);
   const recent = h('ul', { class: 'recent-list' });
+  if (!state.mode) state.mode = 'day';
+  const reg = attRegister(state, () => sorted.find((c) => c.id === state.classId), (iso) => { setMode('day'); go(state.classId, iso); });
+  const modeBtns = [['day', 'reg.daily', 'check'], ['book', 'reg.book', 'file']].map(([id, key, ic]) => h('button', {
+    type: 'button', role: 'tab', 'data-mode': id, 'aria-selected': String(state.mode === id), onclick: () => setMode(id),
+  }, icon(ic), h('span', { text: t(key) })));
+  const modeBar = h('div', { class: 'tabs tabs-2 reg-modes', role: 'tablist', 'aria-label': t('reg.modes') }, modeBtns);
+  let dayBox = null;
+  function setMode(m) {
+    state.mode = m;
+    modeBtns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
+    if (dayBox) dayBox.hidden = m !== 'day';
+    reg.node.hidden = m !== 'book';
+    if (m === 'book') reg.load();
+  }
 
   // Lesson note: what was taught, homework and who taught it. The class's own teachers are filled in;
   // another teacher can be added when they covered the lesson. Saved with the same Save button.
@@ -1421,11 +1461,12 @@ function attendanceTaker(classes, state = {}) {
   async function load() {
     dirty = false;
     drawHeader();
+    if (state.mode === 'book') reg.load();
     setStatus('');
     list.replaceChildren(h('p', { class: 'note', text: t('loading') }));
     try {
       const [cs, marks, hist, notes, cts, staffRows] = await Promise.all([
-        check(sb.from('class_students').select('student_id, students(id, full_name, active)').eq('class_id', state.classId)),
+        check(sb.from('class_students').select('student_id, students(id, full_name, nickname, active)').eq('class_id', state.classId)),
         check(sb.from('attendance').select('student_id, status').eq('class_id', state.classId).eq('lesson_date', state.date)),
         check(sb.from('attendance').select('lesson_date, status').eq('class_id', state.classId).order('lesson_date', { ascending: false }).limit(1000)),
         check(sb.from('lessons').select('content, homework, teacher_ids').eq('class_id', state.classId).eq('lesson_date', state.date)),
@@ -1450,7 +1491,7 @@ function attendanceTaker(classes, state = {}) {
       if (!students.length) list.replaceChildren(h('p', { class: 'note', text: t('att.noStudents') }));
       else list.replaceChildren(...students.map((s, i) => h('div', { class: 'att-row', 'data-id': s.id },
         h('span', { class: 'row-num', 'aria-hidden': 'true', text: String(i + 1) }),
-        h('span', { class: 'name', id: 'n-' + s.id, text: s.full_name }),
+        h('span', { class: 'name', id: 'n-' + s.id }, s.full_name, s.nickname ? h('small', { class: 'nick', text: s.nickname }) : null),
         h('div', { class: 'seg', role: 'radiogroup', 'aria-labelledby': 'n-' + s.id },
           STATUSES.map((st) => h('label', { class: 'seg-' + st, title: t(st) },
             h('input', { type: 'radio', name: 'st-' + s.id, value: st, checked: mark[s.id] === st, onchange: onMark }),
@@ -1509,9 +1550,7 @@ function attendanceTaker(classes, state = {}) {
   if (!state.calMonth) { state.date = nearestLessonDay(state.date, currentClass()); state.calMonth = monthOf(state.date); }
   load();
 
-  return h('section', { class: 'card att-card' },
-    h('p', { class: 'label', text: t('att.class') }),
-    classPicker,
+  dayBox = h('div', { class: 'att-daybox', hidden: state.mode !== 'day' },
     h('div', { class: 'cal-card' },
       h('div', { class: 'week-head' }, prevMonth, calTitle, nextMonth),
       cal,
@@ -1525,7 +1564,295 @@ function attendanceTaker(classes, state = {}) {
     bar,
     h('h3', { class: 'recent-title', text: t('att.recent') }),
     recent);
+  reg.node.hidden = state.mode !== 'book';
+  return h('section', { class: 'card att-card' },
+    h('p', { class: 'label', text: t('att.class') }),
+    classPicker,
+    modeBar,
+    dayBox,
+    reg.node);
 }
+
+/* ------------------------------------------------------------------
+   Attendance register (sổ điểm danh): the centre's paper/Excel form.
+   One row per student (full name, nickname), lessons 1–24 across with their dates,
+   and an Excel download laid out like the centre's template.
+   ------------------------------------------------------------------ */
+const REG_N = 24;
+const EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+let excelLib = null;
+function loadExcel() {
+  if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+  if (!excelLib) excelLib = new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = EXCELJS_URL; s.async = true; s.crossOrigin = 'anonymous';
+    s.integrity = 'sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz';
+    s.onload = () => (window.ExcelJS ? ok(window.ExcelJS) : no(new Error('ExcelJS missing')));
+    s.onerror = () => { excelLib = null; no(new Error('ExcelJS load failed')); };
+    document.head.append(s);
+  });
+  return excelLib;
+}
+// "T7+CN : 18h-19h30 - Cô My", like the first line of the centre's sheet
+function regSchedule(c, teacherNames) {
+  const days = weekdaysOf(c);
+  const dayPart = days.length ? [1, 2, 3, 4, 5, 6, 0].filter((d) => days.includes(d)).map(dayShortName).join('+') : String(c.schedule || '').trim();
+  const tm = (x) => { const [hh, mm] = String(x).split(':'); return lang === 'en' ? hh + ':' + mm : Number(hh) + 'h' + (mm === '00' ? '' : mm); };
+  const time = c.start_time && c.end_time ? tm(c.start_time) + '-' + tm(c.end_time) : '';
+  return [[dayPart, time].filter(Boolean).join(' : '), teacherNames.join(', ')].filter(Boolean).join(' - ');
+}
+const ddmmyyyy = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
+// Lesson dates from the course start: the class days (and any extra day that was marked), padded to whole pages of 24
+function regDates(c, start, marked) {
+  const days = weekdaysOf(c);
+  const set = new Set(marked.filter((d) => d >= start));
+  if (days.length) {
+    const last = [todayISO(), ...marked].sort().pop();
+    let d = start;
+    for (let i = 0; i < 1200; i++) {
+      if (days.includes(dowOf(d))) set.add(d);
+      if (d >= last && set.size && set.size % REG_N === 0) break;
+      d = shiftISO(d, 1);
+    }
+  }
+  return [...set].sort();
+}
+
+function attRegister(state, getClass, openDay) {
+  const head = h('div', { class: 'reg-head' });
+  const startIn = h('input', { type: 'date', class: 'date-input', id: 'reg-start' });
+  const prevBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('reg.prev'), title: t('reg.prev') }, icon('chevron-left'));
+  const nextBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('reg.next'), title: t('reg.next') }, icon('chevron'));
+  const range = h('strong', { class: 'reg-range', 'aria-live': 'polite' });
+  const xlBtn = h('button', { type: 'button', class: 'btn btn-primary btn-sm excel-btn' }, icon('file'), t('reg.excel'));
+  const grid = h('div', { class: 'reg-scroll' });
+  const note = h('p', { class: 'note reg-legend', text: t('reg.legend') });
+  const noDays = h('p', { class: 'note', hidden: true, text: t('reg.noDays') });
+  let data = null; // { students, marks: {sid: {date: status}}, dates, teachers }
+  let seq = 0;
+  state.regStart = state.regStart || {};
+  state.regPage = state.regPage || {};
+
+  const startOf = (c) => state.regStart[c.id] || c.course_start || (data && data.firstMarked) || nearestDay(c);
+  function nearestDay(c) {
+    const days = weekdaysOf(c); let d = todayISO();
+    if (!days.length) return d;
+    for (let i = 0; i < 7; i++) { if (days.includes(dowOf(d))) return d; d = shiftISO(d, -1); }
+    return todayISO();
+  }
+  function pages() {
+    const c = getClass();
+    const all = regDates(c, startOf(c), data.markedDates);
+    const out = [];
+    for (let i = 0; i < Math.max(all.length, 1); i += REG_N) out.push(all.slice(i, i + REG_N));
+    return out;
+  }
+  // Open on the page with today's lesson (or the last one marked)
+  function pickPage(ps) {
+    const c = getClass();
+    if (state.regPage[c.id] != null && state.regPage[c.id] < ps.length) return state.regPage[c.id];
+    const today = todayISO();
+    let p = ps.findIndex((pg) => pg.length && pg[pg.length - 1] >= today);
+    if (p < 0) p = ps.length - 1;
+    return Math.max(0, p);
+  }
+
+  async function load() {
+    const c = getClass(); if (!c) return;
+    const my = ++seq;
+    grid.replaceChildren(h('p', { class: 'note reg-wait', text: t('loading') }));
+    try {
+      const [cs, att, cts] = await Promise.all([
+        check(sb.from('class_students').select('student_id, students(id, full_name, nickname, active)').eq('class_id', c.id)),
+        check(sb.from('attendance').select('student_id, lesson_date, status').eq('class_id', c.id).order('lesson_date').limit(5000)),
+        check(sb.from('class_teachers').select('teacher_id').eq('class_id', c.id)),
+      ]);
+      const tIds = cts.map((r) => r.teacher_id);
+      const profs = tIds.length ? await check(sb.from('profiles').select('id, full_name, title').in('id', tIds)) : [];
+      if (my !== seq) return;
+      const marks = {};
+      att.forEach((r) => { (marks[r.student_id] = marks[r.student_id] || {})[r.lesson_date] = r.status; });
+      const markedDates = [...new Set(att.map((r) => r.lesson_date))].sort();
+      data = {
+        students: cs.map((r) => r.students).filter((s) => s && s.active).sort(byName),
+        marks, markedDates, firstMarked: markedDates[0] || null,
+        teachers: profs.map(displayName).sort(),
+      };
+      draw();
+    } catch (e) {
+      if (my === seq) grid.replaceChildren(h('p', { class: 'note bad', text: t('err.generic') }));
+    }
+  }
+
+  function draw() {
+    const c = getClass(); if (!c || !data) return;
+    const start = startOf(c);
+    head.replaceChildren(
+      h('strong', { text: t('reg.classLine', { cls: c.name }) }),
+      h('span', { text: regSchedule(c, data.teachers) }),
+      h('span', { class: 'reg-from', text: t('reg.fromLine', { date: ddmmyyyy(start) }) }));
+    startIn.value = start;
+    noDays.hidden = weekdaysOf(c).length > 0;
+    const ps = pages();
+    const pi = pickPage(ps);
+    const dates = ps[pi], base = pi * REG_N, today = todayISO();
+    range.textContent = t('reg.range', { a: base + 1, b: base + REG_N });
+    prevBtn.disabled = pi === 0; nextBtn.disabled = pi >= ps.length - 1;
+    prevBtn.onclick = () => { state.regPage[c.id] = pi - 1; draw(); };
+    nextBtn.onclick = () => { state.regPage[c.id] = pi + 1; draw(); };
+    const cols = Array.from({ length: REG_N }, (_, i) => dates[i] || null);
+    const mk = (st) => t('reg.mk.' + st);
+    const thNo = cols.map((d, i) => h('th', { scope: 'col', class: 'reg-no' + (d === today ? ' is-today' : '') },
+      d ? h('button', { type: 'button', 'aria-label': t('reg.openDay', { n: base + i + 1, date: fmtDate(d) }), title: fmtDate(d), onclick: () => openDay(d) }, String(base + i + 1))
+        : h('span', { text: String(base + i + 1) })));
+    const thDate = cols.map((d) => h('th', { scope: 'col', class: 'reg-date' + (d === today ? ' is-today' : ''), text: d ? ddmm(d) : '' }));
+    const rows = data.students.map((s) => {
+      const m = data.marks[s.id] || {};
+      let here = 0, done = 0;
+      const cells = cols.map((d) => {
+        const st = d ? m[d] : null;
+        if (st) { done++; if (st !== 'absent') here++; }
+        return h('td', { class: 'reg-c' + (st ? ' reg-' + st : '') + (d && d > today ? ' is-future' : '') + (d === today ? ' is-today' : ''),
+          title: d ? fmtDate(d) + (st ? ' · ' + t(st) : '') : null }, st ? h('span', { 'aria-label': t(st), text: mk(st) }) : null);
+      });
+      return h('tr', null,
+        h('th', { scope: 'row', class: 'reg-namecol' },
+          h('button', { type: 'button', class: 'reg-name', onclick: () => editNick(s) },
+            h('b', { text: s.full_name }),
+            s.nickname ? h('small', { text: s.nickname }) : h('small', { class: 'add', text: t('reg.addNick') }))),
+        ...cells,
+        h('td', { class: 'reg-total', text: done ? here + '/' + done : '–' }));
+    });
+    grid.replaceChildren(data.students.length ? h('table', { class: 'reg-table' },
+      h('thead', null,
+        h('tr', null, h('th', { scope: 'col', class: 'reg-namecol reg-corner', text: t('reg.no') }), ...thNo, h('th', { scope: 'col', class: 'reg-total', rowspan: '2', text: t('reg.total') })),
+        h('tr', null, h('th', { scope: 'col', class: 'reg-namecol reg-corner', text: t('reg.date') }), ...thDate)),
+      h('tbody', null, rows)) : h('p', { class: 'note', text: t('att.noStudents') }));
+    xlBtn.disabled = !data.students.length;
+    // Keep today's column in view on a phone
+    // On a phone, open with the latest lesson (today's, or the last one before it) in view
+    const nowCol = cols.reduce((k, d, i) => (d && d <= today ? i : k), -1);
+    requestAnimationFrame(() => {
+      const ths = grid.querySelectorAll('th.reg-no'), name = grid.querySelector('.reg-namecol');
+      const x = ths[Math.max(0, nowCol)];
+      if (x && name) grid.scrollLeft = Math.max(0, x.offsetLeft - name.offsetWidth - x.offsetWidth * 3);
+    });
+  }
+
+  async function editNick(s) {
+    const v = await openDialog({ title: t('reg.nickTitle', { name: s.full_name }), fields: [dText('nick', 'reg.nickLabel', s.nickname || '', { required: false, max: 40, placeholder: 'Andy' })] });
+    if (!v) return;
+    try {
+      await check(sb.rpc('set_student_nickname', { p_student: s.id, p_nick: v.nick }));
+      s.nickname = v.nick || null;
+      if (db && db.student && db.student[s.id]) db.student[s.id].nickname = s.nickname;
+      toast(t('reg.nickSaved')); draw();
+    } catch (e) { toast(t('err.generic'), 'bad'); }
+  }
+
+  startIn.addEventListener('change', async () => {
+    const c = getClass(), v = startIn.value;
+    if (!c || !v) return;
+    state.regStart[c.id] = v; delete state.regPage[c.id];
+    draw();
+    try { await check(sb.rpc('set_course_start', { p_class: c.id, p_start: v })); c.course_start = v; toast(t('reg.startSaved')); }
+    catch (e) { toast(t('err.generic'), 'bad'); }
+  });
+
+  xlBtn.addEventListener('click', async () => {
+    const c = getClass(); if (!c || !data || xlBtn.disabled) return;
+    xlBtn.disabled = true; xlBtn.setAttribute('aria-busy', 'true');
+    const label = xlBtn.lastChild.textContent; xlBtn.lastChild.textContent = t('reg.excelBusy');
+    try {
+      const file = await regExcel(c, startOf(c), pages(), data);
+      toast(t('reg.excelDone', { file }));
+    } catch (e) { console.error(e); toast(t('reg.excelFail'), 'bad'); }
+    xlBtn.lastChild.textContent = label; xlBtn.disabled = false; xlBtn.removeAttribute('aria-busy');
+  });
+
+  const node = h('div', { class: 'reg-box' },
+    head,
+    h('div', { class: 'reg-tools' },
+      h('div', { class: 'field reg-start' }, h('label', { for: 'reg-start', text: t('reg.start') }), startIn, h('p', { class: 'hint', text: t('reg.startHint') })),
+      h('div', { class: 'reg-nav' }, prevBtn, range, nextBtn),
+      xlBtn),
+    noDays,
+    grid,
+    note);
+  return { node, load, draw };
+}
+
+// The Excel file: one sheet per 24 lessons, laid out like the centre's "ĐIỂM DANH" template
+async function regExcel(c, start, pages, data) {
+  const ExcelJS = await loadExcel();
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'Pollan Academy';
+  const TNR = 'Times New Roman';
+  const thin = { style: 'thin', color: { argb: 'FF000000' } };
+  const box = { top: thin, left: thin, bottom: thin, right: thin };
+  const fill = (argb) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+  const GREEN = 'FFA9D08E', GREY = 'FFDBDBDB';
+  const MK = { present: 'FF1A7D3D', late: 'FF8A5A00', absent: 'FFC0392B' };
+  const lastCol = 2 + REG_N; // Z
+  const title = [t('reg.classLine', { cls: c.name }), ' ' + regSchedule(c, data.teachers), ' ' + t('reg.fromLine', { date: ddmmyyyy(start) })].join('\n');
+  pages.forEach((dates, pi) => {
+    const base = pi * REG_N;
+    const ws = wb.addWorksheet(t('reg.sheet', { a: base + 1, b: base + REG_N }), {
+      views: [{ state: 'frozen', xSplit: 2, ySplit: 3 }],
+      pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: .4, right: .4, top: .5, bottom: .5, header: .3, footer: .3 } },
+    });
+    ws.columns = [{ width: 32.57 }, { width: 14 }, ...Array.from({ length: REG_N }, () => ({ width: 4.6 }))];
+    ws.mergeCells(1, 1, 1, lastCol);
+    const t1 = ws.getCell(1, 1);
+    t1.value = title;
+    t1.font = { name: TNR, size: 18, bold: true };
+    t1.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+    for (let col = 1; col <= lastCol; col++) ws.getCell(1, col).border = { bottom: thin };
+    ws.getRow(1).height = 75;
+    // Row 2: SỐ BUỔI · Nickname · 1…24 ; Row 3: NGÀY · · dates
+    const r2 = ws.getRow(2), r3 = ws.getRow(3);
+    r2.height = 18.75; r3.height = 42;
+    const headCell = (cell, value, size, bg) => {
+      cell.value = value; cell.font = { name: TNR, size, bold: true }; cell.fill = fill(bg); cell.border = box;
+      cell.alignment = { horizontal: 'center', vertical: 'middle' };
+    };
+    headCell(r2.getCell(1), t('reg.no'), 14, GREEN);
+    headCell(r2.getCell(2), t('reg.nick'), 12, GREEN);
+    headCell(r3.getCell(1), t('reg.date'), 14, GREEN);
+    headCell(r3.getCell(2), '', 12, GREEN);
+    for (let i = 0; i < REG_N; i++) {
+      headCell(r2.getCell(3 + i), base + i + 1, 14, GREY);
+      const dc = r3.getCell(3 + i);
+      dc.value = dates[i] ? ddmm(dates[i]) : '';
+      dc.font = { name: TNR, size: 10, bold: true }; dc.border = box;
+      dc.alignment = { horizontal: 'center', vertical: 'middle', textRotation: 90 };
+    }
+    data.students.forEach((s, k) => {
+      const row = ws.getRow(4 + k);
+      row.height = 28.5;
+      const m = data.marks[s.id] || {};
+      const nameCell = (cell, value) => { cell.value = value; cell.font = { name: TNR, size: 14, bold: true }; cell.border = box; cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; };
+      nameCell(row.getCell(1), s.full_name);
+      nameCell(row.getCell(2), s.nickname || '');
+      for (let i = 0; i < REG_N; i++) {
+        const cell = row.getCell(3 + i), st = dates[i] ? m[dates[i]] : null;
+        cell.value = st ? t('reg.mk.' + st) : '';
+        cell.font = { name: TNR, size: 14, bold: true, color: { argb: st ? MK[st] : 'FF000000' } };
+        cell.border = box; cell.alignment = { horizontal: 'center', vertical: 'middle' };
+      }
+    });
+    const lg = ws.getCell(4 + data.students.length + 1, 1);
+    lg.value = t('reg.xLegend'); lg.font = { name: TNR, size: 12, italic: true };
+  });
+  const buf = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const file = t('reg.file') + '-' + (fold(c.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lop') + '.xlsx';
+  const a = h('a', { href: URL.createObjectURL(blob), download: file });
+  document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  return file;
+}
+
 
 async function showTeacher() {
   const state = { view: 'att', att: {}, shifts: {} }; // shifts.month: the month being shown
@@ -1536,7 +1863,7 @@ async function drawTeacher(state) {
   render(h('p', { class: 'note', text: t('loading') }));
   let classes;
   try {
-    classes = (await check(sb.from('class_teachers').select('classes(id, name, schedule, active, hours, start_time, end_time, weekdays)').eq('teacher_id', me.id)))
+    classes = (await check(sb.from('class_teachers').select('classes(id, name, schedule, active, hours, start_time, end_time, weekdays, course_start)').eq('teacher_id', me.id)))
       .map((r) => r.classes).filter((c) => c && c.active);
   } catch (e) { return render(h('p', { class: 'note bad', text: t('err.generic') })); }
   const views = [['att', 'tview.att', 'check'], ['shifts', 'tview.shifts', 'clock'], ['ann', 'tview.ann', 'message']];
@@ -2054,9 +2381,9 @@ let db = null;
 async function loadAdminData() {
   const [profiles, classes, classTeachers, students, classStudents, studentParents, waiting] = await Promise.all([
     check(sb.from('profiles').select('id, full_name, role, title, signup_as, created_at, profile_phones(phone), profile_usernames(username)')),
-    check(sb.from('classes').select('id, name, schedule, active, hours, category, start_time, end_time, weekdays, created_at')),
+    check(sb.from('classes').select('id, name, schedule, active, hours, category, start_time, end_time, weekdays, course_start, created_at')),
     check(sb.from('class_teachers').select('class_id, teacher_id')),
-    check(sb.from('students').select('id, full_name, active')),
+    check(sb.from('students').select('id, full_name, nickname, active')),
     check(sb.from('class_students').select('class_id, student_id')),
     check(sb.from('student_parents').select('student_id, parent_id, relation')),
     check(sb.from('month_submissions').select('teacher_id').eq('status', 'submitted')),
@@ -2178,8 +2505,9 @@ async function addClassDialog() {
     dTimes(null, null),
     dHours('hours', 'class.hours', '', false, 'class.hoursAuto'),
     dCategory(''),
+    dDate('courseStart', 'class.courseStart', '', { hint: 'class.courseStartHint' }),
   ] });
-  if (v) act(sb.from('classes').insert({ name: v.name, schedule: v.schedule, start_time: v.times.start, end_time: v.times.end, hours: v.hours, category: v.category || null, weekdays: v.weekdays }), t('class.added', { name: v.name }));
+  if (v) act(sb.from('classes').insert({ name: v.name, schedule: v.schedule, start_time: v.times.start, end_time: v.times.end, hours: v.hours, category: v.category || null, weekdays: v.weekdays, course_start: v.courseStart }), t('class.added', { name: v.name }));
 }
 
 async function pickDialog(titleKey, vars, labelKey, options, emptyKey, onPick, hintKey) {
@@ -2217,8 +2545,9 @@ function classCard(c, key) {
       dTimes(c.start_time, c.end_time),
       dHours('hours', 'class.hours', c.hours, false, 'class.hoursAuto'),
       dCategory(c.category),
+      dDate('courseStart', 'class.courseStart', c.course_start, { hint: 'class.courseStartHint' }),
     ] });
-    if (v) act(sb.from('classes').update({ name: v.name, schedule: v.schedule, start_time: v.times.start, end_time: v.times.end, hours: v.hours, category: v.category || null, weekdays: v.weekdays }).eq('id', c.id), t('class.saved'));
+    if (v) act(sb.from('classes').update({ name: v.name, schedule: v.schedule, start_time: v.times.start, end_time: v.times.end, hours: v.hours, category: v.category || null, weekdays: v.weekdays, course_start: v.courseStart }).eq('id', c.id), t('class.saved'));
   };
   const del = async () => {
     if (await confirmDialog(t('class.delete'), t('class.deleteQ', { name: c.name }), t('class.delete'))) {
@@ -2492,8 +2821,9 @@ function adminStudents() {
     const pIds = links.map((x) => x.parent_id);
     const cNames = db.classStudents.filter((x) => x.student_id === s.id).map((x) => db.class[x.class_id]).filter(Boolean).map((c) => c.name);
     const edit = async () => {
-      const v = await openDialog({ title: t('student.editTitle'), fields: [dText('name', 'student.name', s.full_name, { min: 2 })] });
-      if (v) act(sb.from('students').update({ full_name: v.name }).eq('id', s.id), t('student.renamed'));
+      const v = await openDialog({ title: t('student.editTitle'), fields: [dText('name', 'student.name', s.full_name, { min: 2 }),
+        dText('nick', 'reg.nickLabel', s.nickname || '', { required: false, max: 40, placeholder: 'Andy' })] });
+      if (v) act(sb.from('students').update({ full_name: v.name, nickname: v.nick || null }).eq('id', s.id), t('student.renamed'));
     };
     const del = async () => {
       if (await confirmDialog(t('student.delete'), t('student.deleteQ', { name: s.full_name }), t('student.delete'))) {
@@ -2503,7 +2833,7 @@ function adminStudents() {
     return h('article', { class: 'student-card' },
       h('header', { class: 'cc-head' },
         h('div', { class: 'person' }, n ? h('span', { class: 'row-num', 'aria-label': t('student.no', { n }) , text: String(n) }) : null, avatar(s.full_name),
-          h('div', { class: 'person-main' }, h('strong', { text: s.full_name }))),
+          h('div', { class: 'person-main' }, h('strong', { text: s.full_name }), s.nickname ? h('span', { class: 'nick', text: s.nickname }) : null)),
         h('div', { class: 'cc-tools' }, iconBtn('edit', t('student.edit'), edit), iconBtn('trash', t('student.delete'), del, true))),
       // The student's class, with a button to take them out of it (needed before moving to another class)
       (() => {
