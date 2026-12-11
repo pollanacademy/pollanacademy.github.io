@@ -45,7 +45,7 @@
     newWordT: '+1 Từ mới', plantNow: 'Trồng cây', allLearned: 'Bạn đã học hết từ ở khu này. Cây vẫn lớn bình thường!', plusWord: '+1 từ',
     restT: 'Nhà Bếp', restNote: 'Nấu nông sản thành món ăn. Mang món đã nấu ra Quầy Đồ Ăn ngay bên cạnh để bán, được nhiều xu hơn bán nông sản.', basketT: 'Giỏ nông sản', basketEmpty: 'Giỏ đang trống. Thu hoạch cây để có nông sản.',
     readyT: 'Món đã nấu', menuT: 'Thực đơn', cook: 'Nấu', sellN: 'Bán {n}', cooked: 'Đã nấu {dish}', sold: 'Đã bán {n} {dish}: +{c} xu', dishLocked: 'Mở ở Khu {n}',
-    boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tWorth: 'Tài sản', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tStreak: 'Chuỗi ngày',
+    boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tabBans: 'Đã chặn', banBtn: 'Chặn', unbanBtn: 'Bỏ chặn', banReason: 'Tên không phù hợp', banT: 'Tài khoản này không chơi được Nông trại', banD: 'Thầy cô đã chặn nhân vật “{name}” vì tên không phù hợp. Tài khoản vẫn dùng bình thường cho các phần khác của trang. Hãy nhờ thầy cô mở lại.', banDone: 'Đã chặn “{name}”. Tài khoản này không chơi được Nông trại cho tới khi được bỏ chặn.', banErr: 'Chưa chặn được. Thử lại nhé.', banStaff: 'Không thể chặn tài khoản của thầy cô.', bansEmpty: 'Chưa chặn ai.', unbanDone: 'Đã bỏ chặn. Tên cũ được đổi thành một tên đơn giản; bạn ấy có thể tự đổi tên trong Cài đặt.', banBy: 'Chặn bởi {who} · {d}', banNote: 'Thầy cô: bấm Chặn (2 lần) nếu tên người chơi không phù hợp. Người bị chặn vẫn dùng tài khoản được nhưng không chơi Nông trại được.', bansNote: 'Bỏ chặn sẽ đổi tên cũ thành một tên đơn giản.', tWorth: 'Tài sản', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tStreak: 'Chuỗi ngày',
     visit: 'Thăm', you: 'Bạn', rankEmpty: 'Chưa có ai trên bảng.', rankErr: 'Chưa tải được bảng xếp hạng.',
     visiting: 'Nông trại của {name}', goHome: 'Về nhà',
     setT: 'Cài đặt', sound: 'Âm thanh', motion: 'Giảm chuyển động',
@@ -155,7 +155,7 @@
     newWordT: '+1 New word', plantNow: 'Plant', allLearned: 'You have learnt every word in this area. Your crop grows as usual!', plusWord: '+1 word',
     restT: 'Kitchen', restNote: 'Cook your crops into dishes. Take them to the Food stall next door: dishes sell for more coins than crops.', basketT: 'Crop basket', basketEmpty: 'The basket is empty. Harvest crops to fill it.',
     readyT: 'Ready to sell', menuT: 'Menu', cook: 'Cook', sellN: 'Sell {n}', cooked: 'Cooked {dish}', sold: 'Sold {n} {dish}: +{c} coins', dishLocked: 'Opens with Area {n}',
-    boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tWorth: 'Assets', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tStreak: 'Streak',
+    boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tabBans: 'Banned', banBtn: 'Ban', unbanBtn: 'Unban', banReason: 'Inappropriate name', banT: 'This account can’t play the Word Farm', banD: 'A teacher blocked the character “{name}” because of its name. The account still works for the rest of the site. Ask your teacher to unblock it.', banDone: 'Banned “{name}”. This account can’t play the Word Farm until it is unbanned.', banErr: 'Couldn’t ban. Please try again.', banStaff: 'Staff accounts can’t be banned.', bansEmpty: 'Nobody is banned.', unbanDone: 'Unbanned. The old name was replaced with a plain one; they can rename in Settings.', banBy: 'Banned by {who} · {d}', banNote: 'Staff: tap Ban (twice) if a player’s name is inappropriate. A banned account still works but can’t play the Word Farm.', bansNote: 'Unbanning replaces the old name with a plain one.', tWorth: 'Assets', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tStreak: 'Streak',
     visit: 'Visit', you: 'You', rankEmpty: 'Nobody is on the board yet.', rankErr: 'Could not load the leaderboard.',
     visiting: '{name}\'s farm', goHome: 'Go home',
     setT: 'Settings', sound: 'Sound', motion: 'Reduce motion',
@@ -757,7 +757,8 @@
   }
 
   /* ---------- state ---------- */
-  var sb = null, players = [], me = null, prog = {}, farm = null, visitView = null, mode = 'boot';
+  var sb = null, players = [], me = null, prog = {}, farm = null, visitView = null, mode = 'boot', myRole = '';
+  function isStaffMe() { return myRole === 'teacher' || myRole === 'admin'; }
   var INTERVAL = [0, 1, 3, 7, 14, 30, 60, 120, 240];   /* days until the next review, by memory level 1-8 */
   var dirty = {}, statsDirty = false, farmDirty = false, saving = false, saveTimer = null;
   function cur() { return visitView || { farm: farm || DEMO.farm, prog: mode === 'demo' ? DEMO.prog : prog }; }
@@ -3555,13 +3556,15 @@
   var rankCache = null, rankTab = 'worth';
   function openBoard(tab) {
     openPanel(t('boardT'), null, function (body) {
-      body.appendChild(h('div', { 'class': 'tabs big', role: 'tablist' }, [['rank', t('tabRank')], ['how', t('tabHow')]].map(function (x) {
+      body.appendChild(h('div', { 'class': 'tabs big', role: 'tablist' }, [['rank', t('tabRank')], ['how', t('tabHow')]].concat(isStaffMe() && sb ? [['bans', t('tabBans')]] : []).map(function (x) {
         return h('button', { type: 'button', 'class': 'tab', role: 'tab', 'aria-selected': String(tab === x[0]), text: x[1], onclick: function () { openBoard(x[0]); } });
       })));
       if (tab === 'how') {
         body.appendChild(h('ol', { 'class': 'how' }, t('how').map(function (x) { return h('li', { text: x }); })));
         return;
       }
+      if (tab === 'bans') { drawBans(body); return; }
+      if (isStaffMe() && sb) body.appendChild(h('p', { 'class': 'pn-note', text: t('banNote') }));
       var tabs = h('div', { 'class': 'tabs', role: 'tablist' }), list = h('ul', { 'class': 'rows' });
       body.appendChild(tabs); body.appendChild(list);
       function note(text) { list.textContent = ''; list.appendChild(h('li', { 'class': 'pn-note', text: text })); }
@@ -3573,13 +3576,16 @@
         if (!rankCache) return note(t('loading'));
         if (!rankCache.length) return note(t('rankEmpty'));
         list.textContent = '';
-        rankCache.slice().sort(function (a, b) { return (b[rankTab] || 0) - (a[rankTab] || 0); }).slice(0, 50).forEach(function (r, i) {
+        var staffNow = isStaffMe() && sb;
+        rankCache.slice().sort(function (a, b) { return (b[rankTab] || 0) - (a[rankTab] || 0); }).slice(0, staffNow ? 300 : 50).forEach(function (r, i) {
           var mineRow = me && r.id === me.id;
+          var visitB = mineRow || !sb ? null : h('button', { type: 'button', 'class': 'gbuy', text: t('visit') + ' ›', onclick: function () { visit(r); } });
+          var banB = staffNow && !mineRow ? h('button', { type: 'button', 'class': 'gbuy ban', text: t('banBtn'), onclick: function () { var b = this; sure(b, function () { banPlayer(r, b); }); } }) : null;
           list.appendChild(h('li', { 'class': 'row' + (mineRow ? ' me-row' : '') }, [
             h('span', { 'class': 'rank' + (i < 3 ? ' r' + (i + 1) : ''), text: String(i + 1) }), avatar(r.name),
             h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: r.name + (mineRow ? ' (' + t('you') + ')' : '') })]),
             h('span', { 'class': 'score', text: fmtNum(r[rankTab] || 0) }),
-            mineRow || !sb ? null : h('button', { type: 'button', 'class': 'gbuy', text: t('visit') + ' ›', onclick: function () { visit(r); } })
+            banB ? h('span', { 'class': 'row-btns' }, [visitB, banB]) : visitB
           ]));
         });
       }
@@ -3596,6 +3602,38 @@
         drawRank();
       }, function () { note(t('rankErr')); });
     });
+  }
+  function banPlayer(r, btn) {
+    btn.disabled = true;
+    sb.rpc('farm_ban', { pid: r.id, why: t('banReason') }).then(function (res) {
+      if (res.error) { btn.disabled = false; return toast(/staff/.test(res.error.message || '') ? t('banStaff') : t('banErr')); }
+      rankCache = (rankCache || []).filter(function (x) { return x.id !== r.id; });
+      sfx('buy'); toast(t('banDone', { name: r.name })); openBoard('rank');
+    }, function () { btn.disabled = false; toast(t('banErr')); });
+  }
+  function drawBans(body) {
+    var list = h('ul', { 'class': 'rows' });
+    body.appendChild(h('p', { 'class': 'pn-note', text: t('bansNote') })); body.appendChild(list);
+    list.appendChild(h('li', { 'class': 'pn-note', text: t('loading') }));
+    sb.rpc('farm_bans_list').then(function (res) {
+      list.textContent = '';
+      if (res.error) return list.appendChild(h('li', { 'class': 'pn-note', text: t('rankErr') }));
+      if (!(res.data || []).length) return list.appendChild(h('li', { 'class': 'pn-note', text: t('bansEmpty') }));
+      res.data.forEach(function (b) {
+        var d = b.banned_at ? new Date(b.banned_at).toLocaleDateString(lang === 'en' ? 'en-GB' : 'vi-VN') : '';
+        list.appendChild(h('li', { 'class': 'row' }, [avatar(b.name || '?'),
+          h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: b.name || '?' }), h('span', { 'class': 's', text: (b.reason ? b.reason + ' · ' : '') + t('banBy', { who: b.banned_by || '?', d: d }) })]),
+          h('button', { type: 'button', 'class': 'gbuy blue', text: t('unbanBtn'), onclick: function () {
+            var btn = this; sure(btn, function () {
+              btn.disabled = true;
+              sb.rpc('farm_unban', { uid: b.user_id }).then(function (r2) {
+                if (r2.error) { btn.disabled = false; return toast(t('rankErr')); }
+                rankCache = null; toast(t('unbanDone')); openBoard('bans');
+              }, function () { btn.disabled = false; toast(t('rankErr')); });
+            });
+          } })]));
+      });
+    }, function () { list.textContent = ''; list.appendChild(h('li', { 'class': 'pn-note', text: t('rankErr') })); });
   }
   function visit(r) {
     sb.rpc('farm_visit', { pid: r.id }).then(function (res) {
@@ -4270,6 +4308,11 @@
       var role = r && r.data && r.data.role;
       if (r && r.data && r.data.full_name) accountButton(r.data.full_name);
       if (role !== 'parent' && role !== 'teacher' && role !== 'admin') { showMessage(t('waitT'), t('waitD')); return; }
+      myRole = role;
+      return sb.from('farm_bans').select('name').eq('user_id', session.user.id).maybeSingle().then(function (bn) {
+        if (bn && bn.data) { mode = 'banned'; showMessage(t('banT'), t('banD', { name: bn.data.name || '' })); return 'banned'; }
+      }, function () {}).then(function (b) {
+      if (b === 'banned') return;
       return sb.from('word_players').select('id,name,pearls,streak,last_play,created_at,farm').order('created_at').then(function (pr) {
         if (pr.error) throw pr.error;
         setLoad(90);
@@ -4277,6 +4320,7 @@
         var want = null; try { want = localStorage.getItem('pollan-farm-player') || localStorage.getItem('pollan-garden-player'); } catch (e) {}
         var p = players.filter(function (x) { return x.id === want; })[0] || (players.length === 1 ? players[0] : null);
         if (p) choose(p); else showWho();
+      });
       });
     });
   }).catch(function () { showMessage(t('errT'), t('errD'), true); });
