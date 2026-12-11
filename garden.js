@@ -45,7 +45,7 @@
     newWordT: '+1 Từ mới', plantNow: 'Trồng cây', allLearned: 'Bạn đã học hết từ ở khu này. Cây vẫn lớn bình thường!', plusWord: '+1 từ',
     restT: 'Nhà Bếp', restNote: 'Nấu nông sản thành món ăn. Mang món đã nấu ra Quầy Đồ Ăn ngay bên cạnh để bán, được nhiều xu hơn bán nông sản.', basketT: 'Giỏ nông sản', basketEmpty: 'Giỏ đang trống. Thu hoạch cây để có nông sản.',
     readyT: 'Món đã nấu', menuT: 'Thực đơn', cook: 'Nấu', sellN: 'Bán {n}', cooked: 'Đã nấu {dish}', sold: 'Đã bán {n} {dish}: +{c} xu', dishLocked: 'Mở ở Khu {n}',
-    boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tabBans: 'Đã chặn', banBtn: 'Chặn', unbanBtn: 'Bỏ chặn', banReason: 'Tên không phù hợp', banT: 'Tài khoản này không chơi được Nông trại', banD: 'Thầy cô đã chặn nhân vật “{name}” vì tên không phù hợp. Tài khoản vẫn dùng bình thường cho các phần khác của trang. Hãy nhờ thầy cô mở lại.', banDone: 'Đã chặn “{name}”. Tài khoản này không chơi được Nông trại cho tới khi được bỏ chặn.', banErr: 'Chưa chặn được. Thử lại nhé.', banStaff: 'Không thể chặn tài khoản admin hoặc chính bạn.', bansEmpty: 'Chưa chặn ai.', unbanDone: 'Đã bỏ chặn. Tên cũ được đổi thành một tên đơn giản; bạn ấy có thể tự đổi tên trong Cài đặt.', banBy: 'Chặn bởi {who} · {d}', banNote: 'Thầy cô: bấm Chặn (2 lần) nếu tên người chơi không phù hợp. Người bị chặn vẫn dùng tài khoản được nhưng không chơi Nông trại được.', bansNote: 'Bỏ chặn sẽ đổi tên cũ thành một tên đơn giản.', tWorth: 'Tài sản', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tLevel: 'Cấp độ', tCoins: 'Xu', lvShort: 'Cấp {n}', cefrNone: 'Chưa có', tStreak: 'Chuỗi ngày',
+    boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tabBans: 'Đã chặn', banBtn: 'Chặn', unbanBtn: 'Bỏ chặn', banReason: 'Tên không phù hợp', banT: 'Tài khoản này không chơi được Nông trại', banD: 'Thầy cô đã chặn nhân vật “{name}” vì tên không phù hợp. Tài khoản vẫn dùng bình thường cho các phần khác của trang. Hãy nhờ thầy cô mở lại.', banDone: 'Đã chặn “{name}”. Tài khoản này không chơi được Nông trại cho tới khi được bỏ chặn.', banErr: 'Chưa chặn được. Thử lại nhé.', banStaff: 'Không thể chặn tài khoản admin hoặc chính bạn.', bansEmpty: 'Chưa chặn ai.', unbanDone: 'Đã bỏ chặn. Tên cũ được đổi thành một tên đơn giản; bạn ấy có thể tự đổi tên trong Cài đặt.', banBy: 'Chặn bởi {who} · {d}', banNote: 'Thầy cô: bấm Chặn (2 lần) nếu tên người chơi không phù hợp. Người bị chặn vẫn dùng tài khoản được nhưng không chơi Nông trại được.', bansNote: 'Bỏ chặn sẽ đổi tên cũ thành một tên đơn giản.', ipaT: 'Cách phát âm (giọng Anh)', tWorth: 'Tài sản', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tLevel: 'Cấp độ', tCoins: 'Xu', lvShort: 'Cấp {n}', cefrNone: 'Chưa có', tStreak: 'Chuỗi ngày',
     visit: 'Thăm', you: 'Bạn', rankEmpty: 'Chưa có ai trên bảng.', rankErr: 'Chưa tải được bảng xếp hạng.',
     visiting: 'Nông trại của {name}', goHome: 'Về nhà',
     setT: 'Cài đặt', sound: 'Âm thanh', motion: 'Giảm chuyển động',
@@ -155,7 +155,7 @@
     newWordT: '+1 New word', plantNow: 'Plant', allLearned: 'You have learnt every word in this area. Your crop grows as usual!', plusWord: '+1 word',
     restT: 'Kitchen', restNote: 'Cook your crops into dishes. Take them to the Food stall next door: dishes sell for more coins than crops.', basketT: 'Crop basket', basketEmpty: 'The basket is empty. Harvest crops to fill it.',
     readyT: 'Ready to sell', menuT: 'Menu', cook: 'Cook', sellN: 'Sell {n}', cooked: 'Cooked {dish}', sold: 'Sold {n} {dish}: +{c} coins', dishLocked: 'Opens with Area {n}',
-    boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tabBans: 'Banned', banBtn: 'Ban', unbanBtn: 'Unban', banReason: 'Inappropriate name', banT: 'This account can’t play the Word Farm', banD: 'A teacher blocked the character “{name}” because of its name. The account still works for the rest of the site. Ask your teacher to unblock it.', banDone: 'Banned “{name}”. This account can’t play the Word Farm until it is unbanned.', banErr: 'Couldn’t ban. Please try again.', banStaff: 'Admin accounts and your own can’t be banned.', bansEmpty: 'Nobody is banned.', unbanDone: 'Unbanned. The old name was replaced with a plain one; they can rename in Settings.', banBy: 'Banned by {who} · {d}', banNote: 'Staff: tap Ban (twice) if a player’s name is inappropriate. A banned account still works but can’t play the Word Farm.', bansNote: 'Unbanning replaces the old name with a plain one.', tWorth: 'Assets', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tLevel: 'Level', tCoins: 'Coins', lvShort: 'Lv {n}', cefrNone: 'None yet', tStreak: 'Streak',
+    boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tabBans: 'Banned', banBtn: 'Ban', unbanBtn: 'Unban', banReason: 'Inappropriate name', banT: 'This account can’t play the Word Farm', banD: 'A teacher blocked the character “{name}” because of its name. The account still works for the rest of the site. Ask your teacher to unblock it.', banDone: 'Banned “{name}”. This account can’t play the Word Farm until it is unbanned.', banErr: 'Couldn’t ban. Please try again.', banStaff: 'Admin accounts and your own can’t be banned.', bansEmpty: 'Nobody is banned.', unbanDone: 'Unbanned. The old name was replaced with a plain one; they can rename in Settings.', banBy: 'Banned by {who} · {d}', banNote: 'Staff: tap Ban (twice) if a player’s name is inappropriate. A banned account still works but can’t play the Word Farm.', bansNote: 'Unbanning replaces the old name with a plain one.', ipaT: 'Pronunciation (British)', tWorth: 'Assets', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tLevel: 'Level', tCoins: 'Coins', lvShort: 'Lv {n}', cefrNone: 'None yet', tStreak: 'Streak',
     visit: 'Visit', you: 'You', rankEmpty: 'Nobody is on the board yet.', rankErr: 'Could not load the leaderboard.',
     visiting: '{name}\'s farm', goHome: 'Go home',
     setT: 'Settings', sound: 'Sound', motion: 'Reduce motion',
@@ -537,12 +537,16 @@
     g.words.forEach(function (w) {
       var id = g.level + ':' + String(w[0]).toLowerCase();
       if (WORD[id]) return;
-      var o = { id: id, en: w[0], vi: w[1], ex: w[2] || '', pos: w[3] || '', exVi: w[4] || '', cefr: LEVEL_CEFR[g.level] || AREAS[ai].cefr, area: ai, topic: topic, little: lit, pic: lit ? String(w[5] || '') : '' };
+      var o = { id: id, en: w[0], vi: w[1], ex: w[2] || '', pos: w[3] || '', exVi: w[4] || '', cefr: LEVEL_CEFR[g.level] || AREAS[ai].cefr, area: ai, topic: topic, little: lit, pic: lit ? String(w[5] || '') : '', ipa: (window.POLLAN_IPA || {})[String(w[0]).toLowerCase()] || '' };
       WORD[id] = o; topic.words.push(o); home.words.push(o); ALL.push(o);
     });
     home.topics.push(topic);
   });
   function topicName(tp) { return lang === 'en' ? tp.en : tp.vi; }
+  /* how a word is said (British IPA, ipa.js) and its level chip (A1 to C2) */
+  function ipaEl(w, cls) { return w.ipa ? h('span', { 'class': cls || 'ipa', lang: 'en', title: t('ipaT'), text: '/' + w.ipa + '/' }) : null; }
+  var LV_COL = { 'Pre-A1': '#D9548F', A1: '#2E9E44', A2: '#1F7A36', B1: '#2F6FD0', B2: '#7B4FD6', C1: '#E2781B', C2: '#D23A3A' };
+  function cefrEl(w) { return w.cefr ? h('span', { 'class': 'cefr', style: 'background:' + (LV_COL[w.cefr] || '#1F6FB2'), text: w.cefr }) : null; }
   function spellable(w) { return /^[a-z]{3,10}$/.test(w.en); }
   function need(ai) { return Math.min(40, Math.ceil(AREAS[ai].words.length / 2)); }
 
@@ -1868,7 +1872,8 @@
   function showWord(w) {
     openPanel(w.en, w.cefr, function (body) {
       body.appendChild(h('div', { 'class': 'flash' }, [w.pic ? picEl(w, 'big') : null, h('p', { 'class': 'word' }, [w.en, ' ', speakBtn(w.en)]),
-        w.pos ? h('p', { 'class': 'meta' }, [h('span', { 'class': 'pos', text: posLabel(w.pos) })]) : null, h('p', { 'class': 'meaning', text: w.vi }),
+        w.ipa ? h('p', { 'class': 'ipa-line' }, [ipaEl(w)]) : null,
+        h('p', { 'class': 'meta' }, [w.pos ? h('span', { 'class': 'pos', text: posLabel(w.pos) }) : null, cefrEl(w)]), h('p', { 'class': 'meaning', text: w.vi }),
         w.ex ? h('div', { 'class': 'example' }, [exampleNode(w), w.exVi ? h('p', { 'class': 'ex-vi', text: w.exVi }) : null]) : null]));
       speak(w.en);
     });
@@ -3334,7 +3339,7 @@
         var known = tp.words.filter(function (w) { return !!st(w); }), dueT = tp.words.filter(function (w) { return isDue(st(w)); }).length;
         var list = h('ul', { 'class': 'words-mini', hidden: true }, tp.words.map(function (w) {
           var p = st(w), tag = !p ? ['', t('tagNew')] : isDue(p) ? ['due', t('tagDue')] : p.box >= 6 ? ['done', t('tagDone')] : ['grow', t('tagGrow')];
-          return h('li', null, [speakBtn(w.en, 'say'), w.pic ? picEl(w, 'mini') : null, h('span', null, [h('span', { 'class': 'en', text: w.en }), ' ', h('span', { 'class': 'vi', text: '· ' + w.vi })]), h('span', { 'class': 'tag ' + tag[0], text: tag[1] })]);
+          return h('li', null, [speakBtn(w.en, 'say'), w.pic ? picEl(w, 'mini') : null, h('span', { 'class': 'wm-txt' }, [h('span', { 'class': 'wm-top' }, [h('span', { 'class': 'en', text: w.en }), ipaEl(w, 'ipa sm'), w.little ? null : cefrEl(w)]), h('span', { 'class': 'vi', text: w.vi })]), h('span', { 'class': 'tag ' + tag[0], text: tag[1] })]);
         }));
         var toggle = h('button', { type: 'button', 'class': 'linkish', text: t('showWords'), 'aria-expanded': 'false', onclick: function () { list.hidden = !list.hidden; toggle.textContent = list.hidden ? t('showWords') : t('hideWords'); toggle.setAttribute('aria-expanded', String(!list.hidden)); } });
         return h('li', { 'class': 'row', style: 'flex-wrap:wrap' }, [
@@ -3839,7 +3844,8 @@
       h('div', { 'class': 'flash' }, [
         w.pic ? picEl(w, 'big') : null,
         h('p', { 'class': 'word' }, [w.en, ' ', speakBtn(w.en)]),
-        h('p', { 'class': 'meta' }, [w.pos ? h('span', { 'class': 'pos', text: posLabel(w.pos) }) : null, h('span', { 'class': 'cefr', text: w.cefr })]),
+        w.ipa ? h('p', { 'class': 'ipa-line' }, [ipaEl(w)]) : null,
+        h('p', { 'class': 'meta' }, [w.pos ? h('span', { 'class': 'pos', text: posLabel(w.pos) }) : null, cefrEl(w)]),
         h('p', { 'class': 'meaning', text: w.vi }),
         w.ex ? h('div', { 'class': 'example' }, [exampleNode(w), w.exVi ? h('p', { 'class': 'ex-vi', text: w.exVi }) : null]) : null,
         plantB

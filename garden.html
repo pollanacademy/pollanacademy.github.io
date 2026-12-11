@@ -611,6 +611,14 @@
       body.no-fs .hud-tr .full-b{display:none}
       .joy{bottom:calc(.6rem + env(safe-area-inset-bottom))}
     }
+    /* pronunciation (IPA) and the A1–C2 chip on each word */
+    .ipa{font-family:"Charis SIL","Doulos SIL","Noto Sans","Segoe UI","Lucida Sans Unicode",system-ui,sans-serif;color:#5B4A8A;font-weight:500;letter-spacing:.01em}
+    .flash .ipa-line{margin:.25rem 0 0;font-size:1.15rem}
+    .words-mini .wm-txt{display:flex;flex-direction:column;min-width:0;gap:.05rem}
+    .words-mini .wm-top{display:flex;align-items:center;flex-wrap:wrap;gap:.1rem .4rem}
+    .words-mini .ipa.sm{font-size:.82rem}
+    .words-mini .cefr{padding:0 .4rem;border-radius:5px;color:#fff;font-size:.68rem;font-weight:800;line-height:1.5}
+    .words-mini .vi{font-size:.85rem}
   </style>
 </head>
 <body class="farm-page">
@@ -678,10 +686,11 @@
   <dialog id="player" aria-label="Học từ"></dialog>
 
   <script src="words.js?v=20261214a" defer></script>
+  <script src="ipa.js?v=20261223a" defer></script>
   <script src="grammar.js?v=20261217a" defer></script>
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
   <script src="farm-art.js?v=20261222a" defer></script>
-  <script src="garden.js?v=20261223h" defer></script>
+  <script src="garden.js?v=20261223i" defer></script>
 </body>
 </html>
