@@ -45,7 +45,7 @@
     newWordT: '+1 Từ mới', plantNow: 'Trồng cây', allLearned: 'Bạn đã học hết từ ở khu này. Cây vẫn lớn bình thường!', plusWord: '+1 từ',
     restT: 'Nhà Bếp', restNote: 'Nấu nông sản thành món ăn. Mang món đã nấu ra Quầy Đồ Ăn ngay bên cạnh để bán, được nhiều xu hơn bán nông sản.', basketT: 'Giỏ nông sản', basketEmpty: 'Giỏ đang trống. Thu hoạch cây để có nông sản.',
     readyT: 'Món đã nấu', menuT: 'Thực đơn', cook: 'Nấu', sellN: 'Bán {n}', cooked: 'Đã nấu {dish}', sold: 'Đã bán {n} {dish}: +{c} xu', dishLocked: 'Mở ở Khu {n}',
-    boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tabBans: 'Đã chặn', banBtn: 'Chặn', unbanBtn: 'Bỏ chặn', banReason: 'Tên không phù hợp', banT: 'Tài khoản này không chơi được Nông trại', banD: 'Thầy cô đã chặn nhân vật “{name}” vì tên không phù hợp. Tài khoản vẫn dùng bình thường cho các phần khác của trang. Hãy nhờ thầy cô mở lại.', banDone: 'Đã chặn “{name}”. Tài khoản này không chơi được Nông trại cho tới khi được bỏ chặn.', banErr: 'Chưa chặn được. Thử lại nhé.', banStaff: 'Không thể chặn tài khoản admin hoặc chính bạn.', bansEmpty: 'Chưa chặn ai.', unbanDone: 'Đã bỏ chặn. Tên cũ được đổi thành một tên đơn giản; bạn ấy có thể tự đổi tên trong Cài đặt.', banBy: 'Chặn bởi {who} · {d}', banNote: 'Thầy cô: bấm Chặn (2 lần) nếu tên người chơi không phù hợp. Người bị chặn vẫn dùng tài khoản được nhưng không chơi Nông trại được.', bansNote: 'Bỏ chặn sẽ đổi tên cũ thành một tên đơn giản.', ipaT: 'Cách phát âm (giọng Anh)', cropsHere: 'Cây trồng được ở khu này', cropsHigher: 'Cần khu cao hơn: {list}', zoneUp: 'từ Khu {n}', notHere: 'Không trồng được ở đây: {list}', noCropHere: 'Hạt trong túi không trồng được ở {area}: {list}. Mua hạt khác ở Shop Hạt Giống nhé.', tWorth: 'Tài sản', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tLevel: 'Cấp độ', tCoins: 'Xu', lvShort: 'Cấp {n}', cefrNone: 'Chưa có', tStreak: 'Chuỗi ngày',
+    boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tabBans: 'Đã chặn', labelCostume: 'Tiệm Trang Phục', skSub: 'Mua và mặc trang phục', aCostume: 'Tiệm Trang Phục', skWardT: 'Tủ đồ', skNote: 'Mua trang phục bằng xu kiếm được khi bán nông sản. Mua lần lượt từng bộ. Chỉ bộ đang mặc mới có sức mạnh.', skWardNote: 'Đổi trang phục miễn phí, bất cứ lúc nào. Tên mỗi bộ là một nghề bằng tiếng Anh.', skGoShop: 'Đến Tiệm Trang Phục', skWear: 'Mặc', skWearing: 'Đang mặc', skBuy: 'Mua', skFirst: 'Mua {name} trước', skBuyT: 'Mua trang phục', skBuyQ: 'Mua trang phục {name} với {n} xu?', skNeed: 'Bạn còn thiếu {n} xu. Bán nông sản để có thêm xu nhé.', skQuizT: 'Câu hỏi nhanh', skQuizQ: '{name} nghĩa là gì?', skQuizNo: 'Chưa đúng. {name} nghĩa là “{vi}”. Thử lại nhé!', skGotT: 'Trang phục mới!', skGot: 'Bạn đã mua và đang mặc {name} ({vi})!', skPlay: 'Chơi tiếp', skBackShop: 'Xem tiệm', skWorn: 'Đang mặc: {name}', pkT: 'Sức mạnh trang phục', pkNow: 'Bạn đang mặc {name} ({vi}).', pkNote: 'Chỉ trang phục đang mặc mới có sức mạnh (không cộng dồn). Sức mạnh không bao giờ bỏ qua hay trả lời thay câu hỏi tiếng Anh.', pkAria: 'Sức mạnh trang phục: {p}', pkHintB: 'Gợi ý: chữ cái đầu (1 lần/ngày)', pkGift: '🐉 Rồng vàng tặng bạn 1 hạt {crop} hôm nay!', pkHintLeft: 'Gợi ý hôm nay: còn 1', pkHintUsed: 'Gợi ý hôm nay: đã dùng (mai có lại)', pk_none: 'Không có (trang phục ban đầu)', pk_grow2: 'Củ cải và lúa mì lớn nhanh hơn 10%', pk_dish: 'Món ăn bán ở quầy được thêm 10% xu', pk_seedOff: 'Hạt giống ở Shop Hạt Giống rẻ hơn 10%', pk_wilt: 'Cây chịu khát thêm 1 ngày trong game trước khi héo', pk_walk: 'Đi bộ quanh nông trại nhanh hơn 20%', pk_retry: 'Trả lời sai khi thu hoạch: chỉ chờ 30 giây (thay vì 1 phút)', pk_hint: 'Mỗi ngày 1 gợi ý miễn phí (hiện chữ cái đầu của đáp án)', pk_growAll: 'Mọi cây lớn nhanh hơn 10%', pk_sell: '+10% xu khi bán nông sản', pk_xp: '+15% XP cho mọi việc, và mỗi sáng tặng 1 hạt giống ngẫu nhiên', banMenu: 'Chặn người chơi', banAskQ: 'Chặn {name}? Bạn ấy sẽ không vào Nông trại được.', moreT: 'Thêm', staffB: 'Thầy cô', cefrT: 'Trình độ {c}', cefrNoneT: 'Trình độ: chưa có', youRank: 'Bạn: #{n}', youOut: 'Bạn: chưa có hạng', rkD_level: 'Xếp theo cấp độ trong game (⭐), tính bằng điểm kinh nghiệm XP. Bằng nhau thì ai nhiều xu hơn đứng trước.', rkD_coins: 'Xếp theo số xu đang có.', rkD_words: 'Xếp theo số từ tiếng Anh đã học.', rkD_streak: 'Xếp theo số ngày chơi liên tiếp.', rkD_worth: 'Xếp theo tổng giá trị: xu + ô đất + hạt giống và cây + con vật.', rkU_level: 'XP', rkU_coins: 'xu', rkU_words: 'từ', rkU_streak: 'ngày', rkU_worth: 'xu', banBtn: 'Chặn', unbanBtn: 'Bỏ chặn', banReason: 'Tên không phù hợp', banT: 'Tài khoản này không chơi được Nông trại', banD: 'Thầy cô đã chặn nhân vật “{name}” vì tên không phù hợp. Tài khoản vẫn dùng bình thường cho các phần khác của trang. Hãy nhờ thầy cô mở lại.', banDone: 'Đã chặn “{name}”. Tài khoản này không chơi được Nông trại cho tới khi được bỏ chặn.', banErr: 'Chưa chặn được. Thử lại nhé.', banStaff: 'Không thể chặn thầy cô, admin hoặc chính bạn.', bansEmpty: 'Chưa chặn ai.', unbanDone: 'Đã bỏ chặn. Tên cũ được đổi thành một tên đơn giản; bạn ấy có thể tự đổi tên trong Cài đặt.', banBy: 'Chặn bởi {who} · {d}', banNote: 'Thầy cô: bấm ⋯ ở cuối dòng rồi chọn “Chặn người chơi” nếu tên không phù hợp. Người bị chặn vẫn dùng tài khoản được nhưng không vào Nông trại được.', bansNote: 'Bỏ chặn sẽ đổi tên cũ thành một tên đơn giản.', ipaT: 'Cách phát âm (giọng Anh)', cropsHere: 'Cây trồng được ở khu này', cropsHigher: 'Cần khu cao hơn: {list}', zoneUp: 'từ Khu {n}', notHere: 'Không trồng được ở đây: {list}', noCropHere: 'Hạt trong túi không trồng được ở {area}: {list}. Mua hạt khác ở Shop Hạt Giống nhé.', tWorth: 'Tài sản (cây, ô đất, con vật)', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tLevel: 'Cấp độ', tCoins: 'Xu', lvShort: 'Cấp {n}', cefrNone: 'Chưa có', tStreak: 'Chuỗi ngày',
     visit: 'Thăm', you: 'Bạn', rankEmpty: 'Chưa có ai trên bảng.', rankErr: 'Chưa tải được bảng xếp hạng.',
     visiting: 'Nông trại của {name}', goHome: 'Về nhà',
     setT: 'Cài đặt', sound: 'Âm thanh', motion: 'Giảm chuyển động',
@@ -155,7 +155,7 @@
     newWordT: '+1 New word', plantNow: 'Plant', allLearned: 'You have learnt every word in this area. Your crop grows as usual!', plusWord: '+1 word',
     restT: 'Kitchen', restNote: 'Cook your crops into dishes. Take them to the Food stall next door: dishes sell for more coins than crops.', basketT: 'Crop basket', basketEmpty: 'The basket is empty. Harvest crops to fill it.',
     readyT: 'Ready to sell', menuT: 'Menu', cook: 'Cook', sellN: 'Sell {n}', cooked: 'Cooked {dish}', sold: 'Sold {n} {dish}: +{c} coins', dishLocked: 'Opens with Area {n}',
-    boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tabBans: 'Banned', banBtn: 'Ban', unbanBtn: 'Unban', banReason: 'Inappropriate name', banT: 'This account can’t play the Word Farm', banD: 'A teacher blocked the character “{name}” because of its name. The account still works for the rest of the site. Ask your teacher to unblock it.', banDone: 'Banned “{name}”. This account can’t play the Word Farm until it is unbanned.', banErr: 'Couldn’t ban. Please try again.', banStaff: 'Admin accounts and your own can’t be banned.', bansEmpty: 'Nobody is banned.', unbanDone: 'Unbanned. The old name was replaced with a plain one; they can rename in Settings.', banBy: 'Banned by {who} · {d}', banNote: 'Staff: tap Ban (twice) if a player’s name is inappropriate. A banned account still works but can’t play the Word Farm.', bansNote: 'Unbanning replaces the old name with a plain one.', ipaT: 'Pronunciation (British)', cropsHere: 'Crops you can plant here', cropsHigher: 'Need a higher area: {list}', zoneUp: 'Area {n} and up', notHere: 'Can’t be planted here: {list}', noCropHere: 'The seeds in your bag can’t be planted in {area}: {list}. Buy other seeds at the Seed shop.', tWorth: 'Assets', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tLevel: 'Level', tCoins: 'Coins', lvShort: 'Lv {n}', cefrNone: 'None yet', tStreak: 'Streak',
+    boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tabBans: 'Banned', labelCostume: 'Costume Shop', skSub: 'Buy and wear costumes', aCostume: 'Costume Shop', skWardT: 'Wardrobe', skNote: 'Buy costumes with the coins you earn selling crops. Buy them one after another. Only the costume you wear gives its perk.', skWardNote: 'Change costumes for free, any time. Each costume’s name is a job in English.', skGoShop: 'Go to the Costume Shop', skWear: 'Wear', skWearing: 'Wearing', skBuy: 'Buy', skFirst: 'Buy {name} first', skBuyT: 'Buy a costume', skBuyQ: 'Buy the {name} costume for {n} coins?', skNeed: 'You need {n} more coins. Sell crops to earn more.', skQuizT: 'Quick question', skQuizQ: 'What does “{name}” mean?', skQuizNo: 'Not quite. {name} means “{vi}”. Try again!', skGotT: 'New costume!', skGot: 'You bought {name} ({vi}) and you’re wearing it!', skPlay: 'Keep playing', skBackShop: 'See the shop', skWorn: 'Wearing: {name}', pkT: 'Costume perk', pkNow: 'You’re wearing {name} ({vi}).', pkNote: 'Only the costume you wear gives a perk (perks don’t add up). A perk never skips or answers an English question for you.', pkAria: 'Costume perk: {p}', pkHintB: 'Hint: first letter (1 a day)', pkGift: '🐉 The Golden Dragon gave you 1 {crop} seed today!', pkHintLeft: 'Today’s hint: 1 left', pkHintUsed: 'Today’s hint: used (back tomorrow)', pk_none: 'None (your starting outfit)', pk_grow2: 'Radish and wheat grow 10% faster', pk_dish: 'Food stall dishes sell for 10% more coins', pk_seedOff: 'Seeds in the seed shop cost 10% less', pk_wilt: 'Crops last 1 extra game day before they wilt', pk_walk: 'Walk 20% faster around the farm', pk_retry: 'After a wrong harvest answer, wait 30 seconds instead of 1 minute', pk_hint: '1 free hint a day (shows the first letter of the answer)', pk_growAll: 'All crops grow 10% faster', pk_sell: '+10% coins when selling crops', pk_xp: '+15% XP from everything, plus 1 free random seed every morning', banMenu: 'Ban player', banAskQ: 'Ban {name}? They won’t be able to enter the Farm.', moreT: 'More', staffB: 'Teacher', cefrT: 'English {c}', cefrNoneT: 'English: not yet', youRank: 'You: #{n}', youOut: 'You: no rank yet', rkD_level: 'Ranked by game level (⭐), from XP points. On a tie, more coins goes first.', rkD_coins: 'Ranked by the coins each player has now.', rkD_words: 'Ranked by English words learned.', rkD_streak: 'Ranked by days played in a row.', rkD_worth: 'Ranked by total value: coins + plots + seeds and crops + animals.', rkU_level: 'XP', rkU_coins: 'coins', rkU_words: 'words', rkU_streak: 'days', rkU_worth: 'coins', banBtn: 'Ban', unbanBtn: 'Unban', banReason: 'Inappropriate name', banT: 'This account can’t play the Word Farm', banD: 'A teacher blocked the character “{name}” because of its name. The account still works for the rest of the site. Ask your teacher to unblock it.', banDone: 'Banned “{name}”. This account can’t play the Word Farm until it is unbanned.', banErr: 'Couldn’t ban. Please try again.', banStaff: 'Teachers, admins and your own account can’t be banned.', bansEmpty: 'Nobody is banned.', unbanDone: 'Unbanned. The old name was replaced with a plain one; they can rename in Settings.', banBy: 'Banned by {who} · {d}', banNote: 'Teachers: tap ⋯ at the end of a row, then “Ban player”, if a name is inappropriate. A banned account still works but can’t enter the Farm.', bansNote: 'Unbanning replaces the old name with a plain one.', ipaT: 'Pronunciation (British)', cropsHere: 'Crops you can plant here', cropsHigher: 'Need a higher area: {list}', zoneUp: 'Area {n} and up', notHere: 'Can’t be planted here: {list}', noCropHere: 'The seeds in your bag can’t be planted in {area}: {list}. Buy other seeds at the Seed shop.', tWorth: 'Assets (crops, plots, animals)', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tLevel: 'Level', tCoins: 'Coins', lvShort: 'Lv {n}', cefrNone: 'None yet', tStreak: 'Day streak',
     visit: 'Visit', you: 'You', rankEmpty: 'Nobody is on the board yet.', rankErr: 'Could not load the leaderboard.',
     visiting: '{name}\'s farm', goHome: 'Go home',
     setT: 'Settings', sound: 'Sound', motion: 'Reduce motion',
@@ -602,6 +602,32 @@
   function lvNeed(l) { return 15 + 10 * (l - 1); }   // XP to go from level l to l + 1
   function lvInfo(xp) { var l = 1, x = xp || 0; while (l < MAX_LV && x >= lvNeed(l)) { x -= lvNeed(l); l++; } return { l: l, x: x, need: lvNeed(l) }; }
   function level(f) { f = f || farm; return lvInfo(f ? f.xp : 0).l; }
+  /* ---------- costumes (skins): bought with coins one after another; only the one being worn gives its perk ---------- */
+  var SKINS = [
+    { id: 'farmer', price: 0, en: 'Farmer', vi: 'nông dân', ic: '', perk: '' },
+    { id: 'gardener', price: 200, en: 'Gardener', vi: 'người làm vườn', ic: '🌱', perk: 'grow2' },
+    { id: 'chef', price: 400, en: 'Chef', vi: 'đầu bếp', ic: '🍲', perk: 'dish' },
+    { id: 'merchant', price: 700, en: 'Merchant', vi: 'thương nhân', ic: '🏷️', perk: 'seedOff' },
+    { id: 'scientist', price: 1000, en: 'Scientist', vi: 'nhà khoa học', ic: '🧪', perk: 'wilt' },
+    { id: 'explorer', price: 1500, en: 'Explorer', vi: 'nhà thám hiểm', ic: '👟', perk: 'walk' },
+    { id: 'knight', price: 2200, en: 'Knight', vi: 'hiệp sĩ', ic: '🛡️', perk: 'retry' },
+    { id: 'wizard', price: 3000, en: 'Wizard', vi: 'phù thuỷ', ic: '🪄', perk: 'hint' },
+    { id: 'astronaut', price: 4000, en: 'Astronaut', vi: 'phi hành gia', ic: '🚀', perk: 'growAll' },
+    { id: 'king', price: 5500, en: 'King / Queen', say: 'King or Queen', vi: 'vua / nữ hoàng', ic: '👑', perk: 'sell' },
+    { id: 'dragon', price: 7500, en: 'Golden Dragon', vi: 'rồng vàng', ic: '🐉', perk: 'xp' }
+  ];
+  var SKIN_BY = {}; SKINS.forEach(function (k, i) { k.i = i; SKIN_BY[k.id] = k; });
+  function skinOf(f) { return (f && SKIN_BY[f.skin]) || SKINS[0]; }
+  function owns(id) { return id === 'farmer' || (!!farm && (farm.skins || []).indexOf(id) >= 0); }
+  function myPerk(p) { return !!farm && skinOf(farm).perk === p; }                          // what I do: prices, walking, XP, hints
+  function farmPerk(p) { var c = cur(); return !!(c && c.farm) && skinOf(c.farm).perk === p; }   // the crops on the farm being shown
+  function growMul(def) { return farmPerk('growAll') || (farmPerk('grow2') && (def.id === 'radish' || def.id === 'wheat')) ? 0.9 : 1; }
+  function growMs(def) { return def.min * 60000 * growMul(def); }
+  function wiltMs() { return GAME_DAY * (farmPerk('wilt') ? 2 : 1); }
+  function lockMs() { return myPerk('retry') ? 30000 : LOCK_MS; }
+  function seedCost(c) { return myPerk('seedOff') ? Math.max(1, Math.floor(c.cost * 0.9)) : c.cost; }
+  function dishPrice(d) { return myPerk('dish') ? Math.round(d.price * 1.1) : d.price; }
+  function skinPerkText(k) { return k.perk ? t('pk_' + k.perk) : t('pk_none'); }
   function lvOpen(map, id) { return (map[id] || 1) <= level(); }
   function lvUnlocks(l) {
     var out = [];
@@ -644,6 +670,7 @@
   }
   function addXP(n, x, y) {
     if (!farm || mode !== 'play' || !n) return;
+    if (myPerk('xp')) { var ex = n * 0.15 + (farm.xb || 0), add = Math.floor(ex + 1e-9); farm.xb = Math.round((ex - add) * 100) / 100; n += add; }   // the dragon's +15%, fractions kept for later
     var before = level(); farm.xp = (farm.xp || 0) + n; queueFarm();
     if (x != null) floatAt(x, y, '+' + n + ' XP', '#E3D2FF');
     hudLevel();
@@ -681,7 +708,7 @@
   /* learning is required: a crop grows one stage per watering (3 stages), a crop left dry for a game day wilts,
      a wrong harvest answer locks the crop for a minute; coins come only from correct answers and harvests */
   var STAGES = 3, GAME_DAY = 12 * 60000, LOCK_MS = 60000, COIN_CHECK = 2, COIN_WATER = 2;
-  function stageLen(def) { return def.min * 60000 / STAGES; }
+  function stageLen(def) { return growMs(def) / STAGES; }
   function cropInfo(cr, now) {
     var def = cropDef(cr.c), L = stageLen(def);
     if (cr.s == null) {   // the demo farm (and crops sown before watering existed) just grow
@@ -690,7 +717,7 @@
     }
     var st0 = Math.min(STAGES, cr.s), ws = cr.ws || 0, dry = cr.dry || 0, wl = !!cr.wl, end = ws ? growEnd(ws, L) : 0;
     if (st0 < STAGES && ws && now >= end) { st0++; dry = end; ws = 0; }
-    if (st0 < STAGES && !ws && !wl && dry && now - dry >= GAME_DAY) wl = true;
+    if (st0 < STAGES && !ws && !wl && dry && now - dry >= wiltMs()) wl = true;
     return { s: st0, ws: ws, dry: dry, wl: wl, left: ws ? end - now : 0, def: def };
   }
   function settleCrop(cr) {   // write the worked-out state back before changing a crop
@@ -753,6 +780,12 @@
     if (typeof f.dr !== 'string') delete f.dr;
     if (f.little !== true) delete f.little;
     if (f.tut !== 1) delete f.tut;
+    f.skins = Array.isArray(f.skins) ? f.skins.filter(function (k, i, a) { return SKIN_BY[k] && k !== 'farmer' && a.indexOf(k) === i; }) : [];
+    if (!f.skins.length) delete f.skins;
+    if (!SKIN_BY[f.skin] || f.skin === 'farmer' || (f.skins || []).indexOf(f.skin) < 0) delete f.skin;
+    if (typeof f.hd !== 'string') delete f.hd;
+    if (typeof f.sg !== 'string') delete f.sg;
+    if (f.xb != null) { f.xb = Math.min(.99, Math.max(0, +f.xb || 0)); if (!f.xb) delete f.xb; }
     return f;
   }
   function worthOf(f, c) {
@@ -881,6 +914,7 @@
       f.plots.forEach(function (p, i) { list.push({ type: 'plot', area: f.area, i: i, key: (f.area === -2 ? 'G' : f.area < 0 ? 'L' : f.area) + '-' + i, p: p, x: p.x + p.w / 2, y: p.y + p.h / 2 + 4, r: 18 }); });
     });
     list.push({ type: 'shop', x: SP.shop.x + 34, y: SP.shop.y + SP.shop.h + 6, r: 30, box: SP.shop });
+    if (SP.costume) list.push({ type: 'costume', x: SP.costume.x + 34, y: SP.costume.y + SP.costume.h + 6, r: 30, box: SP.costume });
     list.push({ type: 'board', x: SP.board.x + 18, y: SP.board.y + SP.board.h + 6, r: 24, box: SP.board });
     list.push({ type: 'barn', x: SP.barn.x + 42, y: SP.barn.y + SP.barn.h + 6, r: 28, box: SP.barn });
     list.push({ type: 'restaurant', x: SP.restaurant.x + 42, y: SP.restaurant.y + SP.restaurant.h + 6, r: 30, box: SP.restaurant });
@@ -1494,6 +1528,7 @@
       case 'shop': return mode === 'play' && isNight() ? { label: t('aShopShut'), sub: t('shopOpens'), idle: true } : { label: t('aShop') };
       case 'truck': return { label: t('aTruck'), sub: t(truckReady() ? 'truckSubOk' : 'truckSub', { c: farm.tk.c }) };
       case 'barn': return { label: t('aBarn') };
+      case 'costume': return { label: t('aCostume'), sub: '👕 ' + t('skSub') };
       case 'board': return { label: t('aBoard') };
       case 'restaurant': return { label: t('aRest') };
       case 'stall': var nd = dishCount(); return { label: t('aStall'), sub: nd ? t('stallSub', { n: nd }) : null };
@@ -1517,6 +1552,7 @@
       case 'shop': return openShop(true);
       case 'truck': return openTruck();
       case 'barn': return openBarn();
+      case 'costume': return openCostume();
       case 'board': return openBoard('rank');
       case 'restaurant': return openRestaurant();
       case 'stall': return openStall();
@@ -1572,7 +1608,7 @@
       if (it.area === -1) body.appendChild(h('p', { 'class': 'pn-note', text: t('littleSow') }));
       if (notHere.length) body.appendChild(h('p', { 'class': 'pn-note not-here', text: '🔒 ' + t('notHere', { list: notHere.map(function (c) { return cropName(c) + ': ' + t('zoneUp', { n: c.area + 1 }); }).join('; ') }) }));
       body.appendChild(h('ul', { 'class': 'rows' }, kinds.map(function (c) {
-        return h('li', { 'class': 'row' }, [iconImg(A.icon(c.id, 'seedbag')), h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: cropName(c) }), facts([[t('sdHave'), String(farm.bag[c.id])], [t('sdTime'), fmtDur(c.min * 60000)], [t('sdSell'), t('xuN', { n: c.sell })], [t('sdProfit'), '+' + t('xuN', { n: c.sell - c.cost }), 'g']])]),
+        return h('li', { 'class': 'row' }, [iconImg(A.icon(c.id, 'seedbag')), h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: cropName(c) }), facts([[t('sdHave'), String(farm.bag[c.id])], [t('sdTime'), fmtDur(growMs(c))], [t('sdSell'), t('xuN', { n: c.sell })], [t('sdProfit'), '+' + t('xuN', { n: c.sell - seedCost(c) }), 'g']])]),
           h('button', { type: 'button', 'class': 'gbuy', text: t('plantBtn'), onclick: function () { closePanel(); sow(it, c.id); } })]);
       })));
     });
@@ -1624,7 +1660,7 @@
     grQuestion(g, (kind === 'water' ? t(wilted ? 'reviveT' : 'waterT') : t('harvT') + ' · ' + cropName(def)) + ' · ' + t('grFarmT'), function (ok, fb, q, finished) {
       grFeedback(fb, ok, q, g, finished, ok ? (kind === 'water' ? t(wilted ? 'revived' : 'watered', { n: COIN_CHECK }) : t('harvOk', { n: YIELD, crop: cropName(def) })) : 'farm');
       if (!ok) {
-        if (kind === 'harvest') { var c2 = farm.crops[it.key]; if (c2) { c2.hl = Date.now() + LOCK_MS; queueFarm(); } }
+        if (kind === 'harvest') { var c2 = farm.crops[it.key]; if (c2) { c2.hl = Date.now() + lockMs(); queueFarm(); } }
         fb.appendChild(h('div', { 'class': 'next-row' + (kind === 'water' ? ' two' : '') }, kind === 'water' ? [
           h('button', { type: 'button', 'class': 'btn btn-primary', text: t('tryAgain'), onclick: function () { farmGram(it, 'water', gg); } }),
           h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('back'), onclick: backToFarm })
@@ -1676,7 +1712,7 @@
     oneTyped(t('harvT') + ' · ' + cropName(def), w, ask, prompt, function (ok, fb) {
       noteAnswer(w, ok);
       if (!ok) {
-        var c2 = farm.crops[it.key]; if (c2) { c2.hl = Date.now() + LOCK_MS; queueFarm(); }
+        var c2 = farm.crops[it.key]; if (c2) { c2.hl = Date.now() + lockMs(); queueFarm(); }
         sfx('wrong');
         fb.appendChild(h('p', { 'class': 'feedback no' }, [t('harvNo'), h('small', { text: t('answer', { en: w.en, vi: w.vi }) })])); fb.appendChild(vocabWhy(w));
         fb.appendChild(h('div', { 'class': 'next-row' }, [h('button', { type: 'button', 'class': 'btn btn-primary', text: t('back'), onclick: backToFarm })]));
@@ -1718,7 +1754,7 @@
     onePic(t('harvT') + ' · ' + cropName(def), w, 4, function (ok, fb) {
       noteAnswer(w, ok);
       if (!ok) {
-        var c2 = farm.crops[it.key]; if (c2) { c2.hl = Date.now() + LOCK_MS; queueFarm(); }
+        var c2 = farm.crops[it.key]; if (c2) { c2.hl = Date.now() + lockMs(); queueFarm(); }
         sfx('wrong');
         fb.appendChild(h('p', { 'class': 'feedback no' }, [t('harvNo'), h('small', { text: t('answer', { en: w.en, vi: w.vi }) })])); fb.appendChild(vocabWhy(w));
         fb.appendChild(h('div', { 'class': 'next-row' }, [h('button', { type: 'button', 'class': 'btn btn-primary', text: t('back'), onclick: backToFarm })]));
@@ -1729,7 +1765,7 @@
       later(function () { backToFarm(); if (farm.crops[it.key]) harvest(it, def); }, 1200);
     });
   }
-  function sellPrice(c) { return Math.ceil(c.sell / YIELD); }
+  function sellPrice(c) { return Math.ceil(c.sell / YIELD * (myPerk('sell') ? 1.1 : 1)); }
   function sellCrop(c, n) {
     n = Math.min(n, farm.basket[c.id] || 0); if (n <= 0) return;
     farm.basket[c.id] -= n; if (!farm.basket[c.id]) delete farm.basket[c.id];
@@ -1744,7 +1780,7 @@
   }
   function buySeeds(def, n) {
     if (!lvOpen(LV_CROP, def.id)) return false;
-    var cost = def.cost * n;
+    var cost = seedCost(def) * n;
     if (!isOpen(def)) return false;
     if (coins() < cost) { sfx('wrong'); toast(t('noCoins')); return false; }
     farm.bag[def.id] = (farm.bag[def.id] || 0) + n; addCoins(-cost); sfx('buy');
@@ -1990,7 +2026,7 @@
   function dishCount() { return farm ? Object.keys(farm.dishes).reduce(function (a, k) { return a + (farm.dishes[k] || 0); }, 0) : 0; }
   function sellDish(d, one) {
     var have = farm.dishes[d.id] || 0; if (!have) return;
-    var n = one ? 1 : have, c = n * d.price, s = spotOf('stall');
+    var n = one ? 1 : have, c = n * dishPrice(d), s = spotOf('stall');
     farm.dishes[d.id] = have - n; if (!farm.dishes[d.id]) delete farm.dishes[d.id];
     farm.rest = (farm.rest || 0) + c; queueFarm();
     addCoins(c); sfx('coin'); floatAt(s.x, s.y - 54, '+' + c, '#FFE08A'); addXP(n);
@@ -2036,7 +2072,7 @@
     stepLife(dt);
     var on = live() && !busy();
     if (on) {
-      var v = inputVec(), sp = 78 * dt, moving = false;
+      var v = inputVec(), sp = 78 * dt * (myPerk('walk') ? 1.2 : 1), moving = false;
       if (v.x || v.y) { player.path = null; player.then = null; moving = moveBy(v.x * sp, v.y * sp); }
       else if (player.path && player.path.length) {
         var tgt = player.path[0], dx = tgt.x - player.x, dy = tgt.y - player.y, d = Math.hypot(dx, dy);
@@ -2473,6 +2509,7 @@
     if (truckHere() || tkOff != null) ents.push({ y: TRUCK.y, truck: tkOff || 0 });
     saplings.forEach(function (q) { if (q.x + 20 > vx && q.x - 20 < vx + vw && q.y + 10 > vy && q.y - 40 < vy + vh) ents.push({ y: q.y, sap: q }); });
     if (live()) ents.push({ y: player.y, me: true });
+    if (mode === 'visit' && visitView) ents.push({ y: A.spawn.y - 10, host: true });
     festDecor(lit).forEach(function (d) { ents.push(d); });
     lifeEnts(ents, vx, vy, vw, vh);
     if (fest === 'christmas') xmasEnts(ents, vx, vy, vw, vh);
@@ -2491,6 +2528,7 @@
       else if (e.sap) drawSapling(e.sap);
       else if (e.gate) drawGate(e.gate);
       else if (e.truck != null) drawTruck(TRUCK.x + e.truck, TRUCK.y);
+      else if (e.host) A.drawPenguin(ctx, A.spawn.x + 24, A.spawn.y - 10, 'down', calm ? 0 : Math.floor(clock * 1.5) % 2, skinOf(visitView.farm).id);   // the farm's owner waits by the door
       else if (e.a) {
         A.drawAnimal(ctx, e.a.k, snapPx(e.a.x), snapPx(e.a.y), e.a.dir, e.a.f, calm ? 0 : clock + e.a.x * .01);
         if (animalReady(e.a.rec)) {
@@ -2499,8 +2537,8 @@
           A.rect(ctx, bx - 3, by + 2, 6, 5, { chicken: '#F7EBD3', duck: '#CFE7D6', pig: '#7A5230', sheep: '#EDEAE2', cow: '#BFE3FF' }[e.a.k] || '#FFC531');
         }
       } else {
-        A.drawPenguin(ctx, snapPx(player.x), snapPx(player.y), player.dir, player.moving ? Math.floor(player.anim) % 2 : 0);
-        festHat(snapPx(player.x), snapPx(player.y), player.moving ? Math.floor(player.anim) % 2 : 0, player.dir);
+        A.drawPenguin(ctx, snapPx(player.x), snapPx(player.y), player.dir, player.moving ? Math.floor(player.anim) % 2 : 0, skinOf(farm).id);
+        if (skinOf(farm).id === 'farmer') festHat(snapPx(player.x), snapPx(player.y), player.moving ? Math.floor(player.anim) % 2 : 0, player.dir);
         if (lit > .2) {   // a small lantern in the farmer's flipper
           var lx = snapPx(player.x) + (player.dir === 'left' ? -10 : 5), ly = snapPx(player.y) - 12 + (player.moving && Math.floor(player.anim) % 2 ? 1 : 0);
           A.rect(ctx, lx + 1, ly - 2, 3, 1, '#3B3F46'); A.rect(ctx, lx, ly - 1, 5, 1, '#3B3F46'); A.rect(ctx, lx, ly, 5, 5, '#3B3F46'); A.rect(ctx, lx + 1, ly + 1, 3, 3, '#FFD86B'); A.rect(ctx, lx + 2, ly + 1, 1, 1, '#FFF7D6');
@@ -2596,8 +2634,8 @@
     if (truckHere()) { var tq = sxy(TRUCK.x, TRUCK.y - 34), tr = truckReady(); chip(tq[0], tq[1], '🚚 ' + t('aTruck') + (tr ? '  ✓' : ''), 'rgba(255,250,238,.96)', tr ? '#1A7D3D' : '#3B2A1A', tr ? '#1A7D3D' : null); }
     var SP = A.spots;
     [[SP.shop.x + 34, SP.shop.y - 6, t('labelShop')], [SP.barn.x + 42, SP.barn.y - 6, t('labelBarn')], [SP.board.x + 18, SP.board.y - 6, t('labelBoard')],
-      [SP.restaurant.x + 42, SP.restaurant.y - 6, t('labelRest')], [SP.stall.x + 22, SP.stall.y - 6, t('labelStall')],
-      [SP.house.x + 42, SP.house.y - 6, mode === 'visit' && visitView ? visitView.name : t('labelHouse')], [SG.map.x, SG.map.y - 44, '🗺️ ' + t('labelMap')]].forEach(function (l) {
+      [SP.restaurant.x + 42, SP.restaurant.y - 6, t('labelRest')], [SP.stall.x + 22, SP.stall.y - 6, t('labelStall')]].concat(SP.costume ? [[SP.costume.x + 34, SP.costume.y - 6, t('labelCostume')]] : []).concat([
+      [SP.house.x + 42, SP.house.y - 6, mode === 'visit' && visitView ? visitView.name : t('labelHouse')], [SG.map.x, SG.map.y - 44, '🗺️ ' + t('labelMap')]]).forEach(function (l) {
       if (z < 1.6 * dpr) return;   // too small to read on the whole-map view
       var p = sxy(l[0], l[1]), lw = chip(p[0], p[1], l[2], 'rgba(29,43,34,.82)', '#fff', 'rgba(29,43,34,.82)'); fixedBoxes.push([p[0] - lw[0] / 2, p[1] - lw[1] / 2, p[0] + lw[0] / 2, p[1] + lw[1] / 2]);
     });
@@ -2845,11 +2883,12 @@
   function buildHud() {
     lvStar = h('button', { type: 'button', 'class': 'lvstar', onclick: function () { if (mode === 'play') openLevel(); }, html: STAR_SVG + '<b>1</b>' });
     meBtn = h('button', { type: 'button', 'class': 'pinfo', onclick: function () { openSettings(); } });
+    perkBtn = h('button', { type: 'button', 'class': 'perk-b', onclick: function () { if (mode === 'play') openPerk(); } }); perkBtn.hidden = true;
     clockEl = h('span', { 'class': 'pill clock', role: 'img', html: ICON.sun }); lastSky = '';
     hudCoinsEl = h('span', { 'class': 'pill', title: t('coins'), html: ICON.coin + '<b>0</b><span class="visually-hidden"> ' + t('coins') + '</span>' });
     hudWordsEl = h('span', { 'class': 'pill words', title: t('words'), html: ICON.bookC + '<b>0</b><span class="visually-hidden"> ' + t('words') + '</span>' });
     hudStreakEl = h('span', { 'class': 'pill streak', title: t('streak'), html: ICON.flame + '<b>0</b><span class="visually-hidden"> ' + t('streak') + '</span>' });
-    var tl = h('div', { 'class': 'hud hud-tl' }, [h('div', { 'class': 'pme' }, [lvStar, meBtn]), clockEl, h('i', { 'class': 'brk', 'aria-hidden': 'true' }), hudCoinsEl, hudWordsEl, hudStreakEl]);
+    var tl = h('div', { 'class': 'hud hud-tl' }, [h('div', { 'class': 'pme' }, [lvStar, perkBtn, meBtn]), clockEl, h('i', { 'class': 'brk', 'aria-hidden': 'true' }), hudCoinsEl, hudWordsEl, hudStreakEl]);
     langBtn = h('button', { type: 'button', 'class': 'pill lang', 'aria-label': t('langAria'), onclick: function () { setLang(lang === 'en' ? 'vi' : 'en'); },
       html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>VN</span><span' + (lang === 'en' ? ' class="on"' : '') + '>EN</span>' });
     mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false');
@@ -3028,6 +3067,131 @@
     actBtn.classList.toggle('idle', !!d.idle);
     actBtn.hidden = !!d.idle && joyOnly && !hudEls[2].hidden;   // the joystick already says how to move
   }
+  var perkBtn = null;
+  function updPerk() {
+    if (!perkBtn) return;
+    var k = farm ? skinOf(farm) : SKINS[0];
+    perkBtn.hidden = !k.perk || mode !== 'play';
+    if (perkBtn.hidden) return;
+    perkBtn.textContent = k.ic; perkBtn.setAttribute('aria-label', t('pkAria', { p: skinPerkText(k) })); perkBtn.title = skinPerkText(k);
+  }
+  function openPerk() {
+    var k = skinOf(farm);
+    openPanel(t('pkT'), null, function (body) {
+      body.appendChild(h('div', { 'class': 'sk-ask' }, [skinPreview(k), h('div', null, [h('p', { 'class': 'confirm-q', text: t('pkNow', { name: k.en, vi: k.vi }) }),
+        h('p', { 'class': 'sk-perk big' }, [h('i', { 'aria-hidden': 'true', text: k.ic }), skinPerkText(k)]),
+        k.perk === 'hint' ? h('p', { 'class': 'pn-note', text: t(farm.hd === today() ? 'pkHintUsed' : 'pkHintLeft') }) : null])]));
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('pkNote') }));
+      body.appendChild(h('div', { 'class': 'confirm-btns' }, [h('button', { type: 'button', 'class': 'gbuy blue', text: '👕 ' + t('skWardT'), onclick: openWardrobe }), h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('close'), onclick: closePanel })]));
+    });
+  }
+  /* costume previews walk round in a circle: down, right, up, left */
+  var skinAnim = [];
+  function drawSkinPrev(c, ts) {
+    var g = c.getContext('2d'), d = calm ? 'down' : ['down', 'right', 'up', 'left'][Math.floor(ts / 1400) % 4];
+    g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height);
+    A.drawPenguin(g, 14, 33, d, calm ? 0 : Math.floor(ts / 260) % 2, c._sk);
+  }
+  function skinTick(ts) {
+    skinAnim = skinAnim.filter(function (c) { return c.isConnected; });
+    if (!skinAnim.length) return;
+    skinAnim.forEach(function (c) { drawSkinPrev(c, ts); });
+    requestAnimationFrame(skinTick);
+  }
+  function skinPreview(k) {
+    var c = h('canvas', { 'class': 'sk-prev', width: '28', height: '36', 'aria-hidden': 'true' });
+    c._sk = k.id; drawSkinPrev(c, 0);
+    if (!calm) { skinAnim.push(c); if (skinAnim.length === 1) requestAnimationFrame(skinTick); }
+    return c;
+  }
+  function skinCard(k, where) {
+    var have = owns(k.id), worn = skinOf(farm).id === k.id, prev = SKINS[k.i - 1], lockd = !have && !!prev && !owns(prev.id), btn;
+    if (worn) btn = h('button', { type: 'button', 'class': 'gbuy sk-on', disabled: true, text: '✓ ' + t('skWearing') });
+    else if (have) btn = h('button', { type: 'button', 'class': 'gbuy blue', text: t('skWear'), onclick: function () { wearSkin(k, where); } });
+    else if (lockd) btn = h('button', { type: 'button', 'class': 'gbuy sk-lock', disabled: true, text: '🔒 ' + t('skFirst', { name: prev.en }) });
+    else btn = h('button', { type: 'button', 'class': 'gbuy', text: t('skBuy') + ' · ' + t('xuN', { n: fmtNum(k.price) }), onclick: function () { askBuySkin(k); } });
+    return h('li', { 'class': 'sk-card' + (worn ? ' on' : '') + (lockd ? ' locked' : '') }, [
+      skinPreview(k),
+      h('span', { 'class': 'sk-nm' }, [h('b', { lang: 'en', text: k.en }), speakBtn(k.say || k.en, 'speak sm')]),
+      h('span', { 'class': 'sk-vi', text: k.vi }),
+      h('span', { 'class': 'sk-perk' }, [h('i', { 'aria-hidden': 'true', text: k.ic || '–' }), skinPerkText(k)]),
+      btn]);
+  }
+  function openCostume() {
+    if (!farm || mode !== 'play') return;
+    openPanel(t('labelCostume'), coinSub(), function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('skNote') }));
+      body.appendChild(h('ul', { 'class': 'sk-grid' }, SKINS.map(function (k) { return skinCard(k, 'shop'); })));
+    });
+  }
+  function openWardrobe() {
+    if (!farm || mode !== 'play') return;
+    openPanel(t('skWardT'), null, function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('skWardNote') }));
+      body.appendChild(h('ul', { 'class': 'sk-grid' }, SKINS.filter(function (k) { return owns(k.id); }).map(function (k) { return skinCard(k, 'ward'); })));
+      var sp = spotOf('costume');
+      if (sp) body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;margin-top:.8rem', text: '👕 ' + t('skGoShop'), onclick: function () { closePanel(); if (overview) setOverview(false); goUse(sp); } }));
+    });
+  }
+  function wearSkin(k, where) {
+    if (!owns(k.id)) return;
+    if (k.id === 'farmer') delete farm.skin; else farm.skin = k.id;
+    queueFarm(); sfx('plant'); updPerk(); toast(t('skWorn', { name: k.en }));
+    if (where === 'ward') openWardrobe(); else if (where === 'shop') openCostume(); else closePanel();
+    dragonGift();
+  }
+  function askBuySkin(k) {   // ask first: nothing is paid until the question about the costume's English name is right
+    var short = k.price - coins();
+    openPanel(t('skBuyT'), coinSub(), function (body) {
+      body.appendChild(h('div', { 'class': 'sk-ask' }, [skinPreview(k), h('p', { 'class': 'confirm-q', text: t('skBuyQ', { name: k.en, n: fmtNum(k.price) }) })]));
+      if (short > 0) body.appendChild(h('p', { 'class': 'pn-note warn', text: t('skNeed', { n: fmtNum(short) }) }));
+      body.appendChild(h('div', { 'class': 'confirm-btns' }, [
+        h('button', { type: 'button', 'class': 'gbuy', disabled: short > 0, text: t('skBuy'), onclick: function () { skinQuiz(k); } }),
+        h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('cancel'), onclick: openCostume })]));
+    });
+  }
+  function skinQuiz(k) {
+    var opts = shuffle([k].concat(shuffle(SKINS.filter(function (x) { return x.id !== k.id; })).slice(0, 3)));
+    openPanel(t('skQuizT'), null, function (body) {
+      var fb = h('div', { 'aria-live': 'polite' });
+      body.appendChild(h('div', { 'class': 'sk-ask' }, [skinPreview(k), h('p', { 'class': 'confirm-q' }, [t('skQuizQ', { name: k.en }), ' ', speakBtn(k.say || k.en)])]));
+      var grid = h('div', { 'class': 'sk-opts' }, opts.map(function (o) {
+        return h('button', { type: 'button', 'class': 'opt', text: o.vi, onclick: function () {
+          var ok = o.id === k.id;
+          this.classList.add(ok ? 'right' : 'wrong');
+          [].forEach.call(grid.children, function (b) { b.disabled = true; });
+          if (!ok) {
+            sfx('wrong');
+            fb.appendChild(h('p', { 'class': 'feedback no', text: t('skQuizNo', { name: k.en, vi: k.vi }) }));
+            fb.appendChild(h('div', { 'class': 'confirm-btns' }, [h('button', { type: 'button', 'class': 'gbuy', text: t('tryAgain'), onclick: function () { skinQuiz(k); } }), h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('cancel'), onclick: openCostume })]));
+            return;
+          }
+          sfx('right'); setTimeout(function () { buySkin(k); }, 500);
+        } });
+      }));
+      body.appendChild(grid); body.appendChild(fb);
+    });
+    speak(k.say || k.en);
+  }
+  function buySkin(k) {
+    var prev = SKINS[k.i - 1];
+    if (!farm || owns(k.id) || (prev && !owns(prev.id))) return openCostume();
+    if (coins() < k.price) { sfx('wrong'); toast(t('noCoins')); return openCostume(); }
+    farm.skins = (farm.skins || []).concat([k.id]); farm.skin = k.id;
+    addCoins(-k.price); queueFarm(); sfx('unlock'); updPerk();
+    openPanel(t('skGotT'), coinSub(), function (body) {
+      body.appendChild(h('div', { 'class': 'sk-ask' }, [skinPreview(k), h('div', null, [h('p', { 'class': 'confirm-q', text: t('skGot', { name: k.en, vi: k.vi }) }), h('p', { 'class': 'sk-perk big' }, [h('i', { 'aria-hidden': 'true', text: k.ic }), skinPerkText(k)])])]));
+      body.appendChild(h('div', { 'class': 'confirm-btns' }, [h('button', { type: 'button', 'class': 'gbuy', text: t('skPlay'), onclick: closePanel }), h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('skBackShop'), onclick: openCostume })]));
+    });
+    dragonGift();
+  }
+  function dragonGift() {   // the Golden Dragon's seed: once a day, while it is worn
+    if (!farm || mode !== 'play' || !myPerk('xp') || farm.sg === today()) return;
+    var ok = CROPS.filter(function (c) { return lvOpen(LV_CROP, c.id); }); if (!ok.length) return;
+    var c = ok[Math.floor(Math.random() * ok.length)];
+    farm.sg = today(); farm.bag[c.id] = (farm.bag[c.id] || 0) + 1; queueFarm();
+    setTimeout(function () { toast(t('pkGift', { crop: cropName(c) })); sfx('coin'); bumpBag(); if (typeof updBag === 'function') updBag(); }, 1200);
+  }
   function avatar(name) {
     var cols = ['#1A7D3D', '#1F6FB2', '#B4530A', '#8B3FD1', '#C21F5B', '#0E7C7B'];
     return h('span', { 'class': 'av', style: 'background:' + cols[hash(String(name)) % cols.length], text: (String(name).trim()[0] || '?').toUpperCase() });
@@ -3051,6 +3215,7 @@
   function liveStreak() { if (!me || !me.last_play) return 0; return me.last_play >= addDays(-1) ? (me.streak || 0) : 0; }
   function currentArea() { var a = 0, i; for (i = 0; i < AREAS.length; i++) if (unlocked(i)) a = i; for (i = 0; i <= a; i++) if (learnedIn(i) < AREAS[i].words.length) return i; return a; }
   function refreshHud() {
+    updPerk();
     if (!me || mode !== 'play') return;
     meBtn.textContent = ''; meBtn.appendChild(h('span', { 'class': 'nm', text: me.name })); var xb = xpBar(lvInfo(farm ? farm.xp : 0)); xpFill = xb.firstChild; xpText = xb.lastChild; meBtn.appendChild(xb); meBtn.setAttribute('aria-label', t('bSet') + ' · ' + me.name); lvEl = lvStar.querySelector('b'); hudLevel(); setTimeout(placeQuest, 0);
     hudCoins(false); hudClock();
@@ -3127,7 +3292,7 @@
     });
     hudCache = out; hudAt = now; return out;
   }
-  var DOORS = ['house', 'shop', 'barn', 'restaurant', 'stall'].map(function (k) { var b = A.spots[k]; return { x: b.x + b.w / 2 - 13, y: b.y + b.h - 26, w: 26, h: 32 }; });
+  var DOORS = ['house', 'shop', 'barn', 'restaurant', 'stall'].concat(A.spots.costume ? ['costume'] : []).map(function (k) { var b = A.spots[k]; return { x: b.x + b.w / 2 - 13, y: b.y + b.h - 26, w: 26, h: 32 }; });
   var SG = A.signs, guideHit = [], guideCache = [], PLACES = null, mapBase = null;
   var STREETS = { farm: { en: 'Farm Road', vi: 'đường Nông Trại' }, barn: { en: 'Barn Way', vi: 'đường Chuồng Trại' }, market: { en: 'Market Street', vi: 'đường Chợ' }, school: { en: 'School Road', vi: 'đường Trường Học' }, river: { en: 'River Lane', vi: 'đường Bờ Sông' } };
   var ARROW = { up: '↑', down: '↓', left: '←', right: '→' }, DIRK = { up: 'dUp', down: 'dDown', left: 'dLeft', right: 'dRight' }, CW = ['up', 'right', 'down', 'left'];
@@ -3137,8 +3302,8 @@
   function areaBoth(ai) { return ai === -2 ? both('gfT') : ai < 0 ? both('littleT') : both('zone', { n: ai + 1 }); }
   function places() {
     if (PLACES) return PLACES;
-    var SH = { house: ['Nhà', 'Home'], shop: ['Shop', 'Shop'], board: ['Bảng tin', 'Board'], barn: ['Chuồng', 'Barn'], restaurant: ['Bếp', 'Kitchen'], stall: ['Quầy ăn', 'Food stall'] };   // short names for the boards
-    PLACES = [['house', '🏠', 'labelHouse'], ['shop', '🌱', 'labelShop'], ['board', '📋', 'labelBoard'], ['barn', '🐄', 'labelBarn'], ['restaurant', '🍲', 'labelRest'], ['stall', '🥪', 'labelStall']].map(function (p) { return { id: p[0], ic: p[1], nm: both(p[2]), sh: { vi: SH[p[0]][0], en: SH[p[0]][1] }, s: spotOf(p[0]) }; });
+    var SH = { house: ['Nhà', 'Home'], shop: ['Shop', 'Shop'], board: ['Bảng tin', 'Board'], barn: ['Chuồng', 'Barn'], restaurant: ['Bếp', 'Kitchen'], stall: ['Quầy ăn', 'Food stall'], costume: ['Trang phục', 'Costumes'] };   // short names for the boards
+    PLACES = [['house', '🏠', 'labelHouse'], ['shop', '🌱', 'labelShop'], ['board', '📋', 'labelBoard'], ['barn', '🐄', 'labelBarn'], ['restaurant', '🍲', 'labelRest'], ['stall', '🥪', 'labelStall']].concat(A.spots.costume ? [['costume', '👕', 'labelCostume']] : []).map(function (p) { return { id: p[0], ic: p[1], nm: both(p[2]), sh: { vi: SH[p[0]][0], en: SH[p[0]][1] }, s: spotOf(p[0]) }; });
     A.fields.forEach(function (f) { var a = f.area; PLACES.push({ id: 'f' + a, ic: a === -2 ? '📘' : a === -1 ? '🧸' : '🌾', area: a, nm: areaBoth(a), sh: a === -2 ? { vi: 'Ngữ pháp', en: 'Grammar' } : a === -1 ? { vi: 'Trại bé', en: 'Little Farm' } : areaBoth(a), s: signOf(a), f: f }); });
     return PLACES;
   }
@@ -3259,6 +3424,7 @@
       barn: ['The barn is next to the seed shop.', B('labelBarn').vi + ' ở cạnh ' + B('labelShop').vi + '.'],
       restaurant: ['The kitchen is next to the food stall.', B('labelRest').vi + ' ở cạnh ' + B('labelStall').vi + '.'],
       stall: ['The food stall is next to the kitchen.', B('labelStall').vi + ' ở cạnh ' + B('labelRest').vi + '.'],
+      costume: ['The costume shop is by the pond, next to Market Street.', B('labelCostume').vi + ' ở cạnh hồ nước, gần đường Market Street.'],
       truck: ['The truck is in front of the seed shop.', 'Xe tải ở phía trước ' + B('labelShop').vi + '.']
     };
     if (W[id]) return { en: W[id][0], vi: W[id][1] };
@@ -3490,12 +3656,12 @@
       var upds = [];
       body.appendChild(h('ul', { 'class': 'cards' }, CROPS.map(function (c) {
         var head = [iconImg(A.icon(c.id, 'seedbag'), 56), h('span', { 'class': 't', text: cropName(c) }),
-          facts([[t('sdTime'), fmtDur(c.min * 60000)], [t('sdCost'), t('xuN', { n: c.cost })], [t('sdSell'), t('xuN', { n: c.sell })], [t('sdProfit'), '+' + t('xuN', { n: c.sell - c.cost }), 'g']], 'mid')];
+          facts([[t('sdTime'), fmtDur(growMs(c))], [t('sdCost'), t('xuN', { n: seedCost(c) })], [t('sdSell'), t('xuN', { n: c.sell })], [t('sdProfit'), '+' + t('xuN', { n: c.sell - seedCost(c) }), 'g']], 'mid')];
         if (!isOpen(c)) return h('li', { 'class': 'scard locked' }, head.concat([h('span', { 'class': 'lockb' }, [h('span', { 'class': 'lk', 'aria-hidden': 'true', text: '🔒' }), h('b', { text: t('lockedCrop', { n: c.area + 1 }) })])]));
         if (!lvOpen(LV_CROP, c.id)) return h('li', { 'class': 'scard locked' }, head.concat([h('span', { 'class': 'lockb' }, [h('span', { 'class': 'lk', 'aria-hidden': 'true', text: '🔒' }), h('b', { text: t('lvT', { n: LV_CROP[c.id] }) })])]));
         var n = 1, out = h('output', { text: '1' }), haveEl = h('span', { 'class': 'have' }), buyB;
-        function upd() { clearTimeout(buyB._st); delete buyB.dataset.sure; buyB.classList.remove('sure'); out.textContent = String(n); buyB.textContent = t('buy') + ' · ' + (c.cost * n); buyB.classList.toggle('dim', coins() < c.cost * n); haveEl.textContent = t('have', { n: farm.bag[c.id] || 0 }); haveEl.hidden = !farm.bag[c.id]; }
-        buyB = h('button', { type: 'button', 'class': 'gbuy', onclick: function () { if (coins() < c.cost * n) { sfx('wrong'); return toast(t('noCoins')); } sure(buyB, function () { if (buySeeds(c, n)) { setCoinSub(); upds.forEach(function (f) { f(); }); } }); } });
+        function upd() { clearTimeout(buyB._st); delete buyB.dataset.sure; buyB.classList.remove('sure'); out.textContent = String(n); buyB.textContent = t('buy') + ' · ' + (seedCost(c) * n); buyB.classList.toggle('dim', coins() < c.cost * n); haveEl.textContent = t('have', { n: farm.bag[c.id] || 0 }); haveEl.hidden = !farm.bag[c.id]; }
+        buyB = h('button', { type: 'button', 'class': 'gbuy', onclick: function () { if (coins() < seedCost(c) * n) { sfx('wrong'); return toast(t('noCoins')); } sure(buyB, function () { if (buySeeds(c, n)) { setCoinSub(); upds.forEach(function (f) { f(); }); } }); } });
         upds.push(upd);
         var card = h('li', { 'class': 'scard' }, head.concat([haveEl,
           h('span', { 'class': 'qty' }, [h('button', { type: 'button', 'aria-label': '−1', text: '−', onclick: function () { n = Math.max(1, n - 1); upd(); } }), out, h('button', { type: 'button', 'aria-label': '+1', text: '+', onclick: function () { n = Math.min(20, n + 1); upd(); } })]),
@@ -3566,7 +3732,7 @@
           return h('span', { 'class': 'stock' + (have >= d.need[k] ? ' ok' : '') }, [iconImg(A.icon(k, 'crop'), 22), have + '/' + d.need[k]]);
         }));
         return h('li', { 'class': 'row' + (open ? '' : ' dim'), style: 'flex-wrap:wrap' }, [iconImg(A.icon(d.id, 'dish')),
-          h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: dishName(d) }), ing, h('span', { 'class': 'chipl g', text: '+' + d.price + ' ' + t('coins') })]),
+          h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: dishName(d) }), ing, h('span', { 'class': 'chipl g', text: '+' + dishPrice(d) + ' ' + t('coins') })]),
           open ? h('button', { type: 'button', 'class': 'gbuy', disabled: !canCook(d), text: t('cook'), onclick: function () { cookAsk(d); } })
             : h('span', { 'class': 'lockb' }, [h('span', { 'class': 'lk', 'aria-hidden': 'true', text: '🔒' }), h('b', { text: t('dishLocked', { n: d.area + 1 }) })])]);
       })));
@@ -3585,10 +3751,10 @@
       body.appendChild(h('ul', { 'class': 'rows' }, ready.map(function (d) {
         var n = farm.dishes[d.id];
         return h('li', { 'class': 'row sell-row' }, [iconImg(A.icon(d.id, 'dish')),
-          h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: dishName(d) + '  × ' + n }), h('span', { 'class': 's', text: t('each', { n: d.price }) })]),
+          h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: dishName(d) + '  × ' + n }), h('span', { 'class': 's', text: t('each', { n: dishPrice(d) }) })]),
           h('span', { 'class': 'sell-btns' }, [
-            h('button', { type: 'button', 'class': 'gbuy blue', text: t('sell1', { n: d.price }), onclick: function () { sellDish(d, true); openStall(); } }),
-            n > 1 ? h('button', { type: 'button', 'class': 'gbuy', text: t('sellAll', { n: n * d.price }), onclick: function () { sure(this, function () { sellDish(d); openStall(); }); } }) : null])]);
+            h('button', { type: 'button', 'class': 'gbuy blue', text: t('sell1', { n: dishPrice(d) }), onclick: function () { sellDish(d, true); openStall(); } }),
+            n > 1 ? h('button', { type: 'button', 'class': 'gbuy', text: t('sellAll', { n: n * dishPrice(d) }), onclick: function () { sure(this, function () { sellDish(d); openStall(); }); } }) : null])]);
       })));
     });
   }
@@ -3604,6 +3770,42 @@
     return ks[0] || null;
   }
   function rankVal(r, k) { return k === 'level' ? (r.xp || 0) * 1e6 + Math.min(999999, r.coins || 0) : (r[k] || 0); }   // level: by XP, then coins
+  /* the ranking row: a round letter badge in the player's colour, with their costume in the corner */
+  var AV_COLS = ['#1A7D3D', '#1F6FB2', '#B4530A', '#8B3FD1', '#C21F5B', '#0E7C7B'], skinUrl = {};
+  function firstCh(name) { var a = Array.from(String(name || '').trim()); return (a[0] || '?').toUpperCase(); }
+  function skinSrc(sk) {
+    sk = sk || 'farmer';
+    if (!A.skinIcon) return '';
+    if (!skinUrl[sk]) { try { skinUrl[sk] = A.skinIcon(sk, 40).toDataURL(); } catch (e) { skinUrl[sk] = ''; } }
+    return skinUrl[sk];
+  }
+  function rkAvatar(name, skin) {
+    var el = h('span', { 'class': 'rk-av', 'aria-hidden': 'true', style: 'background:' + AV_COLS[hash(String(name)) % AV_COLS.length] }, [h('b', { text: firstCh(name) })]);
+    var src = skinSrc(skin);
+    if (src) { var im = new Image(); im.src = src; im.alt = ''; im.className = 'rk-skin'; el.appendChild(im); }
+    return el;
+  }
+  function rkStar(n) { return h('b', { 'class': 'lv-star', title: t('lvShort', { n: n }), 'aria-label': t('lvShort', { n: n }) }, [h('i', { 'aria-hidden': 'true', text: '★' }), h('span', { 'aria-hidden': 'true', text: String(n) })]); }
+  function cefrBadge(cf) { return h('b', { 'class': 'cefr-chip', style: 'background:' + (CEFR_CHIP[cf] || '#9A8A78'), text: cf ? t('cefrT', { c: cf }) : t('cefrNoneT') }); }
+  function staffBadge() { return h('b', { 'class': 'staff-b' }, [h('span', { 'aria-hidden': 'true', text: '🧑‍🏫' }), t('staffB')]); }
+  function rkValue(r, k) { var n = k === 'level' ? (r.xp || 0) : (r[k] || 0); return h('span', { 'class': 'rk-val' }, [h('b', { text: fmtNum(n) }), h('small', { text: t('rkU_' + k) })]); }
+  var rkMenu = null;
+  function closeRkMenu() { if (rkMenu) { if (rkMenu._btn) rkMenu._btn.setAttribute('aria-expanded', 'false'); rkMenu.remove(); rkMenu = null; } }
+  function rowMenu(btn, r) {
+    var same = rkMenu && rkMenu._btn === btn; closeRkMenu(); if (same) return;
+    rkMenu = h('div', { 'class': 'rk-menu', role: 'menu' }, [h('button', { type: 'button', role: 'menuitem', 'class': 'rk-mi', onclick: function () { closeRkMenu(); askBan(r); } }, [h('span', { 'aria-hidden': 'true', text: '🚫' }), t('banMenu')])]);
+    rkMenu._btn = btn; btn.setAttribute('aria-expanded', 'true');
+    btn.parentNode.appendChild(rkMenu);
+    rkMenu.querySelector('button').focus({ preventScroll: true });
+  }
+  panel.addEventListener('pointerdown', function (e) { if (rkMenu && !rkMenu.contains(e.target) && e.target !== rkMenu._btn) closeRkMenu(); }, true);
+  function askBan(r) {   // a clear question before anyone is banned
+    openPanel(t('banMenu'), null, function (body) {
+      body.appendChild(h('div', { 'class': 'ban-ask' }, [rkAvatar(r.name, r.skin), h('p', { 'class': 'confirm-q', text: t('banAskQ', { name: r.name }) })]));
+      var ok = h('button', { type: 'button', 'class': 'gbuy ban', text: t('banBtn'), onclick: function () { banPlayer(r, ok); } });
+      body.appendChild(h('div', { 'class': 'confirm-btns' }, [ok, h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('cancel'), onclick: function () { openBoard('rank'); } })]));
+    });
+  }
   function openBoard(tab) {
     openPanel(t('boardT'), null, function (body) {
       body.appendChild(h('div', { 'class': 'tabs big', role: 'tablist' }, [['rank', t('tabRank')], ['how', t('tabHow')]].concat(isStaffMe() && sb ? [['bans', t('tabBans')]] : []).map(function (x) {
@@ -3615,32 +3817,54 @@
       }
       if (tab === 'bans') { drawBans(body); return; }
       if (isStaffMe() && sb) body.appendChild(h('p', { 'class': 'pn-note', text: t('banNote') }));
-      var tabs = h('div', { 'class': 'tabs', role: 'tablist' }), list = h('ul', { 'class': 'rows' });
-      body.appendChild(tabs); body.appendChild(list);
-      function note(text) { list.textContent = ''; list.appendChild(h('li', { 'class': 'pn-note', text: text })); }
+      var tabs = h('div', { 'class': 'tabs rk-filters', role: 'tablist' }), desc = h('p', { 'class': 'rk-desc' }), list = h('ul', { 'class': 'rows rk-list' });
+      var pin = h('button', { type: 'button', 'class': 'rk-pin' }), io = null;
+      body.appendChild(tabs); body.appendChild(desc); body.appendChild(list); body.appendChild(pin); pin.hidden = true;
+      function note(text) { list.textContent = ''; pin.hidden = true; list.appendChild(h('li', { 'class': 'pn-note', text: text })); }
       function drawRank() {
-        tabs.textContent = '';
+        tabs.textContent = ''; closeRkMenu();
         [['level', t('tLevel')], ['coins', t('tCoins')], ['words', t('tWords')], ['streak', t('tStreak')], ['worth', t('tWorth')]].forEach(function (tb) {
-          tabs.appendChild(h('button', { type: 'button', 'class': 'tab', role: 'tab', 'aria-selected': String(rankTab === tb[0]), text: tb[1], onclick: function () { rankTab = tb[0]; drawRank(); } }));
+          var b = h('button', { type: 'button', 'class': 'tab', role: 'tab', 'aria-selected': String(rankTab === tb[0]), text: tb[1], onclick: function () { rankTab = tb[0]; drawRank(); } });
+          tabs.appendChild(b);
+          if (rankTab === tb[0]) setTimeout(function () { if (b.scrollIntoView && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = Math.max(0, b.offsetLeft - tabs.offsetLeft - 8); }, 0);
         });
+        desc.textContent = t('rkD_' + rankTab);
+        if (io) { io.disconnect(); io = null; }
         if (!rankCache) return note(t('loading'));
         if (!rankCache.length) return note(t('rankEmpty'));
         list.textContent = '';
-        var staffNow = isStaffMe() && sb;
-        rankCache.slice().sort(function (a, b) { return rankVal(b, rankTab) - rankVal(a, rankTab); }).slice(0, staffNow ? 300 : 50).forEach(function (r, i) {
-          var lvN = lvInfo(r.xp || 0).l, cf = r.cefr || null;
-          var mineRow = me && r.id === me.id;
-          var visitB = mineRow || !sb ? null : h('button', { type: 'button', 'class': 'gbuy', text: t('visit') + ' ›', onclick: function () { visit(r); } });
-          var banB = staffNow && !mineRow ? h('button', { type: 'button', 'class': 'gbuy ban', text: t('banBtn'), onclick: function () { var b = this; sure(b, function () { banPlayer(r, b); }); } }) : null;
-          list.appendChild(h('li', { 'class': 'row' + (mineRow ? ' me-row' : '') }, [
-            h('span', { 'class': 'rank' + (i < 3 ? ' r' + (i + 1) : ''), text: String(i + 1) }), avatar(r.name),
-            h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: r.name + (mineRow ? ' (' + t('you') + ')' : '') }),
-              h('span', { 'class': 's rk-sub' }, [h('b', { 'class': 'cefr-chip', style: 'background:' + (CEFR_CHIP[cf] || '#9A8A78'), text: cf || t('cefrNone') }),
-                h('span', { text: rankTab === 'level' ? fmtNum(r.coins || 0) + ' ' + t('coins') : rankTab === 'coins' ? t('lvShort', { n: lvN }) : t('lvShort', { n: lvN }) + ' · ' + fmtNum(r.coins || 0) + ' ' + t('coins') })])]),
-            h('span', { 'class': 'score', text: rankTab === 'level' ? t('lvShort', { n: lvN }) : fmtNum(r[rankTab] || 0) }),
-            banB ? h('span', { 'class': 'row-btns' }, [visitB, banB]) : visitB
-          ]));
+        var staffNow = isStaffMe() && sb, all = rankCache.slice().sort(function (a, b) { return rankVal(b, rankTab) - rankVal(a, rankTab); });
+        var shown = all.slice(0, staffNow ? 300 : 50), myRow = null, myI = -1;
+        all.forEach(function (r, i) { if (me && r.id === me.id) myI = i; });
+        shown.forEach(function (r, i) {
+          var lvN = lvInfo(r.xp || 0).l, mineRow = me && r.id === me.id;
+          var visitB = mineRow || !sb ? null : h('button', { type: 'button', 'class': 'gbuy', text: t('visit'), 'aria-label': t('visit') + ': ' + r.name, onclick: function () { visit(r); } });
+          var moreB = staffNow && !mineRow && !r.staff ? h('button', { type: 'button', 'class': 'rk-more', 'aria-label': t('moreT') + ': ' + r.name, 'aria-haspopup': 'menu', 'aria-expanded': 'false', text: '⋯', onclick: function () { rowMenu(this, r); } }) : null;
+          var li = h('li', { 'class': 'row rk-row' + (mineRow ? ' me-row' : '') + (r.staff ? ' staff-row' : '') }, [
+            h('span', { 'class': 'rank' + (i < 3 ? ' r' + (i + 1) : ''), text: String(i + 1) }), rkAvatar(r.name, r.skin),
+            h('span', { 'class': 'grow' }, [
+              h('span', { 'class': 'rk-l1' }, [h('span', { 'class': 'rk-nm', text: r.name + (mineRow ? ' (' + t('you') + ')' : '') }), rkStar(lvN)]),
+              h('span', { 'class': 'rk-l2' }, [r.staff ? staffBadge() : cefrBadge(r.cefr || null)])]),
+            rkValue(r, rankTab), visitB, moreB]);
+          if (mineRow) myRow = li;
+          list.appendChild(li);
         });
+        // my own row stays in sight at the bottom while it is scrolled away (or not in the top list at all)
+        pin.textContent = '';
+        if (myI < 0 || !me) { pin.hidden = true; return; }
+        var mr = all[myI];
+        pin.appendChild(h('b', { 'class': 'rk-pk', text: t('youRank', { n: myI + 1 }) }));
+        pin.appendChild(rkAvatar(mr.name, mr.skin));
+        pin.appendChild(h('span', { 'class': 'rk-nm', text: mr.name }));
+        pin.appendChild(rkStar(lvInfo(mr.xp || 0).l));
+        pin.appendChild(rkValue(mr, rankTab));
+        pin.onclick = function () { if (myRow) myRow.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); };
+        if (!myRow) { pin.hidden = false; return; }
+        pin.hidden = true;
+        if (window.IntersectionObserver) {
+          io = new IntersectionObserver(function (es) { es.forEach(function (e) { pin.hidden = e.isIntersecting; }); }, { root: body, threshold: .6 });
+          io.observe(myRow);
+        }
       }
       drawRank();
       if (!sb) return;
@@ -3649,7 +3873,7 @@
         if (res.error) return note(t('rankErr'));
         rankCache = (res.data || []).map(function (r) {
           // show my own row with what is on screen now, even before the last save lands
-          if (me && r.id === me.id && farm) return { id: r.id, name: me.name, worth: worthOf(farm, coins()), plots: farm.owned.length, words: totalLearned(), rest: farm.rest || 0, streak: liveStreak(), mine: true, xp: farm.xp || 0, coins: coins(), cefr: myCefr() };
+          if (me && r.id === me.id && farm) return { id: r.id, name: me.name, worth: worthOf(farm, coins()), plots: farm.owned.length, words: totalLearned(), rest: farm.rest || 0, streak: liveStreak(), mine: true, xp: farm.xp || 0, coins: coins(), cefr: myCefr(), staff: !!r.staff, skin: farm.skin || 'farmer' };
           return r;
         });
         drawRank();
@@ -3674,7 +3898,7 @@
       if (!(res.data || []).length) return list.appendChild(h('li', { 'class': 'pn-note', text: t('bansEmpty') }));
       res.data.forEach(function (b) {
         var d = b.banned_at ? new Date(b.banned_at).toLocaleDateString(lang === 'en' ? 'en-GB' : 'vi-VN') : '';
-        list.appendChild(h('li', { 'class': 'row' }, [avatar(b.name || '?'),
+        list.appendChild(h('li', { 'class': 'row rk-row' }, [rkAvatar(b.name || '?'),
           h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: b.name || '?' }), h('span', { 'class': 's', text: (b.reason ? b.reason + ' · ' : '') + t('banBy', { who: b.banned_by || '?', d: d }) })]),
           h('button', { type: 'button', 'class': 'gbuy blue', text: t('unbanBtn'), onclick: function () {
             var btn = this; sure(btn, function () {
@@ -3720,6 +3944,7 @@
           nx.length ? h('p', { 'class': 'pn-note', text: t('lvNext', { n: li.l + 1, w: nx.join(', ') }) }) : null,
           h('p', { 'class': 'pn-note', text: t('lvHow') })]));
       }
+      if (farm && mode === 'play') body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%;margin:0 0 .8rem', text: '👕 ' + t('skWardT'), onclick: openWardrobe }));
       body.appendChild(toggleRow(t('sound'), soundOn, function (v) { soundOn = v; setPref('sound', v); if (v) sfx('coin'); }));
       body.appendChild(toggleRow(t('motion'), calm, function (v) { calm = v; setPref('calm', v); }));
       if (mode === 'play' && farm) body.appendChild(toggleRow(t('littleSet'), !!farm.little, function (v) { if (v) farm.little = true; else delete farm.little; queueFarm(); refreshHud(); }));
@@ -3809,7 +4034,7 @@
       if (fresh) { statsDirty = true; queueFarm(); }
       player.x = A.spawn.x; player.y = A.spawn.y; player.dir = 'down'; player.path = null; player.then = null;
       cam.x = player.x; cam.y = player.y;
-      overlay.hidden = true; showHud(true); gbtnsEl.hidden = false; lastAct = ''; refreshHud();
+      overlay.hidden = true; showHud(true); gbtnsEl.hidden = false; lastAct = ''; refreshHud(); dragonGift();
       if (!farm.tut && totalLearned() === 0) openTutorial(); else showJoyHint();   // a new student gets the short guide first
       if (standalone && !isFull()) setFullQuiet();   // opened from the Home Screen: fill the screen
       if (!fresh && farm.seen && Date.now() - farm.seen > 10 * 60000) {
@@ -3957,7 +4182,15 @@
       inp.classList.add(ok ? 'right' : 'wrong');
       done(ok, fb);
     } }, [inp, btn]);
-    oneFrame(title, [h('div', { 'class': 'q' }, [h('p', { 'class': 'ask', text: ask })].concat(prompt)), form, h('p', { 'class': 'type-hint', text: t('pattern', { p: hint }) }), fb]);
+    var hintP = h('p', { 'class': 'type-hint', text: t('pattern', { p: hint }) }), hintB = null;
+    if (mode === 'play' && myPerk('hint') && farm.hd !== today()) hintB = h('button', { type: 'button', 'class': 'hint-b', text: '🪄 ' + t('pkHintB'), onclick: function () {
+      if (over) return;
+      farm.hd = today(); queueFarm();
+      var first = true;
+      hintP.textContent = t('pattern', { p: w.en.split('').map(function (c) { if (/[a-z]/i.test(c)) { if (first) { first = false; return c.toLowerCase(); } return '_'; } return c === ' ' ? '\u2003' : c; }).join(' ') });
+      hintB.remove(); try { inp.focus({ preventScroll: true }); } catch (e) {}
+    } });
+    oneFrame(title, [h('div', { 'class': 'q' }, [h('p', { 'class': 'ask', text: ask })].concat(prompt)), form, hintP, hintB, fb]);
     setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
   }
   function wrongBox(fb, w, retry) {

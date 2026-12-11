@@ -32,6 +32,156 @@
   };
   PENGUIN.left = PENGUIN.right.map(mirror);
 
+  /* ---------- costumes ("skins") for the penguin ----------
+     Each look is drawn as full rows: the hat rows on top, then the 10 rows of the penguin's head and body
+     (the feet rows are added below). Sprites are 16 px wide; tall hats make them taller, and the feet always
+     sit on the second-to-last row, so drawPenguin keeps the feet at (x, y). 'farmer' is the PENGUIN above. */
+  var SKINS = ['farmer', 'gardener', 'chef', 'merchant', 'scientist', 'explorer', 'knight', 'wizard', 'astronaut', 'king', 'dragon'];
+  var SPAL = {};
+  Object.keys(PAL).forEach(function (k) { SPAL[k] = PAL[k]; });
+  [['y', '#F8DE8C'], ['g', '#3FA34D'], ['G', '#2B7A38'], ['z', '#FF8FB1'], ['W', '#FFFFFF'], ['e', '#D3DAE3'], ['i', '#9AA3AE'], ['r', '#D8343D'],
+    ['n', '#8A5A35'], ['N', '#5E3B22'], ['L', '#B07A4C'], ['m', '#9A2F45'], ['M', '#6E1F31'], ['Y', '#F2C230'], ['j', '#C08A12'], ['u', '#8FDCF7'],
+    ['U', '#2C6BC4'], ['l', '#EEF3F8'], ['s', '#B8C0CA'], ['S', '#7D8794'], ['t', '#D8C08A'], ['T', '#A88C55'], ['q', '#F1E5BD'], ['v', '#7B4FC4'],
+    ['V', '#55328F'], ['a', '#BFE8FA'], ['c', '#FCEBB0'], ['C', '#EBCB72'], ['x', '#E8892B']].forEach(function (p) { SPAL[p[0]] = p[1]; });
+  var FEET = { down: ['.....oo..oo.....', '....oo....oo....'], up: ['.....oo..oo.....', '....oo....oo....'], right: ['.....oo.oo......', '....oo...oo.....'] };
+  var SKIN_ROWS = {
+    gardener: {
+      down: ['......hhhh......', '....hhyhhhhh....', '....GGGGGGzG....', 'HhhhhhhhhhhhhhhH',
+        '....kkkkkkkk....', '...kkkkkkkkkk...', '...kkwbkkbwkk...', '...kkpkookpkk...',
+        '..kkkgwwwwgkkk..', '.kkkkggggggkkkk.', '.kk.kggggggk.kk.', '....kggGGggk....', '....kGGGGGGk....', '.....kkkkkk.....'],
+      up: ['......hhhh......', '....hhhhhhhh....', '....GGGGGGGG....', 'HhhhhhhhhhhhhhhH',
+        '....kkkkkkkk....', '...kkkkkkkkkk...', '...kkkkkkkkkk...', '...kkkkkkkkkk...',
+        '..kkkkkkkkkkkk..', '.kkkkkkkkkkkkkk.', '.kk.gggGGggg.kk.', '....kkgGGgkk....', '....kkkkkkkk....', '.....kkkkkk.....'],
+      right: ['......hhhh......', '....hhyhhhhh....', '....GGGGGGzG....', 'HhhhhhhhhhhhhhhH',
+        '.....kkkkkk.....', '....kkkkkkkk....', '....kkkkkwbk....', '....kkkkkkkooo..',
+        '....kkkkgwwk....', '...kkkkkgggG....', '..gkkKkkgggG....', '...kkKkggggG....', '....kkkGGGG.....', '.....kkkkk......']
+    },
+    chef: {
+      down: ['....eWWeeWWe....', '...eWWWWWWWWe...', '...eWWWWWWWWe...', '....eWWWWWWe....', '....eWWWWWWe....',
+        '....eeeeeeee....', '...kkkkkkkkkk...', '...kkwbkkbwkk...', '...kkpkookpkk...',
+        '..kkWWWrrWWWkk..', '.kkkWWiWWiWekkk.', '.kk.WWWWWWWe.kk.', '....WWiWWiWe....', '....eWWWWWWe....', '.....kkkkkk.....'],
+      up: ['....eWWeeWWe....', '...eWWWWWWWWe...', '...eWWWWWWWWe...', '....eWWWWWWe....', '....eWWWWWWe....',
+        '....eeeeeeee....', '...kkkkkkkkkk...', '...kkkkkkkkkk...', '...kkkkkkkkkk...',
+        '..kkWWWrrWWWkk..', '.kkkWWWWWWWekkk.', '.kk.WWWWWWWe.kk.', '....WWWWWWWe....', '....eWWWWWWe....', '.....kkkkkk.....'],
+      right: ['....eWWeeWWe....', '...eWWWWWWWWe...', '...eWWWWWWWWe...', '....eWWWWWWe....', '....eWWWWWWe....',
+        '....eeeeeeee....', '....kkkkkkkk....', '....kkkkkwbk....', '....kkkkkkkooo..',
+        '....eWWWWrrW....', '...eWkWWWWWW....', '...eWkWWWiWW....', '...eWkWWWWWW....', '....eWWWiWW.....', '.....kkkkk......']
+    },
+    merchant: {
+      down: ['.....nnnnnn.....', '....nLLnnnnn....', '...NNNNNNNNNN...', '...kkkkkkkkkk...', '...kkwbkkbwkk...', '...kkpkookpkk...',
+        '..kkkmwwwwmkkk..', '.kkkmmYwwYmmkkk.', '.kk.mmmwwmmm.kk.', '....mmYwwYmm.N..', '....MMMwwMMMYYj.', '.....kkkkkk.jYj.'],
+      up: ['.....nnnnnn.....', '....nnnnnnnn....', '....NnnnnnnN....', '...kkkkkkkkkk...', '...kkkkkkkkkk...', '...kkkkkkkkkk...',
+        '..kkmmmmmmmmkk..', '.kkkmmmmmmmmkkk.', '.kk.mmmMMmmm.kk.', '.N..mmmmmmmm....', 'YYj.MMMMMMMM....', 'jYj..kkkkkk.....'],
+      right: ['......nnnnn.....', '.....nLnnnnn....', '.....nnnnnnNNN..', '....kkkkkkkk....', '....kkkkkwbk....', '....kkkkkkkooo..',
+        '....kkkkmwwk....', '...kmmmmmYwk....', '...kmkmmmmwk....', '..NkmkmmmYwk....', '.YYjMMMMMwk.....', '.jYj.kkkkk......']
+    },
+    scientist: {
+      down: ['.....kkkkkk.....', '....SluSSluS....', '...SSuuSSuuSS...', '...kkwbkkbwkk...', '...kkpkookpkk...',
+        '..kkkWUUUUWkkk..', '.kkkWWUUUUWWkkk.', '.kk.WWUUUUWW.kk.', '....WWUUUUWe....', '....WWUUUUWe....', '....eWkkkkWe....'],
+      up: ['.....kkkkkk.....', '....kkkkkkkk....', '...SSSSSSSSSS...', '...kkkkkkkkkk...', '...kkkkkkkkkk...',
+        '..kkeWWWWWWekk..', '.kkkWWWWWWWWkkk.', '.kk.WWWWWWWW.kk.', '....WeeeeeWe....', '....WWWeWWWe....', '....eWWkkWWe....'],
+      right: ['......kkkk......', '.....kkkklu.....', '....SSSSSuuk....', '....kkkkkwbk....', '....kkkkkkkooo..',
+        '....kWWWWUUk....', '...eWWWWWUUk....', '...eWkWWWUUk....', '...eWkWWWUUk....', '....eWWWWUk.....', '....eWWkkk......']
+    },
+    explorer: {
+      down: ['.......TT.......', '.....tqtttT.....', '....tqtttttT....', '....nnnnnnnn....', '..TttttttttttT..',
+        '....kkkkkkkk....', '...kkkkkkkkkk...', '...kkwbkkbwkk...', '...kkpkookpkk...',
+        '..kkkknwwnkkkk..', '.kkkkwnwwnwkkkk.', '.kk.kwnwwnwk.kk.', '....kwNwwNwk....', '....kkwwwwkk....', '.....kkkkkk.....'],
+      up: ['.......TT.......', '.....tqtttT.....', '....tqtttttT....', '....nnnnnnnn....', '..TttttttttttT..',
+        '....kkkkkkkk....', '...kkkkkkkkkk...', '...kkkkkkkkkk...', '...kkrrrrrrkk...',
+        '..kkkNNNNNNkkk..', '.kkkkNNYYNNkkkk.', '.kk.knnnnnnk.kk.', '....knnnnnnk....', '....knNNNNnk....', '.....kkkkkk.....'],
+      right: ['.......TT.......', '.....tqtttT.....', '....tqtttttT....', '....nnnnnnnn....', '..TttttttttttT..',
+        '.....kkkkkk.....', '....kkkkkkkk....', '....kkkkkwbk....', '.rrrkkkkkkkooo..',
+        '.NNNkkkkknwk....', '.nnnkkkknwwk....', '.nYnkKkkwwwk....', '.nnnkKkwwwwk....', '.NNNkkkwwwk.....', '.....kkkkk......']
+    },
+    knight: {
+      down: ['.......rr.......', '......rrrR......', '.....SssssS.....',
+        '....SlsssssS....', '...SliiiiiisS...', '...SswbkkbwsS...', '...SspkookpsS...',
+        '..kkSllssssSkk..', '.kkkSllssssSYYYY', '.kk.SllssssSYuUY', '....nnnYYnnnYUUY', '....SlsssssSjUUj', '.....kkkkkk..jj.'],
+      up: ['.......rr.......', '......Rrrr......', '.....SssssS.....',
+        '....SlsssssS....', '...SlsssssssS...', '...SlsssssssS...', '...SSsssssssS...',
+        '..kkSllssssSkk..', 'jnnjSllssssSkkk.', 'jnnjSllssssS.kk.', 'jnnjnnnnnnnn....', 'jnnjSlsssssS....', '.jj..kkkkkk.....'],
+      right: ['....rrr.........', '.....rrrR.......', '......SssS......',
+        '.....SllsssS....', '....SlsssiiS....', '....SsssswbS....', '....SSsssskooo..',
+        '....SsssslsS....', '...YYYYssllS....', '...YuUYssllS....', '...YUUYnnYnn....', '...jUUjsslS.....', '....jjkkkk......']
+    },
+    wizard: {
+      down: ['.........v......', '........vV......', '.......vvV......', '......vYvvV.....', '.....vvvvvV.....', '.....vvvYvvV....', '....YYYYYYYY....', '..VvvvvvvvvvvV..',
+        '....kkkkkkkk....', '...kkkkkkkkkk...', '...kkwbkkbwkk...', '...kkpkookpkk...',
+        '..kkvYwwwwYvkk..', '.kkkvYwwwwYvkkk.', '.kk.vYwwwwYv.kk.', '...vvYwwwwYvv...', '...vvYwwwwYvV...', '...VVVVVVVVVV...'],
+      up: ['.........v......', '........vV......', '.......vvV......', '......vvvvV.....', '.....vvvvvV.....', '.....vvvvvvV....', '....YYYYYYYY....', '..VvvvvvvvvvvV..',
+        '....kkkkkkkk....', '...kkkkkkkkkk...', '...kkkkkkkkkk...', '...kkkkkkkkkk...',
+        '..kkvvvvvvvvkk..', '.kkkvvvvvvvvkkk.', '.kk.vvvYvvvv.kk.', '...vvvvvvvvvv...', '...vvvvvvYvvV...', '...VVVVVVVVVV...'],
+      right: ['.....v..........', '.....Vv.........', '.....Vvv........', '.....VvYvv......', '.....Vvvvvv.....', '....VvvvYvvv....', '....YYYYYYYY....', '..VvvvvvvvvvvV..',
+        '.....kkkkkk.....', '....kkkkkkkk....', '....kkkkkwbk....', '....kkkkkkkooo..',
+        '....vvvvYwwk....', '...vvvvvYwwk....', '...vvkvvYwwk....', '..vvvkvvYwwk....', '..vvvvvvYwk.....', '..VVVVVVVV......']
+    },
+    astronaut: {
+      down: ['.....iWWWWi.....', '...iWWWWWWWei...',
+        '..iWaaaaaaaaei..', '..iWakkkkkklei..', '..iWkwbkkbwkei..', '..iWapkookpaei..',
+        '...iSSSSSSSSi...', '.iWWWWWWWWWWWei.', '.ii.WWrUYWWe.ii.', '....WWWWWWWe....', '....UUUUUUUU....', '.....iiiiii.....'],
+      up: ['.....iWWWWi.....', '...iWWWWWWWei...',
+        '..iWWWWWWWWWei..', '..iWWWWWWWWWei..', '..iWWWWWWWWWei..', '..iWWWWWWWWeei..',
+        '...iSSSSSSSSi...', '.iWWSssssssSWWi.', '.ii.SrsUsYsS.ii.', '....SssssssS....', '....eSSSSSSe....', '.....iiiiii.....'],
+      right: ['.....iWWWWi.....', '...iWWWWWWaai...',
+        '..iWWWWWkkaaai..', '..iWWWWWkkkkai..', '..iWWWWWkkwbai..', '..iWWWWWkkkooi..',
+        '...iSSSSSSSi....', '.SSSWWWWWWWWe...', '.SrSWiWWWWWWe...', '.SsSWiWWWWWWe...', '.SSSUUUUUUUU....', '.....iiiii......']
+    },
+    king: {
+      down: ['....Y..YY..Y....', '....YYYYYYYY....', '....jUjrrjUj....',
+        '....kkkkkkkk....', '...kkkkkkkkkk...', '...kkwbkkbwkk...', '...kkpkookpkk...',
+        '.rrWKWwwwwWKWrr.', '.kkkkwwwwwwkkkk.', 'rkkrkwwwwwwkrkkr', '.rrrkwwwwwwkrrr.', '.rrrkkwwwwkkrrr.', '.WKWWkkkkkkWWKW.'],
+      up: ['....Y..YY..Y....', '....YYYYYYYY....', '....jjjrrjjj....',
+        '....kkkkkkkk....', '...kkkkkkkkkk...', '...kkkkkkkkkk...', '...kkkkkkkkkk...',
+        '.rrWWKWWWWKWWrr.', '.rrrrrrrrrrrrrr.', '.rrrRrrrrrrRrrr.', '..rrrRrrrrRrrr..', '..rrrRrrrrRrrr..', '..WKWWWKWWWKWW..'],
+      right: ['.....Y.Y.Y......', '.....YYYYYY.....', '.....jrjjUj.....',
+        '.....kkkkkk.....', '....kkkkkkkk....', '....kkkkkwbk....', '....kkkkkkkooo..',
+        '...rWWKWWwwk....', '..rrrkkkwwwk....', '..rrrKkkwwwk....', '.rrrrKkwwwwk....', '.rrrrkkwwwk.....', '.WKWWkkkkk......']
+    },
+    dragon: {
+      down: ['...w........w...', '...ww..xx..ww...', '....jYYYYYYj....',
+        '...jYYYYYYYYj...', '.x.jYkkkkkkYj.x.', '..xjYwbkkbwYjx..', '..xjYpkookpYjx..',
+        '..jYYYccccYYYj..', '.jYYYccccccYYYj.', '.jY.YCccccCY.Yj.', '....YccccccY....', '....jYCCCCYj....', '.....jjjjjj.....'],
+      up: ['...w........w...', '...ww..xx..ww...', '....jYYYYYYj....',
+        '...jYYYYYYYYj...', '.j.jYYYxxYYYj.j.', 'jxjjYYYYYYYYjjxj', 'jxxjYYYxxYYYjxxj',
+        '.jxjYYYYYYYYjxj.', '.jjjYYYxxYYYjjj.', '.jY.YYYYYYYY.Yj.', '....YYYxxYYY....', '....jYYYYYYj....', '.....jjYYjj.....'],
+      right: ['....w...........', '....ww.xx.......', '.....jYYYYj.....',
+        '....jYYYYYYj....', '.j.jYYYYkkkk....', 'jxj.jYYYkwbk....', 'jxxjjYYYkkkooo..',
+        '.jxjjYYYYccj....', '..jjYYYYcccj....', '...jYjYYcccj....', 'x..jYjYccccj....', 'Yj..jYYcccj.....', '.YYYYjjjjj......']
+    }
+  };
+  // extra pixels over the two feet rows (a dragon's tail)
+  var SKIN_FEET = { dragon: { up: ['.......YY.......', '.......xx.......'] } };
+  function overlay(row, over) { if (!over) return row; var s = ''; for (var i = 0; i < row.length; i++) s += over[i] !== '.' ? over[i] : row[i]; return s; }
+  var SKIN_SPR = { farmer: PENGUIN };
+  SKINS.forEach(function (id) {
+    if (id === 'farmer') return;
+    var def = SKIN_ROWS[id], out = {};
+    ['down', 'up', 'right'].forEach(function (d) {
+      var ex = (SKIN_FEET[id] || {})[d] || [];
+      out[d] = FEET[d].map(function (feet) { return sprite(def[d].concat([overlay(feet, ex[0]), overlay('................', ex[1])]), SPAL); });
+    });
+    out.left = out.right.map(mirror);
+    SKIN_SPR[id] = out;
+  });
+  // a skin icon: the penguin facing down, blown up in whole pixels. Every skin uses the same scale (set by the
+  // tallest costume) and stands on the same line, so a row of shop cards or avatars matches.
+  var SKIN_MAXH = 0;
+  SKINS.forEach(function (id) { SKIN_MAXH = Math.max(SKIN_MAXH, SKIN_SPR[id].down[0].height - 1); });
+  var skinIconCache = {};
+  function skinIcon(skin, size) {
+    if (!SKIN_SPR[skin]) skin = 'farmer';
+    size = Math.max(1, Math.round(size || 64));
+    var key = skin + '|' + size;
+    if (skinIconCache[key]) return skinIconCache[key];
+    var src = SKIN_SPR[skin].down[0], sw = src.width, sh = src.height - 1,   // the last row is always empty
+      k = Math.min(size / 16, size / SKIN_MAXH); if (k >= 2) k = Math.floor(k);   // whole pixels when there is room (like fitIcon)
+    var out = cv(size, size), o = out.getContext('2d'); o.imageSmoothingEnabled = false;
+    var bx = Math.round((size - 16 * k) / 2), by = Math.round((size - SKIN_MAXH * k) / 2);
+    o.drawImage(src, 0, 0, sw, sh, bx + Math.round((16 - sw) / 2 * k), by + Math.round((SKIN_MAXH - sh) * k), Math.round(sw * k), Math.round(sh * k));
+    return (skinIconCache[key] = out);
+  }
+
   /* ---------- people: the Pollan teachers and staff who walk around the farm ----------
      o = { skin, hair, style: short|long|bob|bun|pony, shirt, shirtD, bottom, skirt, glasses, cap, scarf, apron, badge, book, broom }
      Each frame is 16 × 24 pixels; the feet are at the bottom row. */
@@ -353,6 +503,38 @@
     oval(g, 35, 30, 5, 2, '#D9D2C2'); oval(g, 35, 29, 4, 1, '#FFFFFF'); R(g, 33, 27, 2, 2, '#6CC24A'); R(g, 36, 27, 2, 2, '#E0412F');   // salad
     return c;
   }
+  function costumeShop() {   // the costume shop: a little boutique with a striped awning, a mannequin in the window and a hanging hat sign
+    var c = cv(68, 60), g = c.getContext('2d'), P = '#5E3B7E', PL = '#8A63B8', PD = '#432A5C', GL = '#DDF3FA';
+    R(g, 22, 0, 24, 1, '#3B3F46'); R(g, 22, 0, 2, 11, '#3B3F46'); R(g, 44, 0, 2, 11, '#3B3F46');   // iron frame on the roof
+    R(g, 27, 1, 1, 2, '#7D838C'); R(g, 40, 1, 1, 2, '#7D838C');                                        // chains
+    R(g, 25, 3, 18, 9, P); R(g, 26, 4, 16, 7, '#FFF1F7');                                               // the sign: a top hat
+    R(g, 31, 5, 6, 3, '#7B4FC4'); R(g, 31, 5, 1, 3, '#9B74DA'); R(g, 31, 7, 6, 1, '#F28AB8'); R(g, 29, 8, 10, 1, '#55328F');
+    R(g, 4, 14, 60, 44, '#F6E6EF');                                                                     // walls
+    for (var x = 10; x < 64; x += 6) R(g, x, 14, 1, 44, '#EBD3E0');
+    R(g, 4, 55, 60, 3, '#D9BFD0');
+    R(g, 1, 10, 66, 4, P); R(g, 1, 10, 66, 1, PL); R(g, 1, 13, 66, 1, PD);                              // roof edge
+    R(g, 2, 14, 64, 3, '#6E4A92'); R(g, 2, 16, 64, 1, PD);                                            // the striped awning
+    for (var i = 0; i < 8; i++) { var col = i % 2 ? '#F6A9CB' : '#8E5CC4'; R(g, 2 + i * 8, 17, 8, 7, col); circ(g, 6 + i * 8, 24, 3, col); R(g, 2 + i * 8, 17, 8, 1, i % 2 ? '#FFD0E3' : '#A57BD6'); }
+    [6, 43].forEach(function (wx) {                                                                     // two shop windows
+      R(g, wx, 31, 19, 21, P); R(g, wx + 2, 33, 15, 18, GL); R(g, wx + 3, 34, 1, 3, '#FFFFFF'); R(g, wx + 4, 34, 1, 1, '#FFFFFF');
+      R(g, wx - 1, 52, 21, 2, PL); R(g, wx - 1, 53, 21, 1, PD);
+    });
+    // left window: a mannequin in a pink dress and a sun hat
+    R(g, 15, 40, 1, 1, '#E2CBB4'); circ(g, 15, 37, 2, '#EAD7C4');
+    R(g, 13, 33, 5, 2, '#F2C230'); R(g, 11, 35, 9, 1, '#C99312'); R(g, 13, 34, 5, 1, '#E0569B');
+    [[41, 5], [42, 5], [43, 3], [44, 5], [45, 7], [46, 7], [47, 9], [48, 9]].forEach(function (d) { var x0 = 15 - (d[1] - 1) / 2; R(g, x0, d[0], d[1], 1, '#E0569B'); R(g, x0, d[0], 1, 1, '#F58AB8'); });
+    R(g, 14, 43, 3, 1, '#F2C230'); R(g, 15, 49, 1, 1, '#6E452A'); R(g, 13, 50, 5, 1, '#6E452A');
+    // right window: a T-shirt on a hanger and a little crown on a shelf
+    R(g, 52, 34, 1, 2, '#7D838C'); R(g, 48, 36, 9, 1, '#7D838C');
+    R(g, 46, 37, 13, 3, '#4FA3E0'); R(g, 48, 37, 9, 7, '#4FA3E0'); R(g, 46, 39, 2, 1, '#3A86C4'); R(g, 57, 39, 2, 1, '#3A86C4'); R(g, 50, 37, 5, 1, '#3A86C4'); R(g, 51, 37, 3, 1, GL);
+    R(g, 52, 40, 1, 3, '#F2C230'); R(g, 51, 41, 3, 1, '#F2C230');
+    R(g, 45, 48, 15, 1, '#8E5E38'); R(g, 49, 46, 7, 2, '#F2C230'); R(g, 49, 45, 1, 1, '#F2C230'); R(g, 52, 45, 1, 1, '#F2C230'); R(g, 55, 45, 1, 1, '#F2C230'); R(g, 52, 46, 1, 1, '#D8343D'); R(g, 49, 47, 7, 1, '#C99312');
+    // the door in the middle
+    R(g, 27, 30, 14, 28, P); R(g, 29, 32, 10, 26, '#9B6BD0'); R(g, 30, 44, 8, 12, '#8E5CC4'); R(g, 31, 34, 6, 8, GL); R(g, 32, 35, 1, 2, '#FFFFFF');
+    R(g, 36, 47, 2, 2, '#F2C230');
+    R(g, 25, 57, 18, 3, '#BDA9B6'); R(g, 25, 57, 18, 1, '#D6C6D0');                                    // door step
+    return c;
+  }
   function mill() {
     var c = cv(48, 80), g = c.getContext('2d');
     for (var y = 22; y < 78; y++) { var w = Math.round(10 + (y - 22) * .12); R(g, 24 - w, y, 2 * w, 1, y % 6 < 1 ? '#D8C9A8' : '#EFE3C8'); R(g, 24 + w - 3, y, 3, 1, '#D8C9A8'); }
@@ -377,7 +559,7 @@
     return c;
   });
 
-  var PROPS = { round: treeRound(), apple: treeRound('#E0412F'), orange: treeRound('#F28C28'), pine: treePine(), bush: bush(), bushF: bush('#FF6B8A'), bushY: bush('#FFD84D'), stall: stall(), rock: rock(true), rockS: rock(false), log: log(), stump: stump(), hay: hay(), crate: crate(), barrel: barrel(), wheelbarrow: wheelbarrow(), scarecrow: scarecrow(), mailbox: mailbox(), woodpile: woodpile(), bench: bench(), picnic: picnic(), stoneWell: stoneWell(), house: house(), barn: barn(), shop: shop(), board: board(), sign: signpost(), lamp: lamp(), well: well(), restaurant: restaurant(), mill: mill() };
+  var PROPS = { round: treeRound(), apple: treeRound('#E0412F'), orange: treeRound('#F28C28'), pine: treePine(), bush: bush(), bushF: bush('#FF6B8A'), bushY: bush('#FFD84D'), stall: stall(), rock: rock(true), rockS: rock(false), log: log(), stump: stump(), hay: hay(), crate: crate(), barrel: barrel(), wheelbarrow: wheelbarrow(), scarecrow: scarecrow(), mailbox: mailbox(), woodpile: woodpile(), bench: bench(), picnic: picnic(), stoneWell: stoneWell(), house: house(), barn: barn(), shop: shop(), board: board(), sign: signpost(), lamp: lamp(), well: well(), restaurant: restaurant(), mill: mill(), costume: costumeShop() };
 
   /* ---------- the map ---------- */
   var blocked = new Uint8Array(GW * GH), reserved = new Uint8Array(GW * GH);
@@ -407,7 +589,8 @@
     stall: { x: 14 * T + 3, y: 38 * T + 6, w: 44, h: 50 },
     paddock: { x: 31 * T - 2, y: 25 * T, w: 7 * T, h: 6 * T },
     mill: { x: 23 * T + 4, y: 36 * T, w: 48, h: 80 },
-    well: { x: 41 * T + 4, y: 38 * T, w: 30, h: 32 }
+    well: { x: 41 * T + 4, y: 38 * T, w: 30, h: 32 },
+    costume: { x: 3 * T + 8, y: 28 * T - 4, w: 68, h: 60 }
   };
   var spawn = { x: SPOTS.house.x + 42, y: SPOTS.house.y + 92 };
 
@@ -426,6 +609,7 @@
   var S = SPOTS.shop; mark(blocked, S.x + 4, S.y + 34, S.w - 8, S.h - 36);
   var RS = SPOTS.restaurant; mark(blocked, RS.x + 6, RS.y + 30, RS.w - 12, RS.h - 34);
   var FS = SPOTS.stall; mark(blocked, FS.x + 2, FS.y + 32, FS.w - 4, FS.h - 34);
+  var CS = SPOTS.costume; mark(blocked, CS.x + 4, CS.y + 34, CS.w - 8, CS.h - 36);
   var ML = SPOTS.mill; mark(blocked, ML.x + 12, ML.y + 44, ML.w - 24, ML.h - 46);
   var BD = SPOTS.board; mark(blocked, BD.x + 4, BD.y + 32, 6, 8); mark(blocked, BD.x + 27, BD.y + 32, 6, 8);
   var WL = SPOTS.well; mark(blocked, WL.x + 3, WL.y + 18, 24, 12);
@@ -438,7 +622,7 @@
     [S.x + 10, S.y + S.h - 2, 48, 6], [B.x + 28, B.y + B.h - 2, 28, 33 * T - B.y - B.h + 2],
     [RS.x + 30, RS.y + RS.h - 2, 24, 8], [RS.x + 50, RS.y + RS.h, 28 * T - RS.x - 50, 8],
     [FS.x + 12, FS.y + FS.h - 2, 20, 10], [FS.x + 12, RS.y + RS.h, RS.x + 40 - FS.x - 12, 8],
-    [B.x + B.w - 2, P.gate.y + 4, P.x - B.x - B.w + 4, 24]];
+    [B.x + B.w - 2, P.gate.y + 4, P.x - B.x - B.w + 4, 24], [CS.x + 26, CS.y + CS.h - 2, 16, 33 * T - CS.y - CS.h + 2]];
 
   /* places trees and flowers may not go (a tree's leaves reach up, so keep more room below a road) */
   ROADS.forEach(function (r) { mark(reserved, r[0] - T, r[1] - T, r[2] + 2 * T, r[3] + 2 * T + 20); });
@@ -461,6 +645,7 @@
   addProp('board', BD.x + 18, BD.y + BD.h);
   addProp('restaurant', RS.x + 42, RS.y + RS.h);
   addProp('stall', FS.x + 22, FS.y + FS.h);
+  addProp('costume', CS.x + 34, CS.y + CS.h);
   addProp('mill', ML.x + 24, ML.y + ML.h);
   addProp('well', WL.x + 15, WL.y + WL.h);
   FIELDS.forEach(function (f) { props.push({ kind: 'sign', img: PROPS.sign, x: f.sign.x, y: f.sign.y + 2, field: f.area }); });
@@ -699,10 +884,10 @@
     (ANIMAL_ART[kind] || ANIMAL_ART.chicken)(c, 0, 0, f || 0, tm || 0);
     c.restore();
   }
-  function drawPenguin(c, x, y, dir, f) {
-    var img = (PENGUIN[dir] || PENGUIN.down)[f ? 1 : 0];
+  function drawPenguin(c, x, y, dir, f, skin) {   // skin: one of SKINS (missing or unknown = 'farmer')
+    var set = SKIN_SPR[skin] || PENGUIN, img = (set[dir] || set.down)[f ? 1 : 0];
     oval(c, x, y - 1, 6, 2, 'rgba(0,0,0,.2)');
-    c.drawImage(img, x - 8, y - 16 - (f ? 1 : 0));
+    c.drawImage(img, x - (img.width >> 1), y - img.height - (f ? 1 : 0));   // feet stay at (x, y) however tall the hat is
   }
   function drawProp(c, pr, t) {
     c.drawImage(pr.img, Math.round(pr.x - pr.img.width / 2), Math.round(pr.y - pr.img.height));
@@ -756,6 +941,7 @@
     drawPlot: drawPlot, drawCrop: drawCrop, drawWilt: drawWilt, drawAnimal: drawAnimal, drawPenguin: drawPenguin, drawProp: drawProp, drawSparkles: drawSparkles,
     makePerson: makePerson, drawPerson: drawPerson, roads: ROADS, isFree: freeArea, signs: SIGNS,
     deco: { pond: POND, river: RIVER, dock: DOCK, cliff: CLIFF, fall: FALL, center: CENTER, grass: GRASS, blooms: BLOOMS },
-    icon: icon, oval: oval, rect: R
+    icon: icon, oval: oval, rect: R,
+    SKINS: SKINS, skinIcon: skinIcon
   };
 })();
