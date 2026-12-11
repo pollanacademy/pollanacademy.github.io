@@ -113,7 +113,12 @@
     .hud-br{right:.6rem;bottom:calc(.8rem + env(safe-area-inset-bottom));flex-direction:column;align-items:flex-end;gap:.55rem}
     .pill{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;padding:.2rem .7rem .2rem .45rem;border-radius:999px;background:rgba(255,250,238,.95);border:2px solid #8B5A3C;color:#3B2A1A;font-weight:700;font-size:.95rem;box-shadow:0 2px 0 rgba(60,35,15,.35)}
     .pill svg{width:22px;height:22px;flex:none}
-    .pill.me{cursor:pointer;padding-right:.85rem}
+    .pill.me{cursor:pointer;padding-right:.85rem;position:relative}
+    .pill.me .lv{position:absolute;left:21px;bottom:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#7B4FD6;color:#fff;font-size:.66rem;font-weight:800;line-height:17px;text-align:center;box-shadow:0 0 0 2px #fff}
+    .lvbox{background:#F4EEFF;border:2px solid #D9C9FA;border-radius:14px;padding:.7rem .85rem;margin-bottom:1rem}
+    .lvtop{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}.lvtop b{font-size:1.1rem;color:#4B2C93}.lvtop span{font-size:.85rem;color:#5B4A7A;font-variant-numeric:tabular-nums}
+    .lvbar{height:10px;border-radius:6px;background:#fff;border:1px solid #D9C9FA;overflow:hidden;margin:.45rem 0 .2rem}.lvbar i{display:block;height:100%;background:linear-gradient(90deg,#9C6BFF,#7B4FD6)}
+    .score.ok{color:#1A7D3D}
     .pill.me .av{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-size:.85rem}
     .pill .nm{max-width:9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .pill.pop{animation:pop .35s cubic-bezier(.34,1.56,.64,1)}
@@ -547,6 +552,6 @@
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
   <script src="farm-art.js?v=20261219a" defer></script>
-  <script src="garden.js?v=20261219b" defer></script>
+  <script src="garden.js?v=20261220a" defer></script>
 </body>
 </html>
