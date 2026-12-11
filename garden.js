@@ -52,6 +52,7 @@
       'Gieo hạt: học 1 từ mới, rồi chọn đúng nghĩa của từ đó thì hạt mới được gieo. Biển nhỏ cạnh ô đất ghi từ của ô đó.',
       'Cây chỉ lớn khi được tưới, mỗi giai đoạn tưới 1 lần: nghe từ của ô đất rồi chọn nghĩa đúng. Để cây khát quá 1 ngày trong game (12 phút ngoài đời) thì cây héo, phải trả lời đúng mới cứu được.',
       'Ngày và đêm: 1 ngày trong game là 12 phút ngoài đời. Ban đêm cây lớn chậm một nửa và cửa hàng hạt giống đóng cửa. Làm xong “Ôn tập hôm nay” thì vào nhà ngủ đến sáng.',
+      'Ngữ pháp: mỗi khu dạy các chủ điểm ngữ pháp theo thứ tự (nút Ngữ pháp). Nấu món ở Nhà Hàng phải trả lời đúng 1 câu ngữ pháp của chủ điểm đang học.',
       'Thu hoạch: gõ đúng từ của ô đất (gõ từ theo nghĩa, điền vào câu, hoặc nghe rồi gõ). Sai thì 1 phút sau mới thử lại được.',
       'Xu chỉ đến từ câu trả lời đúng và thu hoạch. Thú nuôi cũng hỏi 1 từ trước khi cho sản phẩm. Nấu nông sản ở Nhà Hàng rồi bán để được nhiều xu hơn.',
       'Mỗi ngày làm “Ôn tập hôm nay” để giữ chuỗi ngày 🔥. Từ đã học đến hạn ôn sau 1, 3, 7, 14… ngày.',
@@ -86,6 +87,11 @@
     sleepNo: 'Làm xong “Ôn tập hôm nay” rồi mới được đi ngủ.', reviewNow: 'Ôn tập ngay', morningT: 'Chào buổi sáng! {c}', zzz: 'Ngủ ngon…',
     qShopNight: 'Cửa hàng đóng cửa ban đêm: vào nhà đi ngủ hoặc chờ trời sáng', qSleep: 'Trời tối rồi: vào nhà đi ngủ cho đến sáng',
     awayT: 'Chào mừng trở lại! Đã qua {n} ngày trên nông trại, cây vẫn lớn trong lúc bạn đi vắng.', awayT0: 'Chào mừng trở lại! Cây vẫn lớn trong lúc bạn đi vắng.',
+    bGram: 'Ngữ pháp', grT: 'Ngữ pháp · Khu {n} · {cefr}', grSub: '{d}/{t} chủ điểm xong', grNote: 'Học lần lượt từng chủ điểm, từ dễ đến khó. Mỗi chủ điểm: đúng {n} câu là xong và mở chủ điểm tiếp theo. Nấu món ở Nhà Hàng cũng hỏi chủ điểm đang học.',
+    grLocked: 'Mở khóa Khu {n} trên nông trại trước đã.', grNone: 'Chưa có chủ điểm ngữ pháp cho khu này.', grRule: 'Quy tắc', grFormula: 'Công thức', grEx: 'Ví dụ', grPractise: 'Luyện tập ({d}/{n})', grReview: 'Ôn lại',
+    grNow: 'Đang học', grDoneTag: 'Xong', grLockTag: 'Chưa mở', grCookT: 'Nấu ăn · Ngữ pháp', grLessonT: 'Chủ điểm mới', grToQ: 'Trả lời 1 câu để nấu', grAsk: 'Chọn từ đúng điền vào chỗ trống',
+    grOkCook: 'Đúng rồi! Đã nấu xong {dish}. +{n} xu', grOk: 'Đúng rồi! +{n} xu', grNo: 'Chưa đúng, chưa nấu được món này.', grNoP: 'Chưa đúng.', grAns: 'Đáp án: {s}', grStep: 'Chủ điểm: {d}/{n} câu đúng', grFinished: 'Xong chủ điểm “{t}”!', grNext: 'Tiếp theo: {t}',
+    grReadRule: 'Xem lại quy tắc', grNextQ: 'Câu tiếp theo', grBackRest: 'Về Nhà Hàng', grBackBook: 'Về sổ ngữ pháp', grAllDone: 'Đã xong hết chủ điểm của khu này. Có thể luyện lại bất kỳ chủ điểm nào.', rGram: 'Ngữ pháp: {n} chủ điểm xong · Đang học: {t}', rGramAll: 'Ngữ pháp: {n} chủ điểm xong',
     unzoom: 'Về cỡ bình thường', fsT: 'Chơi toàn màn hình trên iPhone',
     fsD: 'Safari trên iPhone không cho trang web phóng to hết màn hình, nên thanh địa chỉ vẫn còn. Muốn chơi toàn màn hình thì thêm nông trại vào màn hình chính:',
     fsSteps: ['Bấm nút Chia sẻ (ô vuông có mũi tên lên) trên thanh của Safari.', 'Kéo xuống, chọn “Thêm vào MH chính” (Add to Home Screen), rồi bấm “Thêm”.', 'Mở nông trại bằng biểu tượng Pollan mới trên màn hình chính: game sẽ chiếm cả màn hình.'],
@@ -130,6 +136,7 @@
       'Sowing: learn 1 new word, then choose its meaning correctly before the seeds go in. A little sign next to each plot shows its word.',
       'Crops only grow while watered, once per growth stage: listen to the plot\'s word and choose its meaning. Leave a crop thirsty for 1 game day (12 real minutes) and it wilts until you answer its word.',
       'Day and night: one game day is 12 real minutes. At night crops grow at half speed and the seed shop is closed. After “Today\'s review” you can sleep in your house until morning.',
+      'Grammar: each area teaches grammar topics in order (the Grammar button). Cooking a dish at the restaurant needs one right answer on the topic you are learning.',
       'Harvesting: type the plot\'s word (from its meaning, into its example sentence, or from what you hear). Wrong means waiting 1 minute before trying again.',
       'Coins come only from correct answers and harvests. Animals ask a word too before they give you something. Cook crops at the restaurant and sell the dishes for more.',
       'Do “Today\'s review” every day to keep your streak 🔥. Learnt words come back after 1, 3, 7, 14… days.',
@@ -164,6 +171,11 @@
     sleepNo: 'Finish “Today\'s review” before you can sleep.', reviewNow: 'Review now', morningT: 'Good morning! {c}', zzz: 'Sleep well…',
     qShopNight: 'The shop is closed at night: sleep in your house or wait for morning', qSleep: 'It is dark: sleep in your house until morning',
     awayT: 'Welcome back! {n} farm days passed and your crops kept growing while you were away.', awayT0: 'Welcome back! Your crops kept growing while you were away.',
+    bGram: 'Grammar', grT: 'Grammar · Area {n} · {cefr}', grSub: '{d}/{t} topics done', grNote: 'Learn the topics in order, from easy to hard. Get {n} answers right in a topic to finish it and open the next one. Cooking at the restaurant also asks about the topic you are on.',
+    grLocked: 'Unlock Area {n} on the farm first.', grNone: 'No grammar topics for this area yet.', grRule: 'Rule', grFormula: 'Formula', grEx: 'Examples', grPractise: 'Practise ({d}/{n})', grReview: 'Review',
+    grNow: 'Now', grDoneTag: 'Done', grLockTag: 'Locked', grCookT: 'Cooking · Grammar', grLessonT: 'New grammar topic', grToQ: 'Answer a question to cook', grAsk: 'Choose the word that fills the gap',
+    grOkCook: 'Right! {dish} is cooked. +{n} coins', grOk: 'Right! +{n} coins', grNo: 'Not quite, so the dish is not cooked yet.', grNoP: 'Not quite.', grAns: 'Answer: {s}', grStep: 'Topic: {d}/{n} right', grFinished: 'Topic “{t}” done!', grNext: 'Next: {t}',
+    grReadRule: 'Read the rule', grNextQ: 'Next question', grBackRest: 'Back to the restaurant', grBackBook: 'Back to grammar', grAllDone: 'All topics in this area are done. Practise any of them again.', rGram: 'Grammar: {n} topics done · Now: {t}', rGramAll: 'Grammar: {n} topics done',
     unzoom: 'Back to normal size', fsT: 'Full screen on iPhone',
     fsD: 'Safari on iPhone does not let a web page fill the whole screen, so the address bar stays. To play full screen, add the farm to your Home Screen:',
     fsSteps: ['Tap the Share button (a square with an arrow pointing up) in Safari\'s bar.', 'Scroll down, choose “Add to Home Screen”, then tap “Add”.', 'Open the farm from the new Pollan icon on your Home Screen: the game fills the whole screen.'],
@@ -274,6 +286,7 @@
     shrink: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
     sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8v2.8M12 19.4v2.8M1.8 12h2.8M19.4 12h2.8M4.8 4.8l2 2M17.2 17.2l2 2M4.8 19.2l2-2M17.2 6.8l2-2" fill="none" stroke="#E39B00" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="5.2" fill="#FFC531" stroke="#E39B00" stroke-width="1.5"/></svg>',
     moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z" fill="#FFE59A" stroke="#8A6D1E" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18.2" cy="4.6" r="1.1" fill="#FFC531"/><circle cx="21" cy="8.4" r=".8" fill="#FFC531"/></svg>',
+    grammar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19 7.5 5l5 14M4.3 14h6.4"/><circle cx="17.5" cy="15.6" r="3.4"/><path d="M20.9 11.8V19"/></svg>',
     clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#FFF3C4" stroke="#B37A00" stroke-width="1.6"/><path d="M12 7v5l3.5 2" fill="none" stroke="#7A5200" stroke-width="1.8" stroke-linecap="round"/></svg>',
     sprout: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/></svg>',
     report: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v3H8z"/><path d="M8 5.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-2"/><path d="M8.5 15.5v2M12 12.5v5M15.5 10v7.5"/></svg>',
@@ -401,6 +414,17 @@
   var LEVEL_CEFR = { starters: 'A1', movers: 'A1', flyers: 'A2', ket: 'A2', pet: 'B1', b2: 'B2', c1: 'C1', c2: 'C2' };
   var POS = { n: ['danh từ', 'noun'], v: ['động từ', 'verb'], adj: ['tính từ', 'adjective'], adv: ['trạng từ', 'adverb'], phr: ['cụm từ', 'phrase'],
     prep: ['giới từ', 'preposition'], pron: ['đại từ', 'pronoun'], det: ['từ hạn định', 'determiner'], conj: ['liên từ', 'conjunction'], int: ['thán từ', 'interjection'] };
+  /* ---------- grammar: topics in grammar.js, taught in order inside each area (Khu 1 holds A1, A2 and A2+) ---------- */
+  var GR_AREA = { 'A1': 0, 'A2': 0, 'A2+': 0, 'B1': 1, 'B2': 2, 'C1': 3, 'C2': 4 }, GR_NEED = 3;
+  var GRAMMAR = [];
+  (window.POLLAN_GRAMMAR || []).forEach(function (g) {
+    var ai = GR_AREA[g.level];
+    if (ai == null || !g.topic || !g.questions || !g.questions.length) return;
+    GRAMMAR.push({ id: g.level + '|' + g.topic, level: g.level, cat: g.category || '', topic: g.topic, explain: g.explain || [], formula: g.formula || '', examples: g.examples || [],
+      qs: g.questions.filter(function (q) { return q && q.length >= 3 && String(q[0]).indexOf('___') >= 0; }), area: ai });
+  });
+  GRAMMAR = GRAMMAR.filter(function (g) { return g.qs.length; });
+  GRAMMAR.sort(function (a, b) { return a.area - b.area; });   // stable: keeps the file's order inside an area
   function posLabel(p) { var x = POS[p]; return !x ? p : lang === 'en' ? x[1] : p + ' · ' + x[0]; }
   AREAS.forEach(function (a) { a.topics = []; a.words = []; });
   var WORD = {}, ALL = [];
@@ -491,7 +515,7 @@
     queueFarm(); return true;
   }
   function plotPrice(f) { return 100 + 25 * Math.max(0, (f.owned || []).length - FREE_PLOTS); }
-  function newFarm() { return { v: 2, start: Date.now(), owned: ['0-0', '0-1', '0-2', '0-3'], crops: {}, bag: { radish: 4 }, basket: {}, dishes: {}, rest: 0, animals: [], worth: 0, acc: { r: 0, n: 0 }, hq: 0 }; }
+  function newFarm() { return { v: 2, start: Date.now(), owned: ['0-0', '0-1', '0-2', '0-3'], crops: {}, bag: { radish: 4 }, basket: {}, dishes: {}, rest: 0, animals: [], worth: 0, acc: { r: 0, n: 0 }, hq: 0, gram: {}, gseen: {} }; }
   function counts(o) {
     var out = {};
     if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { var n = Math.floor(+o[k]) || 0, k2 = OLD_CROP[k] || k; if (n > 0) out[k2] = Math.min(9999, (out[k2] || 0) + n); });
@@ -520,6 +544,8 @@
     f.rest = Math.max(0, Math.floor(+f.rest) || 0); f.start = +f.start || Date.now(); f.skip = Math.max(0, +f.skip || 0); f.seen = +f.seen || 0;
     f.animals = Array.isArray(f.animals) ? f.animals.slice(0, MAX_ANIMALS) : [];
     if (f.zt && typeof f.zt === 'object') { var zt = {}; Object.keys(f.zt).forEach(function (k) { if (/^[1-4]$/.test(k) && f.zt[k]) zt[k] = 1; }); f.zt = zt; } else delete f.zt;
+    if (f.gram && typeof f.gram === 'object') { var gm = {}; Object.keys(f.gram).forEach(function (k) { var n = Math.floor(+f.gram[k]) || 0; if (n > 0) gm[k] = Math.min(99, n); }); f.gram = gm; } else f.gram = {};
+    if (!f.gseen || typeof f.gseen !== 'object') f.gseen = {};
     f.acc = f.acc && typeof f.acc === 'object' ? { r: Math.max(0, Math.floor(+f.acc.r) || 0), n: Math.max(0, Math.floor(+f.acc.n) || 0) } : { r: 0, n: 0 };
     if (f.acc.r > f.acc.n) f.acc.r = f.acc.n;
     f.hq = Math.max(0, Math.floor(+f.hq) || 0);
@@ -1098,6 +1124,139 @@
     farm.bag[def.id] = (farm.bag[def.id] || 0) + n; addCoins(-cost); sfx('buy');
     toast(t('bought', { what: n + ' × ' + cropName(def) })); return true;
   }
+  /* grammar progress lives in the farm: gram[id] = right answers, gseen[id] = the lesson was shown */
+  function grDone(g) { return !!farm && (farm.gram[g.id] || 0) >= GR_NEED; }
+  function grNowIn(ai) {   // each open area teaches its own topics in order: the first unfinished one
+    if (!unlocked(ai)) return null;
+    for (var i = 0; i < GRAMMAR.length; i++) if (GRAMMAR[i].area === ai && !grDone(GRAMMAR[i])) return GRAMMAR[i];
+    return null;
+  }
+  function grCurrent() {   // the topic cooking asks about: the student's current area first, then any open area not finished
+    var c = grNowIn(currentArea()); if (c) return c;
+    for (var i = 0; i < AREAS.length; i++) { c = grNowIn(i); if (c) return c; }
+    return null;
+  }
+  function grOpen(g) { return unlocked(g.area) && (grDone(g) || g === grNowIn(g.area)); }
+  function grDoneCount() { return GRAMMAR.filter(grDone).length; }
+  function grPick() { var c = grCurrent(); if (c) return c; var done = GRAMMAR.filter(function (g) { return unlocked(g.area) && grDone(g); }); return done.length ? done[Math.floor(Math.random() * done.length)] : null; }
+  function grLesson(g) {   // the rule, the formula and the examples
+    var ex = (g.examples || []).filter(function (e) { return e && e[0]; });
+    return [
+      h('p', { 'class': 'gr-tags' }, [h('span', { 'class': 'chipl', text: g.level }), g.cat ? h('span', { 'class': 'chipl', text: g.cat }) : null]),
+      h('div', { 'class': 'gr-box' }, [h('p', { 'class': 'gr-h', text: t('grRule') }), g.explain[0] ? h('p', { 'class': 'gr-en', text: g.explain[0] }) : null, g.explain[1] ? h('p', { 'class': 'gr-vi', text: g.explain[1] }) : null]),
+      g.formula ? h('div', { 'class': 'gr-formula' }, [h('p', { 'class': 'gr-h', text: t('grFormula') }), h('p', { text: g.formula })]) : null,
+      ex.length ? h('div', { 'class': 'gr-box' }, [h('p', { 'class': 'gr-h', text: t('grEx') }), h('ul', { 'class': 'gr-ex' }, ex.map(function (e) {
+        return h('li', null, [speakBtn(e[0], 'say'), h('span', null, [h('b', { text: e[0] }), e[1] ? h('small', { text: e[1] }) : null])]);
+      }))]) : null
+    ];
+  }
+  function grSentence(q, fill) {   // the sentence with its gap, or with the answer in the gap
+    var parts = String(q[0]).split('___');
+    return h('p', { 'class': 'prompt gr-q' }, [parts[0], fill ? h('b', { 'class': 'gr-fill', text: q[1] }) : h('span', { 'class': 'gr-gap', text: '_____' }), parts.slice(1).join('___')]);
+  }
+  /* one grammar question; done(ok, fb, g, finishedNow) */
+  function grQuestion(g, title, done) {
+    farm.gq = farm.gq || {};
+    var k = (farm.gq[g.id] || 0) % g.qs.length, q = g.qs[k], fb = h('div', { 'aria-live': 'polite' });
+    farm.gq[g.id] = k + 1;
+    var right = String(q[1]), options = shuffle(q.slice(1).map(String).filter(function (x, i, a) { return a.indexOf(x) === i; }));
+    var opts = h('div', { 'class': 'opts' }, options.map(function (o, n) {
+      return h('button', { type: 'button', 'class': 'opt', text: (n + 1) + '. ' + o, onclick: function () {
+        opts.querySelectorAll('.opt').forEach(function (b) { b.disabled = true; });
+        var ok = o === right; this.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) opts.querySelectorAll('.opt').forEach(function (b, kk) { if (options[kk] === right) b.classList.add('right'); });
+        countAnswer(ok);
+        var before = grDone(g);
+        if (ok) { farm.gram[g.id] = Math.min(99, (farm.gram[g.id] || 0) + 1); addCoins(COIN_CHECK); sfx('right'); } else sfx('wrong');
+        queueFarm();
+        done(ok, fb, q, !before && grDone(g));
+      } });
+    }));
+    oneFrame(title, [h('div', { 'class': 'q' }, [h('p', { 'class': 'ask', text: g.topic + ' · ' + t('grAsk') }), grSentence(q)]), opts, fb]);
+    var f = opts.querySelector('.opt'); if (f) f.focus({ preventScroll: true });
+  }
+  function grFeedback(fb, ok, q, g, finished, okText) {
+    if (ok) {
+      fb.appendChild(h('p', { 'class': 'feedback ok' }, [okText, h('small', { text: t('grStep', { d: Math.min(GR_NEED, farm.gram[g.id] || 0), n: GR_NEED }) })]));
+      if (finished) { sfx('unlock'); var nx = grNowIn(g.area); fb.appendChild(h('p', { 'class': 'feedback ok' }, [t('grFinished', { t: g.topic }), nx ? h('small', { text: t('grNext', { t: nx.topic }) }) : null])); }
+    } else fb.appendChild(h('p', { 'class': 'feedback no' }, [t(okText === 'cook' ? 'grNo' : 'grNoP'), h('small', null, [t('grAns', { s: '' }), grSentence(q, true)])]));
+  }
+  /* cooking a dish needs one right answer on the grammar topic being learnt (the lesson first, the first time) */
+  function cookAsk(d) {
+    if (!canCook(d)) return;
+    var g = grPick();
+    if (!g) { cook(d); return openRestaurant(); }
+    closePanel();
+    function ask() {
+      grQuestion(g, t('grCookT'), function (ok, fb, q, finished) {
+        if (ok) cook(d);
+        grFeedback(fb, ok, q, g, finished, ok ? t('grOkCook', { dish: dishName(d).charAt(0).toUpperCase() + dishName(d).slice(1), n: COIN_CHECK }) : 'cook');
+        fb.appendChild(h('div', { 'class': 'next-row two' }, ok ? [
+          h('button', { type: 'button', 'class': 'btn btn-primary', text: t('grBackRest'), onclick: function () { backToFarm(); openRestaurant(); } }),
+          h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('back'), onclick: backToFarm })
+        ] : [
+          h('button', { type: 'button', 'class': 'btn btn-primary', text: t('tryAgain'), onclick: ask }),
+          h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('grReadRule'), onclick: function () { lesson(ask); } })
+        ]));
+        focusBtn(fb);
+      });
+    }
+    function lesson(then) {
+      farm.gseen[g.id] = 1; queueFarm();
+      var go = h('button', { type: 'button', 'class': 'btn btn-primary plant-btn', text: t('grToQ'), onclick: then });
+      oneFrame(t('grLessonT'), [h('div', { 'class': 'gr-lesson' }, [h('h3', { 'class': 'gr-title', text: g.topic })].concat(grLesson(g), [go]))]);
+      go.focus({ preventScroll: true });
+    }
+    if (!farm.gseen[g.id]) lesson(ask); else ask();
+  }
+  /* the grammar book: areas as tabs, topics in order; finished and current topics open, later ones locked */
+  function openGrammar(ai) {
+    if (mode !== 'play' || !farm) return;
+    if (ai == null) { var c = grCurrent(); ai = c ? c.area : currentArea(); }
+    var area = AREAS[ai], list = GRAMMAR.filter(function (g) { return g.area === ai; }), cur = grNowIn(ai);
+    openPanel(t('grT', { n: ai + 1, cefr: area.cefr }), t('grSub', { d: list.filter(grDone).length, t: list.length }), function (body) {
+      body.appendChild(h('div', { 'class': 'tabs', role: 'tablist' }, AREAS.map(function (a, i) {
+        return h('button', { type: 'button', 'class': 'tab', role: 'tab', 'aria-selected': String(i === ai), onclick: function () { openGrammar(i); }, text: (unlocked(i) ? '' : '🔒 ') + t('zone', { n: i + 1 }) });
+      })));
+      if (!unlocked(ai)) return body.appendChild(h('p', { 'class': 'pn-note', text: t('grLocked', { n: ai + 1 }) }));
+      if (!list.length) return body.appendChild(h('p', { 'class': 'pn-note', text: t('grNone') }));
+      body.appendChild(h('p', { 'class': 'pn-note', text: cur ? t('grNote', { n: GR_NEED }) : t('grAllDone') }));
+      var lastLv = '';
+      list.forEach(function (g) {
+        if (g.level !== lastLv) { lastLv = g.level; body.appendChild(sectionTitle(g.level)); }
+        var done = grDone(g), now = g === cur, open = done || now, n = Math.min(GR_NEED, farm.gram[g.id] || 0);
+        body.appendChild(h('button', { type: 'button', 'class': 'gr-row' + (now ? ' now' : '') + (done ? ' done' : ''), disabled: !open, onclick: function () { openTopic(g); } }, [
+          h('span', { 'class': 'gr-st', 'aria-hidden': 'true', text: done ? '✓' : now ? '▶' : '🔒' }),
+          h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: g.topic }), h('span', { 'class': 's', text: g.cat })]),
+          h('span', { 'class': 'chipl' + (done ? ' g' : ''), text: done ? t('grDoneTag') : now ? t('grNow') + ' · ' + n + '/' + GR_NEED : t('grLockTag') })
+        ]));
+      });
+      var nowRow = body.querySelector('.gr-row.now'); if (nowRow) setTimeout(function () { try { nowRow.scrollIntoView({ block: 'center' }); } catch (e) {} }, 60);
+    });
+  }
+  function openTopic(g) {
+    if (!grOpen(g)) return;
+    farm.gseen[g.id] = 1; queueFarm();
+    var n = Math.min(GR_NEED, farm.gram[g.id] || 0);
+    openPanel(g.topic, t('zone', { n: g.area + 1 }) + ' · ' + g.level, function (body) {
+      grLesson(g).forEach(function (x) { if (x) body.appendChild(x); });
+      body.appendChild(h('div', { 'class': 'two-btns', style: 'display:flex;gap:.5rem;margin-top:.8rem' }, [
+        h('button', { type: 'button', 'class': 'gbuy', text: grDone(g) ? t('grReview') : t('grPractise', { d: n, n: GR_NEED }), onclick: function () { closePanel(); practise(g); } }),
+        h('button', { type: 'button', 'class': 'btn btn-ghost', style: 'flex:1;min-height:48px', text: t('grBackBook'), onclick: function () { openGrammar(g.area); } })
+      ]));
+    });
+  }
+  function practise(g) {
+    grQuestion(g, t('bGram') + ' · ' + g.level, function (ok, fb, q, finished) {
+      grFeedback(fb, ok, q, g, finished, t('grOk', { n: COIN_CHECK }));
+      var nx = finished ? grNowIn(g.area) : g;
+      fb.appendChild(h('div', { 'class': 'next-row two' }, [
+        nx ? h('button', { type: 'button', 'class': 'btn btn-primary', text: finished ? t('grNext', { t: nx.topic }) : t('grNextQ'), onclick: function () { if (finished) { backToFarm(); openTopic(nx); } else practise(g); } }) : null,
+        h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('grBackBook'), onclick: function () { backToFarm(); openGrammar(g.area); } })
+      ]));
+      focusBtn(fb);
+    });
+  }
   function cook(d) {
     if (!canCook(d)) return;
     Object.keys(d.need).forEach(function (k) { farm.basket[k] -= d.need[k]; if (farm.basket[k] <= 0) delete farm.basket[k]; });
@@ -1555,7 +1714,7 @@
       html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>VN</span><span' + (lang === 'en' ? ' class="on"' : '') + '>EN</span>' });
     mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false');
     fullBtn = gbtn(ICON.expand, t('bFull'), function () { setFull(!isFull()); }, t('bFullL')); fullBtn.setAttribute('aria-pressed', 'false');
-    var tr = h('div', { 'class': 'hud hud-tr' }, [mapBtn, fullBtn, gbtn(ICON.report, t('bReport'), openReport, t('bReportL'))]);
+    var tr = h('div', { 'class': 'hud hud-tr' }, [mapBtn, fullBtn, gbtn(ICON.report, t('bReport'), openReport, t('bReportL')), gbtn(ICON.grammar, t('bGram'), function () { openGrammar(); })]);
     reviewBtn = gbtn(ICON.can, t('bReview'), function () {
       if (!dailyDone()) return startDaily();
       var d = dueAll(); if (d.length) startReview(d.slice(0, 15), 'review'); else toast(t('dailyAgain'));
@@ -1861,7 +2020,7 @@
         }));
         return h('li', { 'class': 'row' + (open ? '' : ' dim'), style: 'flex-wrap:wrap' }, [iconImg(A.icon(d.id, 'dish')),
           h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: dishName(d) }), ing, h('span', { 'class': 'chipl g', text: '+' + d.price + ' ' + t('coins') })]),
-          open ? h('button', { type: 'button', 'class': 'gbuy', disabled: !canCook(d), text: t('cook'), onclick: function () { cook(d); openRestaurant(); } })
+          open ? h('button', { type: 'button', 'class': 'gbuy', disabled: !canCook(d), text: t('cook'), onclick: function () { cookAsk(d); } })
             : h('span', { 'class': 'lockl', text: '🔒 ' + t('dishLocked', { n: d.area + 1 }) })]);
       })));
     });
@@ -2173,7 +2332,8 @@
       h('div', { 'class': 'rp-head' }, [h('img', { src: 'img/logo-mark-128.png', alt: '', width: '48', height: '48' }), h('div', null, [h('p', { 'class': 'rp-k', text: t('reportSub') }), h('h3', { text: t('reportT') })])]),
       h('div', { 'class': 'rp-who' }, [
         h('p', { 'class': 'rp-name' }, [h('span', { text: t('rName') + ': ' }), h('b', { text: me.name })]),
-        h('p', { 'class': 'rp-meta', text: t('rDate') + ' ' + date + ' · ' + t('rZone') + ': ' + t('zone', { n: ca + 1 }) + ' · ' + AREAS[ca].cefr })
+        h('p', { 'class': 'rp-meta', text: t('rDate') + ' ' + date + ' · ' + t('rZone') + ': ' + t('zone', { n: ca + 1 }) + ' · ' + AREAS[ca].cefr }),
+        GRAMMAR.length ? h('p', { 'class': 'rp-meta', text: grCurrent() ? t('rGram', { n: grDoneCount(), t: grCurrent().topic }) : t('rGramAll', { n: grDoneCount() }) }) : null
       ]),
       h('div', { 'class': 'rp-stats' }, [
         stat(fmtNum(totalLearned()), t('rWords'), t('rSure') + ': ' + sure),

@@ -339,6 +339,25 @@
     .scard .t{font-weight:800;color:#3B2A1A;line-height:1.2;margin-bottom:auto}   /* names stay at the top and the spare room goes under them, so prices and buttons line up across a row */
     .chips-row{display:flex;flex-wrap:wrap;justify-content:center}
     .scard .gbuy{width:100%}
+    .gr-row{display:flex;align-items:center;gap:.6rem;width:100%;min-height:56px;margin:0 0 .45rem;padding:.55rem .7rem;border-radius:12px;border:2px solid #E6D3B3;background:#fff;text-align:left;font:inherit;color:#3B2A1A;cursor:pointer}
+    .gr-row .t{display:block;font-weight:800;line-height:1.25}.gr-row .s{display:block;font-size:.8rem;color:#7A6450}
+    .gr-row.now{border-color:#3FA34D;background:#EEF8EF;box-shadow:0 0 0 2px rgba(63,163,77,.25)}
+    .gr-row.done .gr-st{color:#2F8F3E}
+    .gr-row:disabled{cursor:default;opacity:.6;background:#F6EEE0}
+    .gr-st{flex:none;width:1.6rem;text-align:center;font-weight:900}
+    .gr-tags{display:flex;gap:.35rem;flex-wrap:wrap;margin:0 0 .5rem}
+    .gr-box,.gr-formula{margin:0 0 .6rem;padding:.6rem .75rem;border-radius:12px;background:#fff;border:2px solid #E6D3B3;text-align:left}
+    .gr-formula{background:#FFF6DF;border-style:dashed;border-color:#D9B66E;font-weight:700;color:#3B2A1A}
+    .gr-h{margin:0 0 .25rem;font-size:.75rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8B5A3C}
+    .gr-en{margin:0;font-weight:600;color:#1D2B22}.gr-vi{margin:.3rem 0 0;color:#6B5440;font-size:.92rem}
+    .gr-ex{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+    .gr-ex li{display:flex;gap:.5rem;align-items:flex-start}
+    .gr-ex .say{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:#E1F3F8;color:#0E6E8C;cursor:pointer;display:grid;place-items:center}
+    .gr-ex .say svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.gr-ex b{display:block;color:#1D2B22}.gr-ex small{display:block;color:#6B5440}
+    .gr-lesson{text-align:left;max-height:62vh;overflow:auto;padding:0 .1rem}
+    .gr-title{margin:.2rem 0 .5rem;font:800 1.3rem/1.2 "Bricolage Grotesque",system-ui,sans-serif;color:#153F27}
+    .gr-q{font-size:1.15rem;line-height:1.45}.gr-gap{display:inline-block;min-width:3.5em;color:#8B5A3C;letter-spacing:.05em}.gr-fill{color:#1A7D3D}
+    .feedback .gr-q{display:inline;font-size:inherit;font-weight:600}
     .scard.locked{background:#F6EEE0;opacity:.75}
     .scard .have{position:absolute;top:.45rem;right:.45rem;padding:0 .45rem;border-radius:999px;background:#3FA34D;color:#fff;font-size:.7rem;font-weight:800}
     .lockl{font-size:.8rem;font-weight:700;color:#8B5A3C}
@@ -422,9 +441,10 @@
   <dialog id="player" aria-label="Học từ"></dialog>
 
   <script src="words.js?v=20261212a" defer></script>
+  <script src="grammar.js?v=20261213a" defer></script>
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
   <script src="farm-art.js?v=20261212c" defer></script>
-  <script src="garden.js?v=20261213c" defer></script>
+  <script src="garden.js?v=20261213d" defer></script>
 </body>
 </html>
