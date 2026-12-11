@@ -45,10 +45,10 @@
     newWordT: '+1 Từ mới', plantNow: 'Trồng cây', allLearned: 'Bạn đã học hết từ ở khu này. Cây vẫn lớn bình thường!', plusWord: '+1 từ',
     restT: 'Nhà Bếp', restNote: 'Nấu nông sản thành món ăn. Mang món đã nấu ra Quầy Đồ Ăn ngay bên cạnh để bán, được nhiều xu hơn bán nông sản.', basketT: 'Giỏ nông sản', basketEmpty: 'Giỏ đang trống. Thu hoạch cây để có nông sản.',
     readyT: 'Món đã nấu', menuT: 'Thực đơn', cook: 'Nấu', sellN: 'Bán {n}', cooked: 'Đã nấu {dish}', sold: 'Đã bán {n} {dish}: +{c} xu', dishLocked: 'Mở ở Khu {n}',
-    boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tabBans: 'Đã chặn', labelMarket: 'Chợ Phiên', mkBackB: 'Quay lại Chợ Phiên', aMarket: 'Chợ Phiên', mkSub: 'Mua bán với các bạn', mkNewSub: '{n} món mới', mkAll: 'Tất cả', mkCrops: 'Nông sản', mkDishes: 'Món ăn', mkGoods: 'Sản phẩm từ con vật', mkNote: 'Một kệ chung cho cả trường: món mới nhất ở trên. Mỗi bạn bày bán tối đa 2 món cùng lúc, mỗi món ở trên kệ 24 giờ.', mkMine: 'Bạn đang bán {n}/2', mkSell: 'Bán hàng', mkFull: 'Bạn đã bày đủ 2 món. Gỡ bớt một món hoặc chờ bán xong nhé.', mkEmpty: 'Kệ đang trống. Hãy là người bán đầu tiên!', mkEmptyCat: 'Chưa có món nào loại này.', mkMineTag: 'Của bạn', mkBuy: 'Mua', mkTake: 'Gỡ xuống', mkStaffTake: 'Gỡ', mkBy: 'của {name}', mkLeft: 'còn {t}', mkBuyT: 'Mua hàng', mkBuyQ: 'Mua {n} {item} của {who} với {c} xu?', mkNeed: 'Bạn còn thiếu {n} xu.', mkGone: 'Đã có người mua rồi.', mkOwn: 'Bạn không mua được món của chính mình.', mkErr: 'Chợ đang bận, thử lại sau nhé.', mkOffline: 'Chợ Phiên cần mạng để mở.', mkBought: 'Đã mua {n} {item}: −{c} xu. Hàng đã vào túi.', mkQuizT: 'Câu hỏi nhanh', mkQuizQ: '“{name}” nghĩa là gì?', mkQuizNo: 'Chưa đúng. {name} nghĩa là “{vi}”.', mkQuizAgain: 'Thử lại', mkQuizGo: 'Vẫn mua', mkSellT: 'Bán hàng', mkPick: 'Chọn món trong túi để bán (hạt giống không bán được ở chợ):', mkNothing: 'Túi chưa có nông sản, món ăn hay sản phẩm nào để bán.', mkHave: 'Có {n}', mkQty: 'Số lượng', mkPrice: 'Giá mỗi cái', mkRange: 'Từ {a} đến {b} xu', mkSuggest: 'Giá gợi ý: {n} xu', mkUseSug: 'Dùng giá gợi ý', mkTotal: 'Tổng: {c} xu', mkPost: 'Bày lên kệ', mkListed: 'Đã bày {n} {item} lên kệ Chợ Phiên.', mkNotEnough: 'Trong túi không đủ món này.', mkBadPrice: 'Giá không hợp lệ.', mkBack: 'Đã gỡ xuống: {n} {item} về lại túi.', mkStaffDone: 'Đã gỡ món này. Hàng sẽ về túi người bán.', mkSoldMsg: '{who} đã mua {n} {item} của bạn: +{c} xu', mkExpMsg: 'Sau 24 giờ chưa ai mua {n} {item}: hàng đã về lại túi.', mkRemMsg: 'Thầy cô đã gỡ {n} {item} khỏi Chợ Phiên: hàng đã về lại túi.', mkMailT: '📬 Tin từ Chợ Phiên', bagGoods: 'Sản phẩm từ con vật', animalGot: 'Đúng rồi! +1 {p} vào túi', sellGoodsT: 'Bán sản phẩm từ con vật', labelCostume: 'Tiệm Trang Phục', skSub: 'Mua và mặc trang phục', aCostume: 'Tiệm Trang Phục', skWardT: 'Tủ đồ', skNote: 'Mua trang phục bằng xu kiếm được khi bán nông sản. Mua lần lượt từng bộ. Chỉ bộ đang mặc mới có sức mạnh.', skWardNote: 'Đổi trang phục miễn phí, bất cứ lúc nào. Tên mỗi bộ là một nghề bằng tiếng Anh.', skGoShop: 'Đến Tiệm Trang Phục', skWear: 'Mặc', skWearing: 'Đang mặc', skBuy: 'Mua', skFirst: 'Mua {name} trước', skBuyT: 'Mua trang phục', skBuyQ: 'Mua trang phục {name} với {n} xu?', skNeed: 'Bạn còn thiếu {n} xu. Bán nông sản để có thêm xu nhé.', skQuizT: 'Câu hỏi nhanh', skQuizQ: '{name} nghĩa là gì?', skQuizNo: 'Chưa đúng. {name} nghĩa là “{vi}”. Thử lại nhé!', skGotT: 'Trang phục mới!', skGot: 'Bạn đã mua và đang mặc {name} ({vi})!', skPlay: 'Chơi tiếp', skBackShop: 'Xem tiệm', skWorn: 'Đang mặc: {name}', pkT: 'Sức mạnh trang phục', pkNow: 'Bạn đang mặc {name} ({vi}).', pkNote: 'Chỉ trang phục đang mặc mới có sức mạnh (không cộng dồn). Sức mạnh không bao giờ bỏ qua hay trả lời thay câu hỏi tiếng Anh.', pkAria: 'Sức mạnh trang phục: {p}', pkHintB: 'Gợi ý: chữ cái đầu (1 lần/ngày)', pkGift: '🐉 Rồng vàng tặng bạn 1 hạt {crop} hôm nay!', pkHintLeft: 'Gợi ý hôm nay: còn 1', pkHintUsed: 'Gợi ý hôm nay: đã dùng (mai có lại)', pk_none: 'Không có (trang phục ban đầu)', pk_grow2: 'Củ cải và lúa mì lớn nhanh hơn 10%', pk_dish: 'Món ăn bán ở quầy được thêm 10% xu', pk_seedOff: 'Hạt giống ở Shop Hạt Giống rẻ hơn 10%', pk_wilt: 'Cây chịu khát thêm 1 ngày trong game trước khi héo', pk_walk: 'Đi bộ quanh nông trại nhanh hơn 20%', pk_retry: 'Trả lời sai khi thu hoạch: chỉ chờ 30 giây (thay vì 1 phút)', pk_hint: 'Mỗi ngày 1 gợi ý miễn phí (hiện chữ cái đầu của đáp án)', pk_growAll: 'Mọi cây lớn nhanh hơn 10%', pk_sell: '+10% xu khi bán nông sản', pk_xp: '+15% XP cho mọi việc, và mỗi sáng tặng 1 hạt giống ngẫu nhiên', banMenu: 'Chặn người chơi', banAskQ: 'Chặn {name}? Bạn ấy sẽ không vào Nông trại được.', moreT: 'Thêm', staffB: 'Thầy cô', cefrT: 'Trình độ {c}', cefrNoneT: 'Trình độ: chưa có', youRank: 'Bạn: #{n}', youOut: 'Bạn: chưa có hạng', rkD_level: 'Xếp theo cấp độ trong game (⭐), tính bằng điểm kinh nghiệm XP. Bằng nhau thì ai nhiều xu hơn đứng trước.', rkD_coins: 'Xếp theo số xu đang có.', rkD_words: 'Xếp theo số từ tiếng Anh đã học.', rkD_streak: 'Xếp theo số ngày chơi liên tiếp.', rkD_worth: 'Xếp theo tổng giá trị: xu + ô đất + hạt giống và cây + con vật.', rkU_level: 'XP', rkU_coins: 'xu', rkU_words: 'từ', rkU_streak: 'ngày', rkU_worth: 'xu', banBtn: 'Chặn', unbanBtn: 'Bỏ chặn', banReason: 'Tên không phù hợp', banT: 'Tài khoản này không chơi được Nông trại', banD: 'Thầy cô đã chặn nhân vật “{name}” vì tên không phù hợp. Tài khoản vẫn dùng bình thường cho các phần khác của trang. Hãy nhờ thầy cô mở lại.', banDone: 'Đã chặn “{name}”. Tài khoản này không chơi được Nông trại cho tới khi được bỏ chặn.', banErr: 'Chưa chặn được. Thử lại nhé.', banStaff: 'Không thể chặn thầy cô, admin hoặc chính bạn.', bansEmpty: 'Chưa chặn ai.', unbanDone: 'Đã bỏ chặn. Tên cũ được đổi thành một tên đơn giản; bạn ấy có thể tự đổi tên trong Cài đặt.', banBy: 'Chặn bởi {who} · {d}', banNote: 'Thầy cô: bấm ⋯ ở cuối dòng rồi chọn “Chặn người chơi” nếu tên không phù hợp. Người bị chặn vẫn dùng tài khoản được nhưng không vào Nông trại được.', bansNote: 'Bỏ chặn sẽ đổi tên cũ thành một tên đơn giản.', ipaT: 'Cách phát âm (giọng Anh)', cropsHere: 'Cây trồng được ở khu này', cropsHigher: 'Cần khu cao hơn: {list}', zoneUp: 'từ Khu {n}', notHere: 'Không trồng được ở đây: {list}', noCropHere: 'Hạt trong túi không trồng được ở {area}: {list}. Mua hạt khác ở Shop Hạt Giống nhé.', tWorth: 'Tài sản (cây, ô đất, con vật)', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tLevel: 'Cấp độ', tCoins: 'Xu', lvShort: 'Cấp {n}', cefrNone: 'Chưa có', tStreak: 'Chuỗi ngày',
+    boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tabBans: 'Đã chặn', labelPets: 'Tiệm Thú Cưng', labelSchool: 'Trường Học', labelLibrary: 'Thư Viện', labelPost: 'Bưu Điện', labelQuest: 'Bảng Nhiệm Vụ', labelStage: 'Sân Khấu', labelPhoto: 'Góc Chụp Ảnh', labelFish: 'Chỗ Câu Cá', labelBridge: 'Sắp mở', aPets: 'Tiệm Thú Cưng', aSchool: 'Trường Học', aLibrary: 'Thư Viện', aPost: 'Bưu Điện', aQuest: 'Bảng Nhiệm Vụ', aStage: 'Sân Khấu', aPhoto: 'Chụp ảnh', aFish: 'Câu cá', aBridge: 'Cầu sắp mở', subPets: 'Thú cưng đi theo bạn', subSchool: 'Học ngữ pháp', subLibrary: 'Sổ từ và ôn tập', subLibDue: '{n} từ cần ôn', subPost: 'Thư của bạn', subPostNew: '{n} thư mới', subQuest: 'Nhiệm vụ hôm nay', subQuestDone: '{n} phần thưởng chờ nhận', subStage: 'Thử thách cả trường', subPhoto: 'Lưu một tấm ảnh', subFish: 'Trả lời đúng để câu cá', bridgeSoon: 'Sắp mở! Vùng đất mới bên kia sông đang được xây.', petT: 'Tiệm Thú Cưng', petNote: 'Mua một bạn thú cưng đi theo bạn khắp nông trại. Tên mỗi con là một từ tiếng Anh.', petBuy: 'Mua · {n} xu', petWalk: 'Đi cùng', petWalking: 'Đang đi cùng', petHome: 'Để ở nhà', petBuyQ: 'Mua {name} với {n} xu?', petQuizQ: '“{name}” nghĩa là gì?', petGot: '{name} sẽ đi theo bạn!', petNeed: 'Bạn còn thiếu {n} xu.', libT: 'Thư Viện', libNote: 'Thư viện giữ sổ từ của bạn. Ôn đúng lúc để nhớ lâu.', libLearned: 'Từ đã học', libDue: 'Cần ôn hôm nay', libBook: '📖 Mở Sổ từ', libReview: 'Ôn {n} từ', libNoDue: 'Hôm nay không có từ nào cần ôn. Giỏi lắm!', libGram: '🏫 Ngữ pháp ở Trường Học', postT: 'Bưu Điện', postNote: 'Thư từ Chợ Phiên, phần thưởng nhiệm vụ và lời nhắn của thầy cô.', postEmpty: 'Chưa có thư nào.', postFrom: 'Thư của {name}', postQuest: 'Nhiệm vụ', postMarket: 'Chợ Phiên', postNewMail: '📬 Bạn có thư mới ở Bưu Điện!', mailSend: 'Gửi lời nhắn', mailT: 'Gửi lời nhắn cho {name}', mailPh: 'Viết lời khen hoặc lời nhắn (tối đa 200 chữ)', mailGo: 'Gửi', mailSent: 'Đã gửi lời nhắn cho {name}.', mailErr: 'Chưa gửi được, thử lại sau nhé.', qT: 'Bảng Nhiệm Vụ', qNote: 'Mỗi ngày có 3 nhiệm vụ mới bằng tiếng Anh. Bấm “Dịch” nếu cần.', qTrans: 'Dịch', qHide: 'Ẩn dịch', qClaim: 'Nhận {c} xu', qGot: 'Đã nhận ✓', qReward: '+{c} xu · +{x} XP', qDoneToast: 'Xong nhiệm vụ! Đến Bảng Nhiệm Vụ để nhận thưởng.', qMail: 'Nhiệm vụ “{q}”: +{c} xu', qNew: 'Nhiệm vụ mới mỗi ngày lúc 0 giờ.', stT: 'Sân Khấu', stWeek: 'Thử thách tuần này', stGoal: 'Cả trường cùng học {g} từ mới trong tuần!', stNow: '{w}/{g} từ · {p} bạn đã góp sức', stMine: 'Bạn đã học {n} từ mới tuần này.', stDone: 'Cả trường đã đạt mục tiêu tuần! 🎉', stEvent: 'Sự kiện theo mùa', evXmas: 'Giáng sinh: tuyết rơi trên nông trại, cây thông lớn ở quảng trường và cổng chụp ảnh Giáng sinh.', evTet: 'Tết: hoa mai, hoa đào, đèn lồng đỏ và cổng chụp ảnh Tết.', evMid: 'Trung thu: đèn lồng khắp nông trại.', evHallo: 'Halloween: bí ngô và lá rơi.', evNone: 'Chưa có sự kiện. Sự kiện tiếp theo: Giáng sinh (tháng 12) và Tết.', stLoading: 'Đang tải…', phT: 'Góc Chụp Ảnh', phNote: 'Đứng trước cổng hoa rồi bấm Chụp ảnh. Ảnh sẽ được lưu vào máy của bạn.', phShot: '📷 Chụp ảnh', phSaved: 'Đã lưu ảnh!', phErr: 'Chưa lưu được ảnh trên máy này.', fiT: 'Câu cá', fiNote: 'Trả lời đúng để câu được cá. Mỗi ngày câu tối đa {n} con.', fiListen: 'Nghe và chọn từ đúng', fiSpell: 'Chọn cách viết đúng của “{vi}”', fiCaught: 'Câu được 1 {fish}!', fiMiss: 'Cá chạy mất rồi! Từ đúng là “{w}”.', fiAgain: 'Câu tiếp', fiFull: 'Hôm nay bạn đã câu đủ {n} con. Mai quay lại nhé!', fiWait: 'Chờ {t} rồi câu tiếp nhé.', fiNeed: 'Học vài từ trước rồi hãy câu cá nhé!', fiLeft: 'Còn {n} lượt hôm nay', fishCook: 'Cá', bagFish: 'Cá', labelMarket: 'Chợ Phiên', mkBackB: 'Quay lại Chợ Phiên', aMarket: 'Chợ Phiên', mkSub: 'Mua bán với các bạn', mkNewSub: '{n} món mới', mkAll: 'Tất cả', mkCrops: 'Nông sản', mkDishes: 'Món ăn', mkGoods: 'Sản phẩm từ con vật', mkNote: 'Một kệ chung cho cả trường: món mới nhất ở trên. Mỗi bạn bày bán tối đa 2 món cùng lúc, mỗi món ở trên kệ 24 giờ.', mkMine: 'Bạn đang bán {n}/2', mkSell: 'Bán hàng', mkFull: 'Bạn đã bày đủ 2 món. Gỡ bớt một món hoặc chờ bán xong nhé.', mkEmpty: 'Kệ đang trống. Hãy là người bán đầu tiên!', mkEmptyCat: 'Chưa có món nào loại này.', mkMineTag: 'Của bạn', mkBuy: 'Mua', mkTake: 'Gỡ xuống', mkStaffTake: 'Gỡ', mkBy: 'của {name}', mkLeft: 'còn {t}', mkBuyT: 'Mua hàng', mkBuyQ: 'Mua {n} {item} của {who} với {c} xu?', mkNeed: 'Bạn còn thiếu {n} xu.', mkGone: 'Đã có người mua rồi.', mkOwn: 'Bạn không mua được món của chính mình.', mkErr: 'Chợ đang bận, thử lại sau nhé.', mkOffline: 'Chợ Phiên cần mạng để mở.', mkBought: 'Đã mua {n} {item}: −{c} xu. Hàng đã vào túi.', mkQuizT: 'Câu hỏi nhanh', mkQuizQ: '“{name}” nghĩa là gì?', mkQuizNo: 'Chưa đúng. {name} nghĩa là “{vi}”.', mkQuizAgain: 'Thử lại', mkQuizGo: 'Vẫn mua', mkSellT: 'Bán hàng', mkPick: 'Chọn món trong túi để bán (hạt giống không bán được ở chợ):', mkNothing: 'Túi chưa có nông sản, món ăn hay sản phẩm nào để bán.', mkHave: 'Có {n}', mkQty: 'Số lượng', mkPrice: 'Giá mỗi cái', mkRange: 'Từ {a} đến {b} xu', mkSuggest: 'Giá gợi ý: {n} xu', mkUseSug: 'Dùng giá gợi ý', mkTotal: 'Tổng: {c} xu', mkPost: 'Bày lên kệ', mkListed: 'Đã bày {n} {item} lên kệ Chợ Phiên.', mkNotEnough: 'Trong túi không đủ món này.', mkBadPrice: 'Giá không hợp lệ.', mkBack: 'Đã gỡ xuống: {n} {item} về lại túi.', mkStaffDone: 'Đã gỡ món này. Hàng sẽ về túi người bán.', mkSoldMsg: '{who} đã mua {n} {item} của bạn: +{c} xu', mkExpMsg: 'Sau 24 giờ chưa ai mua {n} {item}: hàng đã về lại túi.', mkRemMsg: 'Thầy cô đã gỡ {n} {item} khỏi Chợ Phiên: hàng đã về lại túi.', mkMailT: '📬 Tin từ Chợ Phiên', bagGoods: 'Sản phẩm từ con vật', animalGot: 'Đúng rồi! +1 {p} vào túi', sellGoodsT: 'Bán sản phẩm từ con vật', labelCostume: 'Tiệm Trang Phục', skSub: 'Mua và mặc trang phục', aCostume: 'Tiệm Trang Phục', skWardT: 'Tủ đồ', skNote: 'Mua trang phục bằng xu kiếm được khi bán nông sản. Mua lần lượt từng bộ. Chỉ bộ đang mặc mới có sức mạnh.', skWardNote: 'Đổi trang phục miễn phí, bất cứ lúc nào. Tên mỗi bộ là một nghề bằng tiếng Anh.', skGoShop: 'Đến Tiệm Trang Phục', skWear: 'Mặc', skWearing: 'Đang mặc', skBuy: 'Mua', skFirst: 'Mua {name} trước', skBuyT: 'Mua trang phục', skBuyQ: 'Mua trang phục {name} với {n} xu?', skNeed: 'Bạn còn thiếu {n} xu. Bán nông sản để có thêm xu nhé.', skQuizT: 'Câu hỏi nhanh', skQuizQ: '{name} nghĩa là gì?', skQuizNo: 'Chưa đúng. {name} nghĩa là “{vi}”. Thử lại nhé!', skGotT: 'Trang phục mới!', skGot: 'Bạn đã mua và đang mặc {name} ({vi})!', skPlay: 'Chơi tiếp', skBackShop: 'Xem tiệm', skWorn: 'Đang mặc: {name}', pkT: 'Sức mạnh trang phục', pkNow: 'Bạn đang mặc {name} ({vi}).', pkNote: 'Chỉ trang phục đang mặc mới có sức mạnh (không cộng dồn). Sức mạnh không bao giờ bỏ qua hay trả lời thay câu hỏi tiếng Anh.', pkAria: 'Sức mạnh trang phục: {p}', pkHintB: 'Gợi ý: chữ cái đầu (1 lần/ngày)', pkGift: '🐉 Rồng vàng tặng bạn 1 hạt {crop} hôm nay!', pkHintLeft: 'Gợi ý hôm nay: còn 1', pkHintUsed: 'Gợi ý hôm nay: đã dùng (mai có lại)', pk_none: 'Không có (trang phục ban đầu)', pk_grow2: 'Củ cải và lúa mì lớn nhanh hơn 10%', pk_dish: 'Món ăn bán ở quầy được thêm 10% xu', pk_seedOff: 'Hạt giống ở Shop Hạt Giống rẻ hơn 10%', pk_wilt: 'Cây chịu khát thêm 1 ngày trong game trước khi héo', pk_walk: 'Đi bộ quanh nông trại nhanh hơn 20%', pk_retry: 'Trả lời sai khi thu hoạch: chỉ chờ 30 giây (thay vì 1 phút)', pk_hint: 'Mỗi ngày 1 gợi ý miễn phí (hiện chữ cái đầu của đáp án)', pk_growAll: 'Mọi cây lớn nhanh hơn 10%', pk_sell: '+10% xu khi bán nông sản', pk_xp: '+15% XP cho mọi việc, và mỗi sáng tặng 1 hạt giống ngẫu nhiên', banMenu: 'Chặn người chơi', banAskQ: 'Chặn {name}? Bạn ấy sẽ không vào Nông trại được.', moreT: 'Thêm', staffB: 'Thầy cô', cefrT: 'Trình độ {c}', cefrNoneT: 'Trình độ: chưa có', youRank: 'Bạn: #{n}', youOut: 'Bạn: chưa có hạng', rkD_level: 'Xếp theo cấp độ trong game (⭐), tính bằng điểm kinh nghiệm XP. Bằng nhau thì ai nhiều xu hơn đứng trước.', rkD_coins: 'Xếp theo số xu đang có.', rkD_words: 'Xếp theo số từ tiếng Anh đã học.', rkD_streak: 'Xếp theo số ngày chơi liên tiếp.', rkD_worth: 'Xếp theo tổng giá trị: xu + ô đất + hạt giống và cây + con vật.', rkU_level: 'XP', rkU_coins: 'xu', rkU_words: 'từ', rkU_streak: 'ngày', rkU_worth: 'xu', banBtn: 'Chặn', unbanBtn: 'Bỏ chặn', banReason: 'Tên không phù hợp', banT: 'Tài khoản này không chơi được Nông trại', banD: 'Thầy cô đã chặn nhân vật “{name}” vì tên không phù hợp. Tài khoản vẫn dùng bình thường cho các phần khác của trang. Hãy nhờ thầy cô mở lại.', banDone: 'Đã chặn “{name}”. Tài khoản này không chơi được Nông trại cho tới khi được bỏ chặn.', banErr: 'Chưa chặn được. Thử lại nhé.', banStaff: 'Không thể chặn thầy cô, admin hoặc chính bạn.', bansEmpty: 'Chưa chặn ai.', unbanDone: 'Đã bỏ chặn. Tên cũ được đổi thành một tên đơn giản; bạn ấy có thể tự đổi tên trong Cài đặt.', banBy: 'Chặn bởi {who} · {d}', banNote: 'Thầy cô: bấm ⋯ ở cuối dòng rồi chọn “Chặn người chơi” nếu tên không phù hợp. Người bị chặn vẫn dùng tài khoản được nhưng không vào Nông trại được.', bansNote: 'Bỏ chặn sẽ đổi tên cũ thành một tên đơn giản.', ipaT: 'Cách phát âm (giọng Anh)', cropsHere: 'Cây trồng được ở khu này', cropsHigher: 'Cần khu cao hơn: {list}', zoneUp: 'từ Khu {n}', notHere: 'Không trồng được ở đây: {list}', noCropHere: 'Hạt trong túi không trồng được ở {area}: {list}. Mua hạt khác ở Shop Hạt Giống nhé.', tWorth: 'Tài sản (cây, ô đất, con vật)', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tLevel: 'Cấp độ', tCoins: 'Xu', lvShort: 'Cấp {n}', cefrNone: 'Chưa có', tStreak: 'Chuỗi ngày',
     visit: 'Thăm', you: 'Bạn', rankEmpty: 'Chưa có ai trên bảng.', rankErr: 'Chưa tải được bảng xếp hạng.',
     visiting: 'Nông trại của {name}', goHome: 'Về nhà',
-    setT: 'Cài đặt', sound: 'Âm thanh', motion: 'Giảm chuyển động',
+    setT: 'Cài đặt', sound: 'Âm thanh', motion: 'Giảm chuyển động', voiceVol: 'Âm lượng giọng đọc', voiceTry: 'Nghe thử', voiceOff: 'Tắt', setQuick: 'Nhanh', setLangL: 'Ngôn ngữ', setFullOff: 'Thoát toàn màn hình',
     how: ['Trên điện thoại: đi bằng cần điều khiển ở góc dưới bên trái, mũi tên vàng chỉ chỗ cần đến. Trên máy tính: phím mũi tên hoặc WASD, hoặc bấm vào ngôi nhà hay ô đất để đi tới.',
       'Gieo hạt: học 1 từ mới, rồi chọn đúng nghĩa của từ đó thì hạt mới được gieo. Biển nhỏ cạnh ô đất ghi từ của ô đó.',
       'Cây chỉ lớn khi được tưới, mỗi giai đoạn tưới 1 lần: nghe từ của ô đất rồi chọn nghĩa đúng. Để cây khát quá 1 ngày trong game (12 phút ngoài đời) thì cây héo, phải trả lời đúng mới cứu được.',
@@ -155,10 +155,10 @@
     newWordT: '+1 New word', plantNow: 'Plant', allLearned: 'You have learnt every word in this area. Your crop grows as usual!', plusWord: '+1 word',
     restT: 'Kitchen', restNote: 'Cook your crops into dishes. Take them to the Food stall next door: dishes sell for more coins than crops.', basketT: 'Crop basket', basketEmpty: 'The basket is empty. Harvest crops to fill it.',
     readyT: 'Ready to sell', menuT: 'Menu', cook: 'Cook', sellN: 'Sell {n}', cooked: 'Cooked {dish}', sold: 'Sold {n} {dish}: +{c} coins', dishLocked: 'Opens with Area {n}',
-    boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tabBans: 'Banned', labelMarket: 'Market', mkBackB: 'Back to the Market', aMarket: 'Market', mkSub: 'Buy and sell with friends', mkNewSub: '{n} new items', mkAll: 'All', mkCrops: 'Crops', mkDishes: 'Dishes', mkGoods: 'Animal products', mkNote: 'One shelf for the whole school, newest first. Each player can list up to 2 items at a time; each stays on the shelf for 24 hours.', mkMine: 'You are selling {n}/2', mkSell: 'Sell', mkFull: 'You already have 2 items on the shelf. Take one down or wait until it sells.', mkEmpty: 'The shelf is empty. Be the first to sell!', mkEmptyCat: 'Nothing of this kind yet.', mkMineTag: 'Yours', mkBuy: 'Buy', mkTake: 'Take down', mkStaffTake: 'Remove', mkBy: 'by {name}', mkLeft: '{t} left', mkBuyT: 'Buy', mkBuyQ: 'Buy {n} {item} from {who} for {c} coins?', mkNeed: 'You need {n} more coins.', mkGone: 'Someone already bought it.', mkOwn: 'You can’t buy your own items.', mkErr: 'The market is busy, please try again.', mkOffline: 'The Market needs the internet to open.', mkBought: 'Bought {n} {item}: −{c} coins. They’re in your bag.', mkQuizT: 'Quick question', mkQuizQ: 'What does “{name}” mean?', mkQuizNo: 'Not quite. {name} means “{vi}”.', mkQuizAgain: 'Try again', mkQuizGo: 'Buy anyway', mkSellT: 'Sell', mkPick: 'Choose something from your bag to sell (seeds can’t be sold here):', mkNothing: 'Your bag has no crops, dishes or animal products to sell yet.', mkHave: 'You have {n}', mkQty: 'How many', mkPrice: 'Price each', mkRange: 'From {a} to {b} coins', mkSuggest: 'Suggested: {n} coins', mkUseSug: 'Use suggested price', mkTotal: 'Total: {c} coins', mkPost: 'Put on the shelf', mkListed: 'Put {n} {item} on the Market shelf.', mkNotEnough: 'You don’t have enough of this item.', mkBadPrice: 'That price isn’t allowed.', mkBack: 'Taken down: {n} {item} back in your bag.', mkStaffDone: 'Removed. The items go back to the seller’s bag.', mkSoldMsg: '{who} bought {n} {item} from you: +{c} coins', mkExpMsg: 'Nobody bought {n} {item} in 24 hours: they’re back in your bag.', mkRemMsg: 'A teacher removed {n} {item} from the Market: they’re back in your bag.', mkMailT: '📬 News from the Market', bagGoods: 'Animal products', animalGot: 'Correct! +1 {p} in your bag', sellGoodsT: 'Sell animal products', labelCostume: 'Costume Shop', skSub: 'Buy and wear costumes', aCostume: 'Costume Shop', skWardT: 'Wardrobe', skNote: 'Buy costumes with the coins you earn selling crops. Buy them one after another. Only the costume you wear gives its perk.', skWardNote: 'Change costumes for free, any time. Each costume’s name is a job in English.', skGoShop: 'Go to the Costume Shop', skWear: 'Wear', skWearing: 'Wearing', skBuy: 'Buy', skFirst: 'Buy {name} first', skBuyT: 'Buy a costume', skBuyQ: 'Buy the {name} costume for {n} coins?', skNeed: 'You need {n} more coins. Sell crops to earn more.', skQuizT: 'Quick question', skQuizQ: 'What does “{name}” mean?', skQuizNo: 'Not quite. {name} means “{vi}”. Try again!', skGotT: 'New costume!', skGot: 'You bought {name} ({vi}) and you’re wearing it!', skPlay: 'Keep playing', skBackShop: 'See the shop', skWorn: 'Wearing: {name}', pkT: 'Costume perk', pkNow: 'You’re wearing {name} ({vi}).', pkNote: 'Only the costume you wear gives a perk (perks don’t add up). A perk never skips or answers an English question for you.', pkAria: 'Costume perk: {p}', pkHintB: 'Hint: first letter (1 a day)', pkGift: '🐉 The Golden Dragon gave you 1 {crop} seed today!', pkHintLeft: 'Today’s hint: 1 left', pkHintUsed: 'Today’s hint: used (back tomorrow)', pk_none: 'None (your starting outfit)', pk_grow2: 'Radish and wheat grow 10% faster', pk_dish: 'Food stall dishes sell for 10% more coins', pk_seedOff: 'Seeds in the seed shop cost 10% less', pk_wilt: 'Crops last 1 extra game day before they wilt', pk_walk: 'Walk 20% faster around the farm', pk_retry: 'After a wrong harvest answer, wait 30 seconds instead of 1 minute', pk_hint: '1 free hint a day (shows the first letter of the answer)', pk_growAll: 'All crops grow 10% faster', pk_sell: '+10% coins when selling crops', pk_xp: '+15% XP from everything, plus 1 free random seed every morning', banMenu: 'Ban player', banAskQ: 'Ban {name}? They won’t be able to enter the Farm.', moreT: 'More', staffB: 'Teacher', cefrT: 'English {c}', cefrNoneT: 'English: not yet', youRank: 'You: #{n}', youOut: 'You: no rank yet', rkD_level: 'Ranked by game level (⭐), from XP points. On a tie, more coins goes first.', rkD_coins: 'Ranked by the coins each player has now.', rkD_words: 'Ranked by English words learned.', rkD_streak: 'Ranked by days played in a row.', rkD_worth: 'Ranked by total value: coins + plots + seeds and crops + animals.', rkU_level: 'XP', rkU_coins: 'coins', rkU_words: 'words', rkU_streak: 'days', rkU_worth: 'coins', banBtn: 'Ban', unbanBtn: 'Unban', banReason: 'Inappropriate name', banT: 'This account can’t play the Word Farm', banD: 'A teacher blocked the character “{name}” because of its name. The account still works for the rest of the site. Ask your teacher to unblock it.', banDone: 'Banned “{name}”. This account can’t play the Word Farm until it is unbanned.', banErr: 'Couldn’t ban. Please try again.', banStaff: 'Teachers, admins and your own account can’t be banned.', bansEmpty: 'Nobody is banned.', unbanDone: 'Unbanned. The old name was replaced with a plain one; they can rename in Settings.', banBy: 'Banned by {who} · {d}', banNote: 'Teachers: tap ⋯ at the end of a row, then “Ban player”, if a name is inappropriate. A banned account still works but can’t enter the Farm.', bansNote: 'Unbanning replaces the old name with a plain one.', ipaT: 'Pronunciation (British)', cropsHere: 'Crops you can plant here', cropsHigher: 'Need a higher area: {list}', zoneUp: 'Area {n} and up', notHere: 'Can’t be planted here: {list}', noCropHere: 'The seeds in your bag can’t be planted in {area}: {list}. Buy other seeds at the Seed shop.', tWorth: 'Assets (crops, plots, animals)', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tLevel: 'Level', tCoins: 'Coins', lvShort: 'Lv {n}', cefrNone: 'None yet', tStreak: 'Day streak',
+    boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tabBans: 'Banned', labelPets: 'Pet Shop', labelSchool: 'School', labelLibrary: 'Library', labelPost: 'Post Office', labelQuest: 'Quest Board', labelStage: 'Stage', labelPhoto: 'Photo Spot', labelFish: 'Fishing Spot', labelBridge: 'Coming soon', aPets: 'Pet Shop', aSchool: 'School', aLibrary: 'Library', aPost: 'Post Office', aQuest: 'Quest Board', aStage: 'Stage', aPhoto: 'Take a photo', aFish: 'Go fishing', aBridge: 'Bridge (coming soon)', subPets: 'A pet that follows you', subSchool: 'Grammar lessons', subLibrary: 'Word book and review', subLibDue: '{n} words to review', subPost: 'Your mail', subPostNew: '{n} new letters', subQuest: 'Today\'s quests', subQuestDone: '{n} rewards to collect', subStage: 'Whole-school challenge', subPhoto: 'Save a picture', subFish: 'Answer right to catch a fish', bridgeSoon: 'Coming soon! A new land across the river is being built.', petT: 'Pet Shop', petNote: 'Buy a pet that follows you around the farm. Each pet\'s name is an English word.', petBuy: 'Buy · {n} coins', petWalk: 'Take along', petWalking: 'Walking with you', petHome: 'Leave at home', petBuyQ: 'Buy the {name} for {n} coins?', petQuizQ: 'What does “{name}” mean?', petGot: 'The {name} will follow you!', petNeed: 'You need {n} more coins.', libT: 'Library', libNote: 'The library keeps your word book. Review on time to remember for longer.', libLearned: 'Words learned', libDue: 'To review today', libBook: '📖 Open the word book', libReview: 'Review {n} words', libNoDue: 'Nothing to review today. Well done!', libGram: '🏫 Grammar is at the School', postT: 'Post Office', postNote: 'Letters from the Market, quest rewards and notes from your teachers.', postEmpty: 'No letters yet.', postFrom: 'A note from {name}', postQuest: 'Quest', postMarket: 'Market', postNewMail: '📬 You have new mail at the Post Office!', mailSend: 'Send a note', mailT: 'Send a note to {name}', mailPh: 'Write some praise or a note (up to 200 characters)', mailGo: 'Send', mailSent: 'Note sent to {name}.', mailErr: 'Could not send, please try again.', qT: 'Quest Board', qNote: 'Three new quests in English every day. Tap “Translate” if you need help.', qTrans: 'Translate', qHide: 'Hide', qClaim: 'Collect {c} coins', qGot: 'Collected ✓', qReward: '+{c} coins · +{x} XP', qDoneToast: 'Quest done! Go to the Quest Board for your reward.', qMail: 'Quest “{q}”: +{c} coins', qNew: 'New quests every day at midnight.', stT: 'Stage', stWeek: 'This week\'s challenge', stGoal: 'The whole school learns {g} new words this week!', stNow: '{w}/{g} words · {p} players helped', stMine: 'You learned {n} new words this week.', stDone: 'The school reached this week\'s goal! 🎉', stEvent: 'Seasonal event', evXmas: 'Christmas: snow on the farm, a big tree in the square and a Christmas photo arch.', evTet: 'Tết: apricot and peach blossoms, red lanterns and a Tết photo arch.', evMid: 'Mid-Autumn: lanterns all over the farm.', evHallo: 'Halloween: pumpkins and falling leaves.', evNone: 'No event right now. Next: Christmas (December) and Tết.', stLoading: 'Loading…', phT: 'Photo Spot', phNote: 'Stand in front of the arch and tap Take a photo. The picture is saved to your device.', phShot: '📷 Take a photo', phSaved: 'Photo saved!', phErr: 'Could not save the photo on this device.', fiT: 'Fishing', fiNote: 'Answer right to catch a fish. Up to {n} fish a day.', fiListen: 'Listen and choose the word', fiSpell: 'Choose the right spelling of “{vi}”', fiCaught: 'You caught a {fish}!', fiMiss: 'The fish got away! The word was “{w}”.', fiAgain: 'Fish again', fiFull: 'You caught {n} fish today. Come back tomorrow!', fiWait: 'Wait {t} before the next cast.', fiNeed: 'Learn a few words first, then go fishing!', fiLeft: '{n} casts left today', fishCook: 'Fish', bagFish: 'Fish', labelMarket: 'Market', mkBackB: 'Back to the Market', aMarket: 'Market', mkSub: 'Buy and sell with friends', mkNewSub: '{n} new items', mkAll: 'All', mkCrops: 'Crops', mkDishes: 'Dishes', mkGoods: 'Animal products', mkNote: 'One shelf for the whole school, newest first. Each player can list up to 2 items at a time; each stays on the shelf for 24 hours.', mkMine: 'You are selling {n}/2', mkSell: 'Sell', mkFull: 'You already have 2 items on the shelf. Take one down or wait until it sells.', mkEmpty: 'The shelf is empty. Be the first to sell!', mkEmptyCat: 'Nothing of this kind yet.', mkMineTag: 'Yours', mkBuy: 'Buy', mkTake: 'Take down', mkStaffTake: 'Remove', mkBy: 'by {name}', mkLeft: '{t} left', mkBuyT: 'Buy', mkBuyQ: 'Buy {n} {item} from {who} for {c} coins?', mkNeed: 'You need {n} more coins.', mkGone: 'Someone already bought it.', mkOwn: 'You can’t buy your own items.', mkErr: 'The market is busy, please try again.', mkOffline: 'The Market needs the internet to open.', mkBought: 'Bought {n} {item}: −{c} coins. They’re in your bag.', mkQuizT: 'Quick question', mkQuizQ: 'What does “{name}” mean?', mkQuizNo: 'Not quite. {name} means “{vi}”.', mkQuizAgain: 'Try again', mkQuizGo: 'Buy anyway', mkSellT: 'Sell', mkPick: 'Choose something from your bag to sell (seeds can’t be sold here):', mkNothing: 'Your bag has no crops, dishes or animal products to sell yet.', mkHave: 'You have {n}', mkQty: 'How many', mkPrice: 'Price each', mkRange: 'From {a} to {b} coins', mkSuggest: 'Suggested: {n} coins', mkUseSug: 'Use suggested price', mkTotal: 'Total: {c} coins', mkPost: 'Put on the shelf', mkListed: 'Put {n} {item} on the Market shelf.', mkNotEnough: 'You don’t have enough of this item.', mkBadPrice: 'That price isn’t allowed.', mkBack: 'Taken down: {n} {item} back in your bag.', mkStaffDone: 'Removed. The items go back to the seller’s bag.', mkSoldMsg: '{who} bought {n} {item} from you: +{c} coins', mkExpMsg: 'Nobody bought {n} {item} in 24 hours: they’re back in your bag.', mkRemMsg: 'A teacher removed {n} {item} from the Market: they’re back in your bag.', mkMailT: '📬 News from the Market', bagGoods: 'Animal products', animalGot: 'Correct! +1 {p} in your bag', sellGoodsT: 'Sell animal products', labelCostume: 'Costume Shop', skSub: 'Buy and wear costumes', aCostume: 'Costume Shop', skWardT: 'Wardrobe', skNote: 'Buy costumes with the coins you earn selling crops. Buy them one after another. Only the costume you wear gives its perk.', skWardNote: 'Change costumes for free, any time. Each costume’s name is a job in English.', skGoShop: 'Go to the Costume Shop', skWear: 'Wear', skWearing: 'Wearing', skBuy: 'Buy', skFirst: 'Buy {name} first', skBuyT: 'Buy a costume', skBuyQ: 'Buy the {name} costume for {n} coins?', skNeed: 'You need {n} more coins. Sell crops to earn more.', skQuizT: 'Quick question', skQuizQ: 'What does “{name}” mean?', skQuizNo: 'Not quite. {name} means “{vi}”. Try again!', skGotT: 'New costume!', skGot: 'You bought {name} ({vi}) and you’re wearing it!', skPlay: 'Keep playing', skBackShop: 'See the shop', skWorn: 'Wearing: {name}', pkT: 'Costume perk', pkNow: 'You’re wearing {name} ({vi}).', pkNote: 'Only the costume you wear gives a perk (perks don’t add up). A perk never skips or answers an English question for you.', pkAria: 'Costume perk: {p}', pkHintB: 'Hint: first letter (1 a day)', pkGift: '🐉 The Golden Dragon gave you 1 {crop} seed today!', pkHintLeft: 'Today’s hint: 1 left', pkHintUsed: 'Today’s hint: used (back tomorrow)', pk_none: 'None (your starting outfit)', pk_grow2: 'Radish and wheat grow 10% faster', pk_dish: 'Food stall dishes sell for 10% more coins', pk_seedOff: 'Seeds in the seed shop cost 10% less', pk_wilt: 'Crops last 1 extra game day before they wilt', pk_walk: 'Walk 20% faster around the farm', pk_retry: 'After a wrong harvest answer, wait 30 seconds instead of 1 minute', pk_hint: '1 free hint a day (shows the first letter of the answer)', pk_growAll: 'All crops grow 10% faster', pk_sell: '+10% coins when selling crops', pk_xp: '+15% XP from everything, plus 1 free random seed every morning', banMenu: 'Ban player', banAskQ: 'Ban {name}? They won’t be able to enter the Farm.', moreT: 'More', staffB: 'Teacher', cefrT: 'English {c}', cefrNoneT: 'English: not yet', youRank: 'You: #{n}', youOut: 'You: no rank yet', rkD_level: 'Ranked by game level (⭐), from XP points. On a tie, more coins goes first.', rkD_coins: 'Ranked by the coins each player has now.', rkD_words: 'Ranked by English words learned.', rkD_streak: 'Ranked by days played in a row.', rkD_worth: 'Ranked by total value: coins + plots + seeds and crops + animals.', rkU_level: 'XP', rkU_coins: 'coins', rkU_words: 'words', rkU_streak: 'days', rkU_worth: 'coins', banBtn: 'Ban', unbanBtn: 'Unban', banReason: 'Inappropriate name', banT: 'This account can’t play the Word Farm', banD: 'A teacher blocked the character “{name}” because of its name. The account still works for the rest of the site. Ask your teacher to unblock it.', banDone: 'Banned “{name}”. This account can’t play the Word Farm until it is unbanned.', banErr: 'Couldn’t ban. Please try again.', banStaff: 'Teachers, admins and your own account can’t be banned.', bansEmpty: 'Nobody is banned.', unbanDone: 'Unbanned. The old name was replaced with a plain one; they can rename in Settings.', banBy: 'Banned by {who} · {d}', banNote: 'Teachers: tap ⋯ at the end of a row, then “Ban player”, if a name is inappropriate. A banned account still works but can’t enter the Farm.', bansNote: 'Unbanning replaces the old name with a plain one.', ipaT: 'Pronunciation (British)', cropsHere: 'Crops you can plant here', cropsHigher: 'Need a higher area: {list}', zoneUp: 'Area {n} and up', notHere: 'Can’t be planted here: {list}', noCropHere: 'The seeds in your bag can’t be planted in {area}: {list}. Buy other seeds at the Seed shop.', tWorth: 'Assets (crops, plots, animals)', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tLevel: 'Level', tCoins: 'Coins', lvShort: 'Lv {n}', cefrNone: 'None yet', tStreak: 'Day streak',
     visit: 'Visit', you: 'You', rankEmpty: 'Nobody is on the board yet.', rankErr: 'Could not load the leaderboard.',
     visiting: '{name}\'s farm', goHome: 'Go home',
-    setT: 'Settings', sound: 'Sound', motion: 'Reduce motion',
+    setT: 'Settings', sound: 'Sound', motion: 'Reduce motion', voiceVol: 'Voice volume', voiceTry: 'Try it', voiceOff: 'Off', setQuick: 'Quick', setLangL: 'Language', setFullOff: 'Exit full screen',
     how: ['On a phone: walk with the joystick in the bottom-left corner; the yellow arrow shows where to go. On a computer: arrow keys or WASD, or click a building or a plot to walk there.',
       'Sowing: learn 1 new word, then choose its meaning correctly before the seeds go in. A little sign next to each plot shows its word.',
       'Crops only grow while watered, once per growth stage: listen to the plot\'s word and choose its meaning. Leave a crop thirsty for 1 game day (12 real minutes) and it wilts until you answer its word.',
@@ -355,6 +355,7 @@
   function pref(k, d) { try { var v = localStorage.getItem('pollan-farm-' + k); return v == null ? d : v === '1'; } catch (e) { return d; } }
   function setPref(k, v) { try { localStorage.setItem('pollan-farm-' + k, v ? '1' : '0'); } catch (e) {} }
   var soundOn = pref('sound', true);
+  var voiceVol = (function () { try { var v = parseInt(localStorage.getItem('pollan-farm-voice'), 10); return isNaN(v) ? 80 : Math.max(0, Math.min(100, v)); } catch (e) { return 80; } })();   // 0-100, 80 = a little louder than the recordings
   var calm = pref('calm', !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
 
   /* ---------- little sounds, made on the fly (no files) ---------- */
@@ -409,7 +410,8 @@
   if (canTTS) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
   function tts(text) {
     if (!canTTS) return;
-    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = voice ? voice.lang : 'en-US'; if (voice) u.voice = voice; u.rate = .85; speechSynthesis.speak(u); } catch (e) {}
+    if (!voiceVol) return;
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = voice ? voice.lang : 'en-US'; if (voice) u.voice = voice; u.rate = .85; u.volume = elVol(); speechSynthesis.speak(u); } catch (e) {}
   }
   // Each level is one MP3; POLLAN_AUDIO says where each word starts and ends in it.
   var REC = window.POLLAN_AUDIO || {}, recAt = {}, AUDIO_V = '20261211';
@@ -430,7 +432,8 @@
   function playEl(src, tm, text) {
     try {
       if (elA) elA.pause();
-      elA = new Audio(src + '#t=' + tm[0] + ',' + (tm[1] + .05)); elA.preload = 'auto';
+      if (!voiceVol) return;
+      elA = new Audio(src + '#t=' + tm[0] + ',' + (tm[1] + .05)); elA.preload = 'auto'; elA.volume = elVol();
       var pr = elA.play(); if (pr && pr.catch) pr.catch(function () { tts(text); });
     } catch (e) { tts(text); }
   }
@@ -451,10 +454,22 @@
     } catch (e) {}
   }
   var recBuf = {}, recBad = {}, recSrc = null, recSeq = 0;
+  var voiceGain = null;
+  function voiceLevel() { return voiceVol / 100 * 2.2; }   // 80 -> about 1.75x: the recordings are on the quiet side
+  function voiceOut(c) {
+    if (!voiceGain || voiceGain.context !== c) {
+      voiceGain = c.createGain();
+      try { var lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .15; voiceGain.connect(lim); lim.connect(c.destination); }
+      catch (e) { voiceGain.connect(c.destination); }
+    }
+    voiceGain.gain.value = voiceLevel();
+    return voiceGain;
+  }
+  function elVol() { return Math.min(1, voiceVol / 80); }
   function audio() {
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // play even when an iPhone is on silent
-    if (actx.state === 'suspended') actx.resume();
+    if (actx.state !== 'running' && actx.state !== 'closed') { try { actx.resume(); } catch (e) {} }
     return actx;
   }
   function loadLevel(k) {
@@ -475,7 +490,15 @@
     var seen = {};
     words.forEach(function (w) { var k = recAt[w.en.toLowerCase()]; if (k && !seen[k] && !recBad[k]) { seen[k] = 1; loadLevel(k); } });
   }
+  function playClip(c, clip, file, tm, text) {
+    function go() { var s = c.createBufferSource(); s.buffer = clip; s.connect(voiceOut(c)); s.start(0); recSrc = s; }
+    if (c.state === 'running') return go();
+    var p = null; try { p = c.resume(); } catch (e) {}
+    if (p && p.then) p.then(function () { if (c.state === 'running') go(); else playEl(file, tm, text); }, function () { playEl(file, tm, text); }); else go();
+  }
+  function ttsBusy() { try { return canTTS && (speechSynthesis.speaking || speechSynthesis.pending); } catch (e) { return false; } }
   function speak(text) {
+    if (!voiceVol) return;
     var w = String(text).toLowerCase(), k = recAt[w];
     if (!k) { tts(text); return; }
     var tm = REC[k][w], file = 'audio/words/' + k + '.mp3?v=' + AUDIO_V;
@@ -488,10 +511,8 @@
     var timer = canTTS ? setTimeout(function () { if (my === recSeq) { late = true; tts(text); } }, 4000) : 0;
     loadLevel(k).then(function (buf) {
       clearTimeout(timer);
-      if (my !== recSeq || late) return;
-      if (c.state !== 'running') c.resume();
-      var s = c.createBufferSource(); s.buffer = clipOf(c, 'w:' + k + ':' + w, buf, tm); s.connect(c.destination); s.start(0);
-      recSrc = s;
+      if (my !== recSeq || (late && ttsBusy())) return;
+      playClip(c, clipOf(c, 'w:' + k + ':' + w, buf, tm), file, tm, text);
     }).catch(function () { clearTimeout(timer); if (my === recSeq && !late) playEl(file, tm, text); });
   }
   function speakBtn(text, cls) {
@@ -583,10 +604,16 @@
     { id: 'beans', en: 'bean soup', vi: 'canh đậu', need: { bean: 3 }, price: 225 },
     { id: 'cookies', en: 'sunflower seed cookies', vi: 'bánh hạt hướng dương', need: { sunflower: 2, wheat: 1 }, price: 210 },
     { id: 'cornbowl', en: 'sweet corn', vi: 'ngô xào', need: { corn: 3 }, price: 340, area: 1 },
-    { id: 'smoothie', en: 'watermelon smoothie', vi: 'sinh tố dưa hấu', need: { watermelon: 2 }, price: 285, area: 2 }
+    { id: 'smoothie', en: 'watermelon smoothie', vi: 'sinh tố dưa hấu', need: { watermelon: 2 }, price: 285, area: 2 },
+    { id: 'fishsoup', en: 'fish soup', vi: 'canh cá', need: { potato: 1 }, fish: 1, price: 110 }
   ];
   function cropDef(id) { id = OLD_CROP[id] || id; return CROPS.filter(function (c) { return c.id === id; })[0] || CROPS[0]; }
   var GOODS = ANIMALS.map(function (a) { return { id: a.gid, en: a.pen, vi: a.pvi, val: a.val, from: a.id }; });
+  var FISH = [{ id: 'minnow', en: 'minnow', vi: 'cá con', val: 10, w: 40 }, { id: 'carp', en: 'carp', vi: 'cá chép', val: 20, w: 25 }, { id: 'goldfish', en: 'goldfish', vi: 'cá vàng', val: 30, w: 15 },
+    { id: 'catfish', en: 'catfish', vi: 'cá trê', val: 35, w: 12 }, { id: 'eel', en: 'eel', vi: 'con lươn', val: 50, w: 8 }];
+  FISH.forEach(function (f) { GOODS.push({ id: f.id, en: f.en, vi: f.vi, val: f.val, fish: true }); });
+  function gIcon(id) { var g = GOODS.filter(function (x) { return x.id === id; })[0]; return A.icon(id, g && g.fish ? 'fish' : 'good'); }
+  function fishCount() { return FISH.reduce(function (a, f) { return a + ((farm.goods || {})[f.id] || 0); }, 0); }
   function goodDef(id) { return GOODS.filter(function (g) { return g.id === id; })[0] || GOODS[0]; }
   function goodName(g) { return lang === 'en' ? g.en : g.vi + ' (' + g.en + ')'; }
   function animalDef(id) { return ANIMALS.filter(function (c) { return c.id === id; })[0] || ANIMALS[0]; }
@@ -596,7 +623,7 @@
   function cropName(c) { return lang === 'en' ? c.en : c.vi + ' (' + c.en + ')'; }
   function dishName(d) { return lang === 'en' ? d.en : d.vi + ' (' + d.en + ')'; }
   function productName(a) { return lang === 'en' ? a.pen : a.pvi + ' (' + a.pen + ')'; }
-  function canCook(d) { return isOpen(d) && Object.keys(d.need).every(function (k) { return (farm.basket[k] || 0) >= d.need[k]; }); }
+  function canCook(d) { return isOpen(d) && (!d.fish || fishCount() >= d.fish) && Object.keys(d.need).every(function (k) { return (farm.basket[k] || 0) >= d.need[k]; }); }
   var FREE_PLOTS = 4, MAX_ANIMALS = 8, START_COINS = 100, YIELD = 2, BOOST = 20;
   /* ---------- levels: XP from farm work and learning; each level opens more seeds and animals ---------- */
   var LV_CROP = { radish: 1, wheat: 1, potato: 2, carrot: 3, bean: 4, sunflower: 5, corn: 6, watermelon: 7 };
@@ -644,7 +671,7 @@
     var li = lvInfo(farm ? farm.xp : 0), l = li.l; lvEl.textContent = String(l);
     if (xpFill) { xpFill.style.width = (l < MAX_LV ? Math.round(100 * li.x / li.need) : 100) + '%'; xpText.textContent = l < MAX_LV ? li.x + ' / ' + li.need : 'MAX'; }
     lvStar.setAttribute('aria-label', t('lvStarL', { n: l }));
-    meBtn.setAttribute('aria-label', t('bSet') + ' · ' + me.name + ' · ' + t('lvT', { n: l }));
+    meBtn.setAttribute('aria-label', me.name + ' · ' + t('lvT', { n: l }));
   }
   function unlockItems(l) {
     var out = [];
@@ -772,6 +799,11 @@
     if (!f.mq || typeof f.mq !== 'object') delete f.mq;
     if (Array.isArray(f.mail)) f.mail = f.mail.filter(function (m) { return m && typeof m.vi === 'string' && typeof m.en === 'string'; }).slice(0, 30); else delete f.mail;
     if (typeof f.mkSeen !== 'string') delete f.mkSeen;
+    f.pets = Array.isArray(f.pets) ? f.pets.filter(function (p, i, a) { return PET_BY[p] && a.indexOf(p) === i; }) : []; if (!f.pets.length) delete f.pets;
+    if (!f.pets || f.pets.indexOf(f.pet) < 0) delete f.pet;
+    if (!f.qd || typeof f.qd !== 'object' || typeof f.qd.d !== 'string') delete f.qd;
+    if (!f.fd || typeof f.fd !== 'object') delete f.fd;
+    if (typeof f.mailSeen !== 'number') delete f.mailSeen;
     f.rest = Math.max(0, Math.floor(+f.rest) || 0); f.start = +f.start || Date.now(); f.skip = Math.max(0, +f.skip || 0); f.seen = +f.seen || 0;
     f.animals = Array.isArray(f.animals) ? f.animals.slice(0, MAX_ANIMALS) : [];
     if (f.zt && typeof f.zt === 'object') { var zt = {}; Object.keys(f.zt).forEach(function (k) { if (/^[1-4]$/.test(k) && f.zt[k]) zt[k] = 1; }); f.zt = zt; } else delete f.zt;
@@ -914,6 +946,12 @@
   function live() { return mode === 'play' || mode === 'visit'; }
 
   /* things you can walk up to and use */
+  var TOWN = ['pets', 'school', 'library', 'post', 'quest', 'stage', 'photo', 'fish', 'bridge'];
+  var TOWN_IC = { pets: '🐾', school: '🏫', library: '📚', post: '📮', quest: '📜', stage: '🎪', photo: '📷', fish: '🎣', bridge: '🚧' };
+  var TOWN_L = { pets: 'labelPets', school: 'labelSchool', library: 'labelLibrary', post: 'labelPost', quest: 'labelQuest', stage: 'labelStage', photo: 'labelPhoto', fish: 'labelFish', bridge: 'labelBridge' };
+  var PETS = [{ id: 'cat', en: 'cat', vi: 'con mèo', price: 300 }, { id: 'dog', en: 'dog', vi: 'con chó', price: 450 }, { id: 'bunny', en: 'rabbit', vi: 'con thỏ', price: 600 },
+    { id: 'hamster', en: 'hamster', vi: 'chuột hamster', price: 800 }, { id: 'duckling', en: 'duckling', vi: 'vịt con', price: 1000 }, { id: 'turtle', en: 'turtle', vi: 'con rùa', price: 1300 }];
+  var PET_BY = {}; PETS.forEach(function (p) { PET_BY[p.id] = p; });
   var TRUCK = { x: 530, y: 268 };   // where the market truck parks: on the road above the Seed Shop
   var SPOTS = (function () {
     var list = [], SP = A.spots;
@@ -922,6 +960,7 @@
       f.plots.forEach(function (p, i) { list.push({ type: 'plot', area: f.area, i: i, key: (f.area === -2 ? 'G' : f.area < 0 ? 'L' : f.area) + '-' + i, p: p, x: p.x + p.w / 2, y: p.y + p.h / 2 + 4, r: 18 }); });
     });
     list.push({ type: 'shop', x: SP.shop.x + 34, y: SP.shop.y + SP.shop.h + 6, r: 30, box: SP.shop });
+    TOWN.forEach(function (k) { var b = SP[k]; if (b) list.push({ type: k, x: b.x + b.w / 2, y: b.y + b.h + (k === 'fish' || k === 'bridge' ? 2 : 6), r: k === 'photo' || k === 'stage' ? 34 : 28, box: b }); });
     if (SP.market) list.push({ type: 'market', x: SP.market.x + SP.market.w / 2, y: SP.market.y + SP.market.h + 6, r: 30, box: SP.market });
     if (SP.costume) list.push({ type: 'costume', x: SP.costume.x + 34, y: SP.costume.y + SP.costume.h + 6, r: 30, box: SP.costume });
     list.push({ type: 'board', x: SP.board.x + 18, y: SP.board.y + SP.board.h + 6, r: 24, box: SP.board });
@@ -1295,6 +1334,7 @@
     return staffBuf[v];
   }
   function sayStaff(v, i, text) {
+    if (!voiceVol) return;
     var tm = STAFF_REC[v] && STAFF_REC[v][i], c;
     if (!tm) { tts(text); return; }
     var my = ++recSeq, late = false, file = 'audio/staff/' + v + '.mp3?v=20261212a';
@@ -1306,9 +1346,8 @@
     if (!p) { clearTimeout(timer); playEl(file, tm, text); return; }
     p.then(function (buf) {
       clearTimeout(timer);
-      if (my !== recSeq || late) return;
-      var s = c.createBufferSource(); s.buffer = clipOf(c, 's:' + v + i, buf, tm); s.connect(c.destination);
-      s.start(0); recSrc = s;   // its own short clip: some browsers (iPhone Safari) ignore a start offset and would always play the first sentence
+      if (my !== recSeq || (late && ttsBusy())) return;
+      playClip(c, clipOf(c, 's:' + v + i, buf, tm), file, tm, text);   // its own short clip: some browsers (iPhone Safari) ignore a start offset and would always play the first sentence
     }).catch(function () { clearTimeout(timer); if (my === recSeq && !late) playEl(file, tm, text); });
   }
   /* how a speaker calls the listener in Vietnamese */
@@ -1537,6 +1576,7 @@
       case 'shop': return mode === 'play' && isNight() ? { label: t('aShopShut'), sub: t('shopOpens'), idle: true } : { label: t('aShop') };
       case 'truck': return { label: t('aTruck'), sub: t(truckReady() ? 'truckSubOk' : 'truckSub', { c: farm.tk.c }) };
       case 'barn': return { label: t('aBarn') };
+      case 'pets': case 'school': case 'library': case 'post': case 'quest': case 'stage': case 'photo': case 'fish': case 'bridge': return townAction(it.type);
       case 'market': return { label: t('aMarket'), sub: mkNew ? '🔔 ' + t('mkNewSub', { n: mkNew }) : t('mkSub') };
       case 'costume': return { label: t('aCostume'), sub: '👕 ' + t('skSub') };
       case 'board': return { label: t('aBoard') };
@@ -1545,7 +1585,7 @@
       case 'house': return mode === 'play' && sleepTime() ? { label: t('aSleep'), sub: t('aSleepSub') } : { label: t('aHouse'), sub: '👕 ' + t('skWardT') };
       case 'animal':
         var def = animalDef(it.a.k);
-        if (animalReady(it.a.rec)) return { label: t('aCollect', { p: productName(def) }), sub: '+' + def.val + ' ' + t('coins') };
+        if (animalReady(it.a.rec)) return { label: t('aCollect', { p: productName(def) }), sub: '+1 ' + def.pen };
         return { label: lang === 'en' ? def.en : def.vi + ' (' + def.en + ')', sub: t('aLeft', { t: fmtDur(def.min * 60000 - (Date.now() - it.a.rec.t)) }), idle: true };
     }
     return { label: '' };
@@ -1564,6 +1604,7 @@
       case 'barn': return openBarn();
       case 'costume': return openCostume();
       case 'market': return openMarket();
+      case 'pets': case 'school': case 'library': case 'post': case 'quest': case 'stage': case 'photo': case 'fish': case 'bridge': return townAct(it.type);
       case 'board': return openBoard('rank');
       case 'restaurant': return openRestaurant();
       case 'stall': return openStall();
@@ -1606,7 +1647,7 @@
     farm.crops[it.key] = { c: cropId, t: now, w: w ? w.id : null, s: 0, ws: now, dry: 0 };   // sowing waters the first stage
     queueFarm(); sfx('plant'); pop(it.key);
     toast(t('planted', { crop: cropName(cropDef(cropId)) }));
-    addXP(1, it.x, it.y - 34);
+    addXP(1, it.x, it.y - 34); qBump('plant');
     return true;
   }
   /* sowing is how new words are learnt: one new word from the plot's area for every seed */
@@ -1648,7 +1689,7 @@
           if (!plant(it, cropId, w)) return;
           revealAt[it.key] = Date.now();
           prog[w.id] = { word_id: w.id, box: 1, due_on: addDays(1), learned_on: today(), wrong: misses };
-          queueSave(w.id); addCoins(COIN_CHECK);
+          queueSave(w.id); addCoins(COIN_CHECK); qBump('learn');
           floatAt(it.x, it.y - 30, t('plusWord'), '#C8F1FF'); refreshHud();
           if (w.little && littleOn() && !littleNow()) setTimeout(function () { toast(t('littleDone')); sfx('unlock'); }, 1200);
         });
@@ -1695,7 +1736,7 @@
     askOne(wilted ? t('reviveT') : t('waterT'), w, t('waterAsk'), prompt, 'vi', function (ok, fb) {
       noteAnswer(w, ok);
       if (!ok) { wrongBox(fb, w, function () { askWater(it); }); return; }
-      sfx('right'); fb.appendChild(h('p', { 'class': 'feedback ok' }, [t(wilted ? 'revived' : 'watered', { n: COIN_WATER }), h('small', { text: w.en + ' – ' + w.vi })]));
+      sfx('right'); qBump('water'); fb.appendChild(h('p', { 'class': 'feedback ok' }, [t(wilted ? 'revived' : 'watered', { n: COIN_WATER }), h('small', { text: w.en + ' – ' + w.vi })]));
       later(function () { backToFarm(); waterNow(it, true); revealAt[it.key] = Date.now(); });
     });
     speak(w.en);
@@ -1741,7 +1782,7 @@
     farm.basket[def.id] = (farm.basket[def.id] || 0) + YIELD;
     queueFarm(); sfx('harvest'); pop(it.key); shake(.18);
     floatAt(it.x, it.y - 20, '+' + YIELD + ' ' + cropName(def), '#C8F7C5');
-    toast(t('harvested', { crop: cropName(def), k: YIELD })); bumpBag(); addXP(2, it.x, it.y - 34);
+    toast(t('harvested', { crop: cropName(def), k: YIELD })); bumpBag(); addXP(2, it.x, it.y - 34); qBump('harvest');
   }
   function collect(a) {
     var def = animalDef(a.k);
@@ -1755,7 +1796,7 @@
       sfx('right'); fb.appendChild(h('p', { 'class': 'feedback ok', text: t('animalGot', { p: productName(def) }) }));
       later(function () {
         backToFarm(); if (!animalReady(a.rec)) return;
-        a.rec.t = Date.now(); farm.goods = farm.goods || {}; farm.goods[def.gid] = (farm.goods[def.gid] || 0) + 1; queueFarm(); bumpBag();
+        a.rec.t = Date.now(); farm.goods = farm.goods || {}; farm.goods[def.gid] = (farm.goods[def.gid] || 0) + 1; queueFarm(); bumpBag(); qBump('collect');
         sfx('harvest'); floatAt(a.x, a.y - 20, '+1 ' + def.pen, '#FFE08A'); addXP(2, a.x, a.y - 34);
       });
     });
@@ -1781,12 +1822,12 @@
   function sellCrop(c, n) {
     n = Math.min(n, farm.basket[c.id] || 0); if (n <= 0) return;
     farm.basket[c.id] -= n; if (!farm.basket[c.id]) delete farm.basket[c.id];
-    var got = n * sellPrice(c); addCoins(got); sfx('coin'); toast(t('sold', { n: n, crop: cropName(c), c: got })); refreshHud();
+    var got = n * sellPrice(c); addCoins(got); sfx('coin'); qBump('sell', n); toast(t('sold', { n: n, crop: cropName(c), c: got })); refreshHud();
   }
   function sellGood(g, n) {
     n = Math.min(n, (farm.goods || {})[g.id] || 0); if (n <= 0) return;
     farm.goods[g.id] -= n; if (!farm.goods[g.id]) delete farm.goods[g.id];
-    var got = n * g.val; addCoins(got); sfx('coin'); toast(t('sold', { n: n, crop: goodName(g), c: got })); refreshHud();
+    var got = n * g.val; addCoins(got); sfx('coin'); qBump('sell', n); toast(t('sold', { n: n, crop: goodName(g), c: got })); refreshHud();
   }
   function buyAnimal(def) {
     if (!lvOpen(LV_ANIMAL, def.id)) return;
@@ -2036,7 +2077,8 @@
   function cook(d) {
     if (!canCook(d)) return;
     Object.keys(d.need).forEach(function (k) { farm.basket[k] -= d.need[k]; if (farm.basket[k] <= 0) delete farm.basket[k]; });
-    farm.dishes[d.id] = (farm.dishes[d.id] || 0) + 1; queueFarm(); sfx('plant');
+    for (var fi = 0; fi < (d.fish || 0); fi++) { var fk = FISH.slice().sort(function (a, b) { return (farm.goods[b.id] || 0) - (farm.goods[a.id] || 0); })[0].id; farm.goods[fk]--; if (!farm.goods[fk]) delete farm.goods[fk]; }
+    farm.dishes[d.id] = (farm.dishes[d.id] || 0) + 1; queueFarm(); sfx('plant'); qBump('cook');
     toast(t('cooked', { dish: dishName(d) }));
     var rs = spotOf('restaurant'); addXP(3, rs.x, rs.y - 52);
   }
@@ -2086,6 +2128,7 @@
     requestAnimationFrame(frame);
   }
   function update(dt) {
+    petTick(dt);
     stepLife(dt);
     var on = live() && !busy();
     if (on) {
@@ -2526,6 +2569,7 @@
     if (truckHere() || tkOff != null) ents.push({ y: TRUCK.y, truck: tkOff || 0 });
     saplings.forEach(function (q) { if (q.x + 20 > vx && q.x - 20 < vx + vw && q.y + 10 > vy && q.y - 40 < vy + vh) ents.push({ y: q.y, sap: q }); });
     if (live()) ents.push({ y: player.y, me: true });
+    if (pet.on && mode === 'play') ents.push({ y: pet.y, pet: true });
     if (mode === 'visit' && visitView) ents.push({ y: A.spawn.y - 10, host: true });
     festDecor(lit).forEach(function (d) { ents.push(d); });
     lifeEnts(ents, vx, vy, vw, vh);
@@ -2545,6 +2589,7 @@
       else if (e.sap) drawSapling(e.sap);
       else if (e.gate) drawGate(e.gate);
       else if (e.truck != null) drawTruck(TRUCK.x + e.truck, TRUCK.y);
+      else if (e.pet) A.drawPet(ctx, farm.pet, snapPx(pet.x), snapPx(pet.y), pet.dir, calm ? 0 : pet.f);
       else if (e.host) A.drawPenguin(ctx, A.spawn.x + 24, A.spawn.y - 10, 'down', calm ? 0 : Math.floor(clock * 1.5) % 2, skinOf(visitView.farm).id);   // the farm's owner waits by the door
       else if (e.a) {
         A.drawAnimal(ctx, e.a.k, snapPx(e.a.x), snapPx(e.a.y), e.a.dir, e.a.f, calm ? 0 : clock + e.a.x * .01);
@@ -2651,7 +2696,7 @@
     if (truckHere()) { var tq = sxy(TRUCK.x, TRUCK.y - 34), tr = truckReady(); chip(tq[0], tq[1], '🚚 ' + t('aTruck') + (tr ? '  ✓' : ''), 'rgba(255,250,238,.96)', tr ? '#1A7D3D' : '#3B2A1A', tr ? '#1A7D3D' : null); }
     var SP = A.spots;
     [[SP.shop.x + 34, SP.shop.y - 6, t('labelShop')], [SP.barn.x + 42, SP.barn.y - 6, t('labelBarn')], [SP.board.x + 18, SP.board.y - 6, t('labelBoard')],
-      [SP.restaurant.x + 42, SP.restaurant.y - 6, t('labelRest')], [SP.stall.x + 22, SP.stall.y - 6, t('labelStall')]].concat(SP.costume ? [[SP.costume.x + 34, SP.costume.y - 6, t('labelCostume')]] : []).concat(SP.market ? [[SP.market.x + 38, SP.market.y - 6, t('labelMarket') + (mode === 'play' && mkNew ? '  🔔 ' + mkNew : '')]] : []).concat([
+      [SP.restaurant.x + 42, SP.restaurant.y - 6, t('labelRest')], [SP.stall.x + 22, SP.stall.y - 6, t('labelStall')]].concat(SP.costume ? [[SP.costume.x + 34, SP.costume.y - 6, t('labelCostume')]] : []).concat(SP.market ? [[SP.market.x + 38, SP.market.y - 6, t('labelMarket') + (mode === 'play' && mkNew ? '  🔔 ' + mkNew : '')]] : []).concat(TOWN.filter(function (k) { return SP[k]; }).map(function (k) { return [SP[k].x + SP[k].w / 2, SP[k].y - 6, townLabel(k)]; })).concat([
       [SP.house.x + 42, SP.house.y - 6, mode === 'visit' && visitView ? visitView.name : t('labelHouse')], [SG.map.x, SG.map.y - 44, '🗺️ ' + t('labelMap')]]).forEach(function (l) {
       if (z < 1.6 * dpr) return;   // too small to read on the whole-map view
       var p = sxy(l[0], l[1]), lw = chip(p[0], p[1], l[2], 'rgba(29,43,34,.82)', '#fff', 'rgba(29,43,34,.82)'); fixedBoxes.push([p[0] - lw[0] / 2, p[1] - lw[1] / 2, p[0] + lw[0] / 2, p[1] + lw[1] / 2]);
@@ -2899,20 +2944,20 @@
   function gbtn(icon, label, onclick, aria) { return h('button', { type: 'button', 'class': 'gbtn', 'aria-label': aria || null, title: aria || label, onclick: onclick, html: icon + '<span>' + label + '</span>' }); }
   function buildHud() {
     lvStar = h('button', { type: 'button', 'class': 'lvstar', onclick: function () { if (mode === 'play') openLevel(); }, html: STAR_SVG + '<b>1</b>' });
-    meBtn = h('button', { type: 'button', 'class': 'pinfo', onclick: function () { openSettings(); } });
+    meBtn = h('button', { type: 'button', 'class': 'pinfo', onclick: function () { if (mode === 'play') openLevel(); } });
     perkBtn = h('button', { type: 'button', 'class': 'perk-b', onclick: function () { if (mode === 'play') openPerk(); } }); perkBtn.hidden = true;
     clockEl = h('span', { 'class': 'pill clock', role: 'img', html: ICON.sun }); lastSky = '';
     hudCoinsEl = h('span', { 'class': 'pill', title: t('coins'), html: ICON.coin + '<b>0</b><span class="visually-hidden"> ' + t('coins') + '</span>' });
     hudWordsEl = h('span', { 'class': 'pill words', title: t('words'), html: ICON.bookC + '<b>0</b><span class="visually-hidden"> ' + t('words') + '</span>' });
     hudStreakEl = h('span', { 'class': 'pill streak', title: t('streak'), html: ICON.flame + '<b>0</b><span class="visually-hidden"> ' + t('streak') + '</span>' });
-    var setBtn = h('button', { type: 'button', 'class': 'pill set-b', 'aria-label': t('bSet'), title: t('bSet'), html: ICON.gear, onclick: function () { if (mode === 'play') openSettings(); } });
+    var setBtn = h('button', { type: 'button', 'class': 'pill set-b', 'aria-label': t('bSet'), title: t('bSet'), html: ICON.gear, onclick: function () { openSettings(); } });
     var tl = h('div', { 'class': 'hud hud-tl' }, [h('div', { 'class': 'pme' }, [lvStar, perkBtn, meBtn]), clockEl, setBtn, h('i', { 'class': 'brk', 'aria-hidden': 'true' }), hudCoinsEl, hudWordsEl, hudStreakEl]);
     langBtn = h('button', { type: 'button', 'class': 'pill lang', 'aria-label': t('langAria'), onclick: function () { setLang(lang === 'en' ? 'vi' : 'en'); },
       html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>VN</span><span' + (lang === 'en' ? ' class="on"' : '') + '>EN</span>' });
-    mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false');
+    mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false'); mapBtn.classList.add('map-b');
     fullBtn = gbtn(ICON.expand, t('bFull'), function () { setFull(!isFull()); }, t('bFullL')); fullBtn.setAttribute('aria-pressed', 'false'); fullBtn.classList.add('full-b');
     var tr = h('div', { 'class': 'hud hud-tr' }, [langBtn, mapBtn, fullBtn, gbtn(ICON.report, t('bReport'), openReport, t('bReportL'))]);   // grammar: the book opens from the Grammar Farm's sign
-    menuBtn = gbtn(ICON.menu, t('bMenu'), function () { toggleMenu(); }); menuBtn.classList.add('menu-b'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-controls', 'hud-menu'); tr.appendChild(menuBtn);
+    menuBtn = gbtn(ICON.menu, t('bMenu'), function () { toggleMenu(); }); menuBtn.classList.add('menu-b'); menuBtn.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-controls', 'hud-menu'); tr.appendChild(menuBtn);
     function mItem(icon, label, fn) { return h('button', { type: 'button', role: 'menuitem', html: icon + '<span>' + label + '</span>', onclick: function () { toggleMenu(false); fn(); } }); }
     menuEl = h('div', { 'class': 'hud-menu', id: 'hud-menu', role: 'menu', hidden: true }, [
       mItem(ICON.map, t('bMap'), function () { setOverview(!overview); }), mItem(ICON.expand, t('bFull'), function () { setFull(!isFull()); }),
@@ -3210,12 +3255,308 @@
     farm.sg = today(); farm.bag[c.id] = (farm.bag[c.id] || 0) + 1; queueFarm();
     setTimeout(function () { toast(t('pkGift', { crop: cropName(c) })); sfx('coin'); bumpBag(); if (typeof updBag === 'function') updBag(); }, 1200);
   }
+  /* ---------- the town's places (pet shop, school, library, post office, quest board, stage, photo spot, fishing, bridge) ---------- */
+  function townLabel(k) {   // the name over the building, with a count when something waits there
+    var n = mode !== 'play' || !farm ? 0 : k === 'post' ? mailNew() : k === 'quest' ? qReady() : k === 'library' ? dueAll().length : 0;
+    return t(TOWN_L[k]) + (n ? '  🔔 ' + n : '');
+  }
+  function townAction(k) {
+    var a = { pets: 'aPets', school: 'aSchool', library: 'aLibrary', post: 'aPost', quest: 'aQuest', stage: 'aStage', photo: 'aPhoto', fish: 'aFish', bridge: 'aBridge' }[k];
+    var sub = { pets: t('subPets'), school: t('subSchool'), stage: t('subStage'), photo: t('subPhoto'), fish: t('subFish'), bridge: '🚧' }[k] || '';
+    if (k === 'library') { var d = dueAll().length; sub = d ? t('subLibDue', { n: d }) : t('subLibrary'); }
+    if (k === 'post') { var m = mailNew(); sub = m ? '🔔 ' + t('subPostNew', { n: m }) : t('subPost'); }
+    if (k === 'quest') { var q = qReady(); sub = q ? '🔔 ' + t('subQuestDone', { n: q }) : t('subQuest'); }
+    return { label: t(a), sub: sub, idle: k === 'bridge' };
+  }
+  function townAct(k) {
+    if (k === 'pets') return openPets();
+    if (k === 'school') return openGrammar();
+    if (k === 'library') return openLibrary();
+    if (k === 'post') return openPost();
+    if (k === 'quest') return openQuests();
+    if (k === 'stage') return openStage();
+    if (k === 'photo') return openPhoto();
+    if (k === 'fish') return openFishing();
+    if (k === 'bridge') { sfx('talk'); return toast('🚧 ' + t('bridgeSoon')); }
+  }
+
+  /* pets: bought once, one walks behind you */
+  var pet = { x: 0, y: 0, dir: 'down', f: 0, anim: 0, on: false };
+  function petIcon(id, size) { try { return A.petIcon ? A.petIcon(id, size || 48) : null; } catch (e) { return null; } }
+  function petPic(id, size) { var c = petIcon(id, size); return c ? iconImg(c, size || 48) : h('span', { 'class': 'pet-emo', 'aria-hidden': 'true', text: '🐾' }); }
+  function petTick(dt) {   // the pet walks a little behind you and catches up when you run off
+    var id = mode === 'play' && farm && farm.pet;
+    if (!id || !A.drawPet) { pet.on = false; return; }
+    var bx = { down: 0, up: 0, left: 14, right: -14 }[player.dir] || 0, by = { down: -12, up: 14, left: 2, right: 2 }[player.dir] || 0;
+    var tx = player.x + bx, ty = player.y + by;
+    if (!pet.on || Math.hypot(tx - pet.x, ty - pet.y) > 140) { pet.x = tx; pet.y = ty; pet.on = true; }
+    var dx = tx - pet.x, dy = ty - pet.y, d = Math.hypot(dx, dy);
+    if (d > 6) {
+      var sp = Math.min(d, (d > 40 ? 120 : 70) * dt);
+      pet.x += dx / d * sp; pet.y += dy / d * sp;
+      pet.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      pet.anim += dt * 8; pet.f = Math.floor(pet.anim) % 2;
+    } else pet.f = 0;
+  }
+  function openPets() {
+    openPanel(t('petT'), coinSub(), function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('petNote') }));
+      var owned = farm.pets || [];
+      body.appendChild(h('ul', { 'class': 'sk-grid' }, PETS.map(function (p) {
+        var have = owned.indexOf(p.id) >= 0, on = farm.pet === p.id, btn;
+        if (on) btn = h('button', { type: 'button', 'class': 'gbuy sk-on', text: t('petHome'), onclick: function () { delete farm.pet; queueFarm(); openPets(); } });
+        else if (have) btn = h('button', { type: 'button', 'class': 'gbuy blue', text: t('petWalk'), onclick: function () { farm.pet = p.id; pet.on = false; queueFarm(); sfx('unlock'); openPets(); } });
+        else btn = h('button', { type: 'button', 'class': 'gbuy', text: t('petBuy', { n: fmtNum(p.price) }), onclick: function () { askBuyPet(p); } });
+        return h('li', { 'class': 'sk-card' + (on ? ' on' : '') }, [h('span', { 'class': 'sk-prev pet-prev' }, [petPic(p.id, 56)]),
+          h('span', { 'class': 'mk-nm', style: 'justify-content:center' }, [h('b', { 'class': 'sk-nm', lang: 'en', text: p.en }), speakBtn(p.en, 'speak sm')]),
+          h('span', { 'class': 'sk-vi', text: p.vi }), on ? h('span', { 'class': 'sk-perk', text: '✓ ' + t('petWalking') }) : null, btn]);
+      })));
+    });
+  }
+  function askBuyPet(p) {
+    var short = p.price - coins();
+    openPanel(t('petT'), coinSub(), function (body) {
+      body.appendChild(h('div', { 'class': 'sk-ask' }, [petPic(p.id, 56), h('p', { 'class': 'confirm-q', text: t('petBuyQ', { name: p.en, n: fmtNum(p.price) }) })]));
+      if (short > 0) body.appendChild(h('p', { 'class': 'pn-note warn', text: t('petNeed', { n: fmtNum(short) }) }));
+      body.appendChild(h('div', { 'class': 'confirm-btns' }, [h('button', { type: 'button', 'class': 'gbuy', disabled: short > 0, text: t('mkBuy'), onclick: function () { petQuiz(p); } }),
+        h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('cancel'), onclick: openPets })]));
+    });
+  }
+  function petQuiz(p) {   // what is the pet called in English? A wrong answer shows the meaning and lets you try again; you pay only after a right one
+    var opts = shuffle([p].concat(shuffle(PETS.filter(function (x) { return x !== p; })).slice(0, 3)));
+    openPanel(t('mkQuizT'), null, function (body) {
+      var fb = h('div', { 'aria-live': 'polite' });
+      body.appendChild(h('div', { 'class': 'sk-ask' }, [petPic(p.id, 56), h('p', { 'class': 'confirm-q' }, [t('petQuizQ', { name: p.en }), ' ', speakBtn(p.en)])]));
+      var grid = h('div', { 'class': 'sk-opts' }, opts.map(function (o) {
+        return h('button', { type: 'button', 'class': 'opt', text: o.vi, onclick: function () {
+          if (o !== p) { sfx('wrong'); this.classList.add('wrong'); this.disabled = true; fb.textContent = ''; fb.appendChild(h('p', { 'class': 'feedback no', text: t('mkQuizNo', { name: p.en, vi: p.vi }) })); return; }
+          if (coins() < p.price) return askBuyPet(p);
+          sfx('right'); addCoins(-p.price); farm.pets = (farm.pets || []).concat([p.id]); farm.pet = p.id; pet.on = false; queueFarm(); refreshHud();
+          toast('🐾 ' + t('petGot', { name: p.en })); addXP(5); closePanel();
+        } });
+      }));
+      body.appendChild(grid); body.appendChild(fb);
+    });
+    speak(p.en);
+  }
+
+  /* library: the word book and today's review in one place */
+  function openLibrary() {
+    var due = dueAll(), n = ALL.filter(function (w) { return !!st(w); }).length;
+    openPanel(t('libT'), null, function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('libNote') }));
+      body.appendChild(h('div', { 'class': 'lib-stats' }, [h('span', null, [h('b', { text: String(n) }), t('libLearned')]), h('span', { 'class': due.length ? 'due' : '' }, [h('b', { text: String(due.length) }), t('libDue')])]));
+      body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;min-height:50px', disabled: !due.length, text: due.length ? '🔁 ' + t('libReview', { n: Math.min(15, due.length) }) : t('libNoDue'),
+        onclick: function () { closePanel(); if (!dailyDone()) startDaily(); else startReview(due.slice(0, 15), 'review'); } }));
+      body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%;min-height:46px;margin-top:.5rem', text: t('libBook'), onclick: function () { closePanel(); openBook(currentArea()); } }));
+      if (spotOf('school')) body.appendChild(h('button', { type: 'button', 'class': 'btn btn-ghost', style: 'width:100%;min-height:44px;margin-top:.5rem', text: t('libGram'), onclick: function () { closePanel(); goUse(spotOf('school')); } }));
+    });
+  }
+
+  /* post office: market news, quest rewards and teachers' notes */
+  function mailNew() { return farm && farm.mail ? farm.mail.filter(function (m) { return m.d > (farm.mailSeen || 0); }).length : 0; }
+  function addMail(m) { m.d = m.d || Date.now(); farm.mail = [m].concat(farm.mail || []).slice(0, 30); queueFarm(); }
+  function mailTake() {
+    if (!sb || !me || !farm || mode !== 'play') return;
+    sb.rpc('farm_mail_take', { pid: me.id }).then(function (r) {
+      if (r.error || !(r.data || []).length) return;
+      r.data.forEach(function (x) { addMail({ vi: x.body, en: x.body, from: x.from_name, k: 'teacher', d: new Date(x.created_at).getTime() || Date.now() }); });
+      sfx('unlock'); toast(t('postNewMail')); refreshSoon();
+    }, function () {});
+  }
+  function openPost() {
+    var seen = farm.mailSeen || 0, list = farm.mail || [];
+    farm.mailSeen = Date.now(); queueFarm();
+    openPanel(t('postT'), null, function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('postNote') }));
+      if (!list.length) return body.appendChild(h('p', { 'class': 'pn-note', text: t('postEmpty') }));
+      body.appendChild(h('ul', { 'class': 'rows post-list' }, list.map(function (m) {
+        var who = m.k === 'teacher' ? t('postFrom', { name: m.from || '' }) : m.k === 'quest' ? t('postQuest') : t('postMarket');
+        return h('li', { 'class': 'row post-row' + (m.d > seen ? ' new' : '') + (m.k === 'teacher' ? ' teacher' : '') }, [
+          h('span', { 'class': 'mk-mail-ic', 'aria-hidden': 'true', text: m.k === 'teacher' ? '💌' : m.k === 'quest' ? '📜' : '🧺' }),
+          h('span', { 'class': 'grow' }, [h('b', { 'class': 'post-who', text: who }), h('span', { 'class': 't', text: mainL(m) }),
+            h('small', { 'class': 'post-when', text: new Date(m.d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'vi-VN') })])]);
+      })));
+    });
+  }
+  function askMail(r) {   // teachers: a short note to one player
+    openPanel(t('mailT', { name: r.name }), null, function (body) {
+      var ta = h('textarea', { 'class': 'mail-ta', maxlength: '200', rows: '4', placeholder: t('mailPh'), 'aria-label': t('mailPh') });
+      var send = h('button', { type: 'button', 'class': 'gbuy', text: t('mailGo'), onclick: function () {
+        var v = ta.value.trim(); if (!v) return ta.focus();
+        send.disabled = true;
+        sb.rpc('farm_mail_send', { pid: r.id, msg: v }).then(function (res) {
+          send.disabled = false;
+          if (res.error) return toast(t('mailErr'));
+          toast(t('mailSent', { name: r.name })); openBoard('rank');
+        }, function () { send.disabled = false; toast(t('mailErr')); });
+      } });
+      body.appendChild(h('div', { 'class': 'ban-ask' }, [rkAvatar(r.name, r.skin), ta]));
+      body.appendChild(h('div', { 'class': 'confirm-btns' }, [send, h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('cancel'), onclick: function () { openBoard('rank'); } })]));
+      setTimeout(function () { ta.focus(); }, 50);
+    });
+  }
+
+  /* quests: three small jobs a day, asked by the town's people in English */
+  var QPOOL = [
+    { k: 'harvest', n: 4, c: 40, en: 'Please harvest {n} crops for the kitchen.', vi: 'Thu hoạch {n} cây cho nhà bếp nhé.' },
+    { k: 'water', n: 3, c: 30, en: 'Can you water {n} thirsty plants?', vi: 'Bạn tưới {n} cây đang khát nước nhé?' },
+    { k: 'plant', n: 3, c: 30, en: 'Plant {n} seeds today.', vi: 'Hôm nay gieo {n} hạt giống nhé.' },
+    { k: 'learn', n: 2, c: 50, en: 'Learn {n} new words.', vi: 'Học {n} từ mới.' },
+    { k: 'review', n: 8, c: 50, en: 'Answer {n} review questions correctly.', vi: 'Trả lời đúng {n} câu ôn tập.' },
+    { k: 'sell', n: 5, c: 40, en: 'Sell {n} things at a shop.', vi: 'Bán {n} món ở cửa hàng.' },
+    { k: 'cook', n: 1, c: 40, en: 'Cook {n} dish in the kitchen.', vi: 'Nấu {n} món ở nhà bếp.' },
+    { k: 'collect', n: 2, c: 35, en: 'Collect {n} things from your animals.', vi: 'Thu {n} sản phẩm từ các con vật.', need: function () { return farm.animals && farm.animals.length; } },
+    { k: 'fish', n: 2, c: 45, en: 'Catch {n} fish at the pond.', vi: 'Câu {n} con cá ở hồ.', need: function () { return !!spotOf('fish'); } }];
+  var QGIVERS = [['Thầy Duy', 'Mr Duy'], ['Cô Ngà', 'Ms Ngà'], ['Thầy Danh', 'Mr Danh'], ['Cô Duyên', 'Ms Duyên'], ['Thầy Minh', 'Mr Minh']];
+  function qToday() {
+    var d = today();
+    if (!farm.qd || farm.qd.d !== d) {
+      var seed = hash(d + (me ? me.id : '')), pool = QPOOL.filter(function (q) { return !q.need || q.need(); }), pick = [];
+      while (pick.length < 3 && pool.length) { var i = seed % pool.length; pick.push(pool.splice(i, 1)[0].k); seed = Math.floor(seed / 7) + 13; }
+      farm.qd = { d: d, q: pick, c: {}, got: [] };
+    }
+    return farm.qd;
+  }
+  function qDef(k) { return QPOOL.filter(function (q) { return q.k === k; })[0]; }
+  function qReady() { if (!farm || mode !== 'play') return 0; var qd = qToday(); return qd.q.filter(function (k) { return (qd.c[k] || 0) >= qDef(k).n && qd.got.indexOf(k) < 0; }).length; }
+  function qBump(k, n) {
+    if (!farm || mode !== 'play') return;
+    var qd = qToday(); if (qd.q.indexOf(k) < 0 || qd.got.indexOf(k) >= 0) return;
+    var before = qd.c[k] || 0, goal = qDef(k).n; qd.c[k] = Math.min(goal, before + (n || 1)); queueFarm();
+    if (before < goal && qd.c[k] >= goal) setTimeout(function () { sfx('unlock'); toast('📜 ' + t('qDoneToast')); }, 900);
+  }
+  function openQuests() {
+    var qd = qToday();
+    openPanel(t('qT'), coinSub(), function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('qNote') }));
+      body.appendChild(h('ul', { 'class': 'rows q-list' }, qd.q.map(function (k, i) {
+        var q = qDef(k), have = qd.c[k] || 0, done = have >= q.n, got = qd.got.indexOf(k) >= 0, en = q.en.split('{n}').join(q.n), vi = q.vi.split('{n}').join(q.n);
+        var viEl = h('span', { 'class': 'q-vi', hidden: true, text: vi });
+        var tr = h('button', { type: 'button', 'class': 'linkish', text: t('qTrans'), onclick: function () { viEl.hidden = !viEl.hidden; tr.textContent = t(viEl.hidden ? 'qTrans' : 'qHide'); } });
+        var btn = got ? h('span', { 'class': 'chipl g', text: t('qGot') }) : h('button', { type: 'button', 'class': 'gbuy', disabled: !done, text: t('qClaim', { c: q.c }), onclick: function () {
+          if (qd.got.indexOf(k) >= 0) return;
+          qd.got.push(k); addCoins(q.c); addXP(10); sfx('coin');
+          addMail({ vi: t('qMail', { q: vi, c: q.c }).replace('coins', 'xu'), en: 'Quest “' + en + '”: +' + q.c + ' coins', k: 'quest' });
+          if (lang === 'vi') farm.mail[0].vi = 'Nhiệm vụ “' + vi + '”: +' + q.c + ' xu';
+          queueFarm(); refreshHud(); openQuests();
+        } });
+        return h('li', { 'class': 'row q-row' + (got ? ' dim' : '') }, [
+          h('span', { 'class': 'q-who', text: QGIVERS[(hash(qd.d) + i) % QGIVERS.length][lang === 'en' ? 1 : 0] }),
+          h('span', { 'class': 'q-en' }, [h('b', { lang: 'en', text: en }), speakBtn(en, 'speak sm')]), viEl, tr,
+          h('span', { 'class': 'q-bar' }, [h('i', { style: 'width:' + Math.round(100 * have / q.n) + '%' }), h('span', { text: have + '/' + q.n })]),
+          h('span', { 'class': 'q-foot' }, [h('span', { 'class': 's', text: t('qReward', { c: q.c, x: 10 }) }), btn])]);
+      })));
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('qNew') }));
+    });
+  }
+
+  /* the stage: the whole school's words this week, and the season's event */
+  var WEEK_GOAL = 100;
+  function weekStart() { var d = new Date(), wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return dayStr(d); }
+  function openStage() {
+    var since = weekStart(), mine = Object.keys(prog).filter(function (k) { return prog[k] && prog[k].learned_on >= since; }).length;
+    openPanel(t('stT'), null, function (body) {
+      var box = h('div', { 'class': 'st-box' }, [h('b', { text: t('stWeek') }), h('p', { text: t('stGoal', { g: WEEK_GOAL }) })]);
+      var bar = h('span', { 'class': 'q-bar big' }, [h('i', { style: 'width:0%' }), h('span', { text: t('stLoading') })]);
+      box.appendChild(bar); box.appendChild(h('p', { 'class': 'pn-note', text: t('stMine', { n: mine }) }));
+      body.appendChild(box);
+      var ev = { christmas: 'evXmas', tet: 'evTet', midautumn: 'evMid', halloween: 'evHallo' }[fest] || 'evNone';
+      body.appendChild(h('div', { 'class': 'st-box ev' }, [h('b', { text: '🎉 ' + t('stEvent') }), h('p', { text: t(ev) })]));
+      if (sb) sb.rpc('farm_week_words').then(function (r) {
+        if (r.error || !r.data) { bar.lastChild.textContent = '–'; return; }
+        var w = r.data.words || 0; bar.firstChild.style.width = Math.min(100, Math.round(100 * w / WEEK_GOAL)) + '%';
+        bar.lastChild.textContent = t('stNow', { w: w, g: WEEK_GOAL, p: r.data.players || 0 });
+        if (w >= WEEK_GOAL) box.appendChild(h('p', { 'class': 'feedback ok', text: t('stDone') }));
+      }, function () { bar.lastChild.textContent = '–'; });
+    });
+  }
+
+  /* the photo spot: a picture of you in front of the arch, saved to the device */
+  function openPhoto() {
+    openPanel(t('phT'), null, function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('phNote') }));
+      body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;min-height:52px;font-size:1.05rem', text: t('phShot'), onclick: function () { closePanel(); setTimeout(takePhoto, 350); } }));
+    });
+  }
+  function takePhoto() {
+    try {
+      var sp = spotOf('photo'), cx = sp ? sp.x : player.x, cy = sp ? sp.y - 34 : player.y - 30, co = camOffset(), p = [co.x + cx * zoom, co.y + cy * zoom], zw = 150 * zoom / dpr, zh = 120 * zoom / dpr;
+      var sx = Math.max(0, p[0] - zw / 2 * dpr), sy = Math.max(0, p[1] - zh / 2 * dpr), sw = Math.min(canvas.width - sx, zw * dpr), sh = Math.min(canvas.height - sy, zh * dpr);
+      var out = document.createElement('canvas'); out.width = 600; out.height = 560; var g = out.getContext('2d');
+      g.fillStyle = '#FFF8EC'; g.fillRect(0, 0, 600, 560); g.fillStyle = '#8B5A3C'; g.fillRect(14, 14, 572, 452);
+      g.imageSmoothingEnabled = false; g.drawImage(canvas, sx, sy, sw, sh, 20, 20, 560, 440);
+      g.fillStyle = '#3B2A1A'; g.font = '800 30px "Bricolage Grotesque", system-ui, sans-serif'; g.textAlign = 'center';
+      g.fillText('Pollan Academy · ' + (me ? me.name : ''), 300, 506);
+      g.font = '600 20px "Be Vietnam Pro", system-ui, sans-serif'; g.fillStyle = '#6E452A';
+      g.fillText(new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'vi-VN') + '  ·  ' + t('labelPhoto'), 300, 538);
+      sfx('unlock'); flashScreen();
+      out.toBlob(function (blob) {
+        if (!blob) return toast(t('phErr'));
+        var file = null; try { file = new File([blob], 'pollan-farm.png', { type: 'image/png' }); } catch (e) {}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Pollan Academy' }).then(function () { toast(t('phSaved')); }, function () {}); return; }
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pollan-farm-' + today() + '.png'; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast(t('phSaved'));
+      }, 'image/png');
+    } catch (e) { toast(t('phErr')); }
+  }
+  function flashScreen() { if (calm) return; var f = h('div', { 'class': 'photo-flash' }); game.appendChild(f); setTimeout(function () { f.remove(); }, 450); }
+
+  /* fishing: a listening or spelling question, one fish for a right answer */
+  var FISH_DAY = 10, FISH_GAP = 20000, fishLast = 0;
+  function fishPool() { return ALL.filter(function (w) { return !!st(w) && !w.little && /^[a-z][a-z ]{1,14}$/i.test(w.en); }); }
+  function openFishing() {
+    var pool = fishPool(); if (pool.length < 4) return toast(t('fiNeed'));
+    var fd = farm.fd && farm.fd.d === today() ? farm.fd : (farm.fd = { d: today(), n: 0 });
+    if (fd.n >= FISH_DAY) return toast(t('fiFull', { n: FISH_DAY }));
+    var wait = FISH_GAP - (Date.now() - fishLast); if (wait > 0) return toast(t('fiWait', { t: secs(wait) }));
+    var w = pool[Math.floor(Math.random() * pool.length)], listen = Math.random() < .5;
+    var opts = listen ? shuffle([w.en].concat(shuffle(pool.filter(function (x) { return x !== w && x.en.toLowerCase() !== w.en.toLowerCase(); })).slice(0, 3).map(function (x) { return x.en; })))
+      : shuffle([w.en].concat(misspell(w.en)));
+    openPanel(t('fiT'), t('fiLeft', { n: FISH_DAY - fd.n }), function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('fiNote', { n: FISH_DAY }) }));
+      body.appendChild(h('p', { 'class': 'confirm-q fi-q' }, listen ? [t('fiListen') + ' ', speakBtn(w.en)] : [t('fiSpell', { vi: w.vi })]));
+      var fb = h('div', { 'aria-live': 'polite' });
+      var grid = h('div', { 'class': 'sk-opts' }, opts.map(function (o) {
+        return h('button', { type: 'button', 'class': 'opt', lang: 'en', text: o, onclick: function () {
+          var ok = o === w.en; fishLast = Date.now(); fd.n++;
+          [].forEach.call(grid.children, function (b) { b.disabled = true; if (b.textContent === w.en) b.classList.add('right'); });
+          if (!ok) this.classList.add('wrong');
+          if (ok) {
+            var tot = FISH.reduce(function (a, f) { return a + f.w; }, 0), r = Math.random() * tot, fish = FISH[0];
+            for (var i = 0; i < FISH.length; i++) { r -= FISH[i].w; if (r < 0) { fish = FISH[i]; break; } }
+            farm.goods = farm.goods || {}; farm.goods[fish.id] = (farm.goods[fish.id] || 0) + 1; queueFarm(); bumpBag(); qBump('fish'); addXP(2);
+            sfx('harvest'); fb.appendChild(h('div', { 'class': 'sk-ask' }, [iconImg(gIcon(fish.id), 48), h('p', { 'class': 'feedback ok', text: t('fiCaught', { fish: lang === 'en' ? fish.en : fish.vi + ' (' + fish.en + ')' }) })]));
+          } else { sfx('wrong'); fb.appendChild(h('p', { 'class': 'feedback no', text: t('fiMiss', { w: w.en }) })); }
+          speak(w.en);
+          fb.appendChild(h('div', { 'class': 'confirm-btns' }, [fd.n < FISH_DAY ? h('button', { type: 'button', 'class': 'gbuy', text: t('fiAgain'), onclick: function () { fishLast = 0; openFishing(); } }) : null,
+            h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('lvOk'), onclick: closePanel })]));
+        } });
+      }));
+      body.appendChild(grid); body.appendChild(fb);
+      if (listen) setTimeout(function () { speak(w.en); }, 300);
+    });
+  }
+  function misspell(word) {   // three wrong spellings that look close to the word
+    var out = [], tries = 0, v = 'aeiou';
+    while (out.length < 3 && tries++ < 60) {
+      var a = word.split(''), i = 1 + Math.floor(Math.random() * Math.max(1, a.length - 1)), m = tries % 3;
+      if (m === 0 && a[i] && a[i] !== ' ') a[i] = v.indexOf(a[i]) >= 0 ? v[(v.indexOf(a[i]) + 1 + Math.floor(Math.random() * 4)) % 5] : a[i] + a[i];
+      else if (m === 1 && a.length > 3 && a[i] !== ' ') a.splice(i, 1);
+      else if (a[i - 1] && a[i] && a[i] !== ' ' && a[i - 1] !== ' ') { var x = a[i]; a[i] = a[i - 1]; a[i - 1] = x; }
+      var s2 = a.join('');
+      if (s2 !== word && out.indexOf(s2) < 0) out.push(s2);
+    }
+    while (out.length < 3) out.push(word + 'e'.repeat(out.length + 1));
+    return out;
+  }
+
   /* ---------- the Market (Chợ Phiên): one shared shelf on the server; each player lists up to 2 items ---------- */
   var mkBusy = false, mkShelf = null, mkCat = 'all', mkNew = 0, mkTimer = null;
   var MK_UNCOUNT = { wheat: 1, wool: 1, milk: 1, bread: 1, corn: 1, 'sweet corn': 1, chips: 1, 'sunflower seed cookies': 1 };
   function mkDef(k, id) { return k === 'crop' ? cropDef(id) : k === 'dish' ? dishDef(id) : goodDef(id); }
   function mkBase(k, d) { return k === 'crop' ? Math.ceil(d.sell / YIELD) : k === 'dish' ? d.price : d.val; }
-  function mkIcon(k, id) { return A.icon(id, k); }
+  function mkIcon(k, id) { return k === 'good' ? gIcon(id) : A.icon(id, k); }
   function mkBox(k) { if (k === 'good') farm.goods = farm.goods || {}; return k === 'crop' ? farm.basket : k === 'dish' ? farm.dishes : farm.goods; }
   function mkAdd(k, id, n) { var b = mkBox(k); b[id] = Math.max(0, (b[id] || 0) + n); if (!b[id]) delete b[id]; }
   function enPl(en, n) {   // "3 carrots", "2 potatoes", "3 wheat"
@@ -3248,7 +3589,7 @@
   }
   function mkPoll() {   // the seller's news and the count of new items, while playing
     if (!sb || !me || !farm || mode !== 'play') return;
-    mkCollect();
+    mkCollect(); if (A.spots.post) mailTake();
     sb.rpc('market_new_count', { since: farm.mkSeen || null }).then(function (r) { if (!r.error) { mkNew = r.data || 0; refreshSoon(); } }, function () {});
   }
   function mkCollect() {
@@ -3263,7 +3604,7 @@
         m.d = Date.now(); news.push(m);
       });
       if (coinsIn) { me.pearls = (me.pearls || 0) + coinsIn; statsDirty = true; hudCoins(true); sfx('coin'); }
-      farm.mail = news.slice().reverse().concat(farm.mail || []).slice(0, 30);
+      news.forEach(function (m) { m.k = 'market'; }); farm.mail = news.slice().reverse().concat(farm.mail || []).slice(0, 30);
       queueFarm(); updBag();
       if (busy()) { news.forEach(function (m) { toast('📬 ' + mainL(m)); }); return; }
       openPanel(t('mkMailT'), coinSub(), function (body) {
@@ -3435,7 +3776,7 @@
   function refreshHud() {
     updPerk();
     if (!me || mode !== 'play') return;
-    meBtn.textContent = ''; meBtn.appendChild(h('span', { 'class': 'nm', text: me.name })); var xb = xpBar(lvInfo(farm ? farm.xp : 0)); xpFill = xb.firstChild; xpText = xb.lastChild; meBtn.appendChild(xb); meBtn.setAttribute('aria-label', t('bSet') + ' · ' + me.name); lvEl = lvStar.querySelector('b'); hudLevel(); setTimeout(placeQuest, 0);
+    meBtn.textContent = ''; meBtn.appendChild(h('span', { 'class': 'nm', text: me.name })); var xb = xpBar(lvInfo(farm ? farm.xp : 0)); xpFill = xb.firstChild; xpText = xb.lastChild; meBtn.appendChild(xb); meBtn.setAttribute('aria-label', me.name); lvEl = lvStar.querySelector('b'); hudLevel(); setTimeout(placeQuest, 0);
     hudCoins(false); hudClock();
     hudWordsEl.querySelector('b').textContent = fmtNum(totalLearned());
     hudStreakEl.querySelector('b').textContent = String(liveStreak());
@@ -3510,7 +3851,7 @@
     });
     hudCache = out; hudAt = now; return out;
   }
-  var DOORS = ['house', 'shop', 'barn', 'restaurant', 'stall'].concat(A.spots.costume ? ['costume'] : []).concat(A.spots.market ? ['market'] : []).map(function (k) { var b = A.spots[k]; return { x: b.x + b.w / 2 - 13, y: b.y + b.h - 26, w: 26, h: 32 }; });
+  var DOORS = ['house', 'shop', 'barn', 'restaurant', 'stall'].concat(A.spots.costume ? ['costume'] : []).concat(A.spots.market ? ['market'] : []).concat(['pets', 'school', 'library', 'post'].filter(function (k) { return A.spots[k]; })).map(function (k) { var b = A.spots[k]; return { x: b.x + b.w / 2 - 13, y: b.y + b.h - 26, w: 26, h: 32 }; });
   var SG = A.signs, guideHit = [], guideCache = [], PLACES = null, mapBase = null;
   var STREETS = { farm: { en: 'Farm Road', vi: 'đường Nông Trại' }, barn: { en: 'Barn Way', vi: 'đường Chuồng Trại' }, market: { en: 'Market Street', vi: 'đường Chợ' }, school: { en: 'School Road', vi: 'đường Trường Học' }, river: { en: 'River Lane', vi: 'đường Bờ Sông' } };
   var ARROW = { up: '↑', down: '↓', left: '←', right: '→' }, DIRK = { up: 'dUp', down: 'dDown', left: 'dLeft', right: 'dRight' }, CW = ['up', 'right', 'down', 'left'];
@@ -3520,8 +3861,8 @@
   function areaBoth(ai) { return ai === -2 ? both('gfT') : ai < 0 ? both('littleT') : both('zone', { n: ai + 1 }); }
   function places() {
     if (PLACES) return PLACES;
-    var SH = { house: ['Nhà', 'Home'], shop: ['Shop', 'Shop'], board: ['Bảng tin', 'Board'], barn: ['Chuồng', 'Barn'], restaurant: ['Bếp', 'Kitchen'], stall: ['Quầy ăn', 'Food stall'], costume: ['Trang phục', 'Costumes'], market: ['Chợ Phiên', 'Market'] };   // short names for the boards
-    PLACES = [['house', '🏠', 'labelHouse'], ['shop', '🌱', 'labelShop'], ['board', '📋', 'labelBoard'], ['barn', '🐄', 'labelBarn'], ['restaurant', '🍲', 'labelRest'], ['stall', '🥪', 'labelStall']].concat(A.spots.costume ? [['costume', '👕', 'labelCostume']] : []).concat(A.spots.market ? [['market', '🧺', 'labelMarket']] : []).map(function (p) { return { id: p[0], ic: p[1], nm: both(p[2]), sh: { vi: SH[p[0]][0], en: SH[p[0]][1] }, s: spotOf(p[0]) }; });
+    var SH = { house: ['Nhà', 'Home'], shop: ['Shop', 'Shop'], board: ['Bảng tin', 'Board'], barn: ['Chuồng', 'Barn'], restaurant: ['Bếp', 'Kitchen'], stall: ['Quầy ăn', 'Food stall'], costume: ['Trang phục', 'Costumes'], market: ['Chợ Phiên', 'Market'], pets: ['Thú cưng', 'Pets'], school: ['Trường', 'School'], library: ['Thư viện', 'Library'], post: ['Bưu điện', 'Post'], quest: ['Nhiệm vụ', 'Quests'], stage: ['Sân khấu', 'Stage'], photo: ['Chụp ảnh', 'Photo'], fish: ['Câu cá', 'Fishing'] };   // short names for the boards
+    PLACES = [['house', '🏠', 'labelHouse'], ['shop', '🌱', 'labelShop'], ['board', '📋', 'labelBoard'], ['barn', '🐄', 'labelBarn'], ['restaurant', '🍲', 'labelRest'], ['stall', '🥪', 'labelStall']].concat(A.spots.costume ? [['costume', '👕', 'labelCostume']] : []).concat(A.spots.market ? [['market', '🧺', 'labelMarket']] : []).concat(TOWN.filter(function (k) { return A.spots[k] && k !== 'bridge'; }).map(function (k) { return [k, TOWN_IC[k], TOWN_L[k]]; })).map(function (p) { return { id: p[0], ic: p[1], nm: both(p[2]), sh: { vi: SH[p[0]][0], en: SH[p[0]][1] }, s: spotOf(p[0]) }; });
     A.fields.forEach(function (f) { var a = f.area; PLACES.push({ id: 'f' + a, ic: a === -2 ? '📘' : a === -1 ? '🧸' : '🌾', area: a, nm: areaBoth(a), sh: a === -2 ? { vi: 'Ngữ pháp', en: 'Grammar' } : a === -1 ? { vi: 'Trại bé', en: 'Little Farm' } : areaBoth(a), s: signOf(a), f: f }); });
     return PLACES;
   }
@@ -3872,7 +4213,7 @@
         })));
         if (gk.length) { body.appendChild(sectionTitle(t('sellGoodsT'))); body.appendChild(h('ul', { 'class': 'rows' }, gk.map(function (g) {
           var n = farm.goods[g.id], pr = g.val;
-          return h('li', { 'class': 'row sell-row' }, [iconImg(A.icon(g.id, 'good')),
+          return h('li', { 'class': 'row sell-row' }, [iconImg(gIcon(g.id)),
             h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: goodName(g) + '  × ' + n }), h('span', { 'class': 's', text: t('each', { n: pr }) })]),
             h('span', { 'class': 'sell-btns' }, [h('button', { type: 'button', 'class': 'gbuy blue', text: t('sell1', { n: pr }), onclick: function () { sellGood(g, 1); openShop(); } }),
               n > 1 ? h('button', { type: 'button', 'class': 'gbuy', text: t('sellAll', { n: pr * n }), onclick: function () { sure(this, function () { sellGood(g, n); openShop(); }); } }) : null])]);
@@ -3921,7 +4262,7 @@
     if (!keys.length) return h('p', { 'class': 'pn-note', text: t('bagEmpty') });
     return h('ul', { 'class': 'bag-grid' }, keys.map(function (k) {
       var d = def(k);
-      return h('li', { 'class': 'bag-it' }, [iconImg(A.icon(d.id, kind), 44), h('b', { text: '× ' + obj[k] }), h('span', { text: name(d) })]);
+      return h('li', { 'class': 'bag-it' }, [iconImg(kind === 'good' ? gIcon(d.id) : A.icon(d.id, kind), 44), h('b', { text: '× ' + obj[k] }), h('span', { text: name(d) })]);
     }));
   }
   function bagCount() { var n = 0; [farm.bag, farm.basket, farm.dishes, farm.goods || {}].forEach(function (o) { Object.keys(o).forEach(function (k) { n += o[k] > 0 ? o[k] : 0; }); }); return n; }
@@ -3952,12 +4293,12 @@
       if (nd) body.appendChild(h('div', { 'class': 'go-note' }, [h('span', { text: t('cookedGo', { n: nd }) }),
         h('button', { type: 'button', 'class': 'gbuy', text: t('goStall'), onclick: function () { closePanel(); goUse(spotOf('stall')); } })]));
       body.appendChild(sectionTitle(t('menuT')));
-      body.appendChild(h('ul', { 'class': 'rows' }, DISHES.map(function (d) {
+      body.appendChild(h('ul', { 'class': 'rows' }, DISHES.filter(function (d) { return !d.fish || A.spots.fish; }).map(function (d) {
         var open = isOpen(d);
         var ing = h('span', { 'class': 'ing' }, Object.keys(d.need).map(function (k) {
           var have = farm.basket[k] || 0;
           return h('span', { 'class': 'stock' + (have >= d.need[k] ? ' ok' : '') }, [iconImg(A.icon(k, 'crop'), 22), have + '/' + d.need[k]]);
-        }));
+        }).concat(d.fish ? [h('span', { 'class': 'stock' + (fishCount() >= d.fish ? ' ok' : '') }, [iconImg(gIcon('carp'), 22), t('fishCook') + ' ' + fishCount() + '/' + d.fish])] : []));
         return h('li', { 'class': 'row' + (open ? '' : ' dim'), style: 'flex-wrap:wrap' }, [iconImg(A.icon(d.id, 'dish')),
           h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: dishName(d) }), ing, h('span', { 'class': 'chipl g', text: '+' + dishPrice(d) + ' ' + t('coins') })]),
           open ? h('button', { type: 'button', 'class': 'gbuy', disabled: !canCook(d), text: t('cook'), onclick: function () { cookAsk(d); } })
@@ -4020,7 +4361,8 @@
   function closeRkMenu() { if (rkMenu) { if (rkMenu._btn) rkMenu._btn.setAttribute('aria-expanded', 'false'); rkMenu.remove(); rkMenu = null; } }
   function rowMenu(btn, r) {
     var same = rkMenu && rkMenu._btn === btn; closeRkMenu(); if (same) return;
-    rkMenu = h('div', { 'class': 'rk-menu', role: 'menu' }, [h('button', { type: 'button', role: 'menuitem', 'class': 'rk-mi', onclick: function () { closeRkMenu(); askBan(r); } }, [h('span', { 'aria-hidden': 'true', text: '🚫' }), t('banMenu')])]);
+    rkMenu = h('div', { 'class': 'rk-menu', role: 'menu' }, [A.spots.post ? h('button', { type: 'button', role: 'menuitem', 'class': 'rk-mi', onclick: function () { closeRkMenu(); askMail(r); } }, [h('span', { 'aria-hidden': 'true', text: '💌' }), t('mailSend')]) : null,
+      h('button', { type: 'button', role: 'menuitem', 'class': 'rk-mi', onclick: function () { closeRkMenu(); askBan(r); } }, [h('span', { 'aria-hidden': 'true', text: '🚫' }), t('banMenu')])]);
     rkMenu._btn = btn; btn.setAttribute('aria-expanded', 'true');
     btn.parentNode.appendChild(rkMenu);
     rkMenu.querySelector('button').focus({ preventScroll: true });
@@ -4171,7 +4513,29 @@
           nx.length ? h('p', { 'class': 'pn-note', text: t('lvNext', { n: li.l + 1, w: nx.join(', ') }) }) : null,
           h('p', { 'class': 'pn-note', text: t('lvHow') })]));
       }
+      // what the phone's Menu used to hold: language, map, full screen, report, the website's menu
+      body.appendChild(h('div', { 'class': 'set-lang' }, [h('span', { text: t('setLangL') }), h('div', { 'class': 'set-seg', role: 'group', 'aria-label': t('langAria') }, [['vi', 'Tiếng Việt'], ['en', 'English']].map(function (x) {
+        return h('button', { type: 'button', 'class': lang === x[0] ? 'on' : '', 'aria-pressed': String(lang === x[0]), text: x[1], onclick: function () { if (lang !== x[0]) { setLang(x[0]); openSettings(); } } });
+      }))]));
+      function quick(icon, label, fn) { return h('button', { type: 'button', 'class': 'set-q', html: icon + '<span>' + label + '</span>', onclick: function () { closePanel(); fn(); } }); }
+      body.appendChild(h('div', { 'class': 'set-quick' }, [
+        mode === 'play' || mode === 'visit' ? quick(ICON.map, t('bMap'), function () { setOverview(!overview); }) : null,
+        quick(isFull() ? ICON.shrink : ICON.expand, isFull() ? t('setFullOff') : t('bFull'), function () { setFull(!isFull()); }),
+        quick(ICON.report, t('bReport'), openReport),
+        quick(ICON.menu, t('siteMenu'), function () { if (isFull()) setFull(false); var tg = doc.querySelector('.site-header .menu-toggle'); if (tg) setTimeout(function () { tg.click(); }, 60); })]));
       if (farm && mode === 'play') body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%;margin:0 0 .8rem', text: '👕 ' + t('skWardT'), onclick: openWardrobe }));
+      // the voice's volume, with a button to hear it
+      var vNum = h('b', { 'class': 'vol-n', text: voiceVol ? voiceVol + '%' : t('voiceOff') });
+      var vIn = h('input', { type: 'range', min: '0', max: '100', step: '5', value: String(voiceVol), 'aria-label': t('voiceVol'), id: 'voice-vol' });
+      var tryT = 0;
+      vIn.addEventListener('input', function () {
+        voiceVol = parseInt(vIn.value, 10) || 0; vNum.textContent = voiceVol ? voiceVol + '%' : t('voiceOff');
+        try { localStorage.setItem('pollan-farm-voice', String(voiceVol)); } catch (e) {}
+        if (voiceGain) voiceGain.gain.value = voiceLevel();
+        clearTimeout(tryT); tryT = setTimeout(function () { speak('apple'); }, 350);
+      });
+      body.appendChild(h('div', { 'class': 'vol-row' }, [h('label', { 'for': 'voice-vol' }, [h('span', { 'aria-hidden': 'true', html: ICON.speak }), t('voiceVol')]), vNum,
+        h('div', { 'class': 'vol-ctl' }, [vIn, h('button', { type: 'button', 'class': 'gbuy blue vol-try', text: t('voiceTry'), onclick: function () { speak('apple'); } })])]));
       body.appendChild(toggleRow(t('sound'), soundOn, function (v) { soundOn = v; setPref('sound', v); if (v) sfx('coin'); }));
       body.appendChild(toggleRow(t('motion'), calm, function (v) { calm = v; setPref('calm', v); }));
       body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;margin:1rem 0 .6rem', text: t('tabHow'), onclick: function () { openBoard('how'); } }));
@@ -4721,7 +5085,7 @@
     var p = st(w) || { box: 1, learned_on: today(), wrong: 0 };
     var box = ok ? Math.min(8, p.box + 1) : Math.max(1, p.box - 2);
     prog[w.id] = { word_id: w.id, box: box, due_on: addDays(ok ? INTERVAL[box] : 1), learned_on: p.learned_on || today(), wrong: (p.wrong || 0) + (ok ? 0 : 1) };
-    queueSave(w.id);
+    queueSave(w.id); if (ok) qBump('review');
   }
   function touchStreak() {
     var d = today(); if (me.last_play === d) return;
