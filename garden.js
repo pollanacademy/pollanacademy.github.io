@@ -848,6 +848,10 @@
   var player = { x: A.spawn.x, y: A.spawn.y, dir: 'down', anim: 0, moving: false, path: null, then: null };
   var keys = {}, stick = null, floats = [], pops = {}, trauma = 0, near = null, lastAct = '';
   var touchy = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  /* touch screens: no blue focus ring when a question opens (the browser focuses the first answer by itself); it comes back as soon as a keyboard is used */
+  if (touchy) doc.body.classList.add('touch-ui');
+  doc.addEventListener('keydown', function (e) { if (e.key === 'Tab' || /^Arrow/.test(e.key)) doc.body.classList.add('kb'); }, true);
+  doc.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') doc.body.classList.remove('kb'); }, true);
   /* phones and tablets walk only with the joystick: no tap-to-go, no dragging on the map */
   var joyOnly = touchy && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   function fitZoom() { return Math.min(canvas.width / A.PW, canvas.height / A.PH) * .98; }
