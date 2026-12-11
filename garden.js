@@ -359,7 +359,7 @@
   function sfx(kind) {
     if (!soundOn) return;
     try {
-      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      audio();
       var notes = { talk: [587, 659, 523], coin: [988, 1319], plant: [262, 330], harvest: [659, 880, 1175], buy: [523, 659, 784], wrong: [196, 165], right: [784, 1047], unlock: [523, 659, 784, 1047] }[kind] || [440];
       var now = actx.currentTime;
       notes.forEach(function (f, i) {
@@ -411,8 +411,42 @@
   // Each level is one MP3; POLLAN_AUDIO says where each word starts and ends in it.
   var REC = window.POLLAN_AUDIO || {}, recAt = {}, AUDIO_V = '20261211';
   Object.keys(REC).forEach(function (k) { Object.keys(REC[k]).forEach(function (w) { if (!recAt[w]) recAt[w] = k; }); });
-  var canRec = !!((window.AudioContext || window.webkitAudioContext) && window.fetch && Object.keys(recAt).length);
+  var canWA = !!((window.AudioContext || window.webkitAudioContext) && window.fetch), canRec = Object.keys(recAt).length > 0;
   var canSpeak = canTTS || canRec;
+  /* One sentence or word cut out as its own short clip: some browsers (iPhone Safari) ignore a start offset into a long file. */
+  var clips = {};
+  function clipOf(c, key, buf, tm) {
+    if (clips[key]) return clips[key];
+    var sr = buf.sampleRate, a = Math.max(0, Math.floor(tm[0] * sr)), b = Math.min(buf.length, Math.ceil(tm[1] * sr) + Math.floor(sr * .05)), len = Math.max(1, b - a);
+    var out = c.createBuffer(buf.numberOfChannels, len, sr);
+    for (var ch = 0; ch < buf.numberOfChannels; ch++) out.getChannelData(ch).set(buf.getChannelData(ch).subarray(a, a + len));
+    return (clips[key] = out);
+  }
+  /* No Web Audio, or the file would not decode: play the piece with a plain audio element (#t=start,end) */
+  var elA = null;
+  function playEl(src, tm, text) {
+    try {
+      if (elA) elA.pause();
+      elA = new Audio(src + '#t=' + tm[0] + ',' + (tm[1] + .05)); elA.preload = 'auto';
+      var pr = elA.play(); if (pr && pr.catch) pr.catch(function () { tts(text); });
+    } catch (e) { tts(text); }
+  }
+  /* Phones only let a page make sound after a tap: wake the sound up on the first tap (and again after the phone paused it),
+     and start loading the recordings the student is likely to hear first. */
+  var warmedArea = false;
+  function unlockAudio() {
+    if (!canWA) return;
+    try { var c = audio(), b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } catch (e) {}
+    if (!warmedArea) { warmedArea = true; setTimeout(warmArea, 400); }
+  }
+  ['touchend', 'pointerdown', 'click', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { if (!warmedArea || !actx || actx.state !== 'running') unlockAudio(); }, true); });
+  function warmArea() {
+    try {
+      if (mode !== 'play' || !farm) return;
+      var ai = littleNow() ? -1 : currentArea(), list = AR(ai).words;
+      warm(list.filter(function (w) { return !st(w); }).slice(0, 12).concat(learnedWords(ai).slice(-12)));
+    } catch (e) {}
+  }
   var recBuf = {}, recBad = {}, recSrc = null, recSeq = 0;
   function audio() {
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -434,26 +468,28 @@
     return recBuf[k];
   }
   function warm(words) { // start fetching the levels a lesson needs
-    if (!canRec) return;
+    if (!canRec || !canWA) return;
     var seen = {};
     words.forEach(function (w) { var k = recAt[w.en.toLowerCase()]; if (k && !seen[k] && !recBad[k]) { seen[k] = 1; loadLevel(k); } });
   }
   function speak(text) {
     var w = String(text).toLowerCase(), k = recAt[w];
-    if (!canRec || !k || recBad[k]) { tts(text); return; }
+    if (!k) { tts(text); return; }
+    var tm = REC[k][w], file = 'audio/words/' + k + '.mp3?v=' + AUDIO_V;
+    if (!canWA || recBad[k]) { playEl(file, tm, text); return; }
     var my = ++recSeq, c, late = false;
-    try { c = audio(); if (canTTS) speechSynthesis.cancel(); } catch (e) { tts(text); return; }
+    try { c = audio(); if (canTTS) speechSynthesis.cancel(); } catch (e) { playEl(file, tm, text); return; }
     if (recSrc) { try { recSrc.stop(); } catch (e) {} recSrc = null; }
-    // slow phone connection: speak with the device voice instead of leaving the player waiting
-    var timer = setTimeout(function () { if (my === recSeq) { late = true; tts(text); } }, 2500);
+    // slow phone connection: speak with the device voice instead of leaving the player waiting;
+    // a phone without a device voice (Zalo's and Facebook's own browsers) waits for the recording instead of staying silent
+    var timer = canTTS ? setTimeout(function () { if (my === recSeq) { late = true; tts(text); } }, 4000) : 0;
     loadLevel(k).then(function (buf) {
       clearTimeout(timer);
       if (my !== recSeq || late) return;
-      var tm = REC[k][w], s = c.createBufferSource();
-      s.buffer = buf; s.connect(c.destination);
-      s.start(0, tm[0], Math.max(.1, tm[1] - tm[0]));
+      if (c.state !== 'running') c.resume();
+      var s = c.createBufferSource(); s.buffer = clipOf(c, 'w:' + k + ':' + w, buf, tm); s.connect(c.destination); s.start(0);
       recSrc = s;
-    }).catch(function () { clearTimeout(timer); if (my === recSeq && !late) tts(text); });
+    }).catch(function () { clearTimeout(timer); if (my === recSeq && !late) playEl(file, tm, text); });
   }
   function speakBtn(text, cls) {
     if (!canSpeak) return null;
@@ -1164,29 +1200,22 @@
     }
     return staffBuf[v];
   }
-  var staffClips = {};
-  function clipOf(c, v, i, buf, tm) {
-    var key = v + i; if (staffClips[key]) return staffClips[key];
-    var sr = buf.sampleRate, a = Math.max(0, Math.floor(tm[0] * sr)), b = Math.min(buf.length, Math.ceil(tm[1] * sr) + Math.floor(sr * .05)), len = Math.max(1, b - a);
-    var out = c.createBuffer(buf.numberOfChannels, len, sr);
-    for (var ch = 0; ch < buf.numberOfChannels; ch++) out.getChannelData(ch).set(buf.getChannelData(ch).subarray(a, a + len));
-    return (staffClips[key] = out);
-  }
   function sayStaff(v, i, text) {
     var tm = STAFF_REC[v] && STAFF_REC[v][i], c;
     if (!tm) { tts(text); return; }
-    var my = ++recSeq, late = false;
-    try { c = audio(); if (canTTS) speechSynthesis.cancel(); } catch (e) { tts(text); return; }
+    var my = ++recSeq, late = false, file = 'audio/staff/' + v + '.mp3?v=20261212a';
+    if (!canWA) { playEl(file, tm, text); return; }
+    try { c = audio(); if (canTTS) speechSynthesis.cancel(); } catch (e) { playEl(file, tm, text); return; }
     if (recSrc) { try { recSrc.stop(); } catch (e) {} recSrc = null; }
-    var timer = setTimeout(function () { if (my === recSeq) { late = true; tts(text); } }, 2500);
+    var timer = canTTS ? setTimeout(function () { if (my === recSeq) { late = true; tts(text); } }, 4000) : 0;
     var p = loadStaff(v);
-    if (!p) { clearTimeout(timer); tts(text); return; }
+    if (!p) { clearTimeout(timer); playEl(file, tm, text); return; }
     p.then(function (buf) {
       clearTimeout(timer);
       if (my !== recSeq || late) return;
-      var s = c.createBufferSource(); s.buffer = clipOf(c, v, i, buf, tm); s.connect(c.destination);
+      var s = c.createBufferSource(); s.buffer = clipOf(c, 's:' + v + i, buf, tm); s.connect(c.destination);
       s.start(0); recSrc = s;   // its own short clip: some browsers (iPhone Safari) ignore a start offset and would always play the first sentence
-    }).catch(function () { clearTimeout(timer); if (my === recSeq && !late) tts(text); });
+    }).catch(function () { clearTimeout(timer); if (my === recSeq && !late) playEl(file, tm, text); });
   }
   /* how a speaker calls the listener in Vietnamese */
   function addr(sp, ls) {
