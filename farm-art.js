@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var T = 16, MW = 58, MH = 46, PW = MW * T, PH = MH * T, C8 = 8, GW = PW / C8, GH = PH / C8;
+  var T = 16, MW = 58, MH = 52, PW = MW * T, PH = MH * T, C8 = 8, GW = PW / C8, GH = PH / C8;
 
   function cv(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function rng(seed) { var s = (seed >>> 0) || 1; return function () { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
@@ -120,7 +120,50 @@
     return c;
   }
 
-  var PROPS = { round: treeRound(), apple: treeRound('#E0412F'), orange: treeRound('#F28C28'), pine: treePine(), bush: bush(), bushF: bush('#FF6B8A'), bushY: bush('#FFD84D'), house: house(), barn: barn(), shop: shop(), board: board(), sign: signpost(), lamp: lamp(), well: well() };
+  function restaurant() {
+    var c = cv(84, 76), g = c.getContext('2d');
+    R(g, 62, 2, 8, 14, '#8A8F99'); R(g, 61, 1, 10, 3, '#6B707A');                       // chimney
+    for (var i = 0; i < 26; i++) { var w = Math.min(84, 40 + i * 2); R(g, 42 - w / 2, 8 + i, w, 1, (Math.floor(i / 4) % 2) ? '#277A75' : '#2F8F8A'); }   // teal roof
+    R(g, 0, 33, 84, 2, '#1E5E5A');
+    R(g, 22, 10, 40, 14, '#6E452A'); R(g, 23, 11, 38, 12, '#FFF6E2');                    // sign with a steaming bowl
+    oval(g, 42, 18, 7, 3, '#E0412F'); R(g, 35, 15, 15, 2, '#FFF6E2'); R(g, 38, 12, 1, 3, '#C9CED6'); R(g, 42, 11, 1, 4, '#C9CED6'); R(g, 46, 12, 1, 3, '#C9CED6');
+    R(g, 6, 35, 72, 39, '#FFF1D6');
+    for (var y = 38; y < 72; y += 5) R(g, 6, y, 72, 1, '#F0DDBA');
+    R(g, 6, 64, 72, 10, '#B98C5A'); R(g, 6, 64, 72, 1, '#8E5E38');
+    for (var k = 0; k < 9; k++) { R(g, 4 + k * 8.5, 36, 9, 7, k % 2 ? '#F6F2E7' : '#D8342C'); circ(g, 8 + k * 8.5, 43, 4, k % 2 ? '#F6F2E7' : '#D8342C'); }   // awning
+    R(g, 35, 50, 14, 24, '#5E3B22'); R(g, 37, 52, 10, 22, '#8E5A3C'); R(g, 38, 54, 8, 6, '#FFE59A'); R(g, 45, 64, 2, 2, '#EBC45E');
+    [12, 54].forEach(function (x) {
+      R(g, x - 1, 49, 20, 14, '#7A4E2D'); R(g, x, 50, 18, 12, '#FFE7A8');
+      R(g, x + 3, 57, 12, 2, '#B4232C'); R(g, x + 8, 59, 2, 3, '#7A4E2D'); R(g, x + 4, 54, 2, 3, '#F6F2E7'); R(g, x + 12, 54, 2, 3, '#F6F2E7');   // a table inside
+    });
+    R(g, 2, 66, 8, 8, '#8E5E38'); circ(g, 6, 63, 4, '#3FA34D'); R(g, 74, 66, 8, 8, '#8E5E38'); circ(g, 78, 63, 4, '#3FA34D');   // pot plants
+    return c;
+  }
+  function mill() {
+    var c = cv(48, 80), g = c.getContext('2d');
+    for (var y = 22; y < 78; y++) { var w = Math.round(10 + (y - 22) * .12); R(g, 24 - w, y, 2 * w, 1, y % 6 < 1 ? '#D8C9A8' : '#EFE3C8'); R(g, 24 + w - 3, y, 3, 1, '#D8C9A8'); }
+    oval(g, 24, 22, 12, 7, '#B4232C'); R(g, 12, 22, 24, 3, '#8F1D24'); R(g, 23, 13, 2, 3, '#8F1D24');
+    R(g, 20, 62, 8, 16, '#6E452A'); R(g, 21, 63, 6, 15, '#8E5A3C'); circ(g, 24, 62, 4, '#6E452A'); R(g, 21, 60, 6, 3, '#8E5A3C');
+    R(g, 21, 38, 6, 7, '#6E452A'); R(g, 22, 39, 4, 5, '#9FD8F5');
+    R(g, 10, 77, 28, 2, '#B98C5A');
+    return c;
+  }
+  // four frames of the turning sails (they repeat every quarter turn)
+  var MILL_BLADES = [0, 1, 2, 3].map(function (f) {
+    var c = cv(64, 64), g = c.getContext('2d');
+    for (var b = 0; b < 4; b++) {
+      var a = (b / 4 + f / 16) * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a), px = -dy, py = dx;
+      for (var t = 4; t <= 28; t += .5) {
+        var x = 32 + dx * t, y = 32 + dy * t;
+        R(g, Math.round(x), Math.round(y), 1, 1, '#6E452A');
+        if (t > 8) for (var s = 1; s <= 5; s++) R(g, Math.round(x + px * s), Math.round(y + py * s), 1, 1, (Math.round(t) % 5 === 0 || s === 5) ? '#8E5E38' : '#FFF8EC');
+      }
+    }
+    circ(g, 32, 32, 3, '#5E3B22'); R(g, 31, 31, 2, 2, '#B98C5A');
+    return c;
+  });
+
+  var PROPS = { round: treeRound(), apple: treeRound('#E0412F'), orange: treeRound('#F28C28'), pine: treePine(), bush: bush(), bushF: bush('#FF6B8A'), bushY: bush('#FFD84D'), house: house(), barn: barn(), shop: shop(), board: board(), sign: signpost(), lamp: lamp(), well: well(), restaurant: restaurant(), mill: mill() };
 
   /* ---------- the map ---------- */
   var blocked = new Uint8Array(GW * GH), reserved = new Uint8Array(GW * GH);
@@ -130,22 +173,25 @@
   }
   function isBlockedPx(x, y) { var i = Math.floor(x / C8), j = Math.floor(y / C8); if (i < 0 || j < 0 || i >= GW || j >= GH) return true; return blocked[j * GW + i] === 1; }
 
-  var ROADS = [[2 * T, 13 * T, 54 * T, 2 * T], [2 * T, 29 * T, 54 * T, 2 * T], [28 * T, 2 * T, 2 * T, 41 * T]];
-  var RIVER = { y: 40 * T, h: 2 * T }, BRIDGE = { x: 27 * T + 8, w: 3 * T };
-  var POND = { x: 10 * T, y: 22 * T, rx: 54, ry: 36 };
-  var FIELD_POS = [[5, 3, 'bottom'], [16, 3, 'bottom'], [33, 3, 'bottom'], [45, 3, 'bottom'], [5, 32, 'top'], [16, 32, 'top']];
+  var ROADS = [[2 * T, 15 * T, 54 * T, 2 * T], [2 * T, 33 * T, 54 * T, 2 * T], [28 * T, 2 * T, 2 * T, 45 * T]];
+  var ROAD = '#E7AE9E', ROAD_EDGE = '#C98B7C', ROAD_D = '#DA9C8C', ROAD_L = '#F3C9BB';   // pink dirt
+  var RIVER = { y: 47 * T, h: 2 * T }, BRIDGE = { x: 27 * T + 8, w: 3 * T };
+  var POND = { x: 10 * T, y: 24 * T, rx: 54, ry: 36 };
+  var FIELD_POS = [[5, 3, 'bottom'], [16, 3, 'bottom'], [33, 3, 'bottom'], [45, 3, 'bottom'], [5, 36, 'top']];
   var FIELDS = FIELD_POS.map(function (p, n) {
-    var fx = p[0] * T, fy = p[1] * T, fw = 9 * T, fh = 8 * T, gate = p[2], plots = [];
-    for (var r = 0; r < 3; r++) for (var c2 = 0; c2 < 4; c2++) plots.push({ x: fx + 10 + c2 * 32, y: fy + 18 + r * 32, w: 28, h: 28 });
+    var fx = p[0] * T, fy = p[1] * T, fw = 9 * T, fh = 10 * T, gate = p[2], plots = [];
+    for (var r = 0; r < 4; r++) for (var c2 = 0; c2 < 4; c2++) plots.push({ x: fx + 10 + c2 * 32, y: fy + 18 + r * 32, w: 28, h: 28 });
     return { area: n, x: fx, y: fy, w: fw, h: fh, gate: gate, plots: plots, sign: { x: fx + fw / 2 + 30, y: gate === 'bottom' ? fy + fh + 14 : fy - 2 } };
   });
   var SPOTS = {
-    house: { x: 19 * T + 4, y: 16 * T, w: 84, h: 76 },
-    board: { x: 25 * T + 8, y: 17 * T + 4, w: 36, h: 40 },
-    shop: { x: 31 * T, y: 16 * T + 8, w: 68, h: 60 },
-    barn: { x: 37 * T, y: 16 * T, w: 84, h: 80 },
-    pen: { x: 43 * T + 8, y: 16 * T + 8, w: 11 * T, h: 11 * T },
-    well: { x: 40 * T, y: 33 * T, w: 30, h: 32 }
+    house: { x: 19 * T + 4, y: 18 * T, w: 84, h: 76 },
+    board: { x: 25 * T + 8, y: 19 * T + 4, w: 36, h: 40 },
+    shop: { x: 31 * T, y: 18 * T + 8, w: 68, h: 60 },
+    barn: { x: 37 * T, y: 18 * T, w: 84, h: 80 },
+    pen: { x: 43 * T + 8, y: 18 * T + 8, w: 11 * T, h: 11 * T },
+    restaurant: { x: 17 * T, y: 37 * T, w: 84, h: 76 },
+    mill: { x: 23 * T + 4, y: 36 * T, w: 48, h: 80 },
+    well: { x: 40 * T, y: 38 * T, w: 30, h: 32 }
   };
   var spawn = { x: SPOTS.house.x + 42, y: SPOTS.house.y + 92 };
 
@@ -162,6 +208,8 @@
   var H = SPOTS.house; mark(blocked, H.x + 6, H.y + 30, H.w - 12, H.h - 34);
   var B = SPOTS.barn; mark(blocked, B.x + 6, B.y + 26, B.w - 12, B.h - 30);
   var S = SPOTS.shop; mark(blocked, S.x + 4, S.y + 34, S.w - 8, S.h - 36);
+  var RS = SPOTS.restaurant; mark(blocked, RS.x + 6, RS.y + 30, RS.w - 12, RS.h - 34);
+  var ML = SPOTS.mill; mark(blocked, ML.x + 12, ML.y + 44, ML.w - 24, ML.h - 46);
   var BD = SPOTS.board; mark(blocked, BD.x + 4, BD.y + 32, 6, 8); mark(blocked, BD.x + 27, BD.y + 32, 6, 8);
   var WL = SPOTS.well; mark(blocked, WL.x + 3, WL.y + 18, 24, 12);
   var P = SPOTS.pen; mark(blocked, P.x, P.y, P.w, 6); mark(blocked, P.x, P.y + P.h - 6, P.w, 6); mark(blocked, P.x + P.w - 6, P.y, 6, P.h); mark(blocked, P.x, P.y, 6, P.h);
@@ -185,9 +233,11 @@
   addProp('barn', B.x + 42, B.y + B.h);
   addProp('shop', S.x + 34, S.y + S.h);
   addProp('board', BD.x + 18, BD.y + BD.h);
+  addProp('restaurant', RS.x + 42, RS.y + RS.h);
+  addProp('mill', ML.x + 24, ML.y + ML.h);
   addProp('well', WL.x + 15, WL.y + WL.h);
   FIELDS.forEach(function (f) { props.push({ kind: 'sign', img: PROPS.sign, x: f.sign.x, y: f.sign.y + 2, field: f.area }); });
-  [[27 * T + 4, 12 * T + 8], [30 * T + 12, 12 * T + 8], [27 * T + 4, 28 * T + 8], [30 * T + 12, 28 * T + 8]].forEach(function (p) { addProp('lamp', p[0], p[1], [6, 4]); });
+  [[27 * T + 4, 14 * T + 8], [30 * T + 12, 14 * T + 8], [27 * T + 4, 32 * T + 8], [30 * T + 12, 32 * T + 8]].forEach(function (p) { addProp('lamp', p[0], p[1], [6, 4]); });
   // a ring of trees around the edge, then trees and bushes scattered on free grass
   var rand = rng(20261211);
   for (var x = 8; x < PW; x += 20 + Math.floor(rand() * 8)) { addProp(rand() < .3 ? 'pine' : 'round', x, 2 * T - 2); addProp(rand() < .3 ? 'pine' : 'round', x + 6, PH - 4); }
@@ -211,8 +261,8 @@
   for (k = 0; k < 420; k++) { gx2 = Math.floor(rand() * PW); gy2 = Math.floor(rand() * PH); R(g, gx2, gy2, 1, 3, '#57A63B'); R(g, gx2 + 2, gy2 + 1, 1, 2, '#57A63B'); }
   // roads
   ROADS.forEach(function (r) {
-    R(g, r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2, '#B5855A'); R(g, r[0], r[1], r[2], r[3], '#D2A574');
-    for (var n = 0; n < r[2] * r[3] / 90; n++) R(g, r[0] + Math.floor(rand() * r[2]), r[1] + Math.floor(rand() * r[3]), 2, 1, rand() < .5 ? '#C4966A' : '#DDB485');
+    R(g, r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2, ROAD_EDGE); R(g, r[0], r[1], r[2], r[3], ROAD);
+    for (var n = 0; n < r[2] * r[3] / 90; n++) R(g, r[0] + Math.floor(rand() * r[2]), r[1] + Math.floor(rand() * r[3]), 2, 1, rand() < .5 ? ROAD_D : ROAD_L);
   });
   // river, bridge and pond
   R(g, 0, RIVER.y - 3, PW, RIVER.h + 6, '#C9B07A'); R(g, 0, RIVER.y, PW, RIVER.h, '#3FA9E0'); R(g, 0, RIVER.y, PW, 3, '#2D86C0');
@@ -227,11 +277,11 @@
   FIELDS.forEach(function (f) {
     R(g, f.x + 4, f.y + 4, f.w - 8, f.h - 8, '#64B444');
     var gx = f.x + f.w / 2 - 16;
-    if (f.gate === 'bottom') { fenceH(f.x, f.y, f.w); fenceH(f.x, f.y + f.h - 10, gx - f.x); fenceH(gx + 32, f.y + f.h - 10, f.x + f.w - gx - 32); R(g, gx, f.y + f.h - 8, 32, 8, '#C99A65'); }
-    else { fenceH(f.x, f.y + f.h - 10, f.w); fenceH(f.x, f.y, gx - f.x); fenceH(gx + 32, f.y, f.x + f.w - gx - 32); R(g, gx, f.y, 32, 8, '#C99A65'); }
+    if (f.gate === 'bottom') { fenceH(f.x, f.y, f.w); fenceH(f.x, f.y + f.h - 10, gx - f.x); fenceH(gx + 32, f.y + f.h - 10, f.x + f.w - gx - 32); R(g, gx, f.y + f.h - 8, 32, 8, ROAD_D); }
+    else { fenceH(f.x, f.y + f.h - 10, f.w); fenceH(f.x, f.y, gx - f.x); fenceH(gx + 32, f.y, f.x + f.w - gx - 32); R(g, gx, f.y, 32, 8, ROAD_D); }
     fenceV(f.x, f.y, f.h - 2); fenceV(f.x + f.w - 4, f.y, f.h - 2);
     // a short path from the gate to the road
-    if (f.gate === 'bottom') R(g, gx + 4, f.y + f.h, 24, 13 * T - f.y - f.h, '#D2A574'); else R(g, gx + 4, 31 * T, 24, f.y - 31 * T, '#D2A574');
+    if (f.gate === 'bottom') R(g, gx + 4, f.y + f.h, 24, 15 * T - f.y - f.h, ROAD); else R(g, gx + 4, 35 * T, 24, f.y - 35 * T, ROAD);
   });
   // the animal pen
   R(g, P.x + 4, P.y + 4, P.w - 8, P.h - 8, '#A9C85A');
@@ -239,11 +289,12 @@
   R(g, P.x + 12, P.y + P.h - 28, 26, 10, '#8E5E38'); R(g, P.x + 13, P.y + P.h - 27, 24, 4, '#E9C46A');
   R(g, P.x + P.w - 40, P.y + 14, 24, 8, '#8A8F99'); R(g, P.x + P.w - 39, P.y + 15, 22, 4, '#3FA9E0');
   fenceH(P.x, P.y, P.w); fenceH(P.x, P.y + P.h - 10, P.w); fenceV(P.x + P.w - 4, P.y, P.h); fenceV(P.x, P.y, P.gate.y - P.y); fenceV(P.x, P.gate.y + P.gate.h, P.y + P.h - P.gate.y - P.gate.h);
-  R(g, SPOTS.barn.x + SPOTS.barn.w - 2, P.gate.y + 4, P.x - SPOTS.barn.x - SPOTS.barn.w + 4, 24, '#D2A574');
+  R(g, SPOTS.barn.x + SPOTS.barn.w - 2, P.gate.y + 4, P.x - SPOTS.barn.x - SPOTS.barn.w + 4, 24, ROAD);
   // paths to the house, board, shop and barn
-  R(g, H.x + 34, H.y + H.h - 2, 16, 13 * T + 0 > 0 ? 29 * T - H.y - H.h + 2 : 0, '#D2A574');
-  R(g, H.x + 50, H.y + H.h + 4, 28 * T - H.x - 50, 14, '#D2A574');
-  R(g, S.x + 10, S.y + S.h - 2, 48, 6, '#D2A574'); R(g, B.x + 28, B.y + B.h - 2, 28, 29 * T - B.y - B.h + 2, '#D2A574');
+  R(g, H.x + 34, H.y + H.h - 2, 16, 33 * T - H.y - H.h + 2, ROAD);
+  R(g, H.x + 50, H.y + H.h + 4, 28 * T - H.x - 50, 14, ROAD);
+  R(g, S.x + 10, S.y + S.h - 2, 48, 6, ROAD); R(g, B.x + 28, B.y + B.h - 2, 28, 33 * T - B.y - B.h + 2, ROAD);
+  R(g, RS.x + 30, RS.y + RS.h - 2, 24, 8, ROAD); R(g, RS.x + 50, RS.y + RS.h, 28 * T - RS.x - 50, 8, ROAD);
   // flowers and pebbles on free grass
   for (k = 0; k < 520; k++) {
     var fx2 = Math.floor(3 * T + rand() * (PW - 6 * T)), fy2 = Math.floor(3 * T + rand() * (PH - 6 * T));
@@ -260,12 +311,25 @@
 
   /* ---------- drawing helpers used every frame ---------- */
   var CROP_ART = {
-    bokchoy: function (c, x, y) { circ(c, x, y - 3, 3, '#5DB54A'); R(c, x - 1, y - 3, 2, 3, '#E8F5D0'); R(c, x - 3, y - 6, 2, 2, '#7CCB5B'); R(c, x + 2, y - 6, 2, 2, '#7CCB5B'); },
+    radish: function (c, x, y) { R(c, x - 3, y - 8, 2, 5, '#4FA83A'); R(c, x + 1, y - 9, 2, 6, '#5DB54A'); R(c, x, y - 6, 1, 3, '#3E8E2E'); circ(c, x, y - 2, 2, '#D8345F'); R(c, x - 1, y - 3, 1, 1, '#F58AA8'); R(c, x, y + 1, 1, 1, '#B02248'); },
+    wheat: function (c, x, y) { [-3, -1, 1, 3].forEach(function (d, i) { var top = y - 10 - (i % 2); R(c, x + d, top + 3, 1, y - top - 3, '#C9A03A'); R(c, x + d, top, 1, 4, '#F0C85A'); R(c, x + d + (d < 0 ? -1 : 1), top + 1, 1, 2, '#E2B23F'); }); },
+    potato: function (c, x, y) { circ(c, x, y - 5, 4, '#3E8E2E'); circ(c, x - 1, y - 6, 3, '#5DB54A'); R(c, x + 1, y - 9, 1, 1, '#F6F2E7'); R(c, x - 3, y - 7, 1, 1, '#F6F2E7'); oval(c, x - 3, y, 2, 1, '#B9874A'); oval(c, x + 3, y, 2, 1, '#A87A3F'); },
+    carrot: function (c, x, y) { R(c, x - 2, y - 8, 1, 6, '#4FA83A'); R(c, x, y - 10, 1, 8, '#5DB54A'); R(c, x + 2, y - 8, 1, 6, '#4FA83A'); R(c, x - 1, y - 6, 3, 1, '#6CC24A'); R(c, x - 1, y - 2, 3, 3, '#F28C28'); R(c, x, y + 1, 1, 1, '#D8701A'); R(c, x - 1, y - 2, 1, 1, '#FFB25E'); },
+    bean: function (c, x, y) { R(c, x, y - 13, 1, 13, '#9A6A40'); R(c, x - 2, y - 11, 2, 2, '#4FA83A'); R(c, x + 1, y - 8, 2, 2, '#5DB54A'); R(c, x - 2, y - 5, 2, 2, '#4FA83A'); R(c, x + 1, y - 3, 2, 2, '#5DB54A'); R(c, x + 2, y - 12, 1, 3, '#8FD36A'); R(c, x - 2, y - 8, 1, 3, '#8FD36A'); },
+    sunflower: function (c, x, y) { R(c, x, y - 10, 1, 10, '#3E8E2E'); R(c, x - 3, y - 5, 3, 1, '#5DB54A'); R(c, x + 1, y - 7, 3, 1, '#5DB54A'); circ(c, x, y - 12, 3, '#FFC531'); R(c, x - 3, y - 12, 1, 1, '#F2A900'); R(c, x + 3, y - 12, 1, 1, '#F2A900'); circ(c, x, y - 12, 1, '#7A4E2D'); },
     corn: function (c, x, y) { R(c, x, y - 11, 1, 11, '#4E9A34'); R(c, x - 3, y - 6, 3, 1, '#5DB54A'); R(c, x + 1, y - 8, 3, 1, '#5DB54A'); R(c, x + 1, y - 10, 2, 4, '#F2C230'); R(c, x + 1, y - 10, 1, 4, '#FFE07A'); R(c, x, y - 12, 1, 2, '#C9A040'); },
-    tomato: function (c, x, y) { circ(c, x, y - 4, 4, '#3E8E2E'); R(c, x - 3, y - 5, 2, 2, '#E0412F'); R(c, x + 1, y - 3, 2, 2, '#E0412F'); R(c, x, y - 8, 2, 2, '#E0412F'); R(c, x + 1, y - 8, 1, 1, '#FF9A8A'); },
-    pumpkin: function (c, x, y) { R(c, x - 4, y - 2, 2, 2, '#3E8E2E'); oval(c, x, y - 3, 4, 3, '#F28C28'); R(c, x - 1, y - 6, 1, 6, '#D8701A'); R(c, x + 1, y - 6, 1, 6, '#D8701A'); R(c, x, y - 7, 1, 2, '#4E7A2A'); },
-    watermelon: function (c, x, y) { oval(c, x, y - 3, 5, 3, '#2F8F3A'); R(c, x - 3, y - 5, 1, 5, '#6CC24A'); R(c, x, y - 6, 1, 6, '#6CC24A'); R(c, x + 3, y - 5, 1, 4, '#6CC24A'); R(c, x - 2, y - 5, 1, 1, '#B9F0A0'); },
-    rice: function (c, x, y) { [-2, 0, 2].forEach(function (d) { R(c, x + d, y - 9, 1, 9, '#B79A2E'); R(c, x + d + 1, y - 10, 1, 3, '#E9C445'); R(c, x + d - 1, y - 8, 1, 2, '#E9C445'); }); }
+    watermelon: function (c, x, y) { oval(c, x, y - 3, 5, 3, '#2F8F3A'); R(c, x - 3, y - 5, 1, 5, '#6CC24A'); R(c, x, y - 6, 1, 6, '#6CC24A'); R(c, x + 3, y - 5, 1, 4, '#6CC24A'); R(c, x - 2, y - 5, 1, 1, '#B9F0A0'); }
+  };
+  /* dishes from the restaurant: x, y = the middle of the plate */
+  var DISH_ART = {
+    salad: function (c, x, y) { circ(c, x, y - 2, 6, '#5DB54A'); circ(c, x - 2, y - 3, 3, '#7CCB5B'); [[-3, -1], [2, -4], [3, 0], [-1, -5]].forEach(function (p) { R(c, x + p[0], y + p[1], 2, 2, '#D8345F'); }); },
+    bread: function (c, x, y) { oval(c, x, y - 2, 8, 4, '#C98A3F'); oval(c, x, y - 3, 7, 3, '#E2A85A'); [-4, 0, 4].forEach(function (d) { R(c, x + d, y - 5, 2, 1, '#F3CE8A'); }); },
+    chips: function (c, x, y) { for (var i = -5; i <= 5; i += 2) R(c, x + i, y - 6 + Math.abs(i) % 3, 2, 7, i % 4 ? '#F2C230' : '#FFDD6B'); R(c, x - 6, y, 12, 2, '#D8342C'); },
+    soup: function (c, x, y) { oval(c, x, y - 1, 8, 4, '#F6F2E7'); oval(c, x, y - 2, 7, 3, '#F28C28'); R(c, x - 2, y - 3, 2, 1, '#FFB25E'); R(c, x + 3, y - 2, 1, 1, '#5DB54A'); R(c, x - 1, y - 9, 1, 4, '#E6E9EE'); R(c, x + 2, y - 10, 1, 4, '#E6E9EE'); },
+    beans: function (c, x, y) { oval(c, x, y - 1, 8, 4, '#F6F2E7'); oval(c, x, y - 2, 7, 3, '#7CB342'); [[-4, -2], [0, -3], [3, -1], [-1, 0]].forEach(function (p) { R(c, x + p[0], y + p[1], 2, 1, '#3E7A1E'); }); },
+    cookies: function (c, x, y) { [[-4, -2], [3, -3], [0, 1]].forEach(function (p) { circ(c, x + p[0], y + p[1], 3, '#C98A3F'); R(c, x + p[0] - 1, y + p[1] - 1, 1, 1, '#5E3B22'); R(c, x + p[0] + 1, y + p[1], 1, 1, '#5E3B22'); }); },
+    cornbowl: function (c, x, y) { oval(c, x, y - 1, 8, 4, '#F6F2E7'); for (var i = 0; i < 14; i++) R(c, x - 6 + (i * 5) % 13, y - 4 + (i * 3) % 4, 2, 1, i % 3 ? '#F2C230' : '#FFE07A'); },
+    smoothie: function (c, x, y) { R(c, x - 4, y - 12, 8, 12, '#E6F4FA'); R(c, x - 3, y - 9, 6, 9, '#F45B7A'); R(c, x - 3, y - 9, 6, 1, '#FF9AB0'); R(c, x + 1, y - 15, 1, 6, '#2F8F3A'); R(c, x - 5, y - 13, 10, 1, '#B9DCEB'); }
   };
   function drawCrop(c, kind, stage, x, y) {
     // four plants per plot; x, y = plot top-left
@@ -275,7 +339,7 @@
       if (stage === 0) { R(c, px - 1, py - 2, 2, 2, '#4A2A16'); R(c, px - 2, py - 1, 1, 1, '#C9A06A'); }
       else if (stage === 1) { R(c, px, py - 3, 1, 3, '#3E8E2E'); R(c, px - 2, py - 4, 2, 1, '#5DB54A'); R(c, px + 1, py - 4, 2, 1, '#5DB54A'); }
       else if (stage === 2) { R(c, px, py - 5, 1, 5, '#3E8E2E'); R(c, px - 3, py - 5, 3, 2, '#5DB54A'); R(c, px + 1, py - 6, 3, 2, '#5DB54A'); R(c, px - 2, py - 3, 2, 1, '#7CCB5B'); }
-      else (CROP_ART[kind] || CROP_ART.bokchoy)(c, px, py);
+      else (CROP_ART[kind] || CROP_ART.radish)(c, px, py);
     });
   }
   function drawPlot(c, p, state) {
@@ -314,7 +378,10 @@
     oval(c, x, y - 1, 6, 2, 'rgba(0,0,0,.2)');
     c.drawImage(img, Math.round(x - 8), Math.round(y - 16 - (f ? 1 : 0)));
   }
-  function drawProp(c, pr) { c.drawImage(pr.img, Math.round(pr.x - pr.img.width / 2), Math.round(pr.y - pr.img.height)); }
+  function drawProp(c, pr, t) {
+    c.drawImage(pr.img, Math.round(pr.x - pr.img.width / 2), Math.round(pr.y - pr.img.height));
+    if (pr.kind === 'mill') c.drawImage(MILL_BLADES[Math.floor((t || 0) * 5) % 4], Math.round(pr.x - 32), Math.round(pr.y - pr.img.height + 24 - 32));
+  }
   function drawSparkles(c, t, vx, vy, vw, vh) {
     c.fillStyle = 'rgba(220,245,255,.85)';
     for (var n = 0; n < water.length; n++) {
@@ -327,8 +394,9 @@
   function icon(kind, what) {
     var c = cv(32, 32), x = c.getContext('2d');
     if (what === 'animal') drawAnimal(x, kind, 15, 26, 1, 0);
-    else if (what === 'seedbag') { R(x, 9, 8, 14, 18, '#C99A65'); R(x, 10, 9, 12, 16, '#E9D2A6'); R(x, 9, 6, 14, 3, '#8E5E38'); (CROP_ART[kind] || CROP_ART.bokchoy)(x, 16, 22); }
-    else { x.save(); x.translate(2, 2); (CROP_ART[kind] || CROP_ART.bokchoy)(x, 14, 24); x.restore(); }
+    else if (what === 'dish') { oval(x, 16, 24, 13, 5, '#D9D2C2'); oval(x, 16, 23, 12, 4, '#FFFFFF'); (DISH_ART[kind] || DISH_ART.salad)(x, 16, 22); }
+    else if (what === 'seedbag') { R(x, 9, 8, 14, 18, '#C99A65'); R(x, 10, 9, 12, 16, '#E9D2A6'); R(x, 9, 6, 14, 3, '#8E5E38'); (CROP_ART[kind] || CROP_ART.radish)(x, 16, 22); }
+    else { x.save(); x.translate(2, 2); (CROP_ART[kind] || CROP_ART.radish)(x, 14, 24); x.restore(); }
     return c;
   }
 

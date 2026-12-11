@@ -98,7 +98,7 @@
     /* heads-up display over the map */
     .hud{position:absolute;z-index:5;display:flex;gap:.4rem;align-items:center;pointer-events:none}
     .hud>*{pointer-events:auto}
-    .hud-tl{top:.6rem;left:.6rem;right:4.2rem;flex-wrap:wrap}
+    .hud-tl{top:.6rem;left:.6rem;right:6.4rem;flex-wrap:wrap}
     .hud-tr{top:.6rem;right:.6rem;flex-direction:column}
     .hud-br{right:.6rem;bottom:calc(.8rem + env(safe-area-inset-bottom));flex-direction:column;align-items:flex-end;gap:.55rem}
     .pill{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;padding:.2rem .7rem .2rem .45rem;border-radius:999px;background:rgba(255,250,238,.95);border:2px solid #8B5A3C;color:#3B2A1A;font-weight:700;font-size:.95rem;box-shadow:0 2px 0 rgba(60,35,15,.35)}
@@ -122,8 +122,9 @@
     .visit-bar span{overflow:hidden;text-overflow:ellipsis}
     .visit-bar button{min-height:38px;border:0;border-radius:999px;padding:0 .9rem;background:#fff;color:#1F6FB2;font-weight:700;cursor:pointer}
     .toast{position:absolute;z-index:7;left:50%;bottom:6.5rem;transform:translateX(-50%);padding:.55rem 1rem;border-radius:12px;background:rgba(29,43,34,.9);color:#fff;font-weight:600;font-size:.9375rem;max-width:90%;text-align:center;pointer-events:none;transition:opacity .25s}
-    .note-err{position:absolute;z-index:7;left:.6rem;bottom:.6rem;margin:0;padding:.35rem .7rem;border-radius:10px;background:#FDEBE3;color:#8A2D08;font-size:.85rem;font-weight:600}
+    .note-err{position:absolute;z-index:7;right:.6rem;top:7.6rem;margin:0;padding:.35rem .7rem;border-radius:10px;background:#FDEBE3;color:#8A2D08;font-size:.85rem;font-weight:600}
     @media (max-width:560px){.pill{min-height:34px;font-size:.875rem}.pill .nm{max-width:5.5rem}.gbtn{width:50px;height:50px}.quest{top:3.1rem;left:.6rem;right:4.4rem;transform:none;max-width:none;font-size:.8rem;border-radius:12px}.act{min-width:120px}}
+    @media (max-width:560px){.pill.words{display:none}.pill.me .nm{display:none}.pill.me{padding-right:.45rem}.joy{width:104px;height:104px}.joy i{width:48px;height:48px}.gbtns{gap:.35rem}.gbtn{width:48px;height:50px}}
 
     /* overlays: log in, waiting, who is playing */
     .overlay{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:1rem;background:rgba(20,45,25,.35);overflow:auto}
@@ -243,6 +244,61 @@
     .done-art canvas{width:96px;height:96px;image-rendering:pixelated}
     .note{color:var(--muted);font-size:.9375rem;margin:1rem 0 0}
     .loading{padding:2rem 0;text-align:center;color:var(--muted)}
+
+    /* loading screen */
+    .loader{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem;background:radial-gradient(circle at 50% 38%,#1F5A36 0,#123A23 55%,#0C2617 100%);color:#EAF4EC;text-align:center;transition:opacity .4s ease}
+    .loader.out{opacity:0;pointer-events:none}
+    .ld-logo{width:104px;height:104px;image-rendering:pixelated;shape-rendering:crispEdges;animation:bob 1.6s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+    @keyframes bob{50%{transform:translateY(-6px)}}
+    .ld-title{margin:0;font:800 clamp(1.7rem,6vw,2.4rem)/1.1 "Bricolage Grotesque",sans-serif;color:#fff;letter-spacing:-.01em}
+    .ld-bar{width:min(280px,72vw);height:16px;padding:2px;border-radius:999px;background:rgba(0,0,0,.25);border:2px solid rgba(215,238,221,.45)}
+    .ld-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#9BE07A,#5DAE72)}
+    .ld-text{margin:0;font-weight:600;font-size:.95rem;color:#CFE8D6;font-variant-numeric:tabular-nums}
+    @media (prefers-reduced-motion:reduce){.ld-logo{animation:none}}
+
+    /* clock, language and joystick */
+    .hud-tr{align-items:flex-end}
+    .pill.clock b{font-variant-numeric:tabular-nums;white-space:nowrap}
+    .pill.lang{gap:0;padding:3px;cursor:pointer}
+    .pill.lang span{padding:.2rem .55rem;border-radius:999px;font-size:.8rem;color:#8B5A3C}
+    .pill.lang span.on{background:#3FA34D;color:#fff}
+    .joy{position:absolute;z-index:5;left:calc(1rem + env(safe-area-inset-left));bottom:calc(1rem + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;display:grid;place-items:center;background:rgba(255,250,238,.3);border:3px solid rgba(139,90,60,.6);touch-action:none;box-shadow:inset 0 0 0 10px rgba(255,250,238,.18)}
+    .joy i{width:58px;height:58px;border-radius:50%;background:rgba(255,250,238,.96);border:3px solid #8B5A3C;box-shadow:0 3px 0 rgba(60,35,15,.45);pointer-events:none}
+
+    /* +1 new word card */
+    .newbadge{display:inline-block;padding:.3rem .85rem;border-radius:999px;background:#FFD24D;color:#5C3A00;font:800 1rem/1.2 "Bricolage Grotesque",sans-serif;box-shadow:0 3px 0 #D9A400}
+    .flash .meta{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.4rem;margin:.5rem 0 0}
+    .flash .pos{padding:.1rem .65rem;border-radius:999px;background:var(--mist);color:var(--muted);font-size:.875rem;font-style:italic;font-weight:600}
+    .flash .cefr{padding:.1rem .55rem;border-radius:6px;background:#1F6FB2;color:#fff;font-size:.8rem;font-weight:800;letter-spacing:.03em}
+    .flash .example p{margin:0}
+    .flash .example .ex-vi{margin-top:.35rem;color:var(--muted);font-size:.95rem}
+    .newword .btn.plant-btn{width:100%;min-height:56px;font-size:1.125rem;background:#2E9247;color:#fff;box-shadow:0 4px 0 #11532A}
+    .play-title{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+    .play-count{font-weight:600;color:var(--muted);font-size:.85rem}
+
+    /* seed shop cards, restaurant, board */
+    .cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:.6rem}
+    .scard{position:relative;display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.75rem .55rem .65rem;border-radius:14px;background:#fff;border:2px solid #E6D3B3;text-align:center}
+    .scard img{image-rendering:pixelated;border-radius:10px;background:#F3E6CF}
+    .scard .t{font-weight:800;color:#3B2A1A;line-height:1.2}
+    .chips-row{display:flex;flex-wrap:wrap;justify-content:center}
+    .scard .gbuy{width:100%}
+    .scard.locked{background:#F6EEE0;opacity:.75}
+    .scard .have{position:absolute;top:.45rem;right:.45rem;padding:0 .45rem;border-radius:999px;background:#3FA34D;color:#fff;font-size:.7rem;font-weight:800}
+    .lockl{font-size:.8rem;font-weight:700;color:#8B5A3C}
+    .pn-h4{margin:1rem 0 .45rem;font-size:.95rem;color:#5C3A20}
+    .pn-body>.pn-h4:first-child{margin-top:0}
+    .basket,.ing{display:flex;flex-wrap:wrap;gap:.35rem}
+    .ing{margin:.25rem 0}
+    .stock{display:inline-flex;align-items:center;gap:.2rem;padding:.1rem .5rem .1rem .2rem;border-radius:999px;background:#fff;border:2px solid #E6D3B3;font-weight:700;font-size:.85rem;color:#3B2A1A}
+    .row .stock img,.stock img{width:22px;height:22px;background:none;border-radius:0;image-rendering:pixelated}
+    .ing .stock{font-size:.75rem;color:#8A2D08}
+    .ing .stock.ok{color:#1A6B33;border-color:#7CC48A}
+    .row.dim{opacity:.65}
+    .two-btns{display:flex;gap:.5rem;margin-top:1rem}
+    .two-btns .gbuy{flex:1;min-height:48px}
+    .tabs.big .tab{flex:1;min-height:46px;font-size:1rem}
+    .how{margin:0;padding-left:1.4rem;display:grid;gap:.65rem;color:#3B2A1A}
   </style>
 </head>
 <body class="farm-page">
@@ -292,15 +348,26 @@
     <h1 class="farm-title" data-t="title">Nông trại từ vựng</h1>
     <div id="game">
       <canvas id="world" tabindex="0" role="img" aria-label="Bản đồ nông trại"></canvas>
+      <div id="loader" class="loader" role="status" aria-live="polite">
+        <svg class="ld-logo" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="7" y="7" width="2" height="5" fill="#5DAE72"/>
+          <rect x="3" y="4" width="4" height="2" fill="#7CD36B"/><rect x="2" y="3" width="3" height="2" fill="#9BE07A"/><rect x="5" y="6" width="2" height="1" fill="#4E9E5A"/>
+          <rect x="9" y="2" width="4" height="2" fill="#7CD36B"/><rect x="11" y="1" width="3" height="2" fill="#9BE07A"/><rect x="9" y="4" width="2" height="2" fill="#4E9E5A"/>
+          <rect x="3" y="12" width="10" height="2" fill="#8B5A3C"/><rect x="4" y="11" width="8" height="1" fill="#A86E48"/><rect x="4" y="14" width="8" height="1" fill="#6B4129"/>
+        </svg>
+        <p class="ld-title">Nông trại từ vựng</p>
+        <div class="ld-bar"><i></i></div>
+        <p class="ld-text">Đang tải… 0%</p>
+      </div>
     </div>
   </main>
 
   <dialog id="panel" class="panel" aria-labelledby="pn-title"></dialog>
   <dialog id="player" aria-label="Học từ"></dialog>
 
-  <script src="words.js?v=20261211c" defer></script>
+  <script src="words.js?v=20261212a" defer></script>
   <script src="audio/words/times.js?v=20261211a" defer></script>
-  <script src="farm-art.js?v=20261211a" defer></script>
-  <script src="garden.js?v=20261211d" defer></script>
+  <script src="farm-art.js?v=20261212a" defer></script>
+  <script src="garden.js?v=20261212a" defer></script>
 </body>
 </html>
