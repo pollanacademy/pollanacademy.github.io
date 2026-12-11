@@ -368,5 +368,227 @@ window.POLLAN_WORDS = [
     ['wildlife', 'động vật hoang dã', 'The park is home to lots of wildlife.'],
     ['save', 'tiết kiệm', 'Turn off the lights to save energy.'],
     ['global warming', 'sự nóng lên toàn cầu', 'Cars and factories add to global warming.']
+  ] },
+
+  /* ---------- B2 ---------- */
+  { level: 'b2', topic: ['Work and careers', 'Công việc và sự nghiệp'], words: [
+    ['promotion', 'sự thăng chức', 'She finally got a promotion after three years in the company.'],
+    ['deadline', 'hạn chót', 'We must finish the report before the deadline on Friday.'],
+    ['employer', 'người sử dụng lao động', 'My employer offers free training to all new staff.'],
+    ['qualification', 'bằng cấp', 'You need a teaching qualification to work in this school.'],
+    ['resign', 'từ chức, xin nghỉ việc', 'He decided to resign because the job was too stressful.'],
+    ['negotiate', 'đàm phán', 'It is wise to negotiate your salary before you accept an offer.'],
+    ['workload', 'khối lượng công việc', 'My workload has doubled since my colleague left.'],
+    ['recruit', 'tuyển dụng', 'The company plans to recruit twenty engineers next year.'],
+    ['redundant', 'bị cho thôi việc', 'Fifty workers were made redundant when the factory closed.'],
+    ['freelance', 'làm tự do', 'She works as a freelance designer from home.']
+  ] },
+  { level: 'b2', topic: ['Environment and nature', 'Môi trường và thiên nhiên'], words: [
+    ['emissions', 'khí thải', 'Cities are trying to cut harmful emissions from traffic.'],
+    ['renewable', 'tái tạo được', 'Solar and wind power are renewable sources of energy.'],
+    ['drought', 'hạn hán', 'The long drought destroyed most of the rice crop.'],
+    ['endangered', 'có nguy cơ tuyệt chủng', 'The tiger is an endangered species in many countries.'],
+    ['habitat', 'môi trường sống', 'New roads can destroy the natural habitat of many animals.'],
+    ['sustainable', 'bền vững', 'We need a more sustainable way of producing food.'],
+    ['deforestation', 'nạn phá rừng', 'Heavy rain combined with deforestation often causes landslides.'],
+    ['conservation', 'sự bảo tồn', 'The government has spent millions on wildlife conservation.'],
+    ['carbon', 'các-bon', 'Trees take in carbon and give out oxygen.'],
+    ['extinct', 'tuyệt chủng', 'Dinosaurs became extinct millions of years ago.']
+  ] },
+  { level: 'b2', topic: ['News and media', 'Tin tức và truyền thông'], words: [
+    ['journalist', 'nhà báo', 'The journalist asked the minister some difficult questions.'],
+    ['headline', 'tiêu đề báo', 'The headline on the front page was about the floods.'],
+    ['broadcast', 'phát sóng', 'The match will be broadcast live on national television.'],
+    ['editor', 'biên tập viên', 'The editor checks every article before it is printed.'],
+    ['coverage', 'sự đưa tin', 'The election received a lot of coverage in the press.'],
+    ['biased', 'thiên vị', 'Some newspapers are biased towards one political party.'],
+    ['censorship', 'sự kiểm duyệt', 'Many writers have spoken out against censorship.'],
+    ['publish', 'xuất bản, đăng', 'The magazine will publish her story next month.'],
+    ['viral', 'lan truyền nhanh', 'The funny video went viral overnight.'],
+    ['podcast', 'chương trình nghe trực tuyến', 'I listen to a history podcast on my way to work.']
+  ] },
+  { level: 'b2', topic: ['Health and medicine', 'Sức khỏe và y học'], words: [
+    ['symptom', 'triệu chứng', 'A high temperature is a common symptom of flu.'],
+    ['treatment', 'sự điều trị', 'The new treatment helped him recover quickly.'],
+    ['infection', 'sự nhiễm trùng', 'Wash the cut carefully to prevent infection.'],
+    ['prescription', 'đơn thuốc', 'You need a prescription from your doctor to buy this medicine.'],
+    ['surgery', 'ca phẫu thuật', 'She needed surgery on her knee after the accident.'],
+    ['vaccine', 'vắc-xin', 'Scientists developed a vaccine against the virus in record time.'],
+    ['allergy', 'dị ứng', 'My brother has an allergy to peanuts.'],
+    ['injury', 'chấn thương', 'The player missed three games because of a back injury.'],
+    ['diagnosis', 'sự chẩn đoán', 'Early diagnosis makes the disease much easier to treat.'],
+    ['contagious', 'dễ lây', 'Stay at home because the illness is very contagious.']
+  ] },
+  { level: 'b2', topic: ['Society', 'Xã hội'], words: [
+    ['poverty', 'sự nghèo đói', 'Millions of families around the world still live in poverty.'],
+    ['unemployment', 'tình trạng thất nghiệp', 'Youth unemployment has risen sharply this year.'],
+    ['charity', 'tổ chức từ thiện', 'She raises money for a children\'s charity.'],
+    ['homeless', 'vô gia cư', 'The shelter provides hot meals for homeless people.'],
+    ['inequality', 'sự bất bình đẳng', 'There is still great inequality between rich and poor areas.'],
+    ['community', 'cộng đồng', 'Our local community organised a big clean-up day.'],
+    ['crime', 'tội phạm', 'The police say crime in the city has fallen.'],
+    ['immigration', 'sự nhập cư', 'The country has a long history of immigration.'],
+    ['discrimination', 'sự phân biệt đối xử', 'The law protects workers from discrimination based on age or gender.'],
+    ['elderly', 'cao tuổi', 'Volunteers visit elderly people who live alone.']
+  ] },
+  { level: 'b2', topic: ['Science and technology', 'Khoa học và công nghệ'], words: [
+    ['experiment', 'thí nghiệm', 'We did an experiment to see how plants react to light.'],
+    ['research', 'nghiên cứu', 'Her research focuses on new treatments for cancer.'],
+    ['invention', 'phát minh', 'The printing press was an invention that changed the world.'],
+    ['device', 'thiết bị', 'This small device can measure your heart rate.'],
+    ['laboratory', 'phòng thí nghiệm', 'The samples were sent to a laboratory for testing.'],
+    ['data', 'dữ liệu', 'The app collects data about how users sleep.'],
+    ['software', 'phần mềm', 'You need to update the software on your laptop.'],
+    ['innovation', 'sự đổi mới', 'The company is famous for its innovation in design.'],
+    ['artificial', 'nhân tạo', 'Many jobs may change because of artificial intelligence.'],
+    ['discovery', 'sự khám phá', 'The discovery of penicillin saved millions of lives.']
+  ] },
+
+  /* ---------- C1 ---------- */
+  { level: 'c1', topic: ['Argument and opinion', 'Lập luận và quan điểm'], words: [
+    ['controversial', 'gây tranh cãi', 'The new tax is a highly controversial policy.'],
+    ['persuasive', 'có sức thuyết phục', 'She made a persuasive case for longer school holidays.'],
+    ['assert', 'khẳng định', 'Critics assert that the plan will cost far too much.'],
+    ['concede', 'miễn cưỡng thừa nhận', 'He had to concede that his opponent was right.'],
+    ['compelling', 'đầy sức thuyết phục', 'The lawyer presented compelling arguments to the court.'],
+    ['dismiss', 'gạt bỏ, bác bỏ', 'You should not dismiss an idea just because it is new.'],
+    ['perspective', 'góc nhìn', 'Travel gives you a fresh perspective on your own culture.'],
+    ['refute', 'bác bỏ (bằng lý lẽ)', 'The scientist was able to refute the claim with clear figures.'],
+    ['valid', 'có cơ sở, hợp lý', 'That is a valid point, but I still disagree.'],
+    ['acknowledge', 'thừa nhận, công nhận', 'We must acknowledge that the problem is complex.']
+  ] },
+  { level: 'c1', topic: ['Economy and finance', 'Kinh tế và tài chính'], words: [
+    ['inflation', 'lạm phát', 'Rising inflation means that food costs more every month.'],
+    ['recession', 'suy thoái kinh tế', 'Many small businesses closed during the recession.'],
+    ['investment', 'sự đầu tư', 'Buying a house is often a good long-term investment.'],
+    ['revenue', 'doanh thu', 'The firm\'s revenue grew by ten per cent last year.'],
+    ['debt', 'khoản nợ', 'They worked hard to pay off their debt.'],
+    ['subsidy', 'khoản trợ cấp', 'Farmers receive a subsidy to grow certain crops.'],
+    ['entrepreneur', 'doanh nhân khởi nghiệp', 'The young entrepreneur started her first business at nineteen.'],
+    ['fluctuate', 'dao động, lên xuống', 'Fuel prices fluctuate from week to week.'],
+    ['prosperity', 'sự thịnh vượng', 'Trade brought great prosperity to the region.'],
+    ['consumer', 'người tiêu dùng', 'Every consumer has the right to a refund for faulty goods.']
+  ] },
+  { level: 'c1', topic: ['Mind and behaviour', 'Tâm lý và hành vi'], words: [
+    ['motivation', 'động lực', 'Lack of motivation is a common problem for students.'],
+    ['anxiety', 'sự lo âu', 'Talking to a friend can help reduce anxiety before exams.'],
+    ['cognitive', 'thuộc về nhận thức', 'Puzzles may help to keep your cognitive skills sharp.'],
+    ['resilience', 'khả năng phục hồi', 'Children often show remarkable resilience after difficult experiences.'],
+    ['perception', 'sự nhận thức, cách nhìn', 'Social media can change our perception of beauty.'],
+    ['subconscious', 'tiềm thức', 'Dreams may reveal our subconscious fears.'],
+    ['impulsive', 'bốc đồng', 'He regretted his impulsive decision to quit his job.'],
+    ['empathy', 'sự đồng cảm', 'Good nurses show great empathy towards their patients.'],
+    ['introvert', 'người hướng nội', 'As an introvert, she enjoys spending time alone.'],
+    ['temperament', 'tính khí', 'The puppy has a calm and gentle temperament.']
+  ] },
+  { level: 'c1', topic: ['Law and justice', 'Pháp luật và công lý'], words: [
+    ['evidence', 'bằng chứng', 'The police found new evidence at the scene of the crime.'],
+    ['verdict', 'phán quyết', 'The court reached a verdict after two days.'],
+    ['defendant', 'bị cáo', 'The defendant denied all the charges against him.'],
+    ['witness', 'nhân chứng', 'A witness saw the thief run towards the station.'],
+    ['prosecute', 'truy tố', 'The authorities decided to prosecute the company for illegal dumping.'],
+    ['legislation', 'luật pháp, đạo luật', 'New legislation bans smoking in all public places.'],
+    ['convict', 'kết án', 'There was not enough proof to convict him.'],
+    ['appeal', 'kháng cáo', 'Her lawyers plan to appeal against the decision.'],
+    ['lawsuit', 'vụ kiện', 'The family filed a lawsuit against the hospital.'],
+    ['jury', 'bồi thẩm đoàn', 'The jury listened carefully to every witness.']
+  ] },
+  { level: 'c1', topic: ['Arts and culture', 'Nghệ thuật và văn hóa'], words: [
+    ['masterpiece', 'kiệt tác', 'Many critics consider the novel a masterpiece.'],
+    ['sculpture', 'tác phẩm điêu khắc', 'A huge bronze sculpture stands in the town square.'],
+    ['genre', 'thể loại', 'Science fiction is my favourite genre of film.'],
+    ['heritage', 'di sản', 'The old town is part of the country\'s cultural heritage.'],
+    ['contemporary', 'đương đại', 'The gallery shows contemporary art from Asia.'],
+    ['aesthetic', 'tính thẩm mỹ', 'The building has a simple, modern aesthetic.'],
+    ['portrait', 'bức chân dung', 'The artist painted a portrait of her grandmother.'],
+    ['abstract', 'trừu tượng', 'I find abstract paintings hard to understand.'],
+    ['playwright', 'nhà viết kịch', 'The playwright wrote his first play at the age of twenty.'],
+    ['renowned', 'nổi tiếng, lừng danh', 'The city is renowned for its street food.']
+  ] },
+  { level: 'c1', topic: ['Politics and government', 'Chính trị và chính phủ'], words: [
+    ['democracy', 'nền dân chủ', 'In a democracy, citizens choose their own leaders.'],
+    ['election', 'cuộc bầu cử', 'The next general election will be held in May.'],
+    ['policy', 'chính sách', 'The government announced a new policy on housing.'],
+    ['parliament', 'quốc hội', 'The new law must be approved by parliament.'],
+    ['campaign', 'chiến dịch', 'She led a campaign to save the old library.'],
+    ['candidate', 'ứng cử viên', 'Each candidate gave a short speech to the voters.'],
+    ['reform', 'cải cách', 'Many teachers support the reform of the exam system.'],
+    ['referendum', 'cuộc trưng cầu dân ý', 'The country held a referendum on the new constitution.'],
+    ['opposition', 'phe đối lập', 'The opposition criticised the budget plans.'],
+    ['diplomacy', 'ngoại giao', 'The conflict was finally resolved through diplomacy.']
+  ] },
+
+  /* ---------- C2 ---------- */
+  { level: 'c2', topic: ['Thought and reasoning', 'Tư duy và suy luận'], words: [
+    ['paradox', 'nghịch lý', 'It is a paradox that more choice can make us less happy.'],
+    ['fallacy', 'ngụy biện, quan niệm sai', 'It is a fallacy that money always brings happiness.'],
+    ['premise', 'tiền đề', 'The whole argument rests on a false premise.'],
+    ['inference', 'sự suy luận', 'From these results, we can draw a clear inference.'],
+    ['coherent', 'mạch lạc', 'Your essay needs a more coherent structure.'],
+    ['ambiguous', 'mơ hồ, nước đôi', 'The instructions were ambiguous, so nobody knew what to do.'],
+    ['empirical', 'dựa trên thực nghiệm', 'There is little empirical support for the theory.'],
+    ['plausible', 'nghe có vẻ hợp lý', 'His excuse sounded plausible, but nobody believed him.'],
+    ['tenuous', 'mong manh, yếu ớt', 'The link between the two events is tenuous at best.'],
+    ['dichotomy', 'sự phân đôi đối lập', 'The writer questions the simple dichotomy between good and evil.']
+  ] },
+  { level: 'c2', topic: ['Language and rhetoric', 'Ngôn ngữ và tu từ'], words: [
+    ['eloquent', 'hùng hồn, lưu loát', 'She gave an eloquent speech about the value of education.'],
+    ['articulate', 'diễn đạt rõ ràng', 'He is an articulate speaker who explains ideas clearly.'],
+    ['rhetoric', 'lời lẽ hoa mỹ', 'Voters are tired of empty political rhetoric.'],
+    ['verbose', 'dài dòng', 'The report is too verbose and needs cutting.'],
+    ['euphemism', 'uyển ngữ', 'Saying someone has passed away is a euphemism for death.'],
+    ['nuance', 'sắc thái', 'Translators must capture every nuance of the original text.'],
+    ['connotation', 'hàm ý, nghĩa liên tưởng', 'The word \'cheap\' often has a negative connotation.'],
+    ['colloquial', 'thông tục, khẩu ngữ', 'Avoid colloquial expressions in formal essays.'],
+    ['succinct', 'ngắn gọn, súc tích', 'Please give a succinct summary of the main points.'],
+    ['jargon', 'biệt ngữ chuyên ngành', 'The contract was full of legal jargon.']
+  ] },
+  { level: 'c2', topic: ['Character and conduct', 'Tính cách và cách cư xử'], words: [
+    ['meticulous', 'tỉ mỉ, kỹ lưỡng', 'She keeps meticulous records of every test she runs.'],
+    ['complacent', 'tự mãn', 'After winning twice, the team became complacent.'],
+    ['gregarious', 'thích giao du', 'My gregarious sister makes friends wherever she goes.'],
+    ['pragmatic', 'thực tế, thực dụng', 'We need a pragmatic solution, not a perfect one.'],
+    ['obstinate', 'bướng bỉnh, cố chấp', 'The obstinate child refused to eat anything green.'],
+    ['magnanimous', 'cao thượng, hào hiệp', 'The champion was magnanimous in victory and praised her opponent.'],
+    ['candid', 'thẳng thắn', 'Thank you for your candid opinion of my work.'],
+    ['diligent', 'cần mẫn', 'Only diligent students finish the course on time.'],
+    ['conceited', 'tự phụ, kiêu ngạo', 'He is so conceited that he never listens to advice.'],
+    ['tenacious', 'kiên trì, bền bỉ', 'The tenacious climber reached the summit on her third attempt.']
+  ] },
+  { level: 'c2', topic: ['Power and society', 'Quyền lực và xã hội'], words: [
+    ['bureaucracy', 'bộ máy quan liêu', 'Too much bureaucracy slows down every decision.'],
+    ['autonomy', 'quyền tự chủ', 'Universities want more autonomy from the government.'],
+    ['sovereignty', 'chủ quyền', 'Every nation defends its sovereignty over its territory.'],
+    ['hierarchy', 'hệ thống thứ bậc', 'The company has a strict hierarchy of managers.'],
+    ['marginalise', 'gạt ra lề xã hội', 'Policies like this marginalise the poorest families.'],
+    ['egalitarian', 'theo chủ nghĩa bình đẳng', 'They hope to build a more egalitarian society.'],
+    ['ideology', 'hệ tư tưởng', 'The party\'s ideology has changed over the years.'],
+    ['dissent', 'sự bất đồng chính kiến', 'The government does not tolerate any form of dissent.'],
+    ['propaganda', 'sự tuyên truyền', 'Wartime posters were a powerful form of propaganda.'],
+    ['regime', 'chế độ cầm quyền', 'The old regime collapsed after years of protest.']
+  ] },
+  { level: 'c2', topic: ['Science and inquiry', 'Khoa học và nghiên cứu'], words: [
+    ['hypothesis', 'giả thuyết', 'The results did not support our original hypothesis.'],
+    ['phenomenon', 'hiện tượng', 'The northern lights are a natural phenomenon.'],
+    ['anomaly', 'sự bất thường', 'The researchers noticed a strange anomaly in the results.'],
+    ['catalyst', 'chất xúc tác', 'The crisis acted as a catalyst for change.'],
+    ['synthesis', 'sự tổng hợp', 'The book is a synthesis of ideas from many fields.'],
+    ['paradigm', 'hệ hình, mô hình tư duy', 'The theory caused a paradigm shift in physics.'],
+    ['correlation', 'mối tương quan', 'There is a strong correlation between sleep and memory.'],
+    ['replicate', 'lặp lại (kết quả)', 'Other scientists failed to replicate the results.'],
+    ['rigorous', 'chặt chẽ, nghiêm ngặt', 'All new drugs go through rigorous testing.'],
+    ['obsolete', 'lỗi thời', 'This technology will soon be obsolete.']
+  ] },
+  { level: 'c2', topic: ['Attitudes and emotions', 'Thái độ và cảm xúc'], words: [
+    ['ambivalent', 'phân vân, mâu thuẫn', 'I feel ambivalent about moving to a new city.'],
+    ['apprehensive', 'e ngại, lo lắng', 'She was apprehensive about her first day at work.'],
+    ['nostalgia', 'nỗi hoài niệm', 'Old songs fill me with nostalgia for my childhood.'],
+    ['indignant', 'phẫn nộ', 'Customers were indignant when the prices rose again.'],
+    ['melancholy', 'u sầu', 'The film has a strangely melancholy ending.'],
+    ['euphoria', 'niềm hưng phấn tột độ', 'There was euphoria in the streets after the team won.'],
+    ['disillusioned', 'vỡ mộng', 'Many voters feel disillusioned with politics.'],
+    ['resentment', 'sự oán giận', 'The unfair decision caused deep resentment among the staff.'],
+    ['apathy', 'sự thờ ơ', 'Voter apathy led to a very low turnout.'],
+    ['exasperated', 'bực tức, phát cáu', 'The teacher was exasperated by the constant noise.']
   ] }
 ];

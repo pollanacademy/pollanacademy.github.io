@@ -8,7 +8,7 @@
   var EN = {
     back: '← Home', title: 'Pollan Aquarium',
     brandSub: 'English centre', navAbout: 'About', navProgrammes: 'Programmes', navApproach: 'Our approach', navActivities: 'Activities',
-    navAdmissions: 'Admissions', navGames: 'Games', gardenLink: 'Also play: Word garden →', navContact: 'Contact', langLabel: 'Language', login: 'Log in', account: 'My account', noTankLink: 'Go to my page →', menuOpen: 'Open menu',
+    navAdmissions: 'Admissions', navGames: 'Games', gardenLink: 'Also play: Word farm →', navContact: 'Contact', langLabel: 'Language', login: 'Log in', account: 'My account', noTankLink: 'Go to my page →', menuOpen: 'Open menu',
     lead: 'Raise your own sea creatures: add them to the tank, feed them and watch them grow through 10 evolutions.',
     release: 'Release', add: 'From photo', save: 'Save picture', rename: 'Rename', renameTitle: 'Rename', newName: 'New name', saveName: 'Save name',
     howTitle: 'How to play', h1b: 'Add', h1t: 'Pick one of 200 sea creatures, draw your own, or snap a photo of a drawing on paper.',

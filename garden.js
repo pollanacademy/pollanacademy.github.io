@@ -1,84 +1,111 @@
-/* Pollan word garden: learn English words by Cambridge level. Every new word sows a seed; reviewing it
-   at the right time waters it, so it grows into a flower and then a fruit tree. A word that is due for
-   review wilts until it is reviewed. Progress is saved to the logged-in account (one account can hold
-   up to 6 players, e.g. brothers and sisters). */
+/* Pollan word farm. Walk the Pollan penguin around a farm: learn English words (A1 to C2) at each area's
+   sign to earn coins, buy land, sow seeds, raise animals, and review words when they are due (spaced
+   repetition) so they stick. A leaderboard lets players visit each other's farms.
+   Progress is saved to the logged-in account (up to 6 players per account). The world art is in farm-art.js. */
 (function () {
   'use strict';
 
   var SB_URL = 'https://tdnhmpcyfnhgbnfgengk.supabase.co';
   var SB_KEY = 'sb_publishable__AwIQp-2I9ihm8pLJ3Lakg_e8Yplq0x'; // public key: the database rules decide what it can see
-  var doc = document;
+  var doc = document, A = window.FarmArt;
   function $(id) { return doc.getElementById(id); }
 
   /* ---------- language ---------- */
   var lang = 'vi';
-  try { var q = new URLSearchParams(location.search).get('lang'); var s0 = localStorage.getItem('pollan-lang'); lang = (q === 'en' || q === 'vi') ? q : (s0 === 'en' ? 'en' : 'vi'); } catch (e) {}
+  try { var q0 = new URLSearchParams(location.search).get('lang'); var s0 = localStorage.getItem('pollan-lang'); lang = (q0 === 'en' || q0 === 'vi') ? q0 : (s0 === 'en' ? 'en' : 'vi'); } catch (e) {}
   var VI = {
-    loading: 'Đang tải vườn…', stars: 'sao', streak: 'ngày liên tiếp', goal: 'Hôm nay',
-    gateT: 'Vườn từ vựng của riêng bạn', gateD: 'Mỗi từ mới gieo một hạt giống. Ôn đúng lúc là tưới nước: cây lớn lên, ra hoa rồi kết trái. Có 5 khu vườn theo cấp độ Cambridge, từ Starters đến PET.',
-    gateNote: 'Đăng nhập bằng tài khoản của trung tâm để chơi. Một tài khoản phụ huynh có thể thêm tối đa 6 người chơi, mỗi bé một tên.',
-    gateBtn: 'Đăng nhập để chơi',
-    waitT: 'Tài khoản đang chờ duyệt', waitD: 'Trung tâm sẽ duyệt tài khoản của bạn sớm. Sau khi được duyệt, bạn có thể vào chơi vườn từ vựng.',
-    errT: 'Chưa tải được vườn', errD: 'Kiểm tra kết nối mạng rồi thử lại.', retry: 'Thử lại',
-    whoT: 'Ai đang chơi?', whoD: 'Chọn tên của bạn. Mỗi người chơi có khu vườn riêng.', whoFirst: 'Nhập tên người chơi đầu tiên (ví dụ tên của bé).',
+    mapLabel: 'Bản đồ nông trại. Dùng phím mũi tên hoặc kéo để đi, phím E hoặc nút lớn để làm việc.',
+    loading: 'Đang tải nông trại…', coins: 'xu', words: 'từ đã học', streak: 'ngày liên tiếp',
+    gateT: 'Nông trại từ vựng Pollan', gateD: 'Trồng cây, nuôi thú, mở khóa từ mới từ A1 đến C2 và ôn lại đúng lúc để nhớ lâu hơn.',
+    gateNote: 'Đăng nhập bằng tài khoản của trung tâm để chơi. Một tài khoản có thể có tối đa 6 người chơi.', gateBtn: 'Đăng nhập để chơi',
+    waitT: 'Tài khoản đang chờ duyệt', waitD: 'Trung tâm sẽ duyệt tài khoản của bạn sớm. Sau khi được duyệt, bạn có thể vào nông trại.',
+    errT: 'Chưa tải được nông trại', errD: 'Kiểm tra kết nối mạng rồi thử lại.', retry: 'Thử lại',
+    whoT: 'Ai đang chơi?', whoD: 'Chọn tên của bạn. Mỗi người chơi có nông trại riêng.', whoFirst: 'Nhập tên người chơi đầu tiên (ví dụ tên của bé).',
     namePh: 'Tên người chơi', add: 'Thêm người chơi', edit: 'Sửa danh sách', editDone: 'Xong', del: 'Xoá {name}',
-    delAsk: 'Xoá người chơi “{name}” và cả khu vườn của bạn ấy? Không thể hoàn tác.', full: 'Mỗi tài khoản có tối đa 6 người chơi.',
-    saveErr: 'Chưa lưu được. Kiểm tra mạng rồi thử lại.', switchP: 'Đổi người chơi',
-    review: 'Tưới cây', reviewN: '{n} cây cần tưới', reviewNone: 'Chưa có cây nào cần tưới',
-    learn: 'Gieo 5 từ mới', learnIn: 'Khu {zone}: {topic}', allDone: 'Bạn đã gieo hết các từ!',
-    zone: 'Khu {n}', planted: '{n}/{t} từ đã gieo', bedDue: '{n} cần tưới', bedOf: '{n}/10',
-    tagNew: 'Chưa gieo', tagDue: 'Cần tưới', tagGrow: 'Đang lớn', tagDone: 'Đã thuộc',
-    learnTopic: 'Gieo từ mới trong vườn này', reviewTopic: 'Tưới cây trong vườn này', practice: 'Luyện lại vườn này',
+    delAsk: 'Xoá người chơi “{name}” và cả nông trại của bạn ấy? Không thể hoàn tác.', full: 'Mỗi tài khoản có tối đa 6 người chơi.',
+    saveErr: 'Chưa lưu được, đang thử lại…',
+    bBook: 'Từ vựng', bRank: 'Xếp hạng', bBag: 'Túi', bMap: 'Bản đồ', bReview: 'Ôn tập', bSet: 'Cài đặt', switchP: 'Đổi người chơi',
+    hintTouch: 'Kéo để đi · chạm để đến', hintKeys: 'Phím mũi tên để đi · E để làm',
+    aSign: 'Sổ từ vựng', aLocked: 'Khu đang khóa', aBuyPlot: 'Mua ô đất', aPlant: 'Gieo hạt', aGrowing: '{crop} đang lớn', aLeft: 'còn {t}',
+    aHarvest: 'Thu hoạch', aShop: 'Cửa hàng hạt giống', aBarn: 'Chuồng trại', aBoard: 'Bảng xếp hạng', aHouse: 'Nhà của bạn', aCollect: 'Thu {p}', aVisiting: 'Đang thăm',
+    noCoins: 'Chưa đủ xu. Học hoặc ôn từ để kiếm thêm xu nhé!', noSeeds: 'Túi chưa có hạt giống. Ghé cửa hàng hạt giống nhé.',
+    bought: 'Đã mua {what}', planted: 'Đã gieo {crop}', harvested: 'Thu hoạch {crop}: +{n} xu', penFull: 'Chuồng đã đầy (tối đa 8 con).',
+    unlocked: 'Đã mở khóa Khu {n} · {cefr}!', visitOnly: 'Đây là nông trại của bạn khác, bạn chỉ xem thôi nhé.', notReady: '{a} sẽ có {p} sau {t}.',
+    zone: 'Khu {n}', bookT: 'Khu {n} · {cefr}', learned: '{n}/{t} từ đã học', reviewDue: 'Ôn từ đến hạn ({n})', noDue: 'Chưa có từ nào đến hạn ôn trong khu này.',
+    learn: 'Học', practise: 'Luyện', showWords: 'Xem từ', hideWords: 'Ẩn từ', due: '{n} đến hạn',
+    tagNew: 'Mới', tagDue: 'Đến hạn', tagGrow: 'Đang nhớ', tagDone: 'Đã thuộc',
+    lockT: 'Khu {n} đang khóa', lockD: 'Học ít nhất {need} từ ở Khu {prev} để mở khu này. Bạn đã học {have}/{need}.',
+    shopT: 'Cửa hàng hạt giống', shopNote: 'Mua hạt giống bỏ vào túi rồi gieo vào ô đất. Hạt rẻ lớn nhanh, hạt đắt lời nhiều.', profit: 'lời +{n}', buy: 'Mua',
+    barnT: 'Chuồng trại', barnNote: 'Thú nuôi cho sản phẩm sau mỗi khoảng thời gian. Đi tới con vật trong chuồng để thu.', owned: 'Đang nuôi {n}/8', every: 'mỗi {t}', gives: '{p} +{n} xu',
+    bagT: 'Túi hạt giống', bagEmpty: 'Túi đang trống.', goShop: 'Đến cửa hàng', plantT: 'Chọn hạt để gieo', plantBtn: 'Gieo', have: 'có {n}',
+    rankT: 'Bảng xếp hạng', tWorth: 'Tài sản', tPlots: 'Ô đất', tWords: 'Từ vựng', visit: 'Thăm', you: 'Bạn', rankEmpty: 'Chưa có ai trên bảng.', rankErr: 'Chưa tải được bảng xếp hạng.',
+    visiting: 'Nông trại của {name}', goHome: 'Về nhà',
+    setT: 'Cài đặt', sound: 'Âm thanh', motion: 'Giảm chuyển động', howT: 'Cách chơi',
+    how: ['Đến biển gỗ ở mỗi khu để học từ mới: mỗi từ học xong được thưởng xu.', 'Từ đã học sẽ đến hạn ôn sau 1, 3, 7, 14… ngày. Ôn đúng lúc để nhớ lâu và nhận thêm xu.', 'Dùng xu mua ô đất, hạt giống và thú nuôi. Cây chín thì thu hoạch để bán lấy xu.', 'Học đủ từ ở một khu để mở khu tiếp theo, từ A1 đến C2.'],
     close: 'Đóng', listen: 'Nghe', next: 'Tiếp', start: 'Bắt đầu luyện', newWord: 'Từ mới {i}/{n}',
-    askMeaning: 'Nghĩa của từ này là gì?', askWord: 'Từ tiếng Anh nào có nghĩa là', askListen: 'Bạn nghe thấy từ nào?', askSpell: 'Xếp chữ thành từ tiếng Anh',
-    playAgain: 'Nghe lại', clearSpell: 'Xoá hết',
-    right: 'Đúng rồi!', rightStar: 'Đúng rồi! +1 sao', wrong: 'Chưa đúng', answer: 'Đáp án: {en} – {vi}',
-    stopLearn: 'Dừng bài học? Những từ chưa học xong sẽ chưa được gieo.',
-    doneLearnT: 'Bạn đã gieo {n} hạt giống mới!', doneLearnD: 'Ngày mai quay lại tưới cây để chúng lớn lên nhé.',
-    doneReviewT: 'Tưới xong {n} cây!', doneReviewD: 'Đúng {r}/{n} từ. Cây nào trả lời đúng sẽ lớn thêm.',
-    donePracticeT: 'Luyện xong!', donePracticeD: 'Đúng {r}/{n} từ.',
-    starsWon: '+{n} sao', back: 'Về vườn', goalDone: 'Hoàn thành mục tiêu hôm nay!'
+    learnTitle: 'Học từ mới · {topic}', reviewTitle: 'Ôn từ đến hạn', practiceTitle: 'Luyện từ · {topic}',
+    askMeaning: 'Nghe rồi chọn nghĩa đúng', askWord: 'Từ tiếng Anh nào có nghĩa là', askListen: 'Bạn nghe thấy từ nào?', askSpell: 'Xếp chữ thành từ tiếng Anh',
+    playAgain: 'Nghe lại', clearSpell: 'Xoá hết', right: 'Đúng rồi!', rightCoins: 'Đúng rồi! +{n} xu', wrong: 'Chưa đúng', answer: 'Đáp án: {en} – {vi}',
+    stopLearn: 'Dừng bài học? Những từ chưa học xong sẽ chưa được tính.',
+    doneLearnT: 'Bạn đã học {n} từ mới!', doneLearnD: 'Ngày mai quay lại ôn để nhớ lâu hơn.', doneReviewT: 'Ôn xong {n} từ!', doneReviewD: 'Đúng {r}/{n} từ. Từ nào đúng sẽ được hẹn ôn xa hơn.',
+    donePracticeT: 'Luyện xong!', donePracticeD: 'Đúng {r}/{n} từ.', coinsWon: '+{n} xu', back: 'Về nông trại',
+    qLearn1: 'Đến biển gỗ Khu 1 để học 5 từ đầu tiên', qShop: 'Ghé cửa hàng hạt giống để mua hạt', qPlant: 'Gieo hạt vào ô đất của bạn', qHarvest: 'Có cây chín rồi, thu hoạch thôi!',
+    qReview: 'Có {n} từ đến hạn ôn', qAnimal: 'Mua một con thú ở chuồng trại', qCollect: 'Thú nuôi có sản phẩm, đi thu nào!', qLearn: 'Học thêm từ mới ở Khu {n}', qGo: '(chạm để đi tới)',
+    min: '{n} phút', hr: '{n} giờ', hrmin: '{h} giờ {m} phút', labelShop: 'Hạt giống', labelBarn: 'Chuồng', labelBoard: 'Xếp hạng', labelHouse: 'Nhà'
   };
   var EN = {
-    loading: 'Loading the garden…', stars: 'stars', streak: 'day streak', goal: 'Today',
-    gateT: 'Your own word garden', gateD: 'Every new word sows a seed. Reviewing it at the right time waters it: it grows, flowers and then bears fruit. There are 5 gardens, one for each Cambridge level from Starters to PET.',
-    gateNote: 'Log in with your centre account to play. A parent account can add up to 6 players, one for each child.',
-    gateBtn: 'Log in to play',
-    waitT: 'Your account is waiting for approval', waitD: 'The centre will approve your account soon. After that you can play the word garden.',
-    errT: 'Could not load the garden', errD: 'Check your connection and try again.', retry: 'Try again',
-    whoT: 'Who is playing?', whoD: 'Pick your name. Every player has their own garden.', whoFirst: 'Type the first player\'s name (for example your child\'s name).',
+    mapLabel: 'Farm map. Use the arrow keys or drag to walk, the E key or the big button to act.',
+    loading: 'Loading the farm…', coins: 'coins', words: 'words learnt', streak: 'day streak',
+    gateT: 'Pollan word farm', gateD: 'Grow crops, raise animals, unlock new words from A1 to C2 and review them at the right time so they stick.',
+    gateNote: 'Log in with your centre account to play. One account can have up to 6 players.', gateBtn: 'Log in to play',
+    waitT: 'Your account is waiting for approval', waitD: 'The centre will approve your account soon. After that you can play the word farm.',
+    errT: 'Could not load the farm', errD: 'Check your connection and try again.', retry: 'Try again',
+    whoT: 'Who is playing?', whoD: 'Pick your name. Every player has their own farm.', whoFirst: 'Type the first player\'s name (for example your child\'s name).',
     namePh: 'Player name', add: 'Add player', edit: 'Edit list', editDone: 'Done', del: 'Remove {name}',
-    delAsk: 'Remove the player “{name}” and their whole garden? This cannot be undone.', full: 'An account can have up to 6 players.',
-    saveErr: 'Not saved yet. Check your connection and try again.', switchP: 'Change player',
-    review: 'Water plants', reviewN: '{n} plants need water', reviewNone: 'No plants need water yet',
-    learn: 'Sow 5 new words', learnIn: 'Garden {zone}: {topic}', allDone: 'You have sown every word!',
-    zone: 'Garden {n}', planted: '{n}/{t} words sown', bedDue: '{n} need water', bedOf: '{n}/10',
-    tagNew: 'Not sown', tagDue: 'Needs water', tagGrow: 'Growing', tagDone: 'Learnt',
-    learnTopic: 'Sow new words in this bed', reviewTopic: 'Water this bed', practice: 'Practise this bed',
+    delAsk: 'Remove the player “{name}” and their whole farm? This cannot be undone.', full: 'An account can have up to 6 players.',
+    saveErr: 'Not saved yet, trying again…',
+    bBook: 'Words', bRank: 'Ranking', bBag: 'Bag', bMap: 'Map', bReview: 'Review', bSet: 'Settings', switchP: 'Change player',
+    hintTouch: 'Drag to walk · tap to go', hintKeys: 'Arrow keys to walk · E to act',
+    aSign: 'Word book', aLocked: 'Area locked', aBuyPlot: 'Buy this plot', aPlant: 'Sow seeds', aGrowing: '{crop} growing', aLeft: '{t} left',
+    aHarvest: 'Harvest', aShop: 'Seed shop', aBarn: 'Barn', aBoard: 'Leaderboard', aHouse: 'Your house', aCollect: 'Collect {p}', aVisiting: 'Visiting',
+    noCoins: 'Not enough coins. Learn or review words to earn more!', noSeeds: 'Your bag has no seeds. Visit the seed shop.',
+    bought: 'Bought {what}', planted: 'Sowed {crop}', harvested: 'Harvested {crop}: +{n} coins', penFull: 'The pen is full (8 animals max).',
+    unlocked: 'Area {n} · {cefr} unlocked!', visitOnly: 'This is someone else\'s farm. You can only look.', notReady: 'The {a} will have {p} in {t}.',
+    zone: 'Area {n}', bookT: 'Area {n} · {cefr}', learned: '{n}/{t} words learnt', reviewDue: 'Review due words ({n})', noDue: 'No words are due for review in this area.',
+    learn: 'Learn', practise: 'Practise', showWords: 'Show words', hideWords: 'Hide words', due: '{n} due',
+    tagNew: 'New', tagDue: 'Due', tagGrow: 'Learning', tagDone: 'Learnt',
+    lockT: 'Area {n} is locked', lockD: 'Learn at least {need} words in Area {prev} to open this area. You have learnt {have}/{need}.',
+    shopT: 'Seed shop', shopNote: 'Buy seeds for your bag, then sow them in a plot. Cheap seeds grow fast, dear ones earn more.', profit: 'profit +{n}', buy: 'Buy',
+    barnT: 'Barn', barnNote: 'Animals give something every so often. Walk up to an animal in the pen to collect it.', owned: '{n}/8 animals', every: 'every {t}', gives: '{p} +{n} coins',
+    bagT: 'Seed bag', bagEmpty: 'Your bag is empty.', goShop: 'Go to the shop', plantT: 'Choose seeds to sow', plantBtn: 'Sow', have: '{n} in bag',
+    rankT: 'Leaderboard', tWorth: 'Assets', tPlots: 'Land', tWords: 'Words', visit: 'Visit', you: 'You', rankEmpty: 'Nobody is on the board yet.', rankErr: 'Could not load the leaderboard.',
+    visiting: '{name}\'s farm', goHome: 'Go home',
+    setT: 'Settings', sound: 'Sound', motion: 'Reduce motion', howT: 'How to play',
+    how: ['Go to the wooden sign in each area to learn new words: every word you learn earns coins.', 'Learnt words come back for review after 1, 3, 7, 14… days. Review on time to remember them and earn more coins.', 'Spend coins on land, seeds and animals. Harvest ripe crops to sell them for coins.', 'Learn enough words in an area to open the next one, from A1 to C2.'],
     close: 'Close', listen: 'Listen', next: 'Next', start: 'Start practising', newWord: 'New word {i}/{n}',
-    askMeaning: 'What does this word mean?', askWord: 'Which English word means', askListen: 'Which word do you hear?', askSpell: 'Put the letters in order',
-    playAgain: 'Play again', clearSpell: 'Clear',
-    right: 'Correct!', rightStar: 'Correct! +1 star', wrong: 'Not quite', answer: 'Answer: {en} – {vi}',
-    stopLearn: 'Stop the lesson? Words you have not finished will not be sown.',
-    doneLearnT: 'You sowed {n} new seeds!', doneLearnD: 'Come back tomorrow to water them so they grow.',
-    doneReviewT: 'You watered {n} plants!', doneReviewD: '{r}/{n} correct. Every correct word grows a little more.',
-    donePracticeT: 'Practice finished!', donePracticeD: '{r}/{n} correct.',
-    starsWon: '+{n} stars', back: 'Back to the garden', goalDone: 'Today\'s goal reached!'
+    learnTitle: 'New words · {topic}', reviewTitle: 'Due words review', practiceTitle: 'Practice · {topic}',
+    askMeaning: 'Listen, then choose the meaning', askWord: 'Which English word means', askListen: 'Which word do you hear?', askSpell: 'Put the letters in order',
+    playAgain: 'Play again', clearSpell: 'Clear', right: 'Correct!', rightCoins: 'Correct! +{n} coins', wrong: 'Not quite', answer: 'Answer: {en} – {vi}',
+    stopLearn: 'Stop the lesson? Words you have not finished will not count.',
+    doneLearnT: 'You learnt {n} new words!', doneLearnD: 'Come back tomorrow to review them so they stick.', doneReviewT: 'You reviewed {n} words!', doneReviewD: '{r}/{n} correct. Correct words come back later next time.',
+    donePracticeT: 'Practice finished!', donePracticeD: '{r}/{n} correct.', coinsWon: '+{n} coins', back: 'Back to the farm',
+    qLearn1: 'Go to the Area 1 sign to learn your first 5 words', qShop: 'Visit the seed shop to buy seeds', qPlant: 'Sow seeds in one of your plots', qHarvest: 'Crops are ripe, time to harvest!',
+    qReview: '{n} words are due for review', qAnimal: 'Buy an animal at the barn', qCollect: 'Your animals have something for you!', qLearn: 'Learn more words in Area {n}', qGo: '(tap to go there)',
+    min: '{n} min', hr: '{n} h', hrmin: '{h} h {m} min', labelShop: 'Seeds', labelBarn: 'Barn', labelBoard: 'Ranking', labelHouse: 'Home'
   };
   var EN_STATIC = {
-    title: 'Word garden', lead: 'Every new word you learn sows a seed. Reviewing it at the right time waters it: the plant grows, flowers and bears fruit. Forget to review and it wilts.',
-    loading: 'Loading the garden…', brandSub: 'English centre', navAbout: 'About', navProgrammes: 'Programmes', navApproach: 'Our approach',
+    title: 'Word farm', brandSub: 'English centre', navAbout: 'About', navProgrammes: 'Programmes', navApproach: 'Our approach',
     navActivities: 'Activities', navAdmissions: 'Admissions', navGames: 'Games', navContact: 'Contact', langLabel: 'Language', login: 'Log in', menuOpen: 'Open menu'
   };
   var TX = lang === 'en' ? EN : VI;
   function t(k, v) {
     var s = TX[k] != null ? TX[k] : k;
-    if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); });
+    if (v) Object.keys(v).forEach(function (n) { s = String(s).split('{' + n + '}').join(v[n]); });
     return s;
   }
   if (lang === 'en') {
     doc.documentElement.lang = 'en';
-    doc.title = 'Word garden | Pollan Academy';
+    doc.title = 'Word farm | Pollan Academy';
     doc.querySelectorAll('[data-t]').forEach(function (el) { var k = el.getAttribute('data-t'); if (EN_STATIC[k]) el.textContent = EN_STATIC[k]; });
     var mn = $('main-nav'); if (mn) mn.setAttribute('aria-label', 'Main');
   }
@@ -91,20 +118,15 @@
     var label = doc.querySelector('.site-header .login-btn [data-t="login"], .site-header .login-btn .acct');
     if (!label) return;
     var btn = label.parentNode;
-    if (out) {
-      label.className = ''; label.setAttribute('data-t', 'login');
-      label.textContent = lang === 'en' ? 'Log in' : 'Đăng nhập';
-      btn.classList.remove('is-logged-in'); btn.removeAttribute('title');
-      return;
-    }
+    if (out) { label.className = ''; label.setAttribute('data-t', 'login'); label.textContent = lang === 'en' ? 'Log in' : 'Đăng nhập'; btn.classList.remove('is-logged-in'); btn.removeAttribute('title'); return; }
     var saved = savedLogin(); if (!saved) return;
-    var uid = saved.user && saved.user.id;
-    if (!name) { try { var c = JSON.parse(localStorage.getItem('pollan-me') || 'null'); if (c && c.id === uid) name = c.name; } catch (e) {} }
+    var id = saved.user && saved.user.id;
+    if (!name) { try { var c = JSON.parse(localStorage.getItem('pollan-me') || 'null'); if (c && c.id === id) name = c.name; } catch (e) {} }
     label.removeAttribute('data-t'); label.className = 'acct'; btn.classList.add('is-logged-in');
     name = String(name || '').trim();
     if (!name) { label.textContent = lang === 'en' ? 'My account' : 'Tài khoản'; return; }
-    var words = name.split(/\s+/);
-    label.textContent = words.length > 2 ? words.slice(-2).join(' ') : name;
+    var ws = name.split(/\s+/);
+    label.textContent = ws.length > 2 ? ws.slice(-2).join(' ') : name;
     label.classList.add('login-name'); btn.title = name;
   }
   (function () {
@@ -113,7 +135,7 @@
       b.addEventListener('click', function () {
         if (b.dataset.lang === lang) return;
         try { localStorage.setItem('pollan-lang', b.dataset.lang); } catch (e) {}
-        var u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.href);
+        flush(); var u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.href);
       });
     });
     accountButton();
@@ -121,9 +143,7 @@
     if (!nav || !toggle) return;
     var label = toggle.querySelector('.visually-hidden');
     function setMenu(open, back) {
-      toggle.setAttribute('aria-expanded', String(open));
-      nav.classList.toggle('is-open', open);
-      doc.body.classList.toggle('nav-open', open);
+      toggle.setAttribute('aria-expanded', String(open)); nav.classList.toggle('is-open', open); doc.body.classList.toggle('nav-open', open);
       label.textContent = lang === 'en' ? (open ? 'Close menu' : 'Open menu') : (open ? 'Đóng menu' : 'Mở menu');
       if (open) { var a = nav.querySelector('a'); if (a) a.focus({ preventScroll: true }); } else if (back) toggle.focus();
     }
@@ -153,14 +173,49 @@
   function dayStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function today() { return dayStr(new Date()); }
   function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return dayStr(d); }
+  function fmtNum(n) { return Math.round(n).toLocaleString(lang === 'en' ? 'en-US' : 'de-DE'); }
+  function fmtDur(ms) {
+    var m = Math.max(1, Math.ceil(ms / 60000));
+    if (m < 60) return t('min', { n: m });
+    var hh = Math.floor(m / 60), mm = m % 60;
+    return mm ? t('hrmin', { h: hh, m: mm }) : t('hr', { n: hh });
+  }
   var ICON = {
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     speak: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
-    star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.5l-5.4 2.9 1.2-5.9L3.4 9.4l6-.7z" fill="#FFC531" stroke="#E0A100" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-    flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4 0-6.5-2.6-6.5-6 0-3.2 2.3-5 3.6-7.6.4 1.6 1.3 2.6 2.4 3.1C11.6 7.6 12.4 5 15 3c-.3 3 3.5 5.3 3.5 10.5 0 4.6-2.7 7.5-6.5 7.5z" fill="#FF8A3D" stroke="#E2621B" stroke-width="1.3" stroke-linejoin="round"/></svg>',
-    can: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h10v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M15 12l5-4M8 10V7a2 2 0 0 1 4 0v3"/></svg>',
-    seed: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-7"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/></svg>'
+    coin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#FFC531" stroke="#B37A00" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#E0A100" stroke-width="1.4"/><path d="M10.5 9.5h2.2a1.6 1.6 0 0 1 0 3.2h-2.2V8.5v7" fill="none" stroke="#9A6A00" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>',
+    bookC: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z" fill="#4FA3FF" stroke="#1F6FB2" stroke-width="1.5"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z" fill="#7CC4FF" stroke="#1F6FB2" stroke-width="1.5"/></svg>',
+    flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4 0-6.5-2.6-6.5-6 0-3.2 2.3-5 3.6-7.6.4 1.6 1.300 2.6 2.4 3.1C11.6 7.6 12.4 5 15 3c-.3 3 3.5 5.3 3.5 10.5 0 4.6-2.7 7.5-6.5 7.5z" fill="#FF8A3D" stroke="#E2621B" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>',
+    bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
+    map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>',
+    can: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h10v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M15 12l5-4M8 10V7a2 2 0 0 1 4 0v3"/></svg>'
   };
+  function iconImg(canvas) { var im = new Image(); im.src = canvas.toDataURL(); im.alt = ''; im.width = 44; im.height = 44; return im; }
+
+  /* ---------- settings kept on this device ---------- */
+  function pref(k, d) { try { var v = localStorage.getItem('pollan-farm-' + k); return v == null ? d : v === '1'; } catch (e) { return d; } }
+  function setPref(k, v) { try { localStorage.setItem('pollan-farm-' + k, v ? '1' : '0'); } catch (e) {} }
+  var soundOn = pref('sound', true);
+  var calm = pref('calm', !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
+
+  /* ---------- little sounds, made on the fly (no files) ---------- */
+  var actx = null;
+  function sfx(kind) {
+    if (!soundOn) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      var notes = { coin: [988, 1319], plant: [262, 330], harvest: [659, 880, 1175], buy: [523, 659, 784], wrong: [196, 165], right: [784, 1047], unlock: [523, 659, 784, 1047] }[kind] || [440];
+      var now = actx.currentTime;
+      notes.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.type = kind === 'wrong' ? 'triangle' : 'square'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, now + i * .07); g.gain.exponentialRampToValueAtTime(.045, now + i * .07 + .01); g.gain.exponentialRampToValueAtTime(.0001, now + i * .07 + .14);
+        o.connect(g); g.connect(actx.destination); o.start(now + i * .07); o.stop(now + i * .07 + .16);
+      });
+    } catch (e) {}
+  }
 
   /* ---------- speech: the device reads the English word aloud ---------- */
   var canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
@@ -173,156 +228,831 @@
   if (canSpeak) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
   function speak(text) {
     if (!canSpeak) return;
-    try {
-      speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = voice ? voice.lang : 'en-GB'; if (voice) u.voice = voice; u.rate = .85;
-      speechSynthesis.speak(u);
-    } catch (e) {}
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = voice ? voice.lang : 'en-GB'; if (voice) u.voice = voice; u.rate = .85; speechSynthesis.speak(u); } catch (e) {}
   }
   function speakBtn(text, cls) {
     if (!canSpeak) return null;
     return h('button', { type: 'button', 'class': cls || 'speak', 'aria-label': t('listen') + ': ' + text, html: ICON.speak, onclick: function (e) { e.stopPropagation(); speak(text); } });
   }
 
-  /* ---------- the words ---------- */
-  var LEVELS = [['starters', 'Starters'], ['movers', 'Movers'], ['flyers', 'Flyers'], ['ket', 'KET'], ['pet', 'PET']];
-  var ZONES = LEVELS.map(function (l) { return { id: l[0], name: l[1], beds: [] }; });
+  /* ---------- the words: six areas from A1 to C2 ---------- */
+  var AREAS = [
+    { cefr: 'A1', levels: ['starters', 'movers'] }, { cefr: 'A2', levels: ['flyers', 'ket'] }, { cefr: 'B1', levels: ['pet'] },
+    { cefr: 'B2', levels: ['b2'] }, { cefr: 'C1', levels: ['c1'] }, { cefr: 'C2', levels: ['c2'] }
+  ];
+  AREAS.forEach(function (a) { a.topics = []; a.words = []; });
   var WORD = {}, ALL = [];
   (window.POLLAN_WORDS || []).forEach(function (g) {
-    var zi = -1; LEVELS.forEach(function (l, i) { if (l[0] === g.level) zi = i; });
-    if (zi < 0) return;
-    var bed = { zone: zi, index: ZONES[zi].beds.length, en: g.topic[0], vi: g.topic[1], words: [] };
+    var ai = -1; AREAS.forEach(function (a, i) { if (a.levels.indexOf(g.level) >= 0) ai = i; });
+    if (ai < 0) return;
+    var topic = { area: ai, en: g.topic[0], vi: g.topic[1], words: [] };
     g.words.forEach(function (w) {
       var id = g.level + ':' + String(w[0]).toLowerCase();
       if (WORD[id]) return;
-      var o = { id: id, en: w[0], vi: w[1], ex: w[2] || '', zone: zi, bed: bed };
-      WORD[id] = o; bed.words.push(o); ALL.push(o);
+      var o = { id: id, en: w[0], vi: w[1], ex: w[2] || '', area: ai, topic: topic };
+      WORD[id] = o; topic.words.push(o); AREAS[ai].words.push(o); ALL.push(o);
     });
-    ZONES[zi].beds.push(bed);
+    AREAS[ai].topics.push(topic);
   });
-  function bedName(b) { return lang === 'en' ? b.en : b.vi; }
+  function topicName(tp) { return lang === 'en' ? tp.en : tp.vi; }
   function spellable(w) { return /^[a-z]{3,10}$/.test(w.en); }
+  function need(ai) { return Math.min(40, Math.ceil(AREAS[ai].words.length / 2)); }
+
+  /* ---------- the economy ---------- */
+  var CROPS = [
+    { id: 'bokchoy', en: 'bok choy', vi: 'cải', cost: 4, sell: 8, min: 2 },
+    { id: 'corn', en: 'corn', vi: 'ngô', cost: 8, sell: 17, min: 15 },
+    { id: 'tomato', en: 'tomato', vi: 'cà chua', cost: 14, sell: 30, min: 45 },
+    { id: 'pumpkin', en: 'pumpkin', vi: 'bí ngô', cost: 22, sell: 50, min: 120 },
+    { id: 'watermelon', en: 'watermelon', vi: 'dưa hấu', cost: 35, sell: 85, min: 300 },
+    { id: 'rice', en: 'rice', vi: 'lúa', cost: 50, sell: 130, min: 600 }
+  ];
+  var ANIMALS = [
+    { id: 'chicken', en: 'chicken', vi: 'gà', price: 80, min: 30, pen: 'egg', pvi: 'trứng gà', val: 10 },
+    { id: 'duck', en: 'duck', vi: 'vịt', price: 120, min: 45, pen: 'duck egg', pvi: 'trứng vịt', val: 15 },
+    { id: 'pig', en: 'pig', vi: 'heo', price: 200, min: 90, pen: 'truffle', pvi: 'nấm truffle', val: 28 },
+    { id: 'sheep', en: 'sheep', vi: 'cừu', price: 260, min: 120, pen: 'wool', pvi: 'len', val: 36 },
+    { id: 'cow', en: 'cow', vi: 'bò', price: 360, min: 180, pen: 'milk', pvi: 'sữa', val: 52 }
+  ];
+  function cropDef(id) { return CROPS.filter(function (c) { return c.id === id; })[0] || CROPS[0]; }
+  function animalDef(id) { return ANIMALS.filter(function (c) { return c.id === id; })[0] || ANIMALS[0]; }
+  function cropName(c) { return lang === 'en' ? c.en : c.vi + ' (' + c.en + ')'; }
+  function productName(a) { return lang === 'en' ? a.pen : a.pvi + ' (' + a.pen + ')'; }
+  var FREE_PLOTS = 4, MAX_ANIMALS = 8;
+  function plotPrice(f) { return 40 + 25 * Math.max(0, (f.owned || []).length - FREE_PLOTS); }
+  function newFarm() { return { v: 1, owned: ['0-0', '0-1', '0-2', '0-3'], crops: {}, bag: { bokchoy: 4 }, animals: [], worth: 0 }; }
+  function cleanFarm(f) {
+    f = f && typeof f === 'object' ? f : {};
+    if (!f.v) return null;
+    f.owned = Array.isArray(f.owned) ? f.owned.filter(function (k) { return /^[0-5]-([0-9]|1[01])$/.test(k); }) : [];
+    f.crops = f.crops && typeof f.crops === 'object' ? f.crops : {};
+    f.bag = f.bag && typeof f.bag === 'object' ? f.bag : {};
+    f.animals = Array.isArray(f.animals) ? f.animals.slice(0, MAX_ANIMALS) : [];
+    return f;
+  }
+  function worthOf(f, c) {
+    var w = c + (f.owned || []).length * 40;
+    (f.animals || []).forEach(function (a) { w += animalDef(a.k).price; });
+    Object.keys(f.bag || {}).forEach(function (k) { w += (f.bag[k] || 0) * cropDef(k).cost; });
+    Object.keys(f.crops || {}).forEach(function (k) { w += cropDef(f.crops[k].c).cost; });
+    return Math.round(w);
+  }
 
   /* ---------- state ---------- */
-  var sb = null, uid = null, players = [], me = null, prog = {}, app = $('app');
-  var INTERVAL = [0, 1, 3, 7, 14, 30, 60, 120, 240];   /* days until the next watering, by growth level 1-8 */
-  var GOAL = 20;                                         /* correct answers a day */
+  var sb = null, players = [], me = null, prog = {}, farm = null, visitView = null, mode = 'boot';
+  var INTERVAL = [0, 1, 3, 7, 14, 30, 60, 120, 240];   /* days until the next review, by memory level 1-8 */
+  var dirty = {}, statsDirty = false, farmDirty = false, saving = false, saveTimer = null;
+  function cur() { return visitView || { farm: farm || DEMO.farm, prog: mode === 'demo' ? DEMO.prog : prog }; }
   function st(w) { return prog[w.id] || null; }
   function isDue(p) { return !!p && p.due_on <= today(); }
-  function stageOf(p) { return p ? Math.max(1, Math.min(6, p.box)) : 0; }
-  function dueList() { return ALL.filter(function (w) { return isDue(st(w)); }).sort(function (a, b) { return st(a).due_on < st(b).due_on ? -1 : st(a).due_on > st(b).due_on ? 1 : 0; }); }
-  function local(k, v) {
-    var key = 'pollan-garden-' + k + (me ? '-' + me.id : '');
-    try { if (v === undefined) return localStorage.getItem(key); localStorage.setItem(key, v); } catch (e) { return null; }
-  }
-  function goalCount() { var g = (local('goal') || '').split('|'); return g[0] === today() ? +g[1] || 0 : 0; }
-  function addGoal() { local('goal', today() + '|' + (goalCount() + 1)); }
+  function learnedIn(ai, pg) { pg = pg || prog; var n = 0; AREAS[ai].words.forEach(function (w) { if (pg[w.id]) n++; }); return n; }
+  function unlocked(ai, pg) { return ai === 0 || learnedIn(ai - 1, pg) >= need(ai - 1); }
+  function dueIn(ai) { return AREAS[ai].words.filter(function (w) { return isDue(st(w)); }); }
+  function dueAll() { return ALL.filter(function (w) { return isDue(st(w)); }).sort(function (a, b) { return st(a).due_on < st(b).due_on ? -1 : st(a).due_on > st(b).due_on ? 1 : 0; }); }
+  function totalLearned() { return Object.keys(prog).length; }
+  function coins() { return me ? (me.pearls || 0) : 0; }
+  function addCoins(n) { if (!me) return; me.pearls = Math.max(0, (me.pearls || 0) + n); statsDirty = true; hudCoins(true); queueFarm(); }
 
-  /* ---------- drawing the plants ---------- */
-  var FLOWER = ['#FF6B8A', '#FFB020', '#9B6BFF', '#FF7A45', '#F25C9B', '#4FA3FF', '#FFD84D', '#E8505B'];
-  function plantSVG(x, y, stage, col, wilt, seed) {
-    var leaf = wilt ? '#C9A64B' : '#3FA34D', leaf2 = wilt ? '#B8923C' : '#2E8B3E', stem = wilt ? '#A88B45' : '#2E8B3E';
-    var delay = -((seed % 40) / 10).toFixed(1) + 's';
-    var out = '<g class="' + (wilt ? '' : 'sway') + '" style="animation-delay:' + delay + '">';
-    var tilt = wilt ? ' transform="rotate(28 ' + x + ' ' + y + ')"' : '';
-    function lf(cx, cy, rx, ry, rot, c) { return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')" fill="' + c + '"/>'; }
-    if (stage === 0) {
-      out = '<ellipse cx="' + x + '" cy="' + (y - 1) + '" rx="7" ry="3" fill="#6E4429" opacity=".55"/>';
-      return out;
+  /* a demo farm shown behind the log-in card */
+  var DEMO = (function () {
+    var f = { v: 1, owned: [], crops: {}, bag: {}, animals: [] }, pg = {}, now = Date.now();
+    for (var a = 0; a < 3; a++) for (var i = 0; i < 12; i++) {
+      if (a === 2 && i > 5) continue;
+      f.owned.push(a + '-' + i);
+      var cd = CROPS[(i + a * 2) % 6];
+      if ((i + a) % 5 !== 4) f.crops[a + '-' + i] = { c: cd.id, t: now - (i % 4) * 0.34 * cd.min * 60000 };
     }
-    if (stage <= 3) {
-      var hgt = [0, 8, 14, 20][stage];
-      out += '<g' + tilt + '><path d="M' + x + ' ' + y + 'v-' + hgt + '" stroke="' + stem + '" stroke-width="2.4" stroke-linecap="round"/>';
-      out += lf(x - 4, y - hgt + 1, 4.5, 2.4, -30, leaf) + lf(x + 4, y - hgt + 1, 4.5, 2.4, 30, leaf2);
-      if (stage >= 2) out += lf(x - 5, y - hgt * .45, 5, 2.6, -25, leaf2) + lf(x + 5, y - hgt * .5, 5, 2.6, 25, leaf);
-      if (stage === 3) out += lf(x - 6, y - hgt * .2, 5.5, 2.8, -15, leaf) + lf(x + 6, y - hgt * .15, 5.5, 2.8, 15, leaf2);
-      out += '</g>';
-    } else if (stage <= 5) {
-      var hh = stage === 4 ? 22 : 26, petal = wilt ? '#D9C7A3' : col;
-      out += '<g' + tilt + '><path d="M' + x + ' ' + y + 'v-' + hh + '" stroke="' + stem + '" stroke-width="2.6" stroke-linecap="round"/>';
-      out += lf(x - 6, y - hh * .35, 6, 2.8, -25, leaf) + lf(x + 6, y - hh * .5, 6, 2.8, 25, leaf2) + lf(x - 5, y - hh * .7, 5, 2.4, -30, leaf2);
-      var fy = y - hh;
-      if (stage === 4) out += '<ellipse cx="' + x + '" cy="' + (fy - 3) + '" rx="4" ry="5.5" fill="' + petal + '"/><path d="M' + (x - 4) + ' ' + (fy) + 'q4 3 8 0" fill="' + leaf + '"/>';
-      else {
-        for (var k = 0; k < 6; k++) { var a = k * Math.PI / 3; out += '<circle cx="' + (x + Math.cos(a) * 5.2).toFixed(1) + '" cy="' + (fy + Math.sin(a) * 5.2).toFixed(1) + '" r="3.8" fill="' + petal + '"/>'; }
-        out += '<circle cx="' + x + '" cy="' + fy + '" r="3.2" fill="' + (wilt ? '#BFA76E' : '#FFD84D') + '"/>';
+    ['chicken', 'duck', 'pig', 'sheep', 'cow', 'chicken'].forEach(function (k, n) { f.animals.push({ k: k, id: 'd' + n, t: now }); });
+    AREAS[0].words.slice(0, 50).forEach(function (w) { pg[w.id] = { box: 3, due_on: '2999-01-01' }; });
+    AREAS[1].words.slice(0, 45).forEach(function (w) { pg[w.id] = { box: 2, due_on: '2999-01-01' }; });
+    return { farm: f, prog: pg };
+  })();
+
+  /* ---------- the game view ---------- */
+  var game = $('game'), canvas = $('world'), ctx = canvas.getContext('2d');
+  var panel = $('panel'), dlg = $('player');
+  canvas.setAttribute('aria-label', t('mapLabel'));
+  var dpr = 1, zoom = 0, zoomTarget = 2, baseZoom = 2, overview = false;
+  var cam = { x: A.spawn.x, y: A.spawn.y };
+  var player = { x: A.spawn.x, y: A.spawn.y, dir: 'down', anim: 0, moving: false, path: null, then: null };
+  var keys = {}, stick = null, floats = [], pops = {}, trauma = 0, near = null, lastAct = '';
+  var touchy = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  function fitZoom() { return Math.min(canvas.width / A.PW, canvas.height / A.PH) * .98; }
+  function resize() {
+    var r = game.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.width = Math.max(1, Math.round(r.width * dpr)); canvas.height = Math.max(1, Math.round(r.height * dpr));
+    var css = Math.max(2, Math.min(4, Math.floor(Math.min(r.width / 300, r.height / 200))));
+    baseZoom = Math.max(1, Math.round(css * dpr));
+    zoomTarget = overview ? fitZoom() : baseZoom;
+    if (!zoom) zoom = zoomTarget;
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(game); else window.addEventListener('resize', resize);
+  resize();
+  function busy() { return panel.open || dlg.open || !overlay.hidden; }
+  function live() { return mode === 'play' || mode === 'visit'; }
+
+  /* things you can walk up to and use */
+  var SPOTS = (function () {
+    var list = [], SP = A.spots;
+    A.fields.forEach(function (f) {
+      list.push({ type: 'sign', area: f.area, x: f.sign.x, y: f.sign.y + (f.gate === 'bottom' ? 8 : -2), r: 22 });
+      f.plots.forEach(function (p, i) { list.push({ type: 'plot', area: f.area, i: i, key: f.area + '-' + i, p: p, x: p.x + p.w / 2, y: p.y + p.h / 2 + 4, r: 18 }); });
+    });
+    list.push({ type: 'shop', x: SP.shop.x + 34, y: SP.shop.y + SP.shop.h + 6, r: 30, box: SP.shop });
+    list.push({ type: 'board', x: SP.board.x + 18, y: SP.board.y + SP.board.h + 6, r: 24, box: SP.board });
+    list.push({ type: 'barn', x: SP.barn.x + 42, y: SP.barn.y + SP.barn.h + 6, r: 28, box: SP.barn });
+    list.push({ type: 'house', x: SP.house.x + 42, y: SP.house.y + SP.house.h + 8, r: 24, box: SP.house });
+    return list;
+  })();
+  function spotOf(type) { return SPOTS.filter(function (s) { return s.type === type; })[0]; }
+  function signOf(ai) { return SPOTS.filter(function (s) { return s.type === 'sign' && s.area === ai; })[0]; }
+  function plotOf(key) { return SPOTS.filter(function (s) { return s.key === key; })[0]; }
+
+  /* animals wander inside the pen */
+  var herd = [];
+  function syncHerd() {
+    var f = cur().farm, P = A.spots.pen, keep = {};
+    herd.forEach(function (a) { keep[a.id] = a; });
+    herd = (f.animals || []).map(function (a, n) {
+      var o = keep[a.id] || { id: a.id, x: P.x + 24 + (n * 37) % (P.w - 48), y: P.y + 30 + (n * 23) % (P.h - 56), tx: 0, ty: 0, wait: Math.random() * 2, dir: 1, f: 0, anim: 0 };
+      o.k = a.k; o.rec = a; return o;
+    });
+  }
+  function stepHerd(dt) {
+    var P = A.spots.pen;
+    herd.forEach(function (a) {
+      if (live() && Math.hypot(player.x - a.x, player.y - a.y) < 30) { a.wait = Math.max(a.wait, .6); a.f = 0; return; }   // stand still when the farmer comes over
+      if (a.wait > 0) { a.wait -= dt; a.f = 0; if (a.wait <= 0) { a.tx = P.x + 16 + Math.random() * (P.w - 32); a.ty = P.y + 26 + Math.random() * (P.h - 44); } return; }
+      var dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
+      if (d < 1.5 || !a.tx) { a.wait = 1.5 + Math.random() * 3.5; return; }
+      var sp = (a.k === 'cow' || a.k === 'sheep' ? 9 : 13) * dt;
+      a.x += dx / d * Math.min(sp, d); a.y += dy / d * Math.min(sp, d); a.dir = dx < 0 ? -1 : 1;
+      a.anim += dt * 6; a.f = Math.floor(a.anim) % 2;
+    });
+  }
+  function animalReady(rec) { return Date.now() - (rec.t || 0) >= animalDef(rec.k).min * 60000; }
+
+  /* plot status for the farm being shown */
+  function plotState(sp) {
+    var c = cur(), f = c.farm;
+    if (!unlocked(sp.area, c.prog)) return { s: 'locked' };
+    if ((f.owned || []).indexOf(sp.key) < 0) return { s: 'forsale' };
+    var cr = f.crops && f.crops[sp.key];
+    if (!cr) return { s: 'empty' };
+    var def = cropDef(cr.c), total = def.min * 60000, el = Date.now() - (cr.t || 0), fr = el / total;
+    return { s: fr >= 1 ? 'ripe' : 'growing', crop: def, stage: fr >= 1 ? 3 : fr < .25 ? 0 : fr < .6 ? 1 : 2, left: total - el };
+  }
+
+  /* ---------- walking: collision, keyboard, joystick, tap-to-go with path finding ---------- */
+  function hit(x, y) { return A.isBlockedPx(x - 4, y - 4) || A.isBlockedPx(x + 3, y - 4) || A.isBlockedPx(x - 4, y - 1) || A.isBlockedPx(x + 3, y - 1); }
+  function clearLine(a, b) {
+    var d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.ceil(d / 3);
+    for (var i = 1; i <= n; i++) if (hit(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n)) return false;
+    return true;
+  }
+  function findPath(tx, ty) {
+    var GW = A.GW, GH = A.GH, C8 = A.C8, B = A.blocked;
+    var sx = Math.floor(player.x / C8), sy = Math.floor((player.y - 2) / C8), ex = Math.floor(tx / C8), ey = Math.floor((ty - 2) / C8);
+    if (ex < 0 || ey < 0 || ex >= GW || ey >= GH) return null;
+    var goalFree = !B[ey * GW + ex];
+    if (!goalFree) {
+      var best = null, bd = 1e9;
+      for (var r = 1; r <= 6 && !best; r++) for (var j = -r; j <= r; j++) for (var i = -r; i <= r; i++) {
+        var x = ex + i, y = ey + j; if (x < 0 || y < 0 || x >= GW || y >= GH || B[y * GW + x]) continue;
+        var d = i * i + j * j; if (d < bd) { bd = d; best = [x, y]; }
       }
-      out += '</g>';
-    } else {
-      /* learnt: a little fruit tree */
-      var fc = wilt ? '#C9A64B' : '#2E9E48', fr = wilt ? '#C8A878' : col;
-      out += '<g' + tilt + '><path d="M' + x + ' ' + y + 'v-16" stroke="#7A4E2D" stroke-width="4" stroke-linecap="round"/>';
-      out += '<circle cx="' + x + '" cy="' + (y - 24) + '" r="12" fill="' + fc + '"/><circle cx="' + (x - 8) + '" cy="' + (y - 18) + '" r="7.5" fill="' + fc + '"/><circle cx="' + (x + 8) + '" cy="' + (y - 18) + '" r="7.5" fill="' + fc + '"/>';
-      out += '<circle cx="' + (x - 5) + '" cy="' + (y - 26) + '" r="2.6" fill="' + fr + '"/><circle cx="' + (x + 5) + '" cy="' + (y - 21) + '" r="2.6" fill="' + fr + '"/><circle cx="' + (x - 7) + '" cy="' + (y - 16) + '" r="2.6" fill="' + fr + '"/><circle cx="' + (x + 2) + '" cy="' + (y - 31) + '" r="2.4" fill="' + fr + '"/></g>';
+      if (!best) return null; ex = best[0]; ey = best[1];
     }
-    out += '</g>';
-    if (wilt) out += '<path d="M' + (x + 9) + ' ' + (y - 34) + 'c-2.6 3.2-3.6 4.8-3.6 6.2a3.6 3.6 0 0 0 7.2 0c0-1.4-1-3-3.6-6.2z" fill="#4FA3FF" stroke="#fff" stroke-width="1"/>';
+    var prev = new Int32Array(GW * GH).fill(-1), q = [sx + sy * GW], head = 0, goal = ex + ey * GW;
+    prev[q[0]] = q[0];
+    var DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    while (head < q.length) {
+      var c = q[head++]; if (c === goal) break;
+      var cx = c % GW, cy = (c / GW) | 0;
+      for (var k = 0; k < 8; k++) {
+        var nx = cx + DIRS[k][0], ny = cy + DIRS[k][1];
+        if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+        var n = nx + ny * GW; if (prev[n] !== -1 || B[n]) continue;
+        if (k > 3 && (B[cx + ny * GW] || B[nx + cy * GW])) continue;
+        prev[n] = c; q.push(n);
+      }
+    }
+    if (prev[goal] === -1) return null;
+    var pts = [], cc = goal;
+    while (cc !== prev[cc]) { pts.push({ x: (cc % GW) * C8 + 4, y: ((cc / GW) | 0) * C8 + 6 }); cc = prev[cc]; }
+    pts.reverse();
+    if (goalFree && pts.length) pts[pts.length - 1] = { x: tx, y: ty };
+    // skip corners we can walk straight past
+    var out = [], from = { x: player.x, y: player.y };
+    for (var m = 0; m < pts.length; m++) {
+      var nxt = pts[m + 1];
+      if (nxt && clearLine(from, nxt)) continue;
+      out.push(pts[m]); from = pts[m];
+    }
     return out;
   }
-  /* one bed: two rows of soil with five plants each */
-  function bedSVG(bed, demo) {
-    var out = '<svg viewBox="0 0 200 118" aria-hidden="true">';
-    out += '<rect x="6" y="54" width="188" height="20" rx="10" fill="#8B5A3C"/><rect x="6" y="88" width="188" height="22" rx="11" fill="#9A6644"/>';
-    out += '<path d="M18 64h164M18 99h164" stroke="#7A4C31" stroke-width="2" stroke-dasharray="6 8" stroke-linecap="round"/>';
-    var butterfly = false;
-    for (var i = 0; i < 10; i++) {
-      var w = bed.words[i]; if (!w) continue;
-      var p = demo ? demo[i] : st(w), x = 24 + (i % 5) * 38, y = i < 5 ? 62 : 97, sd = hash(w.id);
-      var stage = p ? stageOf(p) : 0, wilt = !demo && isDue(p);
-      if (stage >= 5 && !wilt) butterfly = true;
-      out += plantSVG(x, y, stage, FLOWER[sd % FLOWER.length], wilt, sd);
+  function walkTo(x, y, then) {
+    player.path = findPath(x, y);
+    player.then = player.path ? then || null : null;
+    if (player.path && !player.path.length) { player.path = null; if (then) then(); }
+    else if (!player.path && then) then();
+  }
+  function moveBy(dx, dy) {
+    var moved = false;
+    if (dx && !hit(player.x + dx, player.y)) { player.x += dx; moved = true; }
+    if (dy && !hit(player.x, player.y + dy)) { player.y += dy; moved = true; }
+    if (Math.abs(dx) > Math.abs(dy)) player.dir = dx > 0 ? 'right' : 'left'; else if (dy) player.dir = dy > 0 ? 'down' : 'up';
+    return moved;
+  }
+  function inputVec() {
+    var x = 0, y = 0;
+    if (keys.ArrowLeft || keys.KeyA) x -= 1; if (keys.ArrowRight || keys.KeyD) x += 1;
+    if (keys.ArrowUp || keys.KeyW) y -= 1; if (keys.ArrowDown || keys.KeyS) y += 1;
+    if (stick && stick.active) {
+      var dx = (stick.x - stick.sx) / 44, dy = (stick.y - stick.sy) / 44, m = Math.hypot(dx, dy);
+      if (m > .2) { var k = Math.min(1, (m - .2) / .8) / m; x = dx * k; y = dy * k; }
     }
-    if (butterfly) out += '<g class="flutter"><path d="M150 22c-6-6-12-2-8 4 3 4 8 2 8-4zm0 0c6-6 12-2 8 4-3 4-8 2-8-4z" fill="#FF9F43"/><path d="M150 20v8" stroke="#5A3A1E" stroke-width="1.2"/></g>';
-    return out + '</svg>';
+    var l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+    return { x: x, y: y };
   }
 
-  /* ---------- screens ---------- */
-  function screen(nodes) { app.textContent = ''; nodes.forEach(function (n) { if (n) app.appendChild(n); }); }
-
-  function showGate() {
-    var demoBed = ZONES[0].beds[0];
-    var art = h('div', { 'class': 'gate-art', html: demoBed ? bedSVG(demoBed, [{ box: 6 }, { box: 5 }, { box: 4 }, { box: 3 }, { box: 2 }, { box: 5 }, { box: 1 }, { box: 6 }, { box: 2 }, null]) : '' });
-    screen([h('section', { 'class': 'card gate' }, [
-      h('div', null, [
-        h('h2', { text: t('gateT') }), h('p', { text: t('gateD') }), h('p', { text: t('gateNote') }),
-        h('a', { 'class': 'btn btn-primary', href: 'portal.html', text: t('gateBtn') })
-      ]), art
-    ])]);
+  /* the nearest thing to use */
+  function nearest() {
+    var best = null, bd = 1e9;
+    SPOTS.forEach(function (s) {
+      var d = Math.hypot(player.x - s.x, player.y - s.y);
+      if (s.type === 'plot') { var p = s.p; if (player.x >= p.x - 3 && player.x <= p.x + p.w + 3 && player.y >= p.y && player.y <= p.y + p.h + 6) d *= .5; }
+      if (d < s.r && d < bd) { bd = d; best = s; }
+    });
+    herd.forEach(function (a) { var d = Math.hypot(player.x - a.x, player.y - a.y); if (d < 20 && d < bd) { bd = d; best = { type: 'animal', a: a, x: a.x, y: a.y, r: 20 }; } });
+    return best;
   }
-  function showMessage(title, text, retry) {
-    screen([h('section', { 'class': 'card' }, [
-      h('h2', { text: title, style: 'margin:0 0 .5rem' }), h('p', { text: text, style: 'margin:0 0 1rem;color:var(--muted)' }),
-      retry ? h('button', { 'class': 'btn btn-primary', type: 'button', text: t('retry'), onclick: function () { location.reload(); } }) : null
-    ])]);
+  function describe(it) {
+    if (!it) return { label: touchy ? t('hintTouch') : t('hintKeys'), idle: true };
+    if (mode === 'visit' && it.type !== 'board') return { label: t('aVisiting'), sub: visitView.name, idle: true };
+    switch (it.type) {
+      case 'sign': return { label: t('aSign'), sub: t('bookT', { n: it.area + 1, cefr: AREAS[it.area].cefr }) };
+      case 'plot':
+        var ps = plotState(it);
+        if (ps.s === 'locked') return { label: t('aLocked'), sub: t('zone', { n: it.area + 1 }) + ' · ' + AREAS[it.area].cefr };
+        if (ps.s === 'forsale') return { label: t('aBuyPlot'), sub: plotPrice(farm) + ' ' + t('coins') };
+        if (ps.s === 'empty') return { label: t('aPlant') };
+        if (ps.s === 'ripe') return { label: t('aHarvest'), sub: cropName(ps.crop) + ' +' + ps.crop.sell };
+        return { label: t('aGrowing', { crop: cropName(ps.crop) }), sub: t('aLeft', { t: fmtDur(ps.left) }), idle: true };
+      case 'shop': return { label: t('aShop') };
+      case 'barn': return { label: t('aBarn') };
+      case 'board': return { label: t('aBoard') };
+      case 'house': return { label: t('aHouse'), sub: t('bSet') };
+      case 'animal':
+        var def = animalDef(it.a.k);
+        if (animalReady(it.a.rec)) return { label: t('aCollect', { p: productName(def) }), sub: '+' + def.val + ' ' + t('coins') };
+        return { label: lang === 'en' ? def.en : def.vi + ' (' + def.en + ')', sub: t('aLeft', { t: fmtDur(def.min * 60000 - (Date.now() - it.a.rec.t)) }), idle: true };
+    }
+    return { label: '' };
+  }
+  function act(it) {
+    if (!it || !live()) return;
+    if (mode === 'visit') { if (it.type === 'board') openRank(); else toast(t('visitOnly')); return; }
+    switch (it.type) {
+      case 'sign': return openBook(it.area);
+      case 'shop': return openShop();
+      case 'barn': return openBarn();
+      case 'board': return openRank();
+      case 'house': return openSettings();
+      case 'animal': return collect(it.a);
+      case 'plot':
+        var ps = plotState(it);
+        if (ps.s === 'locked') return openBook(it.area);
+        if (ps.s === 'forsale') return buyPlot(it);
+        if (ps.s === 'empty') return choosePlant(it);
+        if (ps.s === 'ripe') return harvest(it, ps.crop);
+        return toast(t('aGrowing', { crop: cropName(ps.crop) }) + ' · ' + t('aLeft', { t: fmtDur(ps.left) }));
+    }
+  }
+
+  /* ---------- farm actions ---------- */
+  function buyPlot(it) {
+    var price = plotPrice(farm);
+    if (coins() < price) { sfx('wrong'); return toast(t('noCoins')); }
+    farm.owned.push(it.key); addCoins(-price); sfx('buy'); pop(it.key); floatAt(it.x, it.y - 18, '-' + price, '#FFE08A');
+    toast(t('bought', { what: lang === 'en' ? 'a plot' : 'ô đất' }));
+  }
+  function plant(it, cropId) {
+    if (!(farm.bag[cropId] > 0)) return;
+    farm.bag[cropId]--; if (!farm.bag[cropId]) delete farm.bag[cropId];
+    farm.crops[it.key] = { c: cropId, t: Date.now() };
+    queueFarm(); sfx('plant'); pop(it.key);
+    toast(t('planted', { crop: cropName(cropDef(cropId)) }));
+  }
+  function choosePlant(it) {
+    var kinds = CROPS.filter(function (c) { return farm.bag[c.id] > 0; });
+    if (!kinds.length) { sfx('wrong'); toast(t('noSeeds')); return openShop(); }
+    if (kinds.length === 1) return plant(it, kinds[0].id);
+    openPanel(t('plantT'), null, function (body) {
+      body.appendChild(h('ul', { 'class': 'rows' }, kinds.map(function (c) {
+        return h('li', { 'class': 'row' }, [iconImg(A.icon(c.id, 'seedbag')), h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: cropName(c) }), h('span', { 'class': 's', text: t('have', { n: farm.bag[c.id] }) + ' · ' + fmtDur(c.min * 60000) })]),
+          h('button', { type: 'button', 'class': 'gbuy', text: t('plantBtn'), onclick: function () { closePanel(); plant(it, c.id); } })]);
+      })));
+    });
+  }
+  function harvest(it, def) {
+    delete farm.crops[it.key];
+    addCoins(def.sell); sfx('harvest'); pop(it.key); shake(.18);
+    floatAt(it.x, it.y - 20, '+' + def.sell, '#FFE08A');
+    toast(t('harvested', { crop: cropName(def), n: def.sell }));
+  }
+  function collect(a) {
+    var def = animalDef(a.k);
+    if (!animalReady(a.rec)) return toast(t('notReady', { a: lang === 'en' ? def.en : def.vi, p: productName(def), t: fmtDur(def.min * 60000 - (Date.now() - a.rec.t)) }));
+    a.rec.t = Date.now(); addCoins(def.val); sfx('coin'); floatAt(a.x, a.y - 20, '+' + def.val, '#FFE08A');
+  }
+  function buyAnimal(def) {
+    if (farm.animals.length >= MAX_ANIMALS) { sfx('wrong'); return toast(t('penFull')); }
+    if (coins() < def.price) { sfx('wrong'); return toast(t('noCoins')); }
+    farm.animals.push({ k: def.id, id: Math.random().toString(36).slice(2, 9), t: Date.now() });
+    addCoins(-def.price); syncHerd(); sfx('buy'); toast(t('bought', { what: lang === 'en' ? 'a ' + def.en : def.vi }));
+  }
+  function buySeeds(def, n) {
+    var cost = def.cost * n;
+    if (coins() < cost) { sfx('wrong'); toast(t('noCoins')); return false; }
+    farm.bag[def.id] = (farm.bag[def.id] || 0) + n; addCoins(-cost); sfx('buy');
+    toast(t('bought', { what: n + ' × ' + cropName(def) })); return true;
+  }
+
+  /* ---------- game feel: floating numbers, pops, a small shake ---------- */
+  function floatAt(x, y, text, color) { floats.push({ x: x, y: y, text: text, color: color || '#fff', t: 0 }); }
+  function pop(key) { pops[key] = performance.now(); }
+  function shake(n) { if (!calm) trauma = Math.min(1, trauma + n); }
+  var toastEl = null, toastTimer = null;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg; toastEl.hidden = false; toastEl.style.opacity = '1';
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.style.opacity = '0'; setTimeout(function () { toastEl.hidden = true; }, 260); }, 2600);
+  }
+
+  /* ---------- the loop ---------- */
+  var last = performance.now(), clock = 0;
+  function frame(now) {
+    var dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; clock += dt;
+    try { update(dt); draw(); } catch (e) { if (window.console) console.error(e); }
+    requestAnimationFrame(frame);
+  }
+  function update(dt) {
+    var on = live() && !busy();
+    if (on) {
+      var v = inputVec(), sp = 78 * dt, moving = false;
+      if (v.x || v.y) { player.path = null; player.then = null; moving = moveBy(v.x * sp, v.y * sp); }
+      else if (player.path && player.path.length) {
+        var tgt = player.path[0], dx = tgt.x - player.x, dy = tgt.y - player.y, d = Math.hypot(dx, dy);
+        if (d < 1.2) { player.path.shift(); if (!player.path.length) { player.path = null; var then = player.then; player.then = null; if (then) then(); } }
+        else {
+          moving = moveBy(dx / d * Math.min(sp, d), dy / d * Math.min(sp, d));
+          if (!moving) {   // blocked: if we are next to where we were going, count it as arrived
+            var end = player.path[player.path.length - 1], cb = player.then;
+            player.path = null; player.then = null;
+            if (cb && Math.hypot(end.x - player.x, end.y - player.y) < 16) cb();
+          }
+        }
+      }
+      player.moving = moving; if (moving) player.anim += dt * 9; else player.anim = 0;
+    } else player.moving = false;
+    stepHerd(dt);
+    // the camera follows with frame-rate independent smoothing and stays inside the map
+    zoom += (zoomTarget - zoom) * (1 - Math.exp(-10 * dt)); if (Math.abs(zoom - zoomTarget) < .01) zoom = zoomTarget;
+    var tx = player.x, ty = player.y - 8;
+    if (overview) { tx = A.PW / 2; ty = A.PH / 2; }
+    if (mode === 'demo' || mode === 'boot') { tx = A.spawn.x + Math.sin(clock * .12) * 160; ty = A.spawn.y - 40 + Math.cos(clock * .09) * 90; }
+    var k = 1 - Math.exp(-7 * dt); cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
+    var vw = canvas.width / zoom, vh = canvas.height / zoom;
+    cam.x = vw >= A.PW ? A.PW / 2 : Math.max(vw / 2, Math.min(A.PW - vw / 2, cam.x));
+    cam.y = vh >= A.PH ? A.PH / 2 : Math.max(vh / 2, Math.min(A.PH - vh / 2, cam.y));
+    trauma = Math.max(0, trauma - dt * 1.6);
+    floats = floats.filter(function (f) { f.t += dt; return f.t < 1.3; });
+    near = live() ? nearest() : null;
+    if (live()) {
+      var d2 = describe(near), key = d2.label + '|' + (d2.sub || '') + '|' + !!d2.idle;
+      if (key !== lastAct) { lastAct = key; setAct(d2); }
+    }
+  }
+  function camOffset() {
+    var z = zoom, sh = trauma * trauma;
+    return {
+      x: Math.round(canvas.width / 2 - cam.x * z + (sh ? Math.sin(clock * 47) * 6 * sh * dpr : 0)),
+      y: Math.round(canvas.height / 2 - cam.y * z + (sh ? Math.sin(clock * 61) * 4 * sh * dpr : 0))
+    };
+  }
+  function roundRect(x, y, w, hh, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function draw() {
+    var W = canvas.width, Hh = canvas.height, z = zoom, o = camOffset(), ox = o.x, oy = o.y;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#2E8B3E'; ctx.fillRect(0, 0, W, Hh);
+    ctx.setTransform(z, 0, 0, z, ox, oy);
+    ctx.drawImage(A.world, 0, 0);
+    var vx = -ox / z, vy = -oy / z, vw = W / z, vh = Hh / z;
+    A.drawSparkles(ctx, clock, vx, vy, vw, vh);
+    var nowp = performance.now();
+    // plots and crops
+    SPOTS.forEach(function (s) {
+      if (s.type !== 'plot') return;
+      var p = s.p; if (p.x > vx + vw || p.x + p.w < vx || p.y > vy + vh || p.y + p.h < vy) return;
+      var ps = plotState(s), pt = pops[s.key], sc = 1;
+      if (pt && nowp - pt < 320 && !calm) { var u = (nowp - pt) / 320; sc = 1 + .22 * Math.sin(u * Math.PI) * (1 - u); }
+      if (sc !== 1) { ctx.save(); ctx.translate(s.x, p.y + p.h / 2); ctx.scale(sc, sc); ctx.translate(-s.x, -(p.y + p.h / 2)); }
+      A.drawPlot(ctx, p, ps.s === 'locked' ? 'locked' : ps.s === 'forsale' ? 'forsale' : 'soil');
+      if (ps.crop) A.drawCrop(ctx, ps.crop.id, ps.stage, p.x, p.y);
+      if (ps.s === 'ripe' && Math.floor(clock * 2 + s.i) % 3 === 0) { A.rect(ctx, p.x + p.w - 5, p.y + 2, 3, 1, '#FFF5B0'); A.rect(ctx, p.x + p.w - 4, p.y + 1, 1, 3, '#FFF5B0'); }
+      if (sc !== 1) ctx.restore();
+    });
+    // corner brackets around what you can use
+    if (near && live()) {
+      var hx, hy, hw, hh;
+      if (near.type === 'plot') { hx = near.p.x - 2; hy = near.p.y - 2; hw = near.p.w + 4; hh = near.p.h + 4; }
+      else if (near.type === 'animal') { hx = near.a.x - 11; hy = near.a.y - 17; hw = 22; hh = 20; }
+      else if (near.box) { hx = near.box.x - 2; hy = near.box.y - 2; hw = near.box.w + 4; hh = near.box.h + 4; }
+      else { hx = near.x - 10; hy = near.y - 30; hw = 20; hh = 30; }
+      var col = '#FFC531', L = 5;
+      [[hx, hy, L, 2], [hx, hy, 2, L], [hx + hw - L, hy, L, 2], [hx + hw - 2, hy, 2, L], [hx, hy + hh - 2, L, 2], [hx, hy + hh - L, 2, L], [hx + hw - L, hy + hh - 2, L, 2], [hx + hw - 2, hy + hh - L, 2, L]].forEach(function (r) { A.rect(ctx, r[0], r[1], r[2], r[3], col); });
+    }
+    // everything that stands up, back to front
+    var ents = [];
+    A.props.forEach(function (pr) { if (pr.x + 60 > vx && pr.x - 60 < vx + vw && pr.y + 10 > vy && pr.y - 100 < vy + vh) ents.push({ y: pr.y, pr: pr }); });
+    herd.forEach(function (a) { ents.push({ y: a.y, a: a }); });
+    if (live()) ents.push({ y: player.y, me: true });
+    ents.sort(function (a, b) { return a.y - b.y; });
+    ents.forEach(function (e) {
+      if (e.pr) A.drawProp(ctx, e.pr);
+      else if (e.a) {
+        A.drawAnimal(ctx, e.a.k, Math.round(e.a.x), Math.round(e.a.y), e.a.dir, e.a.f);
+        if (animalReady(e.a.rec)) {
+          var bx = Math.round(e.a.x), by = Math.round(e.a.y - 24 - (calm ? 0 : Math.abs(Math.sin(clock * 3)) * 2));
+          A.rect(ctx, bx - 5, by, 10, 9, '#FFFFFF'); A.rect(ctx, bx - 1, by + 9, 2, 2, '#FFFFFF');
+          A.rect(ctx, bx - 3, by + 2, 6, 5, { chicken: '#F7EBD3', duck: '#CFE7D6', pig: '#7A5230', sheep: '#EDEAE2', cow: '#BFE3FF' }[e.a.k] || '#FFC531');
+        }
+      } else A.drawPenguin(ctx, Math.round(player.x), Math.round(player.y), player.dir, player.moving ? Math.floor(player.anim) % 2 : 0);
+    });
+    // labels in screen space, so the text stays sharp
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    var fs = Math.round(12 * dpr);
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    function chip(x, y, text, bg, fg, border) {
+      ctx.font = '700 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif';
+      var w = ctx.measureText(text).width + 14 * dpr, hgt = fs + 9 * dpr;
+      ctx.fillStyle = bg; roundRect(x - w / 2, y - hgt / 2, w, hgt, 6 * dpr); ctx.fill();
+      ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = border || '#8B5A3C'; ctx.stroke();
+      ctx.fillStyle = fg; ctx.fillText(text, x, y + .5 * dpr);
+    }
+    function sxy(x, y) { return [ox + x * z, oy + y * z]; }
+    var c = cur();
+    A.fields.forEach(function (f) {
+      var ai = f.area, lockd = !unlocked(ai, c.prog), pos = sxy(f.sign.x, f.sign.y - 28), dueN = mode === 'play' && !lockd ? dueIn(ai).length : 0;
+      chip(pos[0], pos[1], (lockd ? '🔒 ' : '') + t('zone', { n: ai + 1 }) + ' · ' + AREAS[ai].cefr + (dueN ? '  ● ' + dueN : ''),
+        lockd ? 'rgba(235,228,214,.95)' : 'rgba(255,250,238,.96)', lockd ? '#6B5440' : '#3B2A1A', dueN ? '#E2621B' : null);
+    });
+    var SP = A.spots;
+    [[SP.shop.x + 34, SP.shop.y - 6, t('labelShop')], [SP.barn.x + 42, SP.barn.y - 6, t('labelBarn')], [SP.board.x + 18, SP.board.y - 6, t('labelBoard')],
+      [SP.house.x + 42, SP.house.y - 6, mode === 'visit' && visitView ? visitView.name : t('labelHouse')]].forEach(function (l) {
+      if (z < 1.6 * dpr) return;   // too small to read on the whole-map view
+      var p = sxy(l[0], l[1]); chip(p[0], p[1], l[2], 'rgba(29,43,34,.82)', '#fff', 'rgba(29,43,34,.82)');
+    });
+    if (near && near.type === 'plot' && mode === 'play') {
+      var ps2 = plotState(near);
+      if (ps2.s === 'forsale') { var pp = sxy(near.x, near.p.y - 8); chip(pp[0], pp[1], plotPrice(farm) + ' ' + t('coins'), '#FFF3C4', '#7A5200', '#E0A100'); }
+    }
+    ctx.font = '800 ' + Math.round(16 * dpr) + 'px "Be Vietnam Pro", system-ui, sans-serif';
+    floats.forEach(function (f) {
+      var p = sxy(f.x, f.y), u = f.t / 1.3, yy = p[1] - u * 28 * dpr;
+      ctx.globalAlpha = 1 - Math.max(0, u - .6) / .4;
+      ctx.lineWidth = 4 * dpr; ctx.strokeStyle = 'rgba(40,25,10,.8)'; ctx.strokeText(f.text, p[0], yy);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, p[0], yy);
+      ctx.globalAlpha = 1;
+    });
+    // the on-screen joystick
+    if (stick && stick.active) {
+      var jdx = stick.x - stick.sx, jdy = stick.y - stick.sy, jm = Math.hypot(jdx, jdy), jk = jm > 44 ? 44 / jm : 1;
+      ctx.globalAlpha = .5; ctx.fillStyle = '#FFF8EC'; ctx.beginPath(); ctx.arc(stick.sx * dpr, stick.sy * dpr, 44 * dpr, 0, 7); ctx.fill();
+      ctx.globalAlpha = .9; ctx.fillStyle = '#8B5A3C'; ctx.beginPath(); ctx.arc((stick.sx + jdx * jk) * dpr, (stick.sy + jdy * jk) * dpr, 20 * dpr, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  /* ---------- input ---------- */
+  function screenToWorld(cx, cy) {
+    var r = canvas.getBoundingClientRect(), o = camOffset();
+    return { x: ((cx - r.left) * dpr - o.x) / zoom, y: ((cy - r.top) * dpr - o.y) / zoom };
+  }
+  function sameThing(a, b) { return a && b && a.type === b.type && (a.type === 'animal' ? a.a === b.a : a.type === 'plot' || a.type === 'sign' ? a.key === b.key && a.area === b.area : true); }
+  function tapAt(cx, cy) {
+    var w = screenToWorld(cx, cy);
+    if (overview) { setOverview(false); walkTo(w.x, w.y); return; }
+    var target = null;
+    SPOTS.forEach(function (s) {
+      if (s.type === 'plot') { var p = s.p; if (w.x >= p.x && w.x <= p.x + p.w && w.y >= p.y && w.y <= p.y + p.h) target = s; }
+      else if (s.box) { var b = s.box; if (w.x >= b.x && w.x <= b.x + b.w && w.y >= b.y && w.y <= b.y + b.h) target = s; }
+      else if (s.type === 'sign' && Math.abs(w.x - s.x) < 12 && w.y > s.y - 36 && w.y < s.y + 6) target = s;
+    });
+    herd.forEach(function (a) { if (Math.abs(w.x - a.x) < 11 && w.y > a.y - 18 && w.y < a.y + 3) target = { type: 'animal', a: a, x: a.x, y: a.y }; });
+    if (!target) { walkTo(w.x, w.y); return; }
+    if (sameThing(near, target)) { act(near); return; }
+    goUse(target);
+  }
+  /* walk to something and use it; animals can move, so follow them for a few tries */
+  function goUse(s, tries) {
+    tries = tries || 0;
+    var gx = s.type === 'animal' ? s.a.x : s.x, gy = s.type === 'animal' ? s.a.y + 6 : s.y;
+    walkTo(gx, gy, function () {
+      var n = nearest();
+      if (sameThing(n, s)) act(n);
+      else if (s.type === 'animal' && tries < 3) goUse(s, tries + 1);
+    });
+  }
+  canvas.addEventListener('pointerdown', function (e) {
+    if (!live() || busy()) return;
+    try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
+    var r = canvas.getBoundingClientRect();
+    stick = { id: e.pointerId, sx: e.clientX - r.left, sy: e.clientY - r.top, x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now(), active: false, cx: e.clientX, cy: e.clientY };
+    if (actx && actx.state === 'suspended') actx.resume();
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!stick || stick.id !== e.pointerId) return;
+    var r = canvas.getBoundingClientRect(); stick.x = e.clientX - r.left; stick.y = e.clientY - r.top;
+    if (!stick.active && Math.hypot(stick.x - stick.sx, stick.y - stick.sy) > 12) { stick.active = true; player.path = null; player.then = null; if (overview) setOverview(false); }
+  });
+  canvas.addEventListener('pointerup', function (e) {
+    if (!stick || stick.id !== e.pointerId) return;
+    var s = stick; stick = null;
+    if (!s.active && performance.now() - s.t < 600) tapAt(s.cx, s.cy);
+  });
+  canvas.addEventListener('pointercancel', function () { stick = null; });
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  window.addEventListener('keydown', function (e) {
+    if (!live() || busy()) return;
+    var tg = e.target || {}, tag = tg.tagName || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (tg.closest && tg.closest('.site-header')) return;
+    var onMap = tg === canvas || tg === doc.body || tg === doc.documentElement;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].indexOf(e.code) >= 0) {
+      if (!onMap && /^Arrow/.test(e.code)) return;
+      keys[e.code] = true; e.preventDefault(); if (overview) setOverview(false); return;
+    }
+    if ((e.code === 'KeyE' || ((e.code === 'Space' || e.code === 'Enter') && onMap)) && (onMap || e.code === 'KeyE')) { e.preventDefault(); act(near); return; }
+    if (e.code === 'KeyM') setOverview(!overview);
+  });
+  window.addEventListener('keyup', function (e) { keys[e.code] = false; });
+  window.addEventListener('blur', function () { keys = {}; stick = null; });
+
+  /* ---------- heads-up display ---------- */
+  var overlay = h('div', { 'class': 'overlay', hidden: true });
+  var hudCoinsEl, hudWordsEl, hudStreakEl, meBtn, mapBtn, reviewBtn, reviewBadge, actBtn, questBtn, visitBar, saveNoteEl, gbtnsEl, hudEls = [];
+  function setOverview(on) { overview = on; zoomTarget = on ? fitZoom() : baseZoom; if (mapBtn) mapBtn.setAttribute('aria-pressed', String(on)); }
+  function gbtn(icon, label, onclick) { return h('button', { type: 'button', 'class': 'gbtn', onclick: onclick, html: icon + '<span>' + label + '</span>' }); }
+  function buildHud() {
+    meBtn = h('button', { type: 'button', 'class': 'pill me', onclick: function () { openSettings(); } });
+    hudCoinsEl = h('span', { 'class': 'pill', title: t('coins'), html: ICON.coin + '<b>0</b><span class="visually-hidden"> ' + t('coins') + '</span>' });
+    hudWordsEl = h('span', { 'class': 'pill', title: t('words'), html: ICON.bookC + '<b>0</b><span class="visually-hidden"> ' + t('words') + '</span>' });
+    hudStreakEl = h('span', { 'class': 'pill', title: t('streak'), html: ICON.flame + '<b>0</b><span class="visually-hidden"> ' + t('streak') + '</span>' });
+    var tl = h('div', { 'class': 'hud hud-tl' }, [meBtn, hudCoinsEl, hudWordsEl, hudStreakEl]);
+    mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false');
+    var tr = h('div', { 'class': 'hud hud-tr' }, [mapBtn]);
+    reviewBtn = gbtn(ICON.can, t('bReview'), function () { var d = dueAll(); if (d.length) startReview(d.slice(0, 15), 'review'); });
+    reviewBadge = h('b', { 'class': 'badge' }); reviewBtn.appendChild(reviewBadge);
+    actBtn = h('button', { type: 'button', 'class': 'act idle', onclick: function () { act(near); } });
+    gbtnsEl = h('div', { 'class': 'gbtns' }, [reviewBtn, gbtn(ICON.book, t('bBook'), function () { openBook(currentArea()); }), gbtn(ICON.trophy, t('bRank'), openRank), gbtn(ICON.bag, t('bBag'), openBag)]);
+    var br = h('div', { 'class': 'hud hud-br' }, [gbtnsEl, actBtn]);
+    questBtn = h('button', { type: 'button', 'class': 'quest', hidden: true, onclick: goQuest });
+    visitBar = h('div', { 'class': 'visit-bar', hidden: true });
+    toastEl = h('div', { 'class': 'toast', role: 'status', 'aria-live': 'polite', hidden: true });
+    saveNoteEl = h('p', { 'class': 'note-err', role: 'status', hidden: true, text: t('saveErr') });
+    hudEls = [tl, tr, br];
+    [tl, tr, br, questBtn, visitBar, toastEl, saveNoteEl, overlay].forEach(function (el) { game.appendChild(el); });
+    showHud(false);
+  }
+  function showHud(on) { hudEls.forEach(function (el) { el.hidden = !on; }); if (!on) questBtn.hidden = true; }
+  function setAct(d) {
+    actBtn.textContent = '';
+    actBtn.appendChild(doc.createTextNode(d.label));
+    if (d.sub) actBtn.appendChild(h('small', { text: d.sub }));
+    actBtn.classList.toggle('idle', !!d.idle);
   }
   function avatar(name) {
     var cols = ['#1A7D3D', '#1F6FB2', '#B4530A', '#8B3FD1', '#C21F5B', '#0E7C7B'];
-    return h('span', { 'class': 'av', style: 'background:' + cols[hash(name) % cols.length], text: (String(name).trim()[0] || '?').toUpperCase() });
+    return h('span', { 'class': 'av', style: 'background:' + cols[hash(String(name)) % cols.length], text: (String(name).trim()[0] || '?').toUpperCase() });
+  }
+  function hudCoins(bump) {
+    if (!hudCoinsEl) return;
+    hudCoinsEl.querySelector('b').textContent = fmtNum(coins());
+    if (bump && !calm) { hudCoinsEl.classList.remove('pop'); void hudCoinsEl.offsetWidth; hudCoinsEl.classList.add('pop'); }
+  }
+  function liveStreak() { if (!me || !me.last_play) return 0; return me.last_play >= addDays(-1) ? (me.streak || 0) : 0; }
+  function currentArea() { var a = 0, i; for (i = 0; i < AREAS.length; i++) if (unlocked(i)) a = i; for (i = 0; i <= a; i++) if (learnedIn(i) < AREAS[i].words.length) return i; return a; }
+  function refreshHud() {
+    if (!me || mode !== 'play') return;
+    meBtn.textContent = ''; meBtn.appendChild(avatar(me.name)); meBtn.appendChild(h('span', { 'class': 'nm', text: me.name })); meBtn.setAttribute('aria-label', t('bSet') + ' · ' + me.name);
+    hudCoins(false);
+    hudWordsEl.querySelector('b').textContent = fmtNum(totalLearned());
+    hudStreakEl.querySelector('b').textContent = String(liveStreak());
+    var d = dueAll().length;
+    reviewBadge.textContent = d > 99 ? '99+' : String(d); reviewBadge.hidden = !d; reviewBtn.disabled = !d;
+    refreshQuest();
   }
 
-  /* who is playing */
+  /* the next thing to do, with a tap to walk there */
+  var questTarget = null;
+  function refreshQuest() {
+    if (mode !== 'play' || !farm) { questBtn.hidden = true; return; }
+    var q, tgt = null, cropKeys = Object.keys(farm.crops);
+    var ripe = cropKeys.filter(function (k) { var c = farm.crops[k]; return Date.now() - c.t >= cropDef(c.c).min * 60000; });
+    var due = dueAll().length, emptyPlot = farm.owned.filter(function (k) { return !farm.crops[k]; })[0];
+    if (!totalLearned()) { q = t('qLearn1'); tgt = signOf(0); }
+    else if (ripe.length) { q = t('qHarvest'); tgt = plotOf(ripe[0]); }
+    else if (due) { q = t('qReview', { n: due }); }
+    else if (farm.animals.some(animalReady)) { q = t('qCollect'); var ra = herd.filter(function (x) { return animalReady(x.rec); })[0]; tgt = ra ? { type: 'animal', a: ra, x: ra.x, y: ra.y + 6 } : spotOf('barn'); }
+    else if (emptyPlot && Object.keys(farm.bag).length) { q = t('qPlant'); tgt = plotOf(emptyPlot); }
+    else if (!cropKeys.length) { q = t('qShop'); tgt = spotOf('shop'); }
+    else if (!farm.animals.length && coins() >= 80) { q = t('qAnimal'); tgt = spotOf('barn'); }
+    else { var ca = currentArea(); q = t('qLearn', { n: ca + 1 }); tgt = signOf(ca); }
+    questTarget = tgt || null;
+    questBtn.textContent = q + (tgt ? ' ' + t('qGo') : '');
+    questBtn.hidden = false;
+  }
+  function goQuest() {
+    if (!questTarget) { var d = dueAll(); if (d.length) startReview(d.slice(0, 15), 'review'); return; }
+    var s = questTarget; if (overview) setOverview(false);
+    goUse(s);
+    canvas.focus({ preventScroll: true });
+  }
+
+  /* ---------- menus ---------- */
+  function openPanel(title, sub, fill) {
+    panel.textContent = '';
+    var body = h('div', { 'class': 'pn-body' });
+    panel.appendChild(h('div', { 'class': 'pn' }, [
+      h('div', { 'class': 'pn-head' }, [h('h3', { id: 'pn-title' }, [title, sub ? h('span', { 'class': 'sub', text: '  ' + sub }) : null]), h('button', { type: 'button', 'class': 'icon-btn', 'aria-label': t('close'), html: ICON.close, onclick: closePanel })]),
+      body
+    ]));
+    fill(body);
+    if (typeof panel.showModal === 'function') { if (!panel.open) panel.showModal(); } else panel.setAttribute('open', '');
+    keys = {}; stick = null;
+  }
+  function closePanel() { if (typeof panel.close === 'function' && panel.open) panel.close(); else panel.removeAttribute('open'); }
+  panel.addEventListener('close', function () { refreshHud(); canvas.focus({ preventScroll: true }); });
+  panel.addEventListener('click', function (e) { if (e.target === panel) closePanel(); });
+
+  function openBook(ai) {
+    var area = AREAS[ai], open = unlocked(ai), have = learnedIn(ai);
+    openPanel(t('bookT', { n: ai + 1, cefr: area.cefr }), t('learned', { n: have, t: area.words.length }), function (body) {
+      body.appendChild(h('div', { 'class': 'tabs', role: 'tablist' }, AREAS.map(function (a, i) {
+        return h('button', { type: 'button', 'class': 'tab', role: 'tab', 'aria-selected': String(i === ai), onclick: function () { openBook(i); }, text: (unlocked(i) ? '' : '🔒 ') + a.cefr });
+      })));
+      if (!open) {
+        var nd = need(ai - 1), hv = learnedIn(ai - 1);
+        body.appendChild(h('p', { 'class': 'pn-note' }, [h('strong', { text: t('lockT', { n: ai + 1 }) }), h('br'), t('lockD', { need: nd, prev: ai, have: hv })]));
+        body.appendChild(h('div', { 'class': 'bar-track' }, [h('i', { style: 'width:' + Math.min(100, Math.round(100 * hv / nd)) + '%' })]));
+        return;
+      }
+      var due = dueIn(ai);
+      body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%;margin:0 0 .7rem;min-height:48px', disabled: !due.length, text: due.length ? t('reviewDue', { n: due.length }) : t('noDue'), onclick: function () { closePanel(); startReview(due.slice(0, 15), 'review'); } }));
+      body.appendChild(h('ul', { 'class': 'rows' }, area.topics.map(function (tp) {
+        var fresh = tp.words.filter(function (w) { return !st(w); }), known = tp.words.length - fresh.length, dueT = tp.words.filter(function (w) { return isDue(st(w)); }).length;
+        var list = h('ul', { 'class': 'words-mini', hidden: true }, tp.words.map(function (w) {
+          var p = st(w), tag = !p ? ['', t('tagNew')] : isDue(p) ? ['due', t('tagDue')] : p.box >= 6 ? ['done', t('tagDone')] : ['grow', t('tagGrow')];
+          return h('li', null, [speakBtn(w.en, 'say'), h('span', null, [h('span', { 'class': 'en', text: w.en }), ' ', h('span', { 'class': 'vi', text: '· ' + w.vi })]), h('span', { 'class': 'tag ' + tag[0], text: tag[1] })]);
+        }));
+        var toggle = h('button', { type: 'button', 'class': 'linkish', text: t('showWords'), 'aria-expanded': 'false', onclick: function () { list.hidden = !list.hidden; toggle.textContent = list.hidden ? t('showWords') : t('hideWords'); toggle.setAttribute('aria-expanded', String(!list.hidden)); } });
+        return h('li', { 'class': 'row', style: 'flex-wrap:wrap' }, [
+          h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: topicName(tp) }), h('span', { 'class': 's' }, [lang === 'en' ? '' : tp.en + ' · ', t('learned', { n: known, t: tp.words.length })]), dueT ? h('span', { 'class': 'chipl', style: 'border-color:#E2621B;color:#9A3E0B', text: t('due', { n: dueT }) }) : null, ' ', toggle]),
+          fresh.length ? h('button', { type: 'button', 'class': 'gbuy', text: t('learn'), onclick: function () { closePanel(); startLearn(tp); } })
+            : h('button', { type: 'button', 'class': 'gbuy', text: t('practise'), onclick: function () { closePanel(); startReview(shuffle(tp.words), 'practice', tp); } }),
+          h('div', { style: 'flex-basis:100%' }, [list])
+        ]);
+      })));
+    });
+  }
+  function openShop() {
+    openPanel(t('shopT'), '· ' + fmtNum(coins()) + ' ' + t('coins'), function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('shopNote') }));
+      var upds = [];
+      body.appendChild(h('ul', { 'class': 'rows' }, CROPS.map(function (c) {
+        var n = 1, out = h('output', { text: '1' }), haveEl = h('span', { 'class': 'chipl' }), buyB;
+        function upd() { out.textContent = String(n); buyB.textContent = t('buy') + ' ' + (c.cost * n); buyB.disabled = coins() < c.cost * n; haveEl.textContent = t('have', { n: farm.bag[c.id] || 0 }); haveEl.hidden = !farm.bag[c.id]; }
+        buyB = h('button', { type: 'button', 'class': 'gbuy', onclick: function () {
+          if (buySeeds(c, n)) { var s = panel.querySelector('.pn-head .sub'); if (s) s.textContent = '  · ' + fmtNum(coins()) + ' ' + t('coins'); upds.forEach(function (f) { f(); }); }
+        } });
+        upds.push(upd);
+        var row = h('li', { 'class': 'row', style: 'flex-wrap:wrap' }, [iconImg(A.icon(c.id, 'seedbag')),
+          h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: cropName(c) }), h('span', { 'class': 'chipl', text: fmtDur(c.min * 60000) }), h('span', { 'class': 'chipl g', text: t('profit', { n: c.sell - c.cost }) }), haveEl]),
+          h('span', { 'class': 'qty' }, [h('button', { type: 'button', 'aria-label': '−1', text: '−', onclick: function () { n = Math.max(1, n - 1); upd(); } }), out, h('button', { type: 'button', 'aria-label': '+1', text: '+', onclick: function () { n = Math.min(20, n + 1); upd(); } })]),
+          buyB]);
+        upd();
+        return row;
+      })));
+    });
+  }
+  function openBarn() {
+    openPanel(t('barnT'), '· ' + t('owned', { n: farm.animals.length }), function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('barnNote') }));
+      body.appendChild(h('ul', { 'class': 'rows' }, ANIMALS.map(function (a) {
+        var mine = farm.animals.filter(function (x) { return x.k === a.id; }).length;
+        return h('li', { 'class': 'row', style: 'flex-wrap:wrap' }, [iconImg(A.icon(a.id, 'animal')),
+          h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: (lang === 'en' ? a.en : a.vi + ' (' + a.en + ')') + (mine ? '  × ' + mine : '') }), h('span', { 'class': 'chipl', text: t('every', { t: fmtDur(a.min * 60000) }) }), h('span', { 'class': 'chipl g', text: t('gives', { p: productName(a), n: a.val }) })]),
+          h('button', { type: 'button', 'class': 'gbuy', disabled: coins() < a.price || farm.animals.length >= MAX_ANIMALS, text: t('buy') + ' ' + a.price, onclick: function () { buyAnimal(a); openBarn(); } })]);
+      })));
+    });
+  }
+  function openBag() {
+    openPanel(t('bagT'), null, function (body) {
+      var kinds = CROPS.filter(function (c) { return farm.bag[c.id] > 0; });
+      if (!kinds.length) body.appendChild(h('p', { 'class': 'pn-note', text: t('bagEmpty') }));
+      else body.appendChild(h('ul', { 'class': 'rows' }, kinds.map(function (c) {
+        return h('li', { 'class': 'row' }, [iconImg(A.icon(c.id, 'seedbag')), h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: cropName(c) }), h('span', { 'class': 's', text: fmtDur(c.min * 60000) + ' · ' + t('profit', { n: c.sell - c.cost }) })]), h('span', { 'class': 'score', text: '× ' + farm.bag[c.id] })]);
+      })));
+      body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'margin-top:.8rem;width:100%', text: t('goShop'), onclick: function () { closePanel(); var s = spotOf('shop'); walkTo(s.x, s.y, function () { openShop(); }); } }));
+    });
+  }
+  var rankCache = null, rankTab = 'worth';
+  function openRank() {
+    openPanel(t('rankT'), null, function (body) {
+      var tabs = h('div', { 'class': 'tabs', role: 'tablist' }), list = h('ul', { 'class': 'rows' });
+      body.appendChild(tabs); body.appendChild(list);
+      function note(text) { list.textContent = ''; list.appendChild(h('li', { 'class': 'pn-note', text: text })); }
+      function drawRank() {
+        tabs.textContent = '';
+        [['worth', t('tWorth')], ['plots', t('tPlots')], ['words', t('tWords')]].forEach(function (tb) {
+          tabs.appendChild(h('button', { type: 'button', 'class': 'tab', role: 'tab', 'aria-selected': String(rankTab === tb[0]), text: tb[1], onclick: function () { rankTab = tb[0]; drawRank(); } }));
+        });
+        if (!rankCache) return note(t('loading'));
+        if (!rankCache.length) return note(t('rankEmpty'));
+        list.textContent = '';
+        rankCache.slice().sort(function (a, b) { return (b[rankTab] || 0) - (a[rankTab] || 0); }).slice(0, 50).forEach(function (r, i) {
+          var mineRow = me && r.id === me.id;
+          list.appendChild(h('li', { 'class': 'row' + (mineRow ? ' me-row' : '') }, [
+            h('span', { 'class': 'rank' + (i < 3 ? ' r' + (i + 1) : ''), text: String(i + 1) }), avatar(r.name),
+            h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: r.name + (mineRow ? ' (' + t('you') + ')' : '') })]),
+            h('span', { 'class': 'score', text: fmtNum(r[rankTab] || 0) }),
+            mineRow ? null : h('button', { type: 'button', 'class': 'gbuy', text: t('visit') + ' ›', onclick: function () { visit(r); } })
+          ]));
+        });
+      }
+      drawRank();
+      if (!sb) return;
+      flush();
+      sb.rpc('farm_leaderboard').then(function (res) {
+        if (res.error) return note(t('rankErr'));
+        rankCache = (res.data || []).map(function (r) {
+          // show my own row with what is on screen now, even before the last save lands
+          if (me && r.id === me.id && farm) return { id: r.id, name: me.name, worth: worthOf(farm, coins()), plots: farm.owned.length, words: totalLearned(), mine: true };
+          return r;
+        });
+        drawRank();
+      }, function () { note(t('rankErr')); });
+    });
+  }
+  function visit(r) {
+    sb.rpc('farm_visit', { pid: r.id }).then(function (res) {
+      if (res.error || !res.data) { toast(t('rankErr')); return; }
+      var pg = {}; (res.data.prog || []).forEach(function (x) { pg[x[0]] = { box: x[1], due_on: '2999-01-01' }; });
+      visitView = { name: res.data.name || r.name, farm: cleanFarm(res.data.farm) || { owned: [], crops: {}, bag: {}, animals: [] }, prog: pg };
+      mode = 'visit'; closePanel(); syncHerd();
+      player.x = A.spawn.x; player.y = A.spawn.y; player.path = null; player.then = null;
+      visitBar.textContent = '';
+      visitBar.appendChild(h('span', { text: t('visiting', { name: visitView.name }) }));
+      visitBar.appendChild(h('button', { type: 'button', text: t('goHome'), onclick: goHome }));
+      visitBar.hidden = false; questBtn.hidden = true; gbtnsEl.hidden = true; hudEls[0].hidden = true;
+    }, function () { toast(t('rankErr')); });
+  }
+  function goHome() {
+    visitView = null; mode = 'play'; visitBar.hidden = true; gbtnsEl.hidden = false; hudEls[0].hidden = false;
+    syncHerd(); player.x = A.spawn.x; player.y = A.spawn.y; player.path = null; refreshHud();
+    canvas.focus({ preventScroll: true });
+  }
+  function openSettings() {
+    openPanel(t('setT'), me ? '· ' + me.name : null, function (body) {
+      function toggleRow(label, val, on) {
+        var cb = h('input', { type: 'checkbox' }); cb.checked = val; cb.addEventListener('change', function () { on(cb.checked); });
+        return h('label', { 'class': 'toggle-row' }, [h('span', { text: label }), cb]);
+      }
+      body.appendChild(toggleRow(t('sound'), soundOn, function (v) { soundOn = v; setPref('sound', v); if (v) sfx('coin'); }));
+      body.appendChild(toggleRow(t('motion'), calm, function (v) { calm = v; setPref('calm', v); }));
+      body.appendChild(h('h4', { text: t('howT'), style: 'margin:1rem 0 .4rem;font-family:"Bricolage Grotesque",sans-serif;color:#3B2A1A' }));
+      body.appendChild(h('ul', { style: 'margin:0 0 1rem;padding-left:1.2rem;color:#5C4632' }, t('how').map(function (x) { return h('li', { text: x, style: 'margin:.2rem 0' }); })));
+      if (mode === 'play') body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%', text: t('switchP'), onclick: function () { closePanel(); flush(); showWho(); } }));
+    });
+  }
+
+  /* ---------- overlays: log in, waiting, errors, who is playing ---------- */
+  function showOverlay(nodes) { overlay.textContent = ''; nodes.forEach(function (n) { overlay.appendChild(n); }); overlay.hidden = false; showHud(false); visitBar.hidden = true; }
+  function toDemo() { mode = 'demo'; visitView = null; syncHerd(); }
+  function showGate() {
+    toDemo();
+    showOverlay([h('section', { 'class': 'card' }, [h('h2', { text: t('gateT') }), h('p', { text: t('gateD') }), h('p', { 'class': 'muted', text: t('gateNote') }), h('a', { 'class': 'btn btn-primary', href: 'portal.html', text: t('gateBtn') })])]);
+  }
+  function showMessage(title, text, retry) {
+    toDemo();
+    showOverlay([h('section', { 'class': 'card' }, [h('h2', { text: title }), text ? h('p', { text: text }) : null, retry ? h('button', { 'class': 'btn btn-primary', type: 'button', text: t('retry'), onclick: function () { location.reload(); } }) : null])]);
+  }
   function showWho() {
-    var editing = false, err = h('p', { 'class': 'err', role: 'alert', hidden: true });
-    var list = h('ul', { 'class': 'chips' });
-    function drawList() {
-      list.textContent = '';
-      players.forEach(function (p) {
-        list.appendChild(h('li', null, [h('button', {
-          type: 'button', 'class': 'chip', 'aria-label': editing ? t('del', { name: p.name }) : null,
-          onclick: function () {
-            if (!editing) return choose(p);
-            if (!confirm(t('delAsk', { name: p.name }))) return;
-            sb.from('word_players').delete().eq('id', p.id).then(function (r) {
-              if (r.error) { err.textContent = t('saveErr'); err.hidden = false; return; }
-              players = players.filter(function (x) { return x.id !== p.id; }); drawList();
-            });
-          }
-        }, [avatar(p.name), p.name, editing ? h('span', { 'aria-hidden': 'true', style: 'color:#B3261E;font-size:1.2rem;margin-left:.2rem', text: '×' }) : null])]));
-      });
-      editBtn.hidden = !players.length; editBtn.textContent = editing ? t('editDone') : t('edit');
-      form.hidden = players.length >= 6;
-    }
+    toDemo();
+    var editing = false, err = h('p', { 'class': 'err', role: 'alert', hidden: true }), list = h('ul', { 'class': 'chips' });
     var input = h('input', { type: 'text', maxlength: '30', placeholder: t('namePh'), 'aria-label': t('namePh'), autocomplete: 'off' });
     var addBtn = h('button', { 'class': 'btn btn-primary', type: 'submit', text: t('add') });
     var form = h('form', { 'class': 'add-row', onsubmit: function (e) {
@@ -333,26 +1063,46 @@
       sb.from('word_players').insert({ name: name }).select('*').single().then(function (r) {
         addBtn.disabled = false;
         if (r.error || !r.data) { err.textContent = /too many/.test((r.error && r.error.message) || '') ? t('full') : t('saveErr'); err.hidden = false; return; }
-        players.push(r.data); input.value = '';
-        choose(r.data);
-      });
+        players.push(r.data); input.value = ''; choose(r.data);
+      }, function () { addBtn.disabled = false; err.textContent = t('saveErr'); err.hidden = false; });
     } }, [input, addBtn]);
     var editBtn = h('button', { 'class': 'btn btn-ghost', type: 'button', style: 'margin-top:1rem', onclick: function () { editing = !editing; drawList(); } });
-    screen([h('section', { 'class': 'card who' }, [
-      h('h2', { text: t('whoT') }), h('p', { text: players.length ? t('whoD') : t('whoFirst') }),
-      list, form, err, editBtn
-    ])]);
+    function drawList() {
+      list.textContent = '';
+      players.forEach(function (p) {
+        list.appendChild(h('li', null, [h('button', { type: 'button', 'class': 'chip', 'aria-label': editing ? t('del', { name: p.name }) : null, onclick: function () {
+          if (!editing) return choose(p);
+          if (!confirm(t('delAsk', { name: p.name }))) return;
+          sb.from('word_players').delete().eq('id', p.id).then(function (r) {
+            if (r.error) { err.textContent = t('saveErr'); err.hidden = false; return; }
+            players = players.filter(function (x) { return x.id !== p.id; }); drawList();
+          });
+        } }, [avatar(p.name), p.name, editing ? h('span', { 'aria-hidden': 'true', style: 'color:#B3261E;font-size:1.2rem;margin-left:.2rem', text: '×' }) : null])]));
+      });
+      editBtn.hidden = !players.length; editBtn.textContent = editing ? t('editDone') : t('edit');
+      form.hidden = players.length >= 6;
+    }
+    showOverlay([h('section', { 'class': 'card' }, [h('h2', { text: t('whoT') }), h('p', { text: players.length ? t('whoD') : t('whoFirst') }), list, form, err, editBtn])]);
     drawList();
     if (!players.length) input.focus();
   }
   function choose(p) {
-    me = p;
-    try { localStorage.setItem('pollan-garden-player', p.id); } catch (e) {}
-    screen([h('p', { 'class': 'loading', text: t('loading') })]);
-    loadProgress().then(showGarden, function () { showMessage(t('errT'), t('errD'), true); });
+    me = p; farm = null; prog = {};
+    try { localStorage.setItem('pollan-farm-player', p.id); } catch (e) {}
+    showMessage(t('loading'), '');
+    loadProgress().then(function () {
+      farm = cleanFarm(me.farm);
+      var fresh = !farm;
+      if (fresh) { farm = newFarm(); me.pearls = (me.pearls || 0) + 30; }
+      mode = 'play'; visitView = null; syncHerd();
+      if (fresh) { statsDirty = true; queueFarm(); }
+      player.x = A.spawn.x; player.y = A.spawn.y; player.dir = 'down'; player.path = null; player.then = null;
+      cam.x = player.x; cam.y = player.y;
+      overlay.hidden = true; showHud(true); gbtnsEl.hidden = false; lastAct = ''; refreshHud();
+      canvas.focus({ preventScroll: true });
+    }, function () { showMessage(t('errT'), t('errD'), true); });
   }
   function loadProgress() {
-    prog = {};
     function page(from) {
       return sb.from('word_progress').select('word_id,box,due_on,learned_on,wrong').eq('player_id', me.id).range(from, from + 999).then(function (r) {
         if (r.error) throw r.error;
@@ -363,106 +1113,26 @@
     return page(0);
   }
 
-  /* the garden */
-  var lastBed = null;
-  function nextBed() {
-    var want = local('bed'), b = null;
-    if (want) ZONES.forEach(function (z) { z.beds.forEach(function (x) { if (x.zone + ':' + x.index === want) b = x; }); });
-    function open(x) { return x && x.words.some(function (w) { return !st(w); }); }
-    if (open(b)) return b;
-    var start = b ? b.zone : 0;
-    for (var zi = start; zi < ZONES.length; zi++) for (var i = 0; i < ZONES[zi].beds.length; i++) if (open(ZONES[zi].beds[i])) return ZONES[zi].beds[i];
-    for (zi = 0; zi < start; zi++) for (i = 0; i < ZONES[zi].beds.length; i++) if (open(ZONES[zi].beds[i])) return ZONES[zi].beds[i];
-    return null;
-  }
-  function ring(done) {
-    var f = Math.min(1, done / GOAL), c = 2 * Math.PI * 14;
-    return '<svg class="goal-ring" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="#D7EEDD" stroke-width="5"/><circle cx="17" cy="17" r="14" fill="none" stroke="#1A7D3D" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '"/></svg>';
-  }
-  function showGarden() {
-    var due = dueList(), nb = nextBed(), done = goalCount();
-    var bar = h('div', { 'class': 'bar' }, [
-      h('button', { type: 'button', 'class': 'me', 'aria-label': t('switchP') + ' (' + me.name + ')', onclick: showWho }, [avatar(me.name), me.name]),
-      h('span', { 'class': 'stat', title: t('stars') }, [h('span', { html: ICON.star, style: 'display:inline-flex' }), String(me.pearls || 0), h('span', { 'class': 'visually-hidden', text: t('stars') })]),
-      h('span', { 'class': 'stat', title: t('streak') }, [h('span', { html: ICON.flame, style: 'display:inline-flex' }), String(liveStreak()), h('span', { style: 'font-weight:500;color:var(--muted)', text: t('streak') })]),
-      h('span', { 'class': 'goal', title: done >= GOAL ? t('goalDone') : null }, [h('span', { html: ring(done), style: 'display:inline-flex' }), t('goal') + ': ' + Math.min(done, GOAL) + '/' + GOAL])
-    ]);
-    var actions = h('div', { 'class': 'actions' }, [
-      h('button', { type: 'button', 'class': 'btn btn-sea', disabled: !due.length, onclick: function () { startReview(due.slice(0, 15), 'review'); } },
-        [h('span', { html: ICON.can, style: 'display:inline-flex' }), t('review'), h('small', { text: due.length ? t('reviewN', { n: due.length }) : t('reviewNone') })]),
-      h('button', { type: 'button', 'class': 'btn btn-primary', disabled: !nb, onclick: function () { if (nb) startLearn(nb); } },
-        [h('span', { html: ICON.seed, style: 'display:inline-flex' }), t('learn'), h('small', { text: nb ? t('learnIn', { zone: nb.zone + 1, topic: bedName(nb) }) : t('allDone') })])
-    ]);
-    var zones = h('div', { 'class': 'zones' }, ZONES.map(function (z, zi) {
-      var total = 0, sown = 0;
-      z.beds.forEach(function (b) { b.words.forEach(function (w) { total++; if (st(w)) sown++; }); });
-      return h('section', { 'class': 'zone', 'data-z': String(zi), 'aria-labelledby': 'zone-' + zi }, [
-        h('div', { 'class': 'zone-head' }, [
-          h('h2', { id: 'zone-' + zi }, [h('span', { text: t('zone', { n: zi + 1 }) }), ' ', z.name]),
-          h('p', { text: t('planted', { n: sown, t: total }) })
-        ]),
-        h('div', { 'class': 'beds' }, z.beds.map(function (b) {
-          var dueN = b.words.filter(function (w) { return isDue(st(w)); }).length, sownN = b.words.filter(function (w) { return !!st(w); }).length;
-          return h('button', { type: 'button', 'class': 'bed' + (dueN ? ' due' : ''), onclick: function () { openBed(b); },
-            'aria-label': bedName(b) + ', ' + (dueN ? t('bedDue', { n: dueN }) : t('bedOf', { n: sownN })) }, [
-            h('span', { html: bedSVG(b), style: 'display:block' }),
-            h('span', { 'class': 'bed-name' }, [h('span', { text: bedName(b) }), h('small', { text: dueN ? t('bedDue', { n: dueN }) : t('bedOf', { n: sownN }) })])
-          ]);
-        }))
-      ]);
-    }));
-    screen([bar, actions, zones, saveNote]);
-  }
-  function liveStreak() {
-    if (!me.last_play) return 0;
-    return me.last_play >= addDays(-1) ? (me.streak || 0) : 0;
-  }
-
-  /* one bed's word list */
-  var sheet = $('sheet');
-  function openDialog(d) { if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); } else d.setAttribute('open', ''); }
-  function closeDialog(d) { if (typeof d.close === 'function' && d.open) d.close(); else d.removeAttribute('open'); }
-  function openBed(b) {
-    lastBed = b;
-    var due = b.words.filter(function (w) { return isDue(st(w)); }), fresh = b.words.filter(function (w) { return !st(w); }), sown = b.words.filter(function (w) { return !!st(w); });
-    sheet.textContent = '';
-    sheet.appendChild(h('div', { 'class': 'sheet' }, [
-      h('div', { 'class': 'sheet-head' }, [
-        h('div', null, [h('h3', { id: 'sheet-title', text: bedName(b) }), h('p', { text: t('zone', { n: b.zone + 1 }) + ' · ' + ZONES[b.zone].name })]),
-        h('button', { type: 'button', 'class': 'icon-btn', 'aria-label': t('close'), html: ICON.close, onclick: function () { closeDialog(sheet); } })
-      ]),
-      h('ul', { 'class': 'wlist' }, b.words.map(function (w) {
-        var p = st(w), tag = !p ? ['', t('tagNew')] : isDue(p) ? ['due', t('tagDue')] : p.box >= 6 ? ['done', t('tagDone')] : ['grow', t('tagGrow')];
-        return h('li', null, [speakBtn(w.en, 'say'), h('span', null, [h('span', { 'class': 'en', text: w.en }), ' ', h('span', { 'class': 'vi', text: '· ' + w.vi })]), h('span', { 'class': 'tag ' + tag[0], text: tag[1] })]);
-      })),
-      h('div', { style: 'display:grid;gap:.6rem' }, [
-        fresh.length ? h('button', { type: 'button', 'class': 'btn btn-primary', onclick: function () { closeDialog(sheet); startLearn(b); } }, [h('span', { html: ICON.seed, style: 'display:inline-flex' }), t('learnTopic')]) : null,
-        due.length ? h('button', { type: 'button', 'class': 'btn btn-sea', onclick: function () { closeDialog(sheet); startReview(due, 'review'); } }, [h('span', { html: ICON.can, style: 'display:inline-flex' }), t('reviewTopic')]) : null,
-        !due.length && sown.length ? h('button', { type: 'button', 'class': 'btn btn-ghost', onclick: function () { closeDialog(sheet); startReview(shuffle(sown), 'practice'); } }, [t('practice')]) : null
-      ])
-    ]));
-    openDialog(sheet);
-  }
-
   /* ---------- lessons and reviews ---------- */
-  var dlg = $('player'), S = null;
+  var Q = null;
   function others(w, n, key) {
-    var pool = ALL.filter(function (x) { return x !== w && x.zone === w.zone && x[key].toLowerCase() !== w[key].toLowerCase(); });
-    var near = shuffle(pool.filter(function (x) { return x.bed === w.bed; })), far = shuffle(pool.filter(function (x) { return x.bed !== w.bed; }));
+    var pool = ALL.filter(function (x) { return x !== w && x.area === w.area && x[key].toLowerCase() !== w[key].toLowerCase(); });
+    var nearW = shuffle(pool.filter(function (x) { return x.topic === w.topic; })), far = shuffle(pool.filter(function (x) { return x.topic !== w.topic; }));
     var out = [], seen = {}; seen[w[key].toLowerCase()] = 1;
-    near.slice(0, 2).concat(far).forEach(function (x) { var k = x[key].toLowerCase(); if (out.length < n && !seen[k]) { seen[k] = 1; out.push(x); } });
+    nearW.slice(0, 2).concat(far).forEach(function (x) { var k = x[key].toLowerCase(); if (out.length < n && !seen[k]) { seen[k] = 1; out.push(x); } });
     return out;
   }
-  function startLearn(bed) {
-    local('bed', bed.zone + ':' + bed.index);
-    var words = bed.words.filter(function (w) { return !st(w); }).slice(0, 5);
+  function openDlg() { keys = {}; stick = null; if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', ''); }
+  function closeDlg() { if (typeof dlg.close === 'function' && dlg.open) dlg.close(); else dlg.removeAttribute('open'); }
+  function startLearn(tp) {
+    var words = tp.words.filter(function (w) { return !st(w); }).slice(0, 5);
     if (!words.length) return;
     var q1 = shuffle(words).map(function (w) { return { w: w, type: 'meaning' }; });
     var q2 = shuffle(words).map(function (w) { return { w: w, type: spellable(w) ? 'spell' : canSpeak ? 'listen' : 'word' }; });
-    S = { mode: 'learn', words: words, cards: words.slice(), queue: q1.concat(q2), done: 0, total: q1.length + q2.length, right: 0, stars: 0, passed: {}, misses: {} };
-    openDialog(dlg); nextStep();
+    Q = { mode: 'learn', title: t('learnTitle', { topic: topicName(tp) }), words: words, cards: words.slice(), queue: q1.concat(q2), done: 0, total: q1.length + q2.length, right: 0, coins: 0, misses: {} };
+    openDlg(); nextStep();
   }
-  function startReview(words, mode) {
+  function startReview(words, kind, tp) {
     if (!words.length) return;
     var queue = words.map(function (w) {
       var p = st(w), box = p ? p.box : 1, types;
@@ -471,29 +1141,30 @@
       else types = spellable(w) ? (canSpeak ? ['listen', 'spell'] : ['spell', 'word']) : (canSpeak ? ['listen', 'word'] : ['word', 'meaning']);
       return { w: w, type: types[Math.floor(Math.random() * types.length)] };
     });
-    S = { mode: mode, words: words, cards: [], queue: queue, done: 0, total: queue.length, right: 0, stars: 0, firstTry: {}, retried: {} };
-    openDialog(dlg); nextStep();
+    Q = { mode: kind, title: kind === 'review' ? t('reviewTitle') : t('practiceTitle', { topic: tp ? topicName(tp) : '' }), words: words, cards: [], queue: queue, done: 0, total: queue.length, right: 0, coins: 0 };
+    openDlg(); nextStep();
   }
-  function frame(kids) {
+  function qframe(kids) {
     dlg.textContent = '';
-    var pct = S.total ? Math.round(100 * S.done / S.total) : 0;
+    var pct = Q.total ? Math.round(100 * Q.done / Q.total) : 0;
     dlg.appendChild(h('div', { 'class': 'play' }, [
       h('div', { 'class': 'play-top' }, [
         h('button', { type: 'button', 'class': 'icon-btn', 'aria-label': t('close'), html: ICON.close, onclick: quit }),
-        h('div', { 'class': 'progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct) }, [h('i', { style: 'width:' + pct + '%' })])
-      ])
+        h('div', { 'class': 'progress', role: 'progressbar', 'aria-label': Q.title, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct) }, [h('i', { style: 'width:' + pct + '%' })])
+      ]),
+      h('p', { 'class': 'play-title', text: Q.title })
     ].concat(kids)));
   }
   function quit() {
-    if (S && S.mode === 'learn' && !S.finished && !confirm(t('stopLearn'))) return;
-    S = null; closeDialog(dlg); flush(); showGarden();
+    if (Q && Q.mode === 'learn' && !Q.finished && !confirm(t('stopLearn'))) return;
+    Q = null; closeDlg(); flush(); refreshHud(); canvas.focus({ preventScroll: true });
   }
   dlg.addEventListener('cancel', function (e) { e.preventDefault(); quit(); });
-
   function nextStep() {
-    if (S.cards.length) return showCard(S.cards.shift());
-    if (!S.queue.length) return finish();
-    var item = S.queue.shift();
+    if (!Q) return;
+    if (Q.cards.length) return showCard(Q.cards.shift());
+    if (!Q.queue.length) return finish();
+    var item = Q.queue.shift();
     ({ meaning: askMeaning, word: askWord, listen: askListen, spell: askSpell })[item.type](item);
   }
   function exampleNode(w) {
@@ -502,29 +1173,29 @@
     return h('p', { 'class': 'example' }, [ex.slice(0, i), h('b', { text: ex.slice(i, i + w.en.length) }), ex.slice(i + w.en.length)]);
   }
   function showCard(w) {
-    var n = S.words.length, i = n - S.cards.length;
-    frame([h('div', { 'class': 'flash' }, [
-      h('p', { 'class': 'kicker', text: t('newWord', { i: i, n: n }) }),
-      h('p', { 'class': 'word' }, [w.en, speakBtn(w.en)]),
+    var n = Q.words.length, i = n - Q.cards.length;
+    qframe([h('div', { 'class': 'flash' }, [
+      h('p', { 'class': 'kicker', text: t('newWord', { i: i, n: n }) + ' · ' + AREAS[w.area].cefr }),
+      h('p', { 'class': 'word' }, [w.en, ' ', speakBtn(w.en)]),
       h('p', { 'class': 'meaning', text: w.vi }),
       w.ex ? exampleNode(w) : null,
-      h('button', { type: 'button', 'class': 'btn btn-primary', text: S.cards.length ? t('next') : t('start'), onclick: nextStep })
+      h('button', { type: 'button', 'class': 'btn btn-primary', text: Q.cards.length ? t('next') : t('start'), onclick: nextStep })
     ])]);
     speak(w.en);
     var b = dlg.querySelector('.flash .btn'); if (b) b.focus();
   }
   function choiceQuestion(item, ask, prompt, options, correct, label) {
     var fb = h('div', { 'aria-live': 'polite' });
-    var opts = h('div', { 'class': 'opts' }, options.map(function (o) {
-      return h('button', { type: 'button', 'class': 'opt', text: label(o), onclick: function () {
+    var opts = h('div', { 'class': 'opts' }, options.map(function (o, k) {
+      return h('button', { type: 'button', 'class': 'opt', text: (k + 1) + '. ' + label(o), onclick: function () {
         opts.querySelectorAll('.opt').forEach(function (b) { b.disabled = true; });
         var ok = o === correct;
         this.classList.add(ok ? 'right' : 'wrong');
-        if (!ok) opts.querySelectorAll('.opt').forEach(function (b, k) { if (options[k] === correct) b.classList.add('right'); });
+        if (!ok) opts.querySelectorAll('.opt').forEach(function (b, kk) { if (options[kk] === correct) b.classList.add('right'); });
         answered(item, ok, fb);
       } });
     }));
-    frame([h('div', { 'class': 'q' }, [h('p', { 'class': 'ask', text: ask })].concat(prompt)), opts, fb]);
+    qframe([h('div', { 'class': 'q' }, [h('p', { 'class': 'ask', text: ask })].concat(prompt)), opts, fb]);
     var f = opts.querySelector('.opt'); if (f) f.focus({ preventScroll: true });
   }
   function askMeaning(item) {
@@ -545,50 +1216,42 @@
     var w = item.w, letters = shuffle(w.en.split('').map(function (c, i) { return { c: c, i: i }; }));
     if (letters.map(function (l) { return l.c; }).join('') === w.en && w.en.length > 2) letters.push(letters.shift());
     var placed = [], fb = h('div', { 'aria-live': 'polite' }), out = h('div', { 'class': 'spell-out', 'aria-label': t('askSpell') }), pool = h('div', { 'class': 'spell-in' }), over = false;
-    function draw() {
+    function drawS() {
       out.textContent = ''; pool.textContent = '';
-      placed.forEach(function (l, k) { out.appendChild(h('button', { type: 'button', 'class': 'tile', text: l.c, disabled: over, onclick: function () { placed.splice(k, 1); draw(); } })); });
+      placed.forEach(function (l, k) { out.appendChild(h('button', { type: 'button', 'class': 'tile', text: l.c, disabled: over, onclick: function () { placed.splice(k, 1); drawS(); } })); });
       letters.forEach(function (l) {
         if (placed.indexOf(l) >= 0) return;
         pool.appendChild(h('button', { type: 'button', 'class': 'tile', text: l.c, disabled: over, onclick: function () {
-          placed.push(l); draw();
-          if (placed.length === letters.length) {
-            over = true; draw();
-            var ok = placed.map(function (x) { return x.c; }).join('') === w.en;
-            answered(item, ok, fb);
-          }
+          placed.push(l); drawS();
+          if (placed.length === letters.length) { over = true; drawS(); answered(item, placed.map(function (x) { return x.c; }).join('') === w.en, fb); }
         } }));
       });
     }
-    frame([h('div', { 'class': 'q' }, [h('p', { 'class': 'ask', text: t('askSpell') }), h('p', { 'class': 'prompt' }, ['“' + w.vi + '” ', speakBtn(w.en)])]),
-      out, pool, h('div', { 'class': 'spell-tools' }, [h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('clearSpell'), onclick: function () { if (!over) { placed = []; draw(); } } })]), fb]);
-    draw();
+    qframe([h('div', { 'class': 'q' }, [h('p', { 'class': 'ask', text: t('askSpell') }), h('p', { 'class': 'prompt' }, ['“' + w.vi + '” ', speakBtn(w.en)])]),
+      out, pool, h('div', { 'class': 'spell-tools' }, [h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('clearSpell'), onclick: function () { if (!over) { placed = []; drawS(); } } })]), fb]);
+    drawS();
   }
-
-  /* an answer: score it, schedule the word, show the feedback */
   function answered(item, ok, fb) {
-    var w = item.w, first = !(item.retry);
-    S.done = Math.min(S.total, S.done + (ok ? 1 : 0));
-    if (ok && first) { S.right++; S.stars++; me.pearls = (me.pearls || 0) + 1; addGoal(); touchStreak(); }
-    if (S.mode === 'learn') {
-      if (!ok) { S.misses[w.id] = (S.misses[w.id] || 0) + 1; S.queue.push({ w: w, type: item.type === 'spell' ? 'word' : item.type, retry: true }); S.total++; }
-      else if (item.type !== 'meaning' || item.retry) S.passed[w.id] = true;
-    } else if (S.mode === 'review') {
-      if (first) record(w, ok);
-      if (!ok) { S.queue.push({ w: w, type: item.type === 'spell' ? 'word' : item.type, retry: true }); S.total++; }
-    } else if (!ok && first) { S.queue.push({ w: w, type: item.type, retry: true }); S.total++; }
+    var w = item.w, first = !item.retry, gain = 0;
+    if (ok) Q.done = Math.min(Q.total, Q.done + 1);
+    if (ok && first) { Q.right++; gain = Q.mode === 'review' ? 5 : Q.mode === 'learn' ? 2 : 1; Q.coins += gain; me.pearls = (me.pearls || 0) + gain; statsDirty = true; touchStreak(); }
+    if (Q.mode === 'learn') { if (!ok) { Q.misses[w.id] = (Q.misses[w.id] || 0) + 1; Q.queue.push({ w: w, type: item.type === 'spell' ? 'word' : item.type, retry: true }); Q.total++; } }
+    else if (Q.mode === 'review') { if (first) record(w, ok); if (!ok) { Q.queue.push({ w: w, type: item.type === 'spell' ? 'word' : item.type, retry: true }); Q.total++; } }
+    else if (!ok && first) { Q.queue.push({ w: w, type: item.type, retry: true }); Q.total++; }
     fb.textContent = '';
     if (ok) {
-      fb.appendChild(h('p', { 'class': 'feedback ok', text: first ? t('rightStar') : t('right') }));
-      if (!item.type || item.type !== 'listen') speak(w.en);
-      setTimeout(function () { if (S) nextStep(); }, 900);
+      sfx('right');
+      fb.appendChild(h('p', { 'class': 'feedback ok', text: gain ? t('rightCoins', { n: gain }) : t('right') }));
+      if (item.type !== 'listen') speak(w.en);
+      var myQ = Q; setTimeout(function () { if (Q === myQ) nextStep(); }, 900);
     } else {
+      sfx('wrong');
       fb.appendChild(h('p', { 'class': 'feedback no' }, [t('wrong'), h('small', { text: t('answer', { en: w.en, vi: w.vi }) })]));
       fb.appendChild(h('div', { 'class': 'next-row' }, [h('button', { type: 'button', 'class': 'btn btn-primary', text: t('next'), onclick: nextStep })]));
       speak(w.en);
       var nb = fb.querySelector('.btn'); if (nb) nb.focus({ preventScroll: true });
     }
-    var bar = dlg.querySelector('.progress i'); if (bar) bar.style.width = Math.round(100 * S.done / S.total) + '%';
+    var bar = dlg.querySelector('.progress i'); if (bar) bar.style.width = Math.round(100 * Q.done / Q.total) + '%';
   }
   function record(w, ok) {
     var p = st(w) || { box: 1, learned_on: today(), wrong: 0 };
@@ -597,78 +1260,89 @@
     queueSave(w.id);
   }
   function touchStreak() {
-    var d = today();
-    if (me.last_play === d) return;
-    me.streak = me.last_play === addDays(-1) ? (me.streak || 0) + 1 : 1;
-    me.last_play = d; statsDirty = true;
+    var d = today(); if (me.last_play === d) return;
+    me.streak = me.last_play === addDays(-1) ? (me.streak || 0) + 1 : 1; me.last_play = d; statsDirty = true;
   }
   function finish() {
-    S.finished = true;
-    var title, text;
-    if (S.mode === 'learn') {
-      S.words.forEach(function (w) {
-        prog[w.id] = { word_id: w.id, box: 1, due_on: addDays(1), learned_on: today(), wrong: S.misses[w.id] || 0 };
-        queueSave(w.id);
-      });
-      me.pearls = (me.pearls || 0) + 2 * S.words.length; S.stars += 2 * S.words.length;
-      title = t('doneLearnT', { n: S.words.length }); text = t('doneLearnD');
-    } else if (S.mode === 'review') { title = t('doneReviewT', { n: S.words.length }); text = t('doneReviewD', { r: S.right, n: S.words.length }); }
-    else { title = t('donePracticeT'); text = t('donePracticeD', { r: S.right, n: S.words.length }); }
-    statsDirty = true; flush();
-    var demo = S.words.slice(0, 10).map(function (w) { return st(w); });
-    frame([h('div', { 'class': 'done' }, [
-      h('div', { 'class': 'done-art', html: bedSVG({ words: S.words.slice(0, 10) }, demo) }),
-      h('h3', { text: title }), h('p', { text: text }),
-      S.stars ? h('p', { style: 'font-weight:700;color:#9A6A00', text: t('starsWon', { n: S.stars }) }) : null,
-      goalCount() >= GOAL ? h('p', { style: 'font-weight:600;color:var(--leaf)', text: t('goalDone') }) : null,
-      h('button', { type: 'button', 'class': 'btn btn-primary', text: t('back'), onclick: function () { S = null; closeDialog(dlg); showGarden(); } })
+    Q.finished = true;
+    var title, text, before = AREAS.map(function (a, i) { return unlocked(i); });
+    if (Q.mode === 'learn') {
+      Q.words.forEach(function (w) { prog[w.id] = { word_id: w.id, box: 1, due_on: addDays(1), learned_on: today(), wrong: Q.misses[w.id] || 0 }; queueSave(w.id); });
+      var bonus = 8 * Q.words.length; me.pearls = (me.pearls || 0) + bonus; Q.coins += bonus;
+      title = t('doneLearnT', { n: Q.words.length }); text = t('doneLearnD');
+    } else if (Q.mode === 'review') { title = t('doneReviewT', { n: Q.words.length }); text = t('doneReviewD', { r: Q.right, n: Q.words.length }); }
+    else { title = t('donePracticeT'); text = t('donePracticeD', { r: Q.right, n: Q.words.length }); }
+    statsDirty = true; queueFarm(); flush();
+    var art = A.icon(CROPS[Math.floor(Math.random() * CROPS.length)].id, 'crop');
+    var won = Q.coins;
+    qframe([h('div', { 'class': 'done' }, [
+      h('div', { 'class': 'done-art' }, [art]), h('h3', { text: title }), h('p', { text: text }),
+      won ? h('p', { 'class': 'won', text: t('coinsWon', { n: won }) }) : null,
+      h('button', { type: 'button', 'class': 'btn btn-primary', text: t('back'), onclick: function () {
+        Q = null; closeDlg(); refreshHud();
+        if (won) { floatAt(player.x, player.y - 20, '+' + won, '#FFE08A'); sfx('coin'); hudCoins(true); }
+        AREAS.forEach(function (a, i) { if (!before[i] && unlocked(i)) { sfx('unlock'); shake(.3); toast(t('unlocked', { n: i + 1, cefr: a.cefr })); } });
+        canvas.focus({ preventScroll: true });
+      } })
     ])]);
     var pb = dlg.querySelector('.progress i'); if (pb) pb.style.width = '100%';
     var bk = dlg.querySelector('.done .btn'); if (bk) bk.focus();
   }
 
   /* ---------- saving (batched; retried if the connection drops) ---------- */
-  var dirty = {}, statsDirty = false, saving = false, saveTimer = null;
-  var saveNote = h('p', { 'class': 'note err', role: 'status', hidden: true, text: t('saveErr') });
   function queueSave(id) { dirty[id] = true; clearTimeout(saveTimer); saveTimer = setTimeout(flush, 1500); }
+  function queueFarm() { if (mode !== 'play') return; farmDirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(flush, 1500); refreshSoon(); }
+  var rTimer = null; function refreshSoon() { clearTimeout(rTimer); rTimer = setTimeout(refreshHud, 50); }
   function flush() {
     clearTimeout(saveTimer);
-    if (saving || !me) return;
+    if (saving || !me || !sb || !farm) return;
     var ids = Object.keys(dirty), pid = me.id;
-    if (!ids.length && !statsDirty) return;
+    if (!ids.length && !statsDirty && !farmDirty) return;
     saving = true; dirty = {};
     var rows = ids.map(function (id) { var p = prog[id]; return { player_id: pid, word_id: id, box: p.box, due_on: p.due_on, learned_on: p.learned_on, wrong: p.wrong || 0, updated_at: new Date().toISOString() }; });
-    var jobs = [];
+    var jobs = [], didStats = statsDirty || farmDirty;
     if (rows.length) jobs.push(sb.from('word_progress').upsert(rows, { onConflict: 'player_id,word_id' }));
-    if (statsDirty) { statsDirty = false; jobs.push(sb.from('word_players').update({ pearls: me.pearls || 0, streak: me.streak || 0, last_play: me.last_play }).eq('id', pid)); }
+    if (didStats) {
+      statsDirty = false; farmDirty = false;
+      farm.worth = worthOf(farm, me.pearls || 0);
+      me.farm = farm;
+      jobs.push(sb.from('word_players').update({ pearls: me.pearls || 0, streak: me.streak || 0, last_play: me.last_play || null, farm: farm }).eq('id', pid));
+    }
     Promise.all(jobs).then(function (rs) {
       saving = false;
-      var bad = rs.some(function (r) { return r.error; });
-      if (bad) { ids.forEach(function (id) { dirty[id] = true; }); statsDirty = true; saveNote.hidden = false; saveTimer = setTimeout(flush, 15000); }
-      else { saveNote.hidden = true; if (Object.keys(dirty).length || statsDirty) flush(); }
-    }, function () { saving = false; ids.forEach(function (id) { dirty[id] = true; }); statsDirty = true; saveNote.hidden = false; saveTimer = setTimeout(flush, 15000); });
+      if (rs.some(function (r) { return r && r.error; })) return fail();
+      saveNoteEl.hidden = true;
+      if (Object.keys(dirty).length || statsDirty || farmDirty) flush();
+    }, fail);
+    function fail() {
+      saving = false; ids.forEach(function (id) { dirty[id] = true; }); if (didStats) { statsDirty = true; farmDirty = true; }
+      saveNoteEl.hidden = false; clearTimeout(saveTimer); saveTimer = setTimeout(flush, 15000);
+    }
   }
   window.addEventListener('pagehide', flush);
   doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden') flush(); });
+  setInterval(function () { if (mode === 'play' && !busy()) refreshHud(); }, 15000);
 
   /* ---------- start ---------- */
-  if (!ALL.length) { showMessage(t('errT'), t('errD'), true); return; }
+  buildHud();
+  requestAnimationFrame(function (n) { last = n; requestAnimationFrame(frame); });
+  if (!ALL.length || !A) { showMessage(t('errT'), t('errD'), true); return; }
   if (!savedLogin()) { showGate(); return; }
+  showMessage(t('loading'), '');
   import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(function (mod) {
     sb = mod.createClient(SB_URL, SB_KEY);
     return sb.auth.getSession();
   }).then(function (s) {
     var session = s && s.data && s.data.session;
     if (!session) { accountButton(null, true); showGate(); return; }
-    uid = session.user.id;
-    return sb.from('profiles').select('role,full_name').eq('id', uid).maybeSingle().then(function (r) {
+    return sb.from('profiles').select('role,full_name').eq('id', session.user.id).maybeSingle().then(function (r) {
       var role = r && r.data && r.data.role;
       if (r && r.data && r.data.full_name) accountButton(r.data.full_name);
       if (role !== 'parent' && role !== 'teacher' && role !== 'admin') { showMessage(t('waitT'), t('waitD')); return; }
-      return sb.from('word_players').select('id,name,pearls,streak,last_play,created_at').order('created_at').then(function (pr) {
+      return sb.from('word_players').select('id,name,pearls,streak,last_play,created_at,farm').order('created_at').then(function (pr) {
         if (pr.error) throw pr.error;
         players = pr.data || [];
-        var want = null; try { want = localStorage.getItem('pollan-garden-player'); } catch (e) {}
+        var want = null; try { want = localStorage.getItem('pollan-farm-player') || localStorage.getItem('pollan-garden-player'); } catch (e) {}
         var p = players.filter(function (x) { return x.id === want; })[0] || (players.length === 1 ? players[0] : null);
         if (p) choose(p); else showWho();
       });
