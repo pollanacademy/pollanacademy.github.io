@@ -401,6 +401,46 @@
     .two-btns .gbuy{flex:1;min-height:48px}
     .tabs.big .tab{flex:1;min-height:46px;font-size:1rem}
     .how{margin:0;padding-left:1.4rem;display:grid;gap:.65rem;color:#3B2A1A}
+
+    /* fix pack: one message at a time, gains on the bar, buy confirm, reasons, coloured formula rows, phone menu */
+    body .fest-sky{z-index:2}
+    .toast{top:3.6rem;bottom:auto;pointer-events:auto;cursor:pointer;z-index:6;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+    .pill,.gbtn{position:relative}
+    .gain{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);padding:.05rem .45rem;border-radius:999px;background:#1A7D3D;color:#fff;font-size:.78rem;font-weight:800;white-space:nowrap;pointer-events:none;animation:gain-dn 1.4s ease-out forwards}
+    .gain.up{top:auto;bottom:calc(100% + 2px);animation-name:gain-up}
+    @keyframes gain-dn{0%{opacity:0;transform:translate(-50%,-4px)}15%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,6px)}}
+    @keyframes gain-up{0%{opacity:0;transform:translate(-50%,4px)}15%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-6px)}}
+    .confirm-q{margin:.2rem 0 .8rem;font-size:1.1rem;font-weight:700;text-align:center;color:#1D2B22}
+    .confirm-btns{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+    .confirm-btns .gbuy{width:100%;min-height:48px}.confirm-btns .gbuy:disabled{opacity:.5;cursor:not-allowed}
+    .pn-note.warn{color:#8A2D08;font-weight:700;text-align:center}
+    .gr-why{margin:.5rem 0 0;padding:.55rem .75rem;border-radius:12px;background:#FFF8E6;border:1px solid #E9CF8F;color:#3B2A1A;font-size:.95rem;text-align:left;line-height:1.45}
+    .linkish{border:0;background:none;padding:.15rem .1rem;color:#0B57D0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:32px}
+    .why-more{display:block;margin-top:.25rem}
+    .gr-forms{display:grid;gap:.4rem;margin-top:.25rem}
+    .gr-row-f{display:grid;grid-template-columns:2.1rem 1fr;gap:.15rem .5rem;align-items:start;padding:.45rem .55rem;border-radius:10px;border:1px solid transparent;font-weight:600}
+    .gr-row-f.pos{background:#E6F5EA;border-color:#9BD3AA}.gr-row-f.neg{background:#FDECEA;border-color:#F0AFA8}.gr-row-f.que{background:#E8F0FD;border-color:#A9C2F0}.gr-row-f.oth{background:#F4EEE3;border-color:#DCCBAE}
+    .gr-lab{grid-row:span 2;display:grid;place-items:center;min-width:2rem;height:2rem;padding:0 .2rem;border-radius:8px;background:#fff;font-weight:900;font-size:1.05rem;color:#3B2A1A;text-align:center;line-height:1}
+    .gr-row-f.pos .gr-lab{color:#146C2E}.gr-row-f.neg .gr-lab{color:#B3261E}.gr-row-f.que .gr-lab{color:#0B57D0}
+    .gr-pat{color:#1D2B22}.gr-exm{grid-column:2;color:#5B4632;font-weight:500;font-style:italic;font-size:.92rem}
+    .gr-pat .fs{color:#0B57D0;font-weight:800}.gr-pat .fv{color:#B3261E;font-weight:800}.gr-pat .fe{color:#7A3EB1;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+    .menu-b{display:none}
+    .hud-menu{position:absolute;z-index:8;top:4.2rem;right:.6rem;display:flex;flex-direction:column;min-width:11rem;padding:.35rem;border-radius:14px;background:rgba(255,250,238,.98);border:2px solid #8B5A3C;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+    .hud-menu button{display:flex;align-items:center;gap:.6rem;min-height:46px;padding:.3rem .7rem;border:0;border-radius:10px;background:none;color:#3B2A1A;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+    .hud-menu button:hover,.hud-menu button:focus-visible{background:#F3E4C8}
+    .hud-menu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .joy-hint{position:absolute;z-index:6;left:calc(1rem + env(safe-area-inset-left));bottom:calc(9.2rem + env(safe-area-inset-bottom));max-width:13rem;padding:.55rem .8rem;border-radius:12px;background:rgba(29,43,34,.92);color:#fff;font-weight:600;font-size:.9rem;cursor:pointer}
+    .joy-hint::after{content:'';position:absolute;left:2.6rem;bottom:-8px;border:8px solid transparent;border-bottom:0;border-top-color:rgba(29,43,34,.92)}
+    .vi-note{font-style:italic}
+    @media (max-width:560px){.toast{top:3.1rem;left:.6rem;right:4.4rem;transform:none;max-width:none;font-size:.85rem}}
+    @media (max-width:499px){
+      .hud-tr .gbtn:not(.menu-b){display:none}.menu-b{display:inline-flex}
+      .hud-tl{flex-wrap:nowrap;gap:.3rem;right:4rem}
+      .pill{padding:.15rem .5rem .15rem .35rem;gap:.25rem;font-size:.82rem;min-height:32px}
+      .pill.words{display:inline-flex}.pill.me .av{width:24px;height:24px}
+      .pill svg{width:16px;height:16px}
+      .joy-hint{bottom:calc(7.8rem + env(safe-area-inset-bottom))}
+    }
   </style>
 </head>
 <body class="farm-page">
@@ -468,10 +508,10 @@
   <dialog id="player" aria-label="Học từ"></dialog>
 
   <script src="words.js?v=20261214a" defer></script>
-  <script src="grammar.js?v=20261213a" defer></script>
+  <script src="grammar.js?v=20261215a" defer></script>
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
   <script src="farm-art.js?v=20261212c" defer></script>
-  <script src="garden.js?v=20261214b" defer></script>
+  <script src="garden.js?v=20261215a" defer></script>
 </body>
 </html>

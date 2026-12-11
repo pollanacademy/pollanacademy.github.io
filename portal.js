@@ -243,7 +243,7 @@ const TEXT = {
     'pay.paidNote2': 'Đã trả {amount} ngày {date} ({formula}).',
     'class.hours': 'Thời lượng mỗi buổi (giờ)', 'class.hoursHint': 'Dùng để tính lương part time. Ví dụ: 1,5', 'class.hoursErr': 'Nhập số giờ từ 0,25 đến 12, ví dụ 1,5.',
     'class.perLesson': '{h} giờ / buổi', 'class.noHours': 'Chưa đặt thời lượng',
-    'sh.otherHours': 'Số giờ', 'sh.otherHoursHint': 'Ví dụ: 1,5',  },
+    'farm.note': 'Đăng nhập tài khoản phụ huynh để vào Nông trại từ vựng. Học viên dùng tài khoản của phụ huynh; mỗi tài khoản có tối đa 2 nhân vật – mỗi bé một nhân vật.', 'sh.otherHours': 'Số giờ', 'sh.otherHoursHint': 'Ví dụ: 1,5',  },
   en: {
     'portal.sub': 'Portal', logout: 'Log out', loading: 'Loading…',
     gardenLink: 'Word farm', aquaLink: 'Aquarium',
@@ -470,7 +470,7 @@ const TEXT = {
     'pay.paidNote2': 'Paid {amount} on {date} ({formula}).',
     'class.hours': 'Lesson length (hours)', 'class.hoursHint': 'Used for part-time pay. For example: 1.5', 'class.hoursErr': 'Enter 0.25 to 12 hours, for example 1.5.',
     'class.perLesson': '{h} h / lesson', 'class.noHours': 'No lesson length yet',
-    'sh.otherHours': 'Hours', 'sh.otherHoursHint': 'For example: 1.5',  },
+    'farm.note': 'Log in with the parent account to play the Word Farm. Students use their parent’s account; each account can have up to 2 characters, one for each child.', 'sh.otherHours': 'Hours', 'sh.otherHoursHint': 'For example: 1.5',  },
 };
 
 let lang = (() => {
@@ -791,6 +791,7 @@ async function routeForUser(userId, phone, via) {
     try { localStorage.setItem('pollan-who', right); } catch (e) {}
     return showAuth('login', { kind: 'bad', key: right === 'staff' ? 'who.useStaff' : 'who.useParent', phone });
   }
+  if (FROM_FARM) { location.replace('garden.html'); return; }   // students choose their character in the farm
   logoutBtn.hidden = false;
   document.body.classList.remove('is-auth');
   // The homepage header shows this name instead of "My account" (kept on this device only)
@@ -814,7 +815,9 @@ logoutBtn.addEventListener('click', async () => {
 // Who is logging in: parents use their phone number; staff use a username (or phone).
 const STAFF_DOMAIN = 'staff.pollan.invalid';
 const USERNAME_RE = /^[a-z0-9._]{3,30}$/;
-let authWho = (() => { try { return localStorage.getItem('pollan-who') === 'staff' ? 'staff' : 'parent'; } catch (e) { return 'parent'; } })();
+// Opened from the word farm (portal.html?from=farm): parent tab first, a short note, and back to the farm after logging in
+const FROM_FARM = new URLSearchParams(location.search).get('from') === 'farm';
+let authWho = (() => { if (FROM_FARM) return 'parent'; try { return localStorage.getItem('pollan-who') === 'staff' ? 'staff' : 'parent'; } catch (e) { return 'parent'; } })();
 
 // notice: optional { kind: 'ok' | 'wait' | 'bad', key, phone } shown above the form (phone = what to prefill)
 function showAuth(tab = 'login', notice = null) {
@@ -877,6 +880,7 @@ function showAuth(tab = 'login', notice = null) {
       h('h2', { id: 'auth-heading', text: t(isLogin ? 'auth.welcome' : 'auth.newTitle') }),
       h('p', { class: 'auth-sub', text: t(sub) }),
       tabs,
+      FROM_FARM && isLogin ? h('div', { class: 'notice notice-ok farm-note', role: 'note' }, icon('users'), h('span', { text: t('farm.note') })) : null,
       noticeEl,
       h('div', { id: 'auth-form', role: 'tabpanel', 'aria-labelledby': 'tab-' + tab }, isLogin ? loginForm(notice && notice.phone) : signupForm()),
       h('p', { class: 'trust' }, icon('shield'), h('span', { text: t('auth.trust') }))),
