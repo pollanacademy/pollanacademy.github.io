@@ -27,7 +27,7 @@
     full: 'Mỗi tài khoản có tối đa 2 nhân vật.', bFull: 'Phóng to', bFullL: 'Toàn màn hình', bFullOff: 'Thu nhỏ', bFullOffL: 'Thoát toàn màn hình',
     saveErr: 'Chưa lưu được, đang thử lại…', langAria: 'Đổi ngôn ngữ giao diện',
     bBook: 'Sổ từ', bBoard: 'Bảng tin', bBag: 'Túi đồ', bMap: 'Bản đồ', bReview: 'Ôn từ', bReviewL: 'Ôn từ đến hạn', bSet: 'Cài đặt',
-    hintTouch: 'Kéo cần điều khiển để đi · chạm để đến', hintKeys: 'Phím mũi tên hoặc WASD để đi · E để làm',
+    hintTouch: 'Dùng cần điều khiển ở góc dưới để đi', hintKeys: 'Phím mũi tên hoặc WASD để đi · E để làm',
     aSign: 'Sổ từ vựng', aLocked: 'Khu đang khóa', aBuyPlot: 'Mua ô đất', aPlant: 'Gieo hạt', aGrowing: '{crop} đang lớn', aLeft: 'còn {t}',
     aHarvest: 'Thu hoạch', aShop: 'Shop Hạt Giống', aBarn: 'Chuồng trại', aBoard: 'Bảng Tin', aRest: 'Nhà Hàng', aHouse: 'Nhà của bạn', aTalk: 'Nói chuyện', aCollect: 'Thu {p}', aVisiting: 'Đang thăm',
     noCoins: 'Chưa đủ xu. Thu hoạch, nấu món ăn hoặc ôn từ để kiếm thêm xu nhé!', noSeeds: 'Túi chưa có hạt giống. Ghé Shop Hạt Giống nhé.',
@@ -49,7 +49,7 @@
     visit: 'Thăm', you: 'Bạn', rankEmpty: 'Chưa có ai trên bảng.', rankErr: 'Chưa tải được bảng xếp hạng.',
     visiting: 'Nông trại của {name}', goHome: 'Về nhà',
     setT: 'Cài đặt', sound: 'Âm thanh', motion: 'Giảm chuyển động',
-    how: ['Đi bằng cần điều khiển ở góc dưới bên trái (hoặc phím mũi tên, WASD). Chạm vào ngôi nhà hay ô đất để đi tới và dùng.',
+    how: ['Trên điện thoại: đi bằng cần điều khiển ở góc dưới bên trái, mũi tên vàng chỉ chỗ cần đến. Trên máy tính: phím mũi tên hoặc WASD, hoặc bấm vào ngôi nhà hay ô đất để đi tới.',
       'Mua hạt ở Shop Hạt Giống. Gieo hạt vào ô đất trống: mỗi lần gieo, bạn học 1 từ mới.',
       'Cây lớn theo giờ trong game: 1 giờ trong game bằng 1 phút ngoài đời. Cây chín sẽ lấp lánh, chạm để thu hoạch, nhận xu và nông sản.',
       'Mang nông sản đến Nhà Hàng nấu thành món ăn rồi bán, được nhiều xu hơn.',
@@ -62,7 +62,7 @@
     growFaster: 'Cây lớn nhanh thêm {m} phút', grewT: 'Cây trên nông trại đã lớn nhanh thêm {t}.',
     doneReviewT: 'Ôn xong {n} từ!', doneReviewD: 'Đúng {r}/{n} từ. Từ nào đúng sẽ được hẹn ôn xa hơn.',
     donePracticeT: 'Luyện xong!', donePracticeD: 'Đúng {r}/{n} từ.', coinsWon: '+{n} xu', back: 'Về nông trại',
-    qFirst: 'Chạm vào ô đất trống để gieo hạt và học từ đầu tiên', qShop: 'Ghé Shop Hạt Giống để mua hạt', qPlant: 'Gieo hạt để học từ mới', qHarvest: 'Có cây chín rồi, thu hoạch thôi!',
+    qFirst: 'Đến ô đất trống để gieo hạt và học từ đầu tiên', qShop: 'Ghé Shop Hạt Giống để mua hạt', qPlant: 'Gieo hạt để học từ mới', qHarvest: 'Có cây chín rồi, thu hoạch thôi!',
     qReview: 'Có {n} từ đến hạn ôn', qAnimal: 'Mua một con thú ở chuồng trại', qCollect: 'Thú nuôi có sản phẩm, đi thu nào!', qCook: 'Giỏ có nông sản rồi, đến Nhà Hàng nấu món ăn nhé',
     qBuyPlot: 'Mua thêm ô đất để trồng nhiều hơn', qWait: 'Cây đang lớn. Ôn từ cũ hoặc dạo quanh nông trại nhé', qGo: '(chạm để đi tới)',
     min: '{n} phút', hr: '{n} giờ', hrmin: '{h} giờ {m} phút', labelShop: 'Shop Hạt Giống', labelBarn: 'Chuồng', labelBoard: 'Bảng Tin', labelHouse: 'Nhà', labelRest: 'Nhà Hàng'
@@ -79,7 +79,7 @@
     full: 'An account can have up to 2 characters.', bFull: 'Full', bFullL: 'Full screen', bFullOff: 'Exit', bFullOffL: 'Exit full screen',
     saveErr: 'Not saved yet, trying again…', langAria: 'Change the interface language',
     bBook: 'Words', bBoard: 'Board', bBag: 'Bag', bMap: 'Map', bReview: 'Review', bReviewL: 'Review due words', bSet: 'Settings',
-    hintTouch: 'Drag the joystick to walk · tap to go', hintKeys: 'Arrow keys or WASD to walk · E to act',
+    hintTouch: 'Use the joystick at the bottom to walk', hintKeys: 'Arrow keys or WASD to walk · E to act',
     aSign: 'Word book', aLocked: 'Area locked', aBuyPlot: 'Buy this plot', aPlant: 'Sow seeds', aGrowing: '{crop} growing', aLeft: '{t} left',
     aHarvest: 'Harvest', aShop: 'Seed shop', aBarn: 'Barn', aBoard: 'Notice board', aRest: 'Restaurant', aHouse: 'Your house', aTalk: 'Talk', aCollect: 'Collect {p}', aVisiting: 'Visiting',
     noCoins: 'Not enough coins. Harvest, cook or review words to earn more!', noSeeds: 'Your bag has no seeds. Visit the seed shop.',
@@ -101,7 +101,7 @@
     visit: 'Visit', you: 'You', rankEmpty: 'Nobody is on the board yet.', rankErr: 'Could not load the leaderboard.',
     visiting: '{name}\'s farm', goHome: 'Go home',
     setT: 'Settings', sound: 'Sound', motion: 'Reduce motion',
-    how: ['Walk with the joystick in the bottom-left corner (or the arrow keys, WASD). Tap a building or a plot to walk there and use it.',
+    how: ['On a phone: walk with the joystick in the bottom-left corner; the yellow arrow shows where to go. On a computer: arrow keys or WASD, or click a building or a plot to walk there.',
       'Buy seeds at the seed shop. Sow them in an empty plot: every time you sow, you learn 1 new word.',
       'Crops grow in game hours: 1 game hour is 1 real minute. Ripe crops sparkle: tap them to harvest coins and crops.',
       'Take your crops to the restaurant, cook them into dishes and sell them for more coins.',
@@ -114,7 +114,7 @@
     growFaster: 'crops grow {m} min faster', grewT: 'Your crops grew {t} faster.',
     doneReviewT: 'You reviewed {n} words!', doneReviewD: '{r}/{n} correct. Correct words come back later next time.',
     donePracticeT: 'Practice finished!', donePracticeD: '{r}/{n} correct.', coinsWon: '+{n} coins', back: 'Back to the farm',
-    qFirst: 'Tap an empty plot to sow seeds and learn your first word', qShop: 'Visit the seed shop to buy seeds', qPlant: 'Sow seeds to learn new words', qHarvest: 'Crops are ripe, time to harvest!',
+    qFirst: 'Go to an empty plot to sow seeds and learn your first word', qShop: 'Visit the seed shop to buy seeds', qPlant: 'Sow seeds to learn new words', qHarvest: 'Crops are ripe, time to harvest!',
     qReview: '{n} words are due for review', qAnimal: 'Buy an animal at the barn', qCollect: 'Your animals have something for you!', qCook: 'You have crops: cook a dish at the restaurant',
     qBuyPlot: 'Buy another plot to grow more', qWait: 'Your crops are growing. Review old words or walk around the farm', qGo: '(tap to go there)',
     min: '{n} min', hr: '{n} h', hrmin: '{h} h {m} min', labelShop: 'Seed shop', labelBarn: 'Barn', labelBoard: 'Notice board', labelHouse: 'Home', labelRest: 'Restaurant'
@@ -474,6 +474,8 @@
   var player = { x: A.spawn.x, y: A.spawn.y, dir: 'down', anim: 0, moving: false, path: null, then: null };
   var keys = {}, stick = null, floats = [], pops = {}, trauma = 0, near = null, lastAct = '';
   var touchy = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  /* phones and tablets walk only with the joystick: no tap-to-go, no dragging on the map */
+  var joyOnly = touchy && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   function fitZoom() { return Math.min(canvas.width / A.PW, canvas.height / A.PH) * .98; }
   function resize() {
     var r = game.getBoundingClientRect();
@@ -1059,13 +1061,39 @@
       if (z < 1.6 * dpr) return;   // too small to read on the whole-map view
       var p = sxy(l[0], l[1]); chip(p[0], p[1], l[2], 'rgba(29,43,34,.82)', '#fff', 'rgba(29,43,34,.82)');
     });
-    // names over the teachers and staff close to the farmer, and what they are saying
-    if (z >= 1.6 * dpr) {
+    // a yellow arrow over where the quest hint points (phones walk there with the joystick)
+    if (joyOnly && questTarget && live() && mode === 'play' && !busy()) {
+      var qt = questTarget, qa = qt.a || qt, qy = qt.a ? qt.a.y - 22 : qt.p ? qt.p.y - 6 : qt.box ? qt.box.y - 6 : qt.y - 34;
+      var qp = sxy(qa.x, qy), qb = Math.sin(performance.now() / 180) * 4 * dpr, qs = 11 * dpr, qm = 44 * dpr, qx = qp[0], qyy = qp[1], qang = 0;
+      if (qx < qm || qx > W - qm || qyy < qm * 2.6 || qyy > Hh - qm * 3) {   // off screen: point at it from the edge
+        var pc = sxy(player.x, player.y - 12); qang = Math.atan2(qyy - pc[1], qx - pc[0]) - Math.PI / 2;
+        var kx = (qx - pc[0]), ky = (qyy - pc[1]), sc = Math.min(Math.abs(kx) > 1 ? ((kx > 0 ? W - qm : qm) - pc[0]) / kx : 1e9, Math.abs(ky) > 1 ? ((ky > 0 ? Hh - qm * 3 : qm * 2.6) - pc[1]) / ky : 1e9);
+        qx = pc[0] + kx * sc; qyy = pc[1] + ky * sc;
+      }
+      ctx.save(); ctx.translate(qx, qyy); ctx.rotate(qang); ctx.translate(0, qb);
+      ctx.fillStyle = '#FFD23F'; ctx.strokeStyle = '#7A5200'; ctx.lineWidth = 2.5 * dpr; ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(-qs, -qs * 1.3); ctx.lineTo(-qs * .4, -qs * 1.3); ctx.lineTo(-qs * .4, -qs * 2.3);
+      ctx.lineTo(qs * .4, -qs * 2.3); ctx.lineTo(qs * .4, -qs * 1.3); ctx.lineTo(qs, -qs * 1.3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    // every teacher and staff member wears an "NPC" name tag; what they are saying goes on top
+    function npcTag(x, y, name, bg) {
+      var f1 = Math.round(9 * dpr);
+      ctx.font = '800 ' + f1 + 'px "Be Vietnam Pro", system-ui, sans-serif'; var tw = ctx.measureText('NPC').width + 8 * dpr;
+      ctx.font = '700 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif'; var nw = ctx.measureText(name).width;
+      var w = tw + nw + 12 * dpr, hgt = fs + 9 * dpr, x0 = x - w / 2;
+      ctx.fillStyle = bg; roundRect(x0, y - hgt / 2, w, hgt, 6 * dpr); ctx.fill();
+      ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.stroke();
+      ctx.fillStyle = '#FFD23F'; roundRect(x0 + 3 * dpr, y - hgt / 2 + 3 * dpr, tw, hgt - 6 * dpr, 4 * dpr); ctx.fill();
+      ctx.fillStyle = '#4A3000'; ctx.font = '800 ' + f1 + 'px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillText('NPC', x0 + 3 * dpr + tw / 2, y + .5 * dpr);
+      ctx.fillStyle = '#fff'; ctx.font = '700 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif'; ctx.fillText(name, x0 + tw + 3 * dpr + (nw + 9 * dpr) / 2, y + .5 * dpr);
+    }
+    if (z >= 1.2 * dpr) {
       staff.forEach(function (n) {
-        if (n.say || !live() || Math.hypot(player.x - n.x, player.y - n.y) > 110) return;
-        if (soundOn && !staffBuf[staffVoice(n)]) loadStaff(staffVoice(n));
+        if (n.say) return;
         var p = sxy(n.x, n.y - 27);
-        chip(p[0], p[1], staffName(n), n.d.kind === 'teacher' ? 'rgba(26,125,61,.9)' : 'rgba(139,90,60,.9)', '#fff', 'rgba(255,255,255,.7)');
+        if (p[0] < -80 * dpr || p[0] > W + 80 * dpr || p[1] < -20 * dpr || p[1] > Hh + 20 * dpr) return;
+        if (soundOn && live() && !staffBuf[staffVoice(n)] && Math.hypot(player.x - n.x, player.y - n.y) < 110) loadStaff(staffVoice(n));
+        npcTag(p[0], p[1], staffName(n), n.d.kind === 'teacher' ? 'rgba(26,125,61,.92)' : 'rgba(139,90,60,.92)');
       });
       staff.forEach(function (n) { if (n.say) { var p = sxy(n.x, n.y - 27); bubble(p[0], p[1] - 4 * dpr, n.say, staffName(n)); } });   // bubbles on top
     }
@@ -1096,9 +1124,9 @@
     return { x: ((cx - r.left) * dpr - o.x) / zoom, y: ((cy - r.top) * dpr - o.y) / zoom };
   }
   function sameThing(a, b) { return a && b && a.type === b.type && (a.type === 'npc' ? a.n === b.n : a.type === 'animal' ? a.a === b.a : a.type === 'plot' || a.type === 'sign' ? a.key === b.key && a.area === b.area : true); }
-  function tapAt(cx, cy) {
+  function tapAt(cx, cy, noWalk) {
     var w = screenToWorld(cx, cy);
-    if (overview) { setOverview(false); walkTo(w.x, w.y); return; }
+    if (overview) { setOverview(false); if (!noWalk) walkTo(w.x, w.y); return; }
     var target = null;
     SPOTS.forEach(function (s) {
       if (s.type === 'plot') { var p = s.p; if (w.x >= p.x && w.x <= p.x + p.w && w.y >= p.y && w.y <= p.y + p.h) target = s; }
@@ -1107,8 +1135,9 @@
     });
     herd.forEach(function (a) { if (Math.abs(w.x - a.x) < 11 && w.y > a.y - 18 && w.y < a.y + 3) target = { type: 'animal', a: a, x: a.x, y: a.y }; });
     staff.forEach(function (n) { if (Math.abs(w.x - n.x) < 10 && w.y > n.y - 26 && w.y < n.y + 3) target = { type: 'npc', n: n, x: n.x, y: n.y }; });
+    if (sameThing(near, target)) { act(near); return; }   // already next to it: use it
+    if (noWalk) return;                                    // phones: walk with the joystick
     if (!target) { walkTo(w.x, w.y); return; }
-    if (sameThing(near, target)) { act(near); return; }
     goUse(target);
   }
   /* walk to something and use it; animals can move, so follow them for a few tries */
@@ -1126,18 +1155,18 @@
     if (!live() || busy()) return;
     try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
     var r = canvas.getBoundingClientRect();
-    stick = { id: e.pointerId, sx: e.clientX - r.left, sy: e.clientY - r.top, x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now(), active: false, cx: e.clientX, cy: e.clientY };
+    stick = { id: e.pointerId, sx: e.clientX - r.left, sy: e.clientY - r.top, x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now(), active: false, cx: e.clientX, cy: e.clientY, touch: e.pointerType !== 'mouse' && (joyOnly || e.pointerType === 'touch') };
     if (actx && actx.state === 'suspended') actx.resume();
   });
   canvas.addEventListener('pointermove', function (e) {
     if (!stick || stick.id !== e.pointerId) return;
     var r = canvas.getBoundingClientRect(); stick.x = e.clientX - r.left; stick.y = e.clientY - r.top;
-    if (!stick.active && Math.hypot(stick.x - stick.sx, stick.y - stick.sy) > 12) { stick.active = true; player.path = null; player.then = null; if (overview) setOverview(false); }
+    if (!stick.active && !stick.touch && Math.hypot(stick.x - stick.sx, stick.y - stick.sy) > 12) { stick.active = true; player.path = null; player.then = null; if (overview) setOverview(false); }
   });
   canvas.addEventListener('pointerup', function (e) {
     if (!stick || stick.id !== e.pointerId) return;
     var s = stick; stick = null;
-    if (!s.active && performance.now() - s.t < 600) tapAt(s.cx, s.cy);
+    if (!s.active && performance.now() - s.t < 600 && Math.hypot(s.x - s.sx, s.y - s.sy) < 12) tapAt(s.cx, s.cy, s.touch);
   });
   canvas.addEventListener('pointercancel', function () { stick = null; });
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -1288,7 +1317,7 @@
       else q = t('qWait');
     }
     questTarget = tgt || null;
-    questBtn.textContent = q + (tgt ? ' ' + t('qGo') : '');
+    questBtn.textContent = q + (tgt && !joyOnly ? ' ' + t('qGo') : '');
     questBtn.hidden = false; placeQuest();
   }
   /* the top bar wraps to two rows on a narrow phone: keep the hint just under it */
@@ -1297,6 +1326,7 @@
   function goQuest() {
     if (!questTarget) { var d = dueAll(); if (d.length) startReview(d.slice(0, 15), 'review'); return; }
     var s = questTarget; if (overview) setOverview(false);
+    if (joyOnly) { canvas.focus({ preventScroll: true }); return; }   // phones: follow the yellow arrow with the joystick
     goUse(s);
     canvas.focus({ preventScroll: true });
   }
@@ -1396,8 +1426,8 @@
       body.appendChild(sectionTitle(t('bagCrops'))); body.appendChild(stockRows(farm.basket, cropDef, 'crop', cropName));
       body.appendChild(sectionTitle(t('bagDishes'))); body.appendChild(stockRows(farm.dishes, dishDef, 'dish', dishName));
       body.appendChild(h('div', { 'class': 'two-btns' }, [
-        h('button', { type: 'button', 'class': 'gbuy', text: t('goShop'), onclick: function () { closePanel(); goUse(spotOf('shop')); } }),
-        h('button', { type: 'button', 'class': 'gbuy blue', text: t('goRest'), onclick: function () { closePanel(); goUse(spotOf('restaurant')); } })]));
+        joyOnly ? null : h('button', { type: 'button', 'class': 'gbuy', text: t('goShop'), onclick: function () { closePanel(); goUse(spotOf('shop')); } }),
+        joyOnly ? null : h('button', { type: 'button', 'class': 'gbuy blue', text: t('goRest'), onclick: function () { closePanel(); goUse(spotOf('restaurant')); } })]));
     });
   }
   function openRestaurant() {
