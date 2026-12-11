@@ -327,6 +327,7 @@
     return r ? t('minsec', { m: m, s: r }) : t('min', { n: m });
   }
   var ICON = {
+    gear: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>',
     speak: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
@@ -1541,7 +1542,7 @@
       case 'board': return { label: t('aBoard') };
       case 'restaurant': return { label: t('aRest') };
       case 'stall': var nd = dishCount(); return { label: t('aStall'), sub: nd ? t('stallSub', { n: nd }) : null };
-      case 'house': return mode === 'play' && sleepTime() ? { label: t('aSleep'), sub: t('aSleepSub') } : { label: t('aHouse'), sub: t('bSet') };
+      case 'house': return mode === 'play' && sleepTime() ? { label: t('aSleep'), sub: t('aSleepSub') } : { label: t('aHouse'), sub: '👕 ' + t('skWardT') };
       case 'animal':
         var def = animalDef(it.a.k);
         if (animalReady(it.a.rec)) return { label: t('aCollect', { p: productName(def) }), sub: '+' + def.val + ' ' + t('coins') };
@@ -1566,7 +1567,7 @@
       case 'board': return openBoard('rank');
       case 'restaurant': return openRestaurant();
       case 'stall': return openStall();
-      case 'house': return sleepTime() ? openBed() : openSettings();
+      case 'house': return sleepTime() ? openBed() : openWardrobe();
       case 'animal': return collect(it.a);
       case 'plot':
         var ps = plotState(it);
@@ -2904,7 +2905,8 @@
     hudCoinsEl = h('span', { 'class': 'pill', title: t('coins'), html: ICON.coin + '<b>0</b><span class="visually-hidden"> ' + t('coins') + '</span>' });
     hudWordsEl = h('span', { 'class': 'pill words', title: t('words'), html: ICON.bookC + '<b>0</b><span class="visually-hidden"> ' + t('words') + '</span>' });
     hudStreakEl = h('span', { 'class': 'pill streak', title: t('streak'), html: ICON.flame + '<b>0</b><span class="visually-hidden"> ' + t('streak') + '</span>' });
-    var tl = h('div', { 'class': 'hud hud-tl' }, [h('div', { 'class': 'pme' }, [lvStar, perkBtn, meBtn]), clockEl, h('i', { 'class': 'brk', 'aria-hidden': 'true' }), hudCoinsEl, hudWordsEl, hudStreakEl]);
+    var setBtn = h('button', { type: 'button', 'class': 'pill set-b', 'aria-label': t('bSet'), title: t('bSet'), html: ICON.gear, onclick: function () { if (mode === 'play') openSettings(); } });
+    var tl = h('div', { 'class': 'hud hud-tl' }, [h('div', { 'class': 'pme' }, [lvStar, perkBtn, meBtn]), clockEl, setBtn, h('i', { 'class': 'brk', 'aria-hidden': 'true' }), hudCoinsEl, hudWordsEl, hudStreakEl]);
     langBtn = h('button', { type: 'button', 'class': 'pill lang', 'aria-label': t('langAria'), onclick: function () { setLang(lang === 'en' ? 'vi' : 'en'); },
       html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>VN</span><span' + (lang === 'en' ? ' class="on"' : '') + '>EN</span>' });
     mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false');
@@ -3767,7 +3769,7 @@
       body.appendChild(h('p', { 'class': 'pn-note', text: ok ? t('sleepNote') : t('sleepNo') }));
       body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;min-height:52px;font-size:1.05rem', text: ok ? '🌙 ' + t('sleepBtn') : t('reviewNow'),
         onclick: function () { closePanel(); if (ok) goToSleep(); else startDaily(); } }));
-      body.appendChild(h('button', { type: 'button', 'class': 'btn btn-ghost', style: 'width:100%;min-height:46px;margin-top:.6rem', text: t('bSet'), onclick: function () { closePanel(); openSettings(); } }));
+      body.appendChild(h('button', { type: 'button', 'class': 'btn btn-ghost', style: 'width:100%;min-height:46px;margin-top:.6rem', text: '👕 ' + t('skWardT'), onclick: function () { closePanel(); openWardrobe(); } }));
     });
   }
   var sleepEl = null;
