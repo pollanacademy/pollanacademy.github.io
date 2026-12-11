@@ -105,11 +105,14 @@
     tut2T: 'Gieo hạt = học từ mới', tut2: 'Đến ô đất trống và gieo hạt. Mỗi hạt giống dạy bạn một từ mới. Hết hạt thì mua thêm ở Shop Hạt Giống.',
     tut3T: 'Tưới cây = ôn từ', tut3: 'Khi cây khát nước, trả lời đúng từ của cây để tưới. Trả lời sai sẽ có lời giải thích. Để lâu cây sẽ héo: trả lời đúng để cứu cây.',
     tut4T: 'Thu hoạch và bán', tut4: 'Cây chín thì trả lời thêm một câu để thu hoạch. Mang nông sản tới Shop Hạt Giống để bán lấy xu, hoặc nấu món ở Nhà Hàng.',
-    tut5T: 'Mỗi ngày một chút', tut5: 'Bấm Ôn tập mỗi ngày để giữ chuỗi ngày. Học Ngữ pháp để được thưởng xu. Không biết làm gì tiếp? Đi theo mũi tên vàng.',
+    tut5T: 'Mỗi ngày một chút', tut5: 'Bấm Ôn tập mỗi ngày để giữ chuỗi ngày. Gieo hạt ở Nông trại Ngữ pháp để học ngữ pháp và được thưởng xu. Không biết làm gì tiếp? Đi theo mũi tên vàng.',
     sellAway: 'Muốn bán nông sản, hãy đi tới Shop Hạt Giống.', shopNoteAway: 'Mua hạt bỏ vào túi rồi gieo vào ô đất trống. Hạt rẻ lớn nhanh, hạt đắt lời nhiều.', siteMenu: 'Menu trang web', grToday: 'Ngữ pháp hôm nay: {t} · {d}/{n}. Học xong được thưởng +{c} xu.',
     rGramT: 'Ngữ pháp', rGramDone: 'Chủ điểm đã xong: {d}/{t}', rGramNow: 'Đang học: {t} ({d}/{n})', rGramAllDone: 'Đã xong mọi chủ điểm đang mở', rGramNone: 'Chưa trả lời câu ngữ pháp nào.',
     rGramTopic: 'Độ chính xác theo chủ điểm', rWeakT: 'Chủ điểm hay sai nhất',
     srcT: 'Học từ mới từ', srcLittleS: 'hình ảnh · {n}/{t}',
+    gfT: 'Nông trại Ngữ pháp', gfCefr: 'A1–C2', gfSow: 'Nông trại Ngữ pháp: mỗi lần gieo hạt là học chủ điểm ngữ pháp đang học, rồi trả lời 1 câu. Tưới và thu hoạch cũng hỏi chủ điểm của ô đó.',
+    gfLesson: 'Gieo hạt ngữ pháp', gfCheck: 'Trả lời để gieo hạt', gfSown: 'Đúng rồi! Hạt đã được gieo.', gfLessonAgain: 'Xem lại bài', gfLittle: 'Nông trại Ngữ pháp mở khi bé học xong Nông trại bé.',
+    gfPlus: '+1 ngữ pháp', qGramFarm: 'Gieo hạt ở Nông trại Ngữ pháp để học ngữ pháp hôm nay', gfNone: 'Chưa có chủ điểm nào mở. Hãy học thêm từ ở Khu 1.',
     littleSow: 'Nông trại bé: từ có hình và âm thanh cho bé 3–6 tuổi. Không bắt buộc trước Khu 1.', littleT: 'Nông trại bé', littleOpt: 'Bé nhỏ (3–6 tuổi): học bằng hình và âm thanh, không cần đọc', littleSet: 'Nông trại bé: hình và âm thanh cho bé 3–6 tuổi',
     littleDone: 'Bé đã học xong Nông trại bé! Sang Khu 1 để học từ A1.', askPic: 'Nghe rồi chạm vào hình đúng', picN: 'Hình {n}', cookPicT: 'Nấu ăn',
     sellT: 'Bán nông sản', buySeedsT: 'Mua hạt giống', sell1: 'Bán 1 · {n}', sellAll: 'Bán hết · {n}', sold: 'Đã bán {n} × {crop}: +{c} xu', each: '{n} xu một cái',
@@ -210,11 +213,14 @@
     tut2T: 'Sow seeds = learn new words', tut2: 'Go to an empty plot and sow seeds. Every seed teaches you one new word. Out of seeds? Buy more at the Seed Shop.',
     tut3T: 'Water = review words', tut3: 'When a crop is thirsty, answer its word to water it. A wrong answer shows you why. Wait too long and it wilts: answer right to save it.',
     tut4T: 'Harvest and sell', tut4: 'When a crop is ripe, answer one more question to harvest it. Sell your crops at the Seed Shop for coins, or cook them at the restaurant.',
-    tut5T: 'A little every day', tut5: 'Press Review every day to keep your streak. Learn Grammar for bonus coins. Not sure what to do next? Follow the yellow arrow.',
+    tut5T: 'A little every day', tut5: 'Press Review every day to keep your streak. Sow seeds in the Grammar Farm to learn grammar and earn bonus coins. Not sure what to do next? Follow the yellow arrow.',
     sellAway: 'To sell your crops, walk to the Seed Shop.', shopNoteAway: 'Buy seeds for your bag, then sow them in an empty plot. Cheap seeds grow fast; dear seeds earn more.', siteMenu: 'Website menu', grToday: 'Today’s grammar: {t} · {d}/{n}. Finish it for +{c} coins bonus.',
     rGramT: 'Grammar', rGramDone: 'Topics done: {d}/{t}', rGramNow: 'Now: {t} ({d}/{n})', rGramAllDone: 'All open topics are done', rGramNone: 'No grammar answers yet.',
     rGramTopic: 'Accuracy by topic', rWeakT: 'Most-missed grammar topics',
     srcT: 'New words from', srcLittleS: 'pictures · {n}/{t}',
+    gfT: 'Grammar Farm', gfCefr: 'A1–C2', gfSow: 'Grammar Farm: every seed teaches the grammar topic you are on, then asks 1 question. Watering and harvesting ask about that plot’s topic too.',
+    gfLesson: 'Sow a grammar seed', gfCheck: 'Answer to sow the seed', gfSown: 'Right! The seed is sown.', gfLessonAgain: 'See the lesson again', gfLittle: 'The Grammar Farm opens when the Little Farm is finished.',
+    gfPlus: '+1 grammar', qGramFarm: 'Sow a seed in the Grammar Farm to learn today’s grammar', gfNone: 'No grammar topic is open yet. Learn more words in Area 1.',
     littleSow: 'Little Farm: picture and sound words for small kids (3–6). Not needed before Area 1.', littleT: 'Little Farm', littleOpt: 'Little learner (3–6 years): pictures and sounds, no reading', littleSet: 'Little Farm: pictures and sounds for small kids (3–6)',
     littleDone: 'Little Farm is finished! Go to Area 1 for new A1 words.', askPic: 'Listen and tap the picture', picN: 'Picture {n}', cookPicT: 'Cooking',
     sellT: 'Sell your crops', buySeedsT: 'Buy seeds', sell1: 'Sell 1 · {n}', sellAll: 'Sell all · {n}', sold: 'Sold {n} × {crop}: +{c} coins', each: '{n} coins each',
@@ -565,9 +571,9 @@
     Object.keys(keep).forEach(function (k) { var cr = f.crops[k], b = growStart(now, keep[k]); if (cr.s == null) cr.t = b; else cr.ws = b; });
     queueFarm(); return true;
   }
-  var LITTLE_FREE = ['L-0', 'L-1', 'L-2', 'L-3'];
-  function plotPrice(f) { return 100 + 25 * Math.max(0, (f.owned || []).filter(function (k) { return k.charAt(0) !== 'L'; }).length - FREE_PLOTS); }
-  function newFarm() { return { v: 2, start: Date.now(), owned: ['0-0', '0-1', '0-2', '0-3'].concat(LITTLE_FREE), crops: {}, bag: { radish: 4 }, basket: {}, dishes: {}, rest: 0, animals: [], worth: 0, acc: { r: 0, n: 0 }, hq: 0, gram: {}, gseen: {} }; }
+  var LITTLE_FREE = ['L-0', 'L-1', 'L-2', 'L-3'], GRAM_FREE = ['G-0', 'G-1', 'G-2', 'G-3'];
+  function plotPrice(f) { return 100 + 25 * Math.max(0, (f.owned || []).filter(function (k) { return k.charAt(0) !== 'L' && k.charAt(0) !== 'G'; }).length - FREE_PLOTS); }
+  function newFarm() { return { v: 2, start: Date.now(), owned: ['0-0', '0-1', '0-2', '0-3'].concat(LITTLE_FREE, GRAM_FREE), crops: {}, bag: { radish: 4 }, basket: {}, dishes: {}, rest: 0, animals: [], worth: 0, acc: { r: 0, n: 0 }, hq: 0, gram: {}, gseen: {} }; }
   function counts(o) {
     var out = {};
     if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { var n = Math.floor(+o[k]) || 0, k2 = OLD_CROP[k] || k; if (n > 0) out[k2] = Math.min(9999, (out[k2] || 0) + n); });
@@ -589,8 +595,8 @@
     f = f && typeof f === 'object' ? f : {};
     if (!f.v) return null;
     if (f.v < 2) upgradeFarm(f);
-    f.owned = Array.isArray(f.owned) ? f.owned.filter(function (k) { return /^[0-4L]-([0-9]|1[0-5])$/.test(k); }) : [];
-    LITTLE_FREE.forEach(function (k) { if (f.owned.indexOf(k) < 0) f.owned.push(k); });   // every farm gets 4 free Little Farm plots
+    f.owned = Array.isArray(f.owned) ? f.owned.filter(function (k) { return /^[0-4LG]-([0-9]|1[0-5])$/.test(k); }) : [];
+    LITTLE_FREE.concat(GRAM_FREE).forEach(function (k) { if (f.owned.indexOf(k) < 0) f.owned.push(k); });   // 4 free plots each in the Little and Grammar Farms   // every farm gets 4 free Little Farm plots
     f.crops = f.crops && typeof f.crops === 'object' ? f.crops : {};
     Object.keys(f.crops).forEach(function (k) { var c = f.crops[k]; if (!c || f.owned.indexOf(k) < 0) delete f.crops[k]; else c.c = OLD_CROP[c.c] || c.c; });
     f.bag = counts(f.bag); f.basket = counts(f.basket); f.dishes = counts(f.dishes);
@@ -626,9 +632,10 @@
   function cur() { return visitView || { farm: farm || DEMO.farm, prog: mode === 'demo' ? DEMO.prog : prog }; }
   function st(w) { return prog[w.id] || null; }
   function isDue(p) { return !!p && p.due_on <= today(); }
-  function AR(ai) { return ai < 0 ? LITTLE : AREAS[ai]; }
-  function areaName(ai) { return ai < 0 ? t('littleT') : t('zone', { n: ai + 1 }); }
-  function keyArea(k) { k = String(k); return k.charAt(0) === 'L' ? -1 : +k.split('-')[0]; }   // plot keys: '0-3' (Area 1) … 'L-3' (Little Farm)
+  var GRAMF = { cefr: 'A1–C2', topics: [], words: [] };   // the Grammar Farm has no words
+  function AR(ai) { return ai === -2 ? GRAMF : ai < 0 ? LITTLE : AREAS[ai]; }
+  function areaName(ai) { return ai === -2 ? t('gfT') : ai < 0 ? t('littleT') : t('zone', { n: ai + 1 }); }
+  function keyArea(k) { k = String(k); return k.charAt(0) === 'G' ? -2 : k.charAt(0) === 'L' ? -1 : +k.split('-')[0]; }   // plot keys: '0-3' (Area 1) … 'L-3' (Little Farm)
   function learnedIn(ai, pg) { pg = pg || prog; var n = 0; AR(ai).words.forEach(function (w) { if (pg[w.id]) n++; }); return n; }
   /* a new area opens after a 10-word test on the area before it (farm.zt); farms from before the test use the old rule */
   function oldUnlocked(ai, pg) { return ai === 0 || learnedIn(ai - 1, pg) >= need(ai - 1); }
@@ -719,7 +726,7 @@
     var list = [], SP = A.spots;
     A.fields.forEach(function (f) {
       list.push({ type: 'sign', area: f.area, x: f.sign.x, y: f.sign.y + (f.gate === 'bottom' ? 8 : -2), r: 22 });
-      f.plots.forEach(function (p, i) { list.push({ type: 'plot', area: f.area, i: i, key: (f.area < 0 ? 'L' : f.area) + '-' + i, p: p, x: p.x + p.w / 2, y: p.y + p.h / 2 + 4, r: 18 }); });
+      f.plots.forEach(function (p, i) { list.push({ type: 'plot', area: f.area, i: i, key: (f.area === -2 ? 'G' : f.area < 0 ? 'L' : f.area) + '-' + i, p: p, x: p.x + p.w / 2, y: p.y + p.h / 2 + 4, r: 18 }); });
     });
     list.push({ type: 'shop', x: SP.shop.x + 34, y: SP.shop.y + SP.shop.h + 6, r: 30, box: SP.shop });
     list.push({ type: 'board', x: SP.board.x + 18, y: SP.board.y + SP.board.h + 6, r: 24, box: SP.board });
@@ -1002,7 +1009,8 @@
         var ps = plotState(it);
         if (ps.s === 'locked') return { label: t('aLocked'), sub: areaName(it.area) + ' · ' + AR(it.area).cefr };
         if (ps.s === 'forsale') return { label: t('aBuyPlot'), sub: plotPrice(farm) + ' ' + t('coins') };
-        if (ps.s === 'empty') return { label: t('aPlant'), sub: t('plusWord') };
+        if (it.area === -2 && !gfOpen()) return { label: t('gfLittle'), idle: true };
+        if (ps.s === 'empty') return { label: t('aPlant'), sub: it.area === -2 ? (gfTopic() ? gfTopic().name : '') : t('plusWord') };
         // never the plot's word here: it is the answer to the question
         if (ps.s === 'ripe') return ps.lock ? { label: t('harvWait', { t: secs(ps.lock) }), sub: cropName(ps.crop), idle: true } : { label: t('aHarvest'), sub: cropName(ps.crop) + ' +' + YIELD };
         if (ps.s === 'wilted') return { label: t('aRevive'), sub: cropName(ps.crop) };
@@ -1025,7 +1033,7 @@
     if (it.type === 'npc') return talkTo(it.n);
     if (mode === 'visit') { if (it.type === 'board') openBoard('rank'); else toast(t('visitOnly')); return; }
     switch (it.type) {
-      case 'sign': return openBook(it.area);
+      case 'sign': return it.area === -2 ? openGrammar() : openBook(it.area);
       case 'shop': return openShop(true);
       case 'barn': return openBarn();
       case 'board': return openBoard('rank');
@@ -1035,6 +1043,7 @@
       case 'plot':
         var ps = plotState(it);
         if (ps.s === 'locked') return openBook(it.area);
+        if (it.area === -2 && !gfOpen()) return toast(t('gfLittle'));
         if (ps.s === 'forsale') return buyPlot(it);
         if (ps.s === 'empty') return openSow(it);
         if (ps.s === 'ripe') return ps.lock ? toast(t('harvLock', { t: secs(ps.lock) })) : askHarvest(it);
@@ -1075,8 +1084,8 @@
     var kinds = CROPS.filter(function (c) { return farm.bag[c.id] > 0; });
     if (!kinds.length) { sfx('wrong'); toast(t('noSeeds')); return openShop(false); }   // seeds only: selling is at the shop
     openPanel(t('sowT'), areaName(it.area) + ' · ' + AR(it.area).cefr, function (body) {
-      body.appendChild(h('p', { 'class': 'pn-note', text: t('sowNote') }));
-      if (it.area < 0) body.appendChild(h('p', { 'class': 'pn-note', text: t('littleSow') }));
+      body.appendChild(h('p', { 'class': 'pn-note' + (it.area === -2 ? ' gr-today' : ''), text: t(it.area === -2 ? 'gfSow' : 'sowNote') }));
+      if (it.area === -1) body.appendChild(h('p', { 'class': 'pn-note', text: t('littleSow') }));
       body.appendChild(h('ul', { 'class': 'rows' }, kinds.map(function (c) {
         return h('li', { 'class': 'row' }, [iconImg(A.icon(c.id, 'seedbag')), h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: cropName(c) }), h('span', { 'class': 's', text: t('have', { n: farm.bag[c.id] }) + ' · ' + fmtDur(c.min * 60000) + ' · ' + t('profit', { n: c.sell - c.cost }) })]),
           h('button', { type: 'button', 'class': 'gbuy', text: t('plantBtn'), onclick: function () { closePanel(); sow(it, c.id); } })]);
@@ -1088,6 +1097,7 @@
   }
   /* sowing: the "+1 Từ mới" card, then a quick check (choose the meaning); wrong shows the card again */
   function sow(it, cropId) {
+    if (it.area === -2) return gfSow(it, cropId);
     var w = nextWord(it.area), misses = 0;
     if (!w) { plant(it, cropId, pickWord(it.area)); toast(t('allLearned')); return; }
     wordCard(w, check);
@@ -1122,15 +1132,15 @@
   }
   /* about 1 in 3 waterings and harvests ask a question on the grammar topic being learnt instead of the plot's word */
   function gramTurn(cr) { return !littleNow() && GRAMMAR.length && !(cr.w && WORD[cr.w] && WORD[cr.w].pic) && !!grCurrent() && Math.random() < 1 / 3; }
-  function farmGram(it, kind) {
-    var g = grCurrent(), cr = farm.crops[it.key]; if (!g || !cr) return;
+  function farmGram(it, kind, gg) {
+    var g = gg || grCurrent(), cr = farm.crops[it.key]; if (!g || !cr) return;
     var def = cropDef(cr.c), wilted = !!cr.wl;
     grQuestion(g, (kind === 'water' ? t(wilted ? 'reviveT' : 'waterT') : t('harvT') + ' · ' + cropName(def)) + ' · ' + t('grFarmT'), function (ok, fb, q, finished) {
       grFeedback(fb, ok, q, g, finished, ok ? (kind === 'water' ? t(wilted ? 'revived' : 'watered', { n: COIN_CHECK }) : t('harvOk', { n: YIELD, crop: cropName(def) })) : 'farm');
       if (!ok) {
         if (kind === 'harvest') { var c2 = farm.crops[it.key]; if (c2) { c2.hl = Date.now() + LOCK_MS; queueFarm(); } }
         fb.appendChild(h('div', { 'class': 'next-row' + (kind === 'water' ? ' two' : '') }, kind === 'water' ? [
-          h('button', { type: 'button', 'class': 'btn btn-primary', text: t('tryAgain'), onclick: function () { farmGram(it, 'water'); } }),
+          h('button', { type: 'button', 'class': 'btn btn-primary', text: t('tryAgain'), onclick: function () { farmGram(it, 'water', gg); } }),
           h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('back'), onclick: backToFarm })
         ] : [h('button', { type: 'button', 'class': 'btn btn-primary', text: t('back'), onclick: backToFarm })]));
         focusBtn(fb); return;
@@ -1142,6 +1152,7 @@
   function askWater(it) {
     var cr = farm.crops[it.key]; if (!cr) return;
     settleCrop(cr);
+    if (cr.g) return farmGram(it, 'water', GR_BY_ID[cr.g] || gfTopic());   // a Grammar Farm plot asks its own topic
     if (gramTurn(cr)) return farmGram(it, 'water');
     var w = (cr.w && WORD[cr.w]) || pickWord(it.area), wilted = !!cr.wl;
     if (!w) return toast(t('needWords'));
@@ -1162,6 +1173,7 @@
   function blanked(w) { var i = w.ex.toLowerCase().indexOf(w.en.toLowerCase()); return w.ex.slice(0, i) + '______' + w.ex.slice(i + w.en.length); }
   function askHarvest(it) {
     var cr = farm.crops[it.key]; if (!cr) return;
+    if (cr.g) { var hg = GR_BY_ID[cr.g] || gfTopic(); return hg ? farmGram(it, 'harvest', hg) : harvest(it, cropDef(cr.c)); }
     if (gramTurn(cr)) return farmGram(it, 'harvest');
     var def = cropDef(cr.c), w = (cr.w && WORD[cr.w]) || pickWord(it.area);
     if (!w) return harvest(it, def);
@@ -1251,6 +1263,39 @@
     toast(t('bought', { what: n + ' × ' + cropName(def) })); return true;
   }
   /* grammar progress lives in the farm: gram[id] = right answers, gseen[id] = the lesson was shown */
+  /* ---------- the Grammar Farm (area -2): plots grow by grammar, one topic per plot ---------- */
+  var GR_BY_ID = {}; GRAMMAR.forEach(function (g) { GR_BY_ID[g.id] = g; });
+  function gfOpen() { return !littleNow(); }
+  function gfTopic() { return grCurrent() || grPick(); }   // the topic being learnt, or a finished one to review
+  function gfSow(it, cropId) {
+    var g = gfTopic();
+    if (!g) { toast(t('gfNone')); return; }
+    farm.gseen = farm.gseen || {};
+    function lesson() {
+      farm.gseen[g.id] = 1;
+      var go = h('button', { type: 'button', 'class': 'btn btn-primary', text: t('gfCheck'), onclick: ask });
+      oneFrame(t('gfLesson') + ' · ' + cropName(cropDef(cropId)), [h('div', { 'class': 'gr-lesson' }, [h('h3', { 'class': 'gr-title', text: g.name }), g.name !== g.topic ? h('p', { 'class': 'gr-en-t', lang: 'en', text: g.topic }) : null].concat(grLesson(g), [h('div', { 'class': 'next-row' }, [go])]))]);
+      setTimeout(function () { go.focus({ preventScroll: true }); }, 30);
+    }
+    function ask() {
+      grQuestion(g, t('checkT') + ' · ' + t('gfT'), function (ok, fb, q, fin) {
+        grFeedback(fb, ok, q, g, fin, ok ? t('gfSown') : 'farm');
+        if (!ok) {
+          fb.appendChild(h('div', { 'class': 'next-row two' }, [
+            h('button', { type: 'button', 'class': 'btn btn-primary', text: t('gfLessonAgain'), onclick: lesson }),
+            h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('back'), onclick: backToFarm })]));
+          focusBtn(fb); return;
+        }
+        later(function () {
+          backToFarm();
+          if (!plant(it, cropId, null)) return;
+          farm.crops[it.key].g = g.id; queueFarm();
+          floatAt(it.x, it.y - 30, t('gfPlus'), '#C8F1FF'); refreshHud();
+        }, 1400);
+      });
+    }
+    lesson();
+  }
   function grDone(g) { return !!farm && (farm.gram[g.id] || 0) >= GR_NEED; }
   function grNowIn(ai) {   // each open area teaches its own topics in order: the first unfinished one
     if (!unlocked(ai)) return null;
@@ -1856,7 +1901,7 @@
     var c = cur();
     A.fields.forEach(function (f) {
       var ai = f.area, lockd = !unlocked(ai, c.farm, c.prog), pos = sxy(f.sign.x, f.sign.y - 28), dueN = mode === 'play' && !lockd ? dueIn(ai).length : 0;
-      chip(pos[0], pos[1], (lockd ? '🔒 ' : '') + (ai < 0 ? '🧸 ' : '') + areaName(ai) + ' · ' + AR(ai).cefr + (dueN ? '  ● ' + dueN : ''),
+      chip(pos[0], pos[1], (lockd ? '🔒 ' : '') + (ai === -2 ? '📘 ' : ai < 0 ? '🧸 ' : '') + areaName(ai) + ' · ' + AR(ai).cefr + (dueN ? '  ● ' + dueN : ''),
         lockd ? 'rgba(235,228,214,.95)' : 'rgba(255,250,238,.96)', lockd ? '#6B5440' : '#3B2A1A', dueN ? '#E2621B' : null);
     });
     var SP = A.spots;
@@ -2264,7 +2309,8 @@
     cropKeys.forEach(function (k) { var sp = plotOf(k); pst[k] = sp ? plotState(sp) : { s: 'none' }; });
     function firstIn(state) { return cropKeys.filter(function (k) { return pst[k].s === state && !pst[k].lock; })[0]; }
     var wilt = firstIn('wilted'), ripe = firstIn('ripe'), thirsty = firstIn('thirsty'), learned = totalLearned(), testZ = -1, gq = null;
-    var emptyPlot = farm.owned.filter(function (k) { return !farm.crops[k] && unlocked(keyArea(k)) && (keyArea(k) < 0) === littleNow(); })[0];
+    var emptyPlot = farm.owned.filter(function (k) { return !farm.crops[k] && unlocked(keyArea(k)) && keyArea(k) !== -2 && (keyArea(k) === -1) === littleNow(); })[0];
+    var emptyG = gfOpen() && grCurrent() ? farm.owned.filter(function (k) { return !farm.crops[k] && keyArea(k) === -2; })[0] : null;
     var hasSeeds = Object.keys(farm.bag).length > 0;
     for (var zi = 1; zi < AREAS.length; zi++) if (!unlocked(zi)) { if (canTest(zi)) testZ = zi; break; }
     if (!learned && emptyPlot && hasSeeds) { q = t('qFirst'); tgt = plotOf(emptyPlot); }
@@ -2272,6 +2318,7 @@
     else if (ripe) { q = t('qHarvest'); tgt = plotOf(ripe); }
     else if (learned && !dailyDone()) { q = t('qDaily', { n: dailyWords().length }); actn = startDaily; }
     else if (thirsty) { q = t('qWater'); tgt = plotOf(thirsty); }
+    else if (learned && emptyG && hasSeeds && gramToday()) { q = t('qGramFarm'); tgt = plotOf(emptyG); }
     else if (testZ > 0) { q = t('qTest', { n: testZ + 1 }); actn = function () { startTest(testZ); }; }
     else if (farm.animals.some(animalReady)) { q = t('qCollect'); var ra = herd.filter(function (x) { return animalReady(x.rec); })[0]; tgt = ra ? { type: 'animal', a: ra, x: ra.x, y: ra.y + 6 } : spotOf('barn'); }
     else if (DISHES.some(canCook)) { q = t('qCook'); tgt = spotOf('restaurant'); }
@@ -2661,7 +2708,7 @@
         var fr = Math.max(0, (now - (cr.t || now)) / (def.min * 60000)), part = fr * STAGES;
         cr.s = fr >= 1 ? STAGES : Math.floor(part); cr.ws = fr >= 1 ? 0 : now - (part - Math.floor(part)) * stageLen(def); cr.dry = 0; changed = true;
       }
-      if (!cr.w || !WORD[cr.w]) { var pw = pickWord(keyArea(k)); if (pw) { cr.w = pw.id; changed = true; } }
+      if (!cr.g && (!cr.w || !WORD[cr.w])) { var pw = pickWord(keyArea(k)); if (pw) { cr.w = pw.id; changed = true; } }
     });
     return changed;
   }

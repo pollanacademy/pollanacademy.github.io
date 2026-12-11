@@ -257,7 +257,7 @@
   var ROAD = '#E7AE9E', ROAD_EDGE = '#C98B7C', ROAD_D = '#DA9C8C', ROAD_L = '#F3C9BB';   // pink dirt
   var RIVER = { y: 47 * T, h: 2 * T }, BRIDGE = { x: 27 * T + 8, w: 3 * T };
   var POND = { x: 10 * T, y: 24 * T, rx: 54, ry: 36 };
-  var FIELD_POS = [[5, 3, 'bottom'], [16, 3, 'bottom'], [33, 3, 'bottom'], [45, 3, 'bottom'], [5, 36, 'top'], [44, 36, 'top', -1]];   // the last one is the Little Farm (area -1)
+  var FIELD_POS = [[5, 3, 'bottom'], [16, 3, 'bottom'], [33, 3, 'bottom'], [45, 3, 'bottom'], [5, 36, 'top'], [44, 36, 'top', -1], [31, 36, 'top', -2]];   // the Little Farm (area -1), then the Grammar Farm (area -2)
   var FIELDS = FIELD_POS.map(function (p, n) {
     var fx = p[0] * T, fy = p[1] * T, fw = 9 * T, fh = 10 * T, gate = p[2], plots = [];
     for (var r = 0; r < 4; r++) for (var c2 = 0; c2 < 4; c2++) plots.push({ x: fx + 10 + c2 * 32, y: fy + 18 + r * 32, w: 28, h: 28 });
@@ -271,7 +271,7 @@
     pen: { x: 43 * T + 8, y: 18 * T + 8, w: 11 * T, h: 11 * T },
     restaurant: { x: 17 * T, y: 37 * T, w: 84, h: 76 },
     mill: { x: 23 * T + 4, y: 36 * T, w: 48, h: 80 },
-    well: { x: 40 * T, y: 38 * T, w: 30, h: 32 }
+    well: { x: 41 * T + 4, y: 38 * T, w: 30, h: 32 }
   };
   var spawn = { x: SPOTS.house.x + 42, y: SPOTS.house.y + 92 };
 
