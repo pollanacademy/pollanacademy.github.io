@@ -295,8 +295,15 @@
   var P = SPOTS.pen; mark(blocked, P.x, P.y, P.w, 6); mark(blocked, P.x, P.y + P.h - 6, P.w, 6); mark(blocked, P.x + P.w - 6, P.y, 6, P.h); mark(blocked, P.x, P.y, 6, P.h);
   P.gate = { x: P.x, y: P.y + P.h - 56, h: 32 }; mark(blocked, P.x, P.gate.y, 8, P.gate.h, 0);
 
-  /* places trees and flowers may not go */
-  ROADS.forEach(function (r) { mark(reserved, r[0] - T, r[1] - T, r[2] + 2 * T, r[3] + 2 * T); });
+  // the small paths to the buildings (drawn later, kept clear of trees now)
+  var PATHS = [[H.x + 34, H.y + H.h - 2, 16, 33 * T - H.y - H.h + 2], [H.x + 50, H.y + H.h + 4, 28 * T - H.x - 50, 14],
+    [S.x + 10, S.y + S.h - 2, 48, 6], [B.x + 28, B.y + B.h - 2, 28, 33 * T - B.y - B.h + 2],
+    [RS.x + 30, RS.y + RS.h - 2, 24, 8], [RS.x + 50, RS.y + RS.h, 28 * T - RS.x - 50, 8],
+    [B.x + B.w - 2, P.gate.y + 4, P.x - B.x - B.w + 4, 24]];
+
+  /* places trees and flowers may not go (a tree's leaves reach up, so keep more room below a road) */
+  ROADS.forEach(function (r) { mark(reserved, r[0] - T, r[1] - T, r[2] + 2 * T, r[3] + 2 * T + 20); });
+  PATHS.forEach(function (r) { mark(reserved, r[0] - 14, r[1] - 8, r[2] + 28, r[3] + 40); });
   FIELDS.forEach(function (f) { mark(reserved, f.x - T, f.y - T, f.w + 2 * T, f.h + 3 * T); });
   Object.keys(SPOTS).forEach(function (k) { var s = SPOTS[k]; mark(reserved, s.x - T, s.y - T / 2, s.w + 2 * T, s.h + 2 * T); });
   mark(reserved, spawn.x - 2 * T, spawn.y - T, 4 * T, 3 * T);
@@ -369,12 +376,8 @@
   R(g, P.x + 12, P.y + P.h - 28, 26, 10, '#8E5E38'); R(g, P.x + 13, P.y + P.h - 27, 24, 4, '#E9C46A');
   R(g, P.x + P.w - 40, P.y + 14, 24, 8, '#8A8F99'); R(g, P.x + P.w - 39, P.y + 15, 22, 4, '#3FA9E0');
   fenceH(P.x, P.y, P.w); fenceH(P.x, P.y + P.h - 10, P.w); fenceV(P.x + P.w - 4, P.y, P.h); fenceV(P.x, P.y, P.gate.y - P.y); fenceV(P.x, P.gate.y + P.gate.h, P.y + P.h - P.gate.y - P.gate.h);
-  R(g, SPOTS.barn.x + SPOTS.barn.w - 2, P.gate.y + 4, P.x - SPOTS.barn.x - SPOTS.barn.w + 4, 24, ROAD);
-  // paths to the house, board, shop and barn
-  R(g, H.x + 34, H.y + H.h - 2, 16, 33 * T - H.y - H.h + 2, ROAD);
-  R(g, H.x + 50, H.y + H.h + 4, 28 * T - H.x - 50, 14, ROAD);
-  R(g, S.x + 10, S.y + S.h - 2, 48, 6, ROAD); R(g, B.x + 28, B.y + B.h - 2, 28, 33 * T - B.y - B.h + 2, ROAD);
-  R(g, RS.x + 30, RS.y + RS.h - 2, 24, 8, ROAD); R(g, RS.x + 50, RS.y + RS.h, 28 * T - RS.x - 50, 8, ROAD);
+  // paths to the house, board, shop, barn, pen and restaurant
+  PATHS.forEach(function (r) { R(g, r[0], r[1], r[2], r[3], ROAD); });
   // flowers and pebbles on free grass
   for (k = 0; k < 520; k++) {
     var fx2 = Math.floor(3 * T + rand() * (PW - 6 * T)), fy2 = Math.floor(3 * T + rand() * (PH - 6 * T));
