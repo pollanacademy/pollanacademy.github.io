@@ -63,7 +63,7 @@
     close: 'Đóng', listen: 'Nghe', next: 'Tiếp',
     reviewTitle: 'Ôn từ đến hạn', practiceTitle: 'Luyện từ · {topic}', answeredN: 'Đã trả lời {n}/{t}',
     askMeaning: 'Chọn nghĩa đúng của từ này', askWord: 'Từ tiếng Anh nào có nghĩa là', askListen: 'Bạn nghe thấy từ nào?', askSpell: 'Xếp chữ thành từ tiếng Anh',
-    playAgain: 'Nghe lại', clearSpell: 'Xoá hết', right: 'Đúng rồi!', rightCoins: 'Đúng rồi! +{n} xu', wrong: 'Chưa đúng', answer: 'Đáp án: {en} – {vi}',
+    playAgain: 'Nghe lại', clearSpell: 'Xoá hết', right: 'Đúng rồi!', rightCoins: 'Đúng rồi! +{n} xu', askSay: 'Bấm micro rồi nói to từ này bằng tiếng Anh', sayGo: 'Bấm để nói', sayListening: 'Đang nghe… nói đi!', sayScore: '{n}/10', sayPass: 'Đạt rồi! +{c} xu', sayAgain: 'Cần trên 7 điểm mới đạt. Nghe lại rồi thử lần nữa nhé!', sayHeard: 'Máy nghe được: “{w}”', sayNone: 'Chưa nghe thấy gì. Bấm micro rồi nói to, rõ hơn nhé!', saySkip: 'Bỏ qua', sayNoMic: 'Không dùng được micro (chưa cho phép hoặc máy không có). Bấm Bỏ qua để làm tiếp.', sayNoNet: 'Cần có mạng để chấm phần nói. Bấm Bỏ qua để làm tiếp.', wrong: 'Chưa đúng', answer: 'Đáp án: {en} – {vi}',
     growFaster: 'Cây lớn nhanh thêm {m} phút', grewT: 'Cây trên nông trại đã lớn nhanh thêm {t}.',
     doneReviewT: 'Ôn xong {n} từ!', doneReviewD: 'Đúng {r}/{n} từ. Từ nào đúng sẽ được hẹn ôn xa hơn.',
     donePracticeT: 'Luyện xong!', donePracticeD: 'Đúng {r}/{n} từ.', coinsWon: '+{n} xu', back: 'Về nông trại',
@@ -173,7 +173,7 @@
     close: 'Close', listen: 'Listen', next: 'Next',
     reviewTitle: 'Due words review', practiceTitle: 'Practice · {topic}', answeredN: 'Answered {n}/{t}',
     askMeaning: 'Choose the meaning of this word', askWord: 'Which English word means', askListen: 'Which word do you hear?', askSpell: 'Put the letters in order',
-    playAgain: 'Play again', clearSpell: 'Clear', right: 'Correct!', rightCoins: 'Correct! +{n} coins', wrong: 'Not quite', answer: 'Answer: {en} – {vi}',
+    playAgain: 'Play again', clearSpell: 'Clear', right: 'Correct!', rightCoins: 'Correct! +{n} coins', askSay: 'Tap the mic and say this word out loud in English', sayGo: 'Tap to speak', sayListening: 'Listening… speak now!', sayScore: '{n}/10', sayPass: 'Passed! +{c} coins', sayAgain: 'You need more than 7 to pass. Listen again and try once more!', sayHeard: 'The computer heard: “{w}”', sayNone: 'Nothing heard. Tap the mic and speak a bit louder and clearer!', saySkip: 'Skip', sayNoMic: 'The microphone can’t be used (not allowed, or there isn’t one). Tap Skip to go on.', sayNoNet: 'Speaking needs an internet connection. Tap Skip to go on.', wrong: 'Not quite', answer: 'Answer: {en} – {vi}',
     growFaster: 'crops grow {m} min faster', grewT: 'Your crops grew {t} faster.',
     doneReviewT: 'You reviewed {n} words!', doneReviewD: '{r}/{n} correct. Correct words come back later next time.',
     donePracticeT: 'Practice finished!', donePracticeD: '{r}/{n} correct.', coinsWon: '+{n} coins', back: 'Back to the farm',
@@ -327,6 +327,7 @@
   }
   var ICON = {
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>',
     speak: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
     coin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#FFC531" stroke="#B37A00" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#E0A100" stroke-width="1.4"/><path d="M10.5 9.5h2.2a1.6 1.6 0 0 1 0 3.2h-2.2V8.5v7" fill="none" stroke="#9A6A00" stroke-width="1.5" stroke-linecap="round"/></svg>',
     book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>',
@@ -3945,6 +3946,88 @@
     ]));
     openDlg();
   }
+  /* ---------- speaking: say the word into the microphone; the browser's own (free) speech recognition gives a 1–10 score ----------
+     It tells whether the computer understood the word, not a full pronunciation grade. Opera and Firefox have no working
+     recognition, so there the speaking step is simply left out. */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var canSay = !!SR && !/OPR\/|Opera|OPT\/|Firefox|FxiOS/.test(navigator.userAgent), sayOff = false, sayRec = null, SAY_PASS = 8, SAY_COINS = 5;
+  var NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+  function hush() {   // stop the word audio so the microphone does not hear the game
+    recSeq++; if (recSrc) { try { recSrc.stop(); } catch (e) {} recSrc = null; }
+    if (elA) { try { elA.pause(); } catch (e) {} }
+    if (canTTS) { try { speechSynthesis.cancel(); } catch (e) {} }
+  }
+  function sayNorm(x) {
+    return String(x || '').toLowerCase().replace(/[’‘`]/g, "'").replace(/\b(\d{1,2})\b/g, function (m, d) { return NUMW[+d] || m; })
+      .replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function editDist(a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) d[i] = [i];
+    for (j = 1; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  }
+  /* the computer's best guess is the word: 7 + up to 3 for how sure it was; the word only among its other guesses: 7;
+     something else: by how close the spelling of what it heard is */
+  function sayScore(target, alts) {
+    var tg = sayNorm(target), best = 1;
+    alts.forEach(function (a, i) {
+      var tx = sayNorm(a.text), c = a.conf > 0 && a.conf <= 1 ? a.conf : .8, sc;
+      var exact = tx === tg || ((' ' + tx + ' ').indexOf(' ' + tg + ' ') >= 0 && tx.split(' ').length <= tg.split(' ').length + 2);
+      if (exact) sc = i === 0 ? 7 + 3 * c : 7;
+      else sc = (1 - editDist(tx, tg) / Math.max(tx.length, tg.length, 1)) * (i === 0 ? 8 : 7);
+      if (sc > best) best = sc;
+    });
+    return { n: Math.max(1, Math.min(10, Math.round(best))), heard: alts.length ? String(alts[0].text).trim() : '' };
+  }
+  function listenOnce(done) {   // one try: done({ alts: [{ text, conf }] }) or done({ err })
+    var r, fin = false, tm;
+    try { r = new SR(); } catch (e) { done({ err: 'not-allowed' }); return; }
+    function end(x) { if (fin) return; fin = true; clearTimeout(tm); sayRec = null; try { r.abort(); } catch (e) {} done(x); }
+    r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
+    r.onresult = function (e) { var res = e.results[0], alts = []; for (var i = 0; i < res.length; i++) alts.push({ text: res[i].transcript, conf: res[i].confidence }); end({ alts: alts }); };
+    r.onerror = function (e) { end({ err: e.error || 'error' }); };
+    r.onend = function () { end({ err: 'no-speech' }); };
+    tm = setTimeout(function () { end({ err: 'no-speech' }); }, 9000);
+    sayRec = r;
+    try { r.start(); } catch (e) { end({ err: 'error' }); }
+  }
+  function sayable(w) { return /^[A-Za-z' -]{2,22}$/.test(w.en) && w.en.split(/[ -]+/).length <= 3; }
+  function askSay(item) {
+    var w = item.w, myQ = Q, fb = h('div', { 'aria-live': 'polite' }), over = false, on = false;
+    var micTx = h('span', { 'class': 'mic-tx', text: t('sayGo') }), score = h('div', { 'class': 'say-score', hidden: true });
+    var skipBtn = h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('saySkip'), onclick: function () {
+      if (over) return; over = true; if (sayRec) { try { sayRec.abort(); } catch (e) {} }
+      Q.done = Math.min(Q.total, Q.done + 1); nextStep();
+    } });
+    var micBtn = h('button', { type: 'button', 'class': 'mic-btn', 'aria-label': t('sayGo') + ': ' + w.en, html: ICON.mic, onclick: function () {
+      if (on || over) return; on = true; hush();
+      micBtn.classList.add('on'); micTx.textContent = t('sayListening'); fb.textContent = '';
+      listenOnce(function (res) {
+        on = false; micBtn.classList.remove('on'); micTx.textContent = t('sayGo');
+        if (Q !== myQ || over) return;
+        if (res.err) {
+          var hard = { 'not-allowed': 'sayNoMic', 'service-not-allowed': 'sayNoMic', 'audio-capture': 'sayNoMic', network: 'sayNoNet', 'language-not-supported': 'sayNoMic' }[res.err];
+          if (hard) { sayOff = true; micBtn.disabled = true; skipBtn.className = 'btn btn-primary'; fb.appendChild(h('p', { 'class': 'feedback no', text: t(hard) })); skipBtn.focus({ preventScroll: true }); }
+          else if (res.err !== 'aborted') fb.appendChild(h('p', { 'class': 'feedback no', text: t('sayNone') }));
+          return;
+        }
+        var sc = sayScore(w.en, res.alts), ok = sc.n >= SAY_PASS;
+        score.hidden = false; score.className = 'say-score ' + (ok ? 'ok' : 'no'); score.textContent = t('sayScore', { n: sc.n });
+        fb.appendChild(h('p', { 'class': 'feedback ' + (ok ? 'ok' : 'no') }, [ok ? t('sayPass', { c: SAY_COINS }) : t('sayAgain'), sc.heard ? h('small', { text: t('sayHeard', { w: sc.heard }) }) : null]));
+        if (ok) {
+          over = true; sfx('right'); micBtn.disabled = true; skipBtn.hidden = true;
+          Q.done = Math.min(Q.total, Q.done + 1); Q.coins += SAY_COINS; me.pearls = (me.pearls || 0) + SAY_COINS; statsDirty = true; addXP(2);
+          var bar = dlg.querySelector('.progress i'); if (bar) bar.style.width = Math.round(100 * Q.done / Q.total) + '%';
+          setTimeout(function () { if (Q === myQ) nextStep(); }, 1500);
+        } else { sfx('wrong'); setTimeout(function () { if (Q === myQ && !on) speak(w.en); }, 500); }
+      });
+    } });
+    qframe([h('div', { 'class': 'q' }, [h('p', { 'class': 'ask', text: t('askSay') }), h('p', { 'class': 'prompt' }, [w.en, ' ', speakBtn(w.en)]), h('p', { 'class': 'say-vi', text: w.vi })]),
+      h('div', { 'class': 'say-box' }, [micBtn, micTx, score]), fb, h('div', { 'class': 'next-row' }, [skipBtn])]);
+    speak(w.en);
+  }
   function startReview(words, kind, tp, daily) {
     if (!words.length) return;
     var queue = words.map(function (w) {
@@ -3953,6 +4036,11 @@
       var types = ['meaning', 'word']; if (canSpeak) types.push('listen'); if (spellable(w)) types.push('spell');
       return { w: w, type: types[Math.floor(Math.random() * types.length)] };
     });
+    if (canSay && !sayOff) {   // one or two "say it out loud" steps, never the first question
+      shuffle(words.filter(sayable)).slice(0, kind === 'review' ? 2 : 1).forEach(function (w) {
+        queue.splice(1 + Math.floor(Math.random() * queue.length), 0, { w: w, type: 'say' });
+      });
+    }
     warm(words);
     Q = { mode: kind, daily: !!daily, title: daily ? t('dailyT') : kind === 'review' ? t('reviewTitle') : t('practiceTitle', { topic: tp ? topicName(tp) : '' }), words: words, queue: queue, done: 0, total: queue.length, right: 0, coins: 0, answered: 0, boost: 0 };
     openDlg(); nextStep();
@@ -3969,6 +4057,7 @@
     ].concat(kids)));
   }
   function quit() {
+    if (sayRec) { try { sayRec.abort(); } catch (e) {} }
     Q = null; closeDlg(); flush(); refreshHud(); canvas.focus({ preventScroll: true });
   }
   function askQuit() {   // half-way through: ask before closing (answers so far are already saved)
@@ -3984,7 +4073,8 @@
     if (!Q) return;
     if (!Q.queue.length) return finish();
     var item = Q.queue.shift();
-    ({ meaning: askMeaning, word: askWord, listen: askListen, spell: askSpell, pic: askPic })[item.type](item);
+    if (item.type === 'say' && sayOff) { Q.done = Math.min(Q.total, Q.done + 1); return nextStep(); }   // the microphone did not work earlier: leave the rest out
+    ({ say: askSay, meaning: askMeaning, word: askWord, listen: askListen, spell: askSpell, pic: askPic })[item.type](item);
   }
   function choiceQuestion(item, ask, prompt, options, correct, label) {
     var fb = h('div', { 'aria-live': 'polite' });

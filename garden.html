@@ -574,6 +574,19 @@
     .quit-ask p{margin:0 0 .6rem;font-weight:700}
     #game input[type=text],dialog input[type=text],.rename input{font-size:16px}   /* 16px or more: iPhone does not zoom in when typing */
     .dirc .dir-tx b{font-weight:700}
+    /* speaking step */
+    .say-vi{margin:.25rem 0 0;color:#5A6B60;font-weight:600}
+    .say-box{display:flex;flex-direction:column;align-items:center;gap:.45rem;margin:.3rem 0 .9rem}
+    .mic-btn{width:92px;height:92px;border-radius:50%;border:0;background:#1A7D3D;color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 0 #0F5A2B}
+    .mic-btn svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .mic-btn.on{background:#D9534F;box-shadow:0 4px 0 #A33A36;animation:micp 1s ease-in-out infinite}
+    .mic-btn:disabled{opacity:.45;cursor:default;animation:none}
+    @keyframes micp{50%{transform:scale(1.08)}}
+    @media (prefers-reduced-motion:reduce){.mic-btn.on{animation:none}}
+    .mic-tx{font-weight:700;color:#3B5B45}
+    .say-score{font:800 2rem/1 "Bricolage Grotesque",system-ui,sans-serif;padding:.35rem 1rem;border-radius:14px}
+    .say-score.ok{background:#D7EEDD;color:#1A7D3D}
+    .say-score.no{background:#FDE2E1;color:#B3261E}
   </style>
 </head>
 <body class="farm-page">
@@ -645,6 +658,6 @@
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
   <script src="farm-art.js?v=20261222a" defer></script>
-  <script src="garden.js?v=20261223b" defer></script>
+  <script src="garden.js?v=20261223c" defer></script>
 </body>
 </html>
