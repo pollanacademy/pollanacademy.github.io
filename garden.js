@@ -3,7 +3,7 @@
    Crops grow in game time (1 game hour = 1 real minute), cook them into dishes at the restaurant, raise animals,
    and review learnt words when they are due (1, 3, 7, 14… days); correct answers make crops grow faster.
    The notice board has the leaderboard and how to play. Progress is saved to the logged-in account
-   (up to 6 players per account). The world art is in farm-art.js, the word list in words.js. */
+   (one character per account, which can be renamed in Settings). The world art is in farm-art.js, the word list in words.js. */
 (function () {
   'use strict';
 
@@ -19,14 +19,14 @@
     mapLabel: 'Bản đồ nông trại. Dùng cần điều khiển, phím mũi tên hoặc WASD để đi, phím E hoặc nút lớn để làm việc.',
     loading: 'Đang tải nông trại…', loadingP: 'Đang tải… {n}%', coins: 'xu', words: 'từ đã học', streak: 'ngày liên tiếp', day: 'Ngày {d} · {t}',
     gateT: 'Nông trại từ vựng Pollan', gateD: 'Trồng cây, nuôi thú, mở khóa từ mới từ A1 đến C2 và ôn lại đúng lúc để nhớ lâu hơn.',
-    gateNote: 'Đăng nhập bằng tài khoản của trung tâm để chơi. Một tài khoản có thể có tối đa 6 người chơi.', gateBtn: 'Đăng nhập để chơi',
+    gateNote: 'Đăng nhập bằng tài khoản của trung tâm để chơi. Mỗi tài khoản có một nhân vật.', gateBtn: 'Đăng nhập để chơi',
     waitT: 'Tài khoản đang chờ duyệt', waitD: 'Trung tâm sẽ duyệt tài khoản của bạn sớm. Sau khi được duyệt, bạn có thể vào nông trại.',
     errT: 'Chưa tải được nông trại', errD: 'Kiểm tra kết nối mạng rồi thử lại.', retry: 'Thử lại',
-    whoT: 'Ai đang chơi?', whoD: 'Chọn tên của bạn. Mỗi người chơi có nông trại riêng.', whoFirst: 'Nhập tên người chơi đầu tiên (ví dụ tên của bé).',
-    namePh: 'Tên người chơi', add: 'Thêm người chơi', edit: 'Sửa danh sách', editDone: 'Xong', del: 'Xoá {name}',
-    delAsk: 'Xoá người chơi “{name}” và cả nông trại của bạn ấy? Không thể hoàn tác.', full: 'Mỗi tài khoản có tối đa 6 người chơi.',
+    whoT: 'Đặt tên nhân vật', whoFirst: 'Mỗi tài khoản có một nhân vật. Bạn có thể đổi tên sau trong Cài đặt.',
+    namePh: 'Tên nhân vật', add: 'Bắt đầu chơi', nameL: 'Tên nhân vật', rename: 'Lưu tên', renamed: 'Đã đổi tên thành {name}', nameBad: 'Tên dài từ 1 đến 30 ký tự.',
+    full: 'Mỗi tài khoản chỉ có một nhân vật.', bFull: 'Phóng to', bFullL: 'Toàn màn hình', bFullOff: 'Thu nhỏ', bFullOffL: 'Thoát toàn màn hình',
     saveErr: 'Chưa lưu được, đang thử lại…', langAria: 'Đổi ngôn ngữ giao diện',
-    bBook: 'Sổ từ', bBoard: 'Bảng tin', bBag: 'Túi đồ', bMap: 'Bản đồ', bReview: 'Ôn từ', bReviewL: 'Ôn từ đến hạn', bSet: 'Cài đặt', switchP: 'Đổi người chơi',
+    bBook: 'Sổ từ', bBoard: 'Bảng tin', bBag: 'Túi đồ', bMap: 'Bản đồ', bReview: 'Ôn từ', bReviewL: 'Ôn từ đến hạn', bSet: 'Cài đặt',
     hintTouch: 'Kéo cần điều khiển để đi · chạm để đến', hintKeys: 'Phím mũi tên hoặc WASD để đi · E để làm',
     aSign: 'Sổ từ vựng', aLocked: 'Khu đang khóa', aBuyPlot: 'Mua ô đất', aPlant: 'Gieo hạt', aGrowing: '{crop} đang lớn', aLeft: 'còn {t}',
     aHarvest: 'Thu hoạch', aShop: 'Shop Hạt Giống', aBarn: 'Chuồng trại', aBoard: 'Bảng Tin', aRest: 'Nhà Hàng', aHouse: 'Nhà của bạn', aCollect: 'Thu {p}', aVisiting: 'Đang thăm',
@@ -71,14 +71,14 @@
     mapLabel: 'Farm map. Use the joystick, the arrow keys or WASD to walk, the E key or the big button to act.',
     loading: 'Loading the farm…', loadingP: 'Loading… {n}%', coins: 'coins', words: 'words learnt', streak: 'day streak', day: 'Day {d} · {t}',
     gateT: 'Pollan word farm', gateD: 'Grow crops, raise animals, unlock new words from A1 to C2 and review them at the right time so they stick.',
-    gateNote: 'Log in with your centre account to play. One account can have up to 6 players.', gateBtn: 'Log in to play',
+    gateNote: 'Log in with your centre account to play. Each account has one character.', gateBtn: 'Log in to play',
     waitT: 'Your account is waiting for approval', waitD: 'The centre will approve your account soon. After that you can play the word farm.',
     errT: 'Could not load the farm', errD: 'Check your connection and try again.', retry: 'Try again',
-    whoT: 'Who is playing?', whoD: 'Pick your name. Every player has their own farm.', whoFirst: 'Type the first player\'s name (for example your child\'s name).',
-    namePh: 'Player name', add: 'Add player', edit: 'Edit list', editDone: 'Done', del: 'Remove {name}',
-    delAsk: 'Remove the player “{name}” and their whole farm? This cannot be undone.', full: 'An account can have up to 6 players.',
+    whoT: 'Name your character', whoFirst: 'Each account has one character. You can change the name later in Settings.',
+    namePh: 'Character name', add: 'Start playing', nameL: 'Character name', rename: 'Save name', renamed: 'Name changed to {name}', nameBad: 'The name must be 1 to 30 characters.',
+    full: 'Each account has only one character.', bFull: 'Full', bFullL: 'Full screen', bFullOff: 'Exit', bFullOffL: 'Exit full screen',
     saveErr: 'Not saved yet, trying again…', langAria: 'Change the interface language',
-    bBook: 'Words', bBoard: 'Board', bBag: 'Bag', bMap: 'Map', bReview: 'Review', bReviewL: 'Review due words', bSet: 'Settings', switchP: 'Change player',
+    bBook: 'Words', bBoard: 'Board', bBag: 'Bag', bMap: 'Map', bReview: 'Review', bReviewL: 'Review due words', bSet: 'Settings',
     hintTouch: 'Drag the joystick to walk · tap to go', hintKeys: 'Arrow keys or WASD to walk · E to act',
     aSign: 'Word book', aLocked: 'Area locked', aBuyPlot: 'Buy this plot', aPlant: 'Sow seeds', aGrowing: '{crop} growing', aLeft: '{t} left',
     aHarvest: 'Harvest', aShop: 'Seed shop', aBarn: 'Barn', aBoard: 'Notice board', aRest: 'Restaurant', aHouse: 'Your house', aCollect: 'Collect {p}', aVisiting: 'Visiting',
@@ -218,6 +218,8 @@
     trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>',
     bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
     map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>',
+    expand: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    shrink: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
     clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#FFF3C4" stroke="#B37A00" stroke-width="1.6"/><path d="M12 7v5l3.5 2" fill="none" stroke="#7A5200" stroke-width="1.8" stroke-linecap="round"/></svg>',
     sprout: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/></svg>',
     can: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h10v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M15 12l5-4M8 10V7a2 2 0 0 1 4 0v3"/></svg>'
@@ -979,7 +981,7 @@
 
   /* ---------- heads-up display ---------- */
   var overlay = h('div', { 'class': 'overlay', hidden: true });
-  var hudCoinsEl, hudWordsEl, hudStreakEl, clockEl, langBtn, meBtn, mapBtn, reviewBtn, reviewBadge, actBtn, questBtn, visitBar, saveNoteEl, gbtnsEl, joyEl, joyKnob, hudEls = [];
+  var fullBtn, hudCoinsEl, hudWordsEl, hudStreakEl, clockEl, langBtn, meBtn, mapBtn, reviewBtn, reviewBadge, actBtn, questBtn, visitBar, saveNoteEl, gbtnsEl, joyEl, joyKnob, hudEls = [];
   function setOverview(on) { overview = on; zoomTarget = on ? fitZoom() : baseZoom; if (mapBtn) mapBtn.setAttribute('aria-pressed', String(on)); }
   function gbtn(icon, label, onclick, aria) { return h('button', { type: 'button', 'class': 'gbtn', 'aria-label': aria || null, onclick: onclick, html: icon + '<span>' + label + '</span>' }); }
   function buildHud() {
@@ -992,7 +994,8 @@
     langBtn = h('button', { type: 'button', 'class': 'pill lang', 'aria-label': t('langAria'), onclick: function () { setLang(lang === 'en' ? 'vi' : 'en'); },
       html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>VN</span><span' + (lang === 'en' ? ' class="on"' : '') + '>EN</span>' });
     mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false');
-    var tr = h('div', { 'class': 'hud hud-tr' }, [langBtn, mapBtn]);
+    fullBtn = gbtn(ICON.expand, t('bFull'), function () { setFull(!isFull()); }, t('bFullL')); fullBtn.setAttribute('aria-pressed', 'false');
+    var tr = h('div', { 'class': 'hud hud-tr' }, [langBtn, mapBtn, fullBtn]);
     reviewBtn = gbtn(ICON.can, t('bReview'), function () { var d = dueAll(); if (d.length) startReview(d.slice(0, 15), 'review'); }, t('bReviewL'));
     reviewBadge = h('b', { 'class': 'badge' }); reviewBtn.appendChild(reviewBadge);
     actBtn = h('button', { type: 'button', 'class': 'act idle', onclick: function () { act(near); } });
@@ -1030,6 +1033,29 @@
     joyKnob.style.transform = 'translate(' + Math.round(dx) + 'px,' + Math.round(dy) + 'px)';
   }
   function joyEnd(e) { if (!joy || (e && e.pointerId !== joy.id)) return; joy = null; joyKnob.style.transform = ''; }
+  /* full screen: the browser's own full screen where it exists, and always hide the site header
+     (iPhone Safari has no full screen for pages, so there the game just fills the window) */
+  function fsEl() { return doc.fullscreenElement || doc.webkitFullscreenElement || null; }
+  function isFull() { return doc.body.classList.contains('farm-full'); }
+  function quiet(pr) { if (pr && pr.catch) pr.catch(function () {}); }
+  function setFull(on) {
+    doc.body.classList.toggle('farm-full', on);
+    var de = doc.documentElement;
+    try {
+      if (on && !fsEl()) { var rq = de.requestFullscreen || de.webkitRequestFullscreen; if (rq) quiet(rq.call(de)); }
+      if (!on && fsEl()) { var ex = doc.exitFullscreen || doc.webkitExitFullscreen; if (ex) quiet(ex.call(doc)); }
+    } catch (e) {}
+    showFull();
+  }
+  function showFull() {
+    var on = isFull();
+    fullBtn.innerHTML = (on ? ICON.shrink : ICON.expand) + '<span>' + t(on ? 'bFullOff' : 'bFull') + '</span>';
+    fullBtn.setAttribute('aria-label', t(on ? 'bFullOffL' : 'bFullL')); fullBtn.setAttribute('aria-pressed', String(on));
+  }
+  var wasFs = false;
+  function fsChange() { var now = !!fsEl(); if (wasFs && !now && isFull()) { doc.body.classList.remove('farm-full'); showFull(); } wasFs = now; }
+  doc.addEventListener('fullscreenchange', fsChange); doc.addEventListener('webkitfullscreenchange', fsChange);
+  doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isFull() && !fsEl() && !busy()) setFull(false); });
   function resetInput() { keys = {}; stick = null; joyEnd(); }
   function showHud(on) { hudEls.forEach(function (el) { el.hidden = !on; }); joyEl.hidden = !on || !touchy; if (!on) questBtn.hidden = true; }
   function setAct(d) {
@@ -1299,7 +1325,24 @@
       body.appendChild(toggleRow(t('sound'), soundOn, function (v) { soundOn = v; setPref('sound', v); if (v) sfx('coin'); }));
       body.appendChild(toggleRow(t('motion'), calm, function (v) { calm = v; setPref('calm', v); }));
       body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;margin:1rem 0 .6rem', text: t('tabHow'), onclick: function () { openBoard('how'); } }));
-      if (mode === 'play') body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%', text: t('switchP'), onclick: function () { closePanel(); flush(); showWho(); } }));
+      if (mode === 'play') {
+        var nameIn = h('input', { type: 'text', maxlength: '30', id: 'rename-in', autocomplete: 'off' }), nErr = h('p', { 'class': 'err', role: 'alert', hidden: true });
+        nameIn.value = me.name;
+        var saveB = h('button', { type: 'submit', 'class': 'gbuy blue', text: t('rename') });
+        body.appendChild(h('form', { 'class': 'rename', onsubmit: function (e) {
+          e.preventDefault();
+          var name = nameIn.value.trim();
+          if (!name || name.length > 30) { nErr.textContent = t('nameBad'); nErr.hidden = false; return; }
+          if (name === me.name) return;
+          saveB.disabled = true; nErr.hidden = true;
+          sb.from('word_players').update({ name: name }).eq('id', me.id).then(function (r) {
+            saveB.disabled = false;
+            if (r.error) { nErr.textContent = t('saveErr'); nErr.hidden = false; return; }
+            me.name = name; rankCache = null; refreshHud(); toast(t('renamed', { name: name })); sfx('coin');
+            var sub = panel.querySelector('.pn-head .sub'); if (sub) sub.textContent = '  · ' + name;
+          }, function () { saveB.disabled = false; nErr.textContent = t('saveErr'); nErr.hidden = false; });
+        } }, [h('label', { 'for': 'rename-in', text: t('nameL') }), h('div', { 'class': 'add-row' }, [nameIn, saveB]), nErr]));
+      }
     });
   }
 
@@ -1314,41 +1357,30 @@
     toDemo(); if (title !== t('loading')) setLoad(100);
     showOverlay([h('section', { 'class': 'card' }, [h('h2', { text: title }), text ? h('p', { text: text }) : null, retry ? h('button', { 'class': 'btn btn-primary', type: 'button', text: t('retry'), onclick: function () { location.reload(); } }) : null])]);
   }
+  /* each account has one character: the first time, ask for its name */
   function showWho() {
     toDemo(); setLoad(100);
-    var editing = false, err = h('p', { 'class': 'err', role: 'alert', hidden: true }), list = h('ul', { 'class': 'chips' });
+    var err = h('p', { 'class': 'err', role: 'alert', hidden: true });
     var input = h('input', { type: 'text', maxlength: '30', placeholder: t('namePh'), 'aria-label': t('namePh'), autocomplete: 'off' });
     var addBtn = h('button', { 'class': 'btn btn-primary', type: 'submit', text: t('add') });
     var form = h('form', { 'class': 'add-row', onsubmit: function (e) {
       e.preventDefault();
       var name = input.value.trim(); if (!name) { input.focus(); return; }
-      if (players.length >= 6) { err.textContent = t('full'); err.hidden = false; return; }
       addBtn.disabled = true; err.hidden = true;
       sb.from('word_players').insert({ name: name }).select('*').single().then(function (r) {
         addBtn.disabled = false;
-        if (r.error || !r.data) { err.textContent = /too many/.test((r.error && r.error.message) || '') ? t('full') : t('saveErr'); err.hidden = false; return; }
-        players.push(r.data); input.value = ''; choose(r.data);
+        if (r.error || !r.data) {
+          if (!/too many/.test((r.error && r.error.message) || '')) { err.textContent = t('saveErr'); err.hidden = false; return; }
+          // the account already has its character (made on another device): open it
+          return sb.from('word_players').select('id,name,pearls,streak,last_play,created_at,farm').order('created_at').limit(1).then(function (pr) {
+            if (pr.data && pr.data[0]) choose(pr.data[0]); else { err.textContent = t('full'); err.hidden = false; }
+          });
+        }
+        players = [r.data]; choose(r.data);
       }, function () { addBtn.disabled = false; err.textContent = t('saveErr'); err.hidden = false; });
     } }, [input, addBtn]);
-    var editBtn = h('button', { 'class': 'btn btn-ghost', type: 'button', style: 'margin-top:1rem', onclick: function () { editing = !editing; drawList(); } });
-    function drawList() {
-      list.textContent = '';
-      players.forEach(function (p) {
-        list.appendChild(h('li', null, [h('button', { type: 'button', 'class': 'chip', 'aria-label': editing ? t('del', { name: p.name }) : null, onclick: function () {
-          if (!editing) return choose(p);
-          if (!confirm(t('delAsk', { name: p.name }))) return;
-          sb.from('word_players').delete().eq('id', p.id).then(function (r) {
-            if (r.error) { err.textContent = t('saveErr'); err.hidden = false; return; }
-            players = players.filter(function (x) { return x.id !== p.id; }); drawList();
-          });
-        } }, [avatar(p.name), p.name, editing ? h('span', { 'aria-hidden': 'true', style: 'color:#B3261E;font-size:1.2rem;margin-left:.2rem', text: '×' }) : null])]));
-      });
-      editBtn.hidden = !players.length; editBtn.textContent = editing ? t('editDone') : t('edit');
-      form.hidden = players.length >= 6;
-    }
-    showOverlay([h('section', { 'class': 'card' }, [h('h2', { text: t('whoT') }), h('p', { text: players.length ? t('whoD') : t('whoFirst') }), list, form, err, editBtn])]);
-    drawList();
-    if (!players.length) input.focus();
+    showOverlay([h('section', { 'class': 'card' }, [h('h2', { text: t('whoT') }), h('p', { text: t('whoFirst') }), form, err])]);
+    input.focus();
   }
   function choose(p) {
     me = p; farm = null; prog = {};
@@ -1628,7 +1660,7 @@
         setLoad(90);
         players = pr.data || [];
         var want = null; try { want = localStorage.getItem('pollan-farm-player') || localStorage.getItem('pollan-garden-player'); } catch (e) {}
-        var p = players.filter(function (x) { return x.id === want; })[0] || (players.length === 1 ? players[0] : null);
+        var p = players.filter(function (x) { return x.id === want; })[0] || players[0] || null;   // one character per account
         if (p) choose(p); else showWho();
       });
     });
