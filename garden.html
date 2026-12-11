@@ -13,6 +13,12 @@
   <meta name="theme-color" content="#153F27">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="favicon.png">
+  <!-- "Add to Home Screen" opens the farm as a full-screen app (iPhone Safari cannot make a page full screen) -->
+  <link rel="manifest" href="farm.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Nông trại Pollan">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap">
@@ -23,6 +29,10 @@
     :root{--forest:#153F27;--leaf:#1A7D3D;--sprout:#5DAE72;--mint:#D7EEDD;--mist:#EAF4EC;--ink:#1D2B22;--muted:#4C5E52}
     *{box-sizing:border-box}
     html,body{margin:0}
+    html{touch-action:manipulation}   /* no double-tap zoom on this page */
+    .unzoom{position:fixed;left:0;top:0;z-index:100;transform-origin:0 0;display:inline-flex;align-items:center;gap:.4rem;min-height:48px;padding:.5rem 1.1rem;border-radius:999px;border:2px solid #fff;background:#153F27;color:#fff;font:700 1rem/1.2 "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);white-space:nowrap}
+    .unzoom svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+    .unzoom[hidden]{display:none}
     body{font-family:"Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);background:var(--mist);line-height:1.5;-webkit-text-size-adjust:100%}
     /* the same header as the rest of the site: menu links, language, log in (menu button on phones) */
     .site-header{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--mint)}
@@ -410,6 +420,6 @@
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
   <script src="farm-art.js?v=20261212c" defer></script>
-  <script src="garden.js?v=20261212g" defer></script>
+  <script src="garden.js?v=20261212h" defer></script>
 </body>
 </html>

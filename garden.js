@@ -81,6 +81,10 @@
     bReport: 'Báo cáo', bReportL: 'Báo cáo học tập cho giáo viên', reportT: 'Báo cáo học tập', reportSub: 'Nông trại từ vựng Pollan', rName: 'Học sinh', rDate: 'Ngày',
     rZone: 'Đang học', rWords: 'Từ đã học', rAcc: 'Độ chính xác', rStreak: 'Chuỗi ngày', rSure: 'Đã thuộc', rAnswers: '{r}/{n} câu đúng', rNoAcc: 'chưa có câu trả lời',
     rMissed: '10 từ hay sai nhất', rNoMiss: 'Chưa có từ nào trả lời sai. Giỏi lắm!', rTimes: 'sai {n} lần', rShot: 'Chụp màn hình báo cáo này và gửi cho giáo viên.',
+    unzoom: 'Về cỡ bình thường', fsT: 'Chơi toàn màn hình trên iPhone',
+    fsD: 'Safari trên iPhone không cho trang web phóng to hết màn hình, nên thanh địa chỉ vẫn còn. Muốn chơi toàn màn hình thì thêm nông trại vào màn hình chính:',
+    fsSteps: ['Bấm nút Chia sẻ (ô vuông có mũi tên lên) trên thanh của Safari.', 'Kéo xuống, chọn “Thêm vào MH chính” (Add to Home Screen), rồi bấm “Thêm”.', 'Mở nông trại bằng biểu tượng Pollan mới trên màn hình chính: game sẽ chiếm cả màn hình.'],
+    fsNote: 'Lần đầu mở từ biểu tượng, bạn đăng nhập lại 1 lần rồi vào Nông trại từ menu. Xoay ngang điện thoại để thấy rộng hơn.', fsOk: 'Đã hiểu',
     min: '{n} phút', hr: '{n} giờ', hrmin: '{h} giờ {m} phút', labelShop: 'Shop Hạt Giống', labelBarn: 'Chuồng', labelBoard: 'Bảng Tin', labelHouse: 'Nhà', labelRest: 'Nhà Hàng'
   };
   var EN = {
@@ -149,6 +153,10 @@
     bReport: 'Report', bReportL: 'Learning report for the teacher', reportT: 'Learning report', reportSub: 'Pollan word farm', rName: 'Student', rDate: 'Date',
     rZone: 'Level', rWords: 'Words learnt', rAcc: 'Accuracy', rStreak: 'Day streak', rSure: 'Known well', rAnswers: '{r}/{n} correct', rNoAcc: 'no answers yet',
     rMissed: 'The 10 most-missed words', rNoMiss: 'No wrong answers yet. Great work!', rTimes: 'missed {n}×', rShot: 'Take a screenshot of this report and send it to your teacher.',
+    unzoom: 'Back to normal size', fsT: 'Full screen on iPhone',
+    fsD: 'Safari on iPhone does not let a web page fill the whole screen, so the address bar stays. To play full screen, add the farm to your Home Screen:',
+    fsSteps: ['Tap the Share button (a square with an arrow pointing up) in Safari\'s bar.', 'Scroll down, choose “Add to Home Screen”, then tap “Add”.', 'Open the farm from the new Pollan icon on your Home Screen: the game fills the whole screen.'],
+    fsNote: 'The first time you open it from the icon, log in once more, then open the farm from the menu. Turn your phone sideways to see more.', fsOk: 'Got it',
     min: '{n} min', hr: '{n} h', hrmin: '{h} h {m} min', labelShop: 'Seed shop', labelBarn: 'Barn', labelBoard: 'Notice board', labelHouse: 'Home', labelRest: 'Restaurant'
   };
   var EN_STATIC = {
@@ -1344,6 +1352,26 @@
   });
   canvas.addEventListener('pointercancel', function () { stick = null; });
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  /* Safari: pinching or double-tapping the game must not zoom the page (there would be no way back) */
+  ['gesturestart', 'gesturechange'].forEach(function (ev) { game.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
+  game.addEventListener('dblclick', function (e) { e.preventDefault(); });
+  var vv = window.visualViewport, zoomBtn = null;
+  function resetZoom() {   // a short maximum-scale=1 makes Safari zoom back out
+    var m = doc.querySelector('meta[name=viewport]'); if (!m) return;
+    var orig = m.getAttribute('content');
+    m.setAttribute('content', orig + ', maximum-scale=1');
+    setTimeout(function () { m.setAttribute('content', orig); placeZoomBtn(); }, 400);
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function placeZoomBtn() {
+    if (!vv) return;
+    var zoomed = vv.scale > 1.05;
+    if (!zoomBtn) { if (!zoomed) return; zoomBtn = h('button', { type: 'button', 'class': 'unzoom', html: ICON.shrink + '<span>' + t('unzoom') + '</span>', onclick: resetZoom }); doc.body.appendChild(zoomBtn); }
+    zoomBtn.hidden = !zoomed; if (!zoomed) return;
+    var k = 1 / vv.scale, w = zoomBtn.offsetWidth * k;
+    zoomBtn.style.transform = 'translate(' + (vv.offsetLeft + (vv.width - w) / 2) + 'px,' + (vv.offsetTop + 10 * k) + 'px) scale(' + k + ')';
+  }
+  if (vv) { vv.addEventListener('resize', placeZoomBtn); vv.addEventListener('scroll', placeZoomBtn); }
   window.addEventListener('keydown', function (e) {
     if (!live() || busy()) return;
     var tg = e.target || {}, tag = tg.tagName || '';
@@ -1422,8 +1450,21 @@
   function fsEl() { return doc.fullscreenElement || doc.webkitFullscreenElement || null; }
   function isFull() { return doc.body.classList.contains('farm-full'); }
   function quiet(pr) { if (pr && pr.catch) pr.catch(function () {}); }
+  /* iPhone Safari has no full screen for pages: only a Home Screen app fills the screen, so explain how once */
+  var standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  var fsOk = !!(doc.fullscreenEnabled || doc.webkitFullscreenEnabled), fsTold = false;
+  function fsGuide() {
+    openPanel(t('fsT'), null, function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('fsD') }));
+      body.appendChild(h('ol', { 'class': 'how' }, t('fsSteps').map(function (x) { return h('li', { text: x }); })));
+      body.appendChild(h('p', { 'class': 'pn-note', style: 'margin-top:.8rem', text: t('fsNote') }));
+      body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;min-height:48px', text: t('fsOk'), onclick: closePanel }));
+    });
+  }
+  function setFullQuiet() { doc.body.classList.add('farm-full'); showFull(); }
   function setFull(on) {
     doc.body.classList.toggle('farm-full', on);
+    if (on && !fsOk && !standalone && touchy && !fsTold) { fsTold = true; setTimeout(fsGuide, 50); }
     var de = doc.documentElement;
     try {
       if (on && !fsEl()) { var rq = de.requestFullscreen || de.webkitRequestFullscreen; if (rq) quiet(rq.call(de)); }
@@ -1802,6 +1843,7 @@
       player.x = A.spawn.x; player.y = A.spawn.y; player.dir = 'down'; player.path = null; player.then = null;
       cam.x = player.x; cam.y = player.y;
       overlay.hidden = true; showHud(true); gbtnsEl.hidden = false; lastAct = ''; refreshHud();
+      if (standalone && !isFull()) setFullQuiet();   // opened from the Home Screen: fill the screen
       canvas.focus({ preventScroll: true }); setLoad(100);
     }, function () { showMessage(t('errT'), t('errD'), true); });
   }
