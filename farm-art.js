@@ -1115,8 +1115,8 @@
   var PROPS = { round: treeRound(), apple: treeRound('#E0412F'), orange: treeRound('#F28C28'), pine: treePine(), bush: bush(), bushF: bush('#FF6B8A'), bushY: bush('#FFD84D'), stall: stall(), market: marketStall(), rock: rock(true), rockS: rock(false), log: log(), stump: stump(), hay: hay(), crate: crate(), barrel: barrel(), wheelbarrow: wheelbarrow(), scarecrow: scarecrow(), mailbox: mailbox(), woodpile: woodpile(), bench: bench(), picnic: picnic(), stoneWell: stoneWell(), house: house(), barn: barn(), shop: shop(), board: board(), sign: signpost(), lamp: lamp(), well: well(), restaurant: restaurant(), mill: mill(), costume: costumeShop() };
   PROPS.petShop = petShop(); PROPS.school = school(); PROPS.library = library(); PROPS.postOffice = postOffice(); PROPS.questBoard = questBoard(); PROPS.stage = stage();
   PROPS.photo = photoArch('plain'); PROPS.photoXmas = photoArch('xmas'); PROPS.photoTet = photoArch('tet'); PROPS.fishSpot = fishSpot();
-  PROPS.gatePink = lockGate('#F28AB8'); PROPS.gateGreen = lockGate('#3FA34D'); PROPS.gateBlue = lockGate('#4FA3FF'); PROPS.gatePurple = lockGate('#9B6BD6'); PROPS.gateOrange = lockGate('#FF8A3D'); PROPS.gateRed = lockGate('#E2483D'); PROPS.gateYellow = lockGate('#FFC531');
-  PROPS.postPink = levelPost('#F28AB8'); PROPS.postGreen = levelPost('#3FA34D'); PROPS.postBlue = levelPost('#4FA3FF'); PROPS.postPurple = levelPost('#9B6BD6'); PROPS.postOrange = levelPost('#FF8A3D'); PROPS.postRed = levelPost('#E2483D'); PROPS.postYellow = levelPost('#FFC531');
+  PROPS.gateTeal = lockGate('#26B5A0'); PROPS.gatePink = lockGate('#F28AB8'); PROPS.gateGreen = lockGate('#3FA34D'); PROPS.gateBlue = lockGate('#4FA3FF'); PROPS.gatePurple = lockGate('#9B6BD6'); PROPS.gateOrange = lockGate('#FF8A3D'); PROPS.gateRed = lockGate('#E2483D'); PROPS.gateYellow = lockGate('#FFC531');
+  PROPS.postTeal = levelPost('#26B5A0'); PROPS.postPink = levelPost('#F28AB8'); PROPS.postGreen = levelPost('#3FA34D'); PROPS.postBlue = levelPost('#4FA3FF'); PROPS.postPurple = levelPost('#9B6BD6'); PROPS.postOrange = levelPost('#FF8A3D'); PROPS.postRed = levelPost('#E2483D'); PROPS.postYellow = levelPost('#FFC531');
   PROPS.bridgeGate = bridgeGate(); PROPS.flowerBed = flowerBed(); PROPS.troughDouble = troughDouble(); PROPS.mailboxLit = mailboxLit();
 
   /* ---------- the map ---------- */
@@ -1139,14 +1139,14 @@
   var RIVER = { y: 54 * T, h: 2 * T }, BRIDGE = { x: 27 * T + 8, w: 3 * T };
   var POND = { x: 8 * T + 8, y: 23 * T, rx: 54, ry: 36 };
   // a field's area index keeps its plots and crops wherever it stands: -1 the Little Farm, -2 the Grammar Farm, 0-4 Khu 1-5
-  var FIELD_POS = [[5, 3, 'bottom', -1], [16, 3, 'bottom', 0], [35, 3, 'bottom', 1], [48, 3, 'bottom', 2], [5, 42, 'top', 4], [33, 42, 'top', 3], [44, 42, 'top', -2]];
+  var FIELD_POS = [[5, 3, 'bottom', -1], [16, 3, 'bottom', 0], [35, 3, 'bottom', 1], [48, 3, 'bottom', 2], [5, 42, 'top', 5], [19, 42, 'top', 4], [33, 42, 'top', 3], [44, 42, 'top', -2]];   // north: Little, A1, A2, B1 · south: C2, C1, B2, Grammar
   var FIELDS = FIELD_POS.map(function (p, n) {
     var fx = p[0] * T, fy = p[1] * T, fw = 9 * T, fh = 10 * T, gate = p[2], plots = [];
     for (var r = 0; r < 4; r++) for (var c2 = 0; c2 < 4; c2++) plots.push({ x: fx + 10 + c2 * 32, y: fy + 18 + r * 32, w: 28, h: 28 });
     return { area: p[3] != null ? p[3] : n, x: fx, y: fy, w: fw, h: fh, gate: gate, plots: plots, sign: { x: fx + fw / 2 + 30, y: gate === 'bottom' ? fy + fh + 14 : fy - 2 } };
   });
-  var LEVEL_NAME = { '-1': 'Pink', '0': 'Green', '1': 'Blue', '2': 'Purple', '3': 'Orange', '4': 'Red', '-2': 'Yellow' };
-  var LEVEL_COL = { '-1': '#F28AB8', '0': '#3FA34D', '1': '#4FA3FF', '2': '#9B6BD6', '3': '#FF8A3D', '4': '#E2483D', '-2': '#FFC531' };
+  var LEVEL_NAME = { '-1': 'Pink', '0': 'Green', '1': 'Teal', '2': 'Blue', '3': 'Purple', '4': 'Orange', '5': 'Red', '-2': 'Yellow' };
+  var LEVEL_COL = { '-1': '#F28AB8', '0': '#3FA34D', '1': '#26B5A0', '2': '#4FA3FF', '3': '#9B6BD6', '4': '#FF8A3D', '5': '#E2483D', '-2': '#FFC531' };
   var RM = 30 * T, RS0 = 38 * T;   // the tops of the middle and south roads: buildings stand 12px above them, doors down
   var SPOTS = {
     // the town square
@@ -1264,7 +1264,7 @@
   deco('troughDouble', P.x + 70, P.y + 120);
   deco('flowerBed', LB.x + LB.w + 40, RS0 - 10);
   // benches only along the roads
-  [[25 * T + 4, 14 * T + 6], [33 * T, 14 * T + 6], [14 * T + 4, 33 * T + 6], [20 * T, 41 * T + 2], [43 * T + 4, 41 * T + 2]].forEach(function (b) { deco('bench', b[0], b[1]); });
+  [[25 * T + 4, 14 * T + 6], [33 * T, 14 * T + 6], [14 * T + 4, 33 * T + 6], [43 * T + 4, 41 * T + 2]].forEach(function (b) { deco('bench', b[0], b[1]); });
   deco('picnic', POND.x - 30, POND.y + 64);
   PROPS.cafe = cafeSet();
   var CAFE = { x: 37 * T, y: 19 * T + 8 };   // Phúc and Phong's coffee table (they sit on the two chairs)

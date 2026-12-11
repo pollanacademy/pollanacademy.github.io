@@ -36,7 +36,7 @@
     zone: 'Khu {n}', bookT: 'Khu {n}', learned: '{n}/{t} từ đã học', reviewDue: 'Ôn từ đến hạn ({n})', noDue: 'Chưa có từ nào đến hạn ôn trong khu này.',
     practise: 'Luyện', showWords: 'Xem từ', hideWords: 'Ẩn từ', due: '{n} đến hạn', sowToLearn: 'Gieo hạt ở khu này để học từ mới',
     tagNew: 'Mới', tagDue: 'Đến hạn', tagGrow: 'Đang nhớ', tagDone: 'Đã thuộc',
-    lockT: 'Khu {n} đang khóa', lockD: 'Để mở khu này: học ít nhất {need} từ ở Khu {prev}, học các thì ở Nông trại Ngữ pháp, rồi làm bài kiểm tra ở Trường Học. Bạn đã học {have}/{need} từ.',
+    lockT: 'Khu {n} đang khóa', lockD: 'Để mở khu này: học ít nhất {need} từ ở Khu {prev}, học xong ngữ pháp ở Nông trại Ngữ pháp, rồi làm bài kiểm tra ở Trường Học. Bạn đã học {have}/{need} từ.',
     shopT: 'Shop Hạt Giống', shopNote: 'Mua hạt bỏ vào túi rồi gieo vào ô đất trống. Hạt rẻ lớn nhanh, hạt đắt lời nhiều. Bán nông sản cũng ở đây.', profit: 'lời +{n}', price: 'giá {n}', buy: 'Mua',
     lockedCrop: 'Mở khi mở khóa Khu {n}',
     barnT: 'Chuồng trại', barnNote: 'Thú nuôi cho sản phẩm sau mỗi khoảng thời gian. Đi tới con vật trong chuồng để thu.', owned: 'Đang nuôi {n}/8', every: 'mỗi {t}', gives: '{p} +{n} xu',
@@ -45,7 +45,7 @@
     newWordT: '+1 Từ mới', plantNow: 'Trồng cây', allLearned: 'Bạn đã học hết từ ở khu này. Cây vẫn lớn bình thường!', plusWord: '+1 từ',
     restT: 'Nhà Bếp', restNote: 'Nấu nông sản thành món ăn. Mang món đã nấu ra Quầy Đồ Ăn ngay bên cạnh để bán, được nhiều xu hơn bán nông sản.', basketT: 'Giỏ nông sản', basketEmpty: 'Giỏ đang trống. Thu hoạch cây để có nông sản.',
     readyT: 'Món đã nấu', menuT: 'Thực đơn', cook: 'Nấu', sellN: 'Bán {n}', cooked: 'Đã nấu {dish}', sold: 'Đã bán {n} {dish}: +{c} xu', dishLocked: 'Mở ở Khu {n}',
-    boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tabBans: 'Đã chặn', labelPets: 'Tiệm Thú Cưng', labelSchool: 'Trường Học', labelLibrary: 'Thư Viện', labelPost: 'Bưu Điện', labelQuest: 'Bảng Nhiệm Vụ', labelStage: 'Sân Khấu', labelPhoto: 'Góc Chụp Ảnh', labelFish: 'Chỗ Câu Cá', labelBridge: 'Sắp mở', aPets: 'Tiệm Thú Cưng', aSchool: 'Trường Học', aLibrary: 'Thư Viện', aPost: 'Bưu Điện', aQuest: 'Bảng Nhiệm Vụ', aStage: 'Sân Khấu', aPhoto: 'Chụp ảnh', aFish: 'Câu cá', aBridge: 'Cầu sắp mở', subPets: 'Thú cưng đi theo bạn', subSchool: 'Bài kiểm tra lên khu', schFor: 'Mở Khu {n}', schNeed: 'Để mở Khu {n}, bạn cần:', schWords: 'Học {need} từ ở Khu {prev} ({have}/{need})', schGram: 'Học xong các thì ở Nông trại Ngữ pháp ({d}/{t})', schTest: 'Qua bài kiểm tra ở đây: 10 câu từ vựng và ngữ pháp, đúng từ 8 câu', schGo: 'Làm bài kiểm tra', schNotYet: 'Xong 2 bước trên rồi quay lại nhé', schLessons: 'Xem bài học ngữ pháp', schAll: 'Bạn đã mở hết các khu! 🎉', askGramT: 'Chọn từ đúng cho chỗ trống · {t}', qGate: 'Học các thì ở Nông trại Ngữ pháp để mở Khu {n} ({d}/{t})', grGateH: '⭐ Cần học để mở Khu {n}', subLibrary: 'Sổ từ và ôn tập', subLibDue: '{n} từ cần ôn', subPost: 'Thư của bạn', subPostNew: '{n} thư mới', subQuest: 'Nhiệm vụ hôm nay', subQuestDone: '{n} phần thưởng chờ nhận', subStage: 'Thử thách cả trường', subPhoto: 'Lưu một tấm ảnh', subFish: 'Trả lời đúng để câu cá', bridgeSoon: 'Sắp mở! Vùng đất mới bên kia sông đang được xây.', petT: 'Tiệm Thú Cưng', petNote: 'Mua một bạn thú cưng đi theo bạn khắp nông trại. Tên mỗi con là một từ tiếng Anh.', petBuy: 'Mua · {n} xu', petWalk: 'Đi cùng', petWalking: 'Đang đi cùng', petPerkNote: 'Mỗi bạn thú cưng giúp một chút, nhưng chỉ khi đang đi cùng bạn.', petDug: '🐶 Chó đào thêm được! +{k} {crop}', pp_water: 'Tưới cây được thêm +1 xu', pp_dig: 'Thu hoạch: đôi khi đào thêm 1 nông sản', pp_grow: 'Cây lớn nhanh hơn 5%', pp_sell: 'Bán ở Shop Hạt Giống: +5% xu', pp_fish: 'Câu cá thêm 3 lần mỗi ngày', pp_slow: 'Cây héo chậm hơn 25%', petHome: 'Để ở nhà', petBuyQ: 'Mua {name} với {n} xu?', petQuizQ: '“{name}” nghĩa là gì?', petGot: '{name} sẽ đi theo bạn!', petNeed: 'Bạn còn thiếu {n} xu.', libT: 'Thư Viện', libNote: 'Thư viện giữ sổ từ của bạn. Ôn đúng lúc để nhớ lâu.', libLearned: 'Từ đã học', libDue: 'Cần ôn hôm nay', libBook: '📖 Mở Sổ từ', libReview: 'Ôn {n} từ', libNoDue: 'Hôm nay không có từ nào cần ôn. Giỏi lắm!', libGram: '🏫 Ngữ pháp ở Trường Học', postT: 'Bưu Điện', postNote: 'Thư từ Chợ Phiên, phần thưởng nhiệm vụ và lời nhắn của thầy cô.', postEmpty: 'Chưa có thư nào.', postFrom: 'Thư của {name}', postQuest: 'Nhiệm vụ', postMarket: 'Chợ Phiên', postNewMail: '📬 Bạn có thư mới ở Bưu Điện!', mailSend: 'Gửi lời nhắn', mailT: 'Gửi lời nhắn cho {name}', mailPh: 'Viết lời khen hoặc lời nhắn (tối đa 200 chữ)', mailGo: 'Gửi', mailSent: 'Đã gửi lời nhắn cho {name}.', mailErr: 'Chưa gửi được, thử lại sau nhé.', qT: 'Bảng Nhiệm Vụ', qNote: 'Mỗi ngày có 3 nhiệm vụ mới bằng tiếng Anh. Bấm “Dịch” nếu cần.', qTrans: 'Dịch', qHide: 'Ẩn dịch', qClaim: 'Nhận {c} xu', qGot: 'Đã nhận ✓', qReward: '+{c} xu · +{x} XP', qDoneToast: 'Xong nhiệm vụ! Đến Bảng Nhiệm Vụ để nhận thưởng.', qMail: 'Nhiệm vụ “{q}”: +{c} xu', qNew: 'Nhiệm vụ mới mỗi ngày lúc 0 giờ.', stT: 'Sân Khấu', stWeek: 'Thử thách tuần này', stGoal: 'Cả trường cùng học {g} từ mới trong tuần!', stNow: '{w}/{g} từ · {p} bạn đã góp sức', stMine: 'Bạn đã học {n} từ mới tuần này.', stDone: 'Cả trường đã đạt mục tiêu tuần! 🎉', stEvent: 'Sự kiện theo mùa', evXmas: 'Giáng sinh: tuyết rơi trên nông trại, cây thông lớn ở quảng trường và cổng chụp ảnh Giáng sinh.', evTet: 'Tết: hoa mai, hoa đào, đèn lồng đỏ và cổng chụp ảnh Tết.', evMid: 'Trung thu: đèn lồng khắp nông trại.', evHallo: 'Halloween: bí ngô và lá rơi.', evNone: 'Chưa có sự kiện. Sự kiện tiếp theo: Giáng sinh (tháng 12) và Tết.', stLoading: 'Đang tải…', phT: 'Góc Chụp Ảnh', phNote: 'Đứng trước cổng hoa rồi bấm Chụp ảnh. Ảnh sẽ được lưu vào máy của bạn.', phShot: '📷 Chụp ảnh', phSaved: 'Đã lưu ảnh!', phErr: 'Chưa lưu được ảnh trên máy này.', fiT: 'Câu cá', fiNote: 'Trả lời đúng để câu được cá. Mỗi ngày câu tối đa {n} con.', fiListen: 'Nghe và chọn từ đúng', fiSpell: 'Chọn cách viết đúng của “{vi}”', fiCaught: 'Câu được 1 {fish}!', fiMiss: 'Cá chạy mất rồi! Từ đúng là “{w}”.', fiAgain: 'Câu tiếp', fiFull: 'Hôm nay bạn đã câu đủ {n} con. Mai quay lại nhé!', fiWait: 'Chờ {t} rồi câu tiếp nhé.', fiNeed: 'Học vài từ trước rồi hãy câu cá nhé!', fiLeft: 'Còn {n} lượt hôm nay', fishCook: 'Cá', bagFish: 'Cá', labelMarket: 'Chợ Phiên', mkBackB: 'Quay lại Chợ Phiên', aMarket: 'Chợ Phiên', mkSub: 'Mua bán với các bạn', mkNewSub: '{n} món mới', mkAll: 'Tất cả', mkCrops: 'Nông sản', mkDishes: 'Món ăn', mkGoods: 'Sản phẩm từ con vật', mkNote: 'Một kệ chung cho cả trường: món mới nhất ở trên. Mỗi bạn bày bán tối đa 2 món cùng lúc, mỗi món ở trên kệ 24 giờ.', mkMine: 'Bạn đang bán {n}/2', mkSell: 'Bán hàng', mkFull: 'Bạn đã bày đủ 2 món. Gỡ bớt một món hoặc chờ bán xong nhé.', mkEmpty: 'Kệ đang trống. Hãy là người bán đầu tiên!', mkEmptyCat: 'Chưa có món nào loại này.', mkMineTag: 'Của bạn', mkBuy: 'Mua', mkTake: 'Gỡ xuống', mkStaffTake: 'Gỡ', mkBy: 'của {name}', mkLeft: 'còn {t}', mkBuyT: 'Mua hàng', mkBuyQ: 'Mua {n} {item} của {who} với {c} xu?', mkNeed: 'Bạn còn thiếu {n} xu.', mkGone: 'Đã có người mua rồi.', mkOwn: 'Bạn không mua được món của chính mình.', mkErr: 'Chợ đang bận, thử lại sau nhé.', mkOffline: 'Chợ Phiên cần mạng để mở.', mkBought: 'Đã mua {n} {item}: −{c} xu. Hàng đã vào túi.', mkQuizT: 'Câu hỏi nhanh', mkQuizQ: '“{name}” nghĩa là gì?', mkQuizNo: 'Chưa đúng. {name} nghĩa là “{vi}”.', mkQuizAgain: 'Thử lại', mkQuizGo: 'Vẫn mua', mkSellT: 'Bán hàng', mkPick: 'Chọn món trong túi để bán (hạt giống không bán được ở chợ):', mkNothing: 'Túi chưa có nông sản, món ăn hay sản phẩm nào để bán.', mkHave: 'Có {n}', mkQty: 'Số lượng', mkPrice: 'Giá mỗi cái', mkRange: 'Từ {a} đến {b} xu', mkSuggest: 'Giá gợi ý: {n} xu', mkUseSug: 'Dùng giá gợi ý', mkTotal: 'Tổng: {c} xu', mkPost: 'Bày lên kệ', mkListed: 'Đã bày {n} {item} lên kệ Chợ Phiên.', mkNotEnough: 'Trong túi không đủ món này.', mkBadPrice: 'Giá không hợp lệ.', mkBack: 'Đã gỡ xuống: {n} {item} về lại túi.', mkStaffDone: 'Đã gỡ món này. Hàng sẽ về túi người bán.', mkSoldMsg: '{who} đã mua {n} {item} của bạn: +{c} xu', mkExpMsg: 'Sau 24 giờ chưa ai mua {n} {item}: hàng đã về lại túi.', mkRemMsg: 'Thầy cô đã gỡ {n} {item} khỏi Chợ Phiên: hàng đã về lại túi.', mkMailT: '📬 Tin từ Chợ Phiên', bagGoods: 'Sản phẩm từ con vật', animalGot: 'Đúng rồi! +1 {p} vào túi', sellGoodsT: 'Bán sản phẩm từ con vật', labelCostume: 'Tiệm Trang Phục', skSub: 'Mua và mặc trang phục', aCostume: 'Tiệm Trang Phục', skWardT: 'Tủ đồ', skNote: 'Mua trang phục bằng xu kiếm được khi bán nông sản. Mua lần lượt từng bộ. Chỉ bộ đang mặc mới có sức mạnh.', skWardNote: 'Đổi trang phục miễn phí, bất cứ lúc nào. Tên mỗi bộ là một nghề bằng tiếng Anh.', skGoShop: 'Đến Tiệm Trang Phục', skWear: 'Mặc', skWearing: 'Đang mặc', skBuy: 'Mua', skFirst: 'Mua {name} trước', skBuyT: 'Mua trang phục', skBuyQ: 'Mua trang phục {name} với {n} xu?', skNeed: 'Bạn còn thiếu {n} xu. Bán nông sản để có thêm xu nhé.', skQuizT: 'Câu hỏi nhanh', skQuizQ: '{name} nghĩa là gì?', skQuizNo: 'Chưa đúng. {name} nghĩa là “{vi}”. Thử lại nhé!', skGotT: 'Trang phục mới!', skGot: 'Bạn đã mua và đang mặc {name} ({vi})!', skPlay: 'Chơi tiếp', skBackShop: 'Xem tiệm', skWorn: 'Đang mặc: {name}', pkT: 'Sức mạnh trang phục', pkNow: 'Bạn đang mặc {name} ({vi}).', pkNote: 'Chỉ trang phục đang mặc mới có sức mạnh (không cộng dồn). Sức mạnh không bao giờ bỏ qua hay trả lời thay câu hỏi tiếng Anh.', pkAria: 'Sức mạnh trang phục: {p}', pkHintB: 'Gợi ý: chữ cái đầu (1 lần/ngày)', pkGift: '🐉 Rồng vàng tặng bạn 1 hạt {crop} hôm nay!', pkHintLeft: 'Gợi ý hôm nay: còn 1', pkHintUsed: 'Gợi ý hôm nay: đã dùng (mai có lại)', pk_none: 'Không có (trang phục ban đầu)', pk_grow2: 'Củ cải và lúa mì lớn nhanh hơn 10%', pk_dish: 'Món ăn bán ở quầy được thêm 10% xu', pk_seedOff: 'Hạt giống ở Shop Hạt Giống rẻ hơn 10%', pk_wilt: 'Cây chịu khát thêm 1 ngày trong game trước khi héo', pk_walk: 'Đi bộ quanh nông trại nhanh hơn 20%', pk_retry: 'Trả lời sai khi thu hoạch: chỉ chờ 30 giây (thay vì 1 phút)', pk_hint: 'Mỗi ngày 1 gợi ý miễn phí (hiện chữ cái đầu của đáp án)', pk_growAll: 'Mọi cây lớn nhanh hơn 10%', pk_sell: '+10% xu khi bán nông sản', pk_xp: '+15% XP cho mọi việc, và mỗi sáng tặng 1 hạt giống ngẫu nhiên', banMenu: 'Chặn người chơi', banAskQ: 'Chặn {name}? Bạn ấy sẽ không vào Nông trại được.', moreT: 'Thêm', staffB: 'Thầy cô', cefrT: 'Trình độ {c}', cefrNoneT: 'Trình độ: chưa có', youRank: 'Bạn: #{n}', youOut: 'Bạn: chưa có hạng', rkD_level: 'Xếp theo cấp độ trong game (⭐), tính bằng điểm kinh nghiệm XP. Bằng nhau thì ai nhiều xu hơn đứng trước.', rkD_coins: 'Xếp theo số xu đang có.', rkD_words: 'Xếp theo số từ tiếng Anh đã học.', rkD_streak: 'Xếp theo số ngày chơi liên tiếp.', rkD_worth: 'Xếp theo tổng giá trị: xu + ô đất + hạt giống và cây + con vật.', rkU_level: 'XP', rkU_coins: 'xu', rkU_words: 'từ', rkU_streak: 'ngày', rkU_worth: 'xu', banBtn: 'Chặn', unbanBtn: 'Bỏ chặn', banReason: 'Tên không phù hợp', banT: 'Tài khoản này không chơi được Nông trại', banD: 'Thầy cô đã chặn nhân vật “{name}” vì tên không phù hợp. Tài khoản vẫn dùng bình thường cho các phần khác của trang. Hãy nhờ thầy cô mở lại.', banDone: 'Đã chặn “{name}”. Tài khoản này không chơi được Nông trại cho tới khi được bỏ chặn.', banErr: 'Chưa chặn được. Thử lại nhé.', banStaff: 'Không thể chặn thầy cô, admin hoặc chính bạn.', bansEmpty: 'Chưa chặn ai.', unbanDone: 'Đã bỏ chặn. Tên cũ được đổi thành một tên đơn giản; bạn ấy có thể tự đổi tên trong Cài đặt.', banBy: 'Chặn bởi {who} · {d}', banNote: 'Thầy cô: bấm ⋯ ở cuối dòng rồi chọn “Chặn người chơi” nếu tên không phù hợp. Người bị chặn vẫn dùng tài khoản được nhưng không vào Nông trại được.', bansNote: 'Bỏ chặn sẽ đổi tên cũ thành một tên đơn giản.', ipaT: 'Cách phát âm (giọng Anh)', cropsHere: 'Cây trồng được ở khu này', cropsHigher: 'Cần khu cao hơn: {list}', zoneUp: 'từ Khu {n}', notHere: 'Không trồng được ở đây: {list}', noCropHere: 'Hạt trong túi không trồng được ở {area}: {list}. Mua hạt khác ở Shop Hạt Giống nhé.', tWorth: 'Tài sản (cây, ô đất, con vật)', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tLevel: 'Cấp độ', tCoins: 'Xu', lvShort: 'Cấp {n}', cefrNone: 'Chưa có', tStreak: 'Chuỗi ngày',
+    boardT: 'Bảng Tin', tabRank: 'Xếp hạng', tabHow: 'Cách chơi', tabBans: 'Đã chặn', labelPets: 'Tiệm Thú Cưng', labelSchool: 'Trường Học', labelLibrary: 'Thư Viện', labelPost: 'Bưu Điện', labelQuest: 'Bảng Nhiệm Vụ', labelStage: 'Sân Khấu', labelPhoto: 'Góc Chụp Ảnh', labelFish: 'Chỗ Câu Cá', labelBridge: 'Sắp mở', aPets: 'Tiệm Thú Cưng', aSchool: 'Trường Học', aLibrary: 'Thư Viện', aPost: 'Bưu Điện', aQuest: 'Bảng Nhiệm Vụ', aStage: 'Sân Khấu', aPhoto: 'Chụp ảnh', aFish: 'Câu cá', aBridge: 'Cầu sắp mở', subPets: 'Thú cưng đi theo bạn', subSchool: 'Bài kiểm tra lên khu', schFor: 'Mở Khu {n}', schNeed: 'Để mở Khu {n}, bạn cần:', schWords: 'Học {need} từ ở Khu {prev} ({have}/{need})', schGram: 'Học xong các bài ngữ pháp ở Nông trại Ngữ pháp ({d}/{t})', schMore: '… và {n} bài nữa', schTest: 'Qua bài kiểm tra ở đây: {n} câu từ vựng và ngữ pháp, cần đúng {p} câu (80%)', schGo: 'Làm bài kiểm tra', schNotYet: 'Xong 2 bước trên rồi quay lại nhé', schLessons: 'Xem bài học ngữ pháp', schAll: 'Bạn đã mở hết các khu! {@party}', askGramT: 'Chọn từ đúng cho chỗ trống · {t}', qGate: 'Học ngữ pháp ở Nông trại Ngữ pháp để mở Khu {n} ({d}/{t})', grGateH: '{@star} Cần học để mở Khu {n}', subLibrary: 'Sổ từ và ôn tập', subLibDue: '{n} từ cần ôn', subPost: 'Thư của bạn', subPostNew: '{n} thư mới', subQuest: 'Nhiệm vụ hôm nay', subQuestDone: '{n} phần thưởng chờ nhận', subStage: 'Thử thách cả trường', subPhoto: 'Lưu một tấm ảnh', subFish: 'Trả lời đúng để câu cá', bridgeSoon: 'Sắp mở! Vùng đất mới bên kia sông đang được xây.', petT: 'Tiệm Thú Cưng', petNote: 'Mua một bạn thú cưng đi theo bạn khắp nông trại. Tên mỗi con là một từ tiếng Anh.', petBuy: 'Mua · {n} xu', petWalk: 'Đi cùng', petWalking: 'Đang đi cùng', petPerkNote: 'Mỗi bạn thú cưng giúp một chút, nhưng chỉ khi đang đi cùng bạn.', petDug: '{@bone} Chó đào thêm được! +{k} {crop}', pp_water: 'Tưới cây được thêm +1 xu', pp_dig: 'Thu hoạch: đôi khi đào thêm 1 nông sản', pp_grow: 'Cây lớn nhanh hơn 5%', pp_sell: 'Bán ở Shop Hạt Giống: +5% xu', pp_fish: 'Câu cá thêm 3 lần mỗi ngày', pp_slow: 'Cây héo chậm hơn 25%', petHome: 'Để ở nhà', petBuyQ: 'Mua {name} với {n} xu?', petQuizQ: '“{name}” nghĩa là gì?', petGot: '{name} sẽ đi theo bạn!', petNeed: 'Bạn còn thiếu {n} xu.', libT: 'Thư Viện', libNote: 'Thư viện giữ sổ từ của bạn. Ôn đúng lúc để nhớ lâu.', libLearned: 'Từ đã học', libDue: 'Cần ôn hôm nay', libBook: '{@book} Mở Sổ từ', libReview: 'Ôn {n} từ', libNoDue: 'Hôm nay không có từ nào cần ôn. Giỏi lắm!', libGram: '{@school} Ngữ pháp ở Trường Học', postT: 'Bưu Điện', postNote: 'Thư từ Chợ Phiên, phần thưởng nhiệm vụ và lời nhắn của thầy cô.', postEmpty: 'Chưa có thư nào.', postFrom: 'Thư của {name}', postQuest: 'Nhiệm vụ', postMarket: 'Chợ Phiên', postNewMail: '{@mail} Bạn có thư mới ở Bưu Điện!', mailSend: 'Gửi lời nhắn', mailT: 'Gửi lời nhắn cho {name}', mailPh: 'Viết lời khen hoặc lời nhắn (tối đa 200 chữ)', mailGo: 'Gửi', mailSent: 'Đã gửi lời nhắn cho {name}.', mailErr: 'Chưa gửi được, thử lại sau nhé.', qT: 'Bảng Nhiệm Vụ', qNote: 'Mỗi ngày có 3 nhiệm vụ mới bằng tiếng Anh. Bấm “Dịch” nếu cần.', qTrans: 'Dịch', qHide: 'Ẩn dịch', qClaim: 'Nhận {c} xu', qGot: 'Đã nhận ✓', qReward: '+{c} xu · +{x} XP', qDoneToast: 'Xong nhiệm vụ! Đến Bảng Nhiệm Vụ để nhận thưởng.', qMail: 'Nhiệm vụ “{q}”: +{c} xu', qNew: 'Nhiệm vụ mới mỗi ngày lúc 0 giờ.', stT: 'Sân Khấu', stWeek: 'Thử thách tuần này', stGoal: 'Cả trường cùng học {g} từ mới trong tuần!', stNow: '{w}/{g} từ · {p} bạn đã góp sức', stMine: 'Bạn đã học {n} từ mới tuần này.', stDone: 'Cả trường đã đạt mục tiêu tuần! {@party}', stEvent: 'Sự kiện theo mùa', evXmas: 'Giáng sinh: tuyết rơi trên nông trại, cây thông lớn ở quảng trường và cổng chụp ảnh Giáng sinh.', evTet: 'Tết: hoa mai, hoa đào, đèn lồng đỏ và cổng chụp ảnh Tết.', evMid: 'Trung thu: đèn lồng khắp nông trại.', evHallo: 'Halloween: bí ngô và lá rơi.', evNone: 'Chưa có sự kiện. Sự kiện tiếp theo: Giáng sinh (tháng 12) và Tết.', stLoading: 'Đang tải…', phT: 'Góc Chụp Ảnh', phNote: 'Đứng trước cổng hoa rồi bấm Chụp ảnh. Ảnh sẽ được lưu vào máy của bạn.', phShot: '{@camera} Chụp ảnh', phSaved: 'Đã lưu ảnh!', phErr: 'Chưa lưu được ảnh trên máy này.', fiT: 'Câu cá', fiNote: 'Trả lời đúng để câu được cá. Mỗi ngày câu tối đa {n} con.', fiListen: 'Nghe và chọn từ đúng', fiSpell: 'Chọn cách viết đúng của “{vi}”', fiCaught: 'Câu được 1 {fish}!', fiMiss: 'Cá chạy mất rồi! Từ đúng là “{w}”.', fiAgain: 'Câu tiếp', fiFull: 'Hôm nay bạn đã câu đủ {n} con. Mai quay lại nhé!', fiWait: 'Chờ {t} rồi câu tiếp nhé.', fiNeed: 'Học vài từ trước rồi hãy câu cá nhé!', fiLeft: 'Còn {n} lượt hôm nay', fishCook: 'Cá', bagFish: 'Cá', labelMarket: 'Chợ Phiên', mkBackB: 'Quay lại Chợ Phiên', aMarket: 'Chợ Phiên', mkSub: 'Mua bán với các bạn', mkNewSub: '{n} món mới', mkAll: 'Tất cả', mkCrops: 'Nông sản', mkDishes: 'Món ăn', mkGoods: 'Sản phẩm từ con vật', mkNote: 'Một kệ chung cho cả trường: món mới nhất ở trên. Mỗi bạn bày bán tối đa 2 món cùng lúc, mỗi món ở trên kệ 24 giờ.', mkMine: 'Bạn đang bán {n}/2', mkSell: 'Bán hàng', mkFull: 'Bạn đã bày đủ 2 món. Gỡ bớt một món hoặc chờ bán xong nhé.', mkEmpty: 'Kệ đang trống. Hãy là người bán đầu tiên!', mkEmptyCat: 'Chưa có món nào loại này.', mkMineTag: 'Của bạn', mkBuy: 'Mua', mkTake: 'Gỡ xuống', mkStaffTake: 'Gỡ', mkBy: 'của {name}', mkLeft: 'còn {t}', mkBuyT: 'Mua hàng', mkBuyQ: 'Mua {n} {item} của {who} với {c} xu?', mkNeed: 'Bạn còn thiếu {n} xu.', mkGone: 'Đã có người mua rồi.', mkOwn: 'Bạn không mua được món của chính mình.', mkErr: 'Chợ đang bận, thử lại sau nhé.', mkOffline: 'Chợ Phiên cần mạng để mở.', mkBought: 'Đã mua {n} {item}: −{c} xu. Hàng đã vào túi.', mkQuizT: 'Câu hỏi nhanh', mkQuizQ: '“{name}” nghĩa là gì?', mkQuizNo: 'Chưa đúng. {name} nghĩa là “{vi}”.', mkQuizAgain: 'Thử lại', mkQuizGo: 'Vẫn mua', mkSellT: 'Bán hàng', mkPick: 'Chọn món trong túi để bán (hạt giống không bán được ở chợ):', mkNothing: 'Túi chưa có nông sản, món ăn hay sản phẩm nào để bán.', mkHave: 'Có {n}', mkQty: 'Số lượng', mkPrice: 'Giá mỗi cái', mkRange: 'Từ {a} đến {b} xu', mkSuggest: 'Giá gợi ý: {n} xu', mkUseSug: 'Dùng giá gợi ý', mkTotal: 'Tổng: {c} xu', mkPost: 'Bày lên kệ', mkListed: 'Đã bày {n} {item} lên kệ Chợ Phiên.', mkNotEnough: 'Trong túi không đủ món này.', mkBadPrice: 'Giá không hợp lệ.', mkBack: 'Đã gỡ xuống: {n} {item} về lại túi.', mkStaffDone: 'Đã gỡ món này. Hàng sẽ về túi người bán.', mkSoldMsg: '{who} đã mua {n} {item} của bạn: +{c} xu', mkExpMsg: 'Sau 24 giờ chưa ai mua {n} {item}: hàng đã về lại túi.', mkRemMsg: 'Thầy cô đã gỡ {n} {item} khỏi Chợ Phiên: hàng đã về lại túi.', mkMailT: '{@mail} Tin từ Chợ Phiên', bagGoods: 'Sản phẩm từ con vật', animalGot: 'Đúng rồi! +1 {p} vào túi', sellGoodsT: 'Bán sản phẩm từ con vật', labelCostume: 'Tiệm Trang Phục', skSub: 'Mua và mặc trang phục', aCostume: 'Tiệm Trang Phục', skWardT: 'Tủ đồ', skNote: 'Mua trang phục bằng xu kiếm được khi bán nông sản. Mua lần lượt từng bộ. Chỉ bộ đang mặc mới có sức mạnh.', skWardNote: 'Đổi trang phục miễn phí, bất cứ lúc nào. Tên mỗi bộ là một nghề bằng tiếng Anh.', skGoShop: 'Đến Tiệm Trang Phục', skWear: 'Mặc', skWearing: 'Đang mặc', skBuy: 'Mua', skFirst: 'Mua {name} trước', skBuyT: 'Mua trang phục', skBuyQ: 'Mua trang phục {name} với {n} xu?', skNeed: 'Bạn còn thiếu {n} xu. Bán nông sản để có thêm xu nhé.', skQuizT: 'Câu hỏi nhanh', skQuizQ: '{name} nghĩa là gì?', skQuizNo: 'Chưa đúng. {name} nghĩa là “{vi}”. Thử lại nhé!', skGotT: 'Trang phục mới!', skGot: 'Bạn đã mua và đang mặc {name} ({vi})!', skPlay: 'Chơi tiếp', skBackShop: 'Xem tiệm', skWorn: 'Đang mặc: {name}', pkT: 'Sức mạnh trang phục', pkNow: 'Bạn đang mặc {name} ({vi}).', pkNote: 'Chỉ trang phục đang mặc mới có sức mạnh (không cộng dồn). Sức mạnh không bao giờ bỏ qua hay trả lời thay câu hỏi tiếng Anh.', pkAria: 'Sức mạnh trang phục: {p}', pkHintB: 'Gợi ý: chữ cái đầu (1 lần/ngày)', pkGift: '{@dragon} Rồng vàng tặng bạn 1 hạt {crop} hôm nay!', pkHintLeft: 'Gợi ý hôm nay: còn 1', pkHintUsed: 'Gợi ý hôm nay: đã dùng (mai có lại)', pk_none: 'Không có (trang phục ban đầu)', pk_grow2: 'Củ cải và lúa mì lớn nhanh hơn 10%', pk_dish: 'Món ăn bán ở quầy được thêm 10% xu', pk_seedOff: 'Hạt giống ở Shop Hạt Giống rẻ hơn 10%', pk_wilt: 'Cây chịu khát thêm 1 ngày trong game trước khi héo', pk_walk: 'Đi bộ quanh nông trại nhanh hơn 20%', pk_retry: 'Trả lời sai khi thu hoạch: chỉ chờ 30 giây (thay vì 1 phút)', pk_hint: 'Mỗi ngày 1 gợi ý miễn phí (hiện chữ cái đầu của đáp án)', pk_growAll: 'Mọi cây lớn nhanh hơn 10%', pk_sell: '+10% xu khi bán nông sản', pk_xp: '+15% XP cho mọi việc, và mỗi sáng tặng 1 hạt giống ngẫu nhiên', banMenu: 'Chặn người chơi', banAskQ: 'Chặn {name}? Bạn ấy sẽ không vào Nông trại được.', moreT: 'Thêm', staffB: 'Thầy cô', cefrT: 'Trình độ {c}', cefrNoneT: 'Trình độ: chưa có', youRank: 'Bạn: #{n}', youOut: 'Bạn: chưa có hạng', rkD_level: 'Xếp theo cấp độ trong game ({@star}), tính bằng điểm kinh nghiệm XP. Bằng nhau thì ai nhiều xu hơn đứng trước.', rkD_coins: 'Xếp theo số xu đang có.', rkD_words: 'Xếp theo số từ tiếng Anh đã học.', rkD_streak: 'Xếp theo số ngày chơi liên tiếp.', rkD_worth: 'Xếp theo tổng giá trị: xu + ô đất + hạt giống và cây + con vật.', rkU_level: 'XP', rkU_coins: 'xu', rkU_words: 'từ', rkU_streak: 'ngày', rkU_worth: 'xu', banBtn: 'Chặn', unbanBtn: 'Bỏ chặn', banReason: 'Tên không phù hợp', banT: 'Tài khoản này không chơi được Nông trại', banD: 'Thầy cô đã chặn nhân vật “{name}” vì tên không phù hợp. Tài khoản vẫn dùng bình thường cho các phần khác của trang. Hãy nhờ thầy cô mở lại.', banDone: 'Đã chặn “{name}”. Tài khoản này không chơi được Nông trại cho tới khi được bỏ chặn.', banErr: 'Chưa chặn được. Thử lại nhé.', banStaff: 'Không thể chặn thầy cô, admin hoặc chính bạn.', bansEmpty: 'Chưa chặn ai.', unbanDone: 'Đã bỏ chặn. Tên cũ được đổi thành một tên đơn giản; bạn ấy có thể tự đổi tên trong Cài đặt.', banBy: 'Chặn bởi {who} · {d}', banNote: 'Thầy cô: bấm ⋯ ở cuối dòng rồi chọn “Chặn người chơi” nếu tên không phù hợp. Người bị chặn vẫn dùng tài khoản được nhưng không vào Nông trại được.', bansNote: 'Bỏ chặn sẽ đổi tên cũ thành một tên đơn giản.', ipaT: 'Cách phát âm (giọng Anh)', cropsHere: 'Cây trồng được ở khu này', cropsHigher: 'Cần khu cao hơn: {list}', zoneUp: 'từ Khu {n}', notHere: 'Không trồng được ở đây: {list}', noCropHere: 'Hạt trong túi không trồng được ở {area}: {list}. Mua hạt khác ở Shop Hạt Giống nhé.', tWorth: 'Tài sản (cây, ô đất, con vật)', tPlots: 'Ô đất', tWords: 'Từ vựng', tRest: 'Nhà hàng', tLevel: 'Cấp độ', tCoins: 'Xu', lvShort: 'Cấp {n}', cefrNone: 'Chưa có', tStreak: 'Chuỗi ngày',
     visit: 'Thăm', you: 'Bạn', rankEmpty: 'Chưa có ai trên bảng.', rankErr: 'Chưa tải được bảng xếp hạng.',
     visiting: 'Nông trại của {name}', goHome: 'Về nhà',
     setT: 'Cài đặt', sound: 'Âm thanh', motion: 'Giảm chuyển động', voiceVol: 'Âm lượng giọng đọc', musicL: 'Nhạc nền', staleNote: 'Nông trại vừa được cập nhật, đang tải lại…', musicVol: 'Âm lượng nhạc', musicMissing: 'Chưa có file nhạc nền.', mkGoodsS: 'Con vật', voiceTry: 'Nghe thử', voiceOff: 'Tắt', setQuick: 'Nhanh', setLangL: 'Ngôn ngữ', setFullOff: 'Thoát toàn màn hình',
@@ -56,9 +56,9 @@
       'Ngữ pháp: mỗi khu dạy các chủ điểm ngữ pháp theo thứ tự (học ở Nông trại Ngữ pháp; bấm vào biển của nông trại để mở sổ ngữ pháp). Nấu món ở Nhà Bếp phải trả lời đúng 1 câu ngữ pháp của chủ điểm đang học.',
       'Thu hoạch: gõ đúng từ của ô đất (gõ từ theo nghĩa, điền vào câu, hoặc nghe rồi gõ). Sai thì 1 phút sau mới thử lại được.',
       'Xu chỉ đến từ câu trả lời đúng và từ việc bán: bán nông sản ở cửa hàng hạt giống, hoặc nấu ở Nhà Bếp rồi bán món ăn ở Quầy Đồ Ăn. Thu hoạch cho nông sản vào túi đồ, không cho xu.',
-      'Nông trại bé 🧸 (cho bé 3–6 tuổi) là một khu riêng ở góc dưới bên phải bản đồ, cạnh dòng sông: 90 từ đầu tiên có hình và âm thanh, không cần đọc hay gõ. Không bắt buộc, không cần học trước Khu A1–A2.',
-      'Mỗi ngày làm “Ôn tập hôm nay” để giữ chuỗi ngày 🔥. Từ đã học đến hạn ôn sau 1, 3, 7, 14… ngày.',
-      'Mở khu mới: học đủ 40 từ ở khu trước rồi làm bài kiểm tra 10 từ, đúng từ 8 câu trở lên. Thứ tự: Khu A1–A2, Khu B1, Khu B2, Khu C1, rồi Khu C2.',
+      'Nông trại bé {@teddy} (cho bé 3–6 tuổi) là một khu riêng ở góc dưới bên phải bản đồ, cạnh dòng sông: 90 từ đầu tiên có hình và âm thanh, không cần đọc hay gõ. Không bắt buộc, không cần học trước Khu A1.',
+      'Mỗi ngày làm “Ôn tập hôm nay” để giữ chuỗi ngày {@flame}. Từ đã học đến hạn ôn sau 1, 3, 7, 14… ngày.',
+      'Mở khu mới: học đủ từ ở khu trước, học xong ngữ pháp của khu đó ở Nông trại Ngữ pháp, rồi qua bài kiểm tra ở Trường Học (đúng từ 80%). Thứ tự: Khu A1, A2, B1, B2, C1, rồi C2.',
       'Bấm “Báo cáo” ở góc trên bên phải để xem kết quả học, chụp màn hình gửi cho giáo viên.'],
     close: 'Đóng', listen: 'Nghe', next: 'Tiếp',
     reviewTitle: 'Ôn từ đến hạn', practiceTitle: 'Luyện từ · {topic}', answeredN: 'Đã trả lời {n}/{t}',
@@ -78,9 +78,9 @@
     harvWait: 'Thử lại sau {t}', harvLock: 'Cây chưa thu hoạch được, thử lại sau {t}.',
     animalOk: 'Đúng rồi! +{n} xu', needWords: 'Gieo hạt học từ trước đã nhé!',
     testT: 'Bài kiểm tra mở Khu {n}', testReady: 'Bạn đã sẵn sàng! Đến Trường Học làm bài kiểm tra để mở Khu {n}.', testBtn: 'Làm bài kiểm tra 10 từ',
-    testPassT: 'Đạt {r}/10! Đã mở Khu {n}', testFailT: 'Được {r}/10', testPassD: 'Giỏi lắm! Khu mới đã mở, gieo hạt để học từ mới nhé.', testFailD: 'Cần ít nhất 8 câu đúng. Ôn lại từ và các thì rồi thử lại nhé.',
-    qTest: 'Khu {n} sẵn sàng: đến Trường Học làm bài kiểm tra', qStart: '(chạm để bắt đầu)', qWater: 'Cây khát nước, tưới cây nào!', qWilt: 'Có cây bị héo! Trả lời đúng để cứu cây', qDead: 'Có cây bị chết! Trả lời đúng 3 từ để dọn ô đất', aClear: 'Dọn cây chết', clearSub: 'Trả lời đúng {n} từ', clearT: 'Dọn cây chết · câu {i}/{n}', clearOk: 'Đúng rồi! Còn {n} câu nữa.', clearAsk: 'Nghe từ rồi chọn nghĩa đúng', clearDone: 'Ô đất sạch rồi! Gieo hạt mới nhé.', featLockT: '{name} mở ở cấp {n}', fsKitchen: 'Nhà Bếp', fsMarket: 'Chợ Phiên', fsFish: 'Câu cá', featLockD: 'Bạn đang ở cấp {l}. Còn {x} XP nữa để lên cấp {m}. Chăm cây, ôn từ và làm nhiệm vụ để lên cấp nhanh hơn.', lvGo: 'Xem cấp độ', lvLock: '🔒 Cấp {n}', ulKitchen: 'Nhà Bếp: nấu món ăn', ulMarket: 'Chợ Phiên: mua bán với bạn bè', ulFish: 'Câu cá ở hồ', ulDish: 'Món mới: {name}', ulSkin: 'Trang phục: {name}', ulPet: 'Thú cưng: {name}', lvSoonT: 'Sắp mở khóa', qDaily: 'Ôn tập hôm nay: {n} từ để giữ chuỗi ngày',
-    dailyT: 'Ôn tập hôm nay', dailyDoneT: 'Xong ôn tập hôm nay!', dailyDoneD: 'Đúng {r}/{n} từ ngay lần đầu. Chuỗi ngày: {s} 🔥', dailyAgain: 'Hôm nay đã ôn xong. Mai quay lại để giữ chuỗi ngày nhé!',
+    testPassT: 'Đạt {r}/{t}! Đã mở Khu {n}', testFailT: 'Được {r}/{t}', testPassD: 'Giỏi lắm! Khu mới đã mở, gieo hạt để học từ mới nhé.', testFailD: 'Cần đúng ít nhất {p} câu. Ôn lại từ và ngữ pháp rồi thử lại nhé.',
+    qTest: 'Khu {n} sẵn sàng: đến Trường Học làm bài kiểm tra', qStart: '(chạm để bắt đầu)', qWater: 'Cây khát nước, tưới cây nào!', qWilt: 'Có cây bị héo! Trả lời đúng để cứu cây', qDead: 'Có cây bị chết! Trả lời đúng 3 từ để dọn ô đất', aClear: 'Dọn cây chết', clearSub: 'Trả lời đúng {n} từ', clearT: 'Dọn cây chết · câu {i}/{n}', clearOk: 'Đúng rồi! Còn {n} câu nữa.', clearAsk: 'Nghe từ rồi chọn nghĩa đúng', clearDone: 'Ô đất sạch rồi! Gieo hạt mới nhé.', featLockT: '{name} mở ở cấp {n}', fsKitchen: 'Nhà Bếp', fsMarket: 'Chợ Phiên', fsFish: 'Câu cá', featLockD: 'Bạn đang ở cấp {l}. Còn {x} XP nữa để lên cấp {m}. Chăm cây, ôn từ và làm nhiệm vụ để lên cấp nhanh hơn.', lvGo: 'Xem cấp độ', lvLock: '{@lock} Cấp {n}', ulKitchen: 'Nhà Bếp: nấu món ăn', ulMarket: 'Chợ Phiên: mua bán với bạn bè', ulFish: 'Câu cá ở hồ', ulDish: 'Món mới: {name}', ulSkin: 'Trang phục: {name}', ulPet: 'Thú cưng: {name}', lvSoonT: 'Sắp mở khóa', qDaily: 'Ôn tập hôm nay: {n} từ để giữ chuỗi ngày',
+    dailyT: 'Ôn tập hôm nay', dailyDoneT: 'Xong ôn tập hôm nay!', dailyDoneD: 'Đúng {r}/{n} từ ngay lần đầu. Chuỗi ngày: {s} {@flame}', dailyAgain: 'Hôm nay đã ôn xong. Mai quay lại để giữ chuỗi ngày nhé!',
     bReport: 'Báo cáo', bReportL: 'Báo cáo học tập cho giáo viên', reportT: 'Báo cáo học tập', reportSub: 'Nông trại từ vựng Pollan', rName: 'Học sinh', rDate: 'Ngày',
     rZone: 'Đang học', rWords: 'Từ đã học', rAcc: 'Độ chính xác', rStreak: 'Chuỗi ngày', rSure: 'Đã thuộc', rAnswers: '{r}/{n} câu đúng', rNoAcc: 'chưa có câu trả lời',
     rMissed: '10 từ hay sai nhất', rNoMiss: 'Chưa có từ nào trả lời sai. Giỏi lắm!', rTimes: 'sai {n} lần', rShot: 'Chụp màn hình báo cáo này và gửi cho giáo viên.',
@@ -94,7 +94,7 @@
     grNow: 'Đang học', grDoneTag: 'Xong', grLockTag: 'Chưa mở', grCookT: 'Nấu ăn · Ngữ pháp', grLessonT: 'Chủ điểm mới', grToQ: 'Trả lời 1 câu để nấu', grAsk: 'Chọn từ đúng điền vào chỗ trống',
     grOkCook: 'Đúng rồi! Đã nấu xong {dish}. +{n} xu', grOk: 'Đúng rồi! +{n} xu', grNo: 'Chưa đúng, chưa nấu được món này.', grNoP: 'Chưa đúng.', grAns: 'Đáp án: {s}', grStep: 'Chủ điểm: {d}/{n} câu đúng', grFinished: 'Xong chủ điểm “{t}”!', grNext: 'Tiếp theo: {t}',
     grReadRule: 'Xem lại quy tắc', grNextQ: 'Câu tiếp theo', grBackRest: 'Về Nhà Bếp', grBackBook: 'Về sổ ngữ pháp', grAllDone: 'Đã xong hết chủ điểm của khu này. Có thể luyện lại bất kỳ chủ điểm nào.', rGram: 'Ngữ pháp: {n} chủ điểm xong · Đang học: {t} · {d}/{m}', rGramAll: 'Ngữ pháp: {n} chủ điểm xong',
-    plotBuyT: 'Mua ô đất', plotBuyQ: 'Mua ô đất này với {n} xu?', plotBuy: 'Mua', cancel: 'Huỷ', plotNeed: 'Bạn còn thiếu {n} xu.', plotSale: '🔒 {n} xu',
+    plotBuyT: 'Mua ô đất', plotBuyQ: 'Mua ô đất này với {n} xu?', plotBuy: 'Mua', cancel: 'Huỷ', plotNeed: 'Bạn còn thiếu {n} xu.', plotSale: '{@lock} {n} xu',
     seeStruct: 'Xem lại cấu trúc', seeWord: 'Xem lại từ', inVi: 'Tiếng Việt', inEn: 'English', meansT: '“{en}” nghĩa là “{vi}”',
     qGram: 'Ngữ pháp hôm nay: {t} · {d}/{n} (thưởng +{c} xu)', grBonus: 'Xong ngữ pháp hôm nay! Thưởng +{n} xu', grFarmT: 'Ngữ pháp',
     joyHint: 'Kéo để di chuyển', seeAll: 'Xem tất cả ({n})', lvAreasT: 'Khu học và cấp độ', lvOpenA: 'Đã mở', bMenu: 'Menu',
@@ -110,15 +110,15 @@
     rGramT: 'Ngữ pháp', rGramDone: 'Chủ điểm đã xong: {d}/{t}', rGramNow: 'Đang học: {t} ({d}/{n})', rGramAllDone: 'Đã xong mọi chủ điểm đang mở', rGramNone: 'Chưa trả lời câu ngữ pháp nào.',
     rGramTopic: 'Độ chính xác theo chủ điểm', rWeakT: 'Chủ điểm hay sai nhất',
     srcT: 'Học từ mới từ', srcLittleS: 'hình ảnh · {n}/{t}',
-    lvT: 'Cấp {n}', lvBig: 'LÊN CẤP!', lvGot: 'Phần thưởng', lvCoins: '+{n} xu', lvOk: 'Tuyệt vời!', lvLeft: 'Còn {n} XP nữa để lên cấp {l}', lvNextT: 'Mở khóa ở cấp {n}', lvNone: 'Bạn đã mở khóa mọi thứ. Lên cấp tiếp để nhận thêm xu thưởng!', lvHowT: 'Cách nhận XP', lvStarL: 'Cấp {n}, xem chi tiết', lvNeedW: 'Cần {n} từ', lvTest: 'Làm bài kiểm tra', lvPrev: 'Mở Khu {n} trước', lvXP: '{x}/{need} XP', lvMax: 'Cấp cao nhất!', lvUp: '🎉 Lên cấp {n}! Thưởng {c} xu.', lvOpens: 'Mở khóa: {w}.', lvNext: 'Cấp {n} mở khóa: {w}', lvHow: 'Nhận XP khi gieo hạt, tưới, thu hoạch, trả lời đúng, nấu ăn, thu sản phẩm và giao hàng cho xe thu mua.',
+    lvT: 'Cấp {n}', lvBig: 'LÊN CẤP!', lvGot: 'Phần thưởng', lvCoins: '+{n} xu', lvOk: 'Tuyệt vời!', lvLeft: 'Còn {n} XP nữa để lên cấp {l}', lvNextT: 'Mở khóa ở cấp {n}', lvNone: 'Bạn đã mở khóa mọi thứ. Lên cấp tiếp để nhận thêm xu thưởng!', lvHowT: 'Cách nhận XP', lvStarL: 'Cấp {n}, xem chi tiết', lvNeedW: 'Cần {n} từ', lvTest: 'Làm bài kiểm tra', lvPrev: 'Mở Khu {n} trước', lvXP: '{x}/{need} XP', lvMax: 'Cấp cao nhất!', lvUp: '{@party} Lên cấp {n}! Thưởng {c} xu.', lvOpens: 'Mở khóa: {w}.', lvNext: 'Cấp {n} mở khóa: {w}', lvHow: 'Nhận XP khi gieo hạt, tưới, thu hoạch, trả lời đúng, nấu ăn, thu sản phẩm và giao hàng cho xe thu mua.',
     truckT: 'Xe thu mua', aTruck: 'Xe thu mua', truckNote: 'Mỗi ngày xe ghé nông trại một lần, mua vài món và trả giá cao hơn Shop Hạt Giống.', truckShop: 'Bán ở cửa hàng: {n} xu', truckMiss: 'Chưa đủ hàng. Thu hoạch hoặc nấu thêm rồi quay lại nhé.', truckGive: 'Giao hàng · +{c} xu · +{x} XP', truckPaid: 'Xe thu mua trả {c} xu! Mai xe lại ghé.', truckSub: 'Đơn hàng hôm nay · {c} xu', truckSubOk: 'Đủ hàng rồi! Giao để nhận {c} xu', qTruck: 'Xe thu mua đang chờ: giao hàng để nhận {c} xu',
     gfT: 'Nông trại Ngữ pháp', gfCefr: 'A1–C2', gfSow: 'Nông trại Ngữ pháp: mỗi lần gieo hạt là học chủ điểm ngữ pháp đang học, rồi trả lời 1 câu. Tưới và thu hoạch cũng hỏi chủ điểm của ô đó.',
     gfLesson: 'Gieo hạt ngữ pháp', gfCheck: 'Trả lời để gieo hạt', gfSown: 'Đúng rồi! Hạt đã được gieo.', gfLessonAgain: 'Xem lại bài', gfLittle: 'Nông trại Ngữ pháp mở khi bé học xong Nông trại bé.',
-    gfPlus: '+1 ngữ pháp', qGramFarm: 'Gieo hạt ở Nông trại Ngữ pháp để học ngữ pháp hôm nay', gfNone: 'Chưa có chủ điểm nào mở. Hãy học thêm từ ở Khu A1–A2.',
-    littleSow: 'Nông trại bé: từ có hình và âm thanh cho bé 3–6 tuổi. Không bắt buộc trước Khu A1–A2.', littleT: 'Nông trại bé', littleOpt: 'Bé nhỏ (3–6 tuổi): học bằng hình và âm thanh, không cần đọc', littleSet: 'Nông trại bé: hình và âm thanh cho bé 3–6 tuổi',
-    littleDone: 'Bé đã học xong Nông trại bé! Sang Khu A1–A2 để học từ A1.', askPic: 'Nghe rồi chạm vào hình đúng', picN: 'Hình {n}', cookPicT: 'Nấu ăn',
+    gfPlus: '+1 ngữ pháp', qGramFarm: 'Gieo hạt ở Nông trại Ngữ pháp để học ngữ pháp hôm nay', gfNone: 'Chưa có chủ điểm nào mở. Hãy học thêm từ ở Khu A1.',
+    littleSow: 'Nông trại bé: từ có hình và âm thanh cho bé 3–6 tuổi. Không bắt buộc trước Khu A1.', littleT: 'Nông trại bé', littleOpt: 'Bé nhỏ (3–6 tuổi): học bằng hình và âm thanh, không cần đọc', littleSet: 'Nông trại bé: hình và âm thanh cho bé 3–6 tuổi',
+    littleDone: 'Bé đã học xong Nông trại bé! Sang Khu A1 để học từ A1.', askPic: 'Nghe rồi chạm vào hình đúng', picN: 'Hình {n}', cookPicT: 'Nấu ăn',
     sellT: 'Bán nông sản', buySeedsT: 'Mua hạt giống', sell1: 'Bán 1 · {n}', sellAll: 'Bán hết · {n}', sold: 'Đã bán {n} × {crop}: +{c} xu', each: '{n} xu một cái',
-    qSell: 'Túi có nông sản: mang ra Shop Hạt Giống bán nhé', penEmpty: '🐔 Mua thú nuôi ở đây', bagSell: 'Bán nông sản ở Shop Hạt Giống, hoặc nấu món ở Nhà Bếp rồi bán ở Quầy Đồ Ăn.',
+    qSell: 'Túi có nông sản: mang ra Shop Hạt Giống bán nhé', penEmpty: '{@cow} Mua thú nuôi ở đây', bagSell: 'Bán nông sản ở Shop Hạt Giống, hoặc nấu món ở Nhà Bếp rồi bán ở Quầy Đồ Ăn.',
     unzoom: 'Về cỡ bình thường', unzoomPinch: 'Dùng 2 ngón tay chụm lại để thu nhỏ', sureQ: 'Bấm lần nữa: {what}', quitQ: 'Dừng giữa chừng? Các câu đã trả lời vẫn được lưu.', quitGo: 'Làm tiếp', quitStop: 'Dừng lại', fsT: 'Chơi toàn màn hình trên iPhone',
     fsD: 'Safari trên iPhone không cho trang web phóng to hết màn hình, nên thanh địa chỉ vẫn còn. Muốn chơi toàn màn hình thì thêm nông trại vào màn hình chính:',
     fsSteps: ['Bấm nút Chia sẻ (ô vuông có mũi tên lên) trên thanh của Safari.', 'Kéo xuống, chọn “Thêm vào MH chính” (Add to Home Screen), rồi bấm “Thêm”.', 'Mở nông trại bằng biểu tượng Pollan mới trên màn hình chính: game sẽ chiếm cả màn hình.'],
@@ -146,7 +146,7 @@
     zone: 'Area {n}', bookT: 'Area {n}', learned: '{n}/{t} words learnt', reviewDue: 'Review due words ({n})', noDue: 'No words are due for review in this area.',
     practise: 'Practise', showWords: 'Show words', hideWords: 'Hide words', due: '{n} due', sowToLearn: 'Sow seeds in this area to learn new words',
     tagNew: 'New', tagDue: 'Due', tagGrow: 'Learning', tagDone: 'Learnt',
-    lockT: 'Area {n} is locked', lockD: 'To open this area: learn at least {need} words in Area {prev}, learn the tenses at the Grammar Farm, then pass the test at the School. You have learnt {have}/{need} words.',
+    lockT: 'Area {n} is locked', lockD: 'To open this area: learn at least {need} words in Area {prev}, finish the grammar at the Grammar Farm, then pass the test at the School. You have learnt {have}/{need} words.',
     shopT: 'Seed shop', shopNote: 'Buy seeds for your bag, then sow them in an empty plot. Cheap seeds grow fast, dear ones earn more. Sell your harvest here too.', profit: 'profit +{n}', price: 'price {n}', buy: 'Buy',
     lockedCrop: 'Opens with Area\u00a0{n}',
     barnT: 'Barn', barnNote: 'Animals give something every so often. Walk up to an animal in the pen to collect it.', owned: '{n}/8 animals', every: 'every {t}', gives: '{p} +{n} coins',
@@ -155,7 +155,7 @@
     newWordT: '+1 New word', plantNow: 'Plant', allLearned: 'You have learnt every word in this area. Your crop grows as usual!', plusWord: '+1 word',
     restT: 'Kitchen', restNote: 'Cook your crops into dishes. Take them to the Food stall next door: dishes sell for more coins than crops.', basketT: 'Crop basket', basketEmpty: 'The basket is empty. Harvest crops to fill it.',
     readyT: 'Ready to sell', menuT: 'Menu', cook: 'Cook', sellN: 'Sell {n}', cooked: 'Cooked {dish}', sold: 'Sold {n} {dish}: +{c} coins', dishLocked: 'Opens with Area {n}',
-    boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tabBans: 'Banned', labelPets: 'Pet Shop', labelSchool: 'School', labelLibrary: 'Library', labelPost: 'Post Office', labelQuest: 'Quest Board', labelStage: 'Stage', labelPhoto: 'Photo Spot', labelFish: 'Fishing Spot', labelBridge: 'Coming soon', aPets: 'Pet Shop', aSchool: 'School', aLibrary: 'Library', aPost: 'Post Office', aQuest: 'Quest Board', aStage: 'Stage', aPhoto: 'Take a photo', aFish: 'Go fishing', aBridge: 'Bridge (coming soon)', subPets: 'A pet that follows you', subSchool: 'Tests for new areas', schFor: 'Open Area {n}', schNeed: 'To open Area {n} you need to:', schWords: 'Learn {need} words in Area {prev} ({have}/{need})', schGram: 'Finish the tenses at the Grammar Farm ({d}/{t})', schTest: 'Pass the test here: 10 word and grammar questions, 8 or more correct', schGo: 'Take the test', schNotYet: 'Finish the 2 steps above, then come back', schLessons: 'See the grammar lessons', schAll: 'You have opened every area! 🎉', askGramT: 'Choose the right words for the gap · {t}', qGate: 'Learn the tenses at the Grammar Farm to open Area {n} ({d}/{t})', grGateH: '⭐ Needed to open Area {n}', subLibrary: 'Word book and review', subLibDue: '{n} words to review', subPost: 'Your mail', subPostNew: '{n} new letters', subQuest: 'Today\'s quests', subQuestDone: '{n} rewards to collect', subStage: 'Whole-school challenge', subPhoto: 'Save a picture', subFish: 'Answer right to catch a fish', bridgeSoon: 'Coming soon! A new land across the river is being built.', petT: 'Pet Shop', petNote: 'Buy a pet that follows you around the farm. Each pet\'s name is an English word.', petBuy: 'Buy · {n} coins', petWalk: 'Take along', petWalking: 'Walking with you', petPerkNote: 'Each pet helps a little, but only while it walks with you.', petDug: '🐶 Your dog dug up more! +{k} {crop}', pp_water: '+1 coin each time you water', pp_dig: 'Harvest: sometimes digs up 1 extra crop', pp_grow: 'Crops grow 5% faster', pp_sell: 'Selling at the Seed Shop: +5% coins', pp_fish: '3 more fishing tries a day', pp_slow: 'Crops wilt 25% later', petHome: 'Leave at home', petBuyQ: 'Buy the {name} for {n} coins?', petQuizQ: 'What does “{name}” mean?', petGot: 'The {name} will follow you!', petNeed: 'You need {n} more coins.', libT: 'Library', libNote: 'The library keeps your word book. Review on time to remember for longer.', libLearned: 'Words learned', libDue: 'To review today', libBook: '📖 Open the word book', libReview: 'Review {n} words', libNoDue: 'Nothing to review today. Well done!', libGram: '🏫 Grammar is at the School', postT: 'Post Office', postNote: 'Letters from the Market, quest rewards and notes from your teachers.', postEmpty: 'No letters yet.', postFrom: 'A note from {name}', postQuest: 'Quest', postMarket: 'Market', postNewMail: '📬 You have new mail at the Post Office!', mailSend: 'Send a note', mailT: 'Send a note to {name}', mailPh: 'Write some praise or a note (up to 200 characters)', mailGo: 'Send', mailSent: 'Note sent to {name}.', mailErr: 'Could not send, please try again.', qT: 'Quest Board', qNote: 'Three new quests in English every day. Tap “Translate” if you need help.', qTrans: 'Translate', qHide: 'Hide', qClaim: 'Collect {c} coins', qGot: 'Collected ✓', qReward: '+{c} coins · +{x} XP', qDoneToast: 'Quest done! Go to the Quest Board for your reward.', qMail: 'Quest “{q}”: +{c} coins', qNew: 'New quests every day at midnight.', stT: 'Stage', stWeek: 'This week\'s challenge', stGoal: 'The whole school learns {g} new words this week!', stNow: '{w}/{g} words · {p} players helped', stMine: 'You learned {n} new words this week.', stDone: 'The school reached this week\'s goal! 🎉', stEvent: 'Seasonal event', evXmas: 'Christmas: snow on the farm, a big tree in the square and a Christmas photo arch.', evTet: 'Tết: apricot and peach blossoms, red lanterns and a Tết photo arch.', evMid: 'Mid-Autumn: lanterns all over the farm.', evHallo: 'Halloween: pumpkins and falling leaves.', evNone: 'No event right now. Next: Christmas (December) and Tết.', stLoading: 'Loading…', phT: 'Photo Spot', phNote: 'Stand in front of the arch and tap Take a photo. The picture is saved to your device.', phShot: '📷 Take a photo', phSaved: 'Photo saved!', phErr: 'Could not save the photo on this device.', fiT: 'Fishing', fiNote: 'Answer right to catch a fish. Up to {n} fish a day.', fiListen: 'Listen and choose the word', fiSpell: 'Choose the right spelling of “{vi}”', fiCaught: 'You caught a {fish}!', fiMiss: 'The fish got away! The word was “{w}”.', fiAgain: 'Fish again', fiFull: 'You caught {n} fish today. Come back tomorrow!', fiWait: 'Wait {t} before the next cast.', fiNeed: 'Learn a few words first, then go fishing!', fiLeft: '{n} casts left today', fishCook: 'Fish', bagFish: 'Fish', labelMarket: 'Market', mkBackB: 'Back to the Market', aMarket: 'Market', mkSub: 'Buy and sell with friends', mkNewSub: '{n} new items', mkAll: 'All', mkCrops: 'Crops', mkDishes: 'Dishes', mkGoods: 'Animal products', mkNote: 'One shelf for the whole school, newest first. Each player can list up to 2 items at a time; each stays on the shelf for 24 hours.', mkMine: 'You are selling {n}/2', mkSell: 'Sell', mkFull: 'You already have 2 items on the shelf. Take one down or wait until it sells.', mkEmpty: 'The shelf is empty. Be the first to sell!', mkEmptyCat: 'Nothing of this kind yet.', mkMineTag: 'Yours', mkBuy: 'Buy', mkTake: 'Take down', mkStaffTake: 'Remove', mkBy: 'by {name}', mkLeft: '{t} left', mkBuyT: 'Buy', mkBuyQ: 'Buy {n} {item} from {who} for {c} coins?', mkNeed: 'You need {n} more coins.', mkGone: 'Someone already bought it.', mkOwn: 'You can’t buy your own items.', mkErr: 'The market is busy, please try again.', mkOffline: 'The Market needs the internet to open.', mkBought: 'Bought {n} {item}: −{c} coins. They’re in your bag.', mkQuizT: 'Quick question', mkQuizQ: 'What does “{name}” mean?', mkQuizNo: 'Not quite. {name} means “{vi}”.', mkQuizAgain: 'Try again', mkQuizGo: 'Buy anyway', mkSellT: 'Sell', mkPick: 'Choose something from your bag to sell (seeds can’t be sold here):', mkNothing: 'Your bag has no crops, dishes or animal products to sell yet.', mkHave: 'You have {n}', mkQty: 'How many', mkPrice: 'Price each', mkRange: 'From {a} to {b} coins', mkSuggest: 'Suggested: {n} coins', mkUseSug: 'Use suggested price', mkTotal: 'Total: {c} coins', mkPost: 'Put on the shelf', mkListed: 'Put {n} {item} on the Market shelf.', mkNotEnough: 'You don’t have enough of this item.', mkBadPrice: 'That price isn’t allowed.', mkBack: 'Taken down: {n} {item} back in your bag.', mkStaffDone: 'Removed. The items go back to the seller’s bag.', mkSoldMsg: '{who} bought {n} {item} from you: +{c} coins', mkExpMsg: 'Nobody bought {n} {item} in 24 hours: they’re back in your bag.', mkRemMsg: 'A teacher removed {n} {item} from the Market: they’re back in your bag.', mkMailT: '📬 News from the Market', bagGoods: 'Animal products', animalGot: 'Correct! +1 {p} in your bag', sellGoodsT: 'Sell animal products', labelCostume: 'Costume Shop', skSub: 'Buy and wear costumes', aCostume: 'Costume Shop', skWardT: 'Wardrobe', skNote: 'Buy costumes with the coins you earn selling crops. Buy them one after another. Only the costume you wear gives its perk.', skWardNote: 'Change costumes for free, any time. Each costume’s name is a job in English.', skGoShop: 'Go to the Costume Shop', skWear: 'Wear', skWearing: 'Wearing', skBuy: 'Buy', skFirst: 'Buy {name} first', skBuyT: 'Buy a costume', skBuyQ: 'Buy the {name} costume for {n} coins?', skNeed: 'You need {n} more coins. Sell crops to earn more.', skQuizT: 'Quick question', skQuizQ: 'What does “{name}” mean?', skQuizNo: 'Not quite. {name} means “{vi}”. Try again!', skGotT: 'New costume!', skGot: 'You bought {name} ({vi}) and you’re wearing it!', skPlay: 'Keep playing', skBackShop: 'See the shop', skWorn: 'Wearing: {name}', pkT: 'Costume perk', pkNow: 'You’re wearing {name} ({vi}).', pkNote: 'Only the costume you wear gives a perk (perks don’t add up). A perk never skips or answers an English question for you.', pkAria: 'Costume perk: {p}', pkHintB: 'Hint: first letter (1 a day)', pkGift: '🐉 The Golden Dragon gave you 1 {crop} seed today!', pkHintLeft: 'Today’s hint: 1 left', pkHintUsed: 'Today’s hint: used (back tomorrow)', pk_none: 'None (your starting outfit)', pk_grow2: 'Radish and wheat grow 10% faster', pk_dish: 'Food stall dishes sell for 10% more coins', pk_seedOff: 'Seeds in the seed shop cost 10% less', pk_wilt: 'Crops last 1 extra game day before they wilt', pk_walk: 'Walk 20% faster around the farm', pk_retry: 'After a wrong harvest answer, wait 30 seconds instead of 1 minute', pk_hint: '1 free hint a day (shows the first letter of the answer)', pk_growAll: 'All crops grow 10% faster', pk_sell: '+10% coins when selling crops', pk_xp: '+15% XP from everything, plus 1 free random seed every morning', banMenu: 'Ban player', banAskQ: 'Ban {name}? They won’t be able to enter the Farm.', moreT: 'More', staffB: 'Teacher', cefrT: 'English {c}', cefrNoneT: 'English: not yet', youRank: 'You: #{n}', youOut: 'You: no rank yet', rkD_level: 'Ranked by game level (⭐), from XP points. On a tie, more coins goes first.', rkD_coins: 'Ranked by the coins each player has now.', rkD_words: 'Ranked by English words learned.', rkD_streak: 'Ranked by days played in a row.', rkD_worth: 'Ranked by total value: coins + plots + seeds and crops + animals.', rkU_level: 'XP', rkU_coins: 'coins', rkU_words: 'words', rkU_streak: 'days', rkU_worth: 'coins', banBtn: 'Ban', unbanBtn: 'Unban', banReason: 'Inappropriate name', banT: 'This account can’t play the Word Farm', banD: 'A teacher blocked the character “{name}” because of its name. The account still works for the rest of the site. Ask your teacher to unblock it.', banDone: 'Banned “{name}”. This account can’t play the Word Farm until it is unbanned.', banErr: 'Couldn’t ban. Please try again.', banStaff: 'Teachers, admins and your own account can’t be banned.', bansEmpty: 'Nobody is banned.', unbanDone: 'Unbanned. The old name was replaced with a plain one; they can rename in Settings.', banBy: 'Banned by {who} · {d}', banNote: 'Teachers: tap ⋯ at the end of a row, then “Ban player”, if a name is inappropriate. A banned account still works but can’t enter the Farm.', bansNote: 'Unbanning replaces the old name with a plain one.', ipaT: 'Pronunciation (British)', cropsHere: 'Crops you can plant here', cropsHigher: 'Need a higher area: {list}', zoneUp: 'Area {n} and up', notHere: 'Can’t be planted here: {list}', noCropHere: 'The seeds in your bag can’t be planted in {area}: {list}. Buy other seeds at the Seed shop.', tWorth: 'Assets (crops, plots, animals)', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tLevel: 'Level', tCoins: 'Coins', lvShort: 'Lv {n}', cefrNone: 'None yet', tStreak: 'Day streak',
+    boardT: 'Notice board', tabRank: 'Ranking', tabHow: 'How to play', tabBans: 'Banned', labelPets: 'Pet Shop', labelSchool: 'School', labelLibrary: 'Library', labelPost: 'Post Office', labelQuest: 'Quest Board', labelStage: 'Stage', labelPhoto: 'Photo Spot', labelFish: 'Fishing Spot', labelBridge: 'Coming soon', aPets: 'Pet Shop', aSchool: 'School', aLibrary: 'Library', aPost: 'Post Office', aQuest: 'Quest Board', aStage: 'Stage', aPhoto: 'Take a photo', aFish: 'Go fishing', aBridge: 'Bridge (coming soon)', subPets: 'A pet that follows you', subSchool: 'Tests for new areas', schFor: 'Open Area {n}', schNeed: 'To open Area {n} you need to:', schWords: 'Learn {need} words in Area {prev} ({have}/{need})', schGram: 'Finish the grammar lessons at the Grammar Farm ({d}/{t})', schMore: '… and {n} more', schTest: 'Pass the test here: {n} word and grammar questions, {p} or more correct (80%)', schGo: 'Take the test', schNotYet: 'Finish the 2 steps above, then come back', schLessons: 'See the grammar lessons', schAll: 'You have opened every area! {@party}', askGramT: 'Choose the right words for the gap · {t}', qGate: 'Learn the grammar at the Grammar Farm to open Area {n} ({d}/{t})', grGateH: '{@star} Needed to open Area {n}', subLibrary: 'Word book and review', subLibDue: '{n} words to review', subPost: 'Your mail', subPostNew: '{n} new letters', subQuest: 'Today\'s quests', subQuestDone: '{n} rewards to collect', subStage: 'Whole-school challenge', subPhoto: 'Save a picture', subFish: 'Answer right to catch a fish', bridgeSoon: 'Coming soon! A new land across the river is being built.', petT: 'Pet Shop', petNote: 'Buy a pet that follows you around the farm. Each pet\'s name is an English word.', petBuy: 'Buy · {n} coins', petWalk: 'Take along', petWalking: 'Walking with you', petPerkNote: 'Each pet helps a little, but only while it walks with you.', petDug: '{@bone} Your dog dug up more! +{k} {crop}', pp_water: '+1 coin each time you water', pp_dig: 'Harvest: sometimes digs up 1 extra crop', pp_grow: 'Crops grow 5% faster', pp_sell: 'Selling at the Seed Shop: +5% coins', pp_fish: '3 more fishing tries a day', pp_slow: 'Crops wilt 25% later', petHome: 'Leave at home', petBuyQ: 'Buy the {name} for {n} coins?', petQuizQ: 'What does “{name}” mean?', petGot: 'The {name} will follow you!', petNeed: 'You need {n} more coins.', libT: 'Library', libNote: 'The library keeps your word book. Review on time to remember for longer.', libLearned: 'Words learned', libDue: 'To review today', libBook: '{@book} Open the word book', libReview: 'Review {n} words', libNoDue: 'Nothing to review today. Well done!', libGram: '{@school} Grammar is at the School', postT: 'Post Office', postNote: 'Letters from the Market, quest rewards and notes from your teachers.', postEmpty: 'No letters yet.', postFrom: 'A note from {name}', postQuest: 'Quest', postMarket: 'Market', postNewMail: '{@mail} You have new mail at the Post Office!', mailSend: 'Send a note', mailT: 'Send a note to {name}', mailPh: 'Write some praise or a note (up to 200 characters)', mailGo: 'Send', mailSent: 'Note sent to {name}.', mailErr: 'Could not send, please try again.', qT: 'Quest Board', qNote: 'Three new quests in English every day. Tap “Translate” if you need help.', qTrans: 'Translate', qHide: 'Hide', qClaim: 'Collect {c} coins', qGot: 'Collected ✓', qReward: '+{c} coins · +{x} XP', qDoneToast: 'Quest done! Go to the Quest Board for your reward.', qMail: 'Quest “{q}”: +{c} coins', qNew: 'New quests every day at midnight.', stT: 'Stage', stWeek: 'This week\'s challenge', stGoal: 'The whole school learns {g} new words this week!', stNow: '{w}/{g} words · {p} players helped', stMine: 'You learned {n} new words this week.', stDone: 'The school reached this week\'s goal! {@party}', stEvent: 'Seasonal event', evXmas: 'Christmas: snow on the farm, a big tree in the square and a Christmas photo arch.', evTet: 'Tết: apricot and peach blossoms, red lanterns and a Tết photo arch.', evMid: 'Mid-Autumn: lanterns all over the farm.', evHallo: 'Halloween: pumpkins and falling leaves.', evNone: 'No event right now. Next: Christmas (December) and Tết.', stLoading: 'Loading…', phT: 'Photo Spot', phNote: 'Stand in front of the arch and tap Take a photo. The picture is saved to your device.', phShot: '{@camera} Take a photo', phSaved: 'Photo saved!', phErr: 'Could not save the photo on this device.', fiT: 'Fishing', fiNote: 'Answer right to catch a fish. Up to {n} fish a day.', fiListen: 'Listen and choose the word', fiSpell: 'Choose the right spelling of “{vi}”', fiCaught: 'You caught a {fish}!', fiMiss: 'The fish got away! The word was “{w}”.', fiAgain: 'Fish again', fiFull: 'You caught {n} fish today. Come back tomorrow!', fiWait: 'Wait {t} before the next cast.', fiNeed: 'Learn a few words first, then go fishing!', fiLeft: '{n} casts left today', fishCook: 'Fish', bagFish: 'Fish', labelMarket: 'Market', mkBackB: 'Back to the Market', aMarket: 'Market', mkSub: 'Buy and sell with friends', mkNewSub: '{n} new items', mkAll: 'All', mkCrops: 'Crops', mkDishes: 'Dishes', mkGoods: 'Animal products', mkNote: 'One shelf for the whole school, newest first. Each player can list up to 2 items at a time; each stays on the shelf for 24 hours.', mkMine: 'You are selling {n}/2', mkSell: 'Sell', mkFull: 'You already have 2 items on the shelf. Take one down or wait until it sells.', mkEmpty: 'The shelf is empty. Be the first to sell!', mkEmptyCat: 'Nothing of this kind yet.', mkMineTag: 'Yours', mkBuy: 'Buy', mkTake: 'Take down', mkStaffTake: 'Remove', mkBy: 'by {name}', mkLeft: '{t} left', mkBuyT: 'Buy', mkBuyQ: 'Buy {n} {item} from {who} for {c} coins?', mkNeed: 'You need {n} more coins.', mkGone: 'Someone already bought it.', mkOwn: 'You can’t buy your own items.', mkErr: 'The market is busy, please try again.', mkOffline: 'The Market needs the internet to open.', mkBought: 'Bought {n} {item}: −{c} coins. They’re in your bag.', mkQuizT: 'Quick question', mkQuizQ: 'What does “{name}” mean?', mkQuizNo: 'Not quite. {name} means “{vi}”.', mkQuizAgain: 'Try again', mkQuizGo: 'Buy anyway', mkSellT: 'Sell', mkPick: 'Choose something from your bag to sell (seeds can’t be sold here):', mkNothing: 'Your bag has no crops, dishes or animal products to sell yet.', mkHave: 'You have {n}', mkQty: 'How many', mkPrice: 'Price each', mkRange: 'From {a} to {b} coins', mkSuggest: 'Suggested: {n} coins', mkUseSug: 'Use suggested price', mkTotal: 'Total: {c} coins', mkPost: 'Put on the shelf', mkListed: 'Put {n} {item} on the Market shelf.', mkNotEnough: 'You don’t have enough of this item.', mkBadPrice: 'That price isn’t allowed.', mkBack: 'Taken down: {n} {item} back in your bag.', mkStaffDone: 'Removed. The items go back to the seller’s bag.', mkSoldMsg: '{who} bought {n} {item} from you: +{c} coins', mkExpMsg: 'Nobody bought {n} {item} in 24 hours: they’re back in your bag.', mkRemMsg: 'A teacher removed {n} {item} from the Market: they’re back in your bag.', mkMailT: '{@mail} News from the Market', bagGoods: 'Animal products', animalGot: 'Correct! +1 {p} in your bag', sellGoodsT: 'Sell animal products', labelCostume: 'Costume Shop', skSub: 'Buy and wear costumes', aCostume: 'Costume Shop', skWardT: 'Wardrobe', skNote: 'Buy costumes with the coins you earn selling crops. Buy them one after another. Only the costume you wear gives its perk.', skWardNote: 'Change costumes for free, any time. Each costume’s name is a job in English.', skGoShop: 'Go to the Costume Shop', skWear: 'Wear', skWearing: 'Wearing', skBuy: 'Buy', skFirst: 'Buy {name} first', skBuyT: 'Buy a costume', skBuyQ: 'Buy the {name} costume for {n} coins?', skNeed: 'You need {n} more coins. Sell crops to earn more.', skQuizT: 'Quick question', skQuizQ: 'What does “{name}” mean?', skQuizNo: 'Not quite. {name} means “{vi}”. Try again!', skGotT: 'New costume!', skGot: 'You bought {name} ({vi}) and you’re wearing it!', skPlay: 'Keep playing', skBackShop: 'See the shop', skWorn: 'Wearing: {name}', pkT: 'Costume perk', pkNow: 'You’re wearing {name} ({vi}).', pkNote: 'Only the costume you wear gives a perk (perks don’t add up). A perk never skips or answers an English question for you.', pkAria: 'Costume perk: {p}', pkHintB: 'Hint: first letter (1 a day)', pkGift: '{@dragon} The Golden Dragon gave you 1 {crop} seed today!', pkHintLeft: 'Today’s hint: 1 left', pkHintUsed: 'Today’s hint: used (back tomorrow)', pk_none: 'None (your starting outfit)', pk_grow2: 'Radish and wheat grow 10% faster', pk_dish: 'Food stall dishes sell for 10% more coins', pk_seedOff: 'Seeds in the seed shop cost 10% less', pk_wilt: 'Crops last 1 extra game day before they wilt', pk_walk: 'Walk 20% faster around the farm', pk_retry: 'After a wrong harvest answer, wait 30 seconds instead of 1 minute', pk_hint: '1 free hint a day (shows the first letter of the answer)', pk_growAll: 'All crops grow 10% faster', pk_sell: '+10% coins when selling crops', pk_xp: '+15% XP from everything, plus 1 free random seed every morning', banMenu: 'Ban player', banAskQ: 'Ban {name}? They won’t be able to enter the Farm.', moreT: 'More', staffB: 'Teacher', cefrT: 'English {c}', cefrNoneT: 'English: not yet', youRank: 'You: #{n}', youOut: 'You: no rank yet', rkD_level: 'Ranked by game level ({@star}), from XP points. On a tie, more coins goes first.', rkD_coins: 'Ranked by the coins each player has now.', rkD_words: 'Ranked by English words learned.', rkD_streak: 'Ranked by days played in a row.', rkD_worth: 'Ranked by total value: coins + plots + seeds and crops + animals.', rkU_level: 'XP', rkU_coins: 'coins', rkU_words: 'words', rkU_streak: 'days', rkU_worth: 'coins', banBtn: 'Ban', unbanBtn: 'Unban', banReason: 'Inappropriate name', banT: 'This account can’t play the Word Farm', banD: 'A teacher blocked the character “{name}” because of its name. The account still works for the rest of the site. Ask your teacher to unblock it.', banDone: 'Banned “{name}”. This account can’t play the Word Farm until it is unbanned.', banErr: 'Couldn’t ban. Please try again.', banStaff: 'Teachers, admins and your own account can’t be banned.', bansEmpty: 'Nobody is banned.', unbanDone: 'Unbanned. The old name was replaced with a plain one; they can rename in Settings.', banBy: 'Banned by {who} · {d}', banNote: 'Teachers: tap ⋯ at the end of a row, then “Ban player”, if a name is inappropriate. A banned account still works but can’t enter the Farm.', bansNote: 'Unbanning replaces the old name with a plain one.', ipaT: 'Pronunciation (British)', cropsHere: 'Crops you can plant here', cropsHigher: 'Need a higher area: {list}', zoneUp: 'Area {n} and up', notHere: 'Can’t be planted here: {list}', noCropHere: 'The seeds in your bag can’t be planted in {area}: {list}. Buy other seeds at the Seed shop.', tWorth: 'Assets (crops, plots, animals)', tPlots: 'Land', tWords: 'Words', tRest: 'Restaurant', tLevel: 'Level', tCoins: 'Coins', lvShort: 'Lv {n}', cefrNone: 'None yet', tStreak: 'Day streak',
     visit: 'Visit', you: 'You', rankEmpty: 'Nobody is on the board yet.', rankErr: 'Could not load the leaderboard.',
     visiting: '{name}\'s farm', goHome: 'Go home',
     setT: 'Settings', sound: 'Sound', motion: 'Reduce motion', voiceVol: 'Voice volume', musicL: 'Background music', staleNote: 'Your farm was just updated. Reloading…', musicVol: 'Music volume', musicMissing: 'No music file yet.', mkGoodsS: 'Animals', voiceTry: 'Try it', voiceOff: 'Off', setQuick: 'Quick', setLangL: 'Language', setFullOff: 'Exit full screen',
@@ -166,9 +166,9 @@
       'Grammar: each area teaches grammar topics in order (learn them in the Grammar Farm; tap its sign to open the grammar book). Cooking a dish in the kitchen needs one right answer on the topic you are learning.',
       'Harvesting: type the plot\'s word (from its meaning, into its example sentence, or from what you hear). Wrong means waiting 1 minute before trying again. The crops go into your bag.',
       'Coins come only from correct answers and from selling: sell crops at the seed shop, or cook them in the kitchen and sell the dishes at the Food stall for more. Animals (buy them at the Barn) ask a word too before they give you something.',
-      'Little Farm 🧸 (for kids 3–6) is its own field at the bottom right of the map, by the river: 90 first words with pictures and sounds, no reading or typing. It is optional, never needed for Area A1–A2.',
-      'Do “Today\'s review” every day to keep your streak 🔥. Learnt words come back after 1, 3, 7, 14… days.',
-      'A new area opens when you have learnt 40 words in the area before and pass a 10-word test with 8 or more correct. The order: Area A1–A2, Area B1, Area B2, Area C1, then Area C2.',
+      'Little Farm {@teddy} (for kids 3–6) is its own field at the bottom right of the map, by the river: 90 first words with pictures and sounds, no reading or typing. It is optional, never needed for Area A1.',
+      'Do “Today\'s review” every day to keep your streak {@flame}. Learnt words come back after 1, 3, 7, 14… days.',
+      'To open a new area: learn enough words in the area before, finish its grammar at the Grammar Farm, then pass the test at the School (80% correct). The order: Area A1, A2, B1, B2, C1, then C2.',
       'Tap “Report” (top right) to see your results and send a screenshot to your teacher.'],
     close: 'Close', listen: 'Listen', next: 'Next',
     reviewTitle: 'Due words review', practiceTitle: 'Practice · {topic}', answeredN: 'Answered {n}/{t}',
@@ -188,9 +188,9 @@
     harvWait: 'Try again in {t}', harvLock: 'Not ready to harvest yet, try again in {t}.',
     animalOk: 'Correct! +{n} coins', needWords: 'Sow some seeds and learn a word first!',
     testT: 'Test to open Area {n}', testReady: 'You are ready! Go to the School and take the test to open Area {n}.', testBtn: 'Take the 10-word test',
-    testPassT: '{r}/10, passed! Area {n} is open', testFailT: '{r}/10', testPassD: 'Well done! Sow seeds in the new area to learn new words.', testFailD: 'You need at least 8 correct. Review the words and tenses, then try again.',
-    qTest: 'Area {n} is ready: take the test at the School', qStart: '(tap to start)', qWater: 'Your crop is thirsty: water it!', qWilt: 'A crop has wilted! Answer its word to save it', qDead: 'A crop has died! Answer 3 words to clear the plot', aClear: 'Clear the dead crop', clearSub: 'Answer {n} words right', clearT: 'Clearing the dead crop · {i}/{n}', clearOk: 'Right! {n} more to go.', clearAsk: 'Listen to the word, then choose its meaning', clearDone: 'The plot is clear! Plant new seeds.', featLockT: '{name} opens at level {n}', fsKitchen: 'The kitchen', fsMarket: 'The market', fsFish: 'Fishing', featLockD: 'You are level {l}. {x} more XP to reach level {m}. Grow crops, review words and do quests to level up faster.', lvGo: 'See my level', lvLock: '🔒 Level {n}', ulKitchen: 'Kitchen: cook dishes', ulMarket: 'Market: trade with friends', ulFish: 'Fishing at the pond', ulDish: 'New dish: {name}', ulSkin: 'Costume: {name}', ulPet: 'Pet: {name}', lvSoonT: 'Coming up', qDaily: 'Today\'s review: {n} words to keep your streak',
-    dailyT: 'Today\'s review', dailyDoneT: 'Today\'s review is done!', dailyDoneD: '{r}/{n} right first time. Streak: {s} 🔥', dailyAgain: 'You finished today\'s review. Come back tomorrow to keep your streak!',
+    testPassT: '{r}/{t}, passed! Area {n} is open', testFailT: '{r}/{t}', testPassD: 'Well done! Sow seeds in the new area to learn new words.', testFailD: 'You need at least {p} correct. Review the words and grammar, then try again.',
+    qTest: 'Area {n} is ready: take the test at the School', qStart: '(tap to start)', qWater: 'Your crop is thirsty: water it!', qWilt: 'A crop has wilted! Answer its word to save it', qDead: 'A crop has died! Answer 3 words to clear the plot', aClear: 'Clear the dead crop', clearSub: 'Answer {n} words right', clearT: 'Clearing the dead crop · {i}/{n}', clearOk: 'Right! {n} more to go.', clearAsk: 'Listen to the word, then choose its meaning', clearDone: 'The plot is clear! Plant new seeds.', featLockT: '{name} opens at level {n}', fsKitchen: 'The kitchen', fsMarket: 'The market', fsFish: 'Fishing', featLockD: 'You are level {l}. {x} more XP to reach level {m}. Grow crops, review words and do quests to level up faster.', lvGo: 'See my level', lvLock: '{@lock} Level {n}', ulKitchen: 'Kitchen: cook dishes', ulMarket: 'Market: trade with friends', ulFish: 'Fishing at the pond', ulDish: 'New dish: {name}', ulSkin: 'Costume: {name}', ulPet: 'Pet: {name}', lvSoonT: 'Coming up', qDaily: 'Today\'s review: {n} words to keep your streak',
+    dailyT: 'Today\'s review', dailyDoneT: 'Today\'s review is done!', dailyDoneD: '{r}/{n} right first time. Streak: {s} {@flame}', dailyAgain: 'You finished today\'s review. Come back tomorrow to keep your streak!',
     bReport: 'Report', bReportL: 'Learning report for the teacher', reportT: 'Learning report', reportSub: 'Pollan word farm', rName: 'Student', rDate: 'Date',
     rZone: 'Level', rWords: 'Words learnt', rAcc: 'Accuracy', rStreak: 'Day streak', rSure: 'Known well', rAnswers: '{r}/{n} correct', rNoAcc: 'no answers yet',
     rMissed: 'The 10 most-missed words', rNoMiss: 'No wrong answers yet. Great work!', rTimes: 'missed {n}×', rShot: 'Take a screenshot of this report and send it to your teacher.',
@@ -204,7 +204,7 @@
     grNow: 'Now', grDoneTag: 'Done', grLockTag: 'Locked', grCookT: 'Cooking · Grammar', grLessonT: 'New grammar topic', grToQ: 'Answer a question to cook', grAsk: 'Choose the word that fills the gap',
     grOkCook: 'Right! {dish} is cooked. +{n} coins', grOk: 'Right! +{n} coins', grNo: 'Not quite, so the dish is not cooked yet.', grNoP: 'Not quite.', grAns: 'Answer: {s}', grStep: 'Topic: {d}/{n} right', grFinished: 'Topic “{t}” done!', grNext: 'Next: {t}',
     grReadRule: 'Read the rule', grNextQ: 'Next question', grBackRest: 'Back to the kitchen', grBackBook: 'Back to grammar', grAllDone: 'All topics in this area are done. Practise any of them again.', rGram: 'Grammar: {n} topics done · Now: {t} · {d}/{m}', rGramAll: 'Grammar: {n} topics done',
-    plotBuyT: 'Buy a plot', plotBuyQ: 'Buy this plot for {n} coins?', plotBuy: 'Buy', cancel: 'Cancel', plotNeed: 'You need {n} more coins.', plotSale: '🔒 {n} coins',
+    plotBuyT: 'Buy a plot', plotBuyQ: 'Buy this plot for {n} coins?', plotBuy: 'Buy', cancel: 'Cancel', plotNeed: 'You need {n} more coins.', plotSale: '{@lock} {n} coins',
     seeStruct: 'See the structure', seeWord: 'See the word', inVi: 'Tiếng Việt', inEn: 'English', meansT: '“{en}” means “{vi}”',
     qGram: 'Today’s grammar: {t} · {d}/{n} (+{c} coins bonus)', grBonus: 'Today’s grammar done! +{n} coins bonus', grFarmT: 'Grammar',
     joyHint: 'Drag to move', seeAll: 'See all ({n})', lvAreasT: 'Areas and levels', lvOpenA: 'Open', bMenu: 'Menu',
@@ -220,15 +220,15 @@
     rGramT: 'Grammar', rGramDone: 'Topics done: {d}/{t}', rGramNow: 'Now: {t} ({d}/{n})', rGramAllDone: 'All open topics are done', rGramNone: 'No grammar answers yet.',
     rGramTopic: 'Accuracy by topic', rWeakT: 'Most-missed grammar topics',
     srcT: 'New words from', srcLittleS: 'pictures · {n}/{t}',
-    lvT: 'Level {n}', lvBig: 'LEVEL UP!', lvGot: 'Rewards', lvCoins: '+{n} coins', lvOk: 'Awesome!', lvLeft: '{n} more XP to reach level {l}', lvNextT: 'Opens at level {n}', lvNone: 'You have unlocked everything. Keep levelling up for bonus coins!', lvHowT: 'How to earn XP', lvStarL: 'Level {n}, see details', lvNeedW: 'Need {n} words', lvTest: 'Take the test', lvPrev: 'Open Area {n} first', lvXP: '{x}/{need} XP', lvMax: 'Top level!', lvUp: '🎉 Level {n}! Bonus {c} coins.', lvOpens: 'New: {w}.', lvNext: 'Level {n} opens: {w}', lvHow: 'Earn XP by sowing, watering, harvesting, right answers, cooking, collecting from animals and filling truck orders.',
+    lvT: 'Level {n}', lvBig: 'LEVEL UP!', lvGot: 'Rewards', lvCoins: '+{n} coins', lvOk: 'Awesome!', lvLeft: '{n} more XP to reach level {l}', lvNextT: 'Opens at level {n}', lvNone: 'You have unlocked everything. Keep levelling up for bonus coins!', lvHowT: 'How to earn XP', lvStarL: 'Level {n}, see details', lvNeedW: 'Need {n} words', lvTest: 'Take the test', lvPrev: 'Open Area {n} first', lvXP: '{x}/{need} XP', lvMax: 'Top level!', lvUp: '{@party} Level {n}! Bonus {c} coins.', lvOpens: 'New: {w}.', lvNext: 'Level {n} opens: {w}', lvHow: 'Earn XP by sowing, watering, harvesting, right answers, cooking, collecting from animals and filling truck orders.',
     truckT: 'Market truck', aTruck: 'Market truck', truckNote: 'Once a day the truck stops at your farm, asks for a few things and pays more than the Seed Shop.', truckShop: 'Shop pays: {n} coins', truckMiss: 'Not enough yet. Harvest or cook some more, then come back.', truckGive: 'Deliver · +{c} coins · +{x} XP', truckPaid: 'The truck paid {c} coins! It comes back tomorrow.', truckSub: 'Today’s order · {c} coins', truckSubOk: 'All ready! Deliver for {c} coins', qTruck: 'The market truck is waiting: deliver for {c} coins',
     gfT: 'Grammar Farm', gfCefr: 'A1–C2', gfSow: 'Grammar Farm: every seed teaches the grammar topic you are on, then asks 1 question. Watering and harvesting ask about that plot’s topic too.',
     gfLesson: 'Sow a grammar seed', gfCheck: 'Answer to sow the seed', gfSown: 'Right! The seed is sown.', gfLessonAgain: 'See the lesson again', gfLittle: 'The Grammar Farm opens when the Little Farm is finished.',
-    gfPlus: '+1 grammar', qGramFarm: 'Sow a seed in the Grammar Farm to learn today’s grammar', gfNone: 'No grammar topic is open yet. Learn more words in Area A1–A2.',
-    littleSow: 'Little Farm: picture and sound words for small kids (3–6). Not needed before Area A1–A2.', littleT: 'Little Farm', littleOpt: 'Little learner (3–6 years): pictures and sounds, no reading', littleSet: 'Little Farm: pictures and sounds for small kids (3–6)',
-    littleDone: 'Little Farm is finished! Go to Area A1–A2 for new A1 words.', askPic: 'Listen and tap the picture', picN: 'Picture {n}', cookPicT: 'Cooking',
+    gfPlus: '+1 grammar', qGramFarm: 'Sow a seed in the Grammar Farm to learn today’s grammar', gfNone: 'No grammar topic is open yet. Learn more words in Area A1.',
+    littleSow: 'Little Farm: picture and sound words for small kids (3–6). Not needed before Area A1.', littleT: 'Little Farm', littleOpt: 'Little learner (3–6 years): pictures and sounds, no reading', littleSet: 'Little Farm: pictures and sounds for small kids (3–6)',
+    littleDone: 'Little Farm is finished! Go to Area A1 for new A1 words.', askPic: 'Listen and tap the picture', picN: 'Picture {n}', cookPicT: 'Cooking',
     sellT: 'Sell your crops', buySeedsT: 'Buy seeds', sell1: 'Sell 1 · {n}', sellAll: 'Sell all · {n}', sold: 'Sold {n} × {crop}: +{c} coins', each: '{n} coins each',
-    qSell: 'You have crops in your bag: sell them at the seed shop', penEmpty: '🐔 Buy animals here', bagSell: 'Sell crops at the seed shop, or cook them in the kitchen.',
+    qSell: 'You have crops in your bag: sell them at the seed shop', penEmpty: '{@cow} Buy animals here', bagSell: 'Sell crops at the seed shop, or cook them in the kitchen.',
     unzoom: 'Back to normal size', unzoomPinch: 'Pinch with two fingers to zoom out', sureQ: 'Tap again: {what}', quitQ: 'Stop now? Your answers so far are saved.', quitGo: 'Keep going', quitStop: 'Stop', fsT: 'Full screen on iPhone',
     fsD: 'Safari on iPhone does not let a web page fill the whole screen, so the address bar stays. To play full screen, add the farm to your Home Screen:',
     fsSteps: ['Tap the Share button (a square with an arrow pointing up) in Safari\'s bar.', 'Scroll down, choose “Add to Home Screen”, then tap “Add”.', 'Open the farm from the new Pollan icon on your Home Screen: the game fills the whole screen.'],
@@ -303,13 +303,42 @@
     if (attrs) Object.keys(attrs).forEach(function (k) {
       var v = attrs[k];
       if (v == null || v === false) return;
-      if (k === 'text') el.textContent = v;
+      if (k === 'text') pxText(el, v);                      /* {@name} in a text shows that pixel icon */
       else if (k === 'html') el.innerHTML = v;              /* only ever our own SVG markup */
       else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
       else el.setAttribute(k, v === true ? '' : v);
     });
-    (kids || []).forEach(function (c) { if (c != null) el.appendChild(typeof c === 'string' ? doc.createTextNode(c) : c); });
+    (kids || []).forEach(function (c) { if (c != null) { if (typeof c === 'string') pxText(el, c, true); else el.appendChild(c); } });
     return el;
+  }
+  /* pixel icons inside texts: '{@lock} Cấp 3' shows PX_ICON.lock (pixel-icons.js) then the words. Never emoji: they look different on every phone */
+  var PX_SPLIT = /\{@(\w+)\}/;
+  function pxEl(name) { var s = doc.createElement('span'); s.className = 'px-t'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = (window.PX_ICON || {})[name] || ''; return s; }
+  function pxText(el, s, add) {   // sets (or, with add, appends) a text that may hold {@name} icons
+    s = s == null ? '' : String(s);
+    if (s.indexOf('{@') < 0) { if (add) el.appendChild(doc.createTextNode(s)); else el.textContent = s; return; }
+    if (!add) el.textContent = '';
+    s.split(PX_SPLIT).forEach(function (p, i) {
+      if (i % 2 && (window.PX_ICON || {})[p]) el.appendChild(pxEl(p));
+      else if (p) el.appendChild(doc.createTextNode(i % 2 ? '{@' + p + '}' : p));
+    });
+  }
+  /* the same on the canvas: an icon is a square a little taller than the letters, in whole steps of 8 px so its pixels stay sharp */
+  function cIc(g) { var m = /(\d+(?:\.\d+)?)px/.exec(g.font), k = (m ? +m[1] : 12) * 1.15; return k < 22 ? 16 : Math.round(k / 8) * 8; }
+  function cWidth(g, s) {   // measureText().width for a text that may hold {@name} icons
+    s = String(s); if (s.indexOf('{@') < 0) return g.measureText(s).width;
+    var w = 0, ic = cIc(g); s.split(PX_SPLIT).forEach(function (p, i) { w += i % 2 ? ic : g.measureText(p).width; }); return w;
+  }
+  function cText(g, s, x, y) {   // fillText that draws {@name} as pixel icons (keeps textAlign; textBaseline 'middle' puts the icon on the middle line)
+    s = String(s); if (s.indexOf('{@') < 0) { g.fillText(s, x, y); return; }
+    var al = g.textAlign, bl = g.textBaseline, ic = cIc(g), w = cWidth(g, s), cx = al === 'center' ? x - w / 2 : al === 'right' || al === 'end' ? x - w : x;
+    var top = bl === 'middle' ? y - ic / 2 : bl === 'top' ? y : y - ic * .8, sm = g.imageSmoothingEnabled;
+    g.textAlign = 'left';
+    s.split(PX_SPLIT).forEach(function (p, i) {
+      if (i % 2) { var c = window.PX_ICON_CANVAS ? window.PX_ICON_CANVAS(p) : null; if (c) { g.imageSmoothingEnabled = false; g.drawImage(c, Math.round(cx), Math.round(top), ic, ic); } cx += ic; }
+      else if (p) { g.fillText(p, cx, y); cx += g.measureText(p).width; }
+    });
+    g.textAlign = al; g.imageSmoothingEnabled = sm;
   }
   function hash(s) { var x = 2166136261; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
@@ -554,14 +583,14 @@
 
   /* ---------- the words: five areas, Khu 1 · A1–A2 up to Khu 5 · C2 (the list itself is in words.js) ---------- */
   var AREAS = [
-    { cefr: 'A1–A2', levels: ['starters', 'movers', 'flyers', 'ket'] }, { cefr: 'B1', levels: ['pet'] },
+    { cefr: 'A1', levels: ['starters', 'movers'] }, { cefr: 'A2', levels: ['flyers', 'ket'] }, { cefr: 'B1', levels: ['pet'] },
     { cefr: 'B2', levels: ['b2'] }, { cefr: 'C1', levels: ['c1'] }, { cefr: 'C2', levels: ['c2'] }
   ];
   var LEVEL_CEFR = { little: 'Pre-A1', starters: 'A1', movers: 'A1', flyers: 'A2', ket: 'A2', pet: 'B1', b2: 'B2', c1: 'C1', c2: 'C2' };
   var POS = { n: ['danh từ', 'noun'], v: ['động từ', 'verb'], adj: ['tính từ', 'adjective'], adv: ['trạng từ', 'adverb'], phr: ['cụm từ', 'phrase'],
     prep: ['giới từ', 'preposition'], pron: ['đại từ', 'pronoun'], det: ['từ hạn định', 'determiner'], conj: ['liên từ', 'conjunction'], int: ['thán từ', 'interjection'] };
   /* ---------- grammar: topics in grammar.js, taught in order inside each area (Khu 1 holds A1, A2 and A2+) ---------- */
-  var GR_AREA = { 'A1': 0, 'A2': 0, 'A2+': 0, 'B1': 1, 'B2': 2, 'C1': 3, 'C2': 4 }, GR_NEED = 3, GR_BONUS = 30;
+  var GR_AREA = { 'A1': 0, 'A2': 1, 'A2+': 1, 'B1': 2, 'B2': 3, 'C1': 4, 'C2': 5 }, GR_NEED = 3, GR_BONUS = 30;
   var GRAMMAR = [];
   (window.POLLAN_GRAMMAR || []).forEach(function (g) {
     var ai = GR_AREA[g.level];
@@ -579,8 +608,8 @@
       forms: Array.isArray(g.forms) ? g.forms.filter(function (r) { return r && r[1]; }) : [], qs: qs, area: ai });
   });
   GRAMMAR = GRAMMAR.filter(function (g) { return g.qs.length; });
-  /* the tenses an area asks for before its School test (Khu A1–A2: the A1 and A2 tenses; the harder A2+ ones stay optional) */
-  function isGate(g) { return g.cat === 'Tenses' && g.level !== 'A2+'; }
+  /* the grammar an area asks for before its School test: every topic of its level (the harder A2+ topics in Khu A2 stay as extra practice) */
+  function isGate(g) { return g.level !== 'A2+'; }
   GRAMMAR.sort(function (a, b) { return a.area - b.area || (isGate(a) ? 0 : 1) - (isGate(b) ? 0 : 1); });   // stable: keeps the file's order inside each group
   function gateTopics(ai) { return GRAMMAR.filter(function (g) { return g.area === ai && isGate(g); }); }
   function gateDone(ai) { return gateTopics(ai).every(function (g) { return grDone(g); }); }
@@ -606,7 +635,7 @@
   function topicName(tp) { return lang === 'en' ? tp.en : tp.vi; }
   /* how a word is said (British IPA, ipa.js) and its level chip (A1 to C2) */
   function ipaEl(w, cls) { return w.ipa ? h('span', { 'class': cls || 'ipa', lang: 'en', title: t('ipaT'), text: '/' + w.ipa + '/' }) : null; }
-  var LV_COL = { 'Pre-A1': '#D9548F', A1: '#2E9E44', A2: '#1F7A36', B1: '#2F6FD0', B2: '#7B4FD6', C1: '#E2781B', C2: '#D23A3A' };
+  var LV_COL = { 'Pre-A1': '#D9548F', A1: '#2E9E44', A2: '#1E9C8A', B1: '#2F6FD0', B2: '#7B4FD6', C1: '#E2781B', C2: '#D23A3A' };
   function cefrEl(w) { return w.cefr ? h('span', { 'class': 'cefr', style: 'background:' + (LV_COL[w.cefr] || '#1F6FB2'), text: w.cefr }) : null; }
   function spellable(w) { return /^[a-z]{3,10}$/.test(w.en); }
   function need(ai) { return Math.min(40, Math.ceil(AREAS[ai].words.length / 2)); }
@@ -620,8 +649,8 @@
     { id: 'carrot', en: 'carrot', vi: 'cà rốt', cost: 40, sell: 90, min: 8 },
     { id: 'bean', en: 'bean', vi: 'đậu', cost: 50, sell: 110, min: 10 },
     { id: 'sunflower', en: 'sunflower', vi: 'hoa hướng dương', cost: 60, sell: 130, min: 12 },
-    { id: 'corn', en: 'corn', vi: 'ngô', cost: 80, sell: 170, min: 16, area: 1 },
-    { id: 'watermelon', en: 'watermelon', vi: 'dưa hấu', cost: 100, sell: 210, min: 20, area: 2 }
+    { id: 'corn', en: 'corn', vi: 'ngô', cost: 80, sell: 170, min: 16, area: 2 },
+    { id: 'watermelon', en: 'watermelon', vi: 'dưa hấu', cost: 100, sell: 210, min: 20, area: 3 }
   ];
   var OLD_CROP = { bokchoy: 'radish', tomato: 'potato', pumpkin: 'carrot', rice: 'wheat' };   // seeds from the first version of the game
   var ANIMALS = [
@@ -639,8 +668,8 @@
     { id: 'soup', en: 'carrot soup', vi: 'súp cà rốt', need: { carrot: 2, potato: 1 }, price: 170 },
     { id: 'beans', en: 'bean soup', vi: 'canh đậu', need: { bean: 3 }, price: 225 },
     { id: 'cookies', en: 'sunflower seed cookies', vi: 'bánh hạt hướng dương', need: { sunflower: 2, wheat: 1 }, price: 210 },
-    { id: 'cornbowl', en: 'sweet corn', vi: 'ngô xào', need: { corn: 3 }, price: 340, area: 1 },
-    { id: 'smoothie', en: 'watermelon smoothie', vi: 'sinh tố dưa hấu', need: { watermelon: 2 }, price: 285, area: 2 },
+    { id: 'cornbowl', en: 'sweet corn', vi: 'ngô xào', need: { corn: 3 }, price: 340, area: 2 },
+    { id: 'smoothie', en: 'watermelon smoothie', vi: 'sinh tố dưa hấu', need: { watermelon: 2 }, price: 285, area: 3 },
     { id: 'fishsoup', en: 'fish soup', vi: 'canh cá', need: { potato: 1 }, fish: 1, price: 110 }
   ];
   function cropDef(id) { id = OLD_CROP[id] || id; return CROPS.filter(function (c) { return c.id === id; })[0] || CROPS[0]; }
@@ -677,16 +706,16 @@
   /* ---------- costumes (skins): bought with coins one after another; only the one being worn gives its perk ---------- */
   var SKINS = [
     { id: 'farmer', price: 0, en: 'Farmer', vi: 'nông dân', ic: '', perk: '' },
-    { id: 'gardener', price: 200, en: 'Gardener', vi: 'người làm vườn', ic: '🌱', perk: 'grow2' },
-    { id: 'chef', price: 400, en: 'Chef', vi: 'đầu bếp', ic: '🍲', perk: 'dish' },
-    { id: 'merchant', price: 700, en: 'Merchant', vi: 'thương nhân', ic: '🏷️', perk: 'seedOff' },
-    { id: 'scientist', price: 1000, en: 'Scientist', vi: 'nhà khoa học', ic: '🧪', perk: 'wilt' },
-    { id: 'explorer', price: 1500, en: 'Explorer', vi: 'nhà thám hiểm', ic: '👟', perk: 'walk' },
-    { id: 'knight', price: 2200, en: 'Knight', vi: 'hiệp sĩ', ic: '🛡️', perk: 'retry' },
-    { id: 'wizard', price: 3000, en: 'Wizard', vi: 'phù thuỷ', ic: '🪄', perk: 'hint' },
-    { id: 'astronaut', price: 4000, en: 'Astronaut', vi: 'phi hành gia', ic: '🚀', perk: 'growAll' },
-    { id: 'king', price: 5500, en: 'King / Queen', say: 'King or Queen', vi: 'vua / nữ hoàng', ic: '👑', perk: 'sell' },
-    { id: 'dragon', price: 7500, en: 'Golden Dragon', vi: 'rồng vàng', ic: '🐉', perk: 'xp' }
+    { id: 'gardener', price: 200, en: 'Gardener', vi: 'người làm vườn', ic: '{@sprout}', perk: 'grow2' },
+    { id: 'chef', price: 400, en: 'Chef', vi: 'đầu bếp', ic: '{@pot}', perk: 'dish' },
+    { id: 'merchant', price: 700, en: 'Merchant', vi: 'thương nhân', ic: '{@tag}', perk: 'seedOff' },
+    { id: 'scientist', price: 1000, en: 'Scientist', vi: 'nhà khoa học', ic: '{@flask}', perk: 'wilt' },
+    { id: 'explorer', price: 1500, en: 'Explorer', vi: 'nhà thám hiểm', ic: '{@shoe}', perk: 'walk' },
+    { id: 'knight', price: 2200, en: 'Knight', vi: 'hiệp sĩ', ic: '{@shield}', perk: 'retry' },
+    { id: 'wizard', price: 3000, en: 'Wizard', vi: 'phù thuỷ', ic: '{@wand}', perk: 'hint' },
+    { id: 'astronaut', price: 4000, en: 'Astronaut', vi: 'phi hành gia', ic: '{@rocket}', perk: 'growAll' },
+    { id: 'king', price: 5500, en: 'King / Queen', say: 'King or Queen', vi: 'vua / nữ hoàng', ic: '{@crown}', perk: 'sell' },
+    { id: 'dragon', price: 7500, en: 'Golden Dragon', vi: 'rồng vàng', ic: '{@dragon}', perk: 'xp' }
   ];
   var SKIN_BY = {}; SKINS.forEach(function (k, i) { k.i = i; SKIN_BY[k.id] = k; });
   function skinOf(f) { return (f && SKIN_BY[f.skin]) || SKINS[0]; }
@@ -754,7 +783,7 @@
       body.appendChild(h('ul', { 'class': 'rows lv-areas' }, AREAS.map(function (ar, ai) {
         var open = unlocked(ai);
         return h('li', { 'class': 'row' + (open ? '' : ' locked') }, [h('span', { 'class': 'cefr-b', style: 'background:' + (CEFR_COL[ar.cefr] || '#2E9E44'), text: ar.cefr }),
-          h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: (open ? '' : '🔒 ') + areaName(ai) }), h('span', { 'class': 's', text: open ? t('lvOpenA') + ' · ' + t('learned', { n: learnedIn(ai), t: ar.words.length }) : lockNeed(ai) })])]);
+          h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: (open ? '' : '{@lock} ') + areaName(ai) }), h('span', { 'class': 's', text: open ? t('lvOpenA') + ' · ' + t('learned', { n: learnedIn(ai), t: ar.words.length }) : lockNeed(ai) })])]);
       })));
       body.appendChild(sectionTitle(t('lvHowT'))); body.appendChild(h('p', { 'class': 'pn-note', text: t('lvHow') }));
     });
@@ -833,7 +862,7 @@
   }
   var LITTLE_FREE = ['L-0', 'L-1', 'L-2', 'L-3'], GRAM_FREE = ['G-0', 'G-1', 'G-2', 'G-3'];
   function plotPrice(f) { return 100 + 25 * Math.max(0, (f.owned || []).filter(function (k) { return k.charAt(0) !== 'L' && k.charAt(0) !== 'G'; }).length - FREE_PLOTS); }
-  function newFarm() { return { v: 2, start: Date.now(), owned: ['0-0', '0-1', '0-2', '0-3'].concat(LITTLE_FREE, GRAM_FREE), xp: 0, crops: {}, bag: { radish: 6, wheat: 2 }, basket: {}, dishes: {}, rest: 0, animals: [], worth: 0, acc: { r: 0, n: 0 }, hq: 0, gram: {}, gseen: {} }; }
+  function newFarm() { return { v: 3, start: Date.now(), owned: ['0-0', '0-1', '0-2', '0-3'].concat(LITTLE_FREE, GRAM_FREE), xp: 0, crops: {}, bag: { radish: 6, wheat: 2 }, basket: {}, dishes: {}, rest: 0, animals: [], worth: 0, acc: { r: 0, n: 0 }, hq: 0, gram: {}, gseen: {} }; }
   function counts(o) {
     var out = {};
     if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { var n = Math.floor(+o[k]) || 0, k2 = OLD_CROP[k] || k; if (n > 0) out[k2] = Math.min(9999, (out[k2] || 0) + n); });
@@ -855,7 +884,13 @@
     f = f && typeof f === 'object' ? f : {};
     if (!f.v) return null;
     if (f.v < 2) upgradeFarm(f);
-    f.owned = Array.isArray(f.owned) ? f.owned.filter(function (k) { return /^[0-4LG]-([0-9]|1[0-5])$/.test(k); }) : [];
+    if (f.v < 3) {   // v3: Khu A1–A2 became Khu A1 and Khu A2, so B1…C2 plots and tests move up one area
+      var up = function (k) { var m = /^([1-4])-(\d+)$/.exec(k); return m ? (+m[1] + 1) + '-' + m[2] : k; }, cr = {};
+      f.owned = (f.owned || []).map(up); Object.keys(f.crops || {}).forEach(function (k) { cr[up(k)] = f.crops[k]; }); f.crops = cr;
+      if (f.zt && typeof f.zt === 'object') { var zt = {}; Object.keys(f.zt).forEach(function (k) { if (+k >= 1) zt[+k + 1] = 1; }); if (zt[2]) zt[1] = 1; f.zt = zt; }   // passed into B1 before: A2 is open too
+      f.v = 3;
+    }
+    f.owned = Array.isArray(f.owned) ? f.owned.filter(function (k) { return /^[0-5LG]-([0-9]|1[0-5])$/.test(k); }) : [];
     LITTLE_FREE.concat(GRAM_FREE).forEach(function (k) { if (f.owned.indexOf(k) < 0) f.owned.push(k); });   // 4 free plots each in the Little and Grammar Farms   // every farm gets 4 free Little Farm plots
     f.crops = f.crops && typeof f.crops === 'object' ? f.crops : {};
     Object.keys(f.crops).forEach(function (k) { var c = f.crops[k]; if (!c || f.owned.indexOf(k) < 0) delete f.crops[k]; else c.c = OLD_CROP[c.c] || c.c; });
@@ -919,7 +954,7 @@
   function learnedIn(ai, pg) { pg = pg || prog; var n = 0; AR(ai).words.forEach(function (w) { if (pg[w.id]) n++; }); return n; }
   /* a new area opens after a 10-word test on the area before it (farm.zt); farms from before the test use the old rule */
   function oldUnlocked(ai, pg) { return ai === 0 || learnedIn(ai - 1, pg) >= need(ai - 1); }
-  var CEFR_COL = { 'A1–A2': '#2E9E44', 'B1': '#2F6FD0', 'B2': '#7B4FD6', 'C1': '#E2781B', 'C2': '#D23A3A', 'Pre-A1': '#D9548F', 'A1–C2': '#178C8C' };   // one colour per level, on every sign
+  var CEFR_COL = { 'A1–A2': '#2E9E44', 'A1': '#2E9E44', 'A2': '#1E9C8A', 'B1': '#2F6FD0', 'B2': '#7B4FD6', 'C1': '#E2781B', 'C2': '#D23A3A', 'Pre-A1': '#D9548F', 'A1–C2': '#178C8C' };   // one colour per level, on every sign
   function lockNeed(ai, c) {   // what a locked area still needs
     c = c || cur(); if (ai <= 0) return t('lvTest');
     if (!unlocked(ai - 1, c.farm, c.prog)) return t('lvPrev', { n: zoneCode(ai - 1) });
@@ -1013,11 +1048,11 @@
 
   /* things you can walk up to and use */
   var TOWN = ['pets', 'school', 'library', 'post', 'quest', 'stage', 'photo', 'fish', 'bridge'];
-  var TOWN_IC = { pets: '🐾', school: '🏫', library: '📚', post: '📮', quest: '📜', stage: '🎪', photo: '📷', fish: '🎣', bridge: '🚧' };
+  var TOWN_IC = { pets: '{@paw}', school: '{@school}', library: '{@library}', post: '{@mail}', quest: '{@quest}', stage: '{@music}', photo: '{@camera}', fish: '{@fish}', bridge: '{@barrier}' };
   var TOWN_L = { pets: 'labelPets', school: 'labelSchool', library: 'labelLibrary', post: 'labelPost', quest: 'labelQuest', stage: 'labelStage', photo: 'labelPhoto', fish: 'labelFish', bridge: 'labelBridge' };
   /* each pet helps a little, but only the one walking with you: small on purpose, so a pet is nice to have, not a must */
-  var PETS = [{ id: 'cat', en: 'cat', vi: 'con mèo', price: 300, perk: 'water', ic: '💧' }, { id: 'dog', en: 'dog', vi: 'con chó', price: 450, perk: 'dig', ic: '🦴' }, { id: 'bunny', en: 'rabbit', vi: 'con thỏ', price: 600, perk: 'grow', ic: '🌱' },
-    { id: 'hamster', en: 'hamster', vi: 'chuột hamster', price: 800, perk: 'sell', ic: '🏷️' }, { id: 'duckling', en: 'duckling', vi: 'vịt con', price: 1000, perk: 'fish', ic: '🎣' }, { id: 'turtle', en: 'turtle', vi: 'con rùa', price: 1300, perk: 'slow', ic: '🐢' }];
+  var PETS = [{ id: 'cat', en: 'cat', vi: 'con mèo', price: 300, perk: 'water', ic: '{@drop}' }, { id: 'dog', en: 'dog', vi: 'con chó', price: 450, perk: 'dig', ic: '{@bone}' }, { id: 'bunny', en: 'rabbit', vi: 'con thỏ', price: 600, perk: 'grow', ic: '{@sprout}' },
+    { id: 'hamster', en: 'hamster', vi: 'chuột hamster', price: 800, perk: 'sell', ic: '{@tag}' }, { id: 'duckling', en: 'duckling', vi: 'vịt con', price: 1000, perk: 'fish', ic: '{@fish}' }, { id: 'turtle', en: 'turtle', vi: 'con rùa', price: 1300, perk: 'slow', ic: '{@turtle}' }];
   function petPerk(p) { var d = mode === 'play' && farm && farm.pet && PET_BY[farm.pet]; return !!d && d.perk === p; }                   // what I do: watering coins, harvests, prices, fishing
   function farmPetPerk(p) { var c = cur(), d = c && c.farm && c.farm.pet && PET_BY[c.farm.pet]; return !!d && d.perk === p; }   // the crops on the farm being shown
   function coinWater() { return COIN_WATER + (petPerk('water') ? 1 : 0); }
@@ -1736,12 +1771,12 @@
       case 'truck': return { label: t('aTruck'), sub: t(truckReady() ? 'truckSubOk' : 'truckSub', { c: farm.tk.c }) };
       case 'barn': return { label: t('aBarn') };
       case 'pets': case 'school': case 'library': case 'post': case 'quest': case 'stage': case 'photo': case 'fish': case 'bridge': return townAction(it.type);
-      case 'market': return !featOpen('market') ? { label: t('aMarket'), sub: t('lvLock', { n: LV_FEAT.market }) } : { label: t('aMarket'), sub: mkNew ? '🔔 ' + t('mkNewSub', { n: mkNew }) : t('mkSub') };
-      case 'costume': return { label: t('aCostume'), sub: '👕 ' + t('skSub') };
+      case 'market': return !featOpen('market') ? { label: t('aMarket'), sub: t('lvLock', { n: LV_FEAT.market }) } : { label: t('aMarket'), sub: mkNew ? '{@bell} ' + t('mkNewSub', { n: mkNew }) : t('mkSub') };
+      case 'costume': return { label: t('aCostume'), sub: '{@shirt} ' + t('skSub') };
       case 'board': return { label: t('aBoard') };
       case 'restaurant': return featOpen('kitchen') ? { label: t('aRest') } : { label: t('aRest'), sub: t('lvLock', { n: LV_FEAT.kitchen }) };
       case 'stall': var nd = dishCount(); return { label: t('aStall'), sub: !featOpen('kitchen') ? t('lvLock', { n: LV_FEAT.kitchen }) : nd ? t('stallSub', { n: nd }) : null };
-      case 'house': return mode === 'play' && sleepTime() ? { label: t('aSleep'), sub: t('aSleepSub') } : { label: t('aHouse'), sub: '👕 ' + t('skWardT') };
+      case 'house': return mode === 'play' && sleepTime() ? { label: t('aSleep'), sub: t('aSleepSub') } : { label: t('aHouse'), sub: '{@shirt} ' + t('skWardT') };
       case 'animal':
         var def = animalDef(it.a.k);
         if (animalReady(it.a.rec)) return { label: t('aCollect', { p: productName(def) }), sub: '+1 ' + def.pen };
@@ -1818,7 +1853,7 @@
     openPanel(t('sowT'), areaFull(it.area), function (body) {
       body.appendChild(h('p', { 'class': 'pn-note' + (it.area === -2 ? ' gr-today' : ''), text: t(it.area === -2 ? 'gfSow' : 'sowNote') }));
       if (it.area === -1) body.appendChild(h('p', { 'class': 'pn-note', text: t('littleSow') }));
-      if (notHere.length) body.appendChild(h('p', { 'class': 'pn-note not-here', text: '🔒 ' + t('notHere', { list: notHere.map(function (c) { return cropName(c) + ': ' + t('zoneUp', { n: zoneCode(c.area) }); }).join('; ') }) }));
+      if (notHere.length) body.appendChild(h('p', { 'class': 'pn-note not-here', text: '{@lock} ' + t('notHere', { list: notHere.map(function (c) { return cropName(c) + ': ' + t('zoneUp', { n: zoneCode(c.area) }); }).join('; ') }) }));
       body.appendChild(h('ul', { 'class': 'rows' }, kinds.map(function (c) {
         return h('li', { 'class': 'row' }, [iconImg(A.icon(c.id, 'seedbag')), h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: cropName(c) }), facts([[t('sdHave'), String(farm.bag[c.id])], [t('sdTime'), fmtDur(growMs(c))], [t('sdSell'), t('xuN', { n: c.sell })], [t('sdProfit'), '+' + t('xuN', { n: c.sell - seedCost(c) }), 'g']])]),
           h('button', { type: 'button', 'class': 'gbuy', text: t('plantBtn'), onclick: function () { closePanel(); sow(it, c.id); } })]);
@@ -2152,9 +2187,9 @@
   function grWhy(q, g) {
     var kids = [];
     if (q.why) {
-      if (lowLevel(g) || !q.whyVi) kids.push(h('span', { text: '💡 ' + q.why }));
+      if (lowLevel(g) || !q.whyVi) kids.push(h('span', { text: '{@bulb} ' + q.why }));
       else {
-        var vi = false, wt = h('span', { text: '💡 ' + q.why }), vb = h('button', { type: 'button', 'class': 'linkish', text: t('inVi'), onclick: function () { vi = !vi; wt.textContent = '💡 ' + (vi ? q.whyVi : q.why); vb.textContent = vi ? t('inEn') : t('inVi'); } });
+        var vi = false, wt = h('span', { text: '{@bulb} ' + q.why }), vb = h('button', { type: 'button', 'class': 'linkish', text: t('inVi'), onclick: function () { vi = !vi; pxText(wt, '{@bulb} ' + (vi ? q.whyVi : q.why)); vb.textContent = vi ? t('inEn') : t('inVi'); } });
         kids.push(wt, ' ', vb);
       }
     }
@@ -2166,7 +2201,7 @@
   }
   /* a missed word: its meaning and example, and its card again */
   function vocabWhy(w) {
-    return h('div', { 'class': 'gr-why' }, [h('span', { text: '💡 ' + t('meansT', { en: w.en, vi: w.vi }) + (w.ex ? ' · ' + w.ex : '') }),
+    return h('div', { 'class': 'gr-why' }, [h('span', { text: '{@bulb} ' + t('meansT', { en: w.en, vi: w.vi }) + (w.ex ? ' · ' + w.ex : '') }),
       h('button', { type: 'button', 'class': 'linkish why-more', text: t('seeWord'), onclick: function () { showWord(w); } })]);
   }
   function showWord(w) {
@@ -2225,7 +2260,7 @@
     var area = AREAS[ai], list = GRAMMAR.filter(function (g) { return g.area === ai; }), cur = grNowIn(ai);
     openPanel(t('grT', { n: zoneCode(ai), cefr: area.cefr }), t('grSub', { d: list.filter(grDone).length, t: list.length }), function (body) {
       body.appendChild(h('div', { 'class': 'tabs', role: 'tablist' }, AREAS.map(function (a, i) {
-        return h('button', { type: 'button', 'class': 'tab', role: 'tab', 'aria-selected': String(i === ai), onclick: function () { openGrammar(i); }, text: (unlocked(i) ? '' : '🔒 ') + t('zone', { n: zoneCode(i) }) });
+        return h('button', { type: 'button', 'class': 'tab', role: 'tab', 'aria-selected': String(i === ai), onclick: function () { openGrammar(i); }, text: (unlocked(i) ? '' : '{@lock} ') + t('zone', { n: zoneCode(i) }) });
       })));
       if (!unlocked(ai)) return body.appendChild(h('p', { 'class': 'pn-note', text: t('grLocked', { n: zoneCode(ai) }) }));
       if (!list.length) return body.appendChild(h('p', { 'class': 'pn-note', text: t('grNone') }));
@@ -2236,7 +2271,7 @@
         var key = isGate(g) && ai < AREAS.length - 1 ? 'gate' : g.level; if (key !== lastLv) { lastLv = key; body.appendChild(sectionTitle(key === 'gate' ? t('grGateH', { n: zoneCode(ai + 1) }) : g.level)); }
         var done = grDone(g), now = g === cur, open = done || now, n = Math.min(GR_NEED, farm.gram[g.id] || 0);
         body.appendChild(h('button', { type: 'button', 'class': 'gr-row' + (now ? ' now' : '') + (done ? ' done' : ''), disabled: !open, onclick: function () { openTopic(g); } }, [
-          h('span', { 'class': 'gr-st', 'aria-hidden': 'true', text: done ? '✓' : now ? '▶' : '🔒' }),
+          h('span', { 'class': 'gr-st', 'aria-hidden': 'true', text: done ? '✓' : now ? '▶' : '{@lock}' }),
           h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: g.name }), h('span', { 'class': 's', text: catName(g.cat) + (g.name !== g.topic ? ' · ' + g.topic : '') })]),
           h('span', { 'class': 'chipl' + (done ? ' g' : ''), text: done ? t('grDoneTag') : now ? t('grNow') + ' · ' + n + '/' + GR_NEED : t('grLockTag') })
         ]));
@@ -2300,14 +2335,14 @@
   var toastQ = [], toastOn = false, questText = '', questUntil = 0, questTimer = null;
   function toast(msg) {
     if (!toastEl || !msg) return;
-    if ((toastOn && toastEl.textContent === msg) || toastQ.indexOf(msg) >= 0) return;
+    if ((toastOn && toastEl._msg === msg) || toastQ.indexOf(msg) >= 0) return;
     toastQ.push(msg); if (toastQ.length > 4) toastQ.shift();
     if (!toastOn) nextToast();
   }
   function nextToast() {
     var m = toastQ.shift();
     if (!m) { toastOn = false; toastEl.hidden = true; if (questBtn && mode === 'play') refreshQuest(); slotTick(); return; }
-    toastOn = true; toastEl.textContent = m; placeQuest(); toastEl.hidden = false; toastEl.style.opacity = '1';
+    toastOn = true; toastEl._msg = m; pxText(toastEl, m); placeQuest(); toastEl.hidden = false; toastEl.style.opacity = '1';
     slotTick();
     clearTimeout(toastTimer); toastTimer = setTimeout(endToast, 4000);
   }
@@ -2819,21 +2854,21 @@
     ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
     function chip(x, y, text, bg, fg, border) {
       ctx.font = '700 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif';
-      var w = ctx.measureText(text).width + 14 * dpr, hgt = fs + 9 * dpr;
+      var w = cWidth(ctx, text) + 14 * dpr, hgt = fs + 9 * dpr;
       ctx.fillStyle = bg; roundRect(x - w / 2, y - hgt / 2, w, hgt, 6 * dpr); ctx.fill();
       ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = border || '#8B5A3C'; ctx.stroke();
-      ctx.fillStyle = fg; ctx.fillText(text, x, y + .5 * dpr);
+      ctx.fillStyle = fg; cText(ctx, text, x, y + .5 * dpr);
       return [w, hgt];
     }
     function sxy(x, y) { return [ox + x * z, oy + y * z]; }
     function areaTag(x, y, ai, lockd, dueN, c) {   // just the name on a wooden board; its level (B1...) and what it still needs are in the level panel
-      var name = (lockd ? '🔒 ' : ai === -2 ? '📘 ' : ai < 0 ? '🧸 ' : '') + areaName(ai), F1 = '800 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif';
-      ctx.font = F1; var w = ctx.measureText(name).width + 16 * dpr, hgt = fs + 11 * dpr, x0 = x - w / 2, top = y - hgt / 2;
+      var name = (lockd ? '{@lock} ' : ai === -2 ? '{@bookC} ' : ai < 0 ? '{@teddy} ' : '') + areaName(ai), F1 = '800 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif';
+      ctx.font = F1; var w = cWidth(ctx, name) + 16 * dpr, hgt = fs + 11 * dpr, x0 = x - w / 2, top = y - hgt / 2;
       ctx.fillStyle = lockd ? '#8E7E69' : '#9A5F30'; roundRect(x0, top, w, hgt, 5 * dpr); ctx.fill();
       ctx.lineWidth = 2 * dpr; ctx.strokeStyle = lockd ? '#5A4C3C' : '#5E3418'; ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(x0 + 4 * dpr, top + 3 * dpr, w - 8 * dpr, 1.5 * dpr);
       var lc = A.levelCol && A.levelCol[String(ai)]; if (lc) { ctx.fillStyle = lc; ctx.fillRect(x0 + 3 * dpr, top + hgt - 5 * dpr, w - 6 * dpr, 3 * dpr); }
-      ctx.fillStyle = '#FFF6E2'; ctx.fillText(name, x, y + .5 * dpr);
+      ctx.fillStyle = '#FFF6E2'; cText(ctx, name, x, y + .5 * dpr);
       if (dueN) {   // words due for review here
         var dr = 8 * dpr, dx = x0 + 2 * dpr, dy = top + 1 * dpr;
         ctx.fillStyle = '#E2621B'; ctx.beginPath(); ctx.arc(dx, dy, dr, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#fff'; ctx.stroke();
@@ -2898,14 +2933,14 @@
         ctx.fillStyle = '#E0412F'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(rx, ry, pr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
     });
-    if (truckHere()) { var tq = sxy(TRUCK.x, TRUCK.y - 34), tr = truckReady(); chip(tq[0], tq[1], '🚚 ' + t('aTruck') + (tr ? '  ✓' : ''), 'rgba(255,250,238,.96)', tr ? '#1A7D3D' : '#3B2A1A', tr ? '#1A7D3D' : null); }
+    if (truckHere()) { var tq = sxy(TRUCK.x, TRUCK.y - 34), tr = truckReady(); chip(tq[0], tq[1], '{@truck} ' + t('aTruck') + (tr ? '  ✓' : ''), 'rgba(255,250,238,.96)', tr ? '#1A7D3D' : '#3B2A1A', tr ? '#1A7D3D' : null); }
     var SP = A.spots;
     [[SP.shop.x + 34, SP.shop.y - 6, t('labelShop')], [SP.barn.x + 42, SP.barn.y - 6, t('labelBarn')], [SP.board.x + 18, SP.board.y - 6, t('labelBoard')],
-      [SP.restaurant.x + 42, SP.restaurant.y - 6, t('labelRest')], [SP.stall.x + 22, SP.stall.y - 6, t('labelStall')]].concat(SP.costume ? [[SP.costume.x + 34, SP.costume.y - 6, t('labelCostume')]] : []).concat(SP.market ? [[SP.market.x + 38, SP.market.y - 6, t('labelMarket') + (mode === 'play' && mkNew ? '  🔔 ' + mkNew : '')]] : []).concat(TOWN.filter(function (k) { return SP[k]; }).map(function (k) { return [SP[k].x + SP[k].w / 2, SP[k].y - 6, townLabel(k)]; })).concat([
-      [SP.house.x + 42, SP.house.y - 6, mode === 'visit' && visitView ? visitView.name : t('labelHouse')], [SG.map.x, SG.map.y - 44, '🗺️ ' + t('labelMap')]]).forEach(function (l) {
+      [SP.restaurant.x + 42, SP.restaurant.y - 6, t('labelRest')], [SP.stall.x + 22, SP.stall.y - 6, t('labelStall')]].concat(SP.costume ? [[SP.costume.x + 34, SP.costume.y - 6, t('labelCostume')]] : []).concat(SP.market ? [[SP.market.x + 38, SP.market.y - 6, t('labelMarket') + (mode === 'play' && mkNew ? '  {@bell} ' + mkNew : '')]] : []).concat(TOWN.filter(function (k) { return SP[k]; }).map(function (k) { return [SP[k].x + SP[k].w / 2, SP[k].y - 6, townLabel(k)]; })).concat([
+      [SP.house.x + 42, SP.house.y - 6, mode === 'visit' && visitView ? visitView.name : t('labelHouse')], [SG.map.x, SG.map.y - 44, '{@map} ' + t('labelMap')]]).forEach(function (l) {
       if (z < 1.6 * dpr) return;   // too small to read on the whole-map view
       var p = sxy(l[0], l[1]); ctx.font = '700 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif';
-      var lw0 = ctx.measureText(l[2]).width + 14 * dpr, lh0 = fs + 9 * dpr, m0 = 4 * dpr;
+      var lw0 = cWidth(ctx, l[2]) + 14 * dpr, lh0 = fs + 9 * dpr, m0 = 4 * dpr;
       if (p[0] + lw0 / 2 < 0 || p[0] - lw0 / 2 > W || p[1] < -lh0 || p[1] > Hh + lh0) return;
       var px0 = Math.max(lw0 / 2 + m0, Math.min(W - lw0 / 2 - m0, p[0])), py0 = Math.max(lh0 / 2 + m0, p[1]);   // inside the screen: not cut at the edges
       var lbHud = lbHud || hudBoxes();
@@ -2929,20 +2964,20 @@
         if (pp[0] < -60 * dpr || pp[0] > W + 60 * dpr || pp[1] < -30 * dpr || pp[1] > Hh + 10 * dpr) return;
         var cr = cf && cf.crops && cf.crops[s.key];
         if (!cr) {
-          if (price && plotState(s).s === 'forsale') { var cp = sxy(s.p.x + s.p.w / 2, s.p.y + s.p.h / 2), tx = t('plotSale', { n: fmtNum(price) }), cw = ctx.measureText(tx).width + 10 * dpr, chh = sfs + 7 * dpr;
-            if (cw > s.p.w * z - 4 * dpr) { tx = '🔒 ' + fmtNum(price); cw = ctx.measureText(tx).width + 10 * dpr; }   // narrow screens: just the number
+          if (price && plotState(s).s === 'forsale') { var cp = sxy(s.p.x + s.p.w / 2, s.p.y + s.p.h / 2), tx = t('plotSale', { n: fmtNum(price) }), cw = cWidth(ctx, tx) + 10 * dpr, chh = sfs + 7 * dpr;
+            if (cw > s.p.w * z - 4 * dpr) { tx = '{@lock} ' + fmtNum(price); cw = cWidth(ctx, tx) + 10 * dpr; }   // narrow screens: just the number
             ctx.fillStyle = 'rgba(255,243,196,.95)'; roundRect(cp[0] - cw / 2, cp[1] - chh / 2, cw, chh, 4 * dpr); ctx.fill(); ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#B07A00'; ctx.stroke();
-            ctx.fillStyle = '#5C3D00'; ctx.fillText(tx, cp[0], cp[1] + .5 * dpr); }
+            ctx.fillStyle = '#5C3D00'; cText(ctx, tx, cp[0], cp[1] + .5 * dpr); }
           return;
         }
         var psO = plotState(s), pst = psO.s; if (pst === 'wilted' || pst === 'dead') wiltd.push(s);
         var wd = cr.w && WORD[cr.w], shown = wd && mode === 'play' && pst === 'growing' && revealAt[s.key] && nowT - revealAt[s.key] < REVEAL_MS;   // never while it can be asked
         var ic = A.icon(cr.c, 'crop'), is = 13 * dpr, sh = sfs + 6 * dpr;
-        var txt = shown ? (wd.en.length > 14 ? wd.en.slice(0, 13) + '…' : wd.en) : pst === 'growing' && psO.left > 0 ? '⏱ ' + secs(psO.left) : '', sw = (txt ? ctx.measureText(txt).width + 6 * dpr : 0) + is + 8 * dpr;
+        var txt = shown ? (wd.en.length > 14 ? wd.en.slice(0, 13) + '…' : wd.en) : pst === 'growing' && psO.left > 0 ? '{@clock} ' + secs(psO.left) : '', sw = (txt ? cWidth(ctx, txt) + 6 * dpr : 0) + is + 8 * dpr;
         ctx.fillStyle = '#E9C58E'; roundRect(pp[0] - sw / 2, pp[1] - sh / 2, sw, sh, 3 * dpr); ctx.fill();
         ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#6B4226'; ctx.stroke();
         if (ic) { ctx.imageSmoothingEnabled = true; ctx.drawImage(ic, pp[0] - sw / 2 + 4 * dpr, pp[1] - is / 2, is, is); ctx.imageSmoothingEnabled = false; }
-        if (txt) { ctx.fillStyle = '#3A2210'; ctx.fillText(txt, pp[0] + is / 2 + 2 * dpr, pp[1] + .5 * dpr); }
+        if (txt) { ctx.fillStyle = '#3A2210'; cText(ctx, txt, pp[0] + is / 2 + 2 * dpr, pp[1] + .5 * dpr); }
       });
     }
     // 8. a wilted crop glows red with a "!" so it is easy to find, day or night
@@ -2981,18 +3016,18 @@
         ctx.font = F1;
         for (var k = 0; k < bs.length; k++) {
           var b = bs[k], lk = placeLocked(b.pl), up = b.dir === 'up' || b.dir === 'down', y = top0 + k * (bh + gap) + bh / 2;
-          var l1 = (up || narrowS ? ARROW[b.dir] + ' ' : '') + (lk ? '🔒' : b.pl.ic) + ' ' + mainL(b.pl.sh), w = ctx.measureText(l1).width + pad * 2;
-          if (narrowS && w > W * .42) { l1 = ARROW[b.dir] + ' ' + mainL(b.pl.sh); w = ctx.measureText(l1).width + pad * 2; }   // phones: drop the picture before cutting the name
-          while (w > W - 16 * dpr - tip * 2 && l1.length > 4) { l1 = l1.slice(0, -2) + '…'; w = ctx.measureText(l1).width + pad * 2; }
+          var l1 = (up || narrowS ? ARROW[b.dir] + ' ' : '') + (lk ? '{@lock}' : b.pl.ic) + ' ' + mainL(b.pl.sh), w = cWidth(ctx, l1) + pad * 2;
+          if (narrowS && w > W * .42) { l1 = ARROW[b.dir] + ' ' + mainL(b.pl.sh); w = cWidth(ctx, l1) + pad * 2; }   // phones: drop the picture before cutting the name
+          while (w > W - 16 * dpr - tip * 2 && l1.length > 4 && !/\{@\w*\}?$/.test(l1.slice(0, -2))) { l1 = l1.slice(0, -2) + '…'; w = cWidth(ctx, l1) + pad * 2; }   // never cuts into an icon
           var tl = b.dir === 'left' ? tip : 0, tr = b.dir === 'right' ? tip : 0, want = b.dir === 'left' ? base[0] + 8 * dpr - w : b.dir === 'right' ? base[0] - 8 * dpr : base[0] - w / 2;
           var x0 = Math.max(4 * dpr + tl, Math.min(W - 4 * dpr - tr - w, want));
-          if (Math.abs(x0 - want) > 2 * dpr) { tl = tr = 0; x0 = Math.max(4 * dpr, Math.min(W - 4 * dpr - w, want)); if (l1.charAt(0) !== ARROW[b.dir]) { l1 = ARROW[b.dir] + ' ' + l1; w = ctx.measureText(l1).width + pad * 2; x0 = Math.max(4 * dpr, Math.min(W - 4 * dpr - w, want)); } }   // at the screen edge: a plain board with its arrow in the text
+          if (Math.abs(x0 - want) > 2 * dpr) { tl = tr = 0; x0 = Math.max(4 * dpr, Math.min(W - 4 * dpr - w, want)); if (l1.charAt(0) !== ARROW[b.dir]) { l1 = ARROW[b.dir] + ' ' + l1; w = cWidth(ctx, l1) + pad * 2; x0 = Math.max(4 * dpr, Math.min(W - 4 * dpr - w, want)); } }   // at the screen edge: a plain board with its arrow in the text
           var x1 = x0 + w, top = y - bh / 2;
           if (onHud(x0 - tl, top, x1 + tr, top + bh)) continue;   // never under the buttons or the joystick
           ctx.globalAlpha = overP(x0 - tl, top, x1 + tr, top + bh) ? .3 : 1;
           ctx.beginPath(); ctx.moveTo(x0, top); ctx.lineTo(x1, top); if (tr) ctx.lineTo(x1 + tr, y); ctx.lineTo(x1, top + bh); ctx.lineTo(x0, top + bh); if (tl) ctx.lineTo(x0 - tl, y); ctx.closePath();
           ctx.fillStyle = lk ? '#8E7E69' : '#9A5F30'; ctx.fill(); ctx.lineWidth = 2 * dpr; ctx.strokeStyle = lk ? '#5A4C3C' : '#5E3418'; ctx.stroke();
-          ctx.fillStyle = '#FFF6E2'; ctx.fillText(l1, (x0 + x1) / 2, y + .5 * dpr);
+          ctx.fillStyle = '#FFF6E2'; cText(ctx, l1, (x0 + x1) / 2, y + .5 * dpr);
           ctx.globalAlpha = 1;
           tagBoxes.push([x0 - tl, top, x1 + tr, top + bh]); guideHit.push([x0 - tl, top, x1 + tr, top + bh, pi]);
         }
@@ -3209,7 +3244,7 @@
     questBtn = h('button', { type: 'button', 'class': 'quest', hidden: true, onclick: goQuest });
     dirEn = h('b'); dirVi = h('i', { hidden: true });
     dirBtn = h('button', { type: 'button', 'class': 'dir-tr', hidden: true, text: t('dich'), 'aria-expanded': 'false', onclick: function (e) { e.stopPropagation(); dirShowVi = !dirShowVi; dirVi.hidden = !dirShowVi; dirBtn.textContent = t(dirShowVi ? 'dichHide' : 'dich'); dirBtn.setAttribute('aria-expanded', String(dirShowVi)); dirLeft = Math.max(dirLeft, 8000); canvas.focus({ preventScroll: true }); } });
-    dirEl = h('div', { 'class': 'dirc', hidden: true, 'aria-label': t('dirAria'), onclick: function () { dirLeft = 0; slotTick(); canvas.focus({ preventScroll: true }); } }, [h('span', { 'class': 'dir-ic', 'aria-hidden': 'true', text: '🧭' }), h('p', { 'class': 'dir-tx' }, [dirEn, dirVi]), dirBtn,
+    dirEl = h('div', { 'class': 'dirc', hidden: true, 'aria-label': t('dirAria'), onclick: function () { dirLeft = 0; slotTick(); canvas.focus({ preventScroll: true }); } }, [h('span', { 'class': 'dir-ic', 'aria-hidden': 'true', text: '{@compass}' }), h('p', { 'class': 'dir-tx' }, [dirEn, dirVi]), dirBtn,
       h('button', { type: 'button', 'class': 'dir-x', 'aria-label': t('dirClose'), html: ICON.close, onclick: function (e) { e.stopPropagation(); dirLeft = 0; slotTick(); canvas.focus({ preventScroll: true }); } })]);
     visitBar = h('div', { 'class': 'visit-bar', hidden: true });
     toastEl = h('div', { 'class': 'toast', role: 'status', 'aria-live': 'polite', hidden: true, onclick: function () { endToast(); } });
@@ -3364,7 +3399,7 @@
     var k = farm ? skinOf(farm) : SKINS[0];
     perkBtn.hidden = !k.perk || mode !== 'play';
     if (perkBtn.hidden) return;
-    perkBtn.textContent = k.ic; perkBtn.setAttribute('aria-label', t('pkAria', { p: skinPerkText(k) })); perkBtn.title = skinPerkText(k);
+    pxText(perkBtn, k.ic); perkBtn.setAttribute('aria-label', t('pkAria', { p: skinPerkText(k) })); perkBtn.title = skinPerkText(k);
   }
   function openPerk() {
     var k = skinOf(farm);
@@ -3373,7 +3408,7 @@
         h('p', { 'class': 'sk-perk big' }, [h('i', { 'aria-hidden': 'true', text: k.ic }), skinPerkText(k)]),
         k.perk === 'hint' ? h('p', { 'class': 'pn-note', text: t(farm.hd === today() ? 'pkHintUsed' : 'pkHintLeft') }) : null])]));
       body.appendChild(h('p', { 'class': 'pn-note', text: t('pkNote') }));
-      body.appendChild(h('div', { 'class': 'confirm-btns' }, [h('button', { type: 'button', 'class': 'gbuy blue', text: '👕 ' + t('skWardT'), onclick: openWardrobe }), h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('close'), onclick: closePanel })]));
+      body.appendChild(h('div', { 'class': 'confirm-btns' }, [h('button', { type: 'button', 'class': 'gbuy blue', text: '{@shirt} ' + t('skWardT'), onclick: openWardrobe }), h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('close'), onclick: closePanel })]));
     });
   }
   /* costume previews walk round in a circle: down, right, up, left */
@@ -3400,7 +3435,7 @@
     if (worn) btn = h('button', { type: 'button', 'class': 'gbuy sk-on', disabled: true, text: '✓ ' + t('skWearing') });
     else if (have) btn = h('button', { type: 'button', 'class': 'gbuy blue', text: t('skWear'), onclick: function () { wearSkin(k, where); } });
     else if (lvLk) btn = h('button', { type: 'button', 'class': 'gbuy sk-lock', disabled: true, text: t('lvLock', { n: LV_SKIN[k.id] }) });
-    else if (lockd) btn = h('button', { type: 'button', 'class': 'gbuy sk-lock', disabled: true, text: '🔒 ' + t('skFirst', { name: prev.en }) });
+    else if (lockd) btn = h('button', { type: 'button', 'class': 'gbuy sk-lock', disabled: true, text: '{@lock} ' + t('skFirst', { name: prev.en }) });
     else btn = h('button', { type: 'button', 'class': 'gbuy', text: t('skBuy') + ' · ' + t('xuN', { n: fmtNum(k.price) }), onclick: function () { askBuySkin(k); } });
     return h('li', { 'class': 'sk-card' + (worn ? ' on' : '') + (lockd ? ' locked' : '') }, [
       skinPreview(k),
@@ -3422,7 +3457,7 @@
       body.appendChild(h('p', { 'class': 'pn-note', text: t('skWardNote') }));
       body.appendChild(h('ul', { 'class': 'sk-grid' }, SKINS.filter(function (k) { return owns(k.id); }).map(function (k) { return skinCard(k, 'ward'); })));
       var sp = spotOf('costume');
-      if (sp) body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;margin-top:.8rem', text: '👕 ' + t('skGoShop'), onclick: function () { closePanel(); if (overview) setOverview(false); goUse(sp); } }));
+      if (sp) body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;margin-top:.8rem', text: '{@shirt} ' + t('skGoShop'), onclick: function () { closePanel(); if (overview) setOverview(false); goUse(sp); } }));
     });
   }
   function wearSkin(k, where) {
@@ -3487,14 +3522,14 @@
   /* ---------- the town's places (pet shop, school, library, post office, quest board, stage, photo spot, fishing, bridge) ---------- */
   function townLabel(k) {   // the name over the building, with a count when something waits there
     var n = mode !== 'play' || !farm ? 0 : k === 'post' ? mailNew() : k === 'quest' ? qReady() : k === 'library' ? dueAll().length : 0;
-    return t(TOWN_L[k]) + (n ? '  🔔 ' + n : '');
+    return t(TOWN_L[k]) + (n ? '  {@bell} ' + n : '');
   }
   function townAction(k) {
     var a = { pets: 'aPets', school: 'aSchool', library: 'aLibrary', post: 'aPost', quest: 'aQuest', stage: 'aStage', photo: 'aPhoto', fish: 'aFish', bridge: 'aBridge' }[k];
-    var sub = { pets: t('subPets'), school: t('subSchool'), stage: t('subStage'), photo: t('subPhoto'), fish: featOpen('fish') ? t('subFish') : t('lvLock', { n: LV_FEAT.fish }), bridge: '🚧' }[k] || '';
+    var sub = { pets: t('subPets'), school: t('subSchool'), stage: t('subStage'), photo: t('subPhoto'), fish: featOpen('fish') ? t('subFish') : t('lvLock', { n: LV_FEAT.fish }), bridge: '{@barrier}' }[k] || '';
     if (k === 'library') { var d = dueAll().length; sub = d ? t('subLibDue', { n: d }) : t('subLibrary'); }
-    if (k === 'post') { var m = mailNew(); sub = m ? '🔔 ' + t('subPostNew', { n: m }) : t('subPost'); }
-    if (k === 'quest') { var q = qReady(); sub = q ? '🔔 ' + t('subQuestDone', { n: q }) : t('subQuest'); }
+    if (k === 'post') { var m = mailNew(); sub = m ? '{@bell} ' + t('subPostNew', { n: m }) : t('subPost'); }
+    if (k === 'quest') { var q = qReady(); sub = q ? '{@bell} ' + t('subQuestDone', { n: q }) : t('subQuest'); }
     return { label: t(a), sub: sub, idle: k === 'bridge' };
   }
   function townAct(k) {
@@ -3506,13 +3541,13 @@
     if (k === 'stage') return openStage();
     if (k === 'photo') return openPhoto();
     if (k === 'fish') return featLock('fish') || openFishing();
-    if (k === 'bridge') { sfx('talk'); return toast('🚧 ' + t('bridgeSoon')); }
+    if (k === 'bridge') { sfx('talk'); return toast('{@barrier} ' + t('bridgeSoon')); }
   }
 
   /* pets: bought once, one walks behind you */
   var pet = { x: 0, y: 0, dir: 'down', f: 0, anim: 0, on: false };
   function petIcon(id, size) { try { return A.petIcon ? A.petIcon(id, size || 48) : null; } catch (e) { return null; } }
-  function petPic(id, size) { var c = petIcon(id, size); return c ? iconImg(c, size || 48) : h('span', { 'class': 'pet-emo', 'aria-hidden': 'true', text: '🐾' }); }
+  function petPic(id, size) { var c = petIcon(id, size); return c ? iconImg(c, size || 48) : h('span', { 'class': 'pet-emo', 'aria-hidden': 'true', text: '{@paw}' }); }
   function petTick(dt) {   // the pet walks a little behind you and catches up when you run off
     var id = mode === 'play' && farm && farm.pet;
     if (!id || !A.drawPet) { pet.on = false; return; }
@@ -3564,7 +3599,7 @@
           if (!lvOpen(LV_PET, p.id)) return openPets();
           if (coins() < p.price) return askBuyPet(p);
           sfx('right'); addCoins(-p.price); farm.pets = (farm.pets || []).concat([p.id]); farm.pet = p.id; pet.on = false; queueFarm(); refreshHud();
-          toast('🐾 ' + t('petGot', { name: p.en })); addXP(5); closePanel();
+          toast('{@paw} ' + t('petGot', { name: p.en })); addXP(5); closePanel();
         } });
       }));
       body.appendChild(grid); body.appendChild(fb);
@@ -3578,7 +3613,7 @@
     openPanel(t('libT'), null, function (body) {
       body.appendChild(h('p', { 'class': 'pn-note', text: t('libNote') }));
       body.appendChild(h('div', { 'class': 'lib-stats' }, [h('span', null, [h('b', { text: String(n) }), t('libLearned')]), h('span', { 'class': due.length ? 'due' : '' }, [h('b', { text: String(due.length) }), t('libDue')])]));
-      body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;min-height:50px', disabled: !due.length, text: due.length ? '🔁 ' + t('libReview', { n: Math.min(15, due.length) }) : t('libNoDue'),
+      body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;min-height:50px', disabled: !due.length, text: due.length ? '{@repeat} ' + t('libReview', { n: Math.min(15, due.length) }) : t('libNoDue'),
         onclick: function () { closePanel(); if (!dailyDone()) startDaily(); else startReview(due.slice(0, 15), 'review'); } }));
       body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%;min-height:46px;margin-top:.5rem', text: t('libBook'), onclick: function () { closePanel(); openBook(currentArea()); } }));
       if (spotOf('school')) body.appendChild(h('button', { type: 'button', 'class': 'btn btn-ghost', style: 'width:100%;min-height:44px;margin-top:.5rem', text: t('libGram'), onclick: function () { closePanel(); goUse(spotOf('school')); } }));
@@ -3605,7 +3640,7 @@
       body.appendChild(h('ul', { 'class': 'rows post-list' }, list.map(function (m) {
         var who = m.k === 'teacher' ? t('postFrom', { name: m.from || '' }) : m.k === 'quest' ? t('postQuest') : t('postMarket');
         return h('li', { 'class': 'row post-row' + (m.d > seen ? ' new' : '') + (m.k === 'teacher' ? ' teacher' : '') }, [
-          h('span', { 'class': 'mk-mail-ic', 'aria-hidden': 'true', text: m.k === 'teacher' ? '💌' : m.k === 'quest' ? '📜' : '🧺' }),
+          h('span', { 'class': 'mk-mail-ic', 'aria-hidden': 'true', text: m.k === 'teacher' ? '{@mail}' : m.k === 'quest' ? '{@quest}' : '{@basket}' }),
           h('span', { 'class': 'grow' }, [h('b', { 'class': 'post-who', text: who }), h('span', { 'class': 't', text: mainL(m) }),
             h('small', { 'class': 'post-when', text: new Date(m.d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'vi-VN') })])]);
       })));
@@ -3656,7 +3691,7 @@
     if (!farm || mode !== 'play') return;
     var qd = qToday(); if (qd.q.indexOf(k) < 0 || qd.got.indexOf(k) >= 0) return;
     var before = qd.c[k] || 0, goal = qDef(k).n; qd.c[k] = Math.min(goal, before + (n || 1)); queueFarm();
-    if (before < goal && qd.c[k] >= goal) setTimeout(function () { sfx('unlock'); toast('📜 ' + t('qDoneToast')); }, 900);
+    if (before < goal && qd.c[k] >= goal) setTimeout(function () { sfx('unlock'); toast('{@quest} ' + t('qDoneToast')); }, 900);
   }
   function openQuests() {
     var qd = qToday();
@@ -3694,7 +3729,7 @@
       box.appendChild(bar); box.appendChild(h('p', { 'class': 'pn-note', text: t('stMine', { n: mine }) }));
       body.appendChild(box);
       var ev = { christmas: 'evXmas', tet: 'evTet', midautumn: 'evMid', halloween: 'evHallo' }[fest] || 'evNone';
-      body.appendChild(h('div', { 'class': 'st-box ev' }, [h('b', { text: '🎉 ' + t('stEvent') }), h('p', { text: t(ev) })]));
+      body.appendChild(h('div', { 'class': 'st-box ev' }, [h('b', { text: '{@party} ' + t('stEvent') }), h('p', { text: t(ev) })]));
       if (sb) sb.rpc('farm_week_words').then(function (r) {
         if (r.error || !r.data) { bar.lastChild.textContent = '–'; return; }
         var w = r.data.words || 0; bar.firstChild.style.width = Math.min(100, Math.round(100 * w / WEEK_GOAL)) + '%';
@@ -3838,9 +3873,9 @@
       if (coinsIn) { me.pearls = (me.pearls || 0) + coinsIn; statsDirty = true; hudCoins(true); sfx('coin'); }
       news.forEach(function (m) { m.k = 'market'; }); farm.mail = news.slice().reverse().concat(farm.mail || []).slice(0, 30);
       queueFarm(); updBag();
-      if (busy()) { news.forEach(function (m) { toast('📬 ' + mainL(m)); }); return; }
+      if (busy()) { news.forEach(function (m) { toast('{@mail} ' + mainL(m)); }); return; }
       openPanel(t('mkMailT'), coinSub(), function (body) {
-        body.appendChild(h('ul', { 'class': 'rows' }, news.map(function (m) { return h('li', { 'class': 'row mk-mail' }, [h('span', { 'class': 'mk-mail-ic', 'aria-hidden': 'true', text: '📬' }), h('span', { 'class': 'grow t', text: mainL(m) })]); })));
+        body.appendChild(h('ul', { 'class': 'rows' }, news.map(function (m) { return h('li', { 'class': 'row mk-mail' }, [h('span', { 'class': 'mk-mail-ic', 'aria-hidden': 'true', text: '{@mail}' }), h('span', { 'class': 'grow t', text: mainL(m) })]); })));
         body.appendChild(h('div', { 'class': 'confirm-btns' }, [h('button', { type: 'button', 'class': 'gbuy', text: t('lvOk'), onclick: closePanel }), spotOf('market') ? h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('labelMarket'), onclick: function () { closePanel(); goUse(spotOf('market')); } }) : null]));
       });
     });
@@ -3856,7 +3891,7 @@
         var shelf = mkShelf || [], mine = shelf.filter(function (l) { return l.mine; }).length, staffNow = isStaffMe();
         top.textContent = '';
         top.appendChild(h('b', { 'class': 'mk-count', text: t('mkMine', { n: mine }) }));
-        top.appendChild(h('button', { type: 'button', 'class': 'gbuy', disabled: mine >= 2 || !mkShelf, text: '🧺 ' + t('mkSell'), onclick: openMkSell }));
+        top.appendChild(h('button', { type: 'button', 'class': 'gbuy', disabled: mine >= 2 || !mkShelf, text: '{@basket} ' + t('mkSell'), onclick: openMkSell }));
         if (mine >= 2) top.appendChild(h('p', { 'class': 'pn-note mk-full', text: t('mkFull') }));
         tabs.textContent = '';
         [['all', 'mkAll'], ['crop', 'mkCrops'], ['dish', 'mkDishes'], ['good', 'mkGoodsS']].forEach(function (x) {
@@ -3971,7 +4006,7 @@
       body.appendChild(range);
       body.appendChild(h('p', { 'class': 'pn-note' }, [t('mkRange', { a: base, b: max }) + ' · ' + t('mkSuggest', { n: sug }) + ' ', h('button', { type: 'button', 'class': 'linkish', text: t('mkUseSug'), onclick: function () { unit = sug; upd(); } })]));
       body.appendChild(tot);
-      var post = h('button', { type: 'button', 'class': 'gbuy', text: '🧺 ' + t('mkPost'), onclick: function () {
+      var post = h('button', { type: 'button', 'class': 'gbuy', text: '{@basket} ' + t('mkPost'), onclick: function () {
         post.disabled = true;
         mkCall('market_list', { pid: me.id, k: k, it: d.id, n: qty, unit: unit }).then(function (r) {
           if (r.error) { post.disabled = false; sfx('wrong'); return toast(mkErrText(r.error)); }
@@ -4096,8 +4131,8 @@
   function places() {
     if (PLACES) return PLACES;
     var SH = { house: ['Nhà', 'Home'], shop: ['Shop', 'Shop'], board: ['Bảng tin', 'Board'], barn: ['Chuồng', 'Barn'], restaurant: ['Bếp', 'Kitchen'], stall: ['Quầy ăn', 'Food stall'], costume: ['Trang phục', 'Costumes'], market: ['Chợ Phiên', 'Market'], pets: ['Thú cưng', 'Pets'], school: ['Trường', 'School'], library: ['Thư viện', 'Library'], post: ['Bưu điện', 'Post'], quest: ['Nhiệm vụ', 'Quests'], stage: ['Sân khấu', 'Stage'], photo: ['Chụp ảnh', 'Photo'], fish: ['Câu cá', 'Fishing'] };   // short names for the boards
-    PLACES = [['house', '🏠', 'labelHouse'], ['shop', '🌱', 'labelShop'], ['board', '📋', 'labelBoard'], ['barn', '🐄', 'labelBarn'], ['restaurant', '🍲', 'labelRest'], ['stall', '🥪', 'labelStall']].concat(A.spots.costume ? [['costume', '👕', 'labelCostume']] : []).concat(A.spots.market ? [['market', '🧺', 'labelMarket']] : []).concat(TOWN.filter(function (k) { return A.spots[k] && k !== 'bridge'; }).map(function (k) { return [k, TOWN_IC[k], TOWN_L[k]]; })).map(function (p) { return { id: p[0], ic: p[1], nm: both(p[2]), sh: { vi: SH[p[0]][0], en: SH[p[0]][1] }, s: spotOf(p[0]) }; });
-    A.fields.forEach(function (f) { var a = f.area; PLACES.push({ id: 'f' + a, ic: a === -2 ? '📘' : a === -1 ? '🧸' : '🌾', area: a, nm: areaBoth(a), sh: a === -2 ? { vi: 'Ngữ pháp', en: 'Grammar' } : a === -1 ? { vi: 'Trại bé', en: 'Little Farm' } : areaBoth(a), s: signOf(a), f: f }); });
+    PLACES = [['house', '{@house}', 'labelHouse'], ['shop', '{@sprout}', 'labelShop'], ['board', '{@report}', 'labelBoard'], ['barn', '{@cow}', 'labelBarn'], ['restaurant', '{@pot}', 'labelRest'], ['stall', '{@sandwich}', 'labelStall']].concat(A.spots.costume ? [['costume', '{@shirt}', 'labelCostume']] : []).concat(A.spots.market ? [['market', '{@basket}', 'labelMarket']] : []).concat(TOWN.filter(function (k) { return A.spots[k] && k !== 'bridge'; }).map(function (k) { return [k, TOWN_IC[k], TOWN_L[k]]; })).map(function (p) { return { id: p[0], ic: p[1], nm: both(p[2]), sh: { vi: SH[p[0]][0], en: SH[p[0]][1] }, s: spotOf(p[0]) }; });
+    A.fields.forEach(function (f) { var a = f.area; PLACES.push({ id: 'f' + a, ic: a === -2 ? '{@bookC}' : a === -1 ? '{@teddy}' : '{@wheat}', area: a, nm: areaBoth(a), sh: a === -2 ? { vi: 'Ngữ pháp', en: 'Grammar' } : a === -1 ? { vi: 'Trại bé', en: 'Little Farm' } : areaBoth(a), s: signOf(a), f: f }); });
     return PLACES;
   }
   function placeLocked(pl) { if (pl.area == null) return false; var c = cur(); return !unlocked(pl.area, c.farm, c.prog); }
@@ -4122,7 +4157,7 @@
   function guideRow(r, d) {
     var lk = placeLocked(r.pl), nm = mainL(r.pl.nm) + (r.pl.area != null && r.pl.area < 0 ? ' · ' + AR(r.pl.area).cefr : '');
     return h('li', { 'class': 'gd-row' + (lk ? ' locked' : '') }, [
-      h('span', { 'class': 'gd-board ' + d }, [h('span', { 'class': 'gd-dir', 'aria-label': mainL(both(DIRK[d])), text: ARROW[d] }), h('span', { 'class': 'gd-ic', 'aria-hidden': 'true', text: lk ? '🔒' : r.pl.ic }), h('span', { 'class': 'gd-nm' }, [h('b', { text: nm }), h('small', { text: otherL(r.pl.nm) })]),
+      h('span', { 'class': 'gd-board ' + d }, [h('span', { 'class': 'gd-dir', 'aria-label': mainL(both(DIRK[d])), text: ARROW[d] }), h('span', { 'class': 'gd-ic', 'aria-hidden': 'true', text: lk ? '{@lock}' : r.pl.ic }), h('span', { 'class': 'gd-nm' }, [h('b', { text: nm }), h('small', { text: otherL(r.pl.nm) })]),
         h('span', { 'class': 'gd-st', text: t('steps', { n: r.steps }) })]),
       h('button', { type: 'button', 'class': 'gd-go', text: t('goBtn'), 'aria-label': t('goBtn') + ': ' + mainL(r.pl.nm), onclick: function () { closePanel(); if (overview) setOverview(false); walkTo(r.pl.s.x, r.pl.s.y); } })]);
   }
@@ -4143,7 +4178,7 @@
       });
     });
   }
-  function readStreet(k) { var st = STREETS[k]; if (soundOn) speak(st.en); toast('🪧 ' + st.en + ' – ' + st.vi); }
+  function readStreet(k) { var st = STREETS[k]; if (soundOn) speak(st.en); toast('{@sign} ' + st.en + ' – ' + st.vi); }
   /* the town map: the whole farm drawn once (ground, plots, everything standing), then names, a red "you are here" dot and the next job */
   function mapImage() {
     if (mapBase) return mapBase;
@@ -4164,7 +4199,7 @@
     function rr(x, y, w, hh, rad) { g.beginPath(); g.moveTo(x + rad, y); g.arcTo(x + w, y, x + w, y + hh, rad); g.arcTo(x + w, y + hh, x, y + hh, rad); g.arcTo(x, y + hh, x, y, rad); g.arcTo(x, y, x + w, y, rad); g.closePath(); }
     function label(wx, wy, l1, l2, bg, fg, fg2, at) {   // at: 'dry' only keeps the room; {x, y}: draw there
       var f1 = Math.round(12 * r), f2 = Math.round(10 * r), F1 = '800 ' + f1 + 'px "Be Vietnam Pro", system-ui, sans-serif', F2 = '600 ' + f2 + 'px "Be Vietnam Pro", system-ui, sans-serif';
-      g.font = F1; var w = g.measureText(l1).width; if (l2) { g.font = F2; w = Math.max(w, g.measureText(l2).width); } w += 12 * r;
+      g.font = F1; var w = cWidth(g, l1); if (l2) { g.font = F2; w = Math.max(w, g.measureText(l2).width); } w += 12 * r;
       var hh = f1 + (l2 ? f2 + 2 * r : 0) + 8 * r, x = Math.max(2 * r, Math.min(cvs.width - w - 2 * r, wx * m - w / 2)), y = wy * m - hh / 2;
       if (at && at.x != null) { x = at.x; y = at.y; }
       else {
@@ -4173,27 +4208,28 @@
         if (at === 'dry') return { x: x, y: y };
       }
       g.fillStyle = bg; rr(x, y, w, hh, 6 * r); g.fill(); g.lineWidth = 1.5 * r; g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke();
-      g.fillStyle = fg; g.font = F1; g.fillText(l1, x + w / 2, y + 4 * r + f1 / 2 + .5 * r);
+      g.fillStyle = fg; g.font = F1; cText(g, l1, x + w / 2, y + 4 * r + f1 / 2 + .5 * r);
       if (l2) { g.fillStyle = fg2 || fg; g.font = F2; g.fillText(l2, x + w / 2, y + hh - 4 * r - f2 / 2); }
     }
     var px = player.x * m, py = (player.y - 6) * m, dr = 7 * r, meAt = null;   // you are here: its room is kept first, it is drawn last
-    if (live()) { boxes.push([px - dr * 2, py - dr * 2, px + dr * 2, py + dr * 2]); meAt = label(player.x, player.y + 16 / k, '📍 ' + t('youHere'), null, '#E02828', '#FFFFFF', null, 'dry'); }
+    if (live()) { boxes.push([px - dr * 2, py - dr * 2, px + dr * 2, py + dr * 2]); meAt = label(player.x, player.y + 16 / k, '{@pin} ' + t('youHere'), null, '#E02828', '#FFFFFF', null, 'dry'); }
     [['farm', 240, 256], ['farm', 760, 256], ['square', 200, 496], ['market', 640, 496], ['park', 200, 624], ['school', 760, 624], ['river', 464, 790]].forEach(function (q) { label(q[1], q[2], STREETS[q[0]].en, null, '#2C6BC4', '#FFFFFF'); });
     places().forEach(function (pl) {
       var lk = placeLocked(pl), x, y;
       if (pl.f) { x = pl.f.x + pl.f.w / 2; y = pl.f.y + pl.f.h / 2; } else { var b = pl.s.box; x = b.x + b.w / 2; y = b.y + b.h / 2; }
       spots.push({ pl: pl, x: x, y: y });
-      label(x, y, (lk ? '🔒 ' : pl.ic + ' ') + mainL(pl.nm) + (pl.f && pl.area < 0 ? ' · ' + AR(pl.area).cefr : ''), otherL(pl.nm), lk ? 'rgba(90,76,60,.9)' : 'rgba(29,43,34,.86)', '#FFFFFF', '#D7EEDD');
+      label(x, y, (lk ? '{@lock} ' : pl.ic + ' ') + mainL(pl.nm) + (pl.f && pl.area < 0 ? ' · ' + AR(pl.area).cefr : ''), otherL(pl.nm), lk ? 'rgba(90,76,60,.9)' : 'rgba(29,43,34,.86)', '#FFFFFF', '#D7EEDD');
     });
     if (questTarget && mode === 'play') {   // the next job: a yellow star
       var qa = questTarget.a || questTarget, sx = qa.x * m, sy = (questTarget.p ? questTarget.p.y + questTarget.p.h / 2 : qa.y - 10) * m;
-      g.font = Math.round(18 * r) + 'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif'; g.fillText('⭐', sx, sy);
+      var st = window.PX_ICON_CANVAS ? window.PX_ICON_CANVAS('star') : null, ss = Math.max(16, Math.round(20 * r / 8) * 8);   // the pixel star, in whole steps of 8 px
+      if (st) { g.imageSmoothingEnabled = false; g.drawImage(st, Math.round(sx - ss / 2), Math.round(sy - ss / 2), ss, ss); g.imageSmoothingEnabled = true; }
       label(qa.x, (sy / m) - 18, t('nextJob'), null, '#FFD23F', '#4A3300');
     }
     if (live()) {
       g.fillStyle = 'rgba(224,40,40,.28)'; g.beginPath(); g.arc(px, py, dr * 2.2, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#E02828'; g.beginPath(); g.arc(px, py, dr, 0, Math.PI * 2); g.fill(); g.lineWidth = 2.5 * r; g.strokeStyle = '#FFFFFF'; g.stroke();
-      label(player.x, 0, '📍 ' + t('youHere'), null, '#E02828', '#FFFFFF', null, meAt);
+      label(player.x, 0, '{@pin} ' + t('youHere'), null, '#E02828', '#FFFFFF', null, meAt);
     }
     cvs.addEventListener('click', function (e) {   // tap a place to walk there
       var rc = cvs.getBoundingClientRect(), wx = (e.clientX - rc.left) / k, wy = (e.clientY - rc.top) / k, best = null, bd = 60;
@@ -4307,18 +4343,18 @@
     var area = AR(ai), open = ai < 0 || unlocked(ai), have = learnedIn(ai), lt = true;
     openPanel(ai < 0 ? t('littleT') + ' · ' + area.cefr : t('bookT', { n: zoneCode(ai), cefr: area.cefr }), t('learned', { n: have, t: area.words.length }), function (body) {
       body.appendChild(h('div', { 'class': 'tabs', role: 'tablist' }, (lt ? [h('button', { type: 'button', 'class': 'tab', role: 'tab', 'aria-selected': String(ai < 0), onclick: function () { openBook(-1); }, text: t('littleT') })] : []).concat(AREAS.map(function (a, i) {
-        return h('button', { type: 'button', 'class': 'tab', role: 'tab', 'aria-selected': String(i === ai), onclick: function () { openBook(i); }, text: (unlocked(i) ? '' : '🔒 ') + t('zone', { n: zoneCode(i) }) });
+        return h('button', { type: 'button', 'class': 'tab', role: 'tab', 'aria-selected': String(i === ai), onclick: function () { openBook(i); }, text: (unlocked(i) ? '' : '{@lock} ') + t('zone', { n: zoneCode(i) }) });
       }))));
       if (!open) {
         var nd = need(ai - 1), hv = learnedIn(ai - 1);
         body.appendChild(h('p', { 'class': 'pn-note' }, [h('strong', { text: t('lockT', { n: zoneCode(ai) }) }), h('br'), t('lockD', { need: nd, prev: zoneCode(ai - 1), have: hv })]));
         body.appendChild(h('div', { 'class': 'bar-track' }, [h('i', { style: 'width:' + Math.min(100, Math.round(100 * hv / nd)) + '%' })]));
-        if (mode === 'play' && canTest(ai)) body.appendChild(h('p', { 'class': 'pn-note', text: '🏫 ' + t('testReady', { prev: zoneCode(ai - 1), n: zoneCode(ai) }) }));
+        if (mode === 'play' && canTest(ai)) body.appendChild(h('p', { 'class': 'pn-note', text: '{@school} ' + t('testReady', { prev: zoneCode(ai - 1), n: zoneCode(ai) }) }));
         return;
       }
       var due = dueIn(ai);
       body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%;margin:0 0 .7rem;min-height:48px', disabled: !due.length, text: due.length ? t('reviewDue', { n: due.length }) : t('noDue'), onclick: function () { closePanel(); startReview(due.slice(0, 15), 'review'); } }));
-      if (have < area.words.length) body.appendChild(h('p', { 'class': 'pn-note', text: '🌱 ' + t('sowToLearn') }));
+      if (have < area.words.length) body.appendChild(h('p', { 'class': 'pn-note', text: '{@sprout} ' + t('sowToLearn') }));
       body.appendChild(cropsBox(ai));
       body.appendChild(h('ul', { 'class': 'rows' }, area.topics.map(function (tp) {
         var known = tp.words.filter(function (w) { return !!st(w); }), dueT = tp.words.filter(function (w) { return isDue(st(w)); }).length;
@@ -4339,9 +4375,9 @@
     var ok = dailyDone() || !totalLearned();
     openPanel(t('aHouse'), clockText(), function (body) {
       body.appendChild(h('p', { 'class': 'pn-note', text: ok ? t('sleepNote') : t('sleepNo') }));
-      body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;min-height:52px;font-size:1.05rem', text: ok ? '🌙 ' + t('sleepBtn') : t('reviewNow'),
+      body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;min-height:52px;font-size:1.05rem', text: ok ? '{@moon} ' + t('sleepBtn') : t('reviewNow'),
         onclick: function () { closePanel(); if (ok) goToSleep(); else startDaily(); } }));
-      body.appendChild(h('button', { type: 'button', 'class': 'btn btn-ghost', style: 'width:100%;min-height:46px;margin-top:.6rem', text: '👕 ' + t('skWardT'), onclick: function () { closePanel(); openWardrobe(); } }));
+      body.appendChild(h('button', { type: 'button', 'class': 'btn btn-ghost', style: 'width:100%;min-height:46px;margin-top:.6rem', text: '{@shirt} ' + t('skWardT'), onclick: function () { closePanel(); openWardrobe(); } }));
     });
   }
   var sleepEl = null;
@@ -4413,7 +4449,7 @@
     var sp = spotOf('shop'), d = dirLine(sp), shut = mode === 'play' && isNight();
     openPanel(t('noSeedsT'), '', function (body) {
       body.appendChild(h('p', { 'class': 'confirm-q', text: shut ? t('shopShut') : t('noSeeds') }));
-      if (d && !d.here && !shut) body.appendChild(h('p', { 'class': 'pn-note seed-way' }, ['🧭 ', h('b', { text: d.en }), lang === 'en' ? null : h('span', { text: d.vi })]));
+      if (d && !d.here && !shut) body.appendChild(h('p', { 'class': 'pn-note seed-way' }, ['{@compass} ', h('b', { text: d.en }), lang === 'en' ? null : h('span', { text: d.vi })]));
       body.appendChild(h('div', { 'class': 'confirm-btns' }, [
         shut ? null : h('button', { type: 'button', 'class': 'gbuy', text: t('goShop'), onclick: function () { closePanel(); if (overview) setOverview(false); goUse(sp); } }),
         h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('close'), onclick: closePanel })]));
@@ -4455,8 +4491,8 @@
       body.appendChild(h('ul', { 'class': 'cards' }, CROPS.map(function (c) {
         var head = [iconImg(A.icon(c.id, 'seedbag'), 56), h('span', { 'class': 't', text: cropName(c) }),
           facts([[t('sdTime'), fmtDur(growMs(c))], [t('sdCost'), t('xuN', { n: seedCost(c) })], [t('sdSell'), t('xuN', { n: c.sell })], [t('sdProfit'), '+' + t('xuN', { n: c.sell - seedCost(c) }), 'g']], 'mid')];
-        if (!isOpen(c)) return h('li', { 'class': 'scard locked' }, head.concat([h('span', { 'class': 'lockb' }, [h('span', { 'class': 'lk', 'aria-hidden': 'true', text: '🔒' }), h('b', { text: t('lockedCrop', { n: zoneCode(c.area) }) })])]));
-        if (!lvOpen(LV_CROP, c.id)) return h('li', { 'class': 'scard locked' }, head.concat([h('span', { 'class': 'lockb' }, [h('span', { 'class': 'lk', 'aria-hidden': 'true', text: '🔒' }), h('b', { text: t('lvT', { n: LV_CROP[c.id] }) })])]));
+        if (!isOpen(c)) return h('li', { 'class': 'scard locked' }, head.concat([h('span', { 'class': 'lockb' }, [h('span', { 'class': 'lk', 'aria-hidden': 'true', text: '{@lock}' }), h('b', { text: t('lockedCrop', { n: zoneCode(c.area) }) })])]));
+        if (!lvOpen(LV_CROP, c.id)) return h('li', { 'class': 'scard locked' }, head.concat([h('span', { 'class': 'lockb' }, [h('span', { 'class': 'lk', 'aria-hidden': 'true', text: '{@lock}' }), h('b', { text: t('lvT', { n: LV_CROP[c.id] }) })])]));
         var n = 1, out = h('output', { text: '1' }), haveEl = h('span', { 'class': 'have' }), buyB;
         function upd() { clearTimeout(buyB._st); delete buyB.dataset.sure; buyB.classList.remove('sure'); out.textContent = String(n); buyB.textContent = t('buy') + ' · ' + (seedCost(c) * n); buyB.classList.toggle('dim', coins() < c.cost * n); haveEl.textContent = t('have', { n: farm.bag[c.id] || 0 }); haveEl.hidden = !farm.bag[c.id]; }
         buyB = h('button', { type: 'button', 'class': 'gbuy', onclick: function () { if (coins() < seedCost(c) * n) { sfx('wrong'); return toast(t('noCoins')); } sure(buyB, function () { if (buySeeds(c, n)) { setCoinSub(); upds.forEach(function (f) { f(); }); } }); } });
@@ -4476,7 +4512,7 @@
         var mine = farm.animals.filter(function (x) { return x.k === a.id; }).length;
         return h('li', { 'class': 'row', style: 'flex-wrap:wrap' }, [iconImg(A.icon(a.id, 'animal')),
           h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: (lang === 'en' ? a.en : a.vi + ' (' + a.en + ')') + (mine ? '  × ' + mine : '') }), h('span', { 'class': 'chipl', text: t('every', { t: fmtDur(a.min * 60000) }) }), h('span', { 'class': 'chipl g', text: t('gives', { p: productName(a), n: a.val }) })]),
-          lvOpen(LV_ANIMAL, a.id) ? h('button', { type: 'button', 'class': 'gbuy', disabled: coins() < a.price || farm.animals.length >= MAX_ANIMALS, text: t('buy') + ' ' + a.price, onclick: function () { sure(this, function () { buyAnimal(a); openBarn(); }); } }) : h('span', { 'class': 'lockb' }, [h('span', { 'class': 'lk', 'aria-hidden': 'true', text: '🔒' }), h('b', { text: t('lvT', { n: LV_ANIMAL[a.id] }) })])]);
+          lvOpen(LV_ANIMAL, a.id) ? h('button', { type: 'button', 'class': 'gbuy', disabled: coins() < a.price || farm.animals.length >= MAX_ANIMALS, text: t('buy') + ' ' + a.price, onclick: function () { sure(this, function () { buyAnimal(a); openBarn(); }); } }) : h('span', { 'class': 'lockb' }, [h('span', { 'class': 'lk', 'aria-hidden': 'true', text: '{@lock}' }), h('b', { text: t('lvT', { n: LV_ANIMAL[a.id] }) })])]);
       })));
     });
   }
@@ -4534,7 +4570,7 @@
         return h('li', { 'class': 'row' + (open && lvOk ? '' : ' dim'), style: 'flex-wrap:wrap' }, [iconImg(A.icon(d.id, 'dish')),
           h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: dishName(d) }), ing, h('span', { 'class': 'chipl g', text: '+' + dishPrice(d) + ' ' + t('coins') })]),
           open && lvOk ? h('button', { type: 'button', 'class': 'gbuy', disabled: !canCook(d), text: t('cook'), onclick: function () { cookAsk(d); } })
-            : h('span', { 'class': 'lockb' }, [h('span', { 'class': 'lk', 'aria-hidden': 'true', text: '🔒' }), h('b', { text: !lvOk ? t('lvT', { n: LV_DISH[d.id] }) : t('dishLocked', { n: zoneCode(d.area) }) })])]);
+            : h('span', { 'class': 'lockb' }, [h('span', { 'class': 'lk', 'aria-hidden': 'true', text: '{@lock}' }), h('b', { text: !lvOk ? t('lvT', { n: LV_DISH[d.id] }) : t('dishLocked', { n: zoneCode(d.area) }) })])]);
       })));
     });
   }
@@ -4563,7 +4599,7 @@
   function isTestName(n) { return /(^|[^a-z0-9\u00C0-\u1EF9])test([^a-z0-9\u00C0-\u1EF9]|$)/i.test(String(n || '')); }
   /* English level shown on the ranking: the highest level with at least 10 learned words (else the highest with any) — same rule as the server */
   var CEFR_OF = { little: ['Pre-A1', 0], starters: ['A1', 1], movers: ['A1', 1], flyers: ['A2', 2], ket: ['A2', 2], pet: ['B1', 3], b2: ['B2', 4], c1: ['C1', 5], c2: ['C2', 6] };
-  var CEFR_CHIP = { 'Pre-A1': '#D9548F', A1: '#2E9E44', A2: '#1F7A36', B1: '#2F6FD0', B2: '#7B4FD6', C1: '#E2781B', C2: '#D23A3A' };
+  var CEFR_CHIP = { 'Pre-A1': '#D9548F', A1: '#2E9E44', A2: '#1E9C8A', B1: '#2F6FD0', B2: '#7B4FD6', C1: '#E2781B', C2: '#D23A3A' };
   function myCefr() {
     var n = {}, rk = {};
     Object.keys(prog || {}).forEach(function (id) { var c = CEFR_OF[String(id).split(':')[0]]; if (c) { n[c[0]] = (n[c[0]] || 0) + 1; rk[c[0]] = c[1]; } });
@@ -4586,16 +4622,16 @@
     var im = new Image(); im.src = src; im.alt = ''; im.className = 'rk-pen';
     return h('span', { 'class': 'rk-av pen', 'aria-hidden': 'true', style: 'border-color:' + col }, [im]);
   }
-  function rkStar(n) { return h('b', { 'class': 'lv-star', title: t('lvShort', { n: n }), 'aria-label': t('lvShort', { n: n }) }, [h('i', { 'aria-hidden': 'true', text: '★' }), h('span', { 'aria-hidden': 'true', text: String(n) })]); }
+  function rkStar(n) { return h('b', { 'class': 'lv-star', title: t('lvShort', { n: n }), 'aria-label': t('lvShort', { n: n }) }, [h('i', { 'aria-hidden': 'true', text: '{@star}' }), h('span', { 'aria-hidden': 'true', text: String(n) })]); }
   function cefrBadge(cf) { return h('b', { 'class': 'cefr-chip', style: 'background:' + (CEFR_CHIP[cf] || '#9A8A78'), text: (cf ? t('cefrT', { c: String(cf).replace(/-/g, '\u2011') }) : t('cefrNoneT')).replace(/: (\S+) (\S+)$/, ': $1\u00a0$2') }); }   // it may wrap, but only between the words, never inside "Pre-A1" or "chưa có"
-  function staffBadge() { return h('b', { 'class': 'staff-b' }, [h('span', { 'aria-hidden': 'true', text: '🧑‍🏫' }), t('staffB')]); }
+  function staffBadge() { return h('b', { 'class': 'staff-b' }, [h('span', { 'aria-hidden': 'true', text: '{@school}' }), t('staffB')]); }
   function rkValue(r, k) { var n = k === 'level' ? (r.xp || 0) : (r[k] || 0); return h('span', { 'class': 'rk-val' }, [h('b', { text: fmtNum(n) }), h('small', { text: t('rkU_' + k) })]); }
   var rkMenu = null;
   function closeRkMenu() { if (rkMenu) { if (rkMenu._btn) rkMenu._btn.setAttribute('aria-expanded', 'false'); rkMenu.remove(); rkMenu = null; } }
   function rowMenu(btn, r) {
     var same = rkMenu && rkMenu._btn === btn; closeRkMenu(); if (same) return;
-    rkMenu = h('div', { 'class': 'rk-menu', role: 'menu' }, [A.spots.post ? h('button', { type: 'button', role: 'menuitem', 'class': 'rk-mi', onclick: function () { closeRkMenu(); askMail(r); } }, [h('span', { 'aria-hidden': 'true', text: '💌' }), t('mailSend')]) : null,
-      h('button', { type: 'button', role: 'menuitem', 'class': 'rk-mi', onclick: function () { closeRkMenu(); askBan(r); } }, [h('span', { 'aria-hidden': 'true', text: '🚫' }), t('banMenu')])]);
+    rkMenu = h('div', { 'class': 'rk-menu', role: 'menu' }, [A.spots.post ? h('button', { type: 'button', role: 'menuitem', 'class': 'rk-mi', onclick: function () { closeRkMenu(); askMail(r); } }, [h('span', { 'aria-hidden': 'true', text: '{@mail}' }), t('mailSend')]) : null,
+      h('button', { type: 'button', role: 'menuitem', 'class': 'rk-mi', onclick: function () { closeRkMenu(); askBan(r); } }, [h('span', { 'aria-hidden': 'true', text: '{@ban}' }), t('banMenu')])]);
     rkMenu._btn = btn; btn.setAttribute('aria-expanded', 'true');
     btn.parentNode.appendChild(rkMenu);
     rkMenu.querySelector('button').focus({ preventScroll: true });
@@ -4630,7 +4666,7 @@
           tabs.appendChild(b);
           if (rankTab === tb[0]) setTimeout(function () { if (b.scrollIntoView && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = Math.max(0, b.offsetLeft - tabs.offsetLeft - 8); }, 0);
         });
-        desc.textContent = t('rkD_' + rankTab);
+        pxText(desc, t('rkD_' + rankTab));
         if (io) { io.disconnect(); io = null; }
         if (!rankCache) return note(t('loading'));
         if (!rankCache.length) return note(t('rankEmpty'));
@@ -4757,7 +4793,7 @@
         mode === 'play' ? quick(ICON.grammar, t('bGram'), function () { openGrammar(); }) : null,
         quick(ICON.report, t('bReport'), openReport),
         quick(ICON.menu, t('siteMenu'), function () { if (isFull()) setFull(false); var tg = doc.querySelector('.site-header .menu-toggle'); if (tg) setTimeout(function () { tg.click(); }, 60); })]));
-      if (farm && mode === 'play') body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%;margin:0 0 .8rem', text: '👕 ' + t('skWardT'), onclick: openWardrobe }));
+      if (farm && mode === 'play') body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%;margin:0 0 .8rem', text: '{@shirt} ' + t('skWardT'), onclick: openWardrobe }));
       // the voice's volume, with a button to hear it
       var vNum = h('b', { 'class': 'vol-n', text: voiceVol ? voiceVol + '%' : t('voiceOff') });
       var vIn = h('input', { type: 'range', min: '0', max: '100', step: '5', value: String(voiceVol), 'aria-label': t('voiceVol'), id: 'voice-vol' });
@@ -5016,7 +5052,7 @@
       done(ok, fb);
     } }, [inp, btn]);
     var hintP = h('p', { 'class': 'type-hint', text: t('pattern', { p: hint }) }), hintB = null;
-    if (mode === 'play' && myPerk('hint') && farm.hd !== today()) hintB = h('button', { type: 'button', 'class': 'hint-b', text: '🪄 ' + t('pkHintB'), onclick: function () {
+    if (mode === 'play' && myPerk('hint') && farm.hd !== today()) hintB = h('button', { type: 'button', 'class': 'hint-b', text: '{@wand} ' + t('pkHintB'), onclick: function () {
       if (over) return;
       farm.hd = today(); queueFarm();
       var first = true;
@@ -5043,6 +5079,15 @@
   function dailyDone() { return !!farm && farm.dr === today(); }
   function dailyWords() { var d = dueAll(); return d.length ? d.slice(0, 15) : shuffle(learnedWords()).slice(0, 5); }
   function startDaily() { var ws = dailyWords(); if (!ws.length) return toast(t('needWords')); startReview(ws, 'review', null, true); }
+  /* the School test covers much of the area: 20 learnt words spread over its topics, and one question on every tense it needs (at least 3); 80% to pass */
+  var TEST_WORDS = 20, TEST_PASS = .8;
+  function testWords(ai) {
+    var by = AR(ai).topics.map(function (tp) { return shuffle(tp.words.filter(function (w) { return !!st(w); })); }).filter(function (l) { return l.length; }), out = [];
+    by = shuffle(by);
+    while (out.length < TEST_WORDS && by.some(function (l) { return l.length; })) by.forEach(function (l) { if (l.length && out.length < TEST_WORDS) out.push(l.shift()); });   // one word from each topic in turn
+    return shuffle(out);
+  }
+  function testSize(ai) { var g = gateTopics(ai).length, ng = g ? Math.min(15, Math.max(3, g)) : 0, w = Math.min(TEST_WORDS, learnedIn(ai)), n = w + ng; return { w: w, g: ng, n: n, pass: Math.ceil(n * TEST_PASS) }; }
   /* the School: what the next area still needs (words, tenses) and its test */
   function openSchool() {
     if (mode !== 'play' || !farm) return;
@@ -5052,9 +5097,11 @@
     var p = zi - 1, nd = need(p), hv = Math.min(nd, learnedIn(p)), gt = gateTopics(p), gd = gt.filter(grDone).length, ready = canTest(zi);
     openPanel(t('aSchool'), t('schFor', { n: zoneCode(zi) }), function (body) {
       function step(ok, text, extra) { return h('li', { 'class': ok ? 'ok' : '' }, [h('span', { 'class': 'sch-ck', 'aria-hidden': 'true', text: ok ? '✓' : '' }), h('span', null, [text].concat(extra || []))]); }
-      var tops = h('ul', { 'class': 'sch-tops' }, gt.map(function (g) { var n = Math.min(GR_NEED, farm.gram[g.id] || 0); return h('li', { 'class': grDone(g) ? 'ok' : '', text: (grDone(g) ? '✓ ' : n + '/' + GR_NEED + ' · ') + g.name }); }));
+      var left = gt.filter(function (g) { return !grDone(g); }), shown = left.slice(0, 5);
+      var tops = h('ul', { 'class': 'sch-tops' }, shown.map(function (g) { var n = Math.min(GR_NEED, farm.gram[g.id] || 0); return h('li', { text: n + '/' + GR_NEED + ' · ' + g.name }); })
+        .concat(left.length > shown.length ? [h('li', { text: t('schMore', { n: left.length - shown.length }) })] : []));
       body.appendChild(h('p', { 'class': 'pn-note', text: t('schNeed', { n: zoneCode(zi) }) }));
-      body.appendChild(h('ol', { 'class': 'sch-steps' }, [step(hv >= nd, t('schWords', { need: nd, prev: zoneCode(p), have: hv })), gt.length ? step(gd >= gt.length, t('schGram', { d: gd, t: gt.length }), [tops]) : null, step(false, t('schTest'))]));
+      body.appendChild(h('ol', { 'class': 'sch-steps' }, [step(hv >= nd, t('schWords', { need: nd, prev: zoneCode(p), have: hv })), gt.length ? step(gd >= gt.length, t('schGram', { d: gd, t: gt.length }), [tops]) : null, step(false, t('schTest', { n: testSize(p).n, p: testSize(p).pass }))]));
       body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;min-height:48px', disabled: !ready, text: ready ? t('schGo') : t('schNotYet'), onclick: function () { closePanel(); startTest(zi); } }));
       body.appendChild(lessons(p));
     });
@@ -5062,17 +5109,18 @@
   /* the 10-word test that opens area ai: words learnt in the area before it, no second tries, 8 to pass */
   function startTest(ai) {
     if (!canTest(ai)) return;
-    var gt = shuffle(gateTopics(ai - 1)), ng = gt.length ? [3, 4, 4, 5][ai - 1] || 4 : 0;   // more grammar in the higher areas
-    var pool = shuffle(learnedWords(ai - 1)).slice(0, 10 - ng);
-    if (pool.length < 10 - ng) return;
-    var queue = pool.map(function (w) {   // A1 words: just pick the meaning; A2 and up: meaning, the English word or listening
-      var ty = w.cefr === 'A1' ? ['meaning'] : ['meaning', 'word']; if (canSpeak && w.cefr !== 'A1') ty.push('listen');
+    var gt = shuffle(gateTopics(ai - 1)), ng = testSize(ai - 1).g;
+    var pool = testWords(ai - 1);
+    if (!pool.length) return;
+    var queue = pool.map(function (w) {   // harder kinds as the level goes up: A1 meaning / English word / listening; A2 adds spelling; from B1 mostly the English word, listening and spelling
+      var ty = w.cefr === 'A1' ? ['meaning', 'word', 'listen'] : w.cefr === 'A2' ? ['meaning', 'word', 'listen', 'spell'] : ['word', 'word', 'listen', 'spell', 'meaning'];
+      ty = ty.filter(function (k) { return (k !== 'listen' || canSpeak) && (k !== 'spell' || spellable(w)); });
       return { w: w, type: ty[Math.floor(Math.random() * ty.length)] };
     });
     for (var gi = 0; gi < ng; gi++) { var gg = gt[gi % gt.length]; queue.push({ type: 'gram', g: gg, q: gg.qs[Math.floor(Math.random() * gg.qs.length)] }); }
     queue = shuffle(queue);
     warm(pool);
-    Q = { mode: 'test', zone: ai, title: t('testT', { n: zoneCode(ai) }), words: pool, queue: queue, done: 0, total: 10, right: 0, coins: 0, answered: 0, boost: 0 };
+    Q = { mode: 'test', zone: ai, title: t('testT', { n: zoneCode(ai) }), words: pool, queue: queue, done: 0, total: queue.length, right: 0, coins: 0, answered: 0, boost: 0 };
     openDlg(); nextStep();
   }
   /* "Báo cáo": a card to screenshot and send to the teacher */
@@ -5111,7 +5159,7 @@
       h('div', { 'class': 'rp-stats' }, [
         stat(fmtNum(totalLearned()), t('rWords'), t('rSure') + ': ' + sure),
         stat(pct == null ? '–' : pct + '%', t('rAcc'), pct == null ? t('rNoAcc') : t('rAnswers', { r: fmtNum(acc.r), n: fmtNum(acc.n) })),
-        stat(liveStreak(), t('rStreak'), '🔥')
+        stat(liveStreak(), t('rStreak'), '{@flame}')
       ]),
       h('h4', { text: t('rMissed') }),
       missed.length ? h('ol', { 'class': 'rp-miss' }, missed.map(function (x) {
@@ -5352,7 +5400,7 @@
     var cnt = dlg.querySelector('.play-count'); if (cnt) cnt.textContent = t('answeredN', { n: Q.answered, t: Q.mode === 'test' ? Q.total : Q.words.length });
     if (ok) {
       sfx('right');
-      fb.appendChild(h('p', { 'class': 'feedback ok' }, [gain ? t('rightCoins', { n: gain }) : t('right'), grew ? h('small', { text: '🌱 ' + t('growFaster', { m: BOOST }) }) : null]));
+      fb.appendChild(h('p', { 'class': 'feedback ok' }, [gain ? t('rightCoins', { n: gain }) : t('right'), grew ? h('small', { text: '{@sprout} ' + t('growFaster', { m: BOOST }) }) : null]));
       if (item.type !== 'listen') speak(w.en);
       var myQ = Q; setTimeout(function () { if (Q === myQ) nextStep(); }, 1000);
     } else {
@@ -5378,9 +5426,9 @@
     var title, text;
     if (Q.daily) { farm.dr = today(); touchStreak(); addXP(10); title = t('dailyDoneT'); text = t('dailyDoneD', { r: Q.right, n: Q.words.length, s: liveStreak() }); sfx('unlock'); }
     else if (Q.mode === 'test') {
-      var passed = Q.right >= 8;
+      var passed = Q.right >= Math.ceil(Q.total * TEST_PASS);
       if (passed) { farm.zt = farm.zt || {}; farm.zt[Q.zone] = 1; sfx('unlock'); shake(.3); addXP(10); }
-      title = t(passed ? 'testPassT' : 'testFailT', { r: Q.right, n: zoneCode(Q.zone) }); text = t(passed ? 'testPassD' : 'testFailD');
+      title = t(passed ? 'testPassT' : 'testFailT', { r: Q.right, t: Q.total, n: zoneCode(Q.zone) }); text = t(passed ? 'testPassD' : 'testFailD', { p: Math.ceil(Q.total * TEST_PASS) });
     }
     else if (Q.mode === 'review') { title = t('doneReviewT', { n: Q.words.length }); text = t('doneReviewD', { r: Q.right, n: Q.words.length }); }
     else { title = t('donePracticeT'); text = t('donePracticeD', { r: Q.right, n: Q.words.length }); }
@@ -5390,7 +5438,7 @@
     qframe([h('div', { 'class': 'done' }, [
       h('div', { 'class': 'done-art' }, [art]), h('h3', { text: title }), h('p', { text: text }),
       won ? h('p', { 'class': 'won', text: t('coinsWon', { n: won }) }) : null,
-      boost ? h('p', { text: '🌱 ' + t('grewT', { t: fmtDur(boost * 1000) }) }) : null,
+      boost ? h('p', { text: '{@sprout} ' + t('grewT', { t: fmtDur(boost * 1000) }) }) : null,
       h('button', { type: 'button', 'class': 'btn btn-primary', text: t('back'), onclick: function () {
         Q = null; closeDlg(); refreshHud();
         if (won) { floatAt(player.x, player.y - 20, '+' + won, '#FFE08A'); sfx('coin'); hudCoins(true); }

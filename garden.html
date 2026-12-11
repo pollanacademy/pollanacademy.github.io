@@ -162,7 +162,7 @@
     @media (prefers-reduced-motion:reduce){.lvcard{animation:none}.lvconf{display:none}}
     /* something locked by level or area: its own small badge with a lock */
     .lockb{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .65rem .2rem .25rem;border-radius:999px;background:#5C4632;color:#FFE9A8;font-weight:800;font-size:.85rem;white-space:nowrap}
-    .lockb .lk{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#FFD23F;font-size:.72rem}
+    .lockb .lk{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#FFF3D6;font-size:.72rem}
     .pill.me .lv{position:absolute;left:21px;bottom:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#7B4FD6;color:#fff;font-size:.66rem;font-weight:800;line-height:17px;text-align:center;box-shadow:0 0 0 2px #fff}
     .lvbox{background:#F4EEFF;border:2px solid #D9C9FA;border-radius:14px;padding:.7rem .85rem;margin-bottom:1rem}
     .lvtop{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}.lvtop b{font-size:1.1rem;color:#4B2C93}.lvtop span{font-size:.85rem;color:#5B4A7A;font-variant-numeric:tabular-nums}
@@ -809,6 +809,9 @@
     .coinic svg.px-ic{width:48px;height:48px}
     .lvstar.big{width:80px;height:80px}.lvstar.huge{width:96px;height:96px}
     @media (max-width:499px){.pill svg.px-ic,.coinic svg.px-ic{width:16px;height:16px;margin:0}.pill.set-b svg.px-ic{width:32px;height:32px;margin:-6px}.gbtn svg.px-ic{width:32px;height:32px}.lvstar{width:48px;height:48px}}
+    /* pixel icons inside texts ({@name} in garden.js, in place of emoji): a bit taller than the letters, rounded to 16 or 32 px where the browser can */
+    span.px-t{display:inline-block;vertical-align:middle;line-height:0;margin-top:-.15em}
+    span.px-t>svg.px-ic{display:block;width:1.15em;height:1.15em;width:round(1.15em,16px);height:round(1.15em,16px)}
 
     /* phones: a thin header (logo and account only), no holiday band, and the four buttons in one row along the bottom */
     @media (max-width:499px){
@@ -960,8 +963,8 @@
   <script src="grammar.js?v=20261217a" defer></script>
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
-  <script src="farm-art.js?v=20261212e" defer></script>
-  <script src="pixel-icons.js?v=20261212a" defer></script>
-  <script src="garden.js?v=20261227b" defer></script>
+  <script src="farm-art.js?v=20261212f" defer></script>
+  <script src="pixel-icons.js?v=20261212b" defer></script>
+  <script src="garden.js?v=20261227c" defer></script>
 </body>
 </html>
