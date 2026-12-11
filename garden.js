@@ -99,7 +99,7 @@
     qGram: 'Ngữ pháp hôm nay: {t} · {d}/{n} (thưởng +{c} xu)', grBonus: 'Xong ngữ pháp hôm nay! Thưởng +{n} xu', grFarmT: 'Ngữ pháp',
     joyHint: 'Kéo để di chuyển, chạm ô đất để dùng.', bMenu: 'Menu',
     rGramAcc: 'Trả lời đúng: {p}% ({r}/{n})', rWeak: 'Chủ điểm yếu nhất: {list}',
-    siteMenu: 'Menu trang web', grToday: 'Ngữ pháp hôm nay: {t} · {d}/{n}. Học xong được thưởng +{c} xu.',
+    sellAway: 'Muốn bán nông sản, hãy đi tới Shop Hạt Giống.', shopNoteAway: 'Mua hạt bỏ vào túi rồi gieo vào ô đất trống. Hạt rẻ lớn nhanh, hạt đắt lời nhiều.', siteMenu: 'Menu trang web', grToday: 'Ngữ pháp hôm nay: {t} · {d}/{n}. Học xong được thưởng +{c} xu.',
     rGramT: 'Ngữ pháp', rGramDone: 'Chủ điểm đã xong: {d}/{t}', rGramNow: 'Đang học: {t} ({d}/{n})', rGramAllDone: 'Đã xong mọi chủ điểm đang mở', rGramNone: 'Chưa trả lời câu ngữ pháp nào.',
     rGramTopic: 'Độ chính xác theo chủ điểm', rWeakT: 'Chủ điểm hay sai nhất',
     srcT: 'Học từ mới từ', srcLittleS: 'hình ảnh · {n}/{t}',
@@ -197,7 +197,7 @@
     qGram: 'Today’s grammar: {t} · {d}/{n} (+{c} coins bonus)', grBonus: 'Today’s grammar done! +{n} coins bonus', grFarmT: 'Grammar',
     joyHint: 'Drag the circle to move. Tap a plot next to you to use it.', bMenu: 'Menu',
     rGramAcc: 'Right answers: {p}% ({r}/{n})', rWeak: 'Weakest topics: {list}',
-    siteMenu: 'Website menu', grToday: 'Today’s grammar: {t} · {d}/{n}. Finish it for +{c} coins bonus.',
+    sellAway: 'To sell your crops, walk to the Seed Shop.', shopNoteAway: 'Buy seeds for your bag, then sow them in an empty plot. Cheap seeds grow fast; dear seeds earn more.', siteMenu: 'Website menu', grToday: 'Today’s grammar: {t} · {d}/{n}. Finish it for +{c} coins bonus.',
     rGramT: 'Grammar', rGramDone: 'Topics done: {d}/{t}', rGramNow: 'Now: {t} ({d}/{n})', rGramAllDone: 'All open topics are done', rGramNone: 'No grammar answers yet.',
     rGramTopic: 'Accuracy by topic', rWeakT: 'Most-missed grammar topics',
     srcT: 'New words from', srcLittleS: 'pictures · {n}/{t}',
@@ -1011,7 +1011,7 @@
     if (mode === 'visit') { if (it.type === 'board') openBoard('rank'); else toast(t('visitOnly')); return; }
     switch (it.type) {
       case 'sign': return openBook(it.area);
-      case 'shop': return openShop();
+      case 'shop': return openShop(true);
       case 'barn': return openBarn();
       case 'board': return openBoard('rank');
       case 'restaurant': return openRestaurant();
@@ -1058,7 +1058,7 @@
   /* sowing is how new words are learnt: one new word from the plot's area for every seed */
   function openSow(it) {
     var kinds = CROPS.filter(function (c) { return farm.bag[c.id] > 0; });
-    if (!kinds.length) { sfx('wrong'); toast(t('noSeeds')); return openShop(); }
+    if (!kinds.length) { sfx('wrong'); toast(t('noSeeds')); return openShop(false); }   // seeds only: selling is at the shop
     openPanel(t('sowT'), areaName(it.area) + ' · ' + AR(it.area).cefr, function (body) {
       body.appendChild(h('p', { 'class': 'pn-note', text: t('sowNote') }));
       if (it.area < 0) body.appendChild(h('p', { 'class': 'pn-note', text: t('littleSow') }));
@@ -1519,6 +1519,108 @@
       if (key !== lastAct) { lastAct = key; setAct(d2); }
     }
   }
+  /* ---------- the site's festival theme, drawn inside the game (the site's own falling layer is off on this page) ---------- */
+  var FESTS = ['christmas', 'tet', 'midautumn', 'halloween'], festParts = [], festLast = 0, festGr = {};
+  function festNow() { var f = doc.documentElement.getAttribute('data-fest'); return FESTS.indexOf(f) >= 0 ? f : 'none'; }
+  var fest = festNow();
+  window.addEventListener('pollan:fest', function () { fest = festNow(); festParts = []; });
+  function festGround() {   // snow on the grass at Christmas, fallen petals at Tết, leaves at Halloween: made once from the map's grass
+    var spec = { christmas: { cols: [[250, 253, 255, 225], [228, 241, 251, 210]], blobs: 300, r: 8, specks: 2600 },
+      tet: { cols: [[255, 183, 201, 255], [255, 210, 63, 255], [255, 224, 122, 255]], blobs: 0, specks: 900 },
+      halloween: { cols: [[200, 100, 30, 255], [142, 74, 28, 255], [224, 150, 46, 255]], blobs: 0, specks: 700 } }[fest];
+    if (!spec) return;
+    if (!festGr[fest]) {
+      var W0 = A.PW, H0 = A.PH, c = document.createElement('canvas'); c.width = W0; c.height = H0;
+      var g = c.getContext('2d'), src = A.world.getContext('2d').getImageData(0, 0, W0, H0).data, img = g.createImageData(W0, H0), out = img.data, seed = 20261225;
+      var rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      var grass = function (x, y) { if (x < 0 || y < 0 || x >= W0 || y >= H0) return false; var i = (y * W0 + x) * 4; return src[i + 1] > 150 && src[i + 1] > src[i] + 40 && src[i + 1] > src[i + 2] + 60; };
+      var put = function (x, y, col) { if (!grass(x, y)) return; var i = (y * W0 + x) * 4; out[i] = col[0]; out[i + 1] = col[1]; out[i + 2] = col[2]; out[i + 3] = col[3]; };
+      for (var n = 0; n < spec.blobs; n++) {
+        var cx = Math.floor(rnd() * W0), cy = Math.floor(rnd() * H0), r = 2 + Math.floor(rnd() * spec.r), col = spec.cols[n % spec.cols.length];
+        for (var yy = -r; yy <= r; yy++) for (var xx = -Math.ceil(r * 1.6); xx <= Math.ceil(r * 1.6); xx++) {
+          if (xx * xx / (r * r * 2.56) + yy * yy / (r * r) < 1 - rnd() * .4) put(cx + xx, cy + yy, col);
+        }
+      }
+      for (n = 0; n < spec.specks; n++) { var sx = Math.floor(rnd() * W0), sy = Math.floor(rnd() * H0), sc = spec.cols[Math.floor(rnd() * spec.cols.length)]; put(sx, sy, sc); if (fest !== 'christmas') put(sx + 1, sy, sc); }
+      g.putImageData(img, 0, 0); festGr[fest] = c;
+    }
+    ctx.drawImage(festGr[fest], 0, 0);
+  }
+  function festMake(x, y) {
+    var R0 = Math.random;
+    if (fest === 'christmas') return { x: x, y: y, s: R0() < .3 ? 2 : 1, c: R0() < .5 ? '#FFFFFF' : '#E6F2FF', vx: -2 + R0() * 4, vy: 12 + R0() * 12, sw: 5 + R0() * 6, w: 1 + R0() * 1.5, ph: R0() * 7, t: 0 };
+    if (fest === 'tet') return { x: x, y: y, s: 2, c: ['#FFB7C9', '#FFD23F', '#FF9FB8'][Math.floor(R0() * 3)], vx: 4 + R0() * 5, vy: 7 + R0() * 7, sw: 6 + R0() * 6, w: 1.5 + R0(), ph: R0() * 7, t: 0, flat: true };
+    if (fest === 'midautumn') return { x: x, y: y, s: 2, c: '#FFC23A', vx: -1 + R0() * 2, vy: -(4 + R0() * 5), sw: 3 + R0() * 3, w: .6 + R0() * .6, ph: R0() * 7, t: 0, glow: true };
+    return { x: x, y: y, s: 2, c: ['#E0742A', '#B5541E', '#F2A03A'][Math.floor(R0() * 3)], vx: 2 + R0() * 4, vy: 10 + R0() * 8, sw: 10 + R0() * 8, w: 1.2 + R0(), ph: R0() * 7, t: 0, flat: true };
+  }
+  function festFall(vx, vy, vw, vh, lit) {   // in map pixels, so it falls in the farm, under the buttons
+    if (fest === 'none' || calm) return;
+    var now = performance.now(), dt = festLast && now - festLast < 200 ? (now - festLast) / 1000 : 0; festLast = now;
+    var want = Math.round(Math.max(14, Math.min(fest === 'midautumn' ? 18 : fest === 'christmas' ? 80 : 45, vw * vh / (fest === 'christmas' ? 1800 : 3200))));
+    while (festParts.length < want) festParts.push(festMake(vx + Math.random() * vw, vy + Math.random() * vh));
+    festParts.length = want;
+    festParts.forEach(function (p) {
+      p.t += dt; p.x += (p.vx + Math.sin(p.t * p.w + p.ph) * p.sw) * dt; p.y += p.vy * dt;
+      p.x = vx + (((p.x - vx) % vw) + vw) % vw; p.y = vy + (((p.y - vy) % vh) + vh) % vh;
+      var x = snapPx(p.x), y = snapPx(p.y);
+      if (p.glow) { ctx.globalAlpha = .18 + .3 * lit; ctx.fillStyle = '#FFB347'; ctx.beginPath(); ctx.arc(x + 1, y + 1, 4, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+      ctx.fillStyle = p.c;
+      if (p.flat) { var turn = Math.sin(p.t * 3 + p.ph) > 0; ctx.fillRect(x, y, turn ? 2 : 1, turn ? 1 : 2); }
+      else ctx.fillRect(x, y, p.s, p.s);
+    });
+  }
+  function festDecor(lit) {   // a few things by the house for the festival
+    var H = A.spots.house, R2 = A.rect, L = [], bx = H.x - 4, by = H.y + H.h + 6;
+    function glowAt(x, y, r, col) { if (lit < .05) return; ctx.globalAlpha = .35 * lit; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+    if (fest === 'christmas') L.push({ y: by, fd: function () {
+      A.oval(ctx, bx, by - 1, 10, 2, 'rgba(0,0,0,.2)');
+      R2(ctx, bx - 2, by - 5, 4, 5, '#7A4E2D');
+      [[20, 11, 6], [16, 16, 6], [12, 21, 5], [8, 25, 4], [4, 28, 3]].forEach(function (l) { R2(ctx, bx - l[0] / 2, by - l[1], l[0], l[2], '#2E8B3E'); R2(ctx, bx - l[0] / 2, by - l[1] + l[2] - 1, l[0], 1, '#25773A'); R2(ctx, bx - l[0] / 2 + 1, by - l[1], 2, 1, '#62BE5E'); });
+      R2(ctx, bx - 1, by - 32, 2, 4, '#FFD23F'); R2(ctx, bx - 2, by - 31, 4, 2, '#FFD23F'); glowAt(bx, by - 30, 5, '#FFE07A');
+      var cols = ['#FF4D4D', '#FFD23F', '#4DB8FF', '#FF8FD8'], k = calm ? 0 : Math.floor(clock * 2);
+      [[-8, -8], [6, -7], [-4, -10], [2, -13], [-6, -14], [5, -16], [-3, -18], [3, -20], [-1, -23], [1, -26]].forEach(function (q, i) { var cc = cols[(i + k) % 4]; R2(ctx, bx + q[0], by + q[1], 1, 1, cc); });
+      R2(ctx, bx + 6, by - 5, 6, 5, '#D8343D'); R2(ctx, bx + 8, by - 5, 2, 5, '#FFD23F'); R2(ctx, bx + 6, by - 3, 6, 1, '#FFD23F');
+      R2(ctx, bx - 13, by - 4, 6, 4, '#2E6FD0'); R2(ctx, bx - 11, by - 4, 2, 4, '#FFFFFF');
+    } });
+    else if (fest === 'tet') L.push({ y: by, fd: function () {
+      A.oval(ctx, bx, by - 1, 8, 2, 'rgba(0,0,0,.2)');
+      R2(ctx, bx - 6, by - 8, 12, 2, '#E0662E'); R2(ctx, bx - 5, by - 6, 10, 6, '#C0392B'); R2(ctx, bx - 2, by - 5, 4, 3, '#FFD23F');
+      R2(ctx, bx - 1, by - 22, 2, 14, '#6B3E1F'); R2(ctx, bx - 8, by - 17, 7, 1, '#6B3E1F'); R2(ctx, bx + 1, by - 21, 8, 1, '#6B3E1F'); R2(ctx, bx - 6, by - 25, 5, 1, '#6B3E1F'); R2(ctx, bx + 2, by - 14, 6, 1, '#6B3E1F');
+      [[-8, -19], [-5, -18], [-3, -20], [-7, -26], [-4, -27], [0, -25], [2, -24], [5, -23], [8, -22], [4, -18], [7, -16], [3, -15], [-1, -17], [1, -20], [-2, -28]].forEach(function (q, i) { R2(ctx, bx + q[0], by + q[1], 2, 2, i % 4 === 3 ? '#FFB7C9' : '#FFD23F'); R2(ctx, bx + q[0], by + q[1], 1, 1, '#E08A00'); });
+      R2(ctx, bx + 9, by - 26, 1, 4, '#FFD23F'); R2(ctx, bx + 7, by - 22, 5, 6, '#D7261E'); R2(ctx, bx + 8, by - 21, 3, 4, '#F0503E'); R2(ctx, bx + 9, by - 16, 1, 3, '#FFD23F');
+      glowAt(bx + 9, by - 19, 6, '#FF6B4A');
+    } });
+    else if (fest === 'midautumn') L.push({ y: by, fd: function () {
+      A.oval(ctx, bx, by - 1, 5, 2, 'rgba(0,0,0,.2)');
+      R2(ctx, bx, by - 26, 1, 26, '#8C5A2B'); R2(ctx, bx, by - 26, 7, 1, '#8C5A2B'); R2(ctx, bx + 6, by - 25, 1, 3, '#E7DDB5');
+      var sx = bx + 6, sy = by - 17, sw = calm ? 0 : Math.round(Math.sin(clock * 1.6));
+      glowAt(sx + sw, sy, 9, '#FFB347');
+      [[0, -5, 1, 3], [-1, -2, 3, 1], [-4, -2, 9, 2], [-3, 0, 7, 2], [-2, 2, 5, 1], [-3, 3, 2, 2], [2, 3, 2, 2]].forEach(function (q) { R2(ctx, sx + sw + q[0], sy + q[1], q[2], q[3], '#FFC23A'); });
+      R2(ctx, sx + sw, sy - 1, 1, 2, '#FFF1B8'); R2(ctx, sx + sw, sy + 5, 1, 3, '#D7261E');
+    } });
+    else if (fest === 'halloween') [[H.x + 26, by - 4], [H.x + 60, by - 4], [bx + 2, by]].forEach(function (q, i) {
+      L.push({ y: q[1], fd: function () {
+        var x = q[0], y = q[1], on = lit > .1 ? '#FFE07A' : '#5A2A0A';
+        A.oval(ctx, x, y - 1, 6, 2, 'rgba(0,0,0,.2)');
+        R2(ctx, x - 4, y - 7, 8, 7, '#F57C1F'); R2(ctx, x - 5, y - 6, 10, 5, '#F57C1F'); R2(ctx, x - 1, y - 7, 1, 7, '#D9601A'); R2(ctx, x + 2, y - 6, 1, 5, '#D9601A');
+        R2(ctx, x, y - 9, 1, 2, '#3FA34D'); R2(ctx, x + 1, y - 9, 2, 1, '#3FA34D');
+        if (i < 2) { R2(ctx, x - 3, y - 5, 2, 1, on); R2(ctx, x + 1, y - 5, 2, 1, on); R2(ctx, x - 2, y - 3, 4, 1, on); glowAt(x, y - 4, 7, '#FFB347'); }
+      } });
+    });
+    return L;
+  }
+  function festHat(px, py, f, dir) {   // the farmer dresses up for Christmas and Halloween
+    if (fest !== 'christmas' && fest !== 'halloween') return;
+    var hx = px - 8, hy = py - 16 - (f ? 1 : 0), flip = dir === 'left';
+    function H2(x, y, w, h, c) { A.rect(ctx, flip ? hx + 16 - x - w : hx + x, hy + y, w, h, c); }
+    if (fest === 'christmas') {
+      H2(4, 0, 8, 2, '#D8343D'); H2(5, -1, 6, 1, '#D8343D'); H2(7, -2, 5, 1, '#D8343D'); H2(10, -1, 3, 1, '#D8343D'); H2(4, 0, 1, 2, '#B4232C');
+      H2(12, -1, 2, 2, '#FFFFFF'); H2(3, 2, 10, 1, '#FFFFFF'); H2(2, 3, 12, 1, '#E9EEF2');
+    } else {
+      H2(8, -4, 2, 1, '#3B1F5C'); H2(7, -3, 2, 1, '#3B1F5C'); H2(6, -2, 3, 1, '#3B1F5C'); H2(6, -1, 4, 1, '#3B1F5C'); H2(5, 0, 6, 1, '#3B1F5C'); H2(4, 1, 8, 1, '#3B1F5C');
+      H2(4, 2, 8, 1, '#F57C1F'); H2(1, 3, 14, 1, '#2A1840');
+    }
+  }
   function snapPx(v) { return Math.round(v * zoom) / zoom; }   // whole screen pixels, not whole map pixels: smooth walking
   function camOffset() {
     var z = zoom, sh = trauma * trauma;
@@ -1627,6 +1729,7 @@
     ctx.fillStyle = '#2E8B3E'; ctx.fillRect(0, 0, W, Hh);
     ctx.setTransform(z, 0, 0, z, ox, oy);
     ctx.drawImage(A.world, 0, 0);
+    festGround();
     var vx = -ox / z, vy = -oy / z, vw = W / z, vh = Hh / z, sk = live() ? skyAt(gameHour()) : null, lit = sk ? sk.dark : 0;
     A.drawSparkles(ctx, clock, vx, vy, vw, vh);
     var nowp = performance.now();
@@ -1665,6 +1768,7 @@
     herd.forEach(function (a) { ents.push({ y: a.y, a: a }); });
     staff.forEach(function (n) { if (n.x + 20 > vx && n.x - 20 < vx + vw && n.y + 10 > vy && n.y - 40 < vy + vh) ents.push({ y: n.y, n: n }); });
     if (live()) ents.push({ y: player.y, me: true });
+    festDecor(lit).forEach(function (d) { ents.push(d); });
     ents.sort(function (a, b) { return a.y - b.y; });
     ents.forEach(function (e) {
       if (e.pr) {
@@ -1675,6 +1779,7 @@
           ctx.globalAlpha = 1;
         }
       }
+      else if (e.fd) e.fd();
       else if (e.n) A.drawPerson(ctx, e.n.art, snapPx(e.n.x), snapPx(e.n.y), e.n.dir, e.n.f);
       else if (e.a) {
         A.drawAnimal(ctx, e.a.k, snapPx(e.a.x), snapPx(e.a.y), e.a.dir, e.a.f);
@@ -1685,12 +1790,14 @@
         }
       } else {
         A.drawPenguin(ctx, snapPx(player.x), snapPx(player.y), player.dir, player.moving ? Math.floor(player.anim) % 2 : 0);
+        festHat(snapPx(player.x), snapPx(player.y), player.moving ? Math.floor(player.anim) % 2 : 0, player.dir);
         if (lit > .2) {   // a small lantern in the farmer's flipper
           var lx = snapPx(player.x) + (player.dir === 'left' ? -10 : 5), ly = snapPx(player.y) - 12 + (player.moving && Math.floor(player.anim) % 2 ? 1 : 0);
           A.rect(ctx, lx + 1, ly - 2, 3, 1, '#3B3F46'); A.rect(ctx, lx, ly - 1, 5, 1, '#3B3F46'); A.rect(ctx, lx, ly, 5, 5, '#3B3F46'); A.rect(ctx, lx + 1, ly + 1, 3, 3, '#FFD86B'); A.rect(ctx, lx + 2, ly + 1, 1, 1, '#FFF7D6');
         }
       }
     });
+    festFall(vx, vy, vw, vh, lit);
     // labels in screen space, so the text stays sharp
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (sk && sk.a > .002) drawSky(sk, W, Hh, z, ox, oy);
@@ -2217,12 +2324,15 @@
       setTimeout(function () { sleepEl.classList.remove('on'); sfx('unlock'); toast(t('morningT', { c: clockText() })); }, 700);
     }, 1300);
   }
-  function openShop() {
+  var shopAt = true;   // false when the shop list was opened from a plot: then it sells nothing
+  function openShop(here) {
+    if (here !== undefined) shopAt = !!here;
     if (mode === 'play' && isNight()) { sfx('wrong'); return toast(t('shopShut')); }
     openPanel(t('shopT'), coinSub(), function (body) {
-      body.appendChild(h('p', { 'class': 'pn-note', text: t('shopNote') }));
+      body.appendChild(h('p', { 'class': 'pn-note', text: t(shopAt ? 'shopNote' : 'shopNoteAway') }));
       var bk = CROPS.filter(function (c) { return farm.basket[c.id] > 0; });
-      if (mode === 'play' && bk.length) {
+      if (mode === 'play' && bk.length && !shopAt) body.appendChild(h('p', { 'class': 'pn-note gr-today' }, [t('sellAway') + ' ', joyOnly ? null : h('button', { type: 'button', 'class': 'linkish', text: t('goShop'), onclick: function () { closePanel(); goUse(spotOf('shop')); } })]));
+      if (mode === 'play' && bk.length && shopAt) {
         body.appendChild(sectionTitle(t('sellT')));
         body.appendChild(h('ul', { 'class': 'rows' }, bk.map(function (c) {
           var n = farm.basket[c.id], pr = sellPrice(c);

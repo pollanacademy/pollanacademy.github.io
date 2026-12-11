@@ -199,7 +199,7 @@
     hatOn(t);
     if (t !== 'none') {
       band = makeBand(t); placeBand(band); setText(); drawString();
-      if (!reduce) sky = Sky(t);
+      if (!reduce && !root.hasAttribute('data-no-fest-sky')) sky = Sky(t);   // the farm game draws its own
     }
     try { window.dispatchEvent(new CustomEvent('pollan:fest', { detail: t })); } catch (e) {}
   }

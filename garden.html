@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-no-fest-sky>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap">
   <script>try{var f=new URLSearchParams(location.search).get('theme')||localStorage.getItem('pollan-fest');if(f&&f!=='none')document.documentElement.setAttribute('data-fest',f)}catch(e){}</script>
   <link rel="stylesheet" href="theme.css?v=20261207a">
-  <script src="theme.js?v=20261207a" defer></script>
+  <script src="theme.js?v=20261217a" defer></script>
   <style>
     :root{--forest:#153F27;--leaf:#1A7D3D;--sprout:#5DAE72;--mint:#D7EEDD;--mist:#EAF4EC;--ink:#1D2B22;--muted:#4C5E52}
     *{box-sizing:border-box}
@@ -402,7 +402,7 @@
     .how{margin:0;padding-left:1.4rem;display:grid;gap:.65rem;color:#3B2A1A}
 
     /* fix pack: one message at a time, gains on the bar, buy confirm, reasons, coloured formula rows, phone menu */
-    body .fest-sky{z-index:2}
+    .fest-sky{display:none!important}   /* the game draws the festival itself */
     .toast{top:3.6rem;bottom:auto;pointer-events:auto;cursor:pointer;z-index:6;box-shadow:0 3px 10px rgba(0,0,0,.25)}
     .pill,.gbtn{position:relative}
     .gain{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);padding:.05rem .45rem;border-radius:999px;background:#1A7D3D;color:#fff;font-size:.78rem;font-weight:800;white-space:nowrap;pointer-events:none;animation:gain-dn 1.4s ease-out forwards}
@@ -539,6 +539,6 @@
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
   <script src="farm-art.js?v=20261217b" defer></script>
-  <script src="garden.js?v=20261217a" defer></script>
+  <script src="garden.js?v=20261217c" defer></script>
 </body>
 </html>
