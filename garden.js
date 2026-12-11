@@ -548,14 +548,14 @@
   /* ---------- the economy ---------- */
   /* min = grow time in game hours, which is also real minutes (1 game hour = 1 real minute); area = the area that must be open */
   var CROPS = [
-    { id: 'radish', en: 'radish', vi: 'củ cải', cost: 10, sell: 18, min: 2 },
-    { id: 'wheat', en: 'wheat', vi: 'lúa mì', cost: 20, sell: 32, min: 4 },
-    { id: 'potato', en: 'potato', vi: 'khoai tây', cost: 30, sell: 46, min: 6 },
-    { id: 'carrot', en: 'carrot', vi: 'cà rốt', cost: 40, sell: 60, min: 8 },
-    { id: 'bean', en: 'bean', vi: 'đậu', cost: 50, sell: 74, min: 10 },
-    { id: 'sunflower', en: 'sunflower', vi: 'hoa hướng dương', cost: 60, sell: 88, min: 12 },
-    { id: 'corn', en: 'corn', vi: 'ngô', cost: 80, sell: 116, min: 16, area: 1 },
-    { id: 'watermelon', en: 'watermelon', vi: 'dưa hấu', cost: 100, sell: 144, min: 20, area: 2 }
+    { id: 'radish', en: 'radish', vi: 'củ cải', cost: 10, sell: 30, min: 2 },
+    { id: 'wheat', en: 'wheat', vi: 'lúa mì', cost: 20, sell: 50, min: 4 },
+    { id: 'potato', en: 'potato', vi: 'khoai tây', cost: 30, sell: 70, min: 6 },
+    { id: 'carrot', en: 'carrot', vi: 'cà rốt', cost: 40, sell: 90, min: 8 },
+    { id: 'bean', en: 'bean', vi: 'đậu', cost: 50, sell: 110, min: 10 },
+    { id: 'sunflower', en: 'sunflower', vi: 'hoa hướng dương', cost: 60, sell: 130, min: 12 },
+    { id: 'corn', en: 'corn', vi: 'ngô', cost: 80, sell: 170, min: 16, area: 1 },
+    { id: 'watermelon', en: 'watermelon', vi: 'dưa hấu', cost: 100, sell: 210, min: 20, area: 2 }
   ];
   var OLD_CROP = { bokchoy: 'radish', tomato: 'potato', pumpkin: 'carrot', rice: 'wheat' };   // seeds from the first version of the game
   var ANIMALS = [
@@ -567,14 +567,14 @@
   ];
   /* the restaurant: crops in, a dish out, sold for more than the crops */
   var DISHES = [
-    { id: 'salad', en: 'radish salad', vi: 'gỏi củ cải', need: { radish: 3 }, price: 40 },
-    { id: 'bread', en: 'bread', vi: 'bánh mì', need: { wheat: 3 }, price: 65 },
-    { id: 'chips', en: 'chips', vi: 'khoai tây chiên', need: { potato: 3 }, price: 95 },
-    { id: 'soup', en: 'carrot soup', vi: 'súp cà rốt', need: { carrot: 2, potato: 1 }, price: 115 },
-    { id: 'beans', en: 'bean soup', vi: 'canh đậu', need: { bean: 3 }, price: 155 },
-    { id: 'cookies', en: 'sunflower seed cookies', vi: 'bánh hạt hướng dương', need: { sunflower: 2, wheat: 1 }, price: 145 },
-    { id: 'cornbowl', en: 'sweet corn', vi: 'ngô xào', need: { corn: 3 }, price: 240, area: 1 },
-    { id: 'smoothie', en: 'watermelon smoothie', vi: 'sinh tố dưa hấu', need: { watermelon: 2 }, price: 200, area: 2 }
+    { id: 'salad', en: 'radish salad', vi: 'gỏi củ cải', need: { radish: 3 }, price: 60 },
+    { id: 'bread', en: 'bread', vi: 'bánh mì', need: { wheat: 3 }, price: 105 },
+    { id: 'chips', en: 'chips', vi: 'khoai tây chiên', need: { potato: 3 }, price: 145 },
+    { id: 'soup', en: 'carrot soup', vi: 'súp cà rốt', need: { carrot: 2, potato: 1 }, price: 170 },
+    { id: 'beans', en: 'bean soup', vi: 'canh đậu', need: { bean: 3 }, price: 225 },
+    { id: 'cookies', en: 'sunflower seed cookies', vi: 'bánh hạt hướng dương', need: { sunflower: 2, wheat: 1 }, price: 210 },
+    { id: 'cornbowl', en: 'sweet corn', vi: 'ngô xào', need: { corn: 3 }, price: 340, area: 1 },
+    { id: 'smoothie', en: 'watermelon smoothie', vi: 'sinh tố dưa hấu', need: { watermelon: 2 }, price: 285, area: 2 }
   ];
   function cropDef(id) { id = OLD_CROP[id] || id; return CROPS.filter(function (c) { return c.id === id; })[0] || CROPS[0]; }
   function animalDef(id) { return ANIMALS.filter(function (c) { return c.id === id; })[0] || ANIMALS[0]; }
