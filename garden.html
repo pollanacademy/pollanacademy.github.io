@@ -863,6 +863,32 @@
       #game .hud-br .gbtns .gbtn .badge{top:-1px;right:calc(50% - 30px)}
     }
     @media (max-width:360px){#game .hud-tl .pill.words{display:none}}
+    /* computers and tablets: the four bottom buttons in one compact rounded strip, and smaller buttons down the top-right column */
+    @media (min-width:500px){
+      #game .hud-br .gbtns{gap:0;padding:1px 2px;border-radius:14px;background:#FFF8EC;border:2px solid #8B5A3C;box-shadow:0 2px 0 rgba(60,35,15,.3)}
+      #game .hud-br .gbtns .gbtn{width:auto;min-width:44px;height:44px;padding:0 5px;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;font-size:.62rem}
+      #game .hud-br .gbtns .gbtn:first-child{border-radius:10px 0 0 10px}
+      #game .hud-br .gbtns .gbtn:last-child{border-radius:0 10px 10px 0}
+      #game .hud-br .gbtns .gbtn+.gbtn{border-left:1px solid rgba(139,90,60,.25)}
+      #game .hud-br .gbtns .gbtn:hover,#game .hud-br .gbtns .gbtn:focus-visible{background:rgba(139,90,60,.1)}
+      #game .hud-br .gbtns .gbtn:active{transform:none;box-shadow:none;background:rgba(139,90,60,.18)}
+      #game .hud-br .gbtns .gbtn svg.px-ic{width:28px;height:28px}
+      #game .hud-br .gbtns .gbtn .badge{top:-9px;right:-5px;min-width:20px;height:20px;padding:0 4px;font-size:.7rem}
+      #game .hud-tr{gap:.3rem;align-items:stretch}
+      #game .hud-tr .pill.lang{min-height:32px;padding:2px;justify-content:center;box-shadow:0 2px 0 rgba(60,35,15,.3)}
+      #game .hud-tr .pill.lang span{padding:.15rem .45rem;font-size:.72rem}
+      #game .hud-tr .gbtn{width:auto;min-width:0;height:44px;padding:0 4px;border-radius:10px;font-size:.56rem;box-shadow:0 2px 0 rgba(60,35,15,.3)}
+      #game .hud-tr .gbtn svg.px-ic{width:24px;height:24px}
+    }
+    /* the School: what the next area still needs */
+    .sch-steps{list-style:none;padding:0;margin:.4rem 0 .8rem;display:grid;gap:.45rem}
+    .sch-steps>li{display:flex;gap:.55rem;align-items:flex-start;background:#FFF8EC;border:2px solid #E8D5B5;border-radius:10px;padding:.5rem .6rem;font-size:.9rem;line-height:1.35;color:#3B2A1A}
+    .sch-steps>li.ok{border-color:#7BC47F;background:#EEF9EE}
+    .sch-ck{flex:none;width:1.35rem;height:1.35rem;border-radius:50%;border:2px solid #C9B28E;background:#fff;color:#fff;display:grid;place-items:center;font-weight:900;font-size:.78rem}
+    .sch-steps>li.ok>.sch-ck{background:#2E9E44;border-color:#2E9E44}
+    .sch-tops{list-style:none;padding:0;margin:.35rem 0 0;font-size:.8rem;color:#6B5040;display:grid;gap:.15rem}
+    .sch-tops li.ok{color:#1F7A36;font-weight:700}
+    .prompt.gr-q{font-size:1.05rem;line-height:1.45}
   </style>
 </head>
 <body class="farm-page">
@@ -936,6 +962,6 @@
   <script src="audio/staff/times.js?v=20261212a" defer></script>
   <script src="farm-art.js?v=20261212e" defer></script>
   <script src="pixel-icons.js?v=20261212a" defer></script>
-  <script src="garden.js?v=20261227a" defer></script>
+  <script src="garden.js?v=20261227b" defer></script>
 </body>
 </html>
