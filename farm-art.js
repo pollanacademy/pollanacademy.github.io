@@ -1428,11 +1428,16 @@
     smoothie: function (c, x, y) { R(c, x - 4, y - 12, 8, 12, '#E6F4FA'); R(c, x - 3, y - 9, 6, 9, '#F45B7A'); R(c, x - 3, y - 9, 6, 1, '#FF9AB0'); R(c, x + 1, y - 15, 1, 6, '#2F8F3A'); R(c, x - 5, y - 13, 10, 1, '#B9DCEB'); }
   };
   function drawCrop(c, kind, stage, x, y, wilt) {
-    // four plants per plot; x, y = plot top-left; wilt = brown and drooping
+    // four plants per plot; x, y = plot top-left; wilt = brown and drooping, 'dead' = bare dry sticks
     var spots = [[x + 8, y + 12], [x + 20, y + 12], [x + 8, y + 24], [x + 20, y + 24]];
     var stem = wilt ? '#7A5A2E' : '#3E8E2E', leaf = wilt ? '#A07A42' : '#5DB54A', leaf2 = wilt ? '#B8935A' : '#7CCB5B', dr = wilt ? 1 : 0;
     spots.forEach(function (p) {
       var px = p[0], py = p[1];
+      if (wilt === 'dead') {   // dead: a bare grey-brown stick, a broken twig and dry bits on the soil
+        R(c, px, py - 6, 1, 6, '#241A12'); R(c, px - 2, py - 5, 2, 1, '#241A12'); R(c, px + 1, py - 3, 2, 1, '#241A12');
+        R(c, px - 3, py - 6, 1, 1, '#D8CBB4'); R(c, px + 3, py - 4, 1, 1, '#D8CBB4');                    // the last dry leaves
+        R(c, px - 4, py, 3, 1, '#D8CBB4'); R(c, px + 2, py, 2, 1, '#BFAF94'); return;                    // fallen ones
+      }
       if (stage === 0) { R(c, px - 1, py - 2, 2, 2, wilt ? '#3A2414' : '#4A2A16'); R(c, px - 2, py - 1, 1, 1, wilt ? '#8A6A44' : '#C9A06A'); }
       else if (stage === 1) { R(c, px, py - 3 + dr, 1, 3 - dr, stem); R(c, px - 2, py - 4 + dr * 2, 2, 1, leaf); R(c, px + 1, py - 4 + dr * 2, 2, 1, leaf); }
       else if (stage === 2) { R(c, px, py - 5 + dr, 1, 5 - dr, stem); R(c, px - 3, py - 5 + dr * 2, 3, 2, leaf); R(c, px + 1, py - 6 + dr * 2, 3, 2, leaf); R(c, px - 2, py - 3 + dr, 2, 1, leaf2); }
