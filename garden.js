@@ -1181,6 +1181,33 @@
     [[0, 'This coffee is so good.', 'Cà phê này ngon ghê.'], [1, 'Coffee and Blender. A perfect day!', 'Cà phê với Blender, ngày hoàn hảo!']],
     [[0, 'Should the grass be real 3D hair?', 'Cỏ có nên làm bằng hair 3D thật không?'], [1, 'Yes, but your computer may get very hot!', 'Được, nhưng máy sẽ nóng lắm đó!']]
   ];
+  var CAFE3 = [
+    [[2, 'Hi! What are you two working on?', 'Chào! Hai bạn đang làm gì vậy?'], [0, 'A 3D model of this farm!', 'Mô hình 3D của nông trại này nè!'], [1, 'Look, the barn is almost done.', 'Nhìn nè, cái chuồng sắp xong rồi.'], [2, 'Wow, it looks real!', 'Wow, nhìn như thật luôn!']],
+    [[2, 'Can I try Blender too?', 'Cho thử Blender với được không?'], [1, 'Sure! Start with the default cube.', 'Được chứ! Bắt đầu với khối lập phương có sẵn nhé.'], [0, 'Then press Tab and have fun!', 'Rồi bấm Tab và chơi thôi!']],
+    [[0, 'Would you like a coffee?', 'Uống cà phê không?'], [2, 'Yes, please! Not too sweet.', 'Có chứ! Ít ngọt thôi nha.'], [1, 'One coffee, coming up!', 'Một ly cà phê, có ngay!']],
+    [[2, 'How long did this render take?', 'Cái này render mất bao lâu vậy?'], [0, 'Only ten minutes with Eevee.', 'Có mười phút với Eevee thôi.'], [2, 'That is faster than my lunch!', 'Còn nhanh hơn ăn trưa nữa!']],
+    [[2, 'Can you make a 3D penguin for my class?', 'Làm giúp một chú chim cánh cụt 3D cho lớp được không?'], [1, 'Of course! What colour scarf?', 'Được luôn! Khăn quàng màu gì?'], [2, 'Green, like Pollan!', 'Màu xanh lá, giống Pollan!']],
+    [[1, 'We need a voice for our 3D video.', 'Tụi mình cần giọng đọc cho video 3D.'], [2, 'I can read it in English!', 'Để mình đọc bằng tiếng Anh cho!'], [0, 'Perfect, thank you!', 'Tuyệt, cảm ơn nha!']],
+    [[2, 'What does "render" mean?', '"Render" nghĩa là gì vậy?'], [0, 'It turns the 3D scene into a picture.', 'Là biến cảnh 3D thành một bức ảnh.'], [2, 'Great. A new English word for my students!', 'Hay quá, thêm một từ tiếng Anh cho học sinh!']],
+    [[2, 'Can we use your 3D farm in our lessons?', 'Dùng nông trại 3D này trong bài học được không?'], [1, 'Yes! The kids can walk around in it.', 'Được chứ! Các bé có thể đi dạo trong đó.'], [0, 'And learn the English names of everything!', 'Và học tên tiếng Anh của mọi thứ!']]
+  ];
+  var CAFE_BYE = [[2, 'Time to go back to class. See you!', 'Tới giờ vào lớp rồi, gặp lại sau nhé!'], [0, 'Bye! Come back for coffee!', 'Tạm biệt! Lát ghé uống cà phê nha!'], [1, 'See you later!', 'Hẹn gặp lại!']];
+  /* Mr Minh and Mr Duy sometimes walk over to the café and join in (Mr Minh more often); one visitor at a time */
+  var cafeGuest = null, cafeCd = 20;
+  var CAFE_VISIT = { 'Thầy Minh': .3, 'Thầy Duy': .12 };
+  function cafeSitters() { return staff.filter(function (m) { return m.sit; }); }
+  function cafeWant(n) {
+    if (!A.cafe || cafeGuest || cafeCd > 0 || Math.random() >= (CAFE_VISIT[n.d.vi] || 0)) return null;
+    cafeGuest = n; n.cafeGo = true; n.task = null;
+    return { x: A.cafe.x, y: A.cafe.y + 14 };   // in front of the table, between the two chairs
+  }
+  function cafeTrio(ex) {
+    var ss = cafeSitters(); if (ss.length < 2 || !cafeGuest) return false;
+    if (ss.some(function (m) { return m.chat; }) || cafeGuest.chat) return false;
+    var ch = { s: [ss[0], ss[1], cafeGuest], ex: ex, i: 0, t: 0 };
+    ch.s.forEach(function (m) { m.chat = ch; m.say = null; });
+    return true;
+  }
   var DUE_LINE = ['You have words to review today!', 'Hôm nay em có {n} từ cần ôn đó!'];
   function staffName(n) { return lang === 'en' ? n.d.en : n.d.vi; }
   /* places to stand, spread over the whole town (field gates, the pond, the bridge, the mill, the pen...), not all by the house */
@@ -1233,6 +1260,7 @@
     n.dir = n.d.dir;
     if (n.chat) { if (n.chat.s[0] === n) stepChat(n.chat, dt); }
     else if (n.chatCd > 10) n.chatCd = 10;   // they talk often
+    if (!n.chat && n === cafeSitters()[0] && cafeGuest && cafeGuest.atCafe && !cafeGuest.say && n.chatCd <= 0 && !(Math.hypot(player.x - n.x, player.y - n.y) < 30)) cafeTrio(pickFrom(CAFE3, null, function (c) { return c[0][1]; }));
     var dp = Math.hypot(player.x - n.x, player.y - n.y);
     if (live() && dp < 40 && !n.say && !n.chat && !(n.greetCd > 0)) { n.greetCd = 50 + Math.random() * 40; if (Math.random() < .6) { var gl = pickFrom(FRIEND_HI, n, function (l) { return l[0]; }); n.say = { en: gl[0], vi: gl[1], t: 2.6 }; } }
     if (n.say || calm) { n.f = 0; return; }
@@ -1335,6 +1363,7 @@
   function stepStaff(dt) {
     saplings.forEach(function (q) { q.age += dt; }); if (plantCd > 0) plantCd -= dt;
     pathBudget = 1;   // at most one path search a frame, so phones stay smooth
+    if (cafeCd > 0) cafeCd -= dt;
     staff.forEach(function (n) {
       if (n.say) { n.say.t -= dt; if (n.say.t <= 0) n.say = null; }
       if (n.chatCd > 0) n.chatCd -= dt;
@@ -1356,6 +1385,14 @@
         n.dir = Math.abs(fx) > Math.abs(fy) ? (fx > 0 ? 'right' : 'left') : (fy > 0 ? 'down' : 'up');
         return;
       }
+      if (n.wait > 0 && n.atCafe) {   // at the café: stand by the table, then say goodbye and go
+        n.dir = 'up'; n.f = 0; n.wait -= dt;
+        if (n.wait <= 0) {
+          if (!n.saidBye && cafeTrio(CAFE_BYE)) { n.saidBye = true; n.wait = .5; }
+          else { n.atCafe = false; cafeGuest = null; cafeCd = 60 + Math.random() * 60; n.chatCd = 20; }
+        }
+        return;
+      }
       if (n.wait > 0) {
         n.wait -= dt;
         if (n.doing) {   // busy with a job on the map
@@ -1369,14 +1406,14 @@
       if (!n.path || !n.path.length) {
         if (pathBudget <= 0) return;
         pathBudget--;
-        var tg = (Math.random() < .55 && pickTask(n)) || staffSpot(n); n.goal = tg; n.path = findPath(tg.x, tg.y, n);
-        if (!n.path || !n.path.length) { n.path = null; n.task = null; n.wait = 1 + Math.random() * 2; }
+        var tg = cafeWant(n) || (Math.random() < .55 && pickTask(n)) || staffSpot(n); n.goal = tg; n.path = findPath(tg.x, tg.y, n);
+        if (!n.path || !n.path.length) { n.path = null; n.task = null; n.wait = 1 + Math.random() * 2; if (n.cafeGo) { n.cafeGo = false; cafeGuest = null; cafeCd = 30; } }
         return;
       }
       var tp = n.path[0], dx = tp.x - n.x, dy = tp.y - n.y, d = Math.hypot(dx, dy), sp = (n.d.kind === 'guard' ? 20 : 24) * dt;
       if (d < 1.2) {
         n.path.shift();
-        if (!n.path.length) { n.path = null; if (n.task && startTask(n)) return; n.task = null; n.wait = 2 + Math.random() * (n.d.kind === 'teacher' ? 5 : 3); }
+        if (!n.path.length) { n.path = null; if (n.cafeGo) { n.cafeGo = false; n.atCafe = true; n.saidBye = false; n.wait = 25 + Math.random() * 20; n.dir = 'up'; n.f = 0; return; } if (n.task && startTask(n)) return; n.task = null; n.wait = 2 + Math.random() * (n.d.kind === 'teacher' ? 5 : 3); }
         return;
       }
       n.x += dx / d * Math.min(sp, d); n.y += dy / d * Math.min(sp, d);
@@ -1390,7 +1427,8 @@
     for (var i = 0; i < staff.length; i++) for (var j = i + 1; j < staff.length; j++) {
       var a = staff[i], b = staff[j];
       if (a.chat || b.chat || a.say || b.say || a.doing || b.doing || a.chatCd > 0 || b.chatCd > 0) continue;
-      if (!a.sit !== !b.sit) continue;   // the two at the café only talk to each other
+      if (!a.sit !== !b.sit || a.atCafe || b.atCafe || a.cafeGo || b.cafeGo) continue;   // the two at the café only talk to each other (and with a visitor)
+      if (a.sit && cafeGuest && cafeGuest.atCafe) continue;
       if (Math.hypot(a.x - b.x, a.y - b.y) > 38) continue;
       if (live() && (Math.hypot(player.x - a.x, player.y - a.y) < 30 || Math.hypot(player.x - b.x, player.y - b.y) < 30)) continue;
       if (Math.random() < .6) startChat(a, b); else { a.chatCd = b.chatCd = 6; }
