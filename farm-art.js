@@ -32,6 +32,86 @@
   };
   PENGUIN.left = PENGUIN.right.map(mirror);
 
+  /* ---------- people: the Pollan teachers and staff who walk around the farm ----------
+     o = { skin, hair, style: short|long|bob|bun|pony, shirt, shirtD, bottom, skirt, glasses, cap, scarf, apron, badge, book, broom }
+     Each frame is 16 × 24 pixels; the feet are at the bottom row. */
+  function personFrame(o, dir, f) {
+    var c = cv(16, 24), g = c.getContext('2d'), S = o.skin || '#F1C7A0', H = o.hair || '#1E1A18', Sh = o.shirt, Sd = o.shirtD || 'rgba(0,0,0,.18)',
+      B = o.bottom || '#33384A', SH = o.shoes || '#3B2A1A', EYE = '#1A1410', side = dir === 'right', back = dir === 'up', st = o.style || 'short';
+    function D(x, y, w, h, col) { R(g, x, y + 3, w, h, col); }   // three rows lower: room for a bun on top
+    // legs and shoes
+    var la = f ? -1 : 0, lb = f ? 0 : -1;
+    if (side) {
+      var lx = f ? 1 : 0;
+      if (o.skirt) { D(5, 14, 6, 3, B); D(6 - lx, 17, 2, 3, S); D(8 + lx, 17, 2, 3, S); }
+      else { D(6 - lx, 14, 2, 6, B); D(8 + lx, 14, 2, 6, B); }
+      D(6 - lx, 20, 3, 1, SH); D(8 + lx, 20, 3, 1, SH);
+    } else if (o.skirt) {
+      D(4, 14, 8, 3, B); D(5, 17 + la, 2, 3, S); D(9, 17 + lb, 2, 3, S); D(5, 20 + la, 2, 1, SH); D(9, 20 + lb, 2, 1, SH);
+    } else {
+      D(5, 15 + la, 2, 5, B); D(9, 15 + lb, 2, 5, B); D(5, 20 + la, 2, 1, SH); D(9, 20 + lb, 2, 1, SH); D(5, 14, 6, 1, B);
+    }
+    // body, arms and hands
+    if (side) {
+      D(5, 8, 6, 6, Sh); D(9, 8, 2, 6, Sd);
+      D(7 + (f ? 1 : -1), 9, 2, 4, Sd); D(7 + (f ? 1 : -1), 13, 2, 1, S);
+    } else {
+      D(4, 8, 8, 6, Sh); D(10, 8, 2, 6, Sd);
+      if (!back) D(7, 8, 2, 1, S);
+      D(3, 9 + la, 1, 4, Sh); D(12, 9 + lb, 1, 4, Sh); D(3, 13 + la, 1, 1, S); D(12, 13 + lb, 1, 1, S);
+    }
+    if (o.apron && !back) { if (side) D(9, 10, 2, 6, o.apron); else { D(5, 10, 6, 6, o.apron); D(7, 9, 2, 1, o.apron); } }
+    if (o.badge && !back && !side) D(5, 9, 2, 2, '#F2C94C');
+    D(7, 7, 2, 1, S);   // neck
+    // head
+    if (side) D(6, 1, 5, 6, S); else D(5, 1, 6, 6, S);
+    var lowHair = st === 'long' ? 9 : st === 'bob' ? 5 : st === 'pony' ? 3 : 2;
+    if (o.cap || o.scarf) {
+      var cc = o.cap || o.scarf;
+      D(4, 0, 8, 2, cc); D(5, -1, 6, 1, cc);
+      if (o.cap) { if (side) D(9, 2, 5, 1, o.capB || '#1C2438'); else if (!back) D(4, 2, 8, 1, o.capB || '#1C2438'); else D(4, 2, 8, 1, cc); D(7, 0, 2, 1, '#F2C94C'); }
+      else { if (side) D(5, 2, 3, 4, cc); else { D(4, 2, 1, 3, cc); D(11, 2, 1, 3, cc); } if (back) D(5, 2, 6, 3, cc); D(back ? 7 : side ? 4 : 11, 5, 2, 2, cc); }
+    } else {
+      D(5, -1, 6, 1, H); D(4, 0, 8, 2, H);
+      if (st === 'bun') { D(6, -2, 4, 2, H); D(7, -3, 2, 1, H); }
+      if (back) { D(4, 2, 8, lowHair === 2 ? 3 : lowHair + 1, H); if (st === 'pony') D(7, 5, 2, 5, H); }
+      else if (side) {
+        D(4, 2, 3, lowHair === 2 ? 3 : lowHair + 1, H);
+        if (st === 'pony') { D(3, 3, 2, 5, H); } if (st !== 'short') D(10, 2, 1, 1, H);
+      } else {
+        D(4, 2, 1, lowHair + 1, H); D(11, 2, 1, lowHair + 1, H);
+        if (st !== 'short') D(5, 2, 6, 1, H); else D(5, 2, 2, 1, H);
+      }
+    }
+    // face
+    if (back) { /* nothing */ }
+    else if (side) {
+      D(9, 4, 1, 1, EYE); D(11, 4, 1, 1, S); D(9, 6, 1, 1, '#B5544A');
+      if (o.glasses) { D(8, 4, 3, 1, '#5A3D27'); D(9, 4, 1, 1, EYE); }
+    } else {
+      if (o.glasses) { D(5, 4, 6, 1, '#5A3D27'); }
+      D(6, 4, 1, 1, EYE); D(9, 4, 1, 1, EYE);
+      D(5, 5, 1, 1, '#F0A79A'); D(10, 5, 1, 1, '#F0A79A'); D(7, 6, 2, 1, '#B5544A');
+    }
+    // things they carry
+    if (o.book && !back) { if (side) D(9 + (f ? 1 : -1), 11, 3, 3, o.book); else D(12, 11 + lb, 3, 3, o.book); }
+    if (o.broom) {
+      var bx = side ? 11 : back ? 2 : 13, sw = f ? 1 : 0;
+      D(bx + sw, 4, 1, 14, '#9C6B3E'); D(bx - 1 + sw * 2, 18, 3, 3, '#E3B55A'); D(bx - 1 + sw * 2, 20, 3, 1, '#C8962E');
+    }
+    return c;
+  }
+  function makePerson(o) {
+    var out = {};
+    ['down', 'up', 'right'].forEach(function (d) { out[d] = [personFrame(o, d, 0), personFrame(o, d, 1)]; });
+    out.left = out.right.map(mirror);
+    return out;
+  }
+  function drawPerson(c, frames, x, y, dir, f) {
+    oval(c, x, y - 1, 6, 2, 'rgba(0,0,0,.2)');
+    c.drawImage((frames[dir] || frames.down)[f ? 1 : 0], Math.round(x - 8), Math.round(y - 24));
+  }
+
   /* ---------- trees, bushes and buildings (drawn once into small canvases) ---------- */
   function treeRound(fruit) {
     var c = cv(26, 32), g = c.getContext('2d');
@@ -404,6 +484,7 @@
     T: T, PW: PW, PH: PH, C8: C8, GW: GW, GH: GH, world: world, blocked: blocked, isBlockedPx: isBlockedPx,
     fields: FIELDS, spots: SPOTS, props: props, spawn: spawn,
     drawPlot: drawPlot, drawCrop: drawCrop, drawWilt: drawWilt, drawAnimal: drawAnimal, drawPenguin: drawPenguin, drawProp: drawProp, drawSparkles: drawSparkles,
+    makePerson: makePerson, drawPerson: drawPerson, roads: ROADS,
     icon: icon, oval: oval, rect: R
   };
 })();

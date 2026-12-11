@@ -29,7 +29,7 @@
     bBook: 'Sổ từ', bBoard: 'Bảng tin', bBag: 'Túi đồ', bMap: 'Bản đồ', bReview: 'Ôn từ', bReviewL: 'Ôn từ đến hạn', bSet: 'Cài đặt',
     hintTouch: 'Kéo cần điều khiển để đi · chạm để đến', hintKeys: 'Phím mũi tên hoặc WASD để đi · E để làm',
     aSign: 'Sổ từ vựng', aLocked: 'Khu đang khóa', aBuyPlot: 'Mua ô đất', aPlant: 'Gieo hạt', aGrowing: '{crop} đang lớn', aLeft: 'còn {t}',
-    aHarvest: 'Thu hoạch', aShop: 'Shop Hạt Giống', aBarn: 'Chuồng trại', aBoard: 'Bảng Tin', aRest: 'Nhà Hàng', aHouse: 'Nhà của bạn', aCollect: 'Thu {p}', aVisiting: 'Đang thăm',
+    aHarvest: 'Thu hoạch', aShop: 'Shop Hạt Giống', aBarn: 'Chuồng trại', aBoard: 'Bảng Tin', aRest: 'Nhà Hàng', aHouse: 'Nhà của bạn', aTalk: 'Nói chuyện', aCollect: 'Thu {p}', aVisiting: 'Đang thăm',
     noCoins: 'Chưa đủ xu. Thu hoạch, nấu món ăn hoặc ôn từ để kiếm thêm xu nhé!', noSeeds: 'Túi chưa có hạt giống. Ghé Shop Hạt Giống nhé.',
     bought: 'Đã mua {what}', planted: 'Đã gieo {crop}', harvested: 'Thu hoạch {crop}: +{n} xu, +{k} vào giỏ', penFull: 'Chuồng đã đầy (tối đa 8 con).',
     unlocked: 'Đã mở khóa Khu {n} · {cefr}!', visitOnly: 'Đây là nông trại của bạn khác, bạn chỉ xem thôi nhé.', notReady: '{a} sẽ có {p} sau {t}.',
@@ -81,7 +81,7 @@
     bBook: 'Words', bBoard: 'Board', bBag: 'Bag', bMap: 'Map', bReview: 'Review', bReviewL: 'Review due words', bSet: 'Settings',
     hintTouch: 'Drag the joystick to walk · tap to go', hintKeys: 'Arrow keys or WASD to walk · E to act',
     aSign: 'Word book', aLocked: 'Area locked', aBuyPlot: 'Buy this plot', aPlant: 'Sow seeds', aGrowing: '{crop} growing', aLeft: '{t} left',
-    aHarvest: 'Harvest', aShop: 'Seed shop', aBarn: 'Barn', aBoard: 'Notice board', aRest: 'Restaurant', aHouse: 'Your house', aCollect: 'Collect {p}', aVisiting: 'Visiting',
+    aHarvest: 'Harvest', aShop: 'Seed shop', aBarn: 'Barn', aBoard: 'Notice board', aRest: 'Restaurant', aHouse: 'Your house', aTalk: 'Talk', aCollect: 'Collect {p}', aVisiting: 'Visiting',
     noCoins: 'Not enough coins. Harvest, cook or review words to earn more!', noSeeds: 'Your bag has no seeds. Visit the seed shop.',
     bought: 'Bought {what}', planted: 'Sowed {crop}', harvested: 'Harvested {crop}: +{n} coins, +{k} in the basket', penFull: 'The pen is full (8 animals max).',
     unlocked: 'Area {n} · {cefr} unlocked!', visitOnly: 'This is someone else\'s farm. You can only look.', notReady: 'The {a} will have {p} in {t}.',
@@ -529,6 +529,109 @@
       a.anim += dt * 6; a.f = Math.floor(a.anim) % 2;
     });
   }
+  /* ---------- the Pollan teachers and staff walking around the farm ----------
+     To add someone, add a line: name (Vietnamese and English), kind (teacher, guard or cleaner) and how they look
+     (see makePerson in farm-art.js). */
+  var SKIN = ['#F1C7A0', '#E8B48C', '#F5D0B0', '#DDA57E'], BLACK = '#1E1A18', DARK = '#3A2418', BROWN = '#5A3420';
+  var STAFF = [
+    { vi: 'Thầy Bảo', en: 'Mr Bảo', kind: 'teacher', look: { skin: SKIN[1], hair: BLACK, style: 'short', glasses: true, shirt: '#2F6DB5', bottom: '#33384A', book: '#E85D3B' } },
+    { vi: 'Thầy Minh', en: 'Mr Minh', kind: 'teacher', look: { skin: SKIN[0], hair: BLACK, style: 'short', shirt: '#1A7D3D', bottom: '#2E2E2E', book: '#F2C94C' } },
+    { vi: 'Thầy Danh', en: 'Mr Danh', kind: 'teacher', look: { skin: SKIN[3], hair: DARK, style: 'short', shirt: '#F4F1EA', shirtD: '#D6D0C4', bottom: '#3A4150', book: '#2F6DB5' } },
+    { vi: 'Cô Hân', en: 'Ms Hân', kind: 'teacher', look: { skin: SKIN[2], hair: BLACK, style: 'long', shirt: '#E85D75', skirt: true, bottom: '#2F3A5C' } },
+    { vi: 'Cô Hiền', en: 'Ms Hiền', kind: 'teacher', look: { skin: SKIN[0], hair: DARK, style: 'bob', shirt: '#F2A93B', skirt: true, bottom: '#2F3A5C', book: '#1A7D3D' } },
+    { vi: 'Cô Ngà', en: 'Ms Ngà', kind: 'teacher', look: { skin: SKIN[2], hair: BLACK, style: 'bun', shirt: '#8E5CC2', bottom: '#2E2E3A' } },
+    { vi: 'Cô Hà', en: 'Ms Hà', kind: 'teacher', look: { skin: SKIN[1], hair: BLACK, style: 'pony', shirt: '#2FA3A3', skirt: true, bottom: '#5A3D2B' } },
+    { vi: 'Cô Dương', en: 'Ms Dương', kind: 'teacher', look: { skin: SKIN[0], hair: BROWN, style: 'long', shirt: '#F5D547', shirtD: '#D9B52A', skirt: true, bottom: '#6B4A2B', book: '#C0392B' } },
+    { vi: 'Cô Tiên', en: 'Ms Tiên', kind: 'teacher', look: { skin: SKIN[2], hair: BLACK, style: 'long', glasses: true, shirt: '#FFFFFF', shirtD: '#DADDE2', skirt: true, bottom: '#C0392B' } },
+    { vi: 'Cô Nhi', en: 'Ms Nhi', kind: 'teacher', look: { skin: SKIN[0], hair: BROWN, style: 'bob', shirt: '#5DAE72', skirt: true, bottom: '#24323F', book: '#8E5CC2' } },
+    { vi: 'Cô Duyên', en: 'Ms Duyên', kind: 'teacher', look: { skin: SKIN[1], hair: DARK, style: 'bun', glasses: true, shirt: '#D9534F', bottom: '#33384A' } },
+    { vi: 'Cô Huyền', en: 'Ms Huyền', kind: 'teacher', look: { skin: SKIN[2], hair: BLACK, style: 'pony', shirt: '#4A90E2', skirt: true, bottom: '#E9E4D8', book: '#F2A93B' } },
+    { vi: 'Cô Mai', en: 'Ms Mai', kind: 'teacher', look: { skin: SKIN[0], hair: BLACK, style: 'long', shirt: '#F28CB1', skirt: true, bottom: '#5B4A7A' } },
+    { vi: 'Chú bảo vệ', en: 'The guard', kind: 'guard', look: { skin: SKIN[3], cap: '#2B3A67', shirt: '#7FA7C9', shirtD: '#5F86A8', bottom: '#2B3A67', badge: true } },
+    { vi: 'Cô lao công', en: 'The cleaner', kind: 'cleaner', look: { skin: SKIN[1], scarf: '#E9A23B', shirt: '#5B9E5B', apron: '#BFE3F2', skirt: true, bottom: '#3E5F3E', broom: true } }
+  ];
+  var LINES = {
+    teacher: [
+      ['Hello! Ready to learn some new words?', 'Chào em! Sẵn sàng học từ mới chưa?'],
+      ['Practise a little every day.', 'Mỗi ngày luyện một chút nhé.'],
+      ['Say the word out loud. It helps you remember.', 'Đọc to từ lên, em sẽ nhớ lâu hơn.'],
+      ['Great job! Keep going!', 'Giỏi lắm! Cố lên nhé!'],
+      ['Mistakes help us learn.', 'Sai cũng là một cách để học.'],
+      ['Try to use a new word in a sentence.', 'Thử đặt một câu với từ mới nhé.'],
+      ['What is your favourite word today?', 'Hôm nay em thích từ nào nhất?'],
+      ['Sow a seed and learn a word!', 'Gieo một hạt, học một từ nhé!']
+    ],
+    guard: [
+      ['Good morning! I keep the farm safe.', 'Chào buổi sáng! Chú trông nông trại cho các em.'],
+      ['Walk carefully on the road!', 'Đi đường cẩn thận nhé!'],
+      ['See you tomorrow!', 'Mai gặp lại nhé!']
+    ],
+    cleaner: [
+      ['Keep the farm clean, please!', 'Giữ nông trại sạch đẹp nhé!'],
+      ['Put your rubbish in the bin.', 'Bỏ rác vào thùng nhé.'],
+      ['What a beautiful day!', 'Hôm nay trời đẹp quá!']
+    ]
+  };
+  var DUE_LINE = ['You have {n} words to review today!', 'Hôm nay em có {n} từ cần ôn đó!'];
+  function staffName(n) { return lang === 'en' ? n.d.en : n.d.vi; }
+  /* where each kind likes to walk: teachers use every road, the guard stays near the gate, the cleaner near the buildings */
+  function staffSpot(n) {
+    var SP = A.spots, rs = A.roads;
+    for (var k = 0; k < 20; k++) {
+      var x, y;
+      if (n.d.kind === 'guard') { x = A.spawn.x + (Math.random() - .5) * 260; y = A.spawn.y + 30 + (Math.random() - .5) * 120; }
+      else if (n.d.kind === 'cleaner') {
+        var b = [SP.shop, SP.board, SP.restaurant, SP.house, SP.barn][Math.floor(Math.random() * 5)];
+        x = b.x + Math.random() * b.w; y = b.y + b.h + 8 + Math.random() * 24;
+      } else { var r = rs[Math.floor(Math.random() * rs.length)]; x = r[0] + 8 + Math.random() * (r[2] - 16); y = r[1] + 10 + Math.random() * (r[3] - 14); }
+      if (!hit(x, y)) return { x: x, y: y };
+    }
+    return { x: A.spawn.x, y: A.spawn.y + 30 };
+  }
+  var staff = STAFF.map(function (d, i) {
+    var n = { d: d, i: i, art: A.makePerson(d.look), dir: 'down', f: 0, anim: Math.random() * 2, path: null, wait: Math.random() * 3, say: null, line: Math.floor(Math.random() * 8) };
+    var p = staffSpot(n); n.x = p.x; n.y = p.y;
+    return n;
+  });
+  var pathBudget = 0;
+  function stepStaff(dt) {
+    pathBudget = 1;   // at most one path search a frame, so phones stay smooth
+    staff.forEach(function (n) {
+      if (n.say) { n.say.t -= dt; if (n.say.t <= 0) n.say = null; }
+      var dp = Math.hypot(player.x - n.x, player.y - n.y);
+      if (live() && dp < 26) {   // stop and look at the farmer
+        n.f = 0; n.wait = Math.max(n.wait, .8);
+        var fx = player.x - n.x, fy = player.y - n.y;
+        n.dir = Math.abs(fx) > Math.abs(fy) ? (fx > 0 ? 'right' : 'left') : (fy > 0 ? 'down' : 'up');
+        return;
+      }
+      if (n.wait > 0) {
+        n.wait -= dt;
+        if (n.d.kind === 'cleaner' && !calm) { n.anim += dt * 3; n.f = Math.floor(n.anim) % 2; } else n.f = 0;   // sweeping
+        return;
+      }
+      if (!n.path || !n.path.length) {
+        if (pathBudget <= 0) return;
+        pathBudget--;
+        var tg = staffSpot(n); n.path = findPath(tg.x, tg.y, n);
+        if (!n.path || !n.path.length) { n.path = null; n.wait = 1 + Math.random() * 2; }
+        return;
+      }
+      var tp = n.path[0], dx = tp.x - n.x, dy = tp.y - n.y, d = Math.hypot(dx, dy), sp = (n.d.kind === 'guard' ? 20 : 24) * dt;
+      if (d < 1.2) { n.path.shift(); if (!n.path.length) { n.path = null; n.wait = 2 + Math.random() * (n.d.kind === 'teacher' ? 5 : 3); } return; }
+      n.x += dx / d * Math.min(sp, d); n.y += dy / d * Math.min(sp, d);
+      n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      n.anim += dt * 5; n.f = Math.floor(n.anim) % 2;
+    });
+  }
+  function talkTo(n) {
+    var due = mode === 'play' ? dueAll().length : 0, ln;
+    if (n.d.kind === 'teacher' && due && !n.toldDue) { n.toldDue = true; ln = [DUE_LINE[0].replace('{n}', due), DUE_LINE[1].replace('{n}', due)]; }
+    else { var L = LINES[n.d.kind]; ln = L[n.line % L.length]; n.line++; }
+    n.say = { en: ln[0], vi: ln[1], t: 5 }; n.wait = Math.max(n.wait, 5);
+    if (soundOn) tts(ln[0]); else sfx('coin');
+  }
+
   function animalReady(rec) { return Date.now() - (rec.t || 0) >= animalDef(rec.k).min * 60000; }
 
   /* plot status for the farm being shown */
@@ -549,9 +652,10 @@
     for (var i = 1; i <= n; i++) if (hit(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n)) return false;
     return true;
   }
-  function findPath(tx, ty) {
+  function findPath(tx, ty, who) {
+    who = who || player;
     var GW = A.GW, GH = A.GH, C8 = A.C8, B = A.blocked;
-    var sx = Math.floor(player.x / C8), sy = Math.floor((player.y - 2) / C8), ex = Math.floor(tx / C8), ey = Math.floor((ty - 2) / C8);
+    var sx = Math.floor(who.x / C8), sy = Math.floor((who.y - 2) / C8), ex = Math.floor(tx / C8), ey = Math.floor((ty - 2) / C8);
     if (ex < 0 || ey < 0 || ex >= GW || ey >= GH) return null;
     var goalFree = !B[ey * GW + ex];
     if (!goalFree) {
@@ -582,7 +686,7 @@
     pts.reverse();
     if (goalFree && pts.length) pts[pts.length - 1] = { x: tx, y: ty };
     // skip corners we can walk straight past
-    var out = [], from = { x: player.x, y: player.y };
+    var out = [], from = { x: who.x, y: who.y };
     for (var m = 0; m < pts.length; m++) {
       var nxt = pts[m + 1];
       if (nxt && clearLine(from, nxt)) continue;
@@ -625,10 +729,12 @@
       if (d < s.r && d < bd) { bd = d; best = s; }
     });
     herd.forEach(function (a) { var d = Math.hypot(player.x - a.x, player.y - a.y); if (d < 20 && d < bd) { bd = d; best = { type: 'animal', a: a, x: a.x, y: a.y, r: 20 }; } });
+    staff.forEach(function (n) { var d = Math.hypot(player.x - n.x, player.y - n.y); if (d < 24 && d < bd) { bd = d; best = { type: 'npc', n: n, x: n.x, y: n.y, r: 24 }; } });
     return best;
   }
   function describe(it) {
     if (!it) return { label: touchy ? t('hintTouch') : t('hintKeys'), idle: true };
+    if (it.type === 'npc') return { label: t('aTalk'), sub: staffName(it.n) };
     if (mode === 'visit' && it.type !== 'board') return { label: t('aVisiting'), sub: visitView.name, idle: true };
     switch (it.type) {
       case 'sign': return { label: t('aSign'), sub: t('bookT', { n: it.area + 1, cefr: AREAS[it.area].cefr }) };
@@ -653,6 +759,7 @@
   }
   function act(it) {
     if (!it || !live()) return;
+    if (it.type === 'npc') return talkTo(it.n);
     if (mode === 'visit') { if (it.type === 'board') openBoard('rank'); else toast(t('visitOnly')); return; }
     switch (it.type) {
       case 'sign': return openBook(it.area);
@@ -790,7 +897,7 @@
       }
       player.moving = moving; if (moving) player.anim += dt * 9; else player.anim = 0;
     } else player.moving = false;
-    stepHerd(dt);
+    stepHerd(dt); stepStaff(dt);
     // the camera follows with frame-rate independent smoothing and stays inside the map
     zoom += (zoomTarget - zoom) * (1 - Math.exp(-10 * dt)); if (Math.abs(zoom - zoomTarget) < .01) zoom = zoomTarget;
     var tx = player.x, ty = player.y - 8;
@@ -844,6 +951,7 @@
       var hx, hy, hw, hh;
       if (near.type === 'plot') { hx = near.p.x - 2; hy = near.p.y - 2; hw = near.p.w + 4; hh = near.p.h + 4; }
       else if (near.type === 'animal') { hx = near.a.x - 11; hy = near.a.y - 17; hw = 22; hh = 20; }
+      else if (near.type === 'npc') { hx = near.n.x - 10; hy = near.n.y - 26; hw = 20; hh = 28; }
       else if (near.box) { hx = near.box.x - 2; hy = near.box.y - 2; hw = near.box.w + 4; hh = near.box.h + 4; }
       else { hx = near.x - 10; hy = near.y - 30; hw = 20; hh = 30; }
       var col = '#FFC531', L = 5;
@@ -853,10 +961,12 @@
     var ents = [];
     A.props.forEach(function (pr) { if (pr.x + 60 > vx && pr.x - 60 < vx + vw && pr.y + 10 > vy && pr.y - 100 < vy + vh) ents.push({ y: pr.y, pr: pr }); });
     herd.forEach(function (a) { ents.push({ y: a.y, a: a }); });
+    staff.forEach(function (n) { if (n.x + 20 > vx && n.x - 20 < vx + vw && n.y + 10 > vy && n.y - 40 < vy + vh) ents.push({ y: n.y, n: n }); });
     if (live()) ents.push({ y: player.y, me: true });
     ents.sort(function (a, b) { return a.y - b.y; });
     ents.forEach(function (e) {
       if (e.pr) A.drawProp(ctx, e.pr, clock);
+      else if (e.n) A.drawPerson(ctx, e.n.art, Math.round(e.n.x), Math.round(e.n.y), e.n.dir, e.n.f);
       else if (e.a) {
         A.drawAnimal(ctx, e.a.k, Math.round(e.a.x), Math.round(e.a.y), e.a.dir, e.a.f);
         if (animalReady(e.a.rec)) {
@@ -880,6 +990,32 @@
       ctx.fillStyle = fg; ctx.fillText(text, x, y + .5 * dpr);
     }
     function sxy(x, y) { return [ox + x * z, oy + y * z]; }
+    function bubble(x, y, say, who) {
+      var f1 = Math.round(13 * dpr), f2 = Math.round(11.5 * dpr), pad = 8 * dpr, maxW = Math.min(W - 16 * dpr, 260 * dpr);
+      function wrap(text, font) {
+        ctx.font = font; var words = text.split(' '), lines = [], ln = '';
+        words.forEach(function (w) { var tr = ln ? ln + ' ' + w : w; if (ctx.measureText(tr).width > maxW - pad * 2 && ln) { lines.push(ln); ln = w; } else ln = tr; });
+        if (ln) lines.push(ln); return lines;
+      }
+      var fWho = '800 ' + f2 + 'px "Be Vietnam Pro", system-ui, sans-serif', fEn = '700 ' + f1 + 'px "Be Vietnam Pro", system-ui, sans-serif', fVi = '500 ' + f2 + 'px "Be Vietnam Pro", system-ui, sans-serif';
+      var en = wrap(say.en, fEn), vi = lang === 'en' ? [] : wrap(say.vi, fVi), w = 0;
+      ctx.font = fWho; w = Math.max(w, ctx.measureText(who).width);
+      ctx.font = fEn; en.forEach(function (l) { w = Math.max(w, ctx.measureText(l).width); });
+      ctx.font = fVi; vi.forEach(function (l) { w = Math.max(w, ctx.measureText(l).width); });
+      w += pad * 2;
+      var lh1 = f1 * 1.3, lh2 = f2 * 1.3, hgt = pad * 2 + lh2 + en.length * lh1 + vi.length * lh2;
+      var bx = Math.max(8 * dpr, Math.min(W - w - 8 * dpr, x - w / 2)), by = Math.max(8 * dpr, y - hgt - 8 * dpr);
+      ctx.globalAlpha = Math.min(1, say.t * 2);
+      ctx.fillStyle = '#FFFFFF'; roundRect(bx, by, w, hgt, 10 * dpr); ctx.fill();
+      ctx.lineWidth = 2 * dpr; ctx.strokeStyle = '#8B5A3C'; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 6 * dpr, by + hgt - 1); ctx.lineTo(x, by + hgt + 8 * dpr); ctx.lineTo(x + 6 * dpr, by + hgt - 1); ctx.closePath(); ctx.fill();
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      var ty = by + pad;
+      ctx.font = fWho; ctx.fillStyle = '#1A7D3D'; ctx.fillText(who, bx + pad, ty); ty += lh2;
+      ctx.font = fEn; ctx.fillStyle = '#1D2B22'; en.forEach(function (l) { ctx.fillText(l, bx + pad, ty); ty += lh1; });
+      ctx.font = fVi; ctx.fillStyle = '#6B5440'; vi.forEach(function (l) { ctx.fillText(l, bx + pad, ty); ty += lh2; });
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = 1;
+    }
     var c = cur();
     A.fields.forEach(function (f) {
       var ai = f.area, lockd = !unlocked(ai, c.prog), pos = sxy(f.sign.x, f.sign.y - 28), dueN = mode === 'play' && !lockd ? dueIn(ai).length : 0;
@@ -893,6 +1029,15 @@
       if (z < 1.6 * dpr) return;   // too small to read on the whole-map view
       var p = sxy(l[0], l[1]); chip(p[0], p[1], l[2], 'rgba(29,43,34,.82)', '#fff', 'rgba(29,43,34,.82)');
     });
+    // names over the teachers and staff close to the farmer, and what they are saying
+    if (z >= 1.6 * dpr) {
+      staff.forEach(function (n) {
+        if (n.say || !live() || Math.hypot(player.x - n.x, player.y - n.y) > 110) return;
+        var p = sxy(n.x, n.y - 27);
+        chip(p[0], p[1], staffName(n), n.d.kind === 'teacher' ? 'rgba(26,125,61,.9)' : 'rgba(139,90,60,.9)', '#fff', 'rgba(255,255,255,.7)');
+      });
+      staff.forEach(function (n) { if (n.say) { var p = sxy(n.x, n.y - 27); bubble(p[0], p[1] - 4 * dpr, n.say, staffName(n)); } });   // bubbles on top
+    }
     if (near && near.type === 'plot' && mode === 'play') {
       var ps2 = plotState(near);
       if (ps2.s === 'forsale') { var pp = sxy(near.x, near.p.y - 8); chip(pp[0], pp[1], plotPrice(farm) + ' ' + t('coins'), '#FFF3C4', '#7A5200', '#E0A100'); }
@@ -919,7 +1064,7 @@
     var r = canvas.getBoundingClientRect(), o = camOffset();
     return { x: ((cx - r.left) * dpr - o.x) / zoom, y: ((cy - r.top) * dpr - o.y) / zoom };
   }
-  function sameThing(a, b) { return a && b && a.type === b.type && (a.type === 'animal' ? a.a === b.a : a.type === 'plot' || a.type === 'sign' ? a.key === b.key && a.area === b.area : true); }
+  function sameThing(a, b) { return a && b && a.type === b.type && (a.type === 'npc' ? a.n === b.n : a.type === 'animal' ? a.a === b.a : a.type === 'plot' || a.type === 'sign' ? a.key === b.key && a.area === b.area : true); }
   function tapAt(cx, cy) {
     var w = screenToWorld(cx, cy);
     if (overview) { setOverview(false); walkTo(w.x, w.y); return; }
@@ -930,6 +1075,7 @@
       else if (s.type === 'sign' && Math.abs(w.x - s.x) < 12 && w.y > s.y - 36 && w.y < s.y + 6) target = s;
     });
     herd.forEach(function (a) { if (Math.abs(w.x - a.x) < 11 && w.y > a.y - 18 && w.y < a.y + 3) target = { type: 'animal', a: a, x: a.x, y: a.y }; });
+    staff.forEach(function (n) { if (Math.abs(w.x - n.x) < 10 && w.y > n.y - 26 && w.y < n.y + 3) target = { type: 'npc', n: n, x: n.x, y: n.y }; });
     if (!target) { walkTo(w.x, w.y); return; }
     if (sameThing(near, target)) { act(near); return; }
     goUse(target);
@@ -937,11 +1083,12 @@
   /* walk to something and use it; animals can move, so follow them for a few tries */
   function goUse(s, tries) {
     tries = tries || 0;
-    var gx = s.type === 'animal' ? s.a.x : s.x, gy = s.type === 'animal' ? s.a.y + 6 : s.y;
+    var mob = s.type === 'animal' ? s.a : s.type === 'npc' ? s.n : null;
+    var gx = mob ? mob.x : s.x, gy = mob ? mob.y + 8 : s.y;
     walkTo(gx, gy, function () {
       var n = nearest();
       if (sameThing(n, s)) act(n);
-      else if (s.type === 'animal' && tries < 3) goUse(s, tries + 1);
+      else if (mob && tries < 3) goUse(s, tries + 1);
     });
   }
   canvas.addEventListener('pointerdown', function (e) {
