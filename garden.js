@@ -41,7 +41,7 @@
     lockedCrop: 'Mở khi mở khóa Khu {n}',
     barnT: 'Chuồng trại', barnNote: 'Thú nuôi cho sản phẩm sau mỗi khoảng thời gian. Đi tới con vật trong chuồng để thu.', owned: 'Đang nuôi {n}/8', every: 'mỗi {t}', gives: '{p} +{n} xu',
     bagT: 'Túi đồ', bagSeeds: 'Hạt giống', bagCrops: 'Nông sản', bagDishes: 'Món ăn đã nấu', bagEmpty: 'Chưa có gì.', goShop: 'Đến Shop Hạt Giống', goRest: 'Đến Nhà Bếp',
-    sowT: 'Gieo hạt', sowNote: 'Chọn hạt để gieo. Mỗi lần gieo, bạn học 1 từ mới và trả lời đúng 1 câu kiểm tra nhanh.', plantBtn: 'Gieo', have: 'có {n}',
+    sowT: 'Gieo hạt', sowNote: 'Chọn hạt để gieo. Mỗi lần gieo, bạn học 1 từ mới và trả lời đúng 1 câu kiểm tra nhanh.', plantBtn: 'Gieo', have: 'có {n}', sdHave: 'Hạt trong túi', sdTime: 'Thời gian trồng', sdSell: 'Giá bán', sdCost: 'Giá hạt', sdProfit: 'Tiền lời', xuN: '{n} xu',
     newWordT: '+1 Từ mới', plantNow: 'Trồng cây', allLearned: 'Bạn đã học hết từ ở khu này. Cây vẫn lớn bình thường!', plusWord: '+1 từ',
     restT: 'Nhà Bếp', restNote: 'Nấu nông sản thành món ăn. Mang món đã nấu ra Quầy Đồ Ăn ngay bên cạnh để bán, được nhiều xu hơn bán nông sản.', basketT: 'Giỏ nông sản', basketEmpty: 'Giỏ đang trống. Thu hoạch cây để có nông sản.',
     readyT: 'Món đã nấu', menuT: 'Thực đơn', cook: 'Nấu', sellN: 'Bán {n}', cooked: 'Đã nấu {dish}', sold: 'Đã bán {n} {dish}: +{c} xu', dishLocked: 'Mở ở Khu {n}',
@@ -151,7 +151,7 @@
     lockedCrop: 'Opens with Area\u00a0{n}',
     barnT: 'Barn', barnNote: 'Animals give something every so often. Walk up to an animal in the pen to collect it.', owned: '{n}/8 animals', every: 'every {t}', gives: '{p} +{n} coins',
     bagT: 'Bag', bagSeeds: 'Seeds', bagCrops: 'Crops', bagDishes: 'Cooked dishes', bagEmpty: 'Nothing yet.', goShop: 'Go to the seed shop', goRest: 'Go to the kitchen',
-    sowT: 'Sow seeds', sowNote: 'Choose seeds to sow. Every time you sow, you learn 1 new word and answer a quick check.', plantBtn: 'Sow', have: '{n} in bag',
+    sowT: 'Sow seeds', sowNote: 'Choose seeds to sow. Every time you sow, you learn 1 new word and answer a quick check.', plantBtn: 'Sow', have: '{n} in bag', sdHave: 'Seeds in bag', sdTime: 'Growing time', sdSell: 'Sells for', sdCost: 'Seed price', sdProfit: 'Profit', xuN: '{n} coins',
     newWordT: '+1 New word', plantNow: 'Plant', allLearned: 'You have learnt every word in this area. Your crop grows as usual!', plusWord: '+1 word',
     restT: 'Kitchen', restNote: 'Cook your crops into dishes. Take them to the Food stall next door: dishes sell for more coins than crops.', basketT: 'Crop basket', basketEmpty: 'The basket is empty. Harvest crops to fill it.',
     readyT: 'Ready to sell', menuT: 'Menu', cook: 'Cook', sellN: 'Sell {n}', cooked: 'Cooked {dish}', sold: 'Sold {n} {dish}: +{c} coins', dishLocked: 'Opens with Area {n}',
@@ -542,6 +542,8 @@
     });
     home.topics.push(topic);
   });
+  /* labelled facts, one per line: "Thời gian trồng: 4 giờ" */
+  function facts(rows, cls) { return h('span', { 'class': 'facts' + (cls ? ' ' + cls : '') }, rows.map(function (r) { return h('span', { 'class': 'fact' + (r[2] ? ' ' + r[2] : '') }, [h('span', { 'class': 'fk', text: r[0] + ': ' }), h('b', { text: r[1] })]); })); }
   function topicName(tp) { return lang === 'en' ? tp.en : tp.vi; }
   /* how a word is said (British IPA, ipa.js) and its level chip (A1 to C2) */
   function ipaEl(w, cls) { return w.ipa ? h('span', { 'class': cls || 'ipa', lang: 'en', title: t('ipaT'), text: '/' + w.ipa + '/' }) : null; }
@@ -1559,7 +1561,7 @@
       body.appendChild(h('p', { 'class': 'pn-note' + (it.area === -2 ? ' gr-today' : ''), text: t(it.area === -2 ? 'gfSow' : 'sowNote') }));
       if (it.area === -1) body.appendChild(h('p', { 'class': 'pn-note', text: t('littleSow') }));
       body.appendChild(h('ul', { 'class': 'rows' }, kinds.map(function (c) {
-        return h('li', { 'class': 'row' }, [iconImg(A.icon(c.id, 'seedbag')), h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: cropName(c) }), h('span', { 'class': 's', text: t('have', { n: farm.bag[c.id] }) + ' · ' + fmtDur(c.min * 60000) + ' · ' + t('profit', { n: c.sell - c.cost }) })]),
+        return h('li', { 'class': 'row' }, [iconImg(A.icon(c.id, 'seedbag')), h('span', { 'class': 'grow' }, [h('span', { 'class': 't', text: cropName(c) }), facts([[t('sdHave'), String(farm.bag[c.id])], [t('sdTime'), fmtDur(c.min * 60000)], [t('sdSell'), t('xuN', { n: c.sell })], [t('sdProfit'), '+' + t('xuN', { n: c.sell - c.cost }), 'g']])]),
           h('button', { type: 'button', 'class': 'gbuy', text: t('plantBtn'), onclick: function () { closePanel(); sow(it, c.id); } })]);
       })));
     });
@@ -3462,7 +3464,7 @@
       var upds = [];
       body.appendChild(h('ul', { 'class': 'cards' }, CROPS.map(function (c) {
         var head = [iconImg(A.icon(c.id, 'seedbag'), 56), h('span', { 'class': 't', text: cropName(c) }),
-          h('span', { 'class': 'chips-row' }, [h('span', { 'class': 'chipl', text: '⏱ ' + fmtDur(c.min * 60000) }), h('span', { 'class': 'chipl', text: t('price', { n: c.cost }) }), h('span', { 'class': 'chipl g', text: t('profit', { n: c.sell - c.cost }) })])];
+          facts([[t('sdTime'), fmtDur(c.min * 60000)], [t('sdCost'), t('xuN', { n: c.cost })], [t('sdSell'), t('xuN', { n: c.sell })], [t('sdProfit'), '+' + t('xuN', { n: c.sell - c.cost }), 'g']], 'mid')];
         if (!isOpen(c)) return h('li', { 'class': 'scard locked' }, head.concat([h('span', { 'class': 'lockb' }, [h('span', { 'class': 'lk', 'aria-hidden': 'true', text: '🔒' }), h('b', { text: t('lockedCrop', { n: c.area + 1 }) })])]));
         if (!lvOpen(LV_CROP, c.id)) return h('li', { 'class': 'scard locked' }, head.concat([h('span', { 'class': 'lockb' }, [h('span', { 'class': 'lk', 'aria-hidden': 'true', text: '🔒' }), h('b', { text: t('lvT', { n: LV_CROP[c.id] }) })])]));
         var n = 1, out = h('output', { text: '1' }), haveEl = h('span', { 'class': 'have' }), buyB;
