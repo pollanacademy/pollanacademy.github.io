@@ -969,17 +969,16 @@ body.is-auth .portal-footer { display: none; }
 .fest-opt[aria-checked="true"] .fest-sw { opacity: 1; }
 
 /* ---------- Attendance register (sổ điểm danh) ---------- */
-.reg-modes { margin: 1rem 0 1.25rem; }
 .att-row .name .nick, .person-main .nick { display: inline-block; margin-left: .4rem; font-size: .8125rem; font-weight: 700; color: var(--leaf); }
 .person-main .nick { margin-left: 0; }
-.reg-head { display: grid; gap: .25rem; margin-bottom: 1rem; padding: 1rem 1.125rem; border-radius: 18px; background: var(--mint); text-align: center; }
+.reg-head { display: grid; gap: .25rem; margin: 1.25rem 0 1rem; padding: 1rem 1.125rem; border-radius: 18px; background: var(--mint); text-align: center; }
 .reg-head strong { font: 800 var(--step-1)/1.2 var(--font-display); color: var(--ink); }
 .reg-head span { font-weight: 600; color: var(--ink); }
 .reg-head .reg-from { font-size: .8125rem; letter-spacing: .02em; color: var(--muted); }
-.reg-tools { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem 1rem; margin-bottom: .75rem; }
+.reg-tools { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem 1rem; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid rgba(21, 63, 39, .1); }
 .reg-start { margin: 0; min-width: 0; flex: 1 1 220px; }
 .reg-start .hint { margin-top: .25rem; }
-.reg-nav { display: flex; align-items: center; gap: .25rem; }
+.reg-nav { display: flex; align-items: center; justify-content: center; gap: .25rem; margin-bottom: .5rem; }
 .reg-range { min-width: 7.5em; text-align: center; font-size: .9375rem; }
 .excel-btn { gap: .4rem; }
 .reg-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid rgba(21, 63, 39, .14); border-radius: 16px; background: var(--white); }
@@ -1007,12 +1006,34 @@ body.is-auth .portal-footer { display: none; }
 .reg-c.is-future { background: #F5F7F6; }
 .reg-table .is-today { box-shadow: inset 0 0 0 2px var(--leaf); }
 .reg-total { min-width: 60px !important; padding: 0 .5rem !important; font-weight: 700; white-space: nowrap; }
-.reg-legend { margin-top: .75rem; }
+.reg-legend { margin: 0 0 .625rem; }
+.reg-cell { display: block; width: 100%; height: 44px; min-width: 40px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.reg-cell:hover:not(:disabled) { background: rgba(21, 63, 39, .06); }
+.reg-cell:active:not(:disabled) { background: rgba(21, 63, 39, .12); }
+.reg-cell:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.reg-cell:disabled { cursor: default; }
+.reg-c.reg-none { background: #F5F7F6; }
+.reg-no button { position: relative; }
+.reg-no button.has-note::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #1A7D3D; }
+.reg-bar { margin-top: 1rem; }
+.reg-bar[hidden] { display: none; }
+.reg-bar .btn { flex: none; }
+.reg-bar .ico { width: 16px; height: 16px; }
+.reg-save { font-size: .8125rem; }
+.reg-bar-text { white-space: nowrap; }
+.reg-line { font-size: .8125rem; opacity: .9; }
+.reg-save:not(:empty)::before { content: " · "; }
+.reg-save[data-kind="bad"] { color: #FFD3CF; font-weight: 700; }
+.check-row { display: flex; align-items: center; gap: .625rem; min-height: 44px; cursor: pointer; }
+.check-row input { width: 20px; height: 20px; accent-color: #1A7D3D; flex: none; }
+.reg-all { margin-bottom: .75rem; padding: .5rem .75rem; border-radius: 14px; background: var(--mint); font-weight: 600; }
+.reg-teachers { border: 0; padding: 0; margin: 0; }
+.reg-teachers legend { font-weight: 600; margin-bottom: .25rem; }
+.reg-teachers .rel-tag { margin-left: .5rem; }
 .reg-wait { padding: 1rem; }
 @media (max-width: 599px) {
   .reg-table .reg-namecol { min-width: 120px; max-width: 140px; }
   .reg-name b { font-size: .8125rem; }
   .reg-tools { align-items: stretch; }
-  .reg-nav { justify-content: center; flex: 1 1 100%; }
   .excel-btn { flex: 1 1 100%; justify-content: center; }
 }
