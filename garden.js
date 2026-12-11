@@ -13,8 +13,7 @@
   function $(id) { return doc.getElementById(id); }
 
   /* ---------- language ---------- */
-  var lang = 'vi';
-  try { var q0 = new URLSearchParams(location.search).get('lang'); var s0 = localStorage.getItem('pollan-lang'); lang = (q0 === 'en' || q0 === 'vi') ? q0 : (s0 === 'en' ? 'en' : 'vi'); } catch (e) {}
+  var lang = 'en';   // the farm is in English only (word meanings stay in Vietnamese); the rest of the site keeps its own language setting
   var VI = {
     mapLabel: 'Bản đồ nông trại. Dùng cần điều khiển, phím mũi tên hoặc WASD để đi, phím E hoặc nút lớn để làm việc.',
     loading: 'Đang tải nông trại…', loadingP: 'Đang tải… {n}%', coins: 'xu', words: 'từ đã học', streak: 'ngày liên tiếp', day: 'Ngày {d} · {t}',
@@ -902,7 +901,7 @@
     return best;
   }
   function describe(it) {
-    if (!it) return { label: touchy ? t('hintTouch') : t('hintKeys'), idle: true };
+    if (!it) return { label: joyOnly ? t('hintTouch') : t('hintKeys'), idle: true };
     if (it.type === 'npc') return { label: t('aTalk'), sub: staffName(it.n) };
     if (mode === 'visit' && it.type !== 'board') return { label: t('aVisiting'), sub: visitView.name, idle: true };
     switch (it.type) {
@@ -1556,7 +1555,7 @@
       html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>VN</span><span' + (lang === 'en' ? ' class="on"' : '') + '>EN</span>' });
     mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false');
     fullBtn = gbtn(ICON.expand, t('bFull'), function () { setFull(!isFull()); }, t('bFullL')); fullBtn.setAttribute('aria-pressed', 'false');
-    var tr = h('div', { 'class': 'hud hud-tr' }, [langBtn, mapBtn, fullBtn, gbtn(ICON.report, t('bReport'), openReport, t('bReportL'))]);
+    var tr = h('div', { 'class': 'hud hud-tr' }, [mapBtn, fullBtn, gbtn(ICON.report, t('bReport'), openReport, t('bReportL'))]);
     reviewBtn = gbtn(ICON.can, t('bReview'), function () {
       if (!dailyDone()) return startDaily();
       var d = dueAll(); if (d.length) startReview(d.slice(0, 15), 'review'); else toast(t('dailyAgain'));
@@ -1577,7 +1576,7 @@
     [tl, tr, br, joyEl, questBtn, visitBar, toastEl, saveNoteEl, overlay].forEach(function (el) { game.appendChild(el); });
     showHud(false);
   }
-  /* the joystick in the bottom-left corner (touch screens) */
+  /* the joystick in the bottom-left corner (phones and tablets only) */
   var joy = null;
   function joyStart(e) {
     if (!live() || busy()) return;
@@ -1634,7 +1633,7 @@
   doc.addEventListener('fullscreenchange', fsChange); doc.addEventListener('webkitfullscreenchange', fsChange);
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isFull() && !fsEl() && !busy()) setFull(false); });
   function resetInput() { keys = {}; stick = null; joyEnd(); }
-  function showHud(on) { hudEls.forEach(function (el) { el.hidden = !on; }); joyEl.hidden = !on || !touchy; if (!on) questBtn.hidden = true; }
+  function showHud(on) { hudEls.forEach(function (el) { el.hidden = !on; }); joyEl.hidden = !on || !joyOnly; if (!on) questBtn.hidden = true; }   // joystick on phones and tablets only, never on a computer
   function setAct(d) {
     actBtn.textContent = '';
     actBtn.appendChild(doc.createTextNode(d.label));
