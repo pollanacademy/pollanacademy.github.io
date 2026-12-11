@@ -403,15 +403,15 @@
     .pill.lang{gap:0;padding:3px;cursor:pointer}
     .pill.lang span{padding:.2rem .55rem;border-radius:999px;font-size:.8rem;color:#8B5A3C}
     .pill.lang span.on{background:#3FA34D;color:#fff}
-    .joy{position:absolute;z-index:5;left:calc(1rem + env(safe-area-inset-left));bottom:calc(1rem + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;display:grid;place-items:center;background:rgba(255,250,238,.3);border:3px solid rgba(139,90,60,.6);touch-action:none;box-shadow:inset 0 0 0 10px rgba(255,250,238,.18)}
+    .joy{position:absolute;z-index:5;left:calc(1rem + var(--sal));bottom:calc(1rem + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;display:grid;place-items:center;background:rgba(255,250,238,.3);border:3px solid rgba(139,90,60,.6);touch-action:none;box-shadow:inset 0 0 0 10px rgba(255,250,238,.18)}
     .joy i{width:58px;height:58px;border-radius:50%;background:rgba(255,250,238,.96);border:3px solid #8B5A3C;box-shadow:0 3px 0 rgba(60,35,15,.45);pointer-events:none}
 
     /* full screen: hide the site header and holiday band, the game fills the window */
     body.farm-full .site-header,body.farm-full .fest-band{display:none!important}
     body.farm-full main.farm{position:fixed;inset:0;z-index:30;min-height:0}
     body.farm-full .hud-tl,body.farm-full .hud-tr{top:calc(.6rem + env(safe-area-inset-top))}
-    body.farm-full .hud-tl{left:calc(.6rem + env(safe-area-inset-left))}
-    body.farm-full .hud-tr{right:calc(.6rem + env(safe-area-inset-right))}
+    body.farm-full .hud-tl{left:calc(.6rem + var(--sal))}
+    body.farm-full .hud-tr{right:calc(.6rem + var(--sar))}
     .gbtn[aria-pressed="true"]{background:#3FA34D;border-color:#1D5E2C;color:#fff}
     .rename{margin-top:1rem}
     .rename label{display:block;font-weight:700;color:#3B2A1A;margin:0 0 .35rem}
@@ -504,7 +504,7 @@
     .hud-menu button{display:flex;align-items:center;gap:.6rem;min-height:46px;padding:.3rem .7rem;border:0;border-radius:10px;background:none;color:#3B2A1A;font:inherit;font-weight:700;text-align:left;cursor:pointer}
     .hud-menu button:hover,.hud-menu button:focus-visible{background:#F3E4C8}
     .hud-menu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-    .joy-hint{position:absolute;z-index:6;left:calc(1rem + env(safe-area-inset-left));bottom:calc(9.2rem + env(safe-area-inset-bottom));max-width:13rem;padding:.55rem .8rem;border-radius:12px;background:rgba(29,43,34,.92);color:#fff;font-weight:600;font-size:.9rem;cursor:pointer}
+    .joy-hint{position:absolute;z-index:6;left:calc(1rem + var(--sal));bottom:calc(9.2rem + env(safe-area-inset-bottom));max-width:13rem;padding:.55rem .8rem;border-radius:12px;background:rgba(29,43,34,.92);color:#fff;font-weight:600;font-size:.9rem;cursor:pointer}
     .joy-hint::after{content:'';position:absolute;left:2.6rem;bottom:-8px;border:8px solid transparent;border-bottom:0;border-top-color:rgba(29,43,34,.92)}
     .vi-note{font-style:italic}
     @media (max-width:560px){.toast{top:3.1rem;left:.6rem;right:4.4rem;transform:none;max-width:none;font-size:.85rem}}
@@ -596,6 +596,21 @@
     /* ranking: English level chip, game level and coins under each name */
     .rk-sub{display:flex!important;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.15rem}
     .cefr-chip{display:inline-block;padding:.05rem .45rem;border-radius:999px;color:#fff;font-size:.75rem;font-weight:800;letter-spacing:.02em;line-height:1.5}
+    /* phone turned sideways: the screen is short, so the game takes the whole page (no site header or holiday band), clear of the notch */
+    :root{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+    body.inset-off{--sal:0px;--sar:0px}
+    body.farm-full .hud-br{right:calc(.6rem + var(--sar))}
+    @media (orientation:landscape) and (max-height:500px){
+      body.farm-page .site-header,body.farm-page .fest-band{display:none!important}
+      body.farm-page main.farm{min-height:0}
+      .hud-tl,.hud-tr{top:calc(.4rem + env(safe-area-inset-top))}
+      .hud-tl{left:calc(.6rem + var(--sal))}
+      .hud-tr{right:calc(.6rem + var(--sar));gap:.35rem}
+      .hud-br{right:calc(.6rem + var(--sar));bottom:calc(.5rem + env(safe-area-inset-bottom))}
+      .hud-tr .gbtn,.hud-br .gbtn{height:48px}
+      body.no-fs .hud-tr .full-b{display:none}
+      .joy{bottom:calc(.6rem + env(safe-area-inset-bottom))}
+    }
   </style>
 </head>
 <body class="farm-page">
@@ -667,6 +682,6 @@
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
   <script src="farm-art.js?v=20261222a" defer></script>
-  <script src="garden.js?v=20261223g" defer></script>
+  <script src="garden.js?v=20261223h" defer></script>
 </body>
 </html>

@@ -2827,7 +2827,7 @@
     langBtn = h('button', { type: 'button', 'class': 'pill lang', 'aria-label': t('langAria'), onclick: function () { setLang(lang === 'en' ? 'vi' : 'en'); },
       html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>VN</span><span' + (lang === 'en' ? ' class="on"' : '') + '>EN</span>' });
     mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false');
-    fullBtn = gbtn(ICON.expand, t('bFull'), function () { setFull(!isFull()); }, t('bFullL')); fullBtn.setAttribute('aria-pressed', 'false');
+    fullBtn = gbtn(ICON.expand, t('bFull'), function () { setFull(!isFull()); }, t('bFullL')); fullBtn.setAttribute('aria-pressed', 'false'); fullBtn.classList.add('full-b');
     var tr = h('div', { 'class': 'hud hud-tr' }, [langBtn, mapBtn, fullBtn, gbtn(ICON.report, t('bReport'), openReport, t('bReportL'))]);   // grammar: the book opens from the Grammar Farm's sign
     menuBtn = gbtn(ICON.menu, t('bMenu'), function () { toggleMenu(); }); menuBtn.classList.add('menu-b'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-controls', 'hud-menu'); tr.appendChild(menuBtn);
     function mItem(icon, label, fn) { return h('button', { type: 'button', role: 'menuitem', html: icon + '<span>' + label + '</span>', onclick: function () { toggleMenu(false); fn(); } }); }
@@ -2942,6 +2942,13 @@
   /* iPhone Safari has no full screen for pages: only a Home Screen app fills the screen, so explain how once */
   var standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
   var fsOk = !!(doc.fullscreenEnabled || doc.webkitFullscreenEnabled), fsTold = false;
+  if (!fsOk) doc.body.classList.add('no-fs');
+  /* some phone browsers (Chrome on iPhone) already keep the page clear of the notch but still report the notch gap: then do not add it twice */
+  function insetCheck() {
+    var long = Math.max(screen.width || 0, screen.height || 0), land = innerWidth > innerHeight;
+    doc.body.classList.toggle('inset-off', !!(touchy && land && long && innerWidth < long - 30));
+  }
+  insetCheck(); window.addEventListener('resize', insetCheck); window.addEventListener('orientationchange', function () { setTimeout(insetCheck, 300); });
   function fsGuide() {
     openPanel(t('fsT'), null, function (body) {
       body.appendChild(h('p', { 'class': 'pn-note', text: t('fsD') }));
