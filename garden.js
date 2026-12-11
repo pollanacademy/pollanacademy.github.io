@@ -1163,7 +1163,38 @@
   }
 
   /* ---------- walking: collision, keyboard, joystick, tap-to-go with path finding ---------- */
-  function hit(x, y) { return A.isBlockedPx(x - 4, y - 4) || A.isBlockedPx(x + 3, y - 4) || A.isBlockedPx(x - 4, y - 1) || A.isBlockedPx(x + 3, y - 1); }
+  function hit(x, y) { return A.isBlockedPx(x - 4, y - 4) || A.isBlockedPx(x + 3, y - 4) || A.isBlockedPx(x - 4, y - 1) || A.isBlockedPx(x + 3, y - 1) || shutAt(x - 4, y - 4, 7, 3); }
+  /* a locked field keeps its gate shut: drawn and checked every frame, since what is locked depends on the student */
+  var shutList = [], shutKey = '', shutGrid = null;
+  function gateRect(f) { return { x: f.x + f.w / 2 - 16, y: f.gate === 'bottom' ? f.y + f.h - 10 : f.y, w: 32, h: 10, f: f }; }
+  function updShut() {
+    var c = cur(), list = [];
+    if (c && c.farm) A.fields.forEach(function (f) {
+      var shut = !unlocked(f.area, c.farm, c.prog) || (f.area === -2 && mode === 'play' && !gfOpen());
+      var inside = player.x > f.x && player.x < f.x + f.w && player.y > f.y && player.y < f.y + f.h;   // never shut someone in
+      if (shut && !inside) list.push(gateRect(f));
+    });
+    shutList = list;
+    var key = list.map(function (r) { return r.f.area; }).join(',');
+    if (key !== shutKey) { shutKey = key; shutGrid = null; }
+  }
+  function shutAt(x, y, w, h) { if (!shutList) return false; for (var i = 0; i < shutList.length; i++) { var r = shutList[i]; if (x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y - 2) return true; } return false; }
+  function blockedNow() {
+    if (!shutList || !shutList.length) return A.blocked;
+    if (!shutGrid) {
+      shutGrid = A.blocked.slice();
+      shutList.forEach(function (r) { for (var yy = r.y - 2; yy < r.y + r.h; yy += 2) for (var xx = r.x; xx < r.x + r.w; xx += 2) shutGrid[Math.floor(yy / A.C8) * A.GW + Math.floor(xx / A.C8)] = 1; });
+    }
+    return shutGrid;
+  }
+  function drawGate(r) {
+    var x = Math.round(r.x), y = Math.round(r.y), R = function (a, b, c, d, e) { A.rect(ctx, a, b, c, d, e); };
+    for (var xx = x + 2; xx < x + 31; xx += 4) R(xx, y + 1, 2, 8, '#B5895A');
+    R(x, y + 2, 32, 2, '#9A6A40'); R(x, y + 6, 32, 2, '#9A6A40');
+    R(x - 1, y, 3, 10, '#7A4E2D'); R(x + 30, y, 3, 10, '#7A4E2D'); R(x - 1, y, 3, 1, '#A87A4D'); R(x + 30, y, 3, 1, '#A87A4D');
+    R(x + 14, y, 4, 1, '#8A8F99'); R(x + 14, y + 1, 1, 2, '#8A8F99'); R(x + 17, y + 1, 1, 2, '#8A8F99');
+    R(x + 13, y + 3, 6, 5, '#F2C230'); R(x + 13, y + 3, 6, 1, '#FFE07A'); R(x + 15, y + 5, 2, 2, '#7A4E2D');
+  }
   function clearLine(a, b) {
     var d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.ceil(d / 3);
     for (var i = 1; i <= n; i++) if (hit(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n)) return false;
@@ -1171,7 +1202,7 @@
   }
   function findPath(tx, ty, who) {
     who = who || player;
-    var GW = A.GW, GH = A.GH, C8 = A.C8, B = A.blocked;
+    var GW = A.GW, GH = A.GH, C8 = A.C8, B = blockedNow();
     var sx = Math.floor(who.x / C8), sy = Math.floor((who.y - 2) / C8), ex = Math.floor(tx / C8), ey = Math.floor((ty - 2) / C8);
     if (ex < 0 || ey < 0 || ex >= GW || ey >= GH) return null;
     var goalFree = !B[ey * GW + ex];
@@ -1813,7 +1844,7 @@
       }
       player.moving = moving; if (moving) player.anim += dt * 9; else player.anim = 0;
     } else player.moving = false;
-    stepHerd(dt); stepStaff(dt); ambient(dt);
+    updShut(); stepHerd(dt); stepStaff(dt); ambient(dt);
     // the camera follows with frame-rate independent smoothing and stays inside the map
     zoom += (zoomTarget - zoom) * (1 - Math.exp(-10 * dt)); if (Math.abs(zoom - zoomTarget) < .01) zoom = zoomTarget;
     var tx = player.x, ty = player.y - 8;
@@ -2081,6 +2112,7 @@
     A.props.forEach(function (pr) { if (pr.x + 60 > vx && pr.x - 60 < vx + vw && pr.y + 10 > vy && pr.y - 100 < vy + vh) ents.push({ y: pr.y, pr: pr }); });
     herd.forEach(function (a) { ents.push({ y: a.y, a: a }); });
     staff.forEach(function (n) { if (n.x + 20 > vx && n.x - 20 < vx + vw && n.y + 10 > vy && n.y - 40 < vy + vh) ents.push({ y: n.y, n: n }); });
+    shutList.forEach(function (r) { ents.push({ y: r.y + 10, gate: r }); });
     saplings.forEach(function (q) { if (q.x + 20 > vx && q.x - 20 < vx + vw && q.y + 10 > vy && q.y - 40 < vy + vh) ents.push({ y: q.y, sap: q }); });
     if (live()) ents.push({ y: player.y, me: true });
     festDecor(lit).forEach(function (d) { ents.push(d); });
@@ -2097,6 +2129,7 @@
       else if (e.fd) e.fd();
       else if (e.n) { A.drawPerson(ctx, e.n.art, snapPx(e.n.x), snapPx(e.n.y), e.n.dir, e.n.f); if (e.n.doing) drawTool(e.n); }
       else if (e.sap) drawSapling(e.sap);
+      else if (e.gate) drawGate(e.gate);
       else if (e.a) {
         A.drawAnimal(ctx, e.a.k, snapPx(e.a.x), snapPx(e.a.y), e.a.dir, e.a.f);
         if (animalReady(e.a.rec)) {
@@ -2377,7 +2410,7 @@
   function gbtn(icon, label, onclick, aria) { return h('button', { type: 'button', 'class': 'gbtn', 'aria-label': aria || null, title: aria || label, onclick: onclick, html: icon + '<span>' + label + '</span>' }); }
   function buildHud() {
     meBtn = h('button', { type: 'button', 'class': 'pill me', onclick: function () { openSettings(); } });
-    clockEl = h('span', { 'class': 'pill clock', html: ICON.sun + '<b></b>' }); lastSky = '';
+    clockEl = h('span', { 'class': 'pill clock', role: 'img', html: ICON.sun }); lastSky = '';
     hudCoinsEl = h('span', { 'class': 'pill', title: t('coins'), html: ICON.coin + '<b>0</b><span class="visually-hidden"> ' + t('coins') + '</span>' });
     hudWordsEl = h('span', { 'class': 'pill words', title: t('words'), html: ICON.bookC + '<b>0</b><span class="visually-hidden"> ' + t('words') + '</span>' });
     hudStreakEl = h('span', { 'class': 'pill streak', title: t('streak'), html: ICON.flame + '<b>0</b><span class="visually-hidden"> ' + t('streak') + '</span>' });
@@ -2543,9 +2576,12 @@
   var lastSky = '';
   var narrow = window.matchMedia('(max-width: 499px)');
   function hudClock() {
-    if (!clockEl) return; var s = clockText(); if (narrow.matches) s = s.replace(/^.*·\s*/, ''); if (s !== lastClock) { lastClock = s; clockEl.querySelector('b').textContent = s; }
+    if (!clockEl) return;   // only the sun or the moon: no time or day shown
     var hr = gameHour(), sky = hr >= 19 || hr < 6 ? 'moon' : 'sun';
-    if (sky !== lastSky) { lastSky = sky; var ic = clockEl.querySelector('svg'); if (ic) ic.outerHTML = ICON[sky]; clockEl.classList.toggle('night', sky === 'moon'); }
+    if (sky + lang !== lastSky) {
+      lastSky = sky + lang; var ic = clockEl.querySelector('svg'); if (ic) ic.outerHTML = ICON[sky]; clockEl.classList.toggle('night', sky === 'moon');
+      clockEl.setAttribute('aria-label', lang === 'en' ? (sky === 'moon' ? 'Night' : 'Daytime') : (sky === 'moon' ? 'Ban đêm' : 'Ban ngày'));
+    }
   }
   function liveStreak() { if (!me || !me.last_play) return 0; return me.last_play >= addDays(-1) ? (me.streak || 0) : 0; }
   function currentArea() { var a = 0, i; for (i = 0; i < AREAS.length; i++) if (unlocked(i)) a = i; for (i = 0; i <= a; i++) if (learnedIn(i) < AREAS[i].words.length) return i; return a; }
