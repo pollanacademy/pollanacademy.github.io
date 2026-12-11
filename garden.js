@@ -3,7 +3,7 @@
    Crops grow in game time (1 game hour = 1 real minute), cook them into dishes at the restaurant, raise animals,
    and review learnt words when they are due (1, 3, 7, 14… days); correct answers make crops grow faster.
    The notice board has the leaderboard and how to play. Progress is saved to the logged-in account
-   (one character per account, which can be renamed in Settings). The world art is in farm-art.js, the word list in words.js. */
+   (up to 2 characters per account, renamed or switched in Settings). The world art is in farm-art.js, the word list in words.js. */
 (function () {
   'use strict';
 
@@ -19,12 +19,12 @@
     mapLabel: 'Bản đồ nông trại. Dùng cần điều khiển, phím mũi tên hoặc WASD để đi, phím E hoặc nút lớn để làm việc.',
     loading: 'Đang tải nông trại…', loadingP: 'Đang tải… {n}%', coins: 'xu', words: 'từ đã học', streak: 'ngày liên tiếp', day: 'Ngày {d} · {t}',
     gateT: 'Nông trại từ vựng Pollan', gateD: 'Trồng cây, nuôi thú, mở khóa từ mới từ A1 đến C2 và ôn lại đúng lúc để nhớ lâu hơn.',
-    gateNote: 'Đăng nhập bằng tài khoản của trung tâm để chơi. Mỗi tài khoản có một nhân vật.', gateBtn: 'Đăng nhập để chơi',
+    gateNote: 'Đăng nhập bằng tài khoản của trung tâm để chơi. Mỗi tài khoản có tối đa 2 nhân vật.', gateBtn: 'Đăng nhập để chơi',
     waitT: 'Tài khoản đang chờ duyệt', waitD: 'Trung tâm sẽ duyệt tài khoản của bạn sớm. Sau khi được duyệt, bạn có thể vào nông trại.',
     errT: 'Chưa tải được nông trại', errD: 'Kiểm tra kết nối mạng rồi thử lại.', retry: 'Thử lại',
-    whoT: 'Đặt tên nhân vật', whoFirst: 'Mỗi tài khoản có một nhân vật. Bạn có thể đổi tên sau trong Cài đặt.',
+    whoT: 'Đặt tên nhân vật', whoFirst: 'Mỗi tài khoản có tối đa 2 nhân vật. Bạn có thể đổi tên sau trong Cài đặt.', pickT: 'Chọn nhân vật', whoD: 'Chọn nhân vật để chơi. Mỗi nhân vật có nông trại riêng.', addC: 'Thêm nhân vật', addNote: 'Bạn có thể thêm 1 nhân vật nữa:', switchC: 'Đổi nhân vật',
     namePh: 'Tên nhân vật', add: 'Bắt đầu chơi', nameL: 'Tên nhân vật', rename: 'Lưu tên', renamed: 'Đã đổi tên thành {name}', nameBad: 'Tên dài từ 1 đến 30 ký tự.',
-    full: 'Mỗi tài khoản chỉ có một nhân vật.', bFull: 'Phóng to', bFullL: 'Toàn màn hình', bFullOff: 'Thu nhỏ', bFullOffL: 'Thoát toàn màn hình',
+    full: 'Mỗi tài khoản có tối đa 2 nhân vật.', bFull: 'Phóng to', bFullL: 'Toàn màn hình', bFullOff: 'Thu nhỏ', bFullOffL: 'Thoát toàn màn hình',
     saveErr: 'Chưa lưu được, đang thử lại…', langAria: 'Đổi ngôn ngữ giao diện',
     bBook: 'Sổ từ', bBoard: 'Bảng tin', bBag: 'Túi đồ', bMap: 'Bản đồ', bReview: 'Ôn từ', bReviewL: 'Ôn từ đến hạn', bSet: 'Cài đặt',
     hintTouch: 'Kéo cần điều khiển để đi · chạm để đến', hintKeys: 'Phím mũi tên hoặc WASD để đi · E để làm',
@@ -71,12 +71,12 @@
     mapLabel: 'Farm map. Use the joystick, the arrow keys or WASD to walk, the E key or the big button to act.',
     loading: 'Loading the farm…', loadingP: 'Loading… {n}%', coins: 'coins', words: 'words learnt', streak: 'day streak', day: 'Day {d} · {t}',
     gateT: 'Pollan word farm', gateD: 'Grow crops, raise animals, unlock new words from A1 to C2 and review them at the right time so they stick.',
-    gateNote: 'Log in with your centre account to play. Each account has one character.', gateBtn: 'Log in to play',
+    gateNote: 'Log in with your centre account to play. Each account can have up to 2 characters.', gateBtn: 'Log in to play',
     waitT: 'Your account is waiting for approval', waitD: 'The centre will approve your account soon. After that you can play the word farm.',
     errT: 'Could not load the farm', errD: 'Check your connection and try again.', retry: 'Try again',
-    whoT: 'Name your character', whoFirst: 'Each account has one character. You can change the name later in Settings.',
+    whoT: 'Name your character', whoFirst: 'Each account can have up to 2 characters. You can change a name later in Settings.', pickT: 'Choose a character', whoD: 'Pick who is playing. Each character has its own farm.', addC: 'Add character', addNote: 'You can add 1 more character:', switchC: 'Change character',
     namePh: 'Character name', add: 'Start playing', nameL: 'Character name', rename: 'Save name', renamed: 'Name changed to {name}', nameBad: 'The name must be 1 to 30 characters.',
-    full: 'Each account has only one character.', bFull: 'Full', bFullL: 'Full screen', bFullOff: 'Exit', bFullOffL: 'Exit full screen',
+    full: 'An account can have up to 2 characters.', bFull: 'Full', bFullL: 'Full screen', bFullOff: 'Exit', bFullOffL: 'Exit full screen',
     saveErr: 'Not saved yet, trying again…', langAria: 'Change the interface language',
     bBook: 'Words', bBoard: 'Board', bBag: 'Bag', bMap: 'Map', bReview: 'Review', bReviewL: 'Review due words', bSet: 'Settings',
     hintTouch: 'Drag the joystick to walk · tap to go', hintKeys: 'Arrow keys or WASD to walk · E to act',
@@ -1342,6 +1342,7 @@
             var sub = panel.querySelector('.pn-head .sub'); if (sub) sub.textContent = '  · ' + name;
           }, function () { saveB.disabled = false; nErr.textContent = t('saveErr'); nErr.hidden = false; });
         } }, [h('label', { 'for': 'rename-in', text: t('nameL') }), h('div', { 'class': 'add-row' }, [nameIn, saveB]), nErr]));
+        body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;margin-top:1rem', text: t('switchC'), onclick: function () { closePanel(); flush(); showWho(); } }));
       }
     });
   }
@@ -1357,12 +1358,13 @@
     toDemo(); if (title !== t('loading')) setLoad(100);
     showOverlay([h('section', { 'class': 'card' }, [h('h2', { text: title }), text ? h('p', { text: text }) : null, retry ? h('button', { 'class': 'btn btn-primary', type: 'button', text: t('retry'), onclick: function () { location.reload(); } }) : null])]);
   }
-  /* each account has one character: the first time, ask for its name */
+  /* up to 2 characters per account: pick one, or name a new one */
+  var MAX_CHARS = 2;
   function showWho() {
     toDemo(); setLoad(100);
     var err = h('p', { 'class': 'err', role: 'alert', hidden: true });
     var input = h('input', { type: 'text', maxlength: '30', placeholder: t('namePh'), 'aria-label': t('namePh'), autocomplete: 'off' });
-    var addBtn = h('button', { 'class': 'btn btn-primary', type: 'submit', text: t('add') });
+    var addBtn = h('button', { 'class': 'btn btn-primary', type: 'submit', text: players.length ? t('addC') : t('add') });
     var form = h('form', { 'class': 'add-row', onsubmit: function (e) {
       e.preventDefault();
       var name = input.value.trim(); if (!name) { input.focus(); return; }
@@ -1371,16 +1373,23 @@
         addBtn.disabled = false;
         if (r.error || !r.data) {
           if (!/too many/.test((r.error && r.error.message) || '')) { err.textContent = t('saveErr'); err.hidden = false; return; }
-          // the account already has its character (made on another device): open it
-          return sb.from('word_players').select('id,name,pearls,streak,last_play,created_at,farm').order('created_at').limit(1).then(function (pr) {
-            if (pr.data && pr.data[0]) choose(pr.data[0]); else { err.textContent = t('full'); err.hidden = false; }
+          // already 2 (one was made on another device): reload the list
+          return sb.from('word_players').select('id,name,pearls,streak,last_play,created_at,farm').order('created_at').then(function (pr) {
+            if (pr.data) players = pr.data; showWho();
           });
         }
-        players = [r.data]; choose(r.data);
+        players.push(r.data); choose(r.data);
       }, function () { addBtn.disabled = false; err.textContent = t('saveErr'); err.hidden = false; });
     } }, [input, addBtn]);
-    showOverlay([h('section', { 'class': 'card' }, [h('h2', { text: t('whoT') }), h('p', { text: t('whoFirst') }), form, err])]);
-    input.focus();
+    var list = h('ul', { 'class': 'chips' }, players.map(function (p) {
+      return h('li', null, [h('button', { type: 'button', 'class': 'chip', onclick: function () { choose(p); } }, [avatar(p.name), p.name])]);
+    }));
+    var kids = [h('h2', { text: players.length ? t('pickT') : t('whoT') }), h('p', { text: players.length ? t('whoD') : t('whoFirst') })];
+    if (players.length) kids.push(list);
+    if (players.length < MAX_CHARS) { if (players.length) kids.push(h('p', { 'class': 'muted', text: t('addNote') })); kids.push(form); }
+    kids.push(err);
+    showOverlay([h('section', { 'class': 'card' }, kids)]);
+    if (!players.length) input.focus();
   }
   function choose(p) {
     me = p; farm = null; prog = {};
@@ -1660,7 +1669,7 @@
         setLoad(90);
         players = pr.data || [];
         var want = null; try { want = localStorage.getItem('pollan-farm-player') || localStorage.getItem('pollan-garden-player'); } catch (e) {}
-        var p = players.filter(function (x) { return x.id === want; })[0] || players[0] || null;   // one character per account
+        var p = players.filter(function (x) { return x.id === want; })[0] || (players.length === 1 ? players[0] : null);
         if (p) choose(p); else showWho();
       });
     });
