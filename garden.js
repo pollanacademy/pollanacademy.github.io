@@ -51,7 +51,8 @@
     setT: 'Cài đặt', sound: 'Âm thanh', motion: 'Giảm chuyển động',
     how: ['Trên điện thoại: đi bằng cần điều khiển ở góc dưới bên trái, mũi tên vàng chỉ chỗ cần đến. Trên máy tính: phím mũi tên hoặc WASD, hoặc bấm vào ngôi nhà hay ô đất để đi tới.',
       'Gieo hạt: học 1 từ mới, rồi chọn đúng nghĩa của từ đó thì hạt mới được gieo. Biển nhỏ cạnh ô đất ghi từ của ô đó.',
-      'Cây chỉ lớn khi được tưới, mỗi giai đoạn tưới 1 lần: nghe từ của ô đất rồi chọn nghĩa đúng. Để cây khát quá 1 ngày trong game (24 phút ngoài đời) thì cây héo, phải trả lời đúng mới cứu được.',
+      'Cây chỉ lớn khi được tưới, mỗi giai đoạn tưới 1 lần: nghe từ của ô đất rồi chọn nghĩa đúng. Để cây khát quá 1 ngày trong game (12 phút ngoài đời) thì cây héo, phải trả lời đúng mới cứu được.',
+      'Ngày và đêm: 1 ngày trong game là 12 phút ngoài đời. Ban đêm cây lớn chậm một nửa và cửa hàng hạt giống đóng cửa. Làm xong “Ôn tập hôm nay” thì vào nhà ngủ đến sáng.',
       'Thu hoạch: gõ đúng từ của ô đất (gõ từ theo nghĩa, điền vào câu, hoặc nghe rồi gõ). Sai thì 1 phút sau mới thử lại được.',
       'Xu chỉ đến từ câu trả lời đúng và thu hoạch. Thú nuôi cũng hỏi 1 từ trước khi cho sản phẩm. Nấu nông sản ở Nhà Hàng rồi bán để được nhiều xu hơn.',
       'Mỗi ngày làm “Ôn tập hôm nay” để giữ chuỗi ngày 🔥. Từ đã học đến hạn ôn sau 1, 3, 7, 14… ngày.',
@@ -81,6 +82,11 @@
     bReport: 'Báo cáo', bReportL: 'Báo cáo học tập cho giáo viên', reportT: 'Báo cáo học tập', reportSub: 'Nông trại từ vựng Pollan', rName: 'Học sinh', rDate: 'Ngày',
     rZone: 'Đang học', rWords: 'Từ đã học', rAcc: 'Độ chính xác', rStreak: 'Chuỗi ngày', rSure: 'Đã thuộc', rAnswers: '{r}/{n} câu đúng', rNoAcc: 'chưa có câu trả lời',
     rMissed: '10 từ hay sai nhất', rNoMiss: 'Chưa có từ nào trả lời sai. Giỏi lắm!', rTimes: 'sai {n} lần', rShot: 'Chụp màn hình báo cáo này và gửi cho giáo viên.',
+    shopShut: 'Cửa hàng hạt giống đóng cửa ban đêm. Mở lại lúc 05:00 sáng.', aShopShut: 'Đóng cửa', shopOpens: 'Mở lại lúc 05:00', signShut: 'Đóng cửa',
+    aSleep: 'Đi ngủ', aSleepSub: 'Ngủ đến sáng', sleepBtn: 'Ngủ đến sáng', sleepNote: 'Ngủ sẽ bỏ qua ban đêm: bạn thức dậy lúc 07:00 sáng.',
+    sleepNo: 'Làm xong “Ôn tập hôm nay” rồi mới được đi ngủ.', reviewNow: 'Ôn tập ngay', morningT: 'Chào buổi sáng! {c}', zzz: 'Ngủ ngon…',
+    qShopNight: 'Cửa hàng đóng cửa ban đêm: vào nhà đi ngủ hoặc chờ trời sáng', qSleep: 'Trời tối rồi: vào nhà đi ngủ cho đến sáng',
+    awayT: 'Chào mừng trở lại! Đã qua {n} ngày trên nông trại, cây vẫn lớn trong lúc bạn đi vắng.', awayT0: 'Chào mừng trở lại! Cây vẫn lớn trong lúc bạn đi vắng.',
     unzoom: 'Về cỡ bình thường', fsT: 'Chơi toàn màn hình trên iPhone',
     fsD: 'Safari trên iPhone không cho trang web phóng to hết màn hình, nên thanh địa chỉ vẫn còn. Muốn chơi toàn màn hình thì thêm nông trại vào màn hình chính:',
     fsSteps: ['Bấm nút Chia sẻ (ô vuông có mũi tên lên) trên thanh của Safari.', 'Kéo xuống, chọn “Thêm vào MH chính” (Add to Home Screen), rồi bấm “Thêm”.', 'Mở nông trại bằng biểu tượng Pollan mới trên màn hình chính: game sẽ chiếm cả màn hình.'],
@@ -123,7 +129,8 @@
     setT: 'Settings', sound: 'Sound', motion: 'Reduce motion',
     how: ['On a phone: walk with the joystick in the bottom-left corner; the yellow arrow shows where to go. On a computer: arrow keys or WASD, or click a building or a plot to walk there.',
       'Sowing: learn 1 new word, then choose its meaning correctly before the seeds go in. A little sign next to each plot shows its word.',
-      'Crops only grow while watered, once per growth stage: listen to the plot\'s word and choose its meaning. Leave a crop thirsty for 1 game day (24 real minutes) and it wilts until you answer its word.',
+      'Crops only grow while watered, once per growth stage: listen to the plot\'s word and choose its meaning. Leave a crop thirsty for 1 game day (12 real minutes) and it wilts until you answer its word.',
+      'Day and night: one game day is 12 real minutes. At night crops grow at half speed and the seed shop is closed. After “Today\'s review” you can sleep in your house until morning.',
       'Harvesting: type the plot\'s word (from its meaning, into its example sentence, or from what you hear). Wrong means waiting 1 minute before trying again.',
       'Coins come only from correct answers and harvests. Animals ask a word too before they give you something. Cook crops at the restaurant and sell the dishes for more.',
       'Do “Today\'s review” every day to keep your streak 🔥. Learnt words come back after 1, 3, 7, 14… days.',
@@ -153,6 +160,11 @@
     bReport: 'Report', bReportL: 'Learning report for the teacher', reportT: 'Learning report', reportSub: 'Pollan word farm', rName: 'Student', rDate: 'Date',
     rZone: 'Level', rWords: 'Words learnt', rAcc: 'Accuracy', rStreak: 'Day streak', rSure: 'Known well', rAnswers: '{r}/{n} correct', rNoAcc: 'no answers yet',
     rMissed: 'The 10 most-missed words', rNoMiss: 'No wrong answers yet. Great work!', rTimes: 'missed {n}×', rShot: 'Take a screenshot of this report and send it to your teacher.',
+    shopShut: 'The seed shop is closed at night. It opens again at 05:00.', aShopShut: 'Closed', shopOpens: 'Opens at 05:00', signShut: 'Closed',
+    aSleep: 'Go to sleep', aSleepSub: 'Sleep until morning', sleepBtn: 'Sleep until morning', sleepNote: 'Sleeping skips the night: you wake up at 07:00.',
+    sleepNo: 'Finish “Today\'s review” before you can sleep.', reviewNow: 'Review now', morningT: 'Good morning! {c}', zzz: 'Sleep well…',
+    qShopNight: 'The shop is closed at night: sleep in your house or wait for morning', qSleep: 'It is dark: sleep in your house until morning',
+    awayT: 'Welcome back! {n} farm days passed and your crops kept growing while you were away.', awayT0: 'Welcome back! Your crops kept growing while you were away.',
     unzoom: 'Back to normal size', fsT: 'Full screen on iPhone',
     fsD: 'Safari on iPhone does not let a web page fill the whole screen, so the address bar stays. To play full screen, add the farm to your Home Screen:',
     fsSteps: ['Tap the Share button (a square with an arrow pointing up) in Safari\'s bar.', 'Scroll down, choose “Add to Home Screen”, then tap “Add”.', 'Open the farm from the new Pollan icon on your Home Screen: the game fills the whole screen.'],
@@ -243,8 +255,8 @@
   function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return dayStr(d); }
   function fmtNum(n) { return Math.round(n).toLocaleString(lang === 'en' ? 'en-US' : 'de-DE'); }
   function secs(ms) { var x = Math.max(1, Math.ceil(ms / 1000)); return Math.floor(x / 60) + ':' + pad(x % 60); }
-  function fmtDur(ms) {   // game time: 1 real second is 1 game minute
-    var m = Math.max(1, Math.ceil(ms / 1000));
+  function fmtDur(ms) {   // game time: 1 game hour is 30 real seconds
+    var m = Math.max(1, Math.ceil(ms / 500));
     if (m < 60) return t('min', { n: m });
     var hh = Math.floor(m / 60), mm = m % 60;
     return mm ? t('hrmin', { h: hh, m: mm }) : t('hr', { n: hh });
@@ -261,6 +273,8 @@
     map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>',
     expand: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     shrink: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8v2.8M12 19.4v2.8M1.8 12h2.8M19.4 12h2.8M4.8 4.8l2 2M17.2 17.2l2 2M4.8 19.2l2-2M17.2 6.8l2-2" fill="none" stroke="#E39B00" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="5.2" fill="#FFC531" stroke="#E39B00" stroke-width="1.5"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z" fill="#FFE59A" stroke="#8A6D1E" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18.2" cy="4.6" r="1.1" fill="#FFC531"/><circle cx="21" cy="8.4" r=".8" fill="#FFC531"/></svg>',
     clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#FFF3C4" stroke="#B37A00" stroke-width="1.6"/><path d="M12 7v5l3.5 2" fill="none" stroke="#7A5200" stroke-width="1.8" stroke-linecap="round"/></svg>',
     sprout: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/></svg>',
     report: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v3H8z"/><path d="M8 5.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-2"/><path d="M8.5 15.5v2M12 12.5v5M15.5 10v7.5"/></svg>',
@@ -289,6 +303,30 @@
         o.connect(g); g.connect(actx.destination); o.start(now + i * .07); o.stop(now + i * .07 + .16);
       });
     } catch (e) {}
+  }
+
+  function tone(t0, f0, f1, dur, vol) {
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + dur * .25); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + .02);
+  }
+  var ambT = 2;
+  function ambient(dt) {
+    if (!soundOn || !actx || actx.state !== 'running' || mode !== 'play' || doc.hidden || busy()) return;
+    if ((ambT -= dt) > 0) return;
+    var hr = gameHour(), t0 = actx.currentTime + .02, i;
+    try {
+      if (hr >= 5.5 && hr < 19) {   // a bird: two to four quick rising whistles
+        var n = 2 + Math.floor(Math.random() * 3), f = 2400 + Math.random() * 1500, up = 1.2 + Math.random() * .35;
+        for (i = 0; i < n; i++) tone(t0 + i * .12, f, f * up, .08, .016);
+        ambT = 2 + Math.random() * 5;
+      } else if (hr >= 19.5 || hr < 5) {   // a cricket: three fast high pulses
+        var fc = 4200 + Math.random() * 600;
+        for (i = 0; i < 3; i++) tone(t0 + i * .06, fc, fc * 1.01, .035, .008);
+        ambT = .45 + Math.random() * 1.1;
+      } else ambT = 1;
+    } catch (e) { ambT = 5; }
   }
 
   /* ---------- speech: a recorded voice for every word (audio/words), the device voice as a fallback ---------- */
@@ -424,23 +462,34 @@
   var FREE_PLOTS = 4, MAX_ANIMALS = 8, START_COINS = 1500, YIELD = 2, BOOST = 20;
   /* learning is required: a crop grows one stage per watering (3 stages), a crop left dry for a game day wilts,
      a wrong harvest answer locks the crop for a minute; coins come only from correct answers and harvests */
-  var STAGES = 3, GAME_DAY = 24 * 60000, LOCK_MS = 60000, COIN_CHECK = 2, COIN_WATER = 2;
+  var STAGES = 3, GAME_DAY = 12 * 60000, LOCK_MS = 60000, COIN_CHECK = 2, COIN_WATER = 2;
   function stageLen(def) { return def.min * 60000 / STAGES; }
   function cropInfo(cr, now) {
     var def = cropDef(cr.c), L = stageLen(def);
     if (cr.s == null) {   // the demo farm (and crops sown before watering existed) just grow
-      var fr = (now - (cr.t || 0)) / (def.min * 60000);
-      return fr >= 1 ? { s: STAGES, def: def } : { s: Math.max(0, Math.floor(fr * STAGES)), ws: 1, left: def.min * 60000 * (1 - fr), def: def };
+      var tot = def.min * 60000, fr = grown(cr.t || 0, now) / tot;
+      return fr >= 1 ? { s: STAGES, def: def } : { s: Math.max(0, Math.floor(fr * STAGES)), ws: 1, left: growEnd(cr.t || 0, tot) - now, def: def };
     }
-    var st0 = Math.min(STAGES, cr.s), ws = cr.ws || 0, dry = cr.dry || 0, wl = !!cr.wl;
-    if (st0 < STAGES && ws && now - ws >= L) { st0++; dry = ws + L; ws = 0; }
+    var st0 = Math.min(STAGES, cr.s), ws = cr.ws || 0, dry = cr.dry || 0, wl = !!cr.wl, end = ws ? growEnd(ws, L) : 0;
+    if (st0 < STAGES && ws && now >= end) { st0++; dry = end; ws = 0; }
     if (st0 < STAGES && !ws && !wl && dry && now - dry >= GAME_DAY) wl = true;
-    return { s: st0, ws: ws, dry: dry, wl: wl, left: ws ? ws + L - now : 0, def: def };
+    return { s: st0, ws: ws, dry: dry, wl: wl, left: ws ? end - now : 0, def: def };
   }
   function settleCrop(cr) {   // write the worked-out state back before changing a crop
     if (cr.s == null) return;
     var i = cropInfo(cr, Date.now());
     cr.s = i.s; cr.ws = i.ws; cr.dry = i.dry; cr.wl = i.wl;
+  }
+  function skipToMorning() {   // to the next 07:00; growth so far is kept exactly as it was
+    var f = farm, now = Date.now(), c = ((cycSec(f, now) % CYCLE) + CYCLE) % CYCLE, keep = {};
+    if (c < 420) return false;
+    Object.keys(f.crops).forEach(function (k) {
+      var cr = f.crops[k]; settleCrop(cr);
+      var base = cr.s == null ? cr.t : cr.ws; if (base) keep[k] = grown(base, now);
+    });
+    f.skip = (f.skip || 0) + Math.ceil((CYCLE - c) * 1000) + 50;
+    Object.keys(keep).forEach(function (k) { var cr = f.crops[k], b = growStart(now, keep[k]); if (cr.s == null) cr.t = b; else cr.ws = b; });
+    queueFarm(); return true;
   }
   function plotPrice(f) { return 100 + 25 * Math.max(0, (f.owned || []).length - FREE_PLOTS); }
   function newFarm() { return { v: 2, start: Date.now(), owned: ['0-0', '0-1', '0-2', '0-3'], crops: {}, bag: { radish: 4 }, basket: {}, dishes: {}, rest: 0, animals: [], worth: 0, acc: { r: 0, n: 0 }, hq: 0 }; }
@@ -469,7 +518,7 @@
     f.crops = f.crops && typeof f.crops === 'object' ? f.crops : {};
     Object.keys(f.crops).forEach(function (k) { var c = f.crops[k]; if (!c || f.owned.indexOf(k) < 0) delete f.crops[k]; else c.c = OLD_CROP[c.c] || c.c; });
     f.bag = counts(f.bag); f.basket = counts(f.basket); f.dishes = counts(f.dishes);
-    f.rest = Math.max(0, Math.floor(+f.rest) || 0); f.start = +f.start || Date.now();
+    f.rest = Math.max(0, Math.floor(+f.rest) || 0); f.start = +f.start || Date.now(); f.skip = Math.max(0, +f.skip || 0); f.seen = +f.seen || 0;
     f.animals = Array.isArray(f.animals) ? f.animals.slice(0, MAX_ANIMALS) : [];
     if (f.zt && typeof f.zt === 'object') { var zt = {}; Object.keys(f.zt).forEach(function (k) { if (/^[1-4]$/.test(k) && f.zt[k]) zt[k] = 1; }); f.zt = zt; } else delete f.zt;
     f.acc = f.acc && typeof f.acc === 'object' ? { r: Math.max(0, Math.floor(+f.acc.r) || 0), n: Math.max(0, Math.floor(+f.acc.n) || 0) } : { r: 0, n: 0 };
@@ -525,18 +574,30 @@
   })();
 
   /* the game clock: 1 game hour = 1 real minute, a new farm starts on day 1 at 08:00 */
-  function gameMinutes(f) { f = f || cur().farm; return (Date.now() - ((f && f.start) || Date.now())) / 1000 + 480; }
+  /* ---------- day and night: a game day is 12 real minutes ----------
+     Counted in real seconds from 07:00: day 7 min (07-18), sunset 1 min (18-20), night 3 min (20-05), sunrise 1 min (05-07).
+     The clock runs from the farm's start time, so it keeps going while the game is closed; sleeping adds farm.skip. */
+  var CYCLE = 720, SEGS = [[0, 420, 7, 11], [420, 480, 18, 2], [480, 660, 20, 9], [660, 720, 5, 2]];
+  function cycSec(f, tm) { f = f || cur().farm; return ((tm || Date.now()) - ((f && f.start) || Date.now()) + ((f && f.skip) || 0)) / 1000 + 38; }   // new farms start at 08:00
+  function hourAt(q) {
+    var c = ((q % CYCLE) + CYCLE) % CYCLE;
+    for (var i = 0; i < SEGS.length; i++) { var g = SEGS[i]; if (c < g[1]) return (g[2] + (c - g[0]) / (g[1] - g[0]) * g[3]) % 24; }
+    return 7;
+  }
+  function dayAt(q) { return Math.floor((q + 160) / CYCLE) + 1; }   // midnight is 560 s into the cycle
+  function gameHour() { return hourAt(cycSec()); }
+  function isNight(hr) { hr = hr == null ? gameHour() : hr; return hr >= 20 || hr < 5; }
+  function sleepTime() { var hr = gameHour(); return hr >= 18 || hr < 6; }
   function clockText() {
-    var m = Math.floor(gameMinutes()), d = Math.floor(m / 1440) + 1, mm = m % 1440;
-    return t('day', { d: d, t: pad(Math.floor(mm / 60)) + ':' + pad(mm % 60) });
+    var q = cycSec(), mm = Math.floor(hourAt(q) * 60);
+    return t('day', { d: dayAt(q), t: pad(Math.floor(mm / 60)) + ':' + pad(mm % 60) });
   }
-  function nightShade() {
-    var hr = (gameMinutes() % 1440) / 60;
-    if (hr >= 19) return Math.min(.3, (hr - 19) * .15);
-    if (hr < 5) return .3;
-    if (hr < 7) return .3 * (7 - hr) / 2;
-    return 0;
-  }
+  /* crops grow at half speed at night: growth is counted on a clock where each 12 minutes hold 10.5 minutes of growing */
+  function effAt(q) { var k = Math.floor(q / CYCLE), c = q - k * CYCLE; return k * 630 + (c < 480 ? c : c < 660 ? 480 + (c - 480) / 2 : 570 + (c - 660)); }
+  function qOfEff(y) { var k = Math.floor(y / 630), r = y - k * 630; return k * CYCLE + (r < 480 ? r : r < 570 ? 480 + (r - 480) * 2 : 660 + (r - 570)); }
+  function grown(t0, t1) { var f = cur().farm; return (effAt(cycSec(f, t1)) - effAt(cycSec(f, t0))) * 1000; }
+  function growEnd(t0, need) { var f = cur().farm, q0 = cycSec(f, t0); return t0 + (qOfEff(effAt(q0) + need / 1000) - q0) * 1000; }
+  function growStart(t1, done) { var f = cur().farm, q1 = cycSec(f, t1); return t1 - (q1 - qOfEff(effAt(q1) - done / 1000)) * 1000; }
 
   /* ---------- the game view ---------- */
   var game = $('game'), canvas = $('world'), ctx = canvas.getContext('2d');
@@ -856,11 +917,11 @@
         if (ps.s === 'wilted') return { label: t('aRevive'), sub: wd };
         if (ps.s === 'thirsty') return { label: t('aWater'), sub: wd };
         return { label: t('aGrowing', { crop: cropName(ps.crop) }), sub: t('aLeft', { t: fmtDur(ps.left) }) + (wd ? ' · ' + wd : ''), idle: true };
-      case 'shop': return { label: t('aShop') };
+      case 'shop': return mode === 'play' && isNight() ? { label: t('aShopShut'), sub: t('shopOpens'), idle: true } : { label: t('aShop') };
       case 'barn': return { label: t('aBarn') };
       case 'board': return { label: t('aBoard') };
       case 'restaurant': return { label: t('aRest') };
-      case 'house': return { label: t('aHouse'), sub: t('bSet') };
+      case 'house': return mode === 'play' && sleepTime() ? { label: t('aSleep'), sub: t('aSleepSub') } : { label: t('aHouse'), sub: t('bSet') };
       case 'animal':
         var def = animalDef(it.a.k);
         if (animalReady(it.a.rec)) return { label: t('aCollect', { p: productName(def) }), sub: '+' + def.val + ' ' + t('coins') };
@@ -878,7 +939,7 @@
       case 'barn': return openBarn();
       case 'board': return openBoard('rank');
       case 'restaurant': return openRestaurant();
-      case 'house': return openSettings();
+      case 'house': return sleepTime() ? openBed() : openSettings();
       case 'animal': return collect(it.a);
       case 'plot':
         var ps = plotState(it);
@@ -1089,7 +1150,7 @@
       }
       player.moving = moving; if (moving) player.anim += dt * 9; else player.anim = 0;
     } else player.moving = false;
-    stepHerd(dt); stepStaff(dt);
+    stepHerd(dt); stepStaff(dt); ambient(dt);
     // the camera follows with frame-rate independent smoothing and stays inside the map
     zoom += (zoomTarget - zoom) * (1 - Math.exp(-10 * dt)); if (Math.abs(zoom - zoomTarget) < .01) zoom = zoomTarget;
     var tx = player.x, ty = player.y - 8;
@@ -1116,6 +1177,80 @@
       y: Math.round(canvas.height / 2 - cam.y * z + (sh ? Math.sin(clock * 61) * 4 * sh * dpr : 0))
     };
   }
+  /* sky colour over the map by game hour: [hour, r, g, b, alpha, how much the lights show] */
+  var SKY = [[0, 12, 20, 62, .6, 1], [5, 12, 20, 62, .6, 1], [6, 255, 138, 150, .2, .4], [7, 255, 200, 160, 0, 0], [18, 255, 170, 80, 0, 0], [19, 255, 128, 48, .26, .35], [20, 12, 20, 62, .6, 1], [24, 12, 20, 62, .6, 1]];
+  function skyAt(hr) {
+    for (var i = 1; i < SKY.length; i++) if (hr <= SKY[i][0]) {
+      var a = SKY[i - 1], b = SKY[i], u = (hr - a[0]) / ((b[0] - a[0]) || 1);
+      var m = function (j) { return a[j] + (b[j] - a[j]) * u; };
+      return { r: Math.round(m(1)), g: Math.round(m(2)), b: Math.round(m(3)), a: m(4), dark: m(5), hr: hr };
+    }
+    return { a: 0, dark: 0, hr: hr };
+  }
+  var lightCv = doc.createElement('canvas'), lctx = lightCv.getContext('2d'), FLIES = [], STARS = [];
+  (function () {
+    var r = 20261213; function rnd() { r = (r * 16807) % 2147483647; return r / 2147483647; }
+    for (var i = 0; i < 120; i++) FLIES.push({ x: 60 + rnd() * (A.PW - 120), y: 60 + rnd() * (A.PH - 120), p: rnd() * 6.3, s: .5 + rnd() * .8 });
+    for (i = 0; i < 55; i++) STARS.push({ x: rnd(), y: rnd(), p: rnd() * 6.3, b: .4 + rnd() * .6 });
+  })();
+  function nightLights() {   // world points that glow at night: [x, y, radius]
+    var L = [];
+    A.props.forEach(function (pr) {
+      if (pr.kind === 'lamp') L.push([pr.x, pr.y - 25, 54]);
+      else if (pr.kind === 'house') L.push([pr.x - 21, pr.y - 24, 30], [pr.x + 21, pr.y - 24, 30], [pr.x, pr.y - 4, 30]);
+      else if (pr.kind === 'restaurant') L.push([pr.x - 21, pr.y - 20, 34], [pr.x + 21, pr.y - 20, 34], [pr.x, pr.y - 4, 46]);
+    });
+    if (live()) L.push([player.x + 7, player.y - 9, 48 * (calm ? 1 : .93 + .07 * Math.sin(clock * 9) * Math.sin(clock * 5.3))]);   // the farmer's lantern
+    return L;
+  }
+  function drawSky(sk, W, Hh, z, ox, oy) {
+    if (lightCv.width !== W || lightCv.height !== Hh) { lightCv.width = W; lightCv.height = Hh; }
+    lctx.globalCompositeOperation = 'source-over'; lctx.clearRect(0, 0, W, Hh);
+    lctx.fillStyle = 'rgba(' + sk.r + ',' + sk.g + ',' + sk.b + ',' + sk.a.toFixed(3) + ')'; lctx.fillRect(0, 0, W, Hh);
+    var ls = sk.dark > .05 ? nightLights() : [], vis = [];
+    ls.forEach(function (l) { var x = ox + l[0] * z, y = oy + l[1] * z, r = l[2] * z; if (x + r > 0 && y + r > 0 && x - r < W && y - r < Hh) vis.push([x, y, r]); });
+    lctx.globalCompositeOperation = 'destination-out';
+    vis.forEach(function (l) {   // cut warm holes in the dark where the lights are
+      var g = lctx.createRadialGradient(l[0], l[1], 0, l[0], l[1], l[2]);
+      g.addColorStop(0, 'rgba(0,0,0,' + (.95 * sk.dark).toFixed(3) + ')'); g.addColorStop(.55, 'rgba(0,0,0,' + (.55 * sk.dark).toFixed(3) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      lctx.fillStyle = g; lctx.fillRect(l[0] - l[2], l[1] - l[2], l[2] * 2, l[2] * 2);
+    });
+    ctx.drawImage(lightCv, 0, 0);
+    if (sk.dark < .05) return;
+    ctx.globalCompositeOperation = 'lighter';
+    vis.forEach(function (l) {
+      var g = ctx.createRadialGradient(l[0], l[1], 0, l[0], l[1], l[2] * .8);
+      g.addColorStop(0, 'rgba(255,196,96,' + (.22 * sk.dark).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,170,60,0)');
+      ctx.fillStyle = g; ctx.fillRect(l[0] - l[2], l[1] - l[2], l[2] * 2, l[2] * 2);
+    });
+    // fireflies drifting over the grass
+    var fz = Math.max(1.5 * dpr, z * .9);
+    FLIES.forEach(function (f, i) {
+      var x = ox + (f.x + Math.sin(clock * .5 * f.s + f.p) * 18) * z, y = oy + (f.y + Math.cos(clock * .37 * f.s + f.p * 2) * 12) * z;
+      if (x < -10 || y < -10 || x > W + 10 || y > Hh + 10) return;
+      var on = calm ? .6 : Math.max(0, Math.sin(clock * 1.7 * f.s + f.p * 3)); if (on < .05) return;
+      var a = on * sk.dark, g = ctx.createRadialGradient(x, y, 0, x, y, fz * 3);
+      g.addColorStop(0, 'rgba(230,255,120,' + (.9 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(180,255,80,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - fz * 3, y - fz * 3, fz * 6, fz * 6);
+    });
+    // twinkling stars and the moon crossing the sky (night runs 20:00 to 05:00)
+    STARS.forEach(function (st) {
+      var tw = calm ? .7 : .45 + .55 * Math.abs(Math.sin(clock * (.8 + st.b) + st.p)), a = tw * st.b * sk.dark * .75, sz = (st.b > .8 ? 2 : 1.3) * dpr;
+      ctx.fillStyle = 'rgba(255,255,235,' + a.toFixed(3) + ')'; ctx.fillRect(Math.round(st.x * W), Math.round(st.y * Hh * .6), sz, sz);
+    });
+    ctx.globalCompositeOperation = 'source-over';
+    var pr = ((sk.hr - 20 + 24) % 24) / 9;
+    if (pr <= 1.15) {
+      var u = Math.max(0, Math.min(1, pr)), mx = W * (.1 + .8 * pr), my = Hh * .34 - Math.sin(Math.PI * u) * Hh * .12, mr = 13 * dpr;
+      var mg = ctx.createRadialGradient(mx, my, mr * .6, mx, my, mr * 3.2);
+      mg.addColorStop(0, 'rgba(255,250,215,' + (.35 * sk.dark).toFixed(3) + ')'); mg.addColorStop(1, 'rgba(255,250,215,0)');
+      ctx.fillStyle = mg; ctx.fillRect(mx - mr * 3.2, my - mr * 3.2, mr * 6.4, mr * 6.4);
+      ctx.globalAlpha = Math.min(1, sk.dark * 1.1);
+      ctx.fillStyle = '#F6F1D3'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#DDD6B2'; [[-.35, -.2, .22], [.3, .25, .16], [.05, .45, .12], [.4, -.35, .1]].forEach(function (cr) { ctx.beginPath(); ctx.arc(mx + cr[0] * mr, my + cr[1] * mr, cr[2] * mr, 0, Math.PI * 2); ctx.fill(); });
+      ctx.globalAlpha = 1;
+    }
+  }
   function roundRect(x, y, w, hh, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   function draw() {
     var W = canvas.width, Hh = canvas.height, z = zoom, o = camOffset(), ox = o.x, oy = o.y;
@@ -1123,7 +1258,7 @@
     ctx.fillStyle = '#2E8B3E'; ctx.fillRect(0, 0, W, Hh);
     ctx.setTransform(z, 0, 0, z, ox, oy);
     ctx.drawImage(A.world, 0, 0);
-    var vx = -ox / z, vy = -oy / z, vw = W / z, vh = Hh / z;
+    var vx = -ox / z, vy = -oy / z, vw = W / z, vh = Hh / z, sk = live() ? skyAt(gameHour()) : null, lit = sk ? sk.dark : 0;
     A.drawSparkles(ctx, clock, vx, vy, vw, vh);
     var nowp = performance.now();
     // plots and crops
@@ -1163,7 +1298,14 @@
     if (live()) ents.push({ y: player.y, me: true });
     ents.sort(function (a, b) { return a.y - b.y; });
     ents.forEach(function (e) {
-      if (e.pr) A.drawProp(ctx, e.pr, clock);
+      if (e.pr) {
+        A.drawProp(ctx, e.pr, clock);
+        if (lit > .15 && e.pr.kind === 'house') {   // warm light in the windows
+          var hx0 = Math.round(e.pr.x - 42), hy0 = Math.round(e.pr.y - 76); ctx.globalAlpha = Math.min(1, lit * 1.2);
+          [14, 56].forEach(function (wx) { A.rect(ctx, hx0 + wx, hy0 + 46, 14, 11, '#FFD77A'); A.rect(ctx, hx0 + wx + 6, hy0 + 46, 2, 11, '#7A4E2D'); A.rect(ctx, hx0 + wx, hy0 + 51, 14, 1, '#7A4E2D'); });
+          ctx.globalAlpha = 1;
+        }
+      }
       else if (e.n) A.drawPerson(ctx, e.n.art, Math.round(e.n.x), Math.round(e.n.y), e.n.dir, e.n.f);
       else if (e.a) {
         A.drawAnimal(ctx, e.a.k, Math.round(e.a.x), Math.round(e.a.y), e.a.dir, e.a.f);
@@ -1172,12 +1314,17 @@
           A.rect(ctx, bx - 5, by, 10, 9, '#FFFFFF'); A.rect(ctx, bx - 1, by + 9, 2, 2, '#FFFFFF');
           A.rect(ctx, bx - 3, by + 2, 6, 5, { chicken: '#F7EBD3', duck: '#CFE7D6', pig: '#7A5230', sheep: '#EDEAE2', cow: '#BFE3FF' }[e.a.k] || '#FFC531');
         }
-      } else A.drawPenguin(ctx, Math.round(player.x), Math.round(player.y), player.dir, player.moving ? Math.floor(player.anim) % 2 : 0);
+      } else {
+        A.drawPenguin(ctx, Math.round(player.x), Math.round(player.y), player.dir, player.moving ? Math.floor(player.anim) % 2 : 0);
+        if (lit > .2) {   // a small lantern in the farmer's flipper
+          var lx = Math.round(player.x) + (player.dir === 'left' ? -10 : 5), ly = Math.round(player.y) - 12 + (player.moving && Math.floor(player.anim) % 2 ? 1 : 0);
+          A.rect(ctx, lx + 1, ly - 2, 3, 1, '#3B3F46'); A.rect(ctx, lx, ly - 1, 5, 1, '#3B3F46'); A.rect(ctx, lx, ly, 5, 5, '#3B3F46'); A.rect(ctx, lx + 1, ly + 1, 3, 3, '#FFD86B'); A.rect(ctx, lx + 2, ly + 1, 1, 1, '#FFF7D6');
+        }
+      }
     });
     // labels in screen space, so the text stays sharp
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    var shade = live() ? nightShade() : 0;
-    if (shade) { ctx.fillStyle = 'rgba(16,24,70,' + shade.toFixed(3) + ')'; ctx.fillRect(0, 0, W, Hh); }
+    if (sk && sk.a > .002) drawSky(sk, W, Hh, z, ox, oy);
     var fs = Math.round(12 * dpr);
     ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
     function chip(x, y, text, bg, fg, border) {
@@ -1227,6 +1374,7 @@
       if (z < 1.6 * dpr) return;   // too small to read on the whole-map view
       var p = sxy(l[0], l[1]); chip(p[0], p[1], l[2], 'rgba(29,43,34,.82)', '#fff', 'rgba(29,43,34,.82)');
     });
+    if (mode === 'play' && sk && isNight(sk.hr) && z >= 1.2 * dpr) { var sp2 = sxy(SP.shop.x + 34, SP.shop.y + 30); chip(sp2[0], sp2[1], t('signShut'), '#B3392F', '#FFFFFF', '#6E2A22'); }
     // a little sign under every planted plot with the word learnt when it was sown
     if (z >= 1.6 * dpr) {
       var cf = cur().farm, sfs = Math.round(10 * dpr);
@@ -1352,6 +1500,10 @@
   });
   canvas.addEventListener('pointercancel', function () { stick = null; });
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  game.addEventListener('pointerdown', function () {   // phones only allow sound after a tap
+    if (!soundOn) return;
+    try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
+  });
   /* Safari: pinching or double-tapping the game must not zoom the page (there would be no way back) */
   ['gesturestart', 'gesturechange'].forEach(function (ev) { game.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
   game.addEventListener('dblclick', function (e) { e.preventDefault(); });
@@ -1395,7 +1547,7 @@
   function gbtn(icon, label, onclick, aria) { return h('button', { type: 'button', 'class': 'gbtn', 'aria-label': aria || null, onclick: onclick, html: icon + '<span>' + label + '</span>' }); }
   function buildHud() {
     meBtn = h('button', { type: 'button', 'class': 'pill me', onclick: function () { openSettings(); } });
-    clockEl = h('span', { 'class': 'pill clock', html: ICON.clock + '<b></b>' });
+    clockEl = h('span', { 'class': 'pill clock', html: ICON.sun + '<b></b>' }); lastSky = '';
     hudCoinsEl = h('span', { 'class': 'pill', title: t('coins'), html: ICON.coin + '<b>0</b><span class="visually-hidden"> ' + t('coins') + '</span>' });
     hudWordsEl = h('span', { 'class': 'pill words', title: t('words'), html: ICON.bookC + '<b>0</b><span class="visually-hidden"> ' + t('words') + '</span>' });
     hudStreakEl = h('span', { 'class': 'pill streak', title: t('streak'), html: ICON.flame + '<b>0</b><span class="visually-hidden"> ' + t('streak') + '</span>' });
@@ -1499,7 +1651,12 @@
     if (bump && !calm) { hudCoinsEl.classList.remove('pop'); void hudCoinsEl.offsetWidth; hudCoinsEl.classList.add('pop'); }
   }
   var lastClock = '';
-  function hudClock() { if (!clockEl) return; var s = clockText(); if (s !== lastClock) { lastClock = s; clockEl.querySelector('b').textContent = s; } }
+  var lastSky = '';
+  function hudClock() {
+    if (!clockEl) return; var s = clockText(); if (s !== lastClock) { lastClock = s; clockEl.querySelector('b').textContent = s; }
+    var hr = gameHour(), sky = hr >= 19 || hr < 6 ? 'moon' : 'sun';
+    if (sky !== lastSky) { lastSky = sky; var ic = clockEl.querySelector('svg'); if (ic) ic.outerHTML = ICON[sky]; clockEl.classList.toggle('night', sky === 'moon'); }
+  }
   function liveStreak() { if (!me || !me.last_play) return 0; return me.last_play >= addDays(-1) ? (me.streak || 0) : 0; }
   function currentArea() { var a = 0, i; for (i = 0; i < AREAS.length; i++) if (unlocked(i)) a = i; for (i = 0; i <= a; i++) if (learnedIn(i) < AREAS[i].words.length) return i; return a; }
   function refreshHud() {
@@ -1533,7 +1690,9 @@
     else if (farm.animals.some(animalReady)) { q = t('qCollect'); var ra = herd.filter(function (x) { return animalReady(x.rec); })[0]; tgt = ra ? { type: 'animal', a: ra, x: ra.x, y: ra.y + 6 } : spotOf('barn'); }
     else if (DISHES.some(canCook)) { q = t('qCook'); tgt = spotOf('restaurant'); }
     else if (emptyPlot && hasSeeds) { q = t('qPlant'); tgt = plotOf(emptyPlot); }
+    else if (emptyPlot && isNight()) { q = t('qShopNight'); tgt = spotOf('house'); }
     else if (emptyPlot) { q = t('qShop'); tgt = spotOf('shop'); }
+    else if (isNight() && (dailyDone() || !learned)) { q = t('qSleep'); tgt = spotOf('house'); }
     else {
       var ca = currentArea(), sale = SPOTS.filter(function (s) { return s.type === 'plot' && s.area === ca && farm.owned.indexOf(s.key) < 0; })[0];
       if (sale && coins() >= plotPrice(farm) + 20) { q = t('qBuyPlot'); tgt = sale; }
@@ -1609,7 +1768,26 @@
       })));
     });
   }
+  function openBed() {
+    var ok = dailyDone() || !totalLearned();
+    openPanel(t('aHouse'), clockText(), function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: ok ? t('sleepNote') : t('sleepNo') }));
+      body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;min-height:52px;font-size:1.05rem', text: ok ? '🌙 ' + t('sleepBtn') : t('reviewNow'),
+        onclick: function () { closePanel(); if (ok) goToSleep(); else startDaily(); } }));
+      body.appendChild(h('button', { type: 'button', 'class': 'btn btn-ghost', style: 'width:100%;min-height:46px;margin-top:.6rem', text: t('bSet'), onclick: function () { closePanel(); openSettings(); } }));
+    });
+  }
+  var sleepEl = null;
+  function goToSleep() {
+    if (!sleepEl) { sleepEl = h('div', { 'class': 'sleepfx', 'aria-live': 'polite' }); game.appendChild(sleepEl); }
+    sleepEl.textContent = 'Zzz… ' + t('zzz'); sleepEl.classList.add('on');
+    setTimeout(function () {
+      skipToMorning(); refreshHud(); hudClock();
+      setTimeout(function () { sleepEl.classList.remove('on'); sfx('unlock'); toast(t('morningT', { c: clockText() })); }, 700);
+    }, 1300);
+  }
   function openShop() {
+    if (mode === 'play' && isNight()) { sfx('wrong'); return toast(t('shopShut')); }
     openPanel(t('shopT'), coinSub(), function (body) {
       body.appendChild(h('p', { 'class': 'pn-note', text: t('shopNote') }));
       var upds = [];
@@ -1844,6 +2022,11 @@
       cam.x = player.x; cam.y = player.y;
       overlay.hidden = true; showHud(true); gbtnsEl.hidden = false; lastAct = ''; refreshHud();
       if (standalone && !isFull()) setFullQuiet();   // opened from the Home Screen: fill the screen
+      if (!fresh && farm.seen && Date.now() - farm.seen > 10 * 60000) {
+        var gone = dayAt(cycSec(farm)) - dayAt(cycSec(farm, farm.seen));
+        setTimeout(function () { toast(gone > 0 ? t('awayT', { n: gone }) : t('awayT0')); }, 1500);
+      }
+      farm.seen = Date.now();
       canvas.focus({ preventScroll: true }); setLoad(100);
     }, function () { showMessage(t('errT'), t('errD'), true); });
   }
@@ -2178,7 +2361,7 @@
     if (rows.length) jobs.push(sb.from('word_progress').upsert(rows, { onConflict: 'player_id,word_id' }));
     if (didStats) {
       statsDirty = false; farmDirty = false;
-      farm.worth = worthOf(farm, me.pearls || 0);
+      farm.worth = worthOf(farm, me.pearls || 0); farm.seen = Date.now();
       me.farm = farm;
       jobs.push(sb.from('word_players').update({ pearls: me.pearls || 0, streak: me.streak || 0, last_play: me.last_play || null, farm: farm }).eq('id', pid));
     }
@@ -2196,6 +2379,7 @@
   window.addEventListener('pagehide', flush);
   doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden') flush(); });
   setInterval(function () { if (mode === 'play' && !busy()) refreshHud(); }, 5000);
+  setInterval(function () { if (mode === 'play' && farm && !doc.hidden) { farmDirty = true; flush(); } }, 180000);   // remember when the student was last here
 
   /* ---------- the loading screen ---------- */
   var loaderEl = $('loader'), loadShown = 0, loadTarget = 0;
