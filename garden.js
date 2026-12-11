@@ -26,22 +26,22 @@
     namePh: 'Tên nhân vật', add: 'Bắt đầu chơi', nameL: 'Tên nhân vật', rename: 'Lưu tên', renamed: 'Đã đổi tên thành {name}', nameBad: 'Tên dài từ 1 đến 30 ký tự.',
     full: 'Mỗi tài khoản có tối đa 2 nhân vật.', bFull: 'Phóng to', bFullL: 'Toàn màn hình', bFullOff: 'Thu nhỏ', bFullOffL: 'Thoát toàn màn hình',
     saveErr: 'Chưa lưu được, đang thử lại…', langAria: 'Đổi ngôn ngữ giao diện',
-    bBook: 'Sổ từ', bBoard: 'Bảng tin', bBag: 'Túi đồ', bMap: 'Bản đồ', bReview: 'Ôn từ', bReviewL: 'Ôn từ đến hạn', bSet: 'Cài đặt',
+    bBook: 'Sổ từ', bBoard: 'Bảng tin', bBag: 'Túi đồ', bMap: 'Bản đồ', bReview: 'Ôn tập', bReviewL: 'Ôn tập hôm nay', bSet: 'Cài đặt',
     hintTouch: 'Dùng cần điều khiển ở góc dưới để đi', hintKeys: 'Phím mũi tên hoặc WASD để đi · E để làm',
     aSign: 'Sổ từ vựng', aLocked: 'Khu đang khóa', aBuyPlot: 'Mua ô đất', aPlant: 'Gieo hạt', aGrowing: '{crop} đang lớn', aLeft: 'còn {t}',
     aHarvest: 'Thu hoạch', aShop: 'Shop Hạt Giống', aBarn: 'Chuồng trại', aBoard: 'Bảng Tin', aRest: 'Nhà Hàng', aHouse: 'Nhà của bạn', aTalk: 'Nói chuyện', aCollect: 'Thu {p}', aVisiting: 'Đang thăm',
-    noCoins: 'Chưa đủ xu. Thu hoạch, nấu món ăn hoặc ôn từ để kiếm thêm xu nhé!', noSeeds: 'Túi chưa có hạt giống. Ghé Shop Hạt Giống nhé.',
+    noCoins: 'Chưa đủ xu. Trả lời đúng và thu hoạch để kiếm thêm xu nhé!', noSeeds: 'Túi chưa có hạt giống. Ghé Shop Hạt Giống nhé.',
     bought: 'Đã mua {what}', planted: 'Đã gieo {crop}', harvested: 'Thu hoạch {crop}: +{n} xu, +{k} vào giỏ', penFull: 'Chuồng đã đầy (tối đa 8 con).',
     unlocked: 'Đã mở khóa Khu {n} · {cefr}!', visitOnly: 'Đây là nông trại của bạn khác, bạn chỉ xem thôi nhé.', notReady: '{a} sẽ có {p} sau {t}.',
     zone: 'Khu {n}', bookT: 'Khu {n} · {cefr}', learned: '{n}/{t} từ đã học', reviewDue: 'Ôn từ đến hạn ({n})', noDue: 'Chưa có từ nào đến hạn ôn trong khu này.',
     practise: 'Luyện', showWords: 'Xem từ', hideWords: 'Ẩn từ', due: '{n} đến hạn', sowToLearn: 'Gieo hạt ở khu này để học từ mới',
     tagNew: 'Mới', tagDue: 'Đến hạn', tagGrow: 'Đang nhớ', tagDone: 'Đã thuộc',
-    lockT: 'Khu {n} đang khóa', lockD: 'Học ít nhất {need} từ ở Khu {prev} để mở khu này. Bạn đã học {have}/{need}.',
+    lockT: 'Khu {n} đang khóa', lockD: 'Học ít nhất {need} từ ở Khu {prev}, rồi làm bài kiểm tra 10 từ (đúng từ 8 câu) để mở khu này. Bạn đã học {have}/{need}.',
     shopT: 'Shop Hạt Giống', shopNote: 'Mua hạt bỏ vào túi rồi gieo vào ô đất trống. Hạt rẻ lớn nhanh, hạt đắt lời nhiều.', profit: 'lời +{n}', price: 'giá {n}', buy: 'Mua',
     lockedCrop: 'Mở khi mở khóa Khu {n}',
     barnT: 'Chuồng trại', barnNote: 'Thú nuôi cho sản phẩm sau mỗi khoảng thời gian. Đi tới con vật trong chuồng để thu.', owned: 'Đang nuôi {n}/8', every: 'mỗi {t}', gives: '{p} +{n} xu',
     bagT: 'Túi đồ', bagSeeds: 'Hạt giống', bagCrops: 'Nông sản trong giỏ', bagDishes: 'Món ăn đã nấu', bagEmpty: 'Chưa có gì.', goShop: 'Đến Shop Hạt Giống', goRest: 'Đến Nhà Hàng',
-    sowT: 'Gieo hạt', sowNote: 'Chọn hạt để gieo. Mỗi lần gieo hạt, bạn học 1 từ mới.', plantBtn: 'Gieo', have: 'có {n}',
+    sowT: 'Gieo hạt', sowNote: 'Chọn hạt để gieo. Mỗi lần gieo, bạn học 1 từ mới và trả lời đúng 1 câu kiểm tra nhanh.', plantBtn: 'Gieo', have: 'có {n}',
     newWordT: '+1 Từ mới', plantNow: 'Trồng cây', allLearned: 'Bạn đã học hết từ ở khu này. Cây vẫn lớn bình thường!', plusWord: '+1 từ',
     restT: 'Nhà Hàng', restNote: 'Nấu nông sản thành món ăn rồi bán để được nhiều xu hơn.', basketT: 'Giỏ nông sản', basketEmpty: 'Giỏ đang trống. Thu hoạch cây để có nông sản.',
     readyT: 'Món đã nấu', menuT: 'Thực đơn', cook: 'Nấu', sellN: 'Bán {n}', cooked: 'Đã nấu {dish}', sold: 'Đã bán {n} {dish}: +{c} xu', dishLocked: 'Mở ở Khu {n}',
@@ -50,11 +50,13 @@
     visiting: 'Nông trại của {name}', goHome: 'Về nhà',
     setT: 'Cài đặt', sound: 'Âm thanh', motion: 'Giảm chuyển động',
     how: ['Trên điện thoại: đi bằng cần điều khiển ở góc dưới bên trái, mũi tên vàng chỉ chỗ cần đến. Trên máy tính: phím mũi tên hoặc WASD, hoặc bấm vào ngôi nhà hay ô đất để đi tới.',
-      'Mua hạt ở Shop Hạt Giống. Gieo hạt vào ô đất trống: mỗi lần gieo, bạn học 1 từ mới.',
-      'Cây lớn theo giờ trong game: 1 giờ trong game bằng 1 phút ngoài đời. Cây chín sẽ lấp lánh, chạm để thu hoạch, nhận xu và nông sản.',
-      'Mang nông sản đến Nhà Hàng nấu thành món ăn rồi bán, được nhiều xu hơn.',
-      'Từ đã học đến hạn ôn sau 1, 3, 7, 14… ngày. Bấm “Ôn từ đến hạn” để ôn. Trả lời đúng thì cây lớn nhanh hơn.',
-      'Học đủ 40 từ ở một khu để mở khu tiếp theo: Khu 1 · A1–A2, Khu 2 · B1, Khu 3 · B2, rồi C1 và C2.'],
+      'Gieo hạt: học 1 từ mới, rồi chọn đúng nghĩa của từ đó thì hạt mới được gieo. Biển nhỏ cạnh ô đất ghi từ của ô đó.',
+      'Cây chỉ lớn khi được tưới, mỗi giai đoạn tưới 1 lần: nghe từ của ô đất rồi chọn nghĩa đúng. Để cây khát quá 1 ngày trong game (24 phút ngoài đời) thì cây héo, phải trả lời đúng mới cứu được.',
+      'Thu hoạch: gõ đúng từ của ô đất (gõ từ theo nghĩa, điền vào câu, hoặc nghe rồi gõ). Sai thì 1 phút sau mới thử lại được.',
+      'Xu chỉ đến từ câu trả lời đúng và thu hoạch. Thú nuôi cũng hỏi 1 từ trước khi cho sản phẩm. Nấu nông sản ở Nhà Hàng rồi bán để được nhiều xu hơn.',
+      'Mỗi ngày làm “Ôn tập hôm nay” để giữ chuỗi ngày 🔥. Từ đã học đến hạn ôn sau 1, 3, 7, 14… ngày.',
+      'Mở khu mới: học đủ 40 từ ở khu trước rồi làm bài kiểm tra 10 từ, đúng từ 8 câu trở lên. Khu 1 · A1–A2, Khu 2 · B1, Khu 3 · B2, rồi C1 và C2.',
+      'Bấm “Báo cáo” ở góc trên bên phải để xem kết quả học, chụp màn hình gửi cho giáo viên.'],
     close: 'Đóng', listen: 'Nghe', next: 'Tiếp',
     reviewTitle: 'Ôn từ đến hạn', practiceTitle: 'Luyện từ · {topic}', answeredN: 'Đã trả lời {n}/{t}',
     askMeaning: 'Nghe rồi chọn nghĩa đúng', askWord: 'Từ tiếng Anh nào có nghĩa là', askListen: 'Bạn nghe thấy từ nào?', askSpell: 'Xếp chữ thành từ tiếng Anh',
@@ -65,6 +67,20 @@
     qFirst: 'Đến ô đất trống để gieo hạt và học từ đầu tiên', qShop: 'Ghé Shop Hạt Giống để mua hạt', qPlant: 'Gieo hạt để học từ mới', qHarvest: 'Có cây chín rồi, thu hoạch thôi!',
     qReview: 'Có {n} từ đến hạn ôn', qAnimal: 'Mua một con thú ở chuồng trại', qCollect: 'Thú nuôi có sản phẩm, đi thu nào!', qCook: 'Giỏ có nông sản rồi, đến Nhà Hàng nấu món ăn nhé',
     qBuyPlot: 'Mua thêm ô đất để trồng nhiều hơn', qWait: 'Cây đang lớn. Ôn từ cũ hoặc dạo quanh nông trại nhé', qGo: '(chạm để đi tới)',
+    checkT: 'Kiểm tra nhanh', checkAsk: 'Chọn nghĩa đúng của từ vừa học', checkOk: 'Đúng rồi! Đã gieo hạt. +{n} xu', seeAgain: 'Xem lại thẻ từ',
+    aWater: 'Tưới nước', aRevive: 'Cứu cây héo', waterT: 'Tưới cây', reviveT: 'Cứu cây héo', waterAsk: 'Nghe từ của ô đất rồi chọn nghĩa đúng',
+    watered: 'Đã tưới! Cây lớn tiếp. +{n} xu', revived: 'Cây tươi lại rồi! +{n} xu', tryAgain: 'Thử lại', needWater: 'Cây khát nước',
+    harvT: 'Thu hoạch', askType: 'Gõ từ tiếng Anh có nghĩa là', askFill: 'Gõ từ còn thiếu trong câu', askHear: 'Nghe rồi gõ lại từ bạn nghe thấy',
+    checkBtn: 'Kiểm tra', typePh: 'Gõ từ tiếng Anh…', pattern: 'Gợi ý: {p}', harvOk: 'Đúng rồi! Thu hoạch +{n} xu', harvNo: 'Chưa thu hoạch được. 1 phút nữa thử lại nhé.',
+    harvWait: 'Thử lại sau {t}', harvLock: 'Cây chưa thu hoạch được, thử lại sau {t}.',
+    animalOk: 'Đúng rồi! +{n} xu', needWords: 'Gieo hạt học từ trước đã nhé!',
+    testT: 'Bài kiểm tra mở Khu {n}', testReady: 'Bạn đã học đủ từ! Làm bài kiểm tra 10 từ của Khu {prev}, đúng từ 8 câu trở lên là mở được Khu {n}.', testBtn: 'Làm bài kiểm tra 10 từ',
+    testPassT: 'Đạt {r}/10! Đã mở Khu {n}', testFailT: 'Được {r}/10', testPassD: 'Giỏi lắm! Khu mới đã mở, gieo hạt để học từ mới nhé.', testFailD: 'Cần ít nhất 8 câu đúng. Ôn lại các từ rồi thử lại nhé.',
+    qTest: 'Khu {n} sẵn sàng: làm bài kiểm tra 10 từ', qStart: '(chạm để bắt đầu)', qWater: 'Cây khát nước, tưới cây nào!', qWilt: 'Có cây bị héo! Trả lời đúng để cứu cây', qDaily: 'Ôn tập hôm nay: {n} từ để giữ chuỗi ngày',
+    dailyT: 'Ôn tập hôm nay', dailyDoneT: 'Xong ôn tập hôm nay!', dailyDoneD: 'Đúng {r}/{n} từ ngay lần đầu. Chuỗi ngày: {s} 🔥', dailyAgain: 'Hôm nay đã ôn xong. Mai quay lại để giữ chuỗi ngày nhé!',
+    bReport: 'Báo cáo', bReportL: 'Báo cáo học tập cho giáo viên', reportT: 'Báo cáo học tập', reportSub: 'Nông trại từ vựng Pollan', rName: 'Học sinh', rDate: 'Ngày',
+    rZone: 'Đang học', rWords: 'Từ đã học', rAcc: 'Độ chính xác', rStreak: 'Chuỗi ngày', rSure: 'Đã thuộc', rAnswers: '{r}/{n} câu đúng', rNoAcc: 'chưa có câu trả lời',
+    rMissed: '10 từ hay sai nhất', rNoMiss: 'Chưa có từ nào trả lời sai. Giỏi lắm!', rTimes: 'sai {n} lần', rShot: 'Chụp màn hình báo cáo này và gửi cho giáo viên.',
     min: '{n} phút', hr: '{n} giờ', hrmin: '{h} giờ {m} phút', labelShop: 'Shop Hạt Giống', labelBarn: 'Chuồng', labelBoard: 'Bảng Tin', labelHouse: 'Nhà', labelRest: 'Nhà Hàng'
   };
   var EN = {
@@ -78,22 +94,22 @@
     namePh: 'Character name', add: 'Start playing', nameL: 'Character name', rename: 'Save name', renamed: 'Name changed to {name}', nameBad: 'The name must be 1 to 30 characters.',
     full: 'An account can have up to 2 characters.', bFull: 'Full', bFullL: 'Full screen', bFullOff: 'Exit', bFullOffL: 'Exit full screen',
     saveErr: 'Not saved yet, trying again…', langAria: 'Change the interface language',
-    bBook: 'Words', bBoard: 'Board', bBag: 'Bag', bMap: 'Map', bReview: 'Review', bReviewL: 'Review due words', bSet: 'Settings',
+    bBook: 'Words', bBoard: 'Board', bBag: 'Bag', bMap: 'Map', bReview: 'Review', bReviewL: 'Today\'s review', bSet: 'Settings',
     hintTouch: 'Use the joystick at the bottom to walk', hintKeys: 'Arrow keys or WASD to walk · E to act',
     aSign: 'Word book', aLocked: 'Area locked', aBuyPlot: 'Buy this plot', aPlant: 'Sow seeds', aGrowing: '{crop} growing', aLeft: '{t} left',
     aHarvest: 'Harvest', aShop: 'Seed shop', aBarn: 'Barn', aBoard: 'Notice board', aRest: 'Restaurant', aHouse: 'Your house', aTalk: 'Talk', aCollect: 'Collect {p}', aVisiting: 'Visiting',
-    noCoins: 'Not enough coins. Harvest, cook or review words to earn more!', noSeeds: 'Your bag has no seeds. Visit the seed shop.',
+    noCoins: 'Not enough coins. Answer words correctly and harvest to earn more!', noSeeds: 'Your bag has no seeds. Visit the seed shop.',
     bought: 'Bought {what}', planted: 'Sowed {crop}', harvested: 'Harvested {crop}: +{n} coins, +{k} in the basket', penFull: 'The pen is full (8 animals max).',
     unlocked: 'Area {n} · {cefr} unlocked!', visitOnly: 'This is someone else\'s farm. You can only look.', notReady: 'The {a} will have {p} in {t}.',
     zone: 'Area {n}', bookT: 'Area {n} · {cefr}', learned: '{n}/{t} words learnt', reviewDue: 'Review due words ({n})', noDue: 'No words are due for review in this area.',
     practise: 'Practise', showWords: 'Show words', hideWords: 'Hide words', due: '{n} due', sowToLearn: 'Sow seeds in this area to learn new words',
     tagNew: 'New', tagDue: 'Due', tagGrow: 'Learning', tagDone: 'Learnt',
-    lockT: 'Area {n} is locked', lockD: 'Learn at least {need} words in Area {prev} to open this area. You have learnt {have}/{need}.',
+    lockT: 'Area {n} is locked', lockD: 'Learn at least {need} words in Area {prev}, then pass a 10-word test (8 or more correct) to open this area. You have learnt {have}/{need}.',
     shopT: 'Seed shop', shopNote: 'Buy seeds for your bag, then sow them in an empty plot. Cheap seeds grow fast, dear ones earn more.', profit: 'profit +{n}', price: 'price {n}', buy: 'Buy',
     lockedCrop: 'Opens with Area {n}',
     barnT: 'Barn', barnNote: 'Animals give something every so often. Walk up to an animal in the pen to collect it.', owned: '{n}/8 animals', every: 'every {t}', gives: '{p} +{n} coins',
     bagT: 'Bag', bagSeeds: 'Seeds', bagCrops: 'Crops in the basket', bagDishes: 'Cooked dishes', bagEmpty: 'Nothing yet.', goShop: 'Go to the seed shop', goRest: 'Go to the restaurant',
-    sowT: 'Sow seeds', sowNote: 'Choose seeds to sow. Every time you sow, you learn 1 new word.', plantBtn: 'Sow', have: '{n} in bag',
+    sowT: 'Sow seeds', sowNote: 'Choose seeds to sow. Every time you sow, you learn 1 new word and answer a quick check.', plantBtn: 'Sow', have: '{n} in bag',
     newWordT: '+1 New word', plantNow: 'Plant', allLearned: 'You have learnt every word in this area. Your crop grows as usual!', plusWord: '+1 word',
     restT: 'Restaurant', restNote: 'Cook your crops into dishes, then sell them for more coins.', basketT: 'Crop basket', basketEmpty: 'The basket is empty. Harvest crops to fill it.',
     readyT: 'Ready to sell', menuT: 'Menu', cook: 'Cook', sellN: 'Sell {n}', cooked: 'Cooked {dish}', sold: 'Sold {n} {dish}: +{c} coins', dishLocked: 'Opens with Area {n}',
@@ -102,11 +118,13 @@
     visiting: '{name}\'s farm', goHome: 'Go home',
     setT: 'Settings', sound: 'Sound', motion: 'Reduce motion',
     how: ['On a phone: walk with the joystick in the bottom-left corner; the yellow arrow shows where to go. On a computer: arrow keys or WASD, or click a building or a plot to walk there.',
-      'Buy seeds at the seed shop. Sow them in an empty plot: every time you sow, you learn 1 new word.',
-      'Crops grow in game hours: 1 game hour is 1 real minute. Ripe crops sparkle: tap them to harvest coins and crops.',
-      'Take your crops to the restaurant, cook them into dishes and sell them for more coins.',
-      'Learnt words come back for review after 1, 3, 7, 14… days. Tap “Review due words”. Correct answers make your crops grow faster.',
-      'Learn 40 words in an area to open the next one: Area 1 · A1–A2, Area 2 · B1, Area 3 · B2, then C1 and C2.'],
+      'Sowing: learn 1 new word, then choose its meaning correctly before the seeds go in. A little sign next to each plot shows its word.',
+      'Crops only grow while watered, once per growth stage: listen to the plot\'s word and choose its meaning. Leave a crop thirsty for 1 game day (24 real minutes) and it wilts until you answer its word.',
+      'Harvesting: type the plot\'s word (from its meaning, into its example sentence, or from what you hear). Wrong means waiting 1 minute before trying again.',
+      'Coins come only from correct answers and harvests. Animals ask a word too before they give you something. Cook crops at the restaurant and sell the dishes for more.',
+      'Do “Today\'s review” every day to keep your streak 🔥. Learnt words come back after 1, 3, 7, 14… days.',
+      'A new area opens when you have learnt 40 words in the area before and pass a 10-word test with 8 or more correct. Area 1 · A1–A2, Area 2 · B1, Area 3 · B2, then C1 and C2.',
+      'Tap “Report” (top right) to see your results and send a screenshot to your teacher.'],
     close: 'Close', listen: 'Listen', next: 'Next',
     reviewTitle: 'Due words review', practiceTitle: 'Practice · {topic}', answeredN: 'Answered {n}/{t}',
     askMeaning: 'Listen, then choose the meaning', askWord: 'Which English word means', askListen: 'Which word do you hear?', askSpell: 'Put the letters in order',
@@ -117,6 +135,20 @@
     qFirst: 'Go to an empty plot to sow seeds and learn your first word', qShop: 'Visit the seed shop to buy seeds', qPlant: 'Sow seeds to learn new words', qHarvest: 'Crops are ripe, time to harvest!',
     qReview: '{n} words are due for review', qAnimal: 'Buy an animal at the barn', qCollect: 'Your animals have something for you!', qCook: 'You have crops: cook a dish at the restaurant',
     qBuyPlot: 'Buy another plot to grow more', qWait: 'Your crops are growing. Review old words or walk around the farm', qGo: '(tap to go there)',
+    checkT: 'Quick check', checkAsk: 'Choose the meaning of the word you just learnt', checkOk: 'Correct! Seeds sown. +{n} coins', seeAgain: 'See the word card again',
+    aWater: 'Water', aRevive: 'Save the wilted crop', waterT: 'Watering', reviveT: 'Save the wilted crop', waterAsk: 'Listen to this plot\'s word, then choose its meaning',
+    watered: 'Watered! The crop keeps growing. +{n} coins', revived: 'The crop is fresh again! +{n} coins', tryAgain: 'Try again', needWater: 'Needs water',
+    harvT: 'Harvest', askType: 'Type the English word for', askFill: 'Type the missing word', askHear: 'Listen, then type the word you hear',
+    checkBtn: 'Check', typePh: 'Type the English word…', pattern: 'Hint: {p}', harvOk: 'Correct! Harvest +{n} coins', harvNo: 'No harvest yet. Try again in 1 minute.',
+    harvWait: 'Try again in {t}', harvLock: 'Not ready to harvest yet, try again in {t}.',
+    animalOk: 'Correct! +{n} coins', needWords: 'Sow some seeds and learn a word first!',
+    testT: 'Test to open Area {n}', testReady: 'You have learnt enough words! Take a 10-word test on Area {prev}: 8 or more correct opens Area {n}.', testBtn: 'Take the 10-word test',
+    testPassT: '{r}/10, passed! Area {n} is open', testFailT: '{r}/10', testPassD: 'Well done! Sow seeds in the new area to learn new words.', testFailD: 'You need at least 8 correct. Review the words and try again.',
+    qTest: 'Area {n} is ready: take the 10-word test', qStart: '(tap to start)', qWater: 'Your crop is thirsty: water it!', qWilt: 'A crop has wilted! Answer its word to save it', qDaily: 'Today\'s review: {n} words to keep your streak',
+    dailyT: 'Today\'s review', dailyDoneT: 'Today\'s review is done!', dailyDoneD: '{r}/{n} right first time. Streak: {s} 🔥', dailyAgain: 'You finished today\'s review. Come back tomorrow to keep your streak!',
+    bReport: 'Report', bReportL: 'Learning report for the teacher', reportT: 'Learning report', reportSub: 'Pollan word farm', rName: 'Student', rDate: 'Date',
+    rZone: 'Level', rWords: 'Words learnt', rAcc: 'Accuracy', rStreak: 'Day streak', rSure: 'Known well', rAnswers: '{r}/{n} correct', rNoAcc: 'no answers yet',
+    rMissed: 'The 10 most-missed words', rNoMiss: 'No wrong answers yet. Great work!', rTimes: 'missed {n}×', rShot: 'Take a screenshot of this report and send it to your teacher.',
     min: '{n} min', hr: '{n} h', hrmin: '{h} h {m} min', labelShop: 'Seed shop', labelBarn: 'Barn', labelBoard: 'Notice board', labelHouse: 'Home', labelRest: 'Restaurant'
   };
   var EN_STATIC = {
@@ -202,6 +234,7 @@
   function today() { return dayStr(new Date()); }
   function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return dayStr(d); }
   function fmtNum(n) { return Math.round(n).toLocaleString(lang === 'en' ? 'en-US' : 'de-DE'); }
+  function secs(ms) { var x = Math.max(1, Math.ceil(ms / 1000)); return Math.floor(x / 60) + ':' + pad(x % 60); }
   function fmtDur(ms) {   // game time: 1 real second is 1 game minute
     var m = Math.max(1, Math.ceil(ms / 1000));
     if (m < 60) return t('min', { n: m });
@@ -222,6 +255,7 @@
     shrink: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
     clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#FFF3C4" stroke="#B37A00" stroke-width="1.6"/><path d="M12 7v5l3.5 2" fill="none" stroke="#7A5200" stroke-width="1.8" stroke-linecap="round"/></svg>',
     sprout: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/></svg>',
+    report: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v3H8z"/><path d="M8 5.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-2"/><path d="M8.5 15.5v2M12 12.5v5M15.5 10v7.5"/></svg>',
     can: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h10v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M15 12l5-4M8 10V7a2 2 0 0 1 4 0v3"/></svg>'
   };
   function iconImg(canvas, size) { var im = new Image(); im.src = canvas.toDataURL(); im.alt = ''; im.width = im.height = size || 44; if (size) im.style.cssText = 'width:' + size + 'px;height:' + size + 'px'; return im; }
@@ -380,8 +414,28 @@
   function productName(a) { return lang === 'en' ? a.pen : a.pvi + ' (' + a.pen + ')'; }
   function canCook(d) { return isOpen(d) && Object.keys(d.need).every(function (k) { return (farm.basket[k] || 0) >= d.need[k]; }); }
   var FREE_PLOTS = 4, MAX_ANIMALS = 8, START_COINS = 1500, YIELD = 2, BOOST = 20;
+  /* learning is required: a crop grows one stage per watering (3 stages), a crop left dry for a game day wilts,
+     a wrong harvest answer locks the crop for a minute; coins come only from correct answers and harvests */
+  var STAGES = 3, GAME_DAY = 24 * 60000, LOCK_MS = 60000, COIN_CHECK = 2, COIN_WATER = 2;
+  function stageLen(def) { return def.min * 60000 / STAGES; }
+  function cropInfo(cr, now) {
+    var def = cropDef(cr.c), L = stageLen(def);
+    if (cr.s == null) {   // the demo farm (and crops sown before watering existed) just grow
+      var fr = (now - (cr.t || 0)) / (def.min * 60000);
+      return fr >= 1 ? { s: STAGES, def: def } : { s: Math.max(0, Math.floor(fr * STAGES)), ws: 1, left: def.min * 60000 * (1 - fr), def: def };
+    }
+    var st0 = Math.min(STAGES, cr.s), ws = cr.ws || 0, dry = cr.dry || 0, wl = !!cr.wl;
+    if (st0 < STAGES && ws && now - ws >= L) { st0++; dry = ws + L; ws = 0; }
+    if (st0 < STAGES && !ws && !wl && dry && now - dry >= GAME_DAY) wl = true;
+    return { s: st0, ws: ws, dry: dry, wl: wl, left: ws ? ws + L - now : 0, def: def };
+  }
+  function settleCrop(cr) {   // write the worked-out state back before changing a crop
+    if (cr.s == null) return;
+    var i = cropInfo(cr, Date.now());
+    cr.s = i.s; cr.ws = i.ws; cr.dry = i.dry; cr.wl = i.wl;
+  }
   function plotPrice(f) { return 100 + 25 * Math.max(0, (f.owned || []).length - FREE_PLOTS); }
-  function newFarm() { return { v: 2, start: Date.now(), owned: ['0-0', '0-1', '0-2', '0-3'], crops: {}, bag: { radish: 4 }, basket: {}, dishes: {}, rest: 0, animals: [], worth: 0 }; }
+  function newFarm() { return { v: 2, start: Date.now(), owned: ['0-0', '0-1', '0-2', '0-3'], crops: {}, bag: { radish: 4 }, basket: {}, dishes: {}, rest: 0, animals: [], worth: 0, acc: { r: 0, n: 0 }, hq: 0 }; }
   function counts(o) {
     var out = {};
     if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { var n = Math.floor(+o[k]) || 0, k2 = OLD_CROP[k] || k; if (n > 0) out[k2] = Math.min(9999, (out[k2] || 0) + n); });
@@ -409,6 +463,11 @@
     f.bag = counts(f.bag); f.basket = counts(f.basket); f.dishes = counts(f.dishes);
     f.rest = Math.max(0, Math.floor(+f.rest) || 0); f.start = +f.start || Date.now();
     f.animals = Array.isArray(f.animals) ? f.animals.slice(0, MAX_ANIMALS) : [];
+    if (f.zt && typeof f.zt === 'object') { var zt = {}; Object.keys(f.zt).forEach(function (k) { if (/^[1-4]$/.test(k) && f.zt[k]) zt[k] = 1; }); f.zt = zt; } else delete f.zt;
+    f.acc = f.acc && typeof f.acc === 'object' ? { r: Math.max(0, Math.floor(+f.acc.r) || 0), n: Math.max(0, Math.floor(+f.acc.n) || 0) } : { r: 0, n: 0 };
+    if (f.acc.r > f.acc.n) f.acc.r = f.acc.n;
+    f.hq = Math.max(0, Math.floor(+f.hq) || 0);
+    if (typeof f.dr !== 'string') delete f.dr;
     return f;
   }
   function worthOf(f, c) {
@@ -429,7 +488,13 @@
   function st(w) { return prog[w.id] || null; }
   function isDue(p) { return !!p && p.due_on <= today(); }
   function learnedIn(ai, pg) { pg = pg || prog; var n = 0; AREAS[ai].words.forEach(function (w) { if (pg[w.id]) n++; }); return n; }
-  function unlocked(ai, pg) { return ai === 0 || learnedIn(ai - 1, pg) >= need(ai - 1); }
+  /* a new area opens after a 10-word test on the area before it (farm.zt); farms from before the test use the old rule */
+  function oldUnlocked(ai, pg) { return ai === 0 || learnedIn(ai - 1, pg) >= need(ai - 1); }
+  function unlocked(ai, f, pg) { if (ai === 0) return true; f = f || cur().farm; return f && f.zt ? !!f.zt[ai] : oldUnlocked(ai, pg); }
+  function canTest(ai) { return ai > 0 && ai < AREAS.length && !!farm && !unlocked(ai, farm) && unlocked(ai - 1, farm) && learnedIn(ai - 1) >= need(ai - 1); }
+  function learnedWords(ai) { return (ai == null ? ALL : AREAS[ai].words).filter(function (w) { return !!st(w); }); }
+  function pickWord(ai) { var l = learnedWords(ai); if (!l.length) l = learnedWords(); return l.length ? l[Math.floor(Math.random() * l.length)] : null; }
+  function quizWord() { var d = dueAll().slice(0, 6); if (d.length) return d[Math.floor(Math.random() * d.length)]; return pickWord(); }
   function dueIn(ai) { return AREAS[ai].words.filter(function (w) { return isDue(st(w)); }); }
   function dueAll() { return ALL.filter(function (w) { return isDue(st(w)); }).sort(function (a, b) { return st(a).due_on < st(b).due_on ? -1 : st(a).due_on > st(b).due_on ? 1 : 0; }); }
   function totalLearned() { return Object.keys(prog).length; }
@@ -438,7 +503,7 @@
 
   /* a demo farm shown behind the log-in card */
   var DEMO = (function () {
-    var f = { v: 2, start: Date.now() - 300000, owned: [], crops: {}, bag: {}, basket: {}, dishes: {}, animals: [] }, pg = {}, now = Date.now();
+    var f = { v: 2, start: Date.now() - 300000, owned: [], crops: {}, bag: {}, basket: {}, dishes: {}, animals: [], zt: { 1: 1, 2: 1 } }, pg = {}, now = Date.now();
     for (var a = 0; a < 3; a++) for (var i = 0; i < 16; i++) {
       if (a === 2 && i > 7) continue;
       f.owned.push(a + '-' + i);
@@ -669,12 +734,15 @@
   /* plot status for the farm being shown */
   function plotState(sp) {
     var c = cur(), f = c.farm;
-    if (!unlocked(sp.area, c.prog)) return { s: 'locked' };
+    if (!unlocked(sp.area, f, c.prog)) return { s: 'locked' };
     if ((f.owned || []).indexOf(sp.key) < 0) return { s: 'forsale' };
     var cr = f.crops && f.crops[sp.key];
     if (!cr) return { s: 'empty' };
-    var def = cropDef(cr.c), total = def.min * 60000, el = Date.now() - (cr.t || 0), fr = el / total;
-    return { s: fr >= 1 ? 'ripe' : 'growing', crop: def, stage: fr >= 1 ? 3 : fr < .25 ? 0 : fr < .6 ? 1 : 2, left: total - el };
+    var now = Date.now(), i = cropInfo(cr, now), def = i.def, w = (cr.w && WORD[cr.w]) || null;
+    if (i.s >= STAGES) return { s: 'ripe', crop: def, stage: 3, word: w, lock: cr.hl && cr.hl > now ? cr.hl - now : 0 };
+    if (i.wl) return { s: 'wilted', crop: def, stage: i.s, word: w };
+    if (i.ws) return { s: 'growing', crop: def, stage: i.s, left: i.left, word: w };
+    return { s: 'thirsty', crop: def, stage: i.s, word: w };
   }
 
   /* ---------- walking: collision, keyboard, joystick, tap-to-go with path finding ---------- */
@@ -775,8 +843,11 @@
         if (ps.s === 'locked') return { label: t('aLocked'), sub: t('zone', { n: it.area + 1 }) + ' · ' + AREAS[it.area].cefr };
         if (ps.s === 'forsale') return { label: t('aBuyPlot'), sub: plotPrice(farm) + ' ' + t('coins') };
         if (ps.s === 'empty') return { label: t('aPlant'), sub: t('plusWord') };
-        if (ps.s === 'ripe') return { label: t('aHarvest'), sub: cropName(ps.crop) + ' +' + ps.crop.sell };
-        return { label: t('aGrowing', { crop: cropName(ps.crop) }), sub: t('aLeft', { t: fmtDur(ps.left) }), idle: true };
+        var wd = ps.word ? ps.word.en : '';
+        if (ps.s === 'ripe') return ps.lock ? { label: t('harvWait', { t: secs(ps.lock) }), sub: cropName(ps.crop), idle: true } : { label: t('aHarvest'), sub: cropName(ps.crop) + ' +' + ps.crop.sell };
+        if (ps.s === 'wilted') return { label: t('aRevive'), sub: wd };
+        if (ps.s === 'thirsty') return { label: t('aWater'), sub: wd };
+        return { label: t('aGrowing', { crop: cropName(ps.crop) }), sub: t('aLeft', { t: fmtDur(ps.left) }) + (wd ? ' · ' + wd : ''), idle: true };
       case 'shop': return { label: t('aShop') };
       case 'barn': return { label: t('aBarn') };
       case 'board': return { label: t('aBoard') };
@@ -806,7 +877,8 @@
         if (ps.s === 'locked') return openBook(it.area);
         if (ps.s === 'forsale') return buyPlot(it);
         if (ps.s === 'empty') return openSow(it);
-        if (ps.s === 'ripe') return harvest(it, ps.crop);
+        if (ps.s === 'ripe') return ps.lock ? toast(t('harvLock', { t: secs(ps.lock) })) : askHarvest(it);
+        if (ps.s === 'thirsty' || ps.s === 'wilted') return askWater(it);
         return toast(t('aGrowing', { crop: cropName(ps.crop) }) + ' · ' + t('aLeft', { t: fmtDur(ps.left) }));
     }
   }
@@ -818,12 +890,14 @@
     farm.owned.push(it.key); addCoins(-price); sfx('buy'); pop(it.key); floatAt(it.x, it.y - 18, '-' + price, '#FFE08A');
     toast(t('bought', { what: lang === 'en' ? 'a plot' : 'ô đất' }));
   }
-  function plant(it, cropId) {
-    if (!(farm.bag[cropId] > 0) || farm.crops[it.key]) return;
+  function plant(it, cropId, w) {
+    if (!(farm.bag[cropId] > 0) || farm.crops[it.key]) return false;
     farm.bag[cropId]--; if (!farm.bag[cropId]) delete farm.bag[cropId];
-    farm.crops[it.key] = { c: cropId, t: Date.now() };
+    var now = Date.now();
+    farm.crops[it.key] = { c: cropId, t: now, w: w ? w.id : null, s: 0, ws: now, dry: 0 };   // sowing waters the first stage
     queueFarm(); sfx('plant'); pop(it.key);
     toast(t('planted', { crop: cropName(cropDef(cropId)) }));
+    return true;
   }
   /* sowing is how new words are learnt: one new word from the plot's area for every seed */
   function openSow(it) {
@@ -838,22 +912,88 @@
     });
   }
   function nextWord(ai) { return AREAS[ai].words.filter(function (w) { return !st(w); })[0] || null; }
+  /* sowing: the "+1 Từ mới" card, then a quick check (choose the meaning); wrong shows the card again */
   function sow(it, cropId) {
-    var w = nextWord(it.area);
-    if (!w) { plant(it, cropId); toast(t('allLearned')); return; }
-    wordCard(w, function () {
-      var before = AREAS.map(function (a, i) { return unlocked(i); });
-      prog[w.id] = { word_id: w.id, box: 1, due_on: addDays(1), learned_on: today(), wrong: 0 };
-      queueSave(w.id); touchStreak(); statsDirty = true;
-      plant(it, cropId);
-      floatAt(it.x, it.y - 30, t('plusWord'), '#C8F1FF');
-      announceUnlocks(before);
-    });
+    var w = nextWord(it.area), misses = 0;
+    if (!w) { plant(it, cropId, pickWord(it.area)); toast(t('allLearned')); return; }
+    wordCard(w, check);
+    function check() {
+      oneChoice(t('checkT'), w, t('checkAsk'), [h('p', { 'class': 'prompt' }, [w.en, ' ', speakBtn(w.en)])], 'vi', function (ok, fb) {
+        countAnswer(ok);
+        if (!ok) {
+          misses++; sfx('wrong');
+          fb.appendChild(h('p', { 'class': 'feedback no' }, [t('wrong'), h('small', { text: t('answer', { en: w.en, vi: w.vi }) })]));
+          fb.appendChild(h('div', { 'class': 'next-row' }, [h('button', { type: 'button', 'class': 'btn btn-primary', text: t('seeAgain'), onclick: function () { wordCard(w, check); } })]));
+          focusBtn(fb); return;
+        }
+        sfx('right'); fb.appendChild(h('p', { 'class': 'feedback ok', text: t('checkOk', { n: COIN_CHECK }) }));
+        later(function () {
+          backToFarm();
+          if (!plant(it, cropId, w)) return;
+          prog[w.id] = { word_id: w.id, box: 1, due_on: addDays(1), learned_on: today(), wrong: misses };
+          queueSave(w.id); addCoins(COIN_CHECK);
+          floatAt(it.x, it.y - 30, t('plusWord'), '#C8F1FF'); refreshHud();
+        });
+      });
+    }
   }
-  function announceUnlocks(before) {
-    AREAS.forEach(function (a, i) { if (!before[i] && unlocked(i)) { sfx('unlock'); shake(.3); toast(t('unlocked', { n: i + 1, cefr: a.cefr })); } });
+  /* watering: listen to the plot's word and choose its meaning; it also saves a wilted crop */
+  function askWater(it) {
+    var cr = farm.crops[it.key]; if (!cr) return;
+    settleCrop(cr);
+    var w = (cr.w && WORD[cr.w]) || pickWord(it.area), wilted = !!cr.wl;
+    if (!w) return toast(t('needWords'));
+    if (!cr.w) cr.w = w.id;
+    warm([w]);
+    var prompt = canSpeak ? [h('button', { type: 'button', 'class': 'speak big', 'aria-label': t('playAgain'), html: ICON.speak, onclick: function () { speak(w.en); } })] : [h('p', { 'class': 'prompt', text: w.en })];
+    oneChoice(wilted ? t('reviveT') : t('waterT'), w, t('waterAsk'), prompt, 'vi', function (ok, fb) {
+      noteAnswer(w, ok);
+      if (!ok) { wrongBox(fb, w, function () { askWater(it); }); return; }
+      sfx('right'); fb.appendChild(h('p', { 'class': 'feedback ok' }, [t(wilted ? 'revived' : 'watered', { n: COIN_WATER }), h('small', { text: w.en + ' – ' + w.vi })]));
+      later(function () {
+        backToFarm();
+        var c2 = farm.crops[it.key]; if (!c2) return;
+        settleCrop(c2); if (c2.s >= STAGES) return;
+        c2.ws = Date.now(); c2.wl = false; c2.dry = 0;
+        addCoins(COIN_WATER); pop(it.key); sfx('plant'); floatAt(it.x, it.y - 20, '+' + COIN_WATER, '#BFE3FF');
+      });
+    });
+    speak(w.en);
+  }
+  /* harvesting: a harder question on the plot's word, taking turns: type it from the meaning, fill it into the
+     example sentence, or type what you hear; a wrong answer locks the crop for a minute */
+  function fillable(w) { return !!w.ex && w.ex.toLowerCase().indexOf(w.en.toLowerCase()) >= 0; }
+  function blanked(w) { var i = w.ex.toLowerCase().indexOf(w.en.toLowerCase()); return w.ex.slice(0, i) + '______' + w.ex.slice(i + w.en.length); }
+  function askHarvest(it) {
+    var cr = farm.crops[it.key]; if (!cr) return;
+    var def = cropDef(cr.c), w = (cr.w && WORD[cr.w]) || pickWord(it.area);
+    if (!w) return harvest(it, def);
+    if (!cr.w) cr.w = w.id;
+    var order = ['type', 'fill', 'hear'], k = 'type';
+    farm.hq = farm.hq || 0;
+    for (var i = 0; i < 3; i++) { var k2 = order[(farm.hq + i) % 3]; if (k2 === 'type' || (k2 === 'fill' && fillable(w)) || (k2 === 'hear' && canSpeak)) { k = k2; break; } }
+    farm.hq++;
+    var ask, prompt;
+    if (k === 'fill') { ask = t('askFill'); prompt = [h('p', { 'class': 'fill-ex', text: blanked(w) }), w.exVi ? h('p', { 'class': 'ex-vi', text: w.exVi }) : null]; }
+    else if (k === 'hear') { ask = t('askHear'); prompt = [h('button', { type: 'button', 'class': 'speak big', 'aria-label': t('playAgain'), html: ICON.speak, onclick: function () { speak(w.en); } })]; warm([w]); }
+    else { ask = t('askType'); prompt = [h('p', { 'class': 'prompt', text: '“' + w.vi + '”' })]; }
+    oneTyped(t('harvT') + ' · ' + cropName(def), w, ask, prompt, function (ok, fb) {
+      noteAnswer(w, ok);
+      if (!ok) {
+        var c2 = farm.crops[it.key]; if (c2) { c2.hl = Date.now() + LOCK_MS; queueFarm(); }
+        sfx('wrong');
+        fb.appendChild(h('p', { 'class': 'feedback no' }, [t('harvNo'), h('small', { text: t('answer', { en: w.en, vi: w.vi }) })]));
+        fb.appendChild(h('div', { 'class': 'next-row' }, [h('button', { type: 'button', 'class': 'btn btn-primary', text: t('back'), onclick: backToFarm })]));
+        speak(w.en); focusBtn(fb); return;
+      }
+      sfx('right'); speak(w.en);
+      fb.appendChild(h('p', { 'class': 'feedback ok' }, [t('harvOk', { n: def.sell }), h('small', { text: w.en + ' – ' + w.vi })]));
+      later(function () { backToFarm(); if (farm.crops[it.key]) harvest(it, def); }, 1200);
+    });
+    if (k === 'hear') speak(w.en);
   }
   function harvest(it, def) {
+    if (!farm.crops[it.key]) return;
     delete farm.crops[it.key];
     farm.basket[def.id] = (farm.basket[def.id] || 0) + YIELD;
     addCoins(def.sell); sfx('harvest'); pop(it.key); shake(.18);
@@ -863,7 +1003,19 @@
   function collect(a) {
     var def = animalDef(a.k);
     if (!animalReady(a.rec)) return toast(t('notReady', { a: lang === 'en' ? def.en : def.vi, p: productName(def), t: fmtDur(def.min * 60000 - (Date.now() - a.rec.t)) }));
-    a.rec.t = Date.now(); addCoins(def.val); sfx('coin'); floatAt(a.x, a.y - 20, '+' + def.val, '#FFE08A');
+    var w = quizWord();
+    if (!w) { sfx('wrong'); return toast(t('needWords')); }
+    warm([w]);
+    oneChoice(t('aCollect', { p: productName(def) }), w, t('askMeaning'), [h('p', { 'class': 'prompt' }, [w.en, ' ', speakBtn(w.en)])], 'vi', function (ok, fb) {
+      noteAnswer(w, ok);
+      if (!ok) { wrongBox(fb, w, function () { collect(a); }); return; }
+      sfx('right'); fb.appendChild(h('p', { 'class': 'feedback ok', text: t('animalOk', { n: def.val }) }));
+      later(function () {
+        backToFarm(); if (!animalReady(a.rec)) return;
+        a.rec.t = Date.now(); addCoins(def.val); sfx('coin'); floatAt(a.x, a.y - 20, '+' + def.val, '#FFE08A');
+      });
+    });
+    speak(w.en);
   }
   function buyAnimal(def) {
     if (farm.animals.length >= MAX_ANIMALS) { sfx('wrong'); return toast(t('penFull')); }
@@ -973,8 +1125,14 @@
       var ps = plotState(s), pt = pops[s.key], sc = 1;
       if (pt && nowp - pt < 320 && !calm) { var u = (nowp - pt) / 320; sc = 1 + .22 * Math.sin(u * Math.PI) * (1 - u); }
       if (sc !== 1) { ctx.save(); ctx.translate(s.x, p.y + p.h / 2); ctx.scale(sc, sc); ctx.translate(-s.x, -(p.y + p.h / 2)); }
-      A.drawPlot(ctx, p, ps.s === 'locked' ? 'locked' : ps.s === 'forsale' ? 'forsale' : 'soil');
-      if (ps.crop) A.drawCrop(ctx, ps.crop.id, ps.stage, p.x, p.y);
+      A.drawPlot(ctx, p, ps.s === 'locked' ? 'locked' : ps.s === 'forsale' ? 'forsale' : ps.s === 'growing' || ps.s === 'ripe' ? 'wet' : 'soil');
+      if (ps.crop) A.drawCrop(ctx, ps.crop.id, ps.stage, p.x, p.y, ps.s === 'wilted');
+      if (ps.s === 'thirsty' || ps.s === 'wilted') {   // a little bubble: a blue drop (thirsty) or a red "!" (wilted)
+        var dbx = p.x + p.w - 6, dby = Math.round(p.y - 9 - (calm ? 0 : Math.abs(Math.sin(clock * 3 + s.i)) * 2));
+        A.rect(ctx, dbx - 4, dby, 9, 9, '#FFFFFF'); A.rect(ctx, dbx - 1, dby + 9, 2, 2, '#FFFFFF');
+        if (ps.s === 'thirsty') { A.rect(ctx, dbx, dby + 2, 1, 1, '#2F8CD8'); A.rect(ctx, dbx - 1, dby + 3, 3, 2, '#2F8CD8'); A.rect(ctx, dbx - 2, dby + 5, 5, 2, '#2F8CD8'); A.rect(ctx, dbx - 1, dby + 7, 3, 1, '#2F8CD8'); }
+        else { A.rect(ctx, dbx, dby + 2, 1, 4, '#D23B2A'); A.rect(ctx, dbx, dby + 7, 1, 1, '#D23B2A'); }
+      }
       if (ps.s === 'ripe' && Math.floor(clock * 2 + s.i) % 3 === 0) { A.rect(ctx, p.x + p.w - 5, p.y + 2, 3, 1, '#FFF5B0'); A.rect(ctx, p.x + p.w - 4, p.y + 1, 1, 3, '#FFF5B0'); }
       if (sc !== 1) ctx.restore();
     });
@@ -1050,7 +1208,7 @@
     }
     var c = cur();
     A.fields.forEach(function (f) {
-      var ai = f.area, lockd = !unlocked(ai, c.prog), pos = sxy(f.sign.x, f.sign.y - 28), dueN = mode === 'play' && !lockd ? dueIn(ai).length : 0;
+      var ai = f.area, lockd = !unlocked(ai, c.farm, c.prog), pos = sxy(f.sign.x, f.sign.y - 28), dueN = mode === 'play' && !lockd ? dueIn(ai).length : 0;
       chip(pos[0], pos[1], (lockd ? '🔒 ' : '') + t('zone', { n: ai + 1 }) + ' · ' + AREAS[ai].cefr + (dueN ? '  ● ' + dueN : ''),
         lockd ? 'rgba(235,228,214,.95)' : 'rgba(255,250,238,.96)', lockd ? '#6B5440' : '#3B2A1A', dueN ? '#E2621B' : null);
     });
@@ -1061,6 +1219,22 @@
       if (z < 1.6 * dpr) return;   // too small to read on the whole-map view
       var p = sxy(l[0], l[1]); chip(p[0], p[1], l[2], 'rgba(29,43,34,.82)', '#fff', 'rgba(29,43,34,.82)');
     });
+    // a little sign under every planted plot with the word learnt when it was sown
+    if (z >= 1.6 * dpr) {
+      var cf = cur().farm, sfs = Math.round(10 * dpr);
+      ctx.font = '700 ' + sfs + 'px "Be Vietnam Pro", system-ui, sans-serif';
+      SPOTS.forEach(function (s) {
+        if (s.type !== 'plot') return;
+        var cr = cf && cf.crops && cf.crops[s.key], wd = cr && cr.w && WORD[cr.w];
+        if (!wd) return;
+        var pp = sxy(s.p.x + s.p.w / 2, s.p.y + s.p.h);
+        if (pp[0] < -60 * dpr || pp[0] > W + 60 * dpr || pp[1] < -10 * dpr || pp[1] > Hh + 10 * dpr) return;
+        var txt = wd.en.length > 14 ? wd.en.slice(0, 13) + '…' : wd.en, sw = ctx.measureText(txt).width + 10 * dpr, sh = sfs + 6 * dpr;
+        ctx.fillStyle = '#E9C58E'; roundRect(pp[0] - sw / 2, pp[1] - sh / 2, sw, sh, 3 * dpr); ctx.fill();
+        ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#6B4226'; ctx.stroke();
+        ctx.fillStyle = '#3A2210'; ctx.fillText(txt, pp[0], pp[1] + .5 * dpr);
+      });
+    }
     // a yellow arrow over where the quest hint points (phones walk there with the joystick)
     if (joyOnly && questTarget && live() && mode === 'play' && !busy()) {
       var qt = questTarget, qa = qt.a || qt, qy = qt.a ? qt.a.y - 22 : qt.p ? qt.p.y - 6 : qt.box ? qt.box.y - 6 : qt.y - 34;
@@ -1202,8 +1376,11 @@
       html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>VN</span><span' + (lang === 'en' ? ' class="on"' : '') + '>EN</span>' });
     mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false');
     fullBtn = gbtn(ICON.expand, t('bFull'), function () { setFull(!isFull()); }, t('bFullL')); fullBtn.setAttribute('aria-pressed', 'false');
-    var tr = h('div', { 'class': 'hud hud-tr' }, [langBtn, mapBtn, fullBtn]);
-    reviewBtn = gbtn(ICON.can, t('bReview'), function () { var d = dueAll(); if (d.length) startReview(d.slice(0, 15), 'review'); }, t('bReviewL'));
+    var tr = h('div', { 'class': 'hud hud-tr' }, [langBtn, mapBtn, fullBtn, gbtn(ICON.report, t('bReport'), openReport, t('bReportL'))]);
+    reviewBtn = gbtn(ICON.can, t('bReview'), function () {
+      if (!dailyDone()) return startDaily();
+      var d = dueAll(); if (d.length) startReview(d.slice(0, 15), 'review'); else toast(t('dailyAgain'));
+    }, t('bReviewL'));
     reviewBadge = h('b', { 'class': 'badge' }); reviewBtn.appendChild(reviewBadge);
     actBtn = h('button', { type: 'button', 'class': 'act idle', onclick: function () { act(near); } });
     gbtnsEl = h('div', { 'class': 'gbtns' }, [reviewBtn, gbtn(ICON.book, t('bBook'), function () { openBook(currentArea()); }), gbtn(ICON.trophy, t('bBoard'), function () { openBoard('rank'); }), gbtn(ICON.bag, t('bBag'), openBag)]);
@@ -1290,22 +1467,28 @@
     hudCoins(false); hudClock();
     hudWordsEl.querySelector('b').textContent = fmtNum(totalLearned());
     hudStreakEl.querySelector('b').textContent = String(liveStreak());
-    var d = dueAll().length;
-    reviewBadge.textContent = d > 99 ? '99+' : String(d); reviewBadge.hidden = !d; reviewBtn.disabled = !d;
+    var d = dueAll().length, todo = totalLearned() > 0 && !dailyDone();
+    reviewBadge.textContent = d > 99 ? '99+' : d ? String(d) : '!'; reviewBadge.hidden = !d && !todo; reviewBtn.disabled = !totalLearned();
     refreshQuest();
   }
 
   /* the next thing to do, with a tap to walk there */
-  var questTarget = null;
+  var questTarget = null, questAction = null;
   function refreshQuest() {
     if (mode !== 'play' || !farm) { questBtn.hidden = true; return; }
-    var q, tgt = null, cropKeys = Object.keys(farm.crops);
-    var ripe = cropKeys.filter(function (k) { var c = farm.crops[k]; return Date.now() - c.t >= cropDef(c.c).min * 60000; });
-    var due = dueAll().length, emptyPlot = farm.owned.filter(function (k) { return !farm.crops[k] && unlocked(+k.split('-')[0]); })[0];
+    var q, tgt = null, actn = null, cropKeys = Object.keys(farm.crops), pst = {};
+    cropKeys.forEach(function (k) { var sp = plotOf(k); pst[k] = sp ? plotState(sp) : { s: 'none' }; });
+    function firstIn(state) { return cropKeys.filter(function (k) { return pst[k].s === state && !pst[k].lock; })[0]; }
+    var wilt = firstIn('wilted'), ripe = firstIn('ripe'), thirsty = firstIn('thirsty'), learned = totalLearned(), testZ = -1;
+    var emptyPlot = farm.owned.filter(function (k) { return !farm.crops[k] && unlocked(+k.split('-')[0]); })[0];
     var hasSeeds = Object.keys(farm.bag).length > 0;
-    if (!totalLearned() && emptyPlot && hasSeeds) { q = t('qFirst'); tgt = plotOf(emptyPlot); }
-    else if (ripe.length) { q = t('qHarvest'); tgt = plotOf(ripe[0]); }
-    else if (due) { q = t('qReview', { n: due }); }
+    for (var zi = 1; zi < AREAS.length; zi++) if (!unlocked(zi)) { if (canTest(zi)) testZ = zi; break; }
+    if (!learned && emptyPlot && hasSeeds) { q = t('qFirst'); tgt = plotOf(emptyPlot); }
+    else if (wilt) { q = t('qWilt'); tgt = plotOf(wilt); }
+    else if (learned && !dailyDone()) { q = t('qDaily', { n: dailyWords().length }); actn = startDaily; }
+    else if (ripe) { q = t('qHarvest'); tgt = plotOf(ripe); }
+    else if (thirsty) { q = t('qWater'); tgt = plotOf(thirsty); }
+    else if (testZ > 0) { q = t('qTest', { n: testZ + 1 }); actn = function () { startTest(testZ); }; }
     else if (farm.animals.some(animalReady)) { q = t('qCollect'); var ra = herd.filter(function (x) { return animalReady(x.rec); })[0]; tgt = ra ? { type: 'animal', a: ra, x: ra.x, y: ra.y + 6 } : spotOf('barn'); }
     else if (DISHES.some(canCook)) { q = t('qCook'); tgt = spotOf('restaurant'); }
     else if (emptyPlot && hasSeeds) { q = t('qPlant'); tgt = plotOf(emptyPlot); }
@@ -1316,15 +1499,16 @@
       else if (!farm.animals.length && coins() >= ANIMALS[0].price) { q = t('qAnimal'); tgt = spotOf('barn'); }
       else q = t('qWait');
     }
-    questTarget = tgt || null;
-    questBtn.textContent = q + (tgt && !joyOnly ? ' ' + t('qGo') : '');
+    questTarget = tgt || null; questAction = actn;
+    questBtn.textContent = q + (tgt && !joyOnly ? ' ' + t('qGo') : actn ? ' ' + t('qStart') : '');
     questBtn.hidden = false; placeQuest();
   }
   /* the top bar wraps to two rows on a narrow phone: keep the hint just under it */
   function placeQuest() { var tl = hudEls[0]; if (tl && !tl.hidden) questBtn.style.top = (tl.offsetTop + tl.offsetHeight + 6) + 'px'; }
   window.addEventListener('resize', function () { if (questBtn && !questBtn.hidden) placeQuest(); });
   function goQuest() {
-    if (!questTarget) { var d = dueAll(); if (d.length) startReview(d.slice(0, 15), 'review'); return; }
+    if (questAction) return questAction();
+    if (!questTarget) return;
     var s = questTarget; if (overview) setOverview(false);
     if (joyOnly) { canvas.focus({ preventScroll: true }); return; }   // phones: follow the yellow arrow with the joystick
     goUse(s);
@@ -1360,6 +1544,10 @@
         var nd = need(ai - 1), hv = learnedIn(ai - 1);
         body.appendChild(h('p', { 'class': 'pn-note' }, [h('strong', { text: t('lockT', { n: ai + 1 }) }), h('br'), t('lockD', { need: nd, prev: ai, have: hv })]));
         body.appendChild(h('div', { 'class': 'bar-track' }, [h('i', { style: 'width:' + Math.min(100, Math.round(100 * hv / nd)) + '%' })]));
+        if (mode === 'play' && canTest(ai)) {
+          body.appendChild(h('p', { 'class': 'pn-note', text: t('testReady', { prev: ai, n: ai + 1 }) }));
+          body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;min-height:48px', text: t('testBtn'), onclick: function () { closePanel(); startTest(ai); } }));
+        }
         return;
       }
       var due = dueIn(ai);
@@ -1609,12 +1797,27 @@
       if (fresh) { farm = newFarm(); me.pearls = START_COINS; }
       else if (farm.upgraded) { me.pearls = Math.max((me.pearls || 0) + farm.upgraded - 1, START_COINS); delete farm.upgraded; fresh = true; }
       mode = 'play'; visitView = null; syncHerd();
+      if (upgradeLearning()) fresh = true;
       if (fresh) { statsDirty = true; queueFarm(); }
       player.x = A.spawn.x; player.y = A.spawn.y; player.dir = 'down'; player.path = null; player.then = null;
       cam.x = player.x; cam.y = player.y;
       overlay.hidden = true; showHud(true); gbtnsEl.hidden = false; lastAct = ''; refreshHud();
       canvas.focus({ preventScroll: true }); setLoad(100);
     }, function () { showMessage(t('errT'), t('errD'), true); });
+  }
+  /* farms saved before learning became required: keep the areas already open, give each crop a word and water it */
+  function upgradeLearning() {
+    var changed = false, now = Date.now();
+    if (!farm.zt) { farm.zt = {}; for (var zi = 1; zi < AREAS.length && oldUnlocked(zi); zi++) farm.zt[zi] = 1; changed = true; }
+    Object.keys(farm.crops).forEach(function (k) {
+      var cr = farm.crops[k], def = cropDef(cr.c);
+      if (cr.s == null) {
+        var fr = Math.max(0, (now - (cr.t || now)) / (def.min * 60000)), part = fr * STAGES;
+        cr.s = fr >= 1 ? STAGES : Math.floor(part); cr.ws = fr >= 1 ? 0 : now - (part - Math.floor(part)) * stageLen(def); cr.dry = 0; changed = true;
+      }
+      if (!cr.w || !WORD[cr.w]) { var pw = pickWord(+k.split('-')[0]); if (pw) { cr.w = pw.id; changed = true; } }
+    });
+    return changed;
   }
   function loadProgress() {
     function page(from) {
@@ -1647,7 +1850,7 @@
   function wordCard(w, onPlant) {
     Q = null; dlg.textContent = '';
     warm([w]);
-    var plantB = h('button', { type: 'button', 'class': 'btn btn-primary plant-btn', html: ICON.sprout + '<span>' + t('plantNow') + '</span>', onclick: function () { closeDlg(); onPlant(); refreshHud(); canvas.focus({ preventScroll: true }); } });
+    var plantB = h('button', { type: 'button', 'class': 'btn btn-primary plant-btn', html: ICON.sprout + '<span>' + t('plantNow') + '</span>', onclick: function () { onPlant(); } });
     dlg.appendChild(h('div', { 'class': 'play newword' }, [
       h('div', { 'class': 'play-top' }, [h('span', { 'class': 'newbadge', text: t('newWordT') }), h('span', { style: 'flex:1' }),
         h('button', { type: 'button', 'class': 'icon-btn', 'aria-label': t('close'), html: ICON.close, onclick: quit })]),
@@ -1662,7 +1865,110 @@
     openDlg(); speak(w.en);
     plantB.focus();
   }
-  function startReview(words, kind, tp) {
+  /* one question in the dialog for a farm action (sowing check, watering, harvest, animals) */
+  function later(fn, ms) { setTimeout(fn, ms || 1000); }
+  function backToFarm() { Q = null; closeDlg(); refreshHud(); canvas.focus({ preventScroll: true }); }
+  function focusBtn(fb) { var b = fb.querySelector('.btn'); if (b) b.focus({ preventScroll: true }); }
+  function oneFrame(title, kids) {
+    Q = null; dlg.textContent = '';
+    dlg.appendChild(h('div', { 'class': 'play one' }, [
+      h('div', { 'class': 'play-top' }, [h('span', { 'class': 'newbadge', text: title }), h('span', { style: 'flex:1' }),
+        h('button', { type: 'button', 'class': 'icon-btn', 'aria-label': t('close'), html: ICON.close, onclick: quit })])
+    ].concat(kids)));
+    openDlg();
+  }
+  function oneChoice(title, w, ask, prompt, key, done) {
+    var options = shuffle([w].concat(others(w, 3, key))), fb = h('div', { 'aria-live': 'polite' });
+    var opts = h('div', { 'class': 'opts' }, options.map(function (o, k) {
+      return h('button', { type: 'button', 'class': 'opt', text: (k + 1) + '. ' + o[key], onclick: function () {
+        opts.querySelectorAll('.opt').forEach(function (b) { b.disabled = true; });
+        var ok = o === w; this.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) opts.querySelectorAll('.opt').forEach(function (b, kk) { if (options[kk] === w) b.classList.add('right'); });
+        done(ok, fb);
+      } });
+    }));
+    oneFrame(title, [h('div', { 'class': 'q' }, [h('p', { 'class': 'ask', text: ask })].concat(prompt)), opts, fb]);
+    var f = opts.querySelector('.opt'); if (f) f.focus({ preventScroll: true });
+  }
+  function normWord(x) { return String(x).toLowerCase().replace(/[‘’`]/g, "'").replace(/[-\s]+/g, ' ').replace(/[^a-z' ]/g, '').trim(); }
+  function oneTyped(title, w, ask, prompt, done) {
+    var fb = h('div', { 'aria-live': 'polite' }), over = false;
+    var inp = h('input', { type: 'text', 'class': 'type-in', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done', 'aria-label': ask, placeholder: t('typePh') });
+    var btn = h('button', { type: 'submit', 'class': 'btn btn-primary', text: t('checkBtn') });
+    var hint = w.en.split('').map(function (c) { return /[a-z]/i.test(c) ? '_' : c === ' ' ? '\u2003' : c; }).join(' ');
+    var form = h('form', { 'class': 'type-row', onsubmit: function (e) {
+      e.preventDefault();
+      if (over) return;
+      if (!inp.value.trim()) { inp.focus(); return; }
+      over = true; inp.readOnly = true; btn.disabled = true;
+      var ok = normWord(inp.value) === normWord(w.en);
+      inp.classList.add(ok ? 'right' : 'wrong');
+      done(ok, fb);
+    } }, [inp, btn]);
+    oneFrame(title, [h('div', { 'class': 'q' }, [h('p', { 'class': 'ask', text: ask })].concat(prompt)), form, h('p', { 'class': 'type-hint', text: t('pattern', { p: hint }) }), fb]);
+    setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+  function wrongBox(fb, w, retry) {
+    sfx('wrong');
+    fb.appendChild(h('p', { 'class': 'feedback no' }, [t('wrong'), h('small', { text: t('answer', { en: w.en, vi: w.vi }) })]));
+    fb.appendChild(h('div', { 'class': 'next-row two' }, [h('button', { type: 'button', 'class': 'btn btn-primary', text: t('tryAgain'), onclick: retry }), h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('back'), onclick: backToFarm })]));
+    speak(w.en); focusBtn(fb);
+  }
+  /* every answer counts towards the accuracy on the report; a missed word is counted on that word */
+  function countAnswer(ok) { if (!farm) return; farm.acc = farm.acc || { r: 0, n: 0 }; farm.acc.n++; if (ok) farm.acc.r++; queueFarm(); }
+  function noteAnswer(w, ok) {
+    countAnswer(ok);
+    if (isDue(st(w))) record(w, ok);   // a due word answered on the farm counts as its review
+    else if (!ok && prog[w.id]) { prog[w.id].wrong = (prog[w.id].wrong || 0) + 1; queueSave(w.id); }
+  }
+  /* "Ôn tập hôm nay": the due words (or, on a day with none due, 5 learnt words); finishing it keeps the streak */
+  function dailyDone() { return !!farm && farm.dr === today(); }
+  function dailyWords() { var d = dueAll(); return d.length ? d.slice(0, 15) : shuffle(learnedWords()).slice(0, 5); }
+  function startDaily() { var ws = dailyWords(); if (!ws.length) return toast(t('needWords')); startReview(ws, 'review', null, true); }
+  /* the 10-word test that opens area ai: words learnt in the area before it, no second tries, 8 to pass */
+  function startTest(ai) {
+    if (!canTest(ai)) return;
+    var pool = shuffle(learnedWords(ai - 1)).slice(0, 10);
+    if (pool.length < 10) return;
+    var queue = pool.map(function (w) { var ty = ['meaning', 'word']; if (canSpeak) ty.push('listen'); return { w: w, type: ty[Math.floor(Math.random() * ty.length)] }; });
+    warm(pool);
+    Q = { mode: 'test', zone: ai, title: t('testT', { n: ai + 1 }), words: pool, queue: queue, done: 0, total: 10, right: 0, coins: 0, answered: 0, boost: 0 };
+    openDlg(); nextStep();
+  }
+  /* "Báo cáo": a card to screenshot and send to the teacher */
+  function openReport() {
+    if (!me || !farm) return;
+    Q = null; dlg.textContent = '';
+    var acc = farm.acc || { r: 0, n: 0 }, pct = acc.n ? Math.round(100 * acc.r / acc.n) : null;
+    var ids = Object.keys(prog), sure = ids.filter(function (id) { return prog[id].box >= 6; }).length;
+    var missed = ids.map(function (id) { return { w: WORD[id], n: prog[id].wrong || 0 }; }).filter(function (x) { return x.w && x.n > 0; })
+      .sort(function (a, b) { return b.n - a.n || (a.w.en < b.w.en ? -1 : 1); }).slice(0, 10);
+    var d = new Date(), date = pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(), ca = currentArea();
+    function stat(v, label, sub) { return h('div', { 'class': 'rp-stat' }, [h('b', { text: String(v) }), h('span', { text: label }), sub ? h('small', { text: sub }) : null]); }
+    var card = h('div', { 'class': 'report' }, [
+      h('div', { 'class': 'rp-head' }, [h('img', { src: 'img/logo-mark-128.png', alt: '', width: '48', height: '48' }), h('div', null, [h('p', { 'class': 'rp-k', text: t('reportSub') }), h('h3', { text: t('reportT') })])]),
+      h('div', { 'class': 'rp-who' }, [
+        h('p', { 'class': 'rp-name' }, [h('span', { text: t('rName') + ': ' }), h('b', { text: me.name })]),
+        h('p', { 'class': 'rp-meta', text: t('rDate') + ' ' + date + ' · ' + t('rZone') + ': ' + t('zone', { n: ca + 1 }) + ' · ' + AREAS[ca].cefr })
+      ]),
+      h('div', { 'class': 'rp-stats' }, [
+        stat(fmtNum(totalLearned()), t('rWords'), t('rSure') + ': ' + sure),
+        stat(pct == null ? '–' : pct + '%', t('rAcc'), pct == null ? t('rNoAcc') : t('rAnswers', { r: fmtNum(acc.r), n: fmtNum(acc.n) })),
+        stat(liveStreak(), t('rStreak'), '🔥')
+      ]),
+      h('h4', { text: t('rMissed') }),
+      missed.length ? h('ol', { 'class': 'rp-miss' }, missed.map(function (x) {
+        return h('li', null, [h('span', { 'class': 'wd' }, [h('b', { text: x.w.en }), ' ', h('span', { 'class': 'vi', text: x.w.vi })]), h('span', { 'class': 'n', text: t('rTimes', { n: x.n }) })]);
+      })) : h('p', { 'class': 'rp-none', text: t('rNoMiss') })
+    ]);
+    dlg.appendChild(h('div', { 'class': 'play rp-wrap' }, [
+      h('div', { 'class': 'play-top' }, [h('span', { style: 'flex:1' }), h('button', { type: 'button', 'class': 'icon-btn', 'aria-label': t('close'), html: ICON.close, onclick: quit })]),
+      card, h('p', { 'class': 'rp-shot', text: t('rShot') }),
+      h('div', { 'class': 'next-row' }, [h('button', { type: 'button', 'class': 'btn btn-primary', text: t('back'), onclick: backToFarm })])
+    ]));
+    openDlg();
+  }
+  function startReview(words, kind, tp, daily) {
     if (!words.length) return;
     var queue = words.map(function (w) {
       if (kind === 'review') return { w: w, type: 'meaning' };   // "Nghe rồi chọn nghĩa đúng"
@@ -1670,7 +1976,7 @@
       return { w: w, type: types[Math.floor(Math.random() * types.length)] };
     });
     warm(words);
-    Q = { mode: kind, title: kind === 'review' ? t('reviewTitle') : t('practiceTitle', { topic: tp ? topicName(tp) : '' }), words: words, queue: queue, done: 0, total: queue.length, right: 0, coins: 0, answered: 0, boost: 0 };
+    Q = { mode: kind, daily: !!daily, title: daily ? t('dailyT') : kind === 'review' ? t('reviewTitle') : t('practiceTitle', { topic: tp ? topicName(tp) : '' }), words: words, queue: queue, done: 0, total: queue.length, right: 0, coins: 0, answered: 0, boost: 0 };
     openDlg(); nextStep();
   }
   function qframe(kids) {
@@ -1744,20 +2050,24 @@
   /* a correct answer makes every growing crop BOOST game minutes older */
   function growBoost() {
     var n = 0;
-    Object.keys(farm.crops).forEach(function (k) { var c = farm.crops[k], total = cropDef(c.c).min * 60000; if (Date.now() - c.t < total) { c.t -= BOOST * 1000; n++; } });
+    Object.keys(farm.crops).forEach(function (k) {
+      var c = farm.crops[k], total = cropDef(c.c).min * 60000;
+      if (c.s == null) { if (Date.now() - c.t < total) { c.t -= BOOST * 1000; n++; } return; }
+      settleCrop(c); if (c.ws) { c.ws -= BOOST * 1000; n++; }   // only watered crops grow faster
+    });
     if (n) farmDirty = true;
     return n;
   }
   function answered(item, ok, fb) {
     var w = item.w, first = !item.retry, gain = 0, grew = 0;
-    if (first) Q.answered++;
+    if (first) { Q.answered++; countAnswer(ok); if (Q.mode !== 'review' && !ok && prog[w.id]) { prog[w.id].wrong = (prog[w.id].wrong || 0) + 1; queueSave(w.id); } }
     if (ok) Q.done = Math.min(Q.total, Q.done + 1);
     if (ok && first) {
-      Q.right++; gain = Q.mode === 'review' ? 5 : 1; Q.coins += gain; me.pearls = (me.pearls || 0) + gain; statsDirty = true; touchStreak();
+      Q.right++; gain = Q.mode === 'review' ? 5 : 1; Q.coins += gain; me.pearls = (me.pearls || 0) + gain; statsDirty = true;
       grew = growBoost(); if (grew) Q.boost += BOOST;
     }
     if (Q.mode === 'review') { if (first) record(w, ok); if (!ok) { Q.queue.push({ w: w, type: 'meaning', retry: true }); Q.total++; } }
-    else if (!ok && first) { Q.queue.push({ w: w, type: item.type, retry: true }); Q.total++; }
+    else if (!ok && first && Q.mode !== 'test') { Q.queue.push({ w: w, type: item.type, retry: true }); Q.total++; }
     fb.textContent = '';
     var cnt = dlg.querySelector('.play-count'); if (cnt) cnt.textContent = t('answeredN', { n: Q.answered, t: Q.words.length });
     if (ok) {
@@ -1786,7 +2096,13 @@
   }
   function finish() {
     var title, text;
-    if (Q.mode === 'review') { title = t('doneReviewT', { n: Q.words.length }); text = t('doneReviewD', { r: Q.right, n: Q.words.length }); }
+    if (Q.daily) { farm.dr = today(); touchStreak(); title = t('dailyDoneT'); text = t('dailyDoneD', { r: Q.right, n: Q.words.length, s: liveStreak() }); sfx('unlock'); }
+    else if (Q.mode === 'test') {
+      var passed = Q.right >= 8;
+      if (passed) { farm.zt = farm.zt || {}; farm.zt[Q.zone] = 1; sfx('unlock'); shake(.3); }
+      title = t(passed ? 'testPassT' : 'testFailT', { r: Q.right, n: Q.zone + 1 }); text = t(passed ? 'testPassD' : 'testFailD');
+    }
+    else if (Q.mode === 'review') { title = t('doneReviewT', { n: Q.words.length }); text = t('doneReviewD', { r: Q.right, n: Q.words.length }); }
     else { title = t('donePracticeT'); text = t('donePracticeD', { r: Q.right, n: Q.words.length }); }
     statsDirty = true; queueFarm(); flush();
     var art = A.icon(CROPS[Math.floor(Math.random() * 6)].id, 'crop');
@@ -1837,7 +2153,7 @@
   }
   window.addEventListener('pagehide', flush);
   doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden') flush(); });
-  setInterval(function () { if (mode === 'play' && !busy()) refreshHud(); }, 15000);
+  setInterval(function () { if (mode === 'play' && !busy()) refreshHud(); }, 5000);
 
   /* ---------- the loading screen ---------- */
   var loaderEl = $('loader'), loadShown = 0, loadTarget = 0;

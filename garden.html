@@ -238,6 +238,35 @@
     .feedback.no{background:#FDEBE3;color:#8A2D08}
     .feedback small{display:block;font-weight:500;margin-top:.15rem}
     .next-row{display:flex;justify-content:center;margin-top:1rem}
+    .next-row.two{gap:.6rem;flex-wrap:wrap}
+    .type-row{display:flex;gap:.5rem;margin:.9rem 0 .35rem}
+    .type-in{flex:1;min-width:0;min-height:52px;padding:.55rem .9rem;border-radius:14px;border:2px solid var(--mint);font:600 1.15rem/1.2 "Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);background:#fff}
+    .type-in:focus{outline:3px solid #8FD0A4;outline-offset:1px;border-color:var(--leaf)}
+    .type-in.right{border-color:#1A7D3D;background:#E3F4E8}.type-in.wrong{border-color:#C2410C;background:#FDEBE3}
+    .type-hint{margin:0;color:var(--muted);font-size:.9rem;letter-spacing:.04em;text-align:center}
+    .fill-ex{margin:.2rem 0 0;font-size:1.2rem;font-weight:600;color:var(--forest);line-height:1.45}
+    .rp-wrap{padding-top:.6rem}.rp-wrap .play-top{margin-bottom:.2rem}
+    .report{background:#fff;border:2px solid #CFE6D6;border-radius:18px;padding:.8rem .9rem .9rem;color:#173A25}
+    .rp-head{display:flex;gap:.65rem;align-items:center;border-bottom:2px dashed #CFE6D6;padding-bottom:.55rem;margin-bottom:.55rem}
+    .rp-head img{width:44px;height:44px;flex:none}
+    .rp-k{margin:0;font-size:.74rem;font-weight:700;color:#1A7D3D;text-transform:uppercase;letter-spacing:.06em}
+    .rp-head h3{margin:0;font-family:"Bricolage Grotesque",sans-serif;font-size:1.35rem;line-height:1.1}
+    .rp-who{margin:0 0 .6rem}.rp-who p{margin:0}
+    .rp-name{font-size:1.15rem}.rp-name span{font-size:.85rem;color:#5B6B60;font-weight:600}.rp-name b{overflow-wrap:anywhere}
+    .rp-meta{font-size:.84rem;color:#4B5B50;font-weight:600}
+    .rp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin-bottom:.7rem}
+    .rp-stat{background:#EAF4EC;border-radius:12px;padding:.45rem .3rem;text-align:center;display:flex;flex-direction:column;gap:.05rem}
+    .rp-stat b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.55rem;line-height:1.05;color:#14532D}
+    .rp-stat span{font-size:.78rem;font-weight:700;line-height:1.2}.rp-stat small{font-size:.7rem;color:#5B6B60;line-height:1.2}
+    .report h4{margin:0 0 .25rem;font-size:.95rem}
+    .rp-miss{margin:0;padding:0;list-style:none;counter-reset:m;font-size:.9rem}
+    .rp-miss li{counter-increment:m;display:flex;gap:.4rem;align-items:baseline;padding:.2rem 0;border-top:1px solid #E5EFE8}
+    .rp-miss li::before{content:counter(m) ".";min-width:1.3rem;color:#5B6B60;font-weight:700}
+    .rp-miss .wd{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rp-miss .vi{color:#4B5B50}
+    .rp-miss .n{color:#B4232C;font-weight:700;font-size:.82rem;white-space:nowrap}
+    .rp-none{margin:0;color:#14532D;font-weight:600}
+    .rp-shot{margin:.6rem 0 0;text-align:center;color:var(--muted);font-size:.86rem}
+    .rp-wrap .next-row{margin-top:.6rem}
     .done{text-align:center}
     .done h3{margin:.5rem 0 .35rem;font-size:1.5rem}
     .done p{margin:0 0 1rem;color:var(--muted)}
@@ -380,7 +409,7 @@
   <script src="words.js?v=20261212a" defer></script>
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
-  <script src="farm-art.js?v=20261212b" defer></script>
-  <script src="garden.js?v=20261212f" defer></script>
+  <script src="farm-art.js?v=20261212c" defer></script>
+  <script src="garden.js?v=20261212g" defer></script>
 </body>
 </html>

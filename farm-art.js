@@ -411,23 +411,25 @@
     cornbowl: function (c, x, y) { oval(c, x, y - 1, 8, 4, '#F6F2E7'); for (var i = 0; i < 14; i++) R(c, x - 6 + (i * 5) % 13, y - 4 + (i * 3) % 4, 2, 1, i % 3 ? '#F2C230' : '#FFE07A'); },
     smoothie: function (c, x, y) { R(c, x - 4, y - 12, 8, 12, '#E6F4FA'); R(c, x - 3, y - 9, 6, 9, '#F45B7A'); R(c, x - 3, y - 9, 6, 1, '#FF9AB0'); R(c, x + 1, y - 15, 1, 6, '#2F8F3A'); R(c, x - 5, y - 13, 10, 1, '#B9DCEB'); }
   };
-  function drawCrop(c, kind, stage, x, y) {
-    // four plants per plot; x, y = plot top-left
+  function drawCrop(c, kind, stage, x, y, wilt) {
+    // four plants per plot; x, y = plot top-left; wilt = brown and drooping
     var spots = [[x + 8, y + 12], [x + 20, y + 12], [x + 8, y + 24], [x + 20, y + 24]];
+    var stem = wilt ? '#7A5A2E' : '#3E8E2E', leaf = wilt ? '#A07A42' : '#5DB54A', leaf2 = wilt ? '#B8935A' : '#7CCB5B', dr = wilt ? 1 : 0;
     spots.forEach(function (p) {
       var px = p[0], py = p[1];
-      if (stage === 0) { R(c, px - 1, py - 2, 2, 2, '#4A2A16'); R(c, px - 2, py - 1, 1, 1, '#C9A06A'); }
-      else if (stage === 1) { R(c, px, py - 3, 1, 3, '#3E8E2E'); R(c, px - 2, py - 4, 2, 1, '#5DB54A'); R(c, px + 1, py - 4, 2, 1, '#5DB54A'); }
-      else if (stage === 2) { R(c, px, py - 5, 1, 5, '#3E8E2E'); R(c, px - 3, py - 5, 3, 2, '#5DB54A'); R(c, px + 1, py - 6, 3, 2, '#5DB54A'); R(c, px - 2, py - 3, 2, 1, '#7CCB5B'); }
+      if (stage === 0) { R(c, px - 1, py - 2, 2, 2, wilt ? '#3A2414' : '#4A2A16'); R(c, px - 2, py - 1, 1, 1, wilt ? '#8A6A44' : '#C9A06A'); }
+      else if (stage === 1) { R(c, px, py - 3 + dr, 1, 3 - dr, stem); R(c, px - 2, py - 4 + dr * 2, 2, 1, leaf); R(c, px + 1, py - 4 + dr * 2, 2, 1, leaf); }
+      else if (stage === 2) { R(c, px, py - 5 + dr, 1, 5 - dr, stem); R(c, px - 3, py - 5 + dr * 2, 3, 2, leaf); R(c, px + 1, py - 6 + dr * 2, 3, 2, leaf); R(c, px - 2, py - 3 + dr, 2, 1, leaf2); }
       else (CROP_ART[kind] || CROP_ART.radish)(c, px, py);
     });
   }
   function drawPlot(c, p, state) {
-    // state: 'locked' | 'forsale' | 'soil'
-    if (state === 'soil') {
-      R(c, p.x, p.y, p.w, p.h, '#5E3720'); R(c, p.x + 1, p.y + 1, p.w - 2, p.h - 2, '#7E4E2E');
-      for (var i = 0; i < 4; i++) R(c, p.x + 3, p.y + 6 + i * 6, p.w - 6, 1, '#6B4026');
-      R(c, p.x + 5, p.y + 3, 1, 1, '#94603A'); R(c, p.x + 19, p.y + 15, 1, 1, '#94603A'); R(c, p.x + 11, p.y + 21, 1, 1, '#94603A');
+    // state: 'locked' | 'forsale' | 'soil' (dry) | 'wet' (watered, darker)
+    if (state === 'soil' || state === 'wet') {
+      var wet = state === 'wet';
+      R(c, p.x, p.y, p.w, p.h, wet ? '#3E2414' : '#5E3720'); R(c, p.x + 1, p.y + 1, p.w - 2, p.h - 2, wet ? '#563420' : '#8A5A36');
+      for (var i = 0; i < 4; i++) R(c, p.x + 3, p.y + 6 + i * 6, p.w - 6, 1, wet ? '#45291A' : '#74472A');
+      R(c, p.x + 5, p.y + 3, 1, 1, wet ? '#7FA6C8' : '#A87448'); R(c, p.x + 19, p.y + 15, 1, 1, wet ? '#7FA6C8' : '#A87448'); R(c, p.x + 11, p.y + 21, 1, 1, wet ? '#6B4A34' : '#A87448');
     } else if (state === 'forsale') {
       R(c, p.x, p.y, p.w, 1, '#4E9A34'); R(c, p.x, p.y + p.h - 1, p.w, 1, '#4E9A34'); R(c, p.x, p.y, 1, p.h, '#4E9A34'); R(c, p.x + p.w - 1, p.y, 1, p.h, '#4E9A34');
       R(c, p.x + 6, p.y + 8, 1, 3, '#4E9A34'); R(c, p.x + 18, p.y + 17, 1, 3, '#4E9A34'); R(c, p.x + 12, p.y + 4, 1, 2, '#4E9A34');
