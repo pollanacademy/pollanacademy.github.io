@@ -612,23 +612,47 @@
   }
   function drawWilt(c, p) { R(c, p.x + p.w - 7, p.y + 2, 5, 6, '#4FA3FF'); R(c, p.x + p.w - 6, p.y + 1, 3, 1, '#4FA3FF'); }
 
-  /* animals face right; x, y = the ground point under them; f = walking frame */
+  /* animals face right; x, y = the ground point under them; f = walking frame (0-3), 5 = grazing; tm = time, for tails */
+  function gait(f) { var w = f >= 0 && f < 4 ? f : 0; return { b: w % 2, a: w === 1 ? 1 : w === 3 ? -1 : 0 }; }
+  function legs4(c, x, y, g, list, w, h, col, hoof) {   // two diagonal pairs: one steps forward (foot lifted), the other pushes back
+    list.forEach(function (l) {
+      var dir = l[1] ? -g.a : g.a, lift = dir > 0 ? 1 : 0, top = y - g.b - h, bot = y - lift;
+      R(c, x + l[0] + dir, top, w, bot - top, col); if (hoof) R(c, x + l[0] + dir, bot - 1, w, 1, hoof);
+    });
+  }
   var ANIMAL_ART = {
-    chicken: function (c, x, y, f) { R(c, x - 2, y - 3, 1, 3 - f, '#F29A2E'); R(c, x + 1, y - 3, 1, 2 + f, '#F29A2E'); oval(c, x - 1, y - 6, 4, 3, '#F5F1E6'); R(c, x - 6, y - 9, 2, 3, '#E4DED0'); R(c, x - 4, y - 5, 6, 1, '#DDD6C6'); circ(c, x + 3, y - 10, 2, '#F5F1E6'); R(c, x + 3, y - 13, 2, 2, '#D8342C'); R(c, x + 6, y - 10, 2, 1, '#F29A2E'); R(c, x + 4, y - 11, 1, 1, '#111'); },
-    duck: function (c, x, y, f) { R(c, x - 2, y - 2, 2, 2 - f, '#F29A2E'); R(c, x + 1, y - 2, 2, 1 + f, '#F29A2E'); oval(c, x - 1, y - 5, 5, 3, '#B07A4F'); R(c, x - 3, y - 6, 5, 2, '#8C5E3A'); R(c, x + 2, y - 5, 2, 2, '#F6F2E7'); circ(c, x + 4, y - 10, 2, '#2E7D4F'); R(c, x + 3, y - 8, 3, 1, '#F6F2E7'); R(c, x + 6, y - 10, 3, 2, '#F2A03A'); R(c, x + 4, y - 11, 1, 1, '#111'); },
-    pig: function (c, x, y, f) { [[-6, f], [-3, 1 - f], [2, f], [5, 1 - f]].forEach(function (l) { R(c, x + l[0], y - 3, 2, 3 - l[1], '#E07F90'); }); oval(c, x - 1, y - 6, 7, 4, '#F4A7B4'); R(c, x - 5, y - 9, 6, 1, '#F8C2CB'); circ(c, x + 6, y - 7, 3, '#F4A7B4'); R(c, x + 9, y - 8, 2, 3, '#E07F90'); R(c, x + 10, y - 7, 1, 1, '#9C4656'); R(c, x + 5, y - 11, 2, 2, '#E07F90'); R(c, x + 7, y - 8, 1, 1, '#111'); R(c, x - 8, y - 8, 1, 2, '#E07F90'); },
-    sheep: function (c, x, y, f) { [[-4, f], [-1, 1 - f], [2, f], [4, 1 - f]].forEach(function (l) { R(c, x + l[0], y - 3, 1, 3 - l[1], '#2B2B2B'); }); circ(c, x - 3, y - 7, 3, '#EDEAE2'); circ(c, x + 1, y - 8, 3, '#F7F5EF'); circ(c, x - 1, y - 5, 4, '#F7F5EF'); circ(c, x + 2, y - 5, 3, '#EDEAE2'); oval(c, x + 6, y - 8, 2, 3, '#2B2B2B'); R(c, x + 7, y - 9, 1, 1, '#F6F2E7'); R(c, x + 4, y - 10, 2, 1, '#2B2B2B'); },
-    cow: function (c, x, y, f) { [[-6, f], [-3, 1 - f], [2, f], [4, 1 - f]].forEach(function (l) { R(c, x + l[0], y - 4, 2, 4 - l[1], '#F5F3EE'); R(c, x + l[0], y - 1, 2, 1, '#2B2B2B'); }); R(c, x - 7, y - 11, 14, 7, '#F5F3EE'); R(c, x - 5, y - 10, 4, 3, '#2B2B2B'); R(c, x + 1, y - 8, 4, 2, '#2B2B2B'); R(c, x - 2, y - 11, 3, 1, '#2B2B2B'); R(c, x - 8, y - 11, 1, 5, '#BFB9AE'); R(c, x - 9, y - 7, 2, 2, '#2B2B2B'); R(c, x + 6, y - 14, 5, 6, '#F5F3EE'); R(c, x + 8, y - 10, 4, 3, '#F2B7BF'); R(c, x + 6, y - 15, 1, 1, '#E8D9A8'); R(c, x + 10, y - 15, 1, 1, '#E8D9A8'); R(c, x + 8, y - 13, 1, 1, '#111'); R(c, x + 5, y - 13, 1, 2, '#2B2B2B'); }
+    chicken: function (c, x, y, f) { f = f === 1 || f === 3 ? 1 : 0; R(c, x - 2, y - 3, 1, 3 - f, '#F29A2E'); R(c, x + 1, y - 3, 1, 2 + f, '#F29A2E'); oval(c, x - 1, y - 6, 4, 3, '#F5F1E6'); R(c, x - 6, y - 9, 2, 3, '#E4DED0'); R(c, x - 4, y - 5, 6, 1, '#DDD6C6'); circ(c, x + 3, y - 10, 2, '#F5F1E6'); R(c, x + 3, y - 13, 2, 2, '#D8342C'); R(c, x + 6, y - 10, 2, 1, '#F29A2E'); R(c, x + 4, y - 11, 1, 1, '#111'); },
+    duck: function (c, x, y, f) { f = f === 1 || f === 3 ? 1 : 0; R(c, x - 2, y - 2, 2, 2 - f, '#F29A2E'); R(c, x + 1, y - 2, 2, 1 + f, '#F29A2E'); oval(c, x - 1, y - 5, 5, 3, '#B07A4F'); R(c, x - 3, y - 6, 5, 2, '#8C5E3A'); R(c, x + 2, y - 5, 2, 2, '#F6F2E7'); circ(c, x + 4, y - 10, 2, '#2E7D4F'); R(c, x + 3, y - 8, 3, 1, '#F6F2E7'); R(c, x + 6, y - 10, 3, 2, '#F2A03A'); R(c, x + 4, y - 11, 1, 1, '#111'); },
+    pig: function (c, x, y, f, tm) {
+      var g = gait(f), yb = y - g.b, gz = f === 5, hy = yb - 7 + (gz ? 2 : 0), hx = x + 6 + (gz ? 1 : 0);
+      legs4(c, x, y, g, [[-6, 0], [-3, 1], [2, 1], [5, 0]], 2, 3, '#E07F90', null);
+      oval(c, x - 1, yb - 6, 7, 4, '#F4A7B4'); R(c, x - 5, yb - 9, 6, 1, '#F8C2CB');
+      R(c, x - 8, yb - 8 + (tm && Math.sin(tm * 4 + x) > 0 ? 1 : 0), 1, 2, '#E07F90');   // a curly tail that wiggles
+      circ(c, hx, hy, 3, '#F4A7B4'); R(c, hx + 3, hy - 1, 2, 3, '#E07F90'); R(c, hx + 4, hy, 1, 1, '#9C4656'); R(c, hx - 1, hy - 4, 2, 2, '#E07F90'); R(c, hx + 1, hy - 1, 1, 1, '#111');
+    },
+    sheep: function (c, x, y, f, tm) {
+      var g = gait(f), yb = y - g.b, gz = f === 5, hx = x + 6 + (gz ? 1 : 0), hy = yb - 8 + (gz ? 4 : 0) + (gz && tm && Math.sin(tm * 7) > .3 ? 1 : 0);
+      legs4(c, x, y, g, [[-4, 0], [-1, 1], [2, 1], [4, 0]], 1, 3, '#2B2B2B', null);
+      circ(c, x - 3, yb - 7, 3, '#EDEAE2'); circ(c, x + 1, yb - 8, 3, '#F7F5EF'); circ(c, x - 1, yb - 5, 4, '#F7F5EF'); circ(c, x + 2, yb - 5, 3, '#EDEAE2');
+      oval(c, hx, hy, 2, 3, '#2B2B2B'); R(c, hx + 1, hy - 1, 1, 1, '#F6F2E7'); R(c, hx - 2, hy - 2, 2, 1, '#2B2B2B');
+    },
+    cow: function (c, x, y, f, tm) {   // f 0-3 walking (a trot: legs swing in pairs and the body bobs), 5 grazing with the head down
+      var g = gait(f), yb = y - g.b, gz = f === 5, hx = x + 6 + (gz ? 1 : 0), hy = yb - 14 + (gz ? 6 : 0) + (gz && tm && Math.sin(tm * 6) > .3 ? 1 : 0), sw = tm ? Math.round(Math.sin(tm * 2.2 + x * .3) * 1.2) : 0;
+      legs4(c, x, y, g, [[-6, 0], [-3, 1], [2, 1], [4, 0]], 2, 4, '#F5F3EE', '#2B2B2B');
+      R(c, x - 7, yb - 11, 14, 7, '#F5F3EE'); R(c, x - 5, yb - 10, 4, 3, '#2B2B2B'); R(c, x + 1, yb - 8, 4, 2, '#2B2B2B'); R(c, x - 2, yb - 11, 3, 1, '#2B2B2B'); R(c, x - 3, yb - 4, 3, 1, '#F2B7BF');
+      R(c, x - 8, yb - 11, 1, 4, '#BFB9AE'); R(c, x - 9 + sw, yb - 7, 1, 2, '#BFB9AE'); R(c, x - 10 + sw, yb - 5, 2, 2, '#2B2B2B');   // the tail swishes
+      R(c, hx, hy, 5, 6, '#F5F3EE'); R(c, hx + 2, hy + 4, 4, 3, '#F2B7BF'); R(c, hx, hy - 1, 1, 1, '#E8D9A8'); R(c, hx + 4, hy - 1, 1, 1, '#E8D9A8'); R(c, hx + 2, hy + 1, 1, 1, '#111'); R(c, hx - 1, hy + 1, 1, 2, '#2B2B2B');
+    }
   };
   ANIMAL_ART.rooster = function (c, x, y, f) {
     ANIMAL_ART.chicken(c, x, y, f);
     R(c, x - 9, y - 13, 3, 6, '#2E5E3A'); R(c, x - 8, y - 14, 2, 2, '#3B7A4A'); R(c, x - 10, y - 10, 2, 3, '#C9592F');
     R(c, x + 2, y - 15, 4, 3, '#E0412F'); R(c, x + 4, y - 9, 1, 2, '#E0412F'); R(c, x - 2, y - 8, 4, 2, '#E9A13B');
   };
-  function drawAnimal(c, kind, x, y, dir, f) {
+  function drawAnimal(c, kind, x, y, dir, f, tm) {
     c.save(); c.translate(x, y); if (dir < 0) c.scale(-1, 1);
     oval(c, 0, 0, 6, 2, 'rgba(0,0,0,.18)');
-    (ANIMAL_ART[kind] || ANIMAL_ART.chicken)(c, 0, 0, f);
+    (ANIMAL_ART[kind] || ANIMAL_ART.chicken)(c, 0, 0, f || 0, tm || 0);
     c.restore();
   }
   function drawPenguin(c, x, y, dir, f) {

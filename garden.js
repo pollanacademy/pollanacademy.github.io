@@ -800,14 +800,15 @@
     var P = A.spots.pen;
     herd.forEach(function (a) {
       if (live() && Math.hypot(player.x - a.x, player.y - a.y) < 30) { a.wait = Math.max(a.wait, .6); a.f = 0; return; }   // stand still when the farmer comes over
-      if (a.wait > 0) { a.wait -= dt; a.f = 0; if (a.wait <= 0) { a.tx = P.x + 16 + Math.random() * (P.w - 32); a.ty = P.y + 26 + Math.random() * (P.h - 44); } return; }
+      if (a.wait > 0) { a.wait -= dt; a.f = a.gz ? 5 : 0; if (a.wait <= 0) { a.tx = P.x + 16 + Math.random() * (P.w - 32); a.ty = P.y + 26 + Math.random() * (P.h - 44); } return; }
       var dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
-      if (d < 1.5 || !a.tx) { a.wait = 1.5 + Math.random() * 3.5; return; }
+      if (d < 1.5 || !a.tx) { a.wait = 1.5 + Math.random() * 3.5; a.gz = GRAZERS.test(a.k) && Math.random() < .6; return; }
       var sp = (a.k === 'cow' || a.k === 'sheep' ? 9 : 13) * dt;
       a.x += dx / d * Math.min(sp, d); a.y += dy / d * Math.min(sp, d); a.dir = dx < 0 ? -1 : 1;
-      a.anim += dt * 6; a.f = Math.floor(a.anim) % 2;
+      a.anim += dt * 8; a.f = Math.floor(a.anim) % 4;
     });
   }
+  var GRAZERS = /^(cow|sheep|pig)$/;   // these eat grass while they stand
   /* ---------- the Pollan teachers and staff walking around the farm ----------
      To add someone, add a line: name (Vietnamese and English), kind (teacher, guard or cleaner) and how they look
      (see makePerson in farm-art.js). */
@@ -1962,14 +1963,14 @@
   function stepLife(dt) {
     critters.forEach(function (a) {
       if (a.wait > 0) {
-        a.wait -= dt; a.f = 0; a.peck = (a.k === 'chicken' || a.k === 'rooster') && !calm && (a.wait % 1.3) < .22 ? 1 : 0;
+        a.wait -= dt; a.f = a.gz ? 5 : 0; a.peck = (a.k === 'chicken' || a.k === 'rooster') && !calm && (a.wait % 1.3) < .22 ? 1 : 0;
         if (a.wait <= 0) { var q = areaPt(a.ar); a.tx = q.x; a.ty = q.y; }
         return;
       }
       var dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
-      if (d < 1.5) { a.wait = 2 + Math.random() * (a.k === 'dog' ? 3 : 6); a.peck = 0; return; }
+      if (d < 1.5) { a.wait = 2 + Math.random() * (a.k === 'dog' ? 3 : 6); a.peck = 0; a.gz = GRAZERS.test(a.k) && Math.random() < .65; return; }
       var st = a.sp * dt; a.x += dx / d * Math.min(st, d); a.y += dy / d * Math.min(st, d); a.dir = dx < 0 ? -1 : 1;
-      a.anim += dt * (a.k === 'dog' ? 9 : 6); a.f = Math.floor(a.anim) % 2;
+      a.anim += dt * (a.k === 'dog' ? 9 : 8); a.f = a.k === 'dog' ? Math.floor(a.anim) % 2 : Math.floor(a.anim) % 4;
     });
     DUCKS.forEach(function (u) { u.a += dt * u.sp; });
     BIRDS.forEach(function (b) { b.x += b.vx * dt; if (b.x > A.PW + 40) { b.x = -40; b.y = 60 + Math.random() * (A.PH - 200); } });
@@ -1999,7 +2000,7 @@
   function lifeEnts(ents, vx, vy, vw, vh) {
     critters.forEach(function (a) {
       if (!inView(a.x, a.y, vx, vy, vw, vh, 20)) return;
-      ents.push({ y: a.y, fd: a.k === 'dog' ? function () { drawDog(a); } : function () { A.drawAnimal(ctx, a.k, snapPx(a.x), snapPx(a.y) + a.peck, a.dir, a.f); } });
+      ents.push({ y: a.y, fd: a.k === 'dog' ? function () { drawDog(a); } : function () { A.drawAnimal(ctx, a.k, snapPx(a.x), snapPx(a.y) + a.peck, a.dir, a.f, calm ? 0 : clock + a.x * .01); } });
     });
     if (inView(CAT.x, CAT.y, vx, vy, vw, vh, 20)) ents.push({ y: CAT.y, fd: drawCat });
   }
@@ -2355,7 +2356,7 @@
       else if (e.gate) drawGate(e.gate);
       else if (e.truck != null) drawTruck(TRUCK.x + e.truck, TRUCK.y);
       else if (e.a) {
-        A.drawAnimal(ctx, e.a.k, snapPx(e.a.x), snapPx(e.a.y), e.a.dir, e.a.f);
+        A.drawAnimal(ctx, e.a.k, snapPx(e.a.x), snapPx(e.a.y), e.a.dir, e.a.f, calm ? 0 : clock + e.a.x * .01);
         if (animalReady(e.a.rec)) {
           var bx = Math.round(e.a.x), by = Math.round(e.a.y - 24 - (calm ? 0 : Math.abs(Math.sin(clock * 3)) * 2));
           A.rect(ctx, bx - 5, by, 10, 9, '#FFFFFF'); A.rect(ctx, bx - 1, by + 9, 2, 2, '#FFFFFF');
