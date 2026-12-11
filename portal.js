@@ -2150,9 +2150,10 @@ function adminPending() {
         h('span', { text: [p.signup_as ? t(p.signup_as === 'staff' ? 'pending.asStaff' : 'pending.asParent') : null, p.username ? '@' + p.username : null, p.phone ? fmtPhone(p.phone) : null, t('signedUp', { date: fmtDate(p.created_at.slice(0, 10), false) })].filter(Boolean).join(' · ') })),
       iconBtn('edit', t('acc.rename'), () => renameAccount(p))),
     h('div', { class: 'person-actions' },
-      // Staff sign-ups get 'approve as teacher' as the main button; parents get 'approve as parent'.
-      p.signup_as === 'staff'
-        ? [sBtn('approve.teacher', 'btn-primary', () => setRole(p, 'teacher', 'approved'), 'check'), sBtn('approve.parent', 'btn-ghost', () => setRole(p, 'parent', 'approved'))]
+      // Only the role they signed up for: a staff account approved as a parent (or the other way round) could not log in
+      // on its own login page. Old sign-ups that did not say which one keep both buttons.
+      p.signup_as === 'staff' ? sBtn('approve.teacher', 'btn-primary', () => setRole(p, 'teacher', 'approved'), 'check')
+        : p.signup_as === 'parent' ? sBtn('approve.parent', 'btn-primary', () => setRole(p, 'parent', 'approved'), 'check')
         : [sBtn('approve.parent', 'btn-primary', () => setRole(p, 'parent', 'approved'), 'check'), sBtn('approve.teacher', 'btn-ghost', () => setRole(p, 'teacher', 'approved'))],
       sBtn('reject', 'btn-text-danger', async () => {
         if (await confirmDialog(t('reject'), t('reject.q', { name: displayName(p) }), t('reject'))) setRole(p, 'rejected', 'rejectedMsg');
