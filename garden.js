@@ -217,18 +217,65 @@
     } catch (e) {}
   }
 
-  /* ---------- speech: the device reads the English word aloud ---------- */
-  var canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+  /* ---------- speech: a recorded voice for every word (audio/words), the device voice as a fallback ---------- */
+  var canTTS = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
   var voice = null;
   function pickVoice() {
-    if (!canSpeak) return;
+    if (!canTTS) return;
     var vs = speechSynthesis.getVoices() || [];
     voice = vs.filter(function (v) { return /^en[-_]GB/i.test(v.lang); })[0] || vs.filter(function (v) { return /^en[-_]US/i.test(v.lang); })[0] || vs.filter(function (v) { return /^en/i.test(v.lang); })[0] || null;
   }
-  if (canSpeak) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
-  function speak(text) {
-    if (!canSpeak) return;
+  if (canTTS) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
+  function tts(text) {
+    if (!canTTS) return;
     try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = voice ? voice.lang : 'en-GB'; if (voice) u.voice = voice; u.rate = .85; speechSynthesis.speak(u); } catch (e) {}
+  }
+  // Each level is one MP3; POLLAN_AUDIO says where each word starts and ends in it.
+  var REC = window.POLLAN_AUDIO || {}, recAt = {}, AUDIO_V = '20261211';
+  Object.keys(REC).forEach(function (k) { Object.keys(REC[k]).forEach(function (w) { if (!recAt[w]) recAt[w] = k; }); });
+  var canRec = !!((window.AudioContext || window.webkitAudioContext) && window.fetch && Object.keys(recAt).length);
+  var canSpeak = canTTS || canRec;
+  var recBuf = {}, recBad = {}, recSrc = null, recSeq = 0;
+  function audio() {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // play even when an iPhone is on silent
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  function loadLevel(k) {
+    if (!recBuf[k]) {
+      var c = audio();
+      recBuf[k] = fetch('audio/words/' + k + '.mp3?v=' + AUDIO_V).then(function (r) {
+        if (!r.ok) throw new Error('audio ' + r.status);
+        return r.arrayBuffer();
+      }).then(function (ab) {
+        return new Promise(function (ok, no) { c.decodeAudioData(ab, ok, no); }); // callback form for older Safari
+      });
+      recBuf[k].catch(function () { recBad[k] = true; recBuf[k] = null; });
+    }
+    return recBuf[k];
+  }
+  function warm(words) { // start fetching the levels a lesson needs
+    if (!canRec) return;
+    var seen = {};
+    words.forEach(function (w) { var k = recAt[w.en.toLowerCase()]; if (k && !seen[k] && !recBad[k]) { seen[k] = 1; loadLevel(k); } });
+  }
+  function speak(text) {
+    var w = String(text).toLowerCase(), k = recAt[w];
+    if (!canRec || !k || recBad[k]) { tts(text); return; }
+    var my = ++recSeq, c, late = false;
+    try { c = audio(); if (canTTS) speechSynthesis.cancel(); } catch (e) { tts(text); return; }
+    if (recSrc) { try { recSrc.stop(); } catch (e) {} recSrc = null; }
+    // slow phone connection: speak with the device voice instead of leaving the player waiting
+    var timer = setTimeout(function () { if (my === recSeq) { late = true; tts(text); } }, 2500);
+    loadLevel(k).then(function (buf) {
+      clearTimeout(timer);
+      if (my !== recSeq || late) return;
+      var tm = REC[k][w], s = c.createBufferSource();
+      s.buffer = buf; s.connect(c.destination);
+      s.start(0, tm[0], Math.max(.1, tm[1] - tm[0]));
+      recSrc = s;
+    }).catch(function () { clearTimeout(timer); if (my === recSeq && !late) tts(text); });
   }
   function speakBtn(text, cls) {
     if (!canSpeak) return null;
@@ -1129,6 +1176,7 @@
     if (!words.length) return;
     var q1 = shuffle(words).map(function (w) { return { w: w, type: 'meaning' }; });
     var q2 = shuffle(words).map(function (w) { return { w: w, type: spellable(w) ? 'spell' : canSpeak ? 'listen' : 'word' }; });
+    warm(words);
     Q = { mode: 'learn', title: t('learnTitle', { topic: topicName(tp) }), words: words, cards: words.slice(), queue: q1.concat(q2), done: 0, total: q1.length + q2.length, right: 0, coins: 0, misses: {} };
     openDlg(); nextStep();
   }
@@ -1141,6 +1189,7 @@
       else types = spellable(w) ? (canSpeak ? ['listen', 'spell'] : ['spell', 'word']) : (canSpeak ? ['listen', 'word'] : ['word', 'meaning']);
       return { w: w, type: types[Math.floor(Math.random() * types.length)] };
     });
+    warm(words);
     Q = { mode: kind, title: kind === 'review' ? t('reviewTitle') : t('practiceTitle', { topic: tp ? topicName(tp) : '' }), words: words, cards: [], queue: queue, done: 0, total: queue.length, right: 0, coins: 0 };
     openDlg(); nextStep();
   }
