@@ -2030,11 +2030,17 @@
       if (calm || Math.floor(clock * 9 + b.p) % 2) { R3(ctx, x - 2, y, 2, 2, b.c); R3(ctx, x + 1, y, 2, 2, b.c); } else { R3(ctx, x - 1, y, 1, 2, b.c); R3(ctx, x + 1, y, 1, 2, b.c); }
       R3(ctx, x, y, 1, 2, '#3B2A1A');
     });
-    BIRDS.forEach(function (b) {
-      var x = Math.round(b.x), y = Math.round(b.y + Math.sin(clock * 1.2 + b.ph) * 6); if (!inView(x, y, vx, vy, vw, vh, 10)) return;
-      if (calm || Math.floor(clock * 6 + b.ph) % 2) { R3(ctx, x - 3, y - 1, 2, 1, '#3B3F46'); R3(ctx, x - 1, y, 3, 1, '#3B3F46'); R3(ctx, x + 2, y - 1, 2, 1, '#3B3F46'); }
-      else R3(ctx, x - 3, y, 7, 1, '#3B3F46');
-      R3(ctx, x + 2, y + 18, 2, 1, 'rgba(0,0,0,.12)');
+    BIRDS.forEach(function (b, i) {   // small songbirds flying across, flapping and gliding, with a shadow on the ground
+      var x = Math.round(b.x), y = Math.round(b.y + Math.sin(clock * 1.2 + b.ph) * 6); if (!inView(x, y, vx, vy, vw, vh, 14)) return;
+      var col = [['#4A86D8', '#2F5FA8', '#F4EEDC'], ['#D8343D', '#9C1F27', '#F2C9A0'], ['#9A6A40', '#6E452A', '#EAD9BC'], ['#F2C230', '#C99A1A', '#FFF3C4']][i % 4];
+      var glide = Math.sin(clock * .7 + b.ph) > .4, fr = calm || glide ? 1 : [0, 1, 2, 1][Math.floor(clock * 10 + b.ph * 3) % 4];
+      O3(ctx, x, y + 22, 4, 1, 'rgba(0,0,0,.13)');
+      R3(ctx, x - 7, y - 1, 3, 2, col[1]); R3(ctx, x - 8, y - 2, 2, 1, col[1]);                      // tail
+      R3(ctx, x - 4, y - 2, 8, 4, col[0]); R3(ctx, x - 3, y + 1, 6, 1, col[2]);                       // body and belly
+      R3(ctx, x + 3, y - 4, 4, 4, col[0]); R3(ctx, x + 5, y - 3, 1, 1, '#111111'); R3(ctx, x + 7, y - 2, 2, 1, '#F29A2E');   // head, eye, beak
+      if (fr === 0) { R3(ctx, x - 3, y - 6, 5, 4, col[1]); R3(ctx, x - 2, y - 8, 3, 2, col[1]); R3(ctx, x - 2, y - 6, 3, 1, col[0]); }   // wings up
+      else if (fr === 1) { R3(ctx, x - 5, y - 2, 7, 2, col[1]); R3(ctx, x - 4, y - 2, 5, 1, col[0]); }                                  // wings level
+      else { R3(ctx, x - 3, y + 2, 5, 3, col[1]); R3(ctx, x - 2, y + 5, 3, 1, col[1]); }                                               // wings down
     });
     ctx.globalAlpha = .08 * day;
     CLOUDS.forEach(function (c) { var w = 100 * c.s, hh = 50 * c.s; if (c.x + w < vx || c.x > vx + vw || c.y + hh < vy || c.y > vy + vh) return; ctx.drawImage(cloudCv, Math.round(c.x), Math.round(c.y), Math.round(w), Math.round(hh)); });
