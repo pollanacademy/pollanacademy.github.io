@@ -476,10 +476,34 @@
     }
   }
   /* a small icon of a crop or an animal product, for menus */
+  /* icons are cut to the drawing and blown up in whole pixels, so the crop fills the box and stays crisp */
+  var iconCache = {};
   function icon(kind, what) {
-    var c = cv(32, 32), x = c.getContext('2d');
+    var key = what + '|' + kind;
+    if (!iconCache[key]) iconCache[key] = what === 'seedbag' ? seedIcon(kind) : fitIcon(rawIcon(kind, what), 64, 56);
+    return iconCache[key];
+  }
+  function seedIcon(kind) {   // a seed packet with the crop drawn big on its front
+    var out = cv(64, 64), o = out.getContext('2d'); o.imageSmoothingEnabled = false;
+    R(o, 12, 10, 40, 50, '#8E5E38'); R(o, 14, 12, 36, 46, '#C99A65'); R(o, 17, 17, 30, 38, '#F3E2BE'); R(o, 12, 6, 40, 7, '#6E4527'); R(o, 22, 4, 20, 3, '#6E4527');
+    o.drawImage(fitIcon(rawIcon(kind, 'crop'), 44, 40), 10, 16);
+    return out;
+  }
+  function fitIcon(src, size, room) {
+    var w = src.width, hh = src.height, d = src.getContext('2d').getImageData(0, 0, w, hh).data, x0 = w, y0 = hh, x1 = -1, y1 = -1;
+    for (var y = 0; y < hh; y++) for (var x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return src;
+    var bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = room / Math.max(bw, bh);
+    if (k >= 2) k = Math.floor(k);   // whole pixels when there is room for them
+    var out = cv(size, size), o = out.getContext('2d'); o.imageSmoothingEnabled = false;
+    o.drawImage(src, x0, y0, bw, bh, Math.round((size - bw * k) / 2), Math.round((size - bh * k) / 2), Math.round(bw * k), Math.round(bh * k));
+    return out;
+  }
+  function rawIcon(kind, what) {
+    var c = cv(48, 48), x = c.getContext('2d');
+    x.translate(8, 8);
     if (what === 'animal') drawAnimal(x, kind, 15, 26, 1, 0);
-    else if (what === 'dish') { oval(x, 16, 24, 13, 5, '#D9D2C2'); oval(x, 16, 23, 12, 4, '#FFFFFF'); (DISH_ART[kind] || DISH_ART.salad)(x, 16, 22); }
+    else if (what === 'dish') { oval(x, 16, 25, 9, 3, '#D9D2C2'); oval(x, 16, 24, 8, 3, '#FFFFFF'); (DISH_ART[kind] || DISH_ART.salad)(x, 16, 22); }
     else if (what === 'seedbag') { R(x, 9, 8, 14, 18, '#C99A65'); R(x, 10, 9, 12, 16, '#E9D2A6'); R(x, 9, 6, 14, 3, '#8E5E38'); (CROP_ART[kind] || CROP_ART.radish)(x, 16, 22); }
     else { x.save(); x.translate(2, 2); (CROP_ART[kind] || CROP_ART.radish)(x, 14, 24); x.restore(); }
     return c;
