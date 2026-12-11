@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -52,7 +52,6 @@
     .lang-switch{display:inline-flex;padding:3px;border-radius:999px;background:var(--mist)}
     .lang-switch button{min-width:44px;min-height:38px;padding:0 .625rem;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;font:600 .875rem/1 "Be Vietnam Pro",sans-serif}
     .lang-switch abbr{text-decoration:none}
-    .lang-switch,.nav-lang{display:none!important}   /* the farm is English only, so no language switch on this page */
     .lang-switch button[aria-pressed="true"]{background:#fff;color:var(--forest);box-shadow:0 1px 4px rgba(21,63,39,.18)}
     .login-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.5rem 1rem;border-radius:999px;background:var(--leaf);color:#fff;font:600 .875rem/1.2 "Be Vietnam Pro",sans-serif;text-decoration:none;white-space:nowrap}
     .login-btn:hover{filter:brightness(.92)}
@@ -425,6 +424,9 @@
     .gr-pat{color:#1D2B22}.gr-exm{grid-column:2;color:#5B4632;font-weight:500;font-style:italic;font-size:.92rem}
     .gr-pat .fs{color:#0B57D0;font-weight:800}.gr-pat .fv{color:#B3261E;font-weight:800}.gr-pat .fe{color:#7A3EB1;font-weight:800;text-decoration:underline;text-underline-offset:2px}
     .menu-b{display:none}
+    .hud-menu .m-lang{gap:0;justify-content:center;margin-top:.25rem;padding:.25rem;border-top:1px solid #E6D3B3;border-radius:0 0 10px 10px}
+    .hud-menu .m-lang span{flex:1;white-space:nowrap;padding:.45rem .5rem;border-radius:999px;text-align:center;font-size:.85rem;color:#8B5A3C}
+    .hud-menu .m-lang span.on{background:#3FA34D;color:#fff}
     .hud-menu{position:absolute;z-index:8;top:4.2rem;right:.6rem;display:flex;flex-direction:column;min-width:11rem;padding:.35rem;border-radius:14px;background:rgba(255,250,238,.98);border:2px solid #8B5A3C;box-shadow:0 6px 18px rgba(0,0,0,.25)}
     .hud-menu button{display:flex;align-items:center;gap:.6rem;min-height:46px;padding:.3rem .7rem;border:0;border-radius:10px;background:none;color:#3B2A1A;font:inherit;font-weight:700;text-align:left;cursor:pointer}
     .hud-menu button:hover,.hud-menu button:focus-visible{background:#F3E4C8}
@@ -434,7 +436,7 @@
     .vi-note{font-style:italic}
     @media (max-width:560px){.toast{top:3.1rem;left:.6rem;right:4.4rem;transform:none;max-width:none;font-size:.85rem}}
     @media (max-width:499px){
-      .hud-tr .gbtn:not(.menu-b){display:none}.menu-b{display:inline-flex}
+      .hud-tr .gbtn:not(.menu-b),.hud-tr .pill.lang{display:none}.menu-b{display:inline-flex}
       .hud-tl{flex-wrap:nowrap;gap:.3rem;right:4rem}
       .pill{padding:.15rem .5rem .15rem .35rem;gap:.25rem;font-size:.82rem;min-height:32px}
       .pill.words{display:inline-flex}.pill.me .av{width:24px;height:24px}
@@ -512,6 +514,6 @@
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
   <script src="farm-art.js?v=20261212c" defer></script>
-  <script src="garden.js?v=20261215a" defer></script>
+  <script src="garden.js?v=20261215b" defer></script>
 </body>
 </html>

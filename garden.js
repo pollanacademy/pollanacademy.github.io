@@ -13,7 +13,8 @@
   function $(id) { return doc.getElementById(id); }
 
   /* ---------- language ---------- */
-  var lang = 'en';   // the farm is in English only (word meanings stay in Vietnamese); the rest of the site keeps its own language setting
+  var lang = 'vi';   // Vietnamese or English: ?lang= first, then the choice saved for the whole site
+  try { var q0 = new URLSearchParams(location.search).get('lang'); var s0 = localStorage.getItem('pollan-lang'); lang = (q0 === 'en' || q0 === 'vi') ? q0 : (s0 === 'en' ? 'en' : 'vi'); } catch (e) {}
   var VI = {
     mapLabel: 'Bản đồ nông trại. Dùng cần điều khiển, phím mũi tên hoặc WASD để đi, phím E hoặc nút lớn để làm việc.',
     loading: 'Đang tải nông trại…', loadingP: 'Đang tải… {n}%', coins: 'xu', words: 'từ đã học', streak: 'ngày liên tiếp', day: 'Ngày {d} · {t}',
@@ -91,7 +92,7 @@
     grLocked: 'Mở khóa Khu {n} trên nông trại trước đã.', grNone: 'Chưa có chủ điểm ngữ pháp cho khu này.', grRule: 'Quy tắc', grFormula: 'Công thức', grEx: 'Ví dụ', grPractise: 'Luyện tập ({d}/{n})', grReview: 'Ôn lại',
     grNow: 'Đang học', grDoneTag: 'Xong', grLockTag: 'Chưa mở', grCookT: 'Nấu ăn · Ngữ pháp', grLessonT: 'Chủ điểm mới', grToQ: 'Trả lời 1 câu để nấu', grAsk: 'Chọn từ đúng điền vào chỗ trống',
     grOkCook: 'Đúng rồi! Đã nấu xong {dish}. +{n} xu', grOk: 'Đúng rồi! +{n} xu', grNo: 'Chưa đúng, chưa nấu được món này.', grNoP: 'Chưa đúng.', grAns: 'Đáp án: {s}', grStep: 'Chủ điểm: {d}/{n} câu đúng', grFinished: 'Xong chủ điểm “{t}”!', grNext: 'Tiếp theo: {t}',
-    grReadRule: 'Xem lại quy tắc', grNextQ: 'Câu tiếp theo', grBackRest: 'Về Nhà Hàng', grBackBook: 'Về sổ ngữ pháp', grAllDone: 'Đã xong hết chủ điểm của khu này. Có thể luyện lại bất kỳ chủ điểm nào.', rGram: 'Ngữ pháp: {n} chủ điểm xong · Đang học: {t}', rGramAll: 'Ngữ pháp: {n} chủ điểm xong',
+    grReadRule: 'Xem lại quy tắc', grNextQ: 'Câu tiếp theo', grBackRest: 'Về Nhà Hàng', grBackBook: 'Về sổ ngữ pháp', grAllDone: 'Đã xong hết chủ điểm của khu này. Có thể luyện lại bất kỳ chủ điểm nào.', rGram: 'Ngữ pháp: {n} chủ điểm xong · Đang học: {t} · {d}/{m}', rGramAll: 'Ngữ pháp: {n} chủ điểm xong',
     plotBuyT: 'Mua ô đất', plotBuyQ: 'Mua ô đất này với {n} xu?', plotBuy: 'Mua', cancel: 'Huỷ', plotNeed: 'Bạn còn thiếu {n} xu.', plotSale: '🔒 {n} xu',
     seeStruct: 'Xem lại cấu trúc', seeWord: 'Xem lại từ', inVi: 'Tiếng Việt', inEn: 'English', meansT: '“{en}” nghĩa là “{vi}”',
     qGram: 'Ngữ pháp hôm nay: {t} · {d}/{n} (thưởng +{c} xu)', grBonus: 'Xong ngữ pháp hôm nay! Thưởng +{n} xu', grFarmT: 'Ngữ pháp',
@@ -213,8 +214,8 @@
     if (v) Object.keys(v).forEach(function (n) { s = String(s).split('{' + n + '}').join(v[n]); });
     return s;
   }
+  doc.documentElement.lang = lang;
   if (lang === 'en') {
-    doc.documentElement.lang = 'en';
     doc.title = 'Word farm | Pollan Academy';
     doc.querySelectorAll('[data-t]').forEach(function (el) { var k = el.getAttribute('data-t'); if (EN_STATIC[k]) el.textContent = EN_STATIC[k]; });
     var mn = $('main-nav'); if (mn) mn.setAttribute('aria-label', 'Main');
@@ -1929,12 +1930,13 @@
       html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>VN</span><span' + (lang === 'en' ? ' class="on"' : '') + '>EN</span>' });
     mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false');
     fullBtn = gbtn(ICON.expand, t('bFull'), function () { setFull(!isFull()); }, t('bFullL')); fullBtn.setAttribute('aria-pressed', 'false');
-    var tr = h('div', { 'class': 'hud hud-tr' }, [mapBtn, fullBtn, gbtn(ICON.report, t('bReport'), openReport, t('bReportL')), gramBtn = gbtn(ICON.grammar, t('bGram'), function () { openGrammar(); })]);
+    var tr = h('div', { 'class': 'hud hud-tr' }, [langBtn, mapBtn, fullBtn, gbtn(ICON.report, t('bReport'), openReport, t('bReportL')), gramBtn = gbtn(ICON.grammar, t('bGram'), function () { openGrammar(); })]);
     menuBtn = gbtn(ICON.menu, t('bMenu'), function () { toggleMenu(); }); menuBtn.classList.add('menu-b'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-controls', 'hud-menu'); tr.appendChild(menuBtn);
     function mItem(icon, label, fn) { return h('button', { type: 'button', role: 'menuitem', html: icon + '<span>' + label + '</span>', onclick: function () { toggleMenu(false); fn(); } }); }
     menuEl = h('div', { 'class': 'hud-menu', id: 'hud-menu', role: 'menu', hidden: true }, [
       mItem(ICON.map, t('bMap'), function () { setOverview(!overview); }), mItem(ICON.expand, t('bFull'), function () { setFull(!isFull()); }),
-      mItem(ICON.report, t('bReport'), openReport), menuGram = mItem(ICON.grammar, t('bGram'), function () { openGrammar(); })]);
+      mItem(ICON.report, t('bReport'), openReport), menuGram = mItem(ICON.grammar, t('bGram'), function () { openGrammar(); }),
+      h('button', { type: 'button', role: 'menuitem', 'class': 'm-lang', 'aria-label': t('langAria'), html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>Tiếng Việt</span><span' + (lang === 'en' ? ' class="on"' : '') + '>English</span>', onclick: function () { setLang(lang === 'en' ? 'vi' : 'en'); } })]);
     joyHintEl = h('div', { 'class': 'joy-hint', role: 'note', hidden: true, text: t('joyHint'), onclick: function () { hideJoyHint(); } });
     reviewBtn = gbtn(ICON.can, t('bReview'), function () {
       if (!dailyDone()) return startDaily();
