@@ -2223,7 +2223,6 @@
   (function () {
     var r = 20261213; function rnd() { r = (r * 16807) % 2147483647; return r / 2147483647; }
     for (var i = 0; i < 120; i++) FLIES.push({ x: 60 + rnd() * (A.PW - 120), y: 60 + rnd() * (A.PH - 120), p: rnd() * 6.3, s: .5 + rnd() * .8 });
-    for (i = 0; i < 55; i++) STARS.push({ x: rnd(), y: rnd(), p: rnd() * 6.3, b: .4 + rnd() * .6 });
   })();
   function nightLights() {   // world points that glow at night: [x, y, radius]
     var L = [];
@@ -2236,22 +2235,6 @@
     if (cf && cf.crops) SPOTS.forEach(function (s) { if (s.type === 'plot' && cf.crops[s.key]) L.push([s.p.x + s.p.w / 2, s.p.y + s.p.h / 2, 30]); });
     if (live()) L.push([player.x + 7, player.y - 9, 58 * (calm ? 1 : .93 + .07 * Math.sin(clock * 9) * Math.sin(clock * 5.3))]);   // the farmer's lantern
     return L;
-  }
-  function skyCorner() {   // under the top-right button, in canvas pixels
-    var tr = hudEls[1], cr = canvas.getBoundingClientRect(), k = canvas.width / (cr.width || 1), y = 70;
-    if (tr && !tr.hidden) { var r = tr.getBoundingClientRect(); y = r.bottom - cr.top + 30; }
-    return [canvas.width - 32 * k, y * k];
-  }
-  function drawSun(sk) {
-    var c = skyCorner(), r = 9 * dpr, a = sk.hr < 7 ? (sk.hr - 6) : sk.hr > 18.5 ? (19.5 - sk.hr) : 1;
-    ctx.globalAlpha = Math.max(0, Math.min(1, a)) * .95;
-    var g = ctx.createRadialGradient(c[0], c[1], r * .5, c[0], c[1], r * 2.6);
-    g.addColorStop(0, 'rgba(255,214,80,.55)'); g.addColorStop(1, 'rgba(255,214,80,0)');
-    ctx.fillStyle = g; ctx.fillRect(c[0] - r * 2.6, c[1] - r * 2.6, r * 5.2, r * 5.2);
-    ctx.strokeStyle = '#F2A900'; ctx.lineWidth = 2 * dpr;
-    for (var i = 0; i < 8; i++) { var an = i * Math.PI / 4 + (calm ? 0 : clock * .3); ctx.beginPath(); ctx.moveTo(c[0] + Math.cos(an) * r * 1.35, c[1] + Math.sin(an) * r * 1.35); ctx.lineTo(c[0] + Math.cos(an) * r * 1.8, c[1] + Math.sin(an) * r * 1.8); ctx.stroke(); }
-    ctx.fillStyle = '#FFD54A'; ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1;
   }
   function drawSky(sk, W, Hh, z, ox, oy) {
     if (lightCv.width !== W || lightCv.height !== Hh) { lightCv.width = W; lightCv.height = Hh; }
@@ -2283,24 +2266,8 @@
       g.addColorStop(0, 'rgba(230,255,120,' + (.9 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(180,255,80,0)');
       ctx.fillStyle = g; ctx.fillRect(x - fz * 3, y - fz * 3, fz * 6, fz * 6);
     });
-    // twinkling stars and the moon crossing the sky (night runs 20:00 to 05:00)
-    STARS.forEach(function (st) {
-      var tw = calm ? .7 : .45 + .55 * Math.abs(Math.sin(clock * (.8 + st.b) + st.p)), a = tw * st.b * sk.dark * .75, sz = (st.b > .8 ? 2 : 1.3) * dpr;
-      ctx.fillStyle = 'rgba(255,255,235,' + a.toFixed(3) + ')'; ctx.fillRect(Math.round(st.x * W), Math.round(st.y * Hh * .6), sz, sz);
-    });
+    // no sun, moon or stars on the map: they were drawn on the screen and seemed to follow the farmer (the top bar shows day or night)
     ctx.globalCompositeOperation = 'source-over';
-    var pr = ((sk.hr - 20 + 24) % 24) / 9;
-    if (pr <= 1.15) {
-      var u = Math.max(0, Math.min(1, pr)), mx = W * (.1 + .8 * pr), my = Hh * .34 - Math.sin(Math.PI * u) * Hh * .12, mr = 13 * dpr;
-      if (narrow.matches) { var cn = skyCorner(); mx = cn[0]; my = cn[1]; mr = 10 * dpr; }   // phones: in the top corner, never over the farm
-      var mg = ctx.createRadialGradient(mx, my, mr * .6, mx, my, mr * 3.2);
-      mg.addColorStop(0, 'rgba(255,250,215,' + (.35 * sk.dark).toFixed(3) + ')'); mg.addColorStop(1, 'rgba(255,250,215,0)');
-      ctx.fillStyle = mg; ctx.fillRect(mx - mr * 3.2, my - mr * 3.2, mr * 6.4, mr * 6.4);
-      ctx.globalAlpha = Math.min(1, sk.dark * 1.1);
-      ctx.fillStyle = '#F6F1D3'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#DDD6B2'; [[-.35, -.2, .22], [.3, .25, .16], [.05, .45, .12], [.4, -.35, .1]].forEach(function (cr) { ctx.beginPath(); ctx.arc(mx + cr[0] * mr, my + cr[1] * mr, cr[2] * mr, 0, Math.PI * 2); ctx.fill(); });
-      ctx.globalAlpha = 1;
-    }
   }
   function roundRect(x, y, w, hh, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   function draw() {
@@ -2393,7 +2360,6 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (sk && sk.a > .002) drawSky(sk, W, Hh, z, ox, oy);
     if (fest === 'christmas') xmasGlow(lit, z, ox, oy, W, Hh);
-    if (sk && narrow.matches && sk.hr >= 6 && sk.hr < 19.5) drawSun(sk);
     var fs = Math.round(12 * dpr);
     ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
     function chip(x, y, text, bg, fg, border) {
