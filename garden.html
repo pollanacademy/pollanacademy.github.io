@@ -795,6 +795,43 @@
     .vol-ctl{grid-column:1/-1;display:flex;align-items:center;gap:.6rem}
     .vol-ctl input{flex:1;min-width:0;height:44px;accent-color:#3FA34D;cursor:pointer}
     .vol-try{min-height:44px;padding:.3rem .9rem;white-space:nowrap}
+
+    /* pixel icons: whole-pixel sizes only (16, 32, 48...) so every pixel stays square */
+    svg.px-ic{image-rendering:pixelated;shape-rendering:crispEdges}
+    .gbtn svg.px-ic,.speak svg.px-ic,.icon-btn svg.px-ic,.set-q svg.px-ic,.unzoom svg.px-ic{width:32px;height:32px}
+    .gbtn{gap:0}
+    .pill svg.px-ic,.pill.set-b svg.px-ic,.vol-row label svg.px-ic,.hud-menu svg.px-ic{width:32px;height:32px;margin:-6px -2px}
+    .btn svg.px-ic,.say svg.px-ic,.dir-x svg.px-ic,.login-btn svg.px-ic{width:16px;height:16px}
+    .speak.big svg.px-ic,.mic-btn svg.px-ic{width:48px;height:48px}
+    .coinic svg.px-ic{width:48px;height:48px}
+    .lvstar.big{width:80px;height:80px}.lvstar.huge{width:96px;height:96px}
+    @media (max-width:499px){.pill svg.px-ic,.coinic svg.px-ic{width:16px;height:16px;margin:0}.pill.set-b svg.px-ic{width:32px;height:32px;margin:-6px}.gbtn svg.px-ic{width:32px;height:32px}.lvstar{width:48px;height:48px}}
+
+    /* phones: a thin header (logo and account only), no holiday band, and the four buttons in one row along the bottom */
+    @media (max-width:499px){
+      body.farm-on .fest-band{display:none!important}
+      body.farm-on .site-header .header-inner{min-height:44px;gap:.5rem}
+      body.farm-on .site-header .brand-mark{width:30px;height:30px}
+      body.farm-on .site-header .brand-name,body.farm-on .site-header .header-lang{display:none}
+      body.farm-on .site-header .login-btn{min-height:34px;padding:.2rem .75rem;font-size:.85rem}
+      body.farm-on .hud-br{left:calc(.5rem + var(--sal));right:calc(.5rem + var(--sar));bottom:calc(.35rem + env(safe-area-inset-bottom));gap:.4rem;pointer-events:none}
+      body.farm-on .hud-br>*{pointer-events:auto}
+      body.farm-on .hud-br .act{order:1}
+      body.farm-on .hud-br .gbtns{order:2;display:flex!important;width:100%;justify-content:space-between;gap:.3rem;padding:.3rem;border-radius:16px;background:rgba(255,248,236,.92);border:2px solid #8B5A3C}
+      body.farm-on .hud-br .gbtns .gbtn{flex:1;max-width:86px;height:46px;border-width:0;background:transparent}
+      body.farm-on .joy{bottom:calc(4.5rem + env(safe-area-inset-bottom))}
+      body.farm-on .joy-hint{bottom:calc(12rem + env(safe-area-inset-bottom))}
+    }
+    /* ranking: a long level name wraps instead of being cut; market filters scroll sideways with a fade at the edge */
+    .rk-l2{white-space:normal;overflow:visible;flex-wrap:wrap}
+    .rk-l2 .cefr-chip{flex:0 1 auto;white-space:normal;line-height:1.3;padding-top:.1rem;padding-bottom:.1rem}
+    .rk-filters{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 28px),transparent);padding-right:24px}
+    /* Settings: background music */
+    .vol-row input[type=checkbox]{width:24px;height:24px;accent-color:#3FA34D;justify-self:end}
+    .vol-sub{font-size:.8rem;color:#6B5440;white-space:nowrap}
+    .vol-miss{grid-column:1/-1;margin:0;font-size:.8rem}
+    /* long names wrap onto a second line instead of ending in … */
+    .mk-who>span:not(.rk-av),.rk-nm{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;text-align:left}
   </style>
 </head>
 <body class="farm-page">
@@ -866,7 +903,8 @@
   <script src="grammar.js?v=20261217a" defer></script>
   <script src="audio/words/times.js?v=20261211a" defer></script>
   <script src="audio/staff/times.js?v=20261212a" defer></script>
-  <script src="farm-art.js?v=20261211t" defer></script>
-  <script src="garden.js?v=20261224v" defer></script>
+  <script src="farm-art.js?v=20261212a" defer></script>
+  <script src="pixel-icons.js?v=20261212a" defer></script>
+  <script src="garden.js?v=20261225a" defer></script>
 </body>
 </html>
