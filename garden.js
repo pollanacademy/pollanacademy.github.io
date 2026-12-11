@@ -99,6 +99,13 @@
     qGram: 'Ngữ pháp hôm nay: {t} · {d}/{n} (thưởng +{c} xu)', grBonus: 'Xong ngữ pháp hôm nay! Thưởng +{n} xu', grFarmT: 'Ngữ pháp',
     joyHint: 'Kéo để di chuyển, chạm ô đất để dùng.', bMenu: 'Menu',
     rGramAcc: 'Trả lời đúng: {p}% ({r}/{n})', rWeak: 'Chủ điểm yếu nhất: {list}',
+    tutT: 'Hướng dẫn nhanh', tutStep: 'Bước {n}/{t}', tutNext: 'Tiếp', tutBack: 'Quay lại', tutSkip: 'Bỏ qua', tutGo: 'Bắt đầu chơi!', tutAgain: 'Xem lại hướng dẫn',
+    tut1T: 'Chào mừng đến nông trại!', tut1: 'Bạn là chú chim cánh cụt nông dân của Pollan. Trồng cây ở đây chính là học từ vựng tiếng Anh.',
+    tut1Touch: 'Kéo cần điều khiển ở góc trái để đi. Chạm vào ô đất hoặc ngôi nhà để đi tới đó.', tut1Keys: 'Dùng phím mũi tên hoặc WASD để đi, phím E để làm việc. Bấm vào ô đất hoặc ngôi nhà để đi tới đó.',
+    tut2T: 'Gieo hạt = học từ mới', tut2: 'Đến ô đất trống và gieo hạt. Mỗi hạt giống dạy bạn một từ mới. Hết hạt thì mua thêm ở Shop Hạt Giống.',
+    tut3T: 'Tưới cây = ôn từ', tut3: 'Khi cây khát nước, trả lời đúng từ của cây để tưới. Trả lời sai sẽ có lời giải thích. Để lâu cây sẽ héo: trả lời đúng để cứu cây.',
+    tut4T: 'Thu hoạch và bán', tut4: 'Cây chín thì trả lời thêm một câu để thu hoạch. Mang nông sản tới Shop Hạt Giống để bán lấy xu, hoặc nấu món ở Nhà Hàng.',
+    tut5T: 'Mỗi ngày một chút', tut5: 'Bấm Ôn tập mỗi ngày để giữ chuỗi ngày. Học Ngữ pháp để được thưởng xu. Không biết làm gì tiếp? Đi theo mũi tên vàng.',
     sellAway: 'Muốn bán nông sản, hãy đi tới Shop Hạt Giống.', shopNoteAway: 'Mua hạt bỏ vào túi rồi gieo vào ô đất trống. Hạt rẻ lớn nhanh, hạt đắt lời nhiều.', siteMenu: 'Menu trang web', grToday: 'Ngữ pháp hôm nay: {t} · {d}/{n}. Học xong được thưởng +{c} xu.',
     rGramT: 'Ngữ pháp', rGramDone: 'Chủ điểm đã xong: {d}/{t}', rGramNow: 'Đang học: {t} ({d}/{n})', rGramAllDone: 'Đã xong mọi chủ điểm đang mở', rGramNone: 'Chưa trả lời câu ngữ pháp nào.',
     rGramTopic: 'Độ chính xác theo chủ điểm', rWeakT: 'Chủ điểm hay sai nhất',
@@ -197,6 +204,13 @@
     qGram: 'Today’s grammar: {t} · {d}/{n} (+{c} coins bonus)', grBonus: 'Today’s grammar done! +{n} coins bonus', grFarmT: 'Grammar',
     joyHint: 'Drag the circle to move. Tap a plot next to you to use it.', bMenu: 'Menu',
     rGramAcc: 'Right answers: {p}% ({r}/{n})', rWeak: 'Weakest topics: {list}',
+    tutT: 'Quick guide', tutStep: 'Step {n} of {t}', tutNext: 'Next', tutBack: 'Back', tutSkip: 'Skip', tutGo: 'Start playing!', tutAgain: 'Show the guide again',
+    tut1T: 'Welcome to the farm!', tut1: 'You are the Pollan penguin farmer. Growing crops here is how you learn English words.',
+    tut1Touch: 'Drag the joystick in the bottom-left corner to walk. Tap a plot or a building to walk there.', tut1Keys: 'Walk with the arrow keys or WASD, and press E to act. Click a plot or a building to walk there.',
+    tut2T: 'Sow seeds = learn new words', tut2: 'Go to an empty plot and sow seeds. Every seed teaches you one new word. Out of seeds? Buy more at the Seed Shop.',
+    tut3T: 'Water = review words', tut3: 'When a crop is thirsty, answer its word to water it. A wrong answer shows you why. Wait too long and it wilts: answer right to save it.',
+    tut4T: 'Harvest and sell', tut4: 'When a crop is ripe, answer one more question to harvest it. Sell your crops at the Seed Shop for coins, or cook them at the restaurant.',
+    tut5T: 'A little every day', tut5: 'Press Review every day to keep your streak. Learn Grammar for bonus coins. Not sure what to do next? Follow the yellow arrow.',
     sellAway: 'To sell your crops, walk to the Seed Shop.', shopNoteAway: 'Buy seeds for your bag, then sow them in an empty plot. Cheap seeds grow fast; dear seeds earn more.', siteMenu: 'Website menu', grToday: 'Today’s grammar: {t} · {d}/{n}. Finish it for +{c} coins bonus.',
     rGramT: 'Grammar', rGramDone: 'Topics done: {d}/{t}', rGramNow: 'Now: {t} ({d}/{n})', rGramAllDone: 'All open topics are done', rGramNone: 'No grammar answers yet.',
     rGramTopic: 'Accuracy by topic', rWeakT: 'Most-missed grammar topics',
@@ -592,6 +606,7 @@
     f.hq = Math.max(0, Math.floor(+f.hq) || 0);
     if (typeof f.dr !== 'string') delete f.dr;
     if (f.little !== true) delete f.little;
+    if (f.tut !== 1) delete f.tut;
     return f;
   }
   function worthOf(f, c) {
@@ -2102,6 +2117,42 @@
     if (on) { menuGram.hidden = littleNow(); var b = menuEl.querySelector('button:not([hidden])'); if (b) b.focus({ preventScroll: true }); }
   }
   /* the first time on a touch screen: how to move and use things */
+  /* ---------- a short guide the first time a student plays (remembered in the farm, so once per student) ---------- */
+  var tutOpen = false;
+  function tutPics() {
+    var pg = document.createElement('canvas'); pg.width = 24; pg.height = 24; A.drawPenguin(pg.getContext('2d'), 12, 20, 'down', 0);
+    var c2 = (CROPS[2] || CROPS[0]).id, c4 = (CROPS[4] || CROPS[0]).id;
+    return [pg, A.icon(CROPS[0].id, 'seedbag'), A.icon(c2, 'crop'), A.icon(c4, 'crop'), A.icon('chicken', 'animal')];
+  }
+  function openTutorial() {
+    var pics = tutPics(), n = 0, N = 5;
+    tutOpen = true;
+    function step() {
+      openPanel(t('tutT'), t('tutStep', { n: n + 1, t: N }), function (body) {
+        var txt = t('tut' + (n + 1));
+        body.appendChild(h('div', { 'class': 'tut' }, [
+          iconImg(pics[n], 96),
+          h('h3', { 'class': 'tut-t', text: t('tut' + (n + 1) + 'T') }),
+          h('p', { 'class': 'tut-p', text: txt }),
+          n === 0 ? h('p', { 'class': 'tut-p tut-how', text: t(joyOnly ? 'tut1Touch' : 'tut1Keys') }) : null,
+          h('div', { 'class': 'tut-dots', 'aria-hidden': 'true' }, pics.map(function (x, i) { return h('i', { 'class': i === n ? 'on' : '' }); })),
+          h('div', { 'class': 'tut-btns' }, [
+            n > 0 ? h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('tutBack'), onclick: function () { n--; step(); } })
+              : h('button', { type: 'button', 'class': 'btn btn-ghost', text: t('tutSkip'), onclick: closePanel }),
+            h('button', { type: 'button', 'class': 'btn btn-primary', text: n < N - 1 ? t('tutNext') : t('tutGo'), onclick: function () { if (n < N - 1) { n++; step(); } else closePanel(); } })
+          ])
+        ]));
+        var nb = body.querySelector('.tut-btns .btn-primary'); if (nb) setTimeout(function () { nb.focus(); }, 30);
+      });
+    }
+    step();
+  }
+  panel.addEventListener('close', function () {
+    if (!tutOpen) return;
+    tutOpen = false;
+    if (farm && !farm.tut) { farm.tut = 1; queueFarm(); }
+    showJoyHint();
+  });
   function showJoyHint() {
     if (!joyOnly) return;
     try { if (localStorage.getItem('pollan-joyhint')) return; } catch (e) {}
@@ -2506,6 +2557,7 @@
       body.appendChild(toggleRow(t('motion'), calm, function (v) { calm = v; setPref('calm', v); }));
       if (mode === 'play' && farm) body.appendChild(toggleRow(t('littleSet'), !!farm.little, function (v) { if (v) farm.little = true; else delete farm.little; queueFarm(); refreshHud(); }));
       body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;margin:1rem 0 .6rem', text: t('tabHow'), onclick: function () { openBoard('how'); } }));
+      body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;margin:0 0 .6rem', text: t('tutAgain'), onclick: openTutorial }));
       if (mode === 'play') {
         var nameIn = h('input', { type: 'text', maxlength: '30', id: 'rename-in', autocomplete: 'off' }), nErr = h('p', { 'class': 'err', role: 'alert', hidden: true });
         nameIn.value = me.name;
@@ -2588,7 +2640,8 @@
       if (fresh) { statsDirty = true; queueFarm(); }
       player.x = A.spawn.x; player.y = A.spawn.y; player.dir = 'down'; player.path = null; player.then = null;
       cam.x = player.x; cam.y = player.y;
-      overlay.hidden = true; showHud(true); gbtnsEl.hidden = false; lastAct = ''; refreshHud(); showJoyHint();
+      overlay.hidden = true; showHud(true); gbtnsEl.hidden = false; lastAct = ''; refreshHud();
+      if (!farm.tut && totalLearned() === 0) openTutorial(); else showJoyHint();   // a new student gets the short guide first
       if (standalone && !isFull()) setFullQuiet();   // opened from the Home Screen: fill the screen
       if (!fresh && farm.seen && Date.now() - farm.seen > 10 * 60000) {
         var gone = dayAt(cycSec(farm)) - dayAt(cycSec(farm, farm.seen));
