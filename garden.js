@@ -3,7 +3,7 @@
    Crops grow in game time (1 game hour = 1 real minute), cook them into dishes at the restaurant, raise animals,
    and review learnt words when they are due (1, 3, 7, 14… days); correct answers make crops grow faster.
    The notice board has the leaderboard and how to play. Progress is saved to the logged-in account
-   (up to 2 characters per account, renamed or switched in Settings). The world art is in farm-art.js, the word list in words.js. */
+   (one character per account, renamed in Settings; accounts made before 2026-12-11 may still have 2). The world art is in farm-art.js, the word list in words.js. */
 (function () {
   'use strict';
 
@@ -19,12 +19,12 @@
     mapLabel: 'Bản đồ nông trại. Dùng cần điều khiển, phím mũi tên hoặc WASD để đi, phím E hoặc nút lớn để làm việc.',
     loading: 'Đang tải nông trại…', loadingP: 'Đang tải… {n}%', coins: 'xu', words: 'từ đã học', streak: 'ngày liên tiếp', day: 'Ngày {d} · {t}',
     gateT: 'Nông trại từ vựng Pollan', gateD: 'Trồng cây, nuôi thú, mở khóa từ mới từ A1 đến C2 và ôn lại đúng lúc để nhớ lâu hơn.',
-    gateNote: 'Đăng nhập bằng tài khoản phụ huynh (số điện thoại đã đăng ký với trung tâm). Mỗi tài khoản có tối đa 2 nhân vật – mỗi bé một nhân vật.', gateBtn: 'Đăng nhập để chơi',
+    gateNote: 'Đăng nhập bằng tài khoản phụ huynh (số điện thoại đã đăng ký với trung tâm). Mỗi tài khoản có 1 nhân vật.', gateBtn: 'Đăng nhập để chơi',
     waitT: 'Tài khoản đang chờ duyệt', waitD: 'Trung tâm sẽ duyệt tài khoản của bạn sớm. Sau khi được duyệt, bạn có thể vào nông trại.',
     errT: 'Chưa tải được nông trại', errD: 'Kiểm tra kết nối mạng rồi thử lại.', retry: 'Thử lại',
-    whoT: 'Đặt tên nhân vật', whoFirst: 'Mỗi tài khoản có tối đa 2 nhân vật. Bạn có thể đổi tên sau trong Cài đặt.', pickT: 'Chọn nhân vật', whoD: 'Chọn nhân vật để chơi. Mỗi nhân vật có nông trại riêng.', addC: 'Thêm nhân vật', addNote: 'Bạn có thể thêm 1 nhân vật nữa:', switchC: 'Đổi nhân vật',
+    whoT: 'Đặt tên nhân vật', whoFirst: 'Mỗi tài khoản chỉ có 1 nhân vật. Bạn có thể đổi tên sau trong Cài đặt.', pickT: 'Chọn nhân vật', whoD: 'Chọn nhân vật để chơi. Mỗi nhân vật có nông trại riêng.', addC: 'Thêm nhân vật', addNote: 'Bạn có thể thêm 1 nhân vật nữa:', switchC: 'Đổi nhân vật',
     namePh: 'Tên nhân vật', add: 'Bắt đầu chơi', nameL: 'Tên nhân vật', rename: 'Lưu tên', renamed: 'Đã đổi tên thành {name}', nameBad: 'Tên dài từ 1 đến 30 ký tự.',
-    full: 'Mỗi tài khoản có tối đa 2 nhân vật.', bFull: 'Phóng to', bFullL: 'Toàn màn hình', bFullOff: 'Thu nhỏ', bFullOffL: 'Thoát toàn màn hình',
+    full: 'Mỗi tài khoản chỉ có 1 nhân vật.', bFull: 'Phóng to', bFullL: 'Toàn màn hình', bFullOff: 'Thu nhỏ', bFullOffL: 'Thoát toàn màn hình',
     saveErr: 'Chưa lưu được, đang thử lại…', langAria: 'Đổi ngôn ngữ giao diện',
     bBook: 'Sổ từ', bBoard: 'Bảng tin', bBag: 'Túi đồ', bMap: 'Bản đồ', bReview: 'Ôn tập', bReviewL: 'Ôn tập hôm nay', bSet: 'Cài đặt',
     hintTouch: 'Dùng cần điều khiển ở góc dưới để đi', hintKeys: 'Phím mũi tên hoặc WASD để đi · E để làm',
@@ -127,12 +127,12 @@
     mapLabel: 'Farm map. Use the joystick, the arrow keys or WASD to walk, the E key or the big button to act.',
     loading: 'Loading the farm…', loadingP: 'Loading… {n}%', coins: 'coins', words: 'words learnt', streak: 'day streak', day: 'Day {d} · {t}',
     gateT: 'Pollan word farm', gateD: 'Grow crops, raise animals, unlock new words from A1 to C2 and review them at the right time so they stick.',
-    gateNote: 'Log in with the parent’s account (the phone number registered with the centre). Each account can have up to 2 characters – one for each child.', gateBtn: 'Log in to play',
+    gateNote: 'Log in with the parent’s account (the phone number registered with the centre). Each account has one character.', gateBtn: 'Log in to play',
     waitT: 'Your account is waiting for approval', waitD: 'The centre will approve your account soon. After that you can play the word farm.',
     errT: 'Could not load the farm', errD: 'Check your connection and try again.', retry: 'Try again',
-    whoT: 'Name your character', whoFirst: 'Each account can have up to 2 characters. You can change a name later in Settings.', pickT: 'Choose a character', whoD: 'Pick who is playing. Each character has its own farm.', addC: 'Add character', addNote: 'You can add 1 more character:', switchC: 'Change character',
+    whoT: 'Name your character', whoFirst: 'Each account has only one character. You can change a name later in Settings.', pickT: 'Choose a character', whoD: 'Pick who is playing. Each character has its own farm.', addC: 'Add character', addNote: 'You can add 1 more character:', switchC: 'Change character',
     namePh: 'Character name', add: 'Start playing', nameL: 'Character name', rename: 'Save name', renamed: 'Name changed to {name}', nameBad: 'The name must be 1 to 30 characters.',
-    full: 'An account can have up to 2 characters.', bFull: 'Full', bFullL: 'Full screen', bFullOff: 'Exit', bFullOffL: 'Exit full screen',
+    full: 'An account has only one character.', bFull: 'Full', bFullL: 'Full screen', bFullOff: 'Exit', bFullOffL: 'Exit full screen',
     saveErr: 'Not saved yet, trying again…', langAria: 'Change the interface language',
     bBook: 'Words', bBoard: 'Board', bBag: 'Bag', bMap: 'Map', bReview: 'Review', bReviewL: 'Today\'s review', bSet: 'Settings',
     hintTouch: 'Use the joystick at the bottom to walk', hintKeys: 'Arrow keys or WASD to walk · E to act',
@@ -356,11 +356,11 @@
     if (!soundOn) return;
     try {
       if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-      var notes = { coin: [988, 1319], plant: [262, 330], harvest: [659, 880, 1175], buy: [523, 659, 784], wrong: [196, 165], right: [784, 1047], unlock: [523, 659, 784, 1047] }[kind] || [440];
+      var notes = { talk: [587, 659, 523], coin: [988, 1319], plant: [262, 330], harvest: [659, 880, 1175], buy: [523, 659, 784], wrong: [196, 165], right: [784, 1047], unlock: [523, 659, 784, 1047] }[kind] || [440];
       var now = actx.currentTime;
       notes.forEach(function (f, i) {
         var o = actx.createOscillator(), g = actx.createGain();
-        o.type = kind === 'wrong' ? 'triangle' : 'square'; o.frequency.value = f;
+        o.type = kind === 'wrong' ? 'triangle' : kind === 'talk' ? 'sine' : 'square'; o.frequency.value = f;
         g.gain.setValueAtTime(0.0001, now + i * .07); g.gain.exponentialRampToValueAtTime(.045, now + i * .07 + .01); g.gain.exponentialRampToValueAtTime(.0001, now + i * .07 + .14);
         o.connect(g); g.connect(actx.destination); o.start(now + i * .07); o.stop(now + i * .07 + .16);
       });
@@ -539,7 +539,7 @@
   function dishName(d) { return lang === 'en' ? d.en : d.vi + ' (' + d.en + ')'; }
   function productName(a) { return lang === 'en' ? a.pen : a.pvi + ' (' + a.pen + ')'; }
   function canCook(d) { return isOpen(d) && Object.keys(d.need).every(function (k) { return (farm.basket[k] || 0) >= d.need[k]; }); }
-  var FREE_PLOTS = 4, MAX_ANIMALS = 8, START_COINS = 1500, YIELD = 2, BOOST = 20;
+  var FREE_PLOTS = 4, MAX_ANIMALS = 8, START_COINS = 100, YIELD = 2, BOOST = 20;
   /* learning is required: a crop grows one stage per watering (3 stages), a crop left dry for a game day wilts,
      a wrong harvest answer locks the crop for a minute; coins come only from correct answers and harvests */
   var STAGES = 3, GAME_DAY = 12 * 60000, LOCK_MS = 60000, COIN_CHECK = 2, COIN_WATER = 2;
@@ -573,7 +573,7 @@
   }
   var LITTLE_FREE = ['L-0', 'L-1', 'L-2', 'L-3'], GRAM_FREE = ['G-0', 'G-1', 'G-2', 'G-3'];
   function plotPrice(f) { return 100 + 25 * Math.max(0, (f.owned || []).filter(function (k) { return k.charAt(0) !== 'L' && k.charAt(0) !== 'G'; }).length - FREE_PLOTS); }
-  function newFarm() { return { v: 2, start: Date.now(), owned: ['0-0', '0-1', '0-2', '0-3'].concat(LITTLE_FREE, GRAM_FREE), crops: {}, bag: { radish: 4 }, basket: {}, dishes: {}, rest: 0, animals: [], worth: 0, acc: { r: 0, n: 0 }, hq: 0, gram: {}, gseen: {} }; }
+  function newFarm() { return { v: 2, start: Date.now(), owned: ['0-0', '0-1', '0-2', '0-3'].concat(LITTLE_FREE, GRAM_FREE), crops: {}, bag: { radish: 6, wheat: 2 }, basket: {}, dishes: {}, rest: 0, animals: [], worth: 0, acc: { r: 0, n: 0 }, hq: 0, gram: {}, gseen: {} }; }
   function counts(o) {
     var out = {};
     if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { var n = Math.floor(+o[k]) || 0, k2 = OLD_CROP[k] || k; if (n > 0) out[k2] = Math.min(9999, (out[k2] || 0) + n); });
@@ -791,17 +791,92 @@
       ['Mistakes help us learn.', 'Sai cũng là một cách để học.'],
       ['Try to use a new word in a sentence.', 'Thử đặt một câu với từ mới nhé.'],
       ['What is your favourite word today?', 'Hôm nay em thích từ nào nhất?'],
-      ['Sow a seed and learn a word!', 'Gieo một hạt, học một từ nhé!']
+      ['Sow a seed and learn a word!', 'Gieo một hạt, học một từ nhé!'],
+      ['Look at the clouds today!', 'Nhìn mây hôm nay kìa!'],
+      ['Water your plants before they get thirsty.', 'Nhớ tưới cây trước khi cây khát nhé.'],
+      ['Have you visited the Grammar Farm yet?', 'Em đã ghé Nông trại Ngữ pháp chưa?'],
+      ['Animals need food and love.', 'Thú nuôi cần thức ăn và tình thương.'],
+      ['Reading a little every night is a great habit.', 'Đọc một chút mỗi tối là thói quen rất tốt.'],
+      ['Can you spell "farm"? F-A-R-M!', 'Em đánh vần được từ "farm" không? F-A-R-M!'],
+      ['Ask me anything. Questions are good!', 'Cứ hỏi {me} nhé. Đặt câu hỏi là tốt lắm!'],
+      ['I love your farm. It is so green!', 'Nông trại của em xanh mướt, đẹp quá!'],
+      ['Don’t forget to review your old words.', 'Đừng quên ôn lại các từ cũ nhé.'],
+      ['Small steps every day make big progress.', 'Mỗi ngày một bước nhỏ sẽ thành tiến bộ lớn.'],
+      ['The restaurant needs fresh vegetables!', 'Nhà hàng đang cần rau tươi đó!'],
+      ['English is more fun with friends.', 'Học tiếng Anh cùng bạn bè vui hơn nhiều.']
     ],
     guard: [
       ['Good morning! I keep the farm safe.', 'Chào buổi sáng! Chú trông nông trại cho các em.'],
       ['Walk carefully on the road!', 'Đi đường cẩn thận nhé!'],
-      ['See you tomorrow!', 'Mai gặp lại nhé!']
+      ['See you tomorrow!', 'Mai gặp lại nhé!'],
+      ['I checked the farm this morning. All safe!', 'Sáng nay chú đi kiểm tra rồi, mọi thứ an toàn!'],
+      ['Wow, you work hard!', 'Chà, cháu chăm chỉ quá!'],
+      ['I saw a cat near the shop.', 'Chú thấy một con mèo gần cửa hàng đó.'],
+      ['Stay on the path, please.', 'Đi trên đường nhé cháu.'],
+      ['Did you close the barn door?', 'Cháu đóng cửa chuồng chưa?'],
+      ['Have a good day!', 'Chúc cháu một ngày vui vẻ!']
     ],
     cleaner: [
       ['Keep the farm clean, please!', 'Giữ nông trại sạch đẹp nhé!'],
       ['Put your rubbish in the bin.', 'Bỏ rác vào thùng nhé.'],
-      ['What a beautiful day!', 'Hôm nay trời đẹp quá!']
+      ['What a beautiful day!', 'Hôm nay trời đẹp quá!'],
+      ['The road is clean now. Look!', 'Đường sạch rồi đó, nhìn nè!'],
+      ['So many leaves today!', 'Hôm nay lá rụng nhiều quá!'],
+      ['Wash your hands before you eat.', 'Rửa tay trước khi ăn nhé cháu.'],
+      ['I like your hat!', 'Cô thích cái mũ của cháu ghê!'],
+      ['A clean farm is a happy farm.', 'Nông trại sạch là nông trại vui.'],
+      ['Thank you for helping!', 'Cảm ơn cháu đã giúp nhé!']
+    ]
+  };
+  var REC_N = { teacher: 8, guard: 3, cleaner: 3 };   // how many lines at the top of each list have a recording
+  /* each teacher's own tips (same order as STAFF) */
+  var OWN = [
+    [['I just finished a good book. Do you like reading?', 'Thầy vừa đọc xong một cuốn sách hay. Em có thích đọc sách không?'], ['Read the word, then read the sentence.', 'Đọc từ trước, rồi đọc cả câu nhé.']],
+    [['Don’t be shy. Speak English with me!', 'Đừng ngại, nói tiếng Anh với thầy nào!'], ['Can you say "Good morning" in English?', 'Em nói "Chào buổi sáng" bằng tiếng Anh được không?']],
+    [['Listen carefully, then say it again.', 'Nghe kỹ rồi nhắc lại nhé.'], ['Listen to English songs. Your ears learn fast!', 'Nghe nhạc tiếng Anh đi, tai em sẽ quen rất nhanh!']],
+    [['Let’s sing: A, B, C, D…', 'Cùng hát nào: A, B, C, D…'], ['Songs help me remember new words.', 'Hát giúp cô nhớ từ mới đó.']],
+    [['Spelling is like a puzzle. Try it!', 'Đánh vần giống như giải đố vậy. Thử xem!'], ['Write a new word three times.', 'Viết từ mới ba lần nhé.']],
+    [['"She likes", not "she like". Remember the -s!', 'Là "she likes", không phải "she like". Nhớ thêm -s nhé!'], ['Grammar is the road. Words are the cars.', 'Ngữ pháp là con đường, từ vựng là những chiếc xe.']],
+    [['Ship or sheep? Listen to the sound!', 'Ship hay sheep? Nghe kỹ âm nhé!'], ['Say "th" with your tongue out: think!', 'Đọc âm "th" thì đưa lưỡi ra nhé: think!']],
+    [['Start every sentence with a capital letter.', 'Đầu câu nhớ viết hoa nhé.'], ['Write one sentence about your day.', 'Viết một câu về ngày hôm nay của em nhé.']],
+    [['Learn words in groups: fruit, animals, colours.', 'Học từ theo nhóm: trái cây, con vật, màu sắc.'], ['Find something blue on the farm!', 'Tìm một thứ màu xanh dương trong nông trại nào!']],
+    [['Learning is a game. Let’s play!', 'Học cũng là chơi. Cùng chơi nào!'], ['Guess my favourite fruit. It is yellow and long!', 'Đoán xem cô thích quả gì? Nó màu vàng và dài!']],
+    [['Slow is fine. Say it clearly.', 'Nói chậm cũng được, miễn là rõ nhé.'], ['Listen for the stress: ba-NA-na!', 'Nghe trọng âm nhé: ba-NA-na!']],
+    [['Once upon a time, there was a little penguin…', 'Ngày xửa ngày xưa, có một chú chim cánh cụt nhỏ…'], ['Tell me a story with three new words.', 'Kể cô nghe một câu chuyện có ba từ mới nhé.']],
+    [['How are you today?', 'Hôm nay em thế nào?'], ['Answer in a full sentence: "I am happy."', 'Trả lời bằng câu đầy đủ nhé: "I am happy."']]
+  ];
+  /* a quick hello when the farmer walks past */
+  var GREET = [['Hi!', 'Chào {you}!'], ['Hello there!', 'Xin chào!'], ['Nice to see you!', 'Gặp {you} vui quá!'], ['Have fun!', 'Chơi vui nhé!'], ['Keep it up!', 'Cố lên nhé!'], ['Hi, little farmer!', 'Chào bác nông dân nhí!']];
+  /* staff talking to each other: [speaker, English, Vietnamese]; speaker 0 / 1 follow the kinds in the key; {x} is how the speaker calls the listener */
+  var CHATS = {
+    'teacher|teacher': [
+      [[0, 'Hello! How are you today?', 'Chào {x}! Hôm nay {x} khỏe không?'], [1, 'I’m fine, thanks. And you?', 'Khỏe, cảm ơn {x}. Còn {x} thì sao?'], [0, 'Great, thank you!', 'Khỏe lắm!']],
+      [[0, 'What are you teaching today?', 'Hôm nay {x} dạy bài gì vậy?'], [1, 'Animals! The kids love it.', 'Bài con vật! Các bé thích lắm.'], [0, 'Fun! I’m teaching colours.', 'Vui ghê! Mình dạy màu sắc.']],
+      [[0, 'Look at this farm. So many crops!', 'Nhìn nông trại này kìa, nhiều cây ghê!'], [1, 'The kids study hard every day.', 'Các bé học chăm mỗi ngày mà.']],
+      [[0, 'Would you like some coffee?', '{X} uống cà phê không?'], [1, 'Yes, please! Thank you.', 'Có, cảm ơn {x} nha!']],
+      [[0, 'Is it going to rain?', 'Trời có mưa không nhỉ?'], [1, 'I hope not. I forgot my umbrella.', 'Mong là không, mình quên mang dù rồi.']],
+      [[0, 'Have you seen my book?', '{X} có thấy cuốn sách của mình không?'], [1, 'It’s on the table in the restaurant.', 'Nó ở trên bàn trong nhà hàng đó.'], [0, 'Thank you!', 'Cảm ơn {x}!']],
+      [[0, 'The kids did well on the test!', 'Các bé làm bài kiểm tra tốt lắm!'], [1, 'Wonderful! Let’s tell their parents.', 'Tuyệt quá! Mình báo phụ huynh nhé.']],
+      [[0, 'What’s your favourite English word?', 'Từ tiếng Anh {x} thích nhất là gì?'], [1, '"Sunshine"! It sounds happy.', '"Sunshine"! Nghe vui ghê.'], [0, 'Mine is "penguin"!', 'Của mình là "penguin"!']],
+      [[0, 'Lunch at the restaurant later?', 'Lát nữa ăn ở nhà hàng nhé?'], [1, 'Sure! I want noodle soup.', 'Được! Mình muốn ăn phở.']],
+      [[0, 'Your class was so loud today!', 'Lớp {x} hôm nay vui ghê!'], [1, 'We were singing songs!', 'Tụi mình đang hát mà!']]
+    ],
+    'guard|teacher': [
+      [[1, 'Hello! Is everything OK?', 'Chào {x}! Mọi thứ ổn chứ?'], [0, 'All good! The gate is open.', 'Ổn cả, cổng mở rồi {x} ạ.']],
+      [[0, 'Hello! Busy day today?', 'Chào {x}! Hôm nay bận không?'], [1, 'Yes, lots of classes! Thank you for keeping us safe.', 'Bận lắm {x} ơi! Cảm ơn {x} trông nông trại nhé.']],
+      [[1, 'Did you see a lost hat?', '{X} có thấy cái mũ ai đánh rơi không?'], [0, 'Yes! It’s at the gate.', 'Có, chú để ở cổng đó.']],
+      [[0, 'It may rain later.', 'Lát nữa có thể mưa đó {x}.'], [1, 'Thanks! I’ll tell the kids.', 'Cảm ơn {x}, để dặn các bé mang áo mưa.']]
+    ],
+    'cleaner|teacher': [
+      [[1, 'The road looks so clean!', 'Đường sạch quá {x} ơi!'], [0, 'Thank you! I sweep every morning.', 'Cảm ơn {x}, sáng nào cũng quét mà.']],
+      [[0, 'Please tell the kids: no rubbish on the road!', '{X} nhắc các bé đừng xả rác ra đường nha!'], [1, 'Of course! A clean farm is a happy farm.', 'Dạ được! Nông trại sạch là nông trại vui.']],
+      [[1, 'Would you like some tea?', '{X} uống trà không?'], [0, 'Yes, thank you! I’m a little tired.', 'Có, cảm ơn {x}! Hơi mệt chút.']],
+      [[0, 'The wind is strong today!', 'Hôm nay gió to ghê!'], [1, 'Yes! Hold on to your hat.', 'Đúng vậy! Giữ mũ cẩn thận nha.']]
+    ],
+    'cleaner|guard': [
+      [[1, 'Good job! Tea time?', 'Giỏi quá! Uống trà không {x}?'], [0, 'Yes! After I finish sweeping.', 'Có! Quét xong đã nha.']],
+      [[0, 'Did you see the cat again?', '{X} lại thấy con mèo không?'], [1, 'Yes! It sleeps near the shop.', 'Có, nó ngủ gần cửa hàng đó.']],
+      [[1, 'The farm looks great today.', 'Hôm nay nông trại đẹp quá.'], [0, 'Thanks to the kids. They work hard!', 'Nhờ các bé chăm chỉ đó!']]
     ]
   };
   var DUE_LINE = ['You have words to review today!', 'Hôm nay em có {n} từ cần ôn đó!'];
@@ -821,16 +896,119 @@
     return { x: A.spawn.x, y: A.spawn.y + 30 };
   }
   var staff = STAFF.map(function (d, i) {
-    var n = { d: d, i: i, art: A.makePerson(d.look), dir: 'down', f: 0, anim: Math.random() * 2, path: null, wait: Math.random() * 3, say: null, line: Math.floor(Math.random() * 8) };
+    var n = { d: d, i: i, art: A.makePerson(d.look), dir: 'down', f: 0, anim: Math.random() * 2, path: null, wait: Math.random() * 3, say: null, recent: [], chatCd: 4 + Math.random() * 16, greetCd: 0 };
     var p = staffSpot(n); n.x = p.x; n.y = p.y;
     return n;
   });
+  /* things staff do around the map. Only for show: nothing here touches a student's farm, and new trees last until the page is closed */
+  var TREE_KINDS = { round: 1, apple: 1, orange: 1, pine: 1, bush: 1, bushF: 1, bushY: 1 }, saplings = [], MAX_SAPS = 10, plantCd = 15;
+  function standBy(x, y, offs) { for (var k = 0; k < offs.length; k++) { var sx = x + offs[k][0], sy = y + offs[k][1]; if (!hit(sx, sy)) return { x: sx, y: sy }; } return null; }
+  var WATER_SPOTS = A.props.filter(function (q) { return TREE_KINDS[q.kind] && q.x > 3 * A.T && q.x < A.PW - 3 * A.T && q.y > 3 * A.T && q.y < A.PH - 3 * A.T; }).map(function (q) {
+    var st = standBy(q.x, q.y, [[14, 3], [-14, 3], [0, 10]]); return st && { x: q.x, y: q.y, st: st };
+  }).filter(Boolean);
+  var SAP_SPOTS = [];
+  for (var sk0 = 0; sk0 < 2500 && SAP_SPOTS.length < 40; sk0++) {
+    var sx0 = Math.round(3 * A.T + Math.random() * (A.PW - 6 * A.T)), sy0 = Math.round(3 * A.T + Math.random() * (A.PH - 6 * A.T));
+    if (!A.isFree(sx0 - 14, sy0 - 22, 28, 34) || A.props.some(function (q) { return Math.abs(q.x - sx0) < 30 && Math.abs(q.y - sy0) < 34; }) || SAP_SPOTS.some(function (q) { return Math.abs(q.x - sx0) < 40 && Math.abs(q.y - sy0) < 34; })) continue;
+    var st0 = standBy(sx0, sy0, [[12, 3], [-12, 3]]); if (st0) SAP_SPOTS.push({ x: sx0, y: sy0, st: st0 });
+  }
+  var WL0 = A.spots.well, BD0 = A.spots.board, PN0 = A.spots.pen;
+  var FIXED = {
+    board: { st: standBy(BD0.x + BD0.w / 2, BD0.y + BD0.h, [[0, 10], [0, 16], [-8, 12], [8, 12]]), fx: BD0.x + BD0.w / 2, fy: BD0.y },
+    well: { st: standBy(WL0.x + 15, WL0.y + WL0.h, [[0, 8], [0, 14], [-22, -6], [22, -6]]), fx: WL0.x + 15, fy: WL0.y + 20 },
+    feed: PN0.gate ? { st: standBy(PN0.x, PN0.gate.y + PN0.gate.h / 2, [[-10, 0], [-16, 0], [-12, 8]]), fx: PN0.x + 30, fy: PN0.gate.y + PN0.gate.h / 2 } : null
+  };
+  var TASKS = { teacher: ['water', 'water', 'plant', 'board', 'well', 'feed'], cleaner: ['water', 'water', 'well'], guard: ['board', 'well', 'feed'] };
+  var TASK_LINES = {
+    water: [['These plants are thirsty!', 'Mấy cây này khát nước rồi!'], ['Grow, little tree, grow!', 'Lớn nhanh nào, cây ơi!'], ['A little water every day.', 'Mỗi ngày một chút nước nhé.']],
+    plant: [['Let’s plant a tree!', 'Cùng trồng một cây nào!'], ['Trees make the farm cool.', 'Cây xanh làm nông trại mát hơn.']],
+    planted: [['A new tree!', 'Thêm một cây mới rồi!'], ['Grow big and strong!', 'Mau lớn nhé cây ơi!']],
+    well: [['Fresh water from the well.', 'Nước giếng mát ghê.'], ['This bucket is heavy!', 'Xô nước nặng quá!']],
+    feed: [['Dinner time, animals!', 'Đến giờ ăn rồi các bạn thú ơi!'], ['Here you go, little friends!', 'Ăn đi nè các bạn nhỏ!']],
+    board: [['Let’s read the news.', 'Xem bảng tin có gì mới nào.'], ['Hmm, any news today?', 'Hôm nay có tin gì mới không ta?']]
+  };
+  function nearPick(list, n, k) {   // one of the k closest, so jobs are close by
+    var srt = list.map(function (o) { return [Math.hypot(o.st.x - n.x, o.st.y - n.y), o]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, k);
+    return srt.length ? srt[Math.floor(Math.random() * srt.length)][1] : null;
+  }
+  function taskOf(m) { return m.task || m.doing; }
+  function pickTask(n) {
+    var L = TASKS[n.d.kind], ty = L[Math.floor(Math.random() * L.length)], o, t;
+    if (ty === 'water') {
+      var sp = saplings.filter(function (q) { return q.age < 140; });
+      o = sp.length && Math.random() < .5 ? nearPick(sp, n, 3) : nearPick(WATER_SPOTS, n, 4);
+      if (!o || staff.some(function (m) { var u = taskOf(m); return m !== n && u && u.st === o.st; })) return null;
+      t = { type: 'water', st: o.st, fx: o.x, fy: o.y, sap: o.age != null ? o : null, dur: 5 + Math.random() * 3 };
+    } else if (ty === 'plant') {
+      if (saplings.length >= MAX_SAPS || plantCd > 0) return null;   // one new tree now and then
+      o = nearPick(SAP_SPOTS.filter(function (q) { return !q.used && !staff.some(function (m) { var u = taskOf(m); return u && u.spot === q; }); }), n, 4);
+      if (!o) return null;
+      t = { type: 'plant', st: o.st, fx: o.x, fy: o.y, spot: o, dur: 5 };
+    } else {
+      var f = FIXED[ty];
+      if (!f || !f.st || Math.hypot(f.st.x - n.x, f.st.y - n.y) > 300 || staff.some(function (m) { var u = taskOf(m); return m !== n && u && u.type === ty; })) return null;
+      t = { type: ty, st: f.st, fx: f.fx, fy: f.fy, dur: ty === 'board' ? 4 + Math.random() * 3 : 5 + Math.random() * 2 };
+    }
+    n.task = t; return t.st;
+  }
+  function taskSay(n, key) { var L = TASK_LINES[key], ln = L[Math.floor(Math.random() * L.length)]; n.say = { en: ln[0], vi: fillLine(ln[1], n), t: 2.8 }; }
+  function startTask(n) {
+    var t = n.task; n.task = null;
+    if (Math.hypot(n.x - t.st.x, n.y - t.st.y) > 10 || (t.type === 'plant' && (t.spot.used || saplings.length >= MAX_SAPS))) return false;
+    if (t.type === 'plant') { t.spot.used = true; plantCd = 50; }
+    n.doing = t; t.t = t.dur; n.wait = t.dur; t.dir = n.dir = faceTo(n, t.fx, t.fy);
+    if (!n.say && Math.random() < .5) taskSay(n, t.type);
+    return true;
+  }
+  function endTask(n) {
+    var t = n.doing; n.doing = null;
+    if (t.type === 'plant') { saplings.push({ x: t.spot.x, y: t.spot.y, st: t.spot.st, age: 0 }); if (!n.say && Math.random() < .5) taskSay(n, 'planted'); }
+    if (t.type === 'water' && t.sap) t.sap.age += 40;   // watered saplings grow faster
+  }
+  function drawSapling(q) {
+    var x = q.x, y = q.y, R = function (a, b, c, d, e) { A.rect(ctx, a, b, c, d, e); };
+    A.oval(ctx, x, y - 1, 5, 2, '#7A4E2D');
+    if (q.age < 45) { R(x, y - 6, 1, 5, '#3E8E2E'); R(x - 2, y - 6, 2, 1, '#5DB54A'); R(x + 1, y - 8, 2, 1, '#6CC24A'); }
+    else if (q.age < 140) { R(x, y - 10, 2, 9, '#8E5E38'); A.oval(ctx, x + 1, y - 13, 5, 4, '#4FA83A'); A.oval(ctx, x, y - 14, 3, 2, '#6CC24A'); }
+    else { R(x - 1, y - 13, 3, 12, '#7A4E2D'); A.oval(ctx, x, y - 19, 9, 7, '#3E8E2E'); A.oval(ctx, x - 1, y - 21, 6, 4, '#5DB54A'); R(x - 3, y - 23, 2, 1, '#8AD86A'); }
+  }
+  function drawTool(n) {
+    var d = n.doing, px = snapPx(n.x), py = snapPx(n.y), s = n.dir === 'left' ? -1 : n.dir === 'right' ? 1 : 0, dx = s || 1;
+    var hx = Math.round(px + (s ? s * 6 : 5)), hy = Math.round(py - 12), R = function (a, b, c, e, f) { A.rect(ctx, a, b, c, e, f); }, k, ph;
+    if (d.type === 'water') {
+      R(hx - 2, hy, 5, 4, '#5B8FD6'); R(hx - 1, hy - 2, 3, 1, '#3F6FB0'); R(hx + dx * 3, hy + 1, 3, 1, '#3F6FB0');
+      for (k = 0; k < 3; k++) { ph = calm ? k / 3 : (clock * 1.6 + k / 3) % 1; R(Math.round(hx + dx * (5 + ph * 3)), Math.round(hy + 1 + ph * 11), 1, 2, '#7CC8F2'); }
+    } else if (d.type === 'plant') {
+      var b = calm ? 0 : Math.round((Math.sin(clock * 6) + 1) * 1.5);
+      A.oval(ctx, d.fx, d.fy - 1, 4, 2, '#7A4E2D');
+      R(hx, hy - 4 + b, 1, 9, '#8E5E38'); R(hx - 1, hy + 5 + b, 3, 3, '#A9AFB8');
+      if (b > 2) { R(d.fx - 3, d.fy - 4, 1, 1, '#7A4E2D'); R(d.fx + 2, d.fy - 5, 1, 1, '#7A4E2D'); }
+    } else if (d.type === 'well') {
+      var wb = calm ? 0 : Math.round(Math.sin(clock * 3) * 2);
+      R(hx - 2, hy - 1 + wb, 5, 1, '#5A5F66'); R(hx - 2, hy + wb, 5, 4, '#8A8F99'); R(hx - 1, hy + wb, 3, 1, '#3FA9E0');
+    } else if (d.type === 'feed') {
+      R(hx - 2, hy, 4, 4, '#C99A65'); R(hx - 1, hy, 2, 1, '#E9D2A6');
+      for (k = 0; k < 5; k++) { ph = calm ? k / 5 : (clock * 1.2 + k / 5) % 1; R(Math.round(hx + dx * (2 + ph * 12)), Math.round(hy + ph * ph * 12 - ph * 4), 1, 1, '#F2C230'); }
+    }
+  }
   var pathBudget = 0;
   function stepStaff(dt) {
+    saplings.forEach(function (q) { q.age += dt; }); if (plantCd > 0) plantCd -= dt;
     pathBudget = 1;   // at most one path search a frame, so phones stay smooth
     staff.forEach(function (n) {
       if (n.say) { n.say.t -= dt; if (n.say.t <= 0) n.say = null; }
+      if (n.chatCd > 0) n.chatCd -= dt;
+      if (n.greetCd > 0) n.greetCd -= dt;
+      if (n.chat && n.chat.s[0] === n) stepChat(n.chat, dt);
+      if (n.chat) {   // talking with another person: stand still, face them
+        var o = n.chat.s[0] === n ? n.chat.s[1] : n.chat.s[0];
+        n.f = 0; n.dir = faceTo(n, o.x, o.y); return;
+      }
       var dp = Math.hypot(player.x - n.x, player.y - n.y);
+      if (live() && dp < 44 && !n.say && !(n.greetCd > 0)) {   // say hello as the farmer walks past
+        n.greetCd = 40 + Math.random() * 50;
+        if (Math.random() < .75) { var gl = pickFrom(GREET.concat([timeLine()]), n, function (l) { return l[0]; }); n.say = { en: gl[0], vi: fillLine(gl[1], n), t: 2.6 }; }
+      }
       if (live() && dp < 26) {   // stop and look at the farmer
         n.f = 0; n.wait = Math.max(n.wait, .8);
         var fx = player.x - n.x, fy = player.y - n.y;
@@ -839,25 +1017,44 @@
       }
       if (n.wait > 0) {
         n.wait -= dt;
+        if (n.doing) {   // busy with a job on the map
+          n.doing.t -= dt; n.dir = n.doing.dir; n.f = 0;
+          if (n.doing.t <= 0) { endTask(n); n.wait = Math.min(n.wait, .6); }
+          return;
+        }
         if (n.d.kind === 'cleaner' && !calm) { n.anim += dt * 3; n.f = Math.floor(n.anim) % 2; } else n.f = 0;   // sweeping
         return;
       }
       if (!n.path || !n.path.length) {
         if (pathBudget <= 0) return;
         pathBudget--;
-        var tg = staffSpot(n); n.path = findPath(tg.x, tg.y, n);
-        if (!n.path || !n.path.length) { n.path = null; n.wait = 1 + Math.random() * 2; }
+        var tg = (Math.random() < .55 && pickTask(n)) || staffSpot(n); n.path = findPath(tg.x, tg.y, n);
+        if (!n.path || !n.path.length) { n.path = null; n.task = null; n.wait = 1 + Math.random() * 2; }
         return;
       }
       var tp = n.path[0], dx = tp.x - n.x, dy = tp.y - n.y, d = Math.hypot(dx, dy), sp = (n.d.kind === 'guard' ? 20 : 24) * dt;
-      if (d < 1.2) { n.path.shift(); if (!n.path.length) { n.path = null; n.wait = 2 + Math.random() * (n.d.kind === 'teacher' ? 5 : 3); } return; }
+      if (d < 1.2) {
+        n.path.shift();
+        if (!n.path.length) { n.path = null; if (n.task && startTask(n)) return; n.task = null; n.wait = 2 + Math.random() * (n.d.kind === 'teacher' ? 5 : 3); }
+        return;
+      }
       n.x += dx / d * Math.min(sp, d); n.y += dy / d * Math.min(sp, d);
       var side = n.dir === 'left' || n.dir === 'right', ax = Math.abs(dx), ay = Math.abs(dy);
       if (side ? ay > ax * 1.6 : ax > ay * 1.6) side = !side;   // no flicking between two faces on a slanted path
       n.dir = side ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
       n.anim += dt * 5; n.f = Math.floor(n.anim) % 2;
     });
+    if ((chatT -= dt) > 0) return;
+    chatT = .4;   // two people who meet may stop for a little talk
+    for (var i = 0; i < staff.length; i++) for (var j = i + 1; j < staff.length; j++) {
+      var a = staff[i], b = staff[j];
+      if (a.chat || b.chat || a.say || b.say || a.doing || b.doing || a.chatCd > 0 || b.chatCd > 0) continue;
+      if (Math.hypot(a.x - b.x, a.y - b.y) > 38) continue;
+      if (live() && (Math.hypot(player.x - a.x, player.y - a.y) < 30 || Math.hypot(player.x - b.x, player.y - b.y) < 30)) continue;
+      if (Math.random() < .6) startChat(a, b); else { a.chatCd = b.chatCd = 6; }
+    }
   }
+  var chatT = 1;
   /* their voices: ElevenLabs recordings (audio/staff), the device voice only if a recording cannot load */
   var STAFF_REC = window.POLLAN_STAFF_AUDIO || {}, staffBuf = {};
   function staffVoice(n) { return /^Thầy/.test(n.d.vi) || n.d.kind === 'guard' ? 'male' : 'female'; }
@@ -888,12 +1085,65 @@
       s.start(0, tm[0], Math.max(.1, tm[1] - tm[0])); recSrc = s;
     }).catch(function () { clearTimeout(timer); if (my === recSeq && !late) tts(text); });
   }
+  /* how a speaker calls the listener in Vietnamese */
+  function addr(sp, ls) {
+    var th = /^Thầy/.test(ls.d.vi);
+    if (sp.d.kind === 'teacher') return ls.d.kind === 'teacher' ? (th ? 'anh' : 'chị') : ls.d.kind === 'guard' ? 'chú' : 'cô';
+    if (ls.d.kind === 'teacher') return th ? 'thầy' : 'cô';
+    return sp.d.kind === 'guard' ? 'chị' : 'anh';
+  }
+  function fillLine(s, sp, ls) {
+    var you = sp.d.kind === 'teacher' ? 'em' : 'cháu', me = /^Thầy/.test(sp.d.vi) ? 'thầy' : 'cô', x = ls ? addr(sp, ls) : '';
+    function cap(w) { return w.charAt(0).toUpperCase() + w.slice(1); }
+    return s.replace(/\{you\}/g, you).replace(/\{You\}/g, cap(you)).replace(/\{me\}/g, me).replace(/\{x\}/g, x).replace(/\{X\}/g, cap(x));
+  }
+  function timeLine() {
+    var hr = gameHour();
+    return hr < 5 || hr >= 21 ? ['It’s late. Sleep well tonight!', 'Khuya rồi, tối nay ngủ ngon nhé!']
+      : hr < 11 ? ['Good morning! Did you have breakfast?', 'Chào buổi sáng! {You} ăn sáng chưa?']
+      : hr < 13 ? ['Lunch time! I’m hungry.', 'Tới giờ ăn trưa rồi, đói bụng quá!']
+      : hr < 18 ? ['Good afternoon! What a nice day.', 'Chào buổi chiều! Hôm nay trời đẹp ghê.']
+      : ['Good evening! Look, the stars are coming out.', 'Chào buổi tối! Nhìn kìa, sao sắp lên rồi.'];
+  }
+  var saidRecently = [];   // the last lines anyone said, so people nearby don't repeat each other
+  function said(k) { saidRecently.push(k); if (saidRecently.length > 12) saidRecently.shift(); }
+  function pickFrom(pool, n, key) {
+    var fresh = pool.filter(function (p) { var k = key(p); return saidRecently.indexOf(k) < 0 && (!n || n.recent.indexOf(k) < 0); });
+    var p = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length || pool.length))];
+    said(key(p)); if (n) { n.recent.push(key(p)); if (n.recent.length > 8) n.recent.shift(); }
+    return p;
+  }
+  function pickLine(n) {
+    var kind = n.d.kind, pool = [];
+    LINES[kind].forEach(function (ln, k) { pool.push({ ln: ln, rec: k < REC_N[kind] ? (kind === 'teacher' ? k : 9 + k) : -1 }); });
+    (OWN[n.i] || []).forEach(function (ln) { pool.push({ ln: ln, rec: -1 }, { ln: ln, rec: -1 }); });   // their own tips come up more often
+    pool.push({ ln: timeLine(), rec: -1 });
+    return pickFrom(pool, n, function (p) { return p.ln[0]; });
+  }
+  function faceTo(n, x, y) { var fx = x - n.x, fy = y - n.y; return Math.abs(fx) > Math.abs(fy) ? (fx > 0 ? 'right' : 'left') : (fy > 0 ? 'down' : 'up'); }
+  function endChat(ch, cd) { ch.s.forEach(function (m) { m.chat = null; m.chatCd = cd + Math.random() * cd; }); }
+  function startChat(a, b) {
+    var C = CHATS[[a.d.kind, b.d.kind].sort().join('|')];
+    if (!C) return;
+    var s = a.d.kind < b.d.kind || (a.d.kind === b.d.kind && Math.random() < .5) ? [a, b] : [b, a];
+    var ex = pickFrom(C, null, function (c) { return c[0][1]; });
+    a.chat = b.chat = { s: s, ex: ex, i: 0, t: 0 };
+  }
+  function stepChat(ch, dt) {
+    if ((ch.t -= dt) > 0) return;
+    if (ch.i >= ch.ex.length) { endChat(ch, 30); ch.s.forEach(function (m) { m.wait = Math.max(m.wait, .6); }); return; }
+    var ln = ch.ex[ch.i], sp = ch.s[ln[0]], ls = ch.s[1 - ln[0]];
+    sp.say = { en: ln[1], vi: fillLine(ln[2], sp, ls), t: 2.9 }; ch.i++; ch.t = 3.1;
+    if (soundOn && live() && Math.hypot(player.x - sp.x, player.y - sp.y) < 90) sfx('talk');
+  }
   function talkTo(n) {
     var due = mode === 'play' ? dueAll().length : 0, ln, idx;
+    if (n.chat) { n.chat.s.forEach(function (m) { m.say = null; }); endChat(n.chat, 15); }
     if (n.d.kind === 'teacher' && due && !n.toldDue) { n.toldDue = true; ln = [DUE_LINE[0], DUE_LINE[1].replace('{n}', due)]; idx = 8; }
-    else { var L = LINES[n.d.kind], k = n.line % L.length; ln = L[k]; n.line++; idx = n.d.kind === 'teacher' ? k : 9 + k; }
-    n.say = { en: ln[0], vi: ln[1], t: 5 }; n.wait = Math.max(n.wait, 5);
-    if (soundOn) sayStaff(staffVoice(n), idx, ln[0]); else sfx('coin');
+    else { var p = pickLine(n); ln = p.ln; idx = p.rec; }
+    n.say = { en: ln[0], vi: fillLine(ln[1], n), t: 5 }; n.wait = Math.max(n.wait, 5); n.greetCd = 30;
+    if (!soundOn) return;
+    if (idx >= 0) sayStaff(staffVoice(n), idx, ln[0]); else sfx('talk');
   }
 
   function animalReady(rec) { return Date.now() - (rec.t || 0) >= animalDef(rec.k).min * 60000; }
@@ -979,6 +1229,10 @@
     if (keys.ArrowLeft || keys.KeyA) x -= 1; if (keys.ArrowRight || keys.KeyD) x += 1;
     if (keys.ArrowUp || keys.KeyW) y -= 1; if (keys.ArrowDown || keys.KeyS) y += 1;
     if (joy) { var jm = Math.hypot(joy.x, joy.y); if (jm > .18) { x = joy.x; y = joy.y; } }
+    else if (stick && stick.active && stick.mouse) {   // computer: hold the mouse button and the farmer walks toward the pointer
+      var o = camOffset(), mx = stick.x - (player.x * zoom + o.x) / dpr, my = stick.y - ((player.y - 8) * zoom + o.y) / dpr, mm = Math.hypot(mx, my);
+      if (mm > 14) { x = mx / mm; y = my / mm; }
+    }
     else if (stick && stick.active) {
       var dx = (stick.x - stick.sx) / 44, dy = (stick.y - stick.sy) / 44, m = Math.hypot(dx, dy);
       if (m > .2) { var k = Math.min(1, (m - .2) / .8) / m; x = dx * k; y = dy * k; }
@@ -1827,6 +2081,7 @@
     A.props.forEach(function (pr) { if (pr.x + 60 > vx && pr.x - 60 < vx + vw && pr.y + 10 > vy && pr.y - 100 < vy + vh) ents.push({ y: pr.y, pr: pr }); });
     herd.forEach(function (a) { ents.push({ y: a.y, a: a }); });
     staff.forEach(function (n) { if (n.x + 20 > vx && n.x - 20 < vx + vw && n.y + 10 > vy && n.y - 40 < vy + vh) ents.push({ y: n.y, n: n }); });
+    saplings.forEach(function (q) { if (q.x + 20 > vx && q.x - 20 < vx + vw && q.y + 10 > vy && q.y - 40 < vy + vh) ents.push({ y: q.y, sap: q }); });
     if (live()) ents.push({ y: player.y, me: true });
     festDecor(lit).forEach(function (d) { ents.push(d); });
     ents.sort(function (a, b) { return a.y - b.y; });
@@ -1840,7 +2095,8 @@
         }
       }
       else if (e.fd) e.fd();
-      else if (e.n) A.drawPerson(ctx, e.n.art, snapPx(e.n.x), snapPx(e.n.y), e.n.dir, e.n.f);
+      else if (e.n) { A.drawPerson(ctx, e.n.art, snapPx(e.n.x), snapPx(e.n.y), e.n.dir, e.n.f); if (e.n.doing) drawTool(e.n); }
+      else if (e.sap) drawSapling(e.sap);
       else if (e.a) {
         A.drawAnimal(ctx, e.a.k, snapPx(e.a.x), snapPx(e.a.y), e.a.dir, e.a.f);
         if (animalReady(e.a.rec)) {
@@ -2013,8 +2269,8 @@
       ctx.fillStyle = f.color; ctx.fillText(f.text, p[0], yy);
       ctx.globalAlpha = 1;
     });
-    // the on-screen joystick
-    if (stick && stick.active) {
+    // the on-screen joystick (touch only)
+    if (stick && stick.active && !stick.mouse) {
       var jdx = stick.x - stick.sx, jdy = stick.y - stick.sy, jm = Math.hypot(jdx, jdy), jk = jm > 44 ? 44 / jm : 1;
       ctx.globalAlpha = .5; ctx.fillStyle = '#FFF8EC'; ctx.beginPath(); ctx.arc(stick.sx * dpr, stick.sy * dpr, 44 * dpr, 0, 7); ctx.fill();
       ctx.globalAlpha = .9; ctx.fillStyle = '#8B5A3C'; ctx.beginPath(); ctx.arc((stick.sx + jdx * jk) * dpr, (stick.sy + jdy * jk) * dpr, 20 * dpr, 0, 7); ctx.fill();
@@ -2059,7 +2315,7 @@
     if (!live() || busy()) return;
     try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
     var r = canvas.getBoundingClientRect();
-    stick = { id: e.pointerId, sx: e.clientX - r.left, sy: e.clientY - r.top, x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now(), active: false, cx: e.clientX, cy: e.clientY, touch: e.pointerType !== 'mouse' && (joyOnly || e.pointerType === 'touch') };
+    stick = { id: e.pointerId, sx: e.clientX - r.left, sy: e.clientY - r.top, x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now(), active: false, cx: e.clientX, cy: e.clientY, mouse: e.pointerType === 'mouse', touch: e.pointerType !== 'mouse' && (joyOnly || e.pointerType === 'touch') };
     if (actx && actx.state === 'suspended') actx.resume();
   });
   canvas.addEventListener('pointermove', function (e) {
@@ -2626,7 +2882,7 @@
             var sub = panel.querySelector('.pn-head .sub'); if (sub) sub.textContent = '  · ' + name;
           }, function () { saveB.disabled = false; nErr.textContent = t('saveErr'); nErr.hidden = false; });
         } }, [h('label', { 'for': 'rename-in', text: t('nameL') }), h('div', { 'class': 'add-row' }, [nameIn, saveB]), nErr]));
-        body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;margin-top:1rem', text: t('switchC'), onclick: function () { closePanel(); flush(); showWho(); } }));
+        if (players.length > 1) body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;margin-top:1rem', text: t('switchC'), onclick: function () { closePanel(); flush(); showWho(); } }));
       }
     });
   }
@@ -2643,8 +2899,8 @@
     toDemo(); if (title !== t('loading')) setLoad(100);
     showOverlay([h('section', { 'class': 'card' }, [h('h2', { text: title }), text ? h('p', { text: text }) : null, retry ? h('button', { 'class': 'btn btn-primary', type: 'button', text: t('retry'), onclick: function () { location.reload(); } }) : null])]);
   }
-  /* up to 2 characters per account: pick one, or name a new one */
-  var MAX_CHARS = 2;
+  /* one character per account (older accounts may still have 2 to pick from) */
+  var MAX_CHARS = 1;
   function showWho() {
     toDemo(); setLoad(100);
     var err = h('p', { 'class': 'err', role: 'alert', hidden: true });
@@ -2659,7 +2915,7 @@
         addBtn.disabled = false;
         if (r.error || !r.data) {
           if (!/too many/.test((r.error && r.error.message) || '')) { err.textContent = t('saveErr'); err.hidden = false; return; }
-          // already 2 (one was made on another device): reload the list
+          // already has one (made on another device): reload the list
           return sb.from('word_players').select('id,name,pearls,streak,last_play,created_at,farm').order('created_at').then(function (pr) {
             if (pr.data) players = pr.data; showWho();
           });
@@ -2685,7 +2941,7 @@
       farm = cleanFarm(me.farm);
       var fresh = !farm;
       if (fresh) { farm = newFarm(); me.pearls = START_COINS; if (wantLittle) farm.little = true; }
-      else if (farm.upgraded) { me.pearls = Math.max((me.pearls || 0) + farm.upgraded - 1, START_COINS); delete farm.upgraded; fresh = true; }
+      else if (farm.upgraded) { me.pearls = Math.max((me.pearls || 0) + farm.upgraded - 1, 1500); delete farm.upgraded; fresh = true; }
       mode = 'play'; visitView = null; syncHerd(); wantLittle = false;
       if (upgradeLearning()) fresh = true;
       if (fresh) { statsDirty = true; queueFarm(); }

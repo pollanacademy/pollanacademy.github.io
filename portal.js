@@ -243,7 +243,7 @@ const TEXT = {
     'pay.paidNote2': 'Đã trả {amount} ngày {date} ({formula}).',
     'class.hours': 'Thời lượng mỗi buổi (giờ)', 'class.hoursHint': 'Dùng để tính lương part time. Ví dụ: 1,5', 'class.hoursErr': 'Nhập số giờ từ 0,25 đến 12, ví dụ 1,5.',
     'class.perLesson': '{h} giờ / buổi', 'class.noHours': 'Chưa đặt thời lượng',
-    'farm.note': 'Đăng nhập tài khoản phụ huynh để vào Nông trại từ vựng. Học viên dùng tài khoản của phụ huynh; mỗi tài khoản có tối đa 2 nhân vật – mỗi bé một nhân vật.', 'sh.otherHours': 'Số giờ', 'sh.otherHoursHint': 'Ví dụ: 1,5',  },
+    'farm.note': 'Đăng nhập tài khoản phụ huynh để vào Nông trại từ vựng. Học viên dùng tài khoản của phụ huynh; mỗi tài khoản có 1 nhân vật.', 'sh.otherHours': 'Số giờ', 'sh.otherHoursHint': 'Ví dụ: 1,5',  },
   en: {
     'portal.sub': 'Portal', logout: 'Log out', loading: 'Loading…',
     gardenLink: 'Word farm', aquaLink: 'Aquarium',
@@ -470,7 +470,7 @@ const TEXT = {
     'pay.paidNote2': 'Paid {amount} on {date} ({formula}).',
     'class.hours': 'Lesson length (hours)', 'class.hoursHint': 'Used for part-time pay. For example: 1.5', 'class.hoursErr': 'Enter 0.25 to 12 hours, for example 1.5.',
     'class.perLesson': '{h} h / lesson', 'class.noHours': 'No lesson length yet',
-    'farm.note': 'Log in with the parent account to play the Word Farm. Students use their parent’s account; each account can have up to 2 characters, one for each child.', 'sh.otherHours': 'Hours', 'sh.otherHoursHint': 'For example: 1.5',  },
+    'farm.note': 'Log in with the parent account to play the Word Farm. Students use their parent’s account; each account has one character.', 'sh.otherHours': 'Hours', 'sh.otherHoursHint': 'For example: 1.5',  },
 };
 
 let lang = (() => {

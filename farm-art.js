@@ -489,7 +489,7 @@
     T: T, PW: PW, PH: PH, C8: C8, GW: GW, GH: GH, world: world, blocked: blocked, isBlockedPx: isBlockedPx,
     fields: FIELDS, spots: SPOTS, props: props, spawn: spawn,
     drawPlot: drawPlot, drawCrop: drawCrop, drawWilt: drawWilt, drawAnimal: drawAnimal, drawPenguin: drawPenguin, drawProp: drawProp, drawSparkles: drawSparkles,
-    makePerson: makePerson, drawPerson: drawPerson, roads: ROADS,
+    makePerson: makePerson, drawPerson: drawPerson, roads: ROADS, isFree: freeArea,
     icon: icon, oval: oval, rect: R
   };
 })();
