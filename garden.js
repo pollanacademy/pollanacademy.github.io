@@ -706,16 +706,16 @@
   /* ---------- costumes (skins): bought with coins one after another; only the one being worn gives its perk ---------- */
   var SKINS = [
     { id: 'farmer', price: 0, en: 'Farmer', vi: 'nông dân', ic: '', perk: '' },
-    { id: 'gardener', price: 200, en: 'Gardener', vi: 'người làm vườn', ic: '{@sprout}', perk: 'grow2' },
-    { id: 'chef', price: 400, en: 'Chef', vi: 'đầu bếp', ic: '{@pot}', perk: 'dish' },
-    { id: 'merchant', price: 700, en: 'Merchant', vi: 'thương nhân', ic: '{@tag}', perk: 'seedOff' },
-    { id: 'scientist', price: 1000, en: 'Scientist', vi: 'nhà khoa học', ic: '{@flask}', perk: 'wilt' },
-    { id: 'explorer', price: 1500, en: 'Explorer', vi: 'nhà thám hiểm', ic: '{@shoe}', perk: 'walk' },
-    { id: 'knight', price: 2200, en: 'Knight', vi: 'hiệp sĩ', ic: '{@shield}', perk: 'retry' },
-    { id: 'wizard', price: 3000, en: 'Wizard', vi: 'phù thuỷ', ic: '{@wand}', perk: 'hint' },
-    { id: 'astronaut', price: 4000, en: 'Astronaut', vi: 'phi hành gia', ic: '{@rocket}', perk: 'growAll' },
-    { id: 'king', price: 5500, en: 'King / Queen', say: 'King or Queen', vi: 'vua / nữ hoàng', ic: '{@crown}', perk: 'sell' },
-    { id: 'dragon', price: 7500, en: 'Golden Dragon', vi: 'rồng vàng', ic: '{@dragon}', perk: 'xp' }
+    { id: 'gardener', price: 500, en: 'Gardener', vi: 'người làm vườn', ic: '{@sprout}', perk: 'grow2' },
+    { id: 'chef', price: 1000, en: 'Chef', vi: 'đầu bếp', ic: '{@pot}', perk: 'dish' },
+    { id: 'merchant', price: 2000, en: 'Merchant', vi: 'thương nhân', ic: '{@tag}', perk: 'seedOff' },
+    { id: 'scientist', price: 3500, en: 'Scientist', vi: 'nhà khoa học', ic: '{@flask}', perk: 'wilt' },
+    { id: 'explorer', price: 6000, en: 'Explorer', vi: 'nhà thám hiểm', ic: '{@shoe}', perk: 'walk' },
+    { id: 'knight', price: 10000, en: 'Knight', vi: 'hiệp sĩ', ic: '{@shield}', perk: 'retry' },
+    { id: 'wizard', price: 16000, en: 'Wizard', vi: 'phù thuỷ', ic: '{@wand}', perk: 'hint' },
+    { id: 'astronaut', price: 25000, en: 'Astronaut', vi: 'phi hành gia', ic: '{@rocket}', perk: 'growAll' },
+    { id: 'king', price: 40000, en: 'King / Queen', say: 'King or Queen', vi: 'vua / nữ hoàng', ic: '{@crown}', perk: 'sell' },
+    { id: 'dragon', price: 60000, en: 'Golden Dragon', vi: 'rồng vàng', ic: '{@dragon}', perk: 'xp' }
   ];
   var SKIN_BY = {}; SKINS.forEach(function (k, i) { k.i = i; SKIN_BY[k.id] = k; });
   function skinOf(f) { return (f && SKIN_BY[f.skin]) || SKINS[0]; }
@@ -1051,8 +1051,8 @@
   var TOWN_IC = { pets: '{@paw}', school: '{@school}', library: '{@library}', post: '{@mail}', quest: '{@quest}', stage: '{@music}', photo: '{@camera}', fish: '{@fish}', bros: '{@coffee}', bridge: '{@barrier}' };
   var TOWN_L = { pets: 'labelPets', school: 'labelSchool', library: 'labelLibrary', post: 'labelPost', quest: 'labelQuest', stage: 'labelStage', photo: 'labelPhoto', fish: 'labelFish', bros: 'labelBros', bridge: 'labelBridge' };
   /* each pet helps a little, but only the one walking with you: small on purpose, so a pet is nice to have, not a must */
-  var PETS = [{ id: 'cat', en: 'cat', vi: 'con mèo', price: 300, perk: 'water', ic: '{@drop}' }, { id: 'dog', en: 'dog', vi: 'con chó', price: 450, perk: 'dig', ic: '{@bone}' }, { id: 'bunny', en: 'rabbit', vi: 'con thỏ', price: 600, perk: 'grow', ic: '{@sprout}' },
-    { id: 'hamster', en: 'hamster', vi: 'chuột hamster', price: 800, perk: 'sell', ic: '{@tag}' }, { id: 'duckling', en: 'duckling', vi: 'vịt con', price: 1000, perk: 'fish', ic: '{@fish}' }, { id: 'turtle', en: 'turtle', vi: 'con rùa', price: 1300, perk: 'slow', ic: '{@turtle}' }];
+  var PETS = [{ id: 'cat', en: 'cat', vi: 'con mèo', price: 800, perk: 'water', ic: '{@drop}' }, { id: 'dog', en: 'dog', vi: 'con chó', price: 1500, perk: 'dig', ic: '{@bone}' }, { id: 'bunny', en: 'rabbit', vi: 'con thỏ', price: 3000, perk: 'grow', ic: '{@sprout}' },
+    { id: 'hamster', en: 'hamster', vi: 'chuột hamster', price: 5000, perk: 'sell', ic: '{@tag}' }, { id: 'duckling', en: 'duckling', vi: 'vịt con', price: 8000, perk: 'fish', ic: '{@fish}' }, { id: 'turtle', en: 'turtle', vi: 'con rùa', price: 12000, perk: 'slow', ic: '{@turtle}' }];
   function petPerk(p) { var d = mode === 'play' && farm && farm.pet && PET_BY[farm.pet]; return !!d && d.perk === p; }                   // what I do: watering coins, harvests, prices, fishing
   function farmPetPerk(p) { var c = cur(), d = c && c.farm && c.farm.pet && PET_BY[c.farm.pet]; return !!d && d.perk === p; }   // the crops on the farm being shown
   function coinWater() { return COIN_WATER + (petPerk('water') ? 1 : 0); }
@@ -3444,6 +3444,7 @@
       h('span', { 'class': 'sk-nm' }, [h('b', { lang: 'en', text: k.en }), speakBtn(k.say || k.en, 'speak sm')]),
       h('span', { 'class': 'sk-vi', text: k.vi }),
       h('span', { 'class': 'sk-perk' }, [h('i', { 'aria-hidden': 'true', text: k.ic || '–' }), skinPerkText(k)]),
+      !have && (lockd || lvLk) ? h('span', { 'class': 'sk-price', text: '{@coin} ' + t('xuN', { n: fmtNum(k.price) }) }) : null,
       btn]);
   }
   function openCostume() {
