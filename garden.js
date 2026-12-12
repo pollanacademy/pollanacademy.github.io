@@ -4999,7 +4999,6 @@
   }
   function rkStar(n) { return h('b', { 'class': 'lv-star', title: t('lvShort', { n: n }), 'aria-label': t('lvShort', { n: n }) }, [h('i', { 'aria-hidden': 'true', text: '{@star}' }), h('span', { 'aria-hidden': 'true', text: String(n) })]); }
   function cefrBadge(cf) { return h('b', { 'class': 'cefr-chip', style: 'background:' + (CEFR_CHIP[cf] || '#9A8A78'), text: (cf ? t('cefrT', { c: String(cf).replace(/-/g, '\u2011') }) : t('cefrNoneT')).replace(/: (\S+) (\S+)$/, ': $1\u00a0$2') }); }   // it may wrap, but only between the words, never inside "Pre-A1" or "chưa có"
-  function staffBadge() { return h('b', { 'class': 'staff-b' }, [h('span', { 'aria-hidden': 'true', text: '{@school}' }), t('staffB')]); }
   function rkValue(r, k) { var n = k === 'level' ? (r.xp || 0) : (r[k] || 0); return h('span', { 'class': 'rk-val' }, [h('b', { text: fmtNum(n) }), h('small', { text: t('rkU_' + k) })]); }
   var rkMenu = null;
   function closeRkMenu() { if (rkMenu) { if (rkMenu._btn) rkMenu._btn.setAttribute('aria-expanded', 'false'); rkMenu.remove(); rkMenu = null; } }
@@ -5053,11 +5052,11 @@
           var lvN = lvInfo(r.xp || 0).l, mineRow = me && r.id === me.id;
           var visitB = mineRow || !sb ? null : h('button', { type: 'button', 'class': 'gbuy', text: t('visit'), 'aria-label': t('visit') + ': ' + r.name, onclick: function () { visit(r); } });
           var moreB = staffNow && !mineRow && !r.staff ? h('button', { type: 'button', 'class': 'rk-more', 'aria-label': t('moreT') + ': ' + r.name, 'aria-haspopup': 'menu', 'aria-expanded': 'false', text: '⋯', onclick: function () { rowMenu(this, r); } }) : null;
-          var li = h('li', { 'class': 'row rk-row' + (mineRow ? ' me-row' : '') + (r.staff ? ' staff-row' : '') }, [
+          var li = h('li', { 'class': 'row rk-row' + (mineRow ? ' me-row' : '') }, [
             h('span', { 'class': 'rank' + (i < 3 ? ' r' + (i + 1) : ''), text: String(i + 1) }), rkAvatar(r.name, r.skin),
             h('span', { 'class': 'grow' }, [
               h('span', { 'class': 'rk-l1' }, [h('span', { 'class': 'rk-nm', text: r.name + (mineRow ? ' (' + t('you') + ')' : '') }), rkStar(lvN)]),
-              h('span', { 'class': 'rk-l2' }, [r.staff ? staffBadge() : cefrBadge(r.cefr || null)])]),
+              h('span', { 'class': 'rk-l2' }, [cefrBadge(r.cefr || null)])]),
             rkValue(r, rankTab), visitB, moreB]);
           if (mineRow) myRow = li;
           list.appendChild(li);

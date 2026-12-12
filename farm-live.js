@@ -61,9 +61,10 @@
 
     /* ---------- state ---------- */
     var running = false, kicked = false, sess = Math.random().toString(36).slice(2, 10), joinT = 0, seq = 0;
-    var onlineCh = null, posCh = null, chatCh = null, zone = null, wantZone = null, wantT = 0, onlineN = 0, posOk = false;
+    var PUB = ['road', 'square', 'market', 'park'], NEAR = 28 * T;   // players closer than this get your steps live
+    var onlineCh = null, posCh = null, chatChs = {}, zone = null, wantZone = null, wantT = 0, onlineN = 0, posOk = false;
     var R = {}, vis = [], who = {}, whoQ = {}, whoTimer = 0, hits = [];
-    var msgs = [], lastId = 0, pulling = false, pullAgain = false, myBubble = null, unread = 0;
+    var msgs = [], lastIdZ = {}, pullingZ = {}, pullAgainZ = {}, myBubble = null;
     var st = null, stTimer = 0, lastSent = 0, sending = false;
     var lastSendPos = 0, sentX = null, sentY = null, sentD = '', sentM = false, lastMoveAt = 0, trackedKey = '', lastTrack = 0, hiddenAt = 0, paused = false;
     var showOthers = api.pref('others', true), showChat = api.pref('chat', true);
@@ -189,26 +190,32 @@
       ch.subscribe(function (s) { if (ch === onlineCh && s === 'SUBSCRIBED') ch.track({ t: joinT }); });
     }
     function joinZone(z) {
-      leaveZone(); zone = z; vis = []; msgs = []; lastId = 0; unread = 0; myBubble = null;
+      var was = zone;
+      if (z !== 'farm' && was && was !== 'farm' && posCh) { zone = z; render(); return; }   // road -> square -> market -> park: the same channels, so nobody vanishes on the way
+      leaveZone(); zone = z; vis = []; msgs = []; lastIdZ = {}; myBubble = null;
       if (z !== 'farm') {
-        var me = api.me(), ch = posCh = chan('farm:pos:' + z, me.id);
+        var me = api.me(), ch = posCh = chan('farm:pos:world', me.id);
         ch.on('presence', { event: 'sync' }, function () { if (ch === posCh) syncPresence(); });
         ch.on('broadcast', { event: 'p' }, function (m) { if (ch === posCh) onPos(m && m.payload); });
         ch.subscribe(function (s) { if (ch !== posCh) return; posOk = s === 'SUBSCRIBED'; if (posOk) trackNow(); });
-        if (chatAllowed()) joinChat(z);
+        if (chatAllowed()) joinChat();
       }
-      drawList(); render();
+      render();
     }
-    function leaveZone() { var a = posCh, b = chatCh; posCh = chatCh = null; posOk = false; drop(a); drop(b); R = {}; vis = []; zone = null; }
-    function joinChat(z) {
-      if (chatCh) drop(chatCh);
-      var ch = chatCh = chan('farm:chat:' + z);
-      ch.on('broadcast', { event: 'm' }, function () { if (ch === chatCh) pull(false); });
-      ch.on('broadcast', { event: 'd' }, function (m) { if (ch === chatCh) unsay(m && m.payload && m.payload.id); });
-      ch.on('broadcast', { event: 'cfg' }, function () { refreshState(); });
-      ch.subscribe(function (s) { if (ch === chatCh && s === 'SUBSCRIBED') pull(true); });
+    function dropChats() { var o = chatChs; chatChs = {}; Object.keys(o).forEach(function (k) { drop(o[k]); }); }
+    function leaveZone() { var a = posCh; posCh = null; posOk = false; drop(a); dropChats(); R = {}; vis = []; zone = null; }
+    var cfgT = 0;
+    function joinChat() {   // all four areas, so a bubble shows over anyone you can see
+      dropChats();
+      PUB.forEach(function (z) {
+        var ch = chatChs[z] = chan('farm:chat:' + z);
+        ch.on('broadcast', { event: 'm' }, function () { if (chatChs[z] === ch) pull(z, false); });
+        ch.on('broadcast', { event: 'd' }, function (m) { if (chatChs[z] === ch) unsay(m && m.payload && m.payload.id); });
+        ch.on('broadcast', { event: 'cfg' }, function () { clearTimeout(cfgT); cfgT = setTimeout(refreshState, 300); });
+        ch.subscribe(function (s) { if (chatChs[z] === ch && s === 'SUBSCRIBED') pull(z, true); });
+      });
     }
-    function leaveChat() { var c = chatCh; chatCh = null; drop(c); msgs = []; lastId = 0; myBubble = null; Object.keys(R).forEach(function (k) { R[k].say = null; }); drawList(); }
+    function leaveChat() { dropChats(); msgs = []; lastIdZ = {}; myBubble = null; Object.keys(R).forEach(function (k) { R[k].say = null; }); }
     function trackNow() {
       if (!posCh || !posOk) return;
       var p = api.player, me = api.me(); seq++;
@@ -265,6 +272,7 @@
       })(need.slice(i, i + 60));
       return Promise.all(jobs);
     }
+    function isNear(id) { var o = R[id], p = api.player; return !!o && !privateAt(o.x, o.y) && Math.hypot(o.x - p.x, o.y - p.y) < NEAR; }
     function openOnline() {
       if (!onlineCh || !sb()) return;
       var me = api.me(), ids = Object.keys(onlineCh.presenceState() || {});
@@ -274,15 +282,14 @@
         body.appendChild(ls);
         namesFor(ids).then(function () {
           var rows = ids.map(function (id) { return { id: id, w: who[id] || {} }; }).filter(function (x) { return x.w.name && !x.w.gone; });
-          rows.sort(function (a, b) { var am = me && a.id === me.id, bm = me && b.id === me.id; if (am !== bm) return am ? -1 : 1; if (a.w.staff !== b.w.staff) return a.w.staff ? -1 : 1; if (!!R[a.id] !== !!R[b.id]) return R[a.id] ? -1 : 1; return (b.w.lv || 0) - (a.w.lv || 0) || a.w.name.localeCompare(b.w.name); });
+          rows.sort(function (a, b) { var am = me && a.id === me.id, bm = me && b.id === me.id; if (am !== bm) return am ? -1 : 1; if (isNear(a.id) !== isNear(b.id)) return isNear(a.id) ? -1 : 1; return (b.w.lv || 0) - (a.w.lv || 0) || a.w.name.localeCompare(b.w.name); });
           ls.innerHTML = '';
           rows.slice(0, 100).forEach(function (x) {
             var mine = me && x.id === me.id;
             ls.appendChild(h('li', {}, [h('button', { type: 'button', disabled: mine ? true : null, onclick: mine ? null : function () { openTag(R[x.id] || { id: x.id }); } }, [
               h('span', { 'class': 'lv', text: L('lv', { n: x.w.lv || 1 }) }),
               h('span', { 'class': 'nm', text: x.w.name }),
-              x.w.staff ? h('span', { 'class': 'tg', text: L('teacher') }) : null,
-              h('small', { text: mine ? L('you') : R[x.id] ? L('near') : '' })])]));
+              h('small', { text: mine ? L('you') : isNear(x.id) ? L('near') : '' })])]));
           });
           if (rows.length > 100) ls.appendChild(h('li', { 'class': 'pn-note', text: L('onMore', { n: rows.length - 100 }) }));
         });
@@ -294,27 +301,27 @@
     }
 
     /* ---------- chat ---------- */
-    function pull(first) {
-      if (!zone || zone === 'farm') return;
-      if (pulling) { pullAgain = true; return; }
-      pulling = true; var z = zone;
-      sb().rpc('farm_chat_recent', { zone: z, after: first ? 0 : lastId }).then(function (r) {
-        pulling = false; if (z !== zone) return;
+    function pull(z, first) {
+      if (!zone || zone === 'farm' || !chatChs[z]) return;
+      if (pullingZ[z]) { pullAgainZ[z] = 1; return; }
+      pullingZ[z] = 1;
+      sb().rpc('farm_chat_recent', { zone: z, after: first ? 0 : (lastIdZ[z] || 0) }).then(function (r) {
+        pullingZ[z] = 0; if (!chatChs[z]) return;
         var rows = (r.data || []).slice().reverse(), now = Date.now();
-        if (first) { rows = rows.slice(-12); msgs = []; }
+        if (first) rows = rows.slice(-12);
         rows.forEach(function (m) {
-          if (m.id <= lastId && !first) return;
-          lastId = Math.max(lastId, m.id);
+          if (m.id <= (lastIdZ[z] || 0) && !first) return;
+          lastIdZ[z] = Math.max(lastIdZ[z] || 0, m.id);
           if (msgs.some(function (x) { return x.id === m.id; })) return;
           var age = now - Date.parse(m.at);
           addMsg({ id: m.id, pid: m.player_id, name: m.name, body: m.body, staff: !!m.staff }, !first || age < 6000);
         });
-        drawList(); render();
-        if (pullAgain) { pullAgain = false; pull(false); }
-      }, function () { pulling = false; });
+        render();
+        if (pullAgainZ[z]) { pullAgainZ[z] = 0; pull(z, false); }
+      }, function () { pullingZ[z] = 0; });
     }
     function addMsg(m, fresh) {
-      msgs.push(m); if (msgs.length > 40) msgs.shift();
+      msgs.push(m); if (msgs.length > 60) msgs.shift();
       var me = api.me();
       if (!fresh || hide[m.pid]) return;
       var b = { text: m.body, until: performance.now() + 6000, id: m.id };
@@ -359,7 +366,7 @@
       sb().rpc('farm_chat_state').then(function (r) {
         if (r.error || !r.data) return;
         var was = chatAllowed(); st = r.data; var now = chatAllowed();
-        if (was !== now && zone && zone !== 'farm') { if (now) joinChat(zone); else leaveChat(); }
+        if (was !== now && zone && zone !== 'farm') { if (now) joinChat(); else leaveChat(); }
         render();
       }, noop);
     }
@@ -383,12 +390,12 @@
         else { if (wantZone !== z) { wantZone = z; wantT = now; } if (now - wantT > 700) { wantZone = null; joinZone(z); } }
       } else wantZone = null;
       if (posCh && posOk) {
-        var others = Object.keys(R).length > 0;
+        var others = Object.keys(R).some(function (k) { var o = R[k]; return Math.abs(o.tx - p.x) < NEAR && Math.abs(o.ty - p.y) < NEAR; });
         if (p.moving) {
           lastMoveAt = now;
           if (others && now - lastSendPos >= 200 && (sentX == null || Math.abs(p.x - sentX) > .6 || Math.abs(p.y - sentY) > .6 || p.dir !== sentD)) sendPos(true);   // at most 5 a second, only while walking
         } else {
-          if (sentM && others) sendPos(false);
+          if (sentM) sendPos(false);
           var key = Math.round(p.x) + ',' + Math.round(p.y) + ',' + p.dir + ',' + skinNow();
           if (key !== trackedKey && now - lastMoveAt > 1200 && now - lastTrack > 1000) trackNow();   // standing still: the presence keeps the spot for players who arrive later
         }
@@ -420,22 +427,13 @@
     function rr(c, x, y, w, hh, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + hh, r); c.arcTo(x + w, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
     var STAR = ['..#..', '.###.', '#####', '.###.', '.#.#.'];
     function pxStar(c, x, y, u, col) { c.fillStyle = col; STAR.forEach(function (row, j) { for (var i = 0; i < 5; i++) if (row[i] === '#') c.fillRect(Math.round(x + i * u), Math.round(y + j * u), Math.ceil(u), Math.ceil(u)); }); }
-    function tagAt(o, r, w) {
-      var c = o.ctx, dpr = o.dpr, fs = o.fs, F = '700 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif', Fs = '800 ' + Math.round(fs * .86) + 'px "Be Vietnam Pro", system-ui, sans-serif';
-      var p = o.sxy(r.x, r.y - 30), hgt = fs + 9 * dpr, gap = 3 * dpr;
-      c.font = Fs; var lvT = String(w.lv), u = Math.max(1, Math.round(1.6 * dpr)), lvW = 5 * u + 4 * dpr + c.measureText(lvT).width + 10 * dpr;
-      var tT = w.staff ? L('teacher') : '', tW = tT ? c.measureText(tT).width + 10 * dpr : 0;
-      c.font = F; var nW = c.measureText(w.name).width + 14 * dpr, tot = lvW + gap + nW + (tT ? gap + tW : 0);
-      var x0 = Math.max(4 * dpr, Math.min(o.W - tot - 4 * dpr, p[0] - tot / 2)), y = p[1];
-      var top = y - hgt / 2;
-      // the level: a gold plate with a pixel star, apart from the name (Hay Day style)
-      c.fillStyle = '#FFC531'; rr(c, x0, top, lvW, hgt, 6 * dpr); c.fill(); c.lineWidth = 1.5 * dpr; c.strokeStyle = '#8A5A00'; c.stroke();
-      pxStar(c, x0 + 5 * dpr, y - 2.5 * u, u, '#8A5A00');
-      c.font = Fs; c.fillStyle = '#4A2F00'; c.textAlign = 'left'; c.fillText(lvT, x0 + 5 * u + 8 * dpr, y + .5 * dpr);
-      var nx = x0 + lvW + gap;
-      c.fillStyle = 'rgba(29,43,34,.86)'; rr(c, nx, top, nW, hgt, 6 * dpr); c.fill(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke();
-      c.font = F; c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(w.name, nx + nW / 2, y + .5 * dpr);
-      if (tT) { var tx = nx + nW + gap; c.fillStyle = '#1A7D3D'; rr(c, tx, top, tW, hgt, 6 * dpr); c.fill(); c.strokeStyle = '#fff'; c.stroke(); c.font = Fs; c.fillStyle = '#fff'; c.fillText(tT, tx + tW / 2, y + .5 * dpr); }
+    function tagAt(o, r, w) {   // only the name, the same plate as everyone's
+      var c = o.ctx, dpr = o.dpr, fs = o.fs, F = '700 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif';
+      var p = o.sxy(r.x, r.y - 30), hgt = fs + 9 * dpr;
+      c.font = F; var tot = c.measureText(w.name).width + 14 * dpr;
+      var x0 = Math.max(4 * dpr, Math.min(o.W - tot - 4 * dpr, p[0] - tot / 2)), y = p[1], top = y - hgt / 2;
+      c.lineWidth = 1.5 * dpr; c.fillStyle = 'rgba(29,43,34,.86)'; rr(c, x0, top, tot, hgt, 6 * dpr); c.fill(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke();
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(w.name, x0 + tot / 2, y + .5 * dpr);
       c.textAlign = 'center';
       var bx = [x0, top, x0 + tot, top + hgt]; o.tagBoxes.push(bx);
       return bx;
@@ -483,7 +481,7 @@
     /* ---------- tapping a player: mute or report; teachers can also stop their chat ---------- */
     function openTag(r) {
       var w = who[r.id] || { name: '?', lv: 1 }, me = api.me();
-      api.openPanel(w.name, L('lv', { n: w.lv }) + (w.staff ? ' · ' + L('teacher') : ''), function (body) {
+      api.openPanel(w.name, L('lv', { n: w.lv }), function (body) {
         var box2 = h('div', { 'class': 'lv-menu' });
         function btn(text, cls, fn) { return h('button', { type: 'button', 'class': 'gbuy' + (cls ? ' ' + cls : ''), text: text, onclick: fn }); }
         function main() {
@@ -593,7 +591,7 @@
       body.appendChild(toggleRow(L('setOthers'), showOthers, function (v) { showOthers = v; api.setPref('others', v); }));
       body.appendChild(toggleRow(L('setChat'), showChat, function (v) {
         showChat = v; api.setPref('chat', v);
-        if (zone && zone !== 'farm') { if (chatAllowed()) joinChat(zone); else leaveChat(); }
+        if (zone && zone !== 'farm') { if (chatAllowed()) joinChat(); else leaveChat(); }
         render();
       }));
       if (st && st.staff) body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%;margin:.8rem 0 0', text: L('admin'), onclick: function () { openAdmin('reports'); } }));
@@ -617,7 +615,7 @@
     window.addEventListener('pagehide', function () { if (running) { leaveZone(); drop(onlineCh); onlineCh = null; } });
     window.addEventListener('pageshow', function (e) { if (e.persisted && running && !kicked) { paused = false; zone = null; joinOnline(); } });
     setInterval(function () { if (running) render(); }, 1000);
-    setInterval(function () { if (running && !paused && !kicked && zone && zone !== 'farm' && chatAllowed()) pull(false); }, 15000);   // backup in case a live message was missed   // the joystick can move (turning the phone); chat hours and mutes run out by themselves
+    setInterval(function () { if (running && !paused && !kicked && zone && zone !== 'farm' && chatAllowed()) pull(zone, false); }, 15000);   // backup in case a live message was missed   // the joystick can move (turning the phone); chat hours and mutes run out by themselves
 
     return { start: start, stop: stop, tick: tick, ents: ents, labels: labels, tap: tap, settings: settings, pill: pill, box: box, lang: function () { setPill(); render(); }, zone: function () { return zone; }, _R: function () { return R; }, _who: who };
   };
