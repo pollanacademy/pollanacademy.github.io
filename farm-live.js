@@ -11,7 +11,7 @@
     var ZONES = { road: ['Đường Nông Trại', 'Farm Road'], square: ['Quảng Trường', 'Town Square'], market: ['Phố Chợ', 'Market Street'], park: ['Công Viên & Trường', 'Park & School'] };
     var S = {
       vi: {
-        online: 'đang online', chat: 'Chat', min: 'Thu nhỏ chat', open: 'Mở chat', close: 'Đóng chat', send: 'Gửi', ph: 'Nhập tin nhắn…',
+        online: 'đang online', onT: 'Đang online', onN: '{n} người chơi', you: 'Bạn', near: 'ở gần bạn', onMore: 'và {n} bạn khác', onLoad: 'Đang tải…', chat: 'Chat', min: 'Thu nhỏ chat', open: 'Mở chat', close: 'Đóng chat', send: 'Gửi', ph: 'Nhập tin nhắn…',
         farm: 'Ra khu chung (đường, quảng trường, chợ, công viên) để chat nhé!',
         closed: 'Thầy cô đang tạm tắt chat.', hours: 'Chat mở từ {a} đến {b}.', off: 'Ba mẹ đã tắt chat cho tài khoản này.',
         muted: 'Em đang bị tắt chat đến {t}.', banned: 'Em không được dùng chat nữa.',
@@ -29,7 +29,7 @@
         aBy: '{a} báo cáo {b}', aMsgs: '{n} tin nhắn đã lưu', aForever: 'mãi mãi', aUntil: 'đến {t}', aKeep: 'Nhật ký chat lưu 30 ngày, chỉ thầy cô xem được.'
       },
       en: {
-        online: 'online', chat: 'Chat', min: 'Minimise chat', open: 'Open chat', close: 'Close chat', send: 'Send', ph: 'Type a message…',
+        online: 'online', onT: 'Online now', onN: '{n} players', you: 'You', near: 'near you', onMore: 'and {n} more', onLoad: 'Loading…', chat: 'Chat', min: 'Minimise chat', open: 'Open chat', close: 'Close chat', send: 'Send', ph: 'Type a message…',
         farm: 'Go to a shared place (road, square, market, park) to chat!',
         closed: 'Teachers have turned chat off for now.', hours: 'Chat is open from {a} to {b}.', off: 'Your parents turned chat off for this account.',
         muted: 'Your chat is off until {t}.', banned: 'You can no longer use chat.',
@@ -80,7 +80,10 @@
     css.textContent = [
       '.pill.online{gap:.3rem}.pill.online .lv-ic{width:18px;height:18px;image-rendering:pixelated}.pill.online small{font-weight:700;font-size:.78rem;opacity:.85}',
       '.lc{position:absolute;z-index:6;left:calc(1rem + var(--sal,0px));bottom:calc(9.2rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:.4rem;pointer-events:none;max-width:calc(100% - 2rem)}',
-      '.lc>*{pointer-events:auto}.lc>.pill.online{pointer-events:none}',
+      '.lc>*{pointer-events:auto}.pill.online{cursor:pointer;pointer-events:auto}.pill.online:focus-visible{outline:3px solid #FFC531;outline-offset:2px}',
+      '.ol-ls{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.35rem}.ol-ls button{width:100%;display:flex;align-items:center;gap:.55rem;min-height:48px;padding:.35rem .6rem;border:2px solid #E6D3B3;border-radius:10px;background:#fff;color:#3B2A1A;font:600 .95rem "Be Vietnam Pro",system-ui,sans-serif;text-align:left;cursor:pointer}',
+      '.ol-ls button:hover{border-color:#8B5A3C;background:#FFF8EC}.ol-ls button:disabled{cursor:default;background:#FFF8EC}.ol-ls .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}.ol-ls small{color:#8B6F55;font-weight:600;white-space:nowrap}',
+      '.ol-ls .lv{height:1.6rem;padding:0 .4rem;display:grid;place-items:center;white-space:nowrap;border-radius:6px;background:#FFC531;color:#3B2A1A;font-weight:900;font-size:.8rem;border:2px solid #8B5A3C}.ol-ls .tg{padding:0 .35rem;border-radius:5px;background:#1A7D3D;color:#fff;font-size:.7rem;font-weight:800}',
       '.lc-fab{position:relative;width:48px;height:48px;border-radius:14px;border:3px solid #8B5A3C;background:#FFF8EC;box-shadow:0 3px 0 rgba(60,35,15,.45);display:grid;place-items:center;cursor:pointer;padding:0}',
       '.lc-fab .lv-ic{width:28px;height:28px;image-rendering:pixelated}',
       '.lc-fab .badge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#E0412F;color:#fff;font:800 .72rem/20px "Be Vietnam Pro",system-ui,sans-serif;border:2px solid #fff}',
@@ -102,7 +105,8 @@
     ].join('\n');
     doc.head.appendChild(css);
 
-    var pill = h('span', { 'class': 'pill online', role: 'status', hidden: true, html: PEOPLE + '<b>1</b><small></small>' });
+    var pill = h('span', { 'class': 'pill online', role: 'button', tabindex: '0', hidden: true, html: PEOPLE + '<b>1</b><small></small>', onclick: function () { openOnline(); } });
+    pill.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openOnline(); } });
     function setPill() { pill.hidden = !running || kicked; pill.querySelector('b').textContent = String(Math.max(1, onlineN)); pill.querySelector('small').textContent = L('online'); pill.setAttribute('aria-label', Math.max(1, onlineN) + ' ' + L('online')); }
 
     var fab = h('button', { type: 'button', 'class': 'lc-fab', 'aria-label': L('open'), html: BUBBLE, onclick: function () { setOpen(true); } });
@@ -248,6 +252,41 @@
         (r.data || []).forEach(function (w) { got[w.id] = 1; who[w.id] = { name: String(w.name || '?'), lv: api.lvInfo(w.xp || 0).l, staff: !!w.staff, at: Date.now() }; });
         if (!r.error) ids.forEach(function (id) { if (!got[id]) who[id] = { gone: true, at: Date.now() }; });
       }, noop);
+    }
+    // tap "12 online": who is playing now (names and levels only, the same as their name tags)
+    function namesFor(ids) {
+      var need = ids.filter(function (id) { return !who[id] || Date.now() - who[id].at > 300000; }), jobs = [];
+      for (var i = 0; i < need.length; i += 60) (function (part) {
+        jobs.push(sb().rpc('farm_who', { ids: part }).then(function (r) {
+          var got = {};
+          (r.data || []).forEach(function (w) { got[w.id] = 1; who[w.id] = { name: String(w.name || '?'), lv: api.lvInfo(w.xp || 0).l, staff: !!w.staff, at: Date.now() }; });
+          if (!r.error) part.forEach(function (id) { if (!got[id]) who[id] = { gone: true, at: Date.now() }; });
+        }, noop));
+      })(need.slice(i, i + 60));
+      return Promise.all(jobs);
+    }
+    function openOnline() {
+      if (!onlineCh || !sb()) return;
+      var me = api.me(), ids = Object.keys(onlineCh.presenceState() || {});
+      if (me && ids.indexOf(me.id) < 0) ids.push(me.id);
+      api.openPanel(L('onT'), L('onN', { n: ids.length }), function (body) {
+        var ls = h('ul', { 'class': 'ol-ls' }, [h('li', { 'class': 'pn-note', text: L('onLoad') })]);
+        body.appendChild(ls);
+        namesFor(ids).then(function () {
+          var rows = ids.map(function (id) { return { id: id, w: who[id] || {} }; }).filter(function (x) { return x.w.name && !x.w.gone; });
+          rows.sort(function (a, b) { var am = me && a.id === me.id, bm = me && b.id === me.id; if (am !== bm) return am ? -1 : 1; if (a.w.staff !== b.w.staff) return a.w.staff ? -1 : 1; if (!!R[a.id] !== !!R[b.id]) return R[a.id] ? -1 : 1; return (b.w.lv || 0) - (a.w.lv || 0) || a.w.name.localeCompare(b.w.name); });
+          ls.innerHTML = '';
+          rows.slice(0, 100).forEach(function (x) {
+            var mine = me && x.id === me.id;
+            ls.appendChild(h('li', {}, [h('button', { type: 'button', disabled: mine ? true : null, onclick: mine ? null : function () { openTag(R[x.id] || { id: x.id }); } }, [
+              h('span', { 'class': 'lv', text: L('lv', { n: x.w.lv || 1 }) }),
+              h('span', { 'class': 'nm', text: x.w.name }),
+              x.w.staff ? h('span', { 'class': 'tg', text: L('teacher') }) : null,
+              h('small', { text: mine ? L('you') : R[x.id] ? L('near') : '' })])]));
+          });
+          if (rows.length > 100) ls.appendChild(h('li', { 'class': 'pn-note', text: L('onMore', { n: rows.length - 100 }) }));
+        });
+      });
     }
     function kick() {
       if (kicked) return; kicked = true;
