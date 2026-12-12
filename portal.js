@@ -477,7 +477,7 @@ const TEXT = {
     'class.days': 'Class days', 'class.daysHint': 'These days are marked on the teacher’s attendance calendar.',
     'att.week': 'Week {a} – {b}', 'att.prevWeek': 'Previous week', 'att.nextWeek': 'Next week', 'att.otherDate': 'Pick another date',
     'att.pickDay': 'Choose the lesson day', 'att.dayDone': 'attendance taken', 'att.dayFuture': 'not yet', 'att.legend': 'Green dot: attendance already taken.',
-    'who.label': 'I am', 'who.parent': 'A parent', 'who.staff': 'Staff',
+    'who.label': 'I am', 'who.parent': 'Parent', 'who.staff': 'Staff',
     'auth.staffWelcomeSub': 'Log in with your username (or your phone number if you don’t have a username yet).',
     'auth.staffNewSub': 'For Pollan teachers and staff. The centre approves each account before you can use it.',
     'auth.staffHeroTitle': 'Take attendance and record shifts on your phone.',
