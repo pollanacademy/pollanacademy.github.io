@@ -2399,17 +2399,15 @@
       if (key !== lastAct) { lastAct = key; setAct(d2); }
     }
   }
-  /* ---------- life on the map: the farm's own animals, a dog and a cat, ducks, butterflies, birds, cloud shadows, smoke ----------
+  /* ---------- life on the map: a dog and a cat, ducks, butterflies, birds, cloud shadows, smoke ----------
      All of it is decoration: nothing here blocks the way or can be used. */
   var DC = A.deco, SPd = A.spots, R3 = A.rect, O3 = A.oval;
   function areaPt(ar) { return { x: ar.x + Math.random() * ar.w, y: ar.y + Math.random() * ar.h }; }
   var critters = [];
   function addCritter(k, ar, sp) { var q = areaPt(ar); critters.push({ k: k, ar: ar, x: q.x, y: q.y, tx: q.x, ty: q.y, dir: Math.random() < .5 ? -1 : 1, f: 0, anim: 0, wait: Math.random() * 4, sp: sp, peck: 0 }); }
   (function () {
-    var B0 = SPd.barn, H0 = SPd.house, PDK = SPd.paddock;
-    var yard = { x: B0.x + 6, y: B0.y - 56, w: 76, h: 40 }, field = { x: PDK.x + 16, y: PDK.y + 26, w: PDK.w - 32, h: PDK.h - 40 }, lawn = { x: H0.x - 6, y: H0.y - 92, w: 150, h: 70 };
-    ['chicken', 'chicken', 'chicken', 'rooster'].forEach(function (k) { addCritter(k, yard, 11); });
-    ['cow', 'cow', 'sheep', 'sheep'].forEach(function (k) { addCritter(k, field, 6); });
+    /* no chickens, cows or sheep here: the only farm animals on the map are the ones the player bought (in the pasture) */
+    var H0 = SPd.house, lawn = { x: H0.x - 6, y: H0.y - 92, w: 150, h: 70 };
     addCritter('dog', lawn, 22);
   })();
   var CAT = { x: SPd.house.x + 26, y: SPd.house.y + SPd.house.h + 6 };
