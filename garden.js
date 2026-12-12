@@ -951,7 +951,7 @@
   }
 
   /* ---------- state ---------- */
-  var sb = null, players = [], me = null, prog = {}, farm = null, visitView = null, mode = 'boot', myRole = '';
+  var sb = null, players = [], me = null, prog = {}, farm = null, visitView = null, mode = 'boot', myRole = '', LIVE = null;   // LIVE: other players and the chat (farm-live.js)
   function isStaffMe() { return myRole === 'teacher' || myRole === 'admin'; }
   var INTERVAL = [0, 1, 3, 7, 14, 30, 60, 120, 240];   /* days until the next review, by memory level 1-8 */
   var dirty = {}, statsDirty = false, farmDirty = false, saving = false, saveTimer = null;
@@ -1146,7 +1146,10 @@
     { vi: 'Cô Nhung', en: 'Ms Nhung', kind: 'teacher', look: { skin: SKIN[1], hair: BLACK, style: 'long', shirt: '#3FA7D6', skirt: true, bottom: '#2F3A5C', book: '#F28CB1' } },
     { vi: 'Thầy Duy', en: 'Mr Duy', kind: 'teacher', look: { skin: SKIN[2], hair: BLACK, style: 'short', shirt: '#7B4FD6', bottom: '#2E2E2E', book: '#2FA3A3' } },
     { vi: 'Chú bảo vệ', en: 'The guard', kind: 'guard', look: { skin: SKIN[3], cap: '#2B3A67', shirt: '#7FA7C9', shirtD: '#5F86A8', bottom: '#2B3A67', badge: true } },
-    { vi: 'Cô lao công', en: 'The cleaner', kind: 'cleaner', look: { skin: SKIN[1], scarf: '#E9A23B', shirt: '#5B9E5B', apron: '#BFE3F2', skirt: true, bottom: '#3E5F3E', broom: true } }
+    { vi: 'Cô lao công', en: 'The cleaner', kind: 'cleaner', look: { skin: SKIN[1], scarf: '#E9A23B', shirt: '#5B9E5B', apron: '#BFE3F2', skirt: true, bottom: '#3E5F3E', broom: true } },
+    // two students who walk around town together and chat about anything
+    { vi: 'Rose', en: 'Rose', kind: 'student', look: { kid: true, skin: SKIN[0], hair: BROWN, style: 'pony', shirt: '#F28CB1', skirt: true, bottom: '#5B4A7A' } },
+    { vi: 'Ben', en: 'Ben', kind: 'student', with: 'Rose', look: { kid: true, skin: SKIN[1], hair: BLACK, style: 'short', shirt: '#3FA7D6', bottom: '#2E3A5C' } }
   ];
   var LINES = {
     teacher: [
@@ -1194,6 +1197,17 @@
       ['Thank you for helping!', 'Cảm ơn cháu đã giúp nhé!']
     ]
   };
+  /* Rose and Ben, when you talk to them */
+  LINES.student = [
+    ['Hi! We are walking around the town.', 'Chào bạn! Tụi mình đang đi dạo quanh thị trấn.'],
+    ['Do you want to be friends?', 'Bạn muốn làm bạn với tụi mình không?'],
+    ['I learned a new word today: "rainbow"!', 'Hôm nay mình học từ mới: "rainbow" (cầu vồng)!'],
+    ['My favourite place is the library.', 'Chỗ mình thích nhất là thư viện.'],
+    ['Have you seen the fish in the river?', 'Bạn thấy cá dưới sông chưa?'],
+    ['Let\u2019s practise English together!', 'Cùng luyện tiếng Anh nha!'],
+    ['Your costume looks cool!', 'Trang phục của bạn ngầu ghê!'],
+    ['See you at school!', 'Hẹn gặp bạn ở trường nha!']
+  ];
   /* Phúc and Phong at the café table: when you talk to them */
   LINES.friend = [
     ['We are planning our farms for tomorrow.', 'Tụi anh đang tính chuyện nông trại ngày mai.'],
@@ -1209,7 +1223,7 @@
   /* Bois Café is only for Phúc and Phong: when you try the door, one of them says so */
   var BROS_NO = [['Sorry, bois only!', 'Xin lỗi nha, quán chỉ dành cho hội anh em!'], ['Members only, bro.', 'Chỉ hội viên mới được vào thôi em.'], ['Only Phúc and Phong have the key!', 'Chỉ Phúc với Phong mới có chìa khóa!'], ['No entry. This is our secret base!', 'Cấm vào! Đây là căn cứ bí mật của tụi anh!']];
   var FRIEND_HI = [['Hi there!', 'Chào em!'], ['Hello!', 'Xin chào!'], ['Have a nice day!', 'Chúc em một ngày vui!']];
-  var REC_N = { teacher: 8, guard: 3, cleaner: 3, friend: 0 };   // how many lines at the top of each list have a recording
+  var REC_N = { teacher: 8, guard: 3, cleaner: 3, friend: 0, student: 0 };   // how many lines at the top of each list have a recording
   /* each teacher's own tips (same order as STAFF) */
   var OWN = [
     [['I just finished a good book. Do you like reading?', 'Thầy vừa đọc xong một cuốn sách hay. Em có thích đọc sách không?'], ['Read the word, then read the sentence.', 'Đọc từ trước, rồi đọc cả câu nhé.']],
@@ -1261,6 +1275,38 @@
       [[1, 'The farm looks great today.', 'Hôm nay nông trại đẹp quá.'], [0, 'Thanks to the kids. They work hard!', 'Nhờ các bé chăm chỉ đó!']]
     ]
   };
+  CHATS['student|student'] = [   // Rose and Ben talk about anything at all
+    [[0, 'What is your favourite animal?', 'Con vật {x} thích nhất là gì?'], [1, 'Dolphins! They are so smart.', 'Cá heo! Tụi nó thông minh lắm.'], [0, 'I like cats. They are soft.', 'Mình thích mèo, mềm mềm.']],
+    [[0, 'Look at the sky! It is so blue.', 'Nhìn trời kìa! Xanh ghê.'], [1, 'That cloud looks like a rabbit.', 'Đám mây kia giống con thỏ ghê.']],
+    [[0, 'What did you eat for breakfast?', 'Sáng nay {x} ăn gì?'], [1, 'Bread and milk. And you?', 'Bánh mì với sữa. Còn {x}?'], [0, 'Noodle soup. Yummy!', 'Hủ tiếu. Ngon lắm!']],
+    [[1, 'Do you like football?', '{X} thích đá bóng không?'], [0, 'Yes! I play on Sundays.', 'Thích! Chủ nhật nào mình cũng đá.'], [1, 'Let us play together!', 'Hôm nào đá chung nha!']],
+    [[0, 'If you had a superpower, what would it be?', 'Nếu có siêu năng lực, {x} muốn có gì?'], [1, 'Flying! I would fly to school.', 'Bay! Mình sẽ bay tới trường.'], [0, 'I want to talk to animals.', 'Mình muốn nói chuyện với con vật.']],
+    [[1, 'How many planets are there?', 'Có bao nhiêu hành tinh vậy {x}?'], [0, 'Eight! Jupiter is the biggest.', 'Tám! Sao Mộc lớn nhất.'], [1, 'Wow, you know a lot!', 'Wow, {x} biết nhiều ghê!']],
+    [[0, 'I drew a dinosaur yesterday.', 'Hôm qua mình vẽ một con khủng long.'], [1, 'Which one? The T-rex?', 'Con nào? Khủng long bạo chúa hả?'], [0, 'Yes! With a tiny hat.', 'Đúng! Còn đội cái mũ nhỏ xíu nữa.']],
+    [[1, 'What is your favourite colour?', 'Màu {x} thích nhất là màu gì?'], [0, 'Purple. And yours?', 'Màu tím. Còn {x}?'], [1, 'Green, like the farm!', 'Màu xanh lá, giống nông trại!']],
+    [[0, 'When is your birthday?', 'Sinh nhật {x} khi nào?'], [1, 'In May. I want a big cake.', 'Tháng Năm. Mình muốn cái bánh thật to.']],
+    [[1, 'Did you finish your homework?', '{X} làm bài tập chưa?'], [0, 'Almost. Just one page left.', 'Gần xong rồi, còn một trang thôi.'], [1, 'Me too. Let us do it later.', 'Mình cũng vậy. Lát làm tiếp nha.']],
+    [[0, 'I love rainy days.', 'Mình thích ngày mưa.'], [1, 'Why?', 'Sao vậy?'], [0, 'I can jump in the puddles!', 'Được nhảy vũng nước đó!']],
+    [[1, 'Knock, knock!', 'Cốc cốc!'], [0, 'Who is there?', 'Ai đó?'], [1, 'Lettuce. Lettuce in, it is cold!', 'Lettuce. Cho mình vào đi, lạnh quá! (nghe giống "Let us in")'], [0, 'Ha ha! Good one.', 'Ha ha! Hay đó.']],
+    [[0, 'What do you want to be when you grow up?', 'Lớn lên {x} muốn làm gì?'], [1, 'A pilot! And you?', 'Phi công! Còn {x}?'], [0, 'A vet. I want to help animals.', 'Bác sĩ thú y. Mình muốn giúp con vật.']],
+    [[1, 'I can count to twenty in English.', 'Mình đếm được tới hai mươi bằng tiếng Anh.'], [0, 'Show me!', 'Đếm thử đi!'], [1, 'One, two, three... twenty!', 'One, two, three... twenty!'], [0, 'Great job!', 'Giỏi quá!']],
+    [[0, 'Do you have a pet?', '{X} có nuôi thú cưng không?'], [1, 'A little fish called Bubbles.', 'Một con cá nhỏ tên là Bubbles.'], [0, 'That is a cute name!', 'Tên dễ thương ghê!']],
+    [[1, 'Ice cream or cake?', 'Kem hay bánh kem?'], [0, 'Ice cream! Chocolate, please.', 'Kem! Vị sô-cô-la nha.'], [1, 'I like strawberry best.', 'Mình thích vị dâu nhất.']],
+    [[0, 'Christmas is coming soon!', 'Sắp tới Giáng sinh rồi!'], [1, 'I want a new bike.', 'Mình muốn một chiếc xe đạp mới.'], [0, 'I want a big box of crayons.', 'Mình muốn một hộp bút màu thật to.']],
+    [[1, 'Can you whistle?', '{X} huýt sáo được không?'], [0, 'No, I can not. Can you?', 'Không được. {X} được không?'], [1, 'A little. Listen!', 'Được chút xíu. Nghe nè!']],
+    [[0, 'What is your favourite book?', 'Cuốn sách {x} thích nhất là gì?'], [1, 'A book about space and rockets.', 'Một cuốn về vũ trụ và tên lửa.'], [0, 'I like stories about dragons.', 'Mình thích truyện về rồng.']],
+    [[1, 'Let us race to the bridge!', 'Thi chạy tới cây cầu đi!'], [0, 'No running near the river!', 'Không chạy gần sông nha!'], [1, 'Okay, let us walk then.', 'Ừ, vậy mình đi bộ.']],
+    [[0, 'Robots are so cool.', 'Rô-bốt ngầu ghê.'], [1, 'I want a robot that cleans my room.', 'Mình muốn một con rô-bốt dọn phòng giùm.'], [0, 'Ha ha, me too!', 'Ha ha, mình cũng vậy!']],
+    [[1, 'Is the moon made of cheese?', 'Mặt trăng làm bằng phô mai hả?'], [0, 'No, silly! It is rock.', 'Không phải đâu! Là đá đó.'], [1, 'I know. I am joking!', 'Mình biết mà, giỡn thôi!']],
+    [[0, 'I helped my mum cook today.', 'Hôm nay mình phụ mẹ nấu ăn.'], [1, 'What did you make?', 'Hai mẹ con làm món gì?'], [0, 'Fried rice with eggs!', 'Cơm chiên trứng!']],
+    [[1, 'What sound does a cow make?', 'Con bò kêu sao?'], [0, 'Moo! And a duck?', 'Moo! Còn con vịt?'], [1, 'Quack, quack!', 'Quack, quack!']],
+    [[0, 'Which season do you like?', '{X} thích mùa nào?'], [1, 'Summer. No school!', 'Mùa hè. Được nghỉ học!'], [0, 'But I like school!', 'Nhưng mình thích đi học mà!']]
+  ];
+  CHATS['student|teacher'] = [   // the student speaks first
+    [[0, 'Good morning, teacher!', 'Chào {x} ạ!'], [1, 'Good morning! Are you having fun?', 'Chào em! Chơi vui không?'], [0, 'Yes, a lot!', 'Dạ vui lắm ạ!']],
+    [[0, 'Teacher, how do you spell "friend"?', '{X} ơi, "friend" đánh vần sao ạ?'], [1, 'F, R, I, E, N, D.', 'F, R, I, E, N, D.'], [0, 'Thank you!', 'Dạ em cảm ơn {x}!']],
+    [[1, 'Did you review your words today?', 'Hôm nay em ôn từ chưa?'], [0, 'Yes! I got them all right.', 'Dạ rồi! Em đúng hết luôn.'], [1, 'Excellent!', 'Giỏi lắm!']]
+  ];
   CHATS['friend|friend'] = [   // Phúc and Phong talk about their farms and learning English
     [[0, 'How many words did you learn today?', 'Hôm nay {x} học được bao nhiêu từ?'], [1, 'Twenty! Then I planted carrots.', 'Hai mươi từ! Xong mình đi trồng cà rốt.']],
     [[0, 'My wheat is almost ready.', 'Lúa mì của mình sắp thu hoạch rồi.'], [1, 'Great! Let us bake some bread.', 'Tuyệt! Mình làm bánh mì đi.']],
@@ -1287,18 +1333,22 @@
   ];
   var CAFE_BYE = [[2, 'Time to go back to class. See you!', 'Tới giờ vào lớp rồi, gặp lại sau nhé!'], [0, 'Bye! Come back for coffee!', 'Tạm biệt! Lát ghé uống cà phê nha!'], [1, 'See you later!', 'Hẹn gặp lại!']];
   /* Mr Duy and Mr Minh sometimes walk over to the café and join in (Mr Duy more often); one visitor at a time */
-  var cafeGuest = null, cafeCd = 20;
+  var cafeGuests = [null, null], cafeCd = 20;   // one chair each at the front of the table
+  function cafeHere() { return cafeGuests.filter(function (g) { return g && g.atCafe; }); }
+  function cafeFree(n) { if (n.seat != null) { cafeGuests[n.seat] = null; n.seat = null; } }
   var CAFE_VISIT = { 'Thầy Duy': .3, 'Thầy Minh': .12 };   // Mr Duy comes more often
   function cafeSitters() { return staff.filter(function (m) { return m.sit; }); }
   function cafeWant(n) {
-    if (!A.cafe || cafeGuest || cafeCd > 0 || Math.random() >= (CAFE_VISIT[n.d.vi] || 0)) return null;
-    cafeGuest = n; n.cafeGo = true; n.task = null;
-    return { x: A.cafe.x, y: A.cafe.y + 14 };   // in front of the table, between the two chairs
+    if (!A.cafe || !A.cafeSeats || cafeCd > 0 || Math.random() >= (CAFE_VISIT[n.d.vi] || 0)) return null;
+    var si = !cafeGuests[0] ? 0 : !cafeGuests[1] ? 1 : -1; if (si < 0) return null;
+    cafeGuests[si] = n; n.seat = si; n.cafeGo = true; n.task = null; cafeCd = 15;
+    return { x: A.cafeSeats[si].x, y: A.cafeSeats[si].y };   // their chair in front of the table
   }
-  function cafeTrio(ex) {
-    var ss = cafeSitters(); if (ss.length < 2 || !cafeGuest) return false;
-    if (ss.some(function (m) { return m.chat; }) || cafeGuest.chat) return false;
-    var ch = { s: [ss[0], ss[1], cafeGuest], ex: ex, i: 0, t: 0 };
+  function cafeTrio(ex, g) {
+    var ss = cafeSitters(); g = g || cafeHere().filter(function (m) { return !m.chat && !m.say; })[0];
+    if (ss.length < 2 || !g || !g.atCafe) return false;
+    if (ss.some(function (m) { return m.chat; }) || g.chat) return false;
+    var ch = { s: [ss[0], ss[1], g], ex: ex, i: 0, t: 0 };
     ch.s.forEach(function (m) { m.chat = ch; m.say = null; });
     return true;
   }
@@ -1326,7 +1376,7 @@
   /* where each kind likes to walk: teachers go from one standing place to another (sometimes along a road), the guard stays by the bridge, the cleaner by the buildings */
   function staffSpot(n) {
     var SP = A.spots, rs = A.roads;
-    if (n.d.kind === 'teacher' && (n.x == null || Math.random() < .75)) { var fs0 = freeStand(n); if (fs0) return { x: fs0.x, y: fs0.y }; }
+    if ((n.d.kind === 'teacher' || n.d.kind === 'student') && (n.x == null || Math.random() < .75)) { var fs0 = freeStand(n); if (fs0) return { x: fs0.x, y: fs0.y }; }
     for (var k = 0; k < 20; k++) {
       var x, y;
       if (n.d.kind === 'guard') { x = 464 + (Math.random() - .5) * 200; y = A.deco.river.y - 30 - Math.random() * 50; }
@@ -1343,6 +1393,11 @@
     var p = staffSpot(n); n.x = p.x; n.y = p.y; n.goal = p; staffAll.push(n);
     return n;
   });
+  staff.forEach(function (n) {   // Ben walks beside Rose (and she waits for him)
+    if (!n.d.with) return;
+    var L = staff.filter(function (m) { return m.d.vi === n.d.with; })[0]; if (!L) return;
+    n.lead = L; L.pal = n; n.x = L.x - 14; n.y = L.y + 3; if (hit(n.x, n.y)) { n.x = L.x; n.y = L.y; }
+  });
   /* Phúc and Phong: they sit at the café table drinking coffee and chat about their farms and English. They never walk. */
   if (A.cafe && A.makeSitter) [
     { vi: 'Phúc', en: 'Phúc', kind: 'friend', look: { skin: SKIN[0], hair: BLACK, style: 'short', big: true, shirt: '#3B6FB6', bottom: '#2E2E3A' }, dx: -16, dir: 'right' },
@@ -1354,7 +1409,7 @@
     n.dir = n.d.dir;
     if (n.chat) { if (n.chat.s[0] === n) stepChat(n.chat, dt); }
     else if (n.chatCd > 10) n.chatCd = 10;   // they talk often
-    if (!n.chat && n === cafeSitters()[0] && cafeGuest && cafeGuest.atCafe && !cafeGuest.say && n.chatCd <= 0 && !(Math.hypot(player.x - n.x, player.y - n.y) < 30)) cafeTrio(pickFrom(CAFE3, null, function (c) { return c[0][1]; }));
+    if (!n.chat && n === cafeSitters()[0] && cafeHere().some(function (g) { return !g.say && !g.chat; }) && n.chatCd <= 0 && !(Math.hypot(player.x - n.x, player.y - n.y) < 30)) cafeTrio(pickFrom(CAFE3, null, function (c) { return c[0][1]; }));
     var dp = Math.hypot(player.x - n.x, player.y - n.y);
     if (live() && dp < 40 && !n.say && !n.chat && !(n.greetCd > 0)) { n.greetCd = 50 + Math.random() * 40; if (Math.random() < .6) { var gl = pickFrom(FRIEND_HI, n, function (l) { return l[0]; }); n.say = { en: gl[0], vi: gl[1], t: 2.6 }; } }
     if (n.say || calm) { n.f = 0; return; }
@@ -1394,7 +1449,8 @@
   }
   function taskOf(m) { return m.task || m.doing; }
   function pickTask(n) {
-    var L = TASKS[n.d.kind], ty = L[Math.floor(Math.random() * L.length)], o, t;
+    var L = TASKS[n.d.kind], ty = L && L[Math.floor(Math.random() * L.length)], o, t;
+    if (!L) return null;   // Rose and Ben just walk and talk
     if (ty === 'water') {
       var sp = saplings.filter(function (q) { return q.age < 140; });
       o = sp.length && Math.random() < .5 ? nearPick(sp, n, 3) : nearPick(WATER_SPOTS, n, 4);
@@ -1479,11 +1535,21 @@
         n.dir = Math.abs(fx) > Math.abs(fy) ? (fx > 0 ? 'right' : 'left') : (fy > 0 ? 'down' : 'up');
         return;
       }
-      if (n.wait > 0 && n.atCafe) {   // at the café: stand by the table, then say goodbye and go
+      if (n.lead) {   // Ben: keep beside Rose
+        var Ld = n.lead, gx = Ld.x + (Ld.x < n.x ? 14 : -14), gy = Ld.y + 3, dl = Math.hypot(gx - n.x, gy - n.y);
+        n.repath = (n.repath || 0) - dt;
+        if (dl < 10) { n.path = null; n.f = 0; n.dir = Ld.path ? Ld.dir : faceTo(n, Ld.x, Ld.y); return; }
+        if (dl > 160) { n.x = Ld.x; n.y = Ld.y + 2; n.path = null; return; }   // lost: catch up at once
+        if ((!n.path || !n.path.length || n.repath <= 0) && pathBudget > 0) { pathBudget--; n.repath = 1; n.path = findPath(gx, gy, n); if (n.path && !n.path.length) n.path = null; }
+        if (!n.path) { n.f = 0; return; }
+        n.wait = 0;
+      }
+      if (n.pal && n.path && Math.hypot(n.pal.x - n.x, n.pal.y - n.y) > 56) { n.f = 0; return; }   // Rose waits for Ben to catch up
+      if (n.wait > 0 && n.atCafe) {   // at the café: sit on a chair at the table, then say goodbye and go
         n.dir = 'up'; n.f = 0; n.wait -= dt;
         if (n.wait <= 0) {
-          if (!n.saidBye && cafeTrio(CAFE_BYE)) { n.saidBye = true; n.wait = .5; }
-          else { n.atCafe = false; cafeGuest = null; cafeCd = 60 + Math.random() * 60; n.chatCd = 20; }
+          if (!n.saidBye && cafeTrio(CAFE_BYE, n)) { n.saidBye = true; n.wait = .5; }
+          else { n.atCafe = false; cafeFree(n); cafeCd = cafeHere().length ? 20 : 60 + Math.random() * 60; n.chatCd = 20; n.y += 4; }
         }
         return;
       }
@@ -1500,14 +1566,15 @@
       if (!n.path || !n.path.length) {
         if (pathBudget <= 0) return;
         pathBudget--;
+        if (n.pal && Math.hypot(n.pal.x - n.x, n.pal.y - n.y) > 30) { n.wait = .6; return; }
         var tg = cafeWant(n) || (Math.random() < .55 && pickTask(n)) || staffSpot(n); n.goal = tg; n.path = findPath(tg.x, tg.y, n);
-        if (!n.path || !n.path.length) { n.path = null; n.task = null; n.wait = 1 + Math.random() * 2; if (n.cafeGo) { n.cafeGo = false; cafeGuest = null; cafeCd = 30; } }
+        if (!n.path || !n.path.length) { n.path = null; n.task = null; n.wait = 1 + Math.random() * 2; if (n.cafeGo) { n.cafeGo = false; cafeFree(n); cafeCd = 30; } }
         return;
       }
-      var tp = n.path[0], dx = tp.x - n.x, dy = tp.y - n.y, d = Math.hypot(dx, dy), sp = (n.d.kind === 'guard' ? 20 : 24) * dt;
+      var tp = n.path[0], dx = tp.x - n.x, dy = tp.y - n.y, d = Math.hypot(dx, dy), sp = (n.d.kind === 'guard' ? 20 : n.lead && Math.hypot(n.lead.x - n.x, n.lead.y - n.y) > 30 ? 32 : 24) * dt;
       if (d < 1.2) {
         n.path.shift();
-        if (!n.path.length) { n.path = null; if (n.cafeGo) { n.cafeGo = false; n.atCafe = true; n.saidBye = false; n.wait = 25 + Math.random() * 20; n.dir = 'up'; n.f = 0; return; } if (n.task && startTask(n)) return; n.task = null; n.wait = 2 + Math.random() * (n.d.kind === 'teacher' ? 5 : 3); }
+        if (!n.path.length) { n.path = null; if (n.cafeGo) { n.cafeGo = false; n.atCafe = true; n.saidBye = false; n.wait = 25 + Math.random() * 20; n.dir = 'up'; n.f = 0; if (n.seat != null) { n.x = A.cafeSeats[n.seat].x; n.y = A.cafeSeats[n.seat].y; } return; } if (n.task && startTask(n)) return; n.task = null; n.wait = 2 + Math.random() * (n.d.kind === 'teacher' ? 5 : 3); }
         return;
       }
       n.x += dx / d * Math.min(sp, d); n.y += dy / d * Math.min(sp, d);
@@ -1522,7 +1589,7 @@
       var a = staff[i], b = staff[j];
       if (a.chat || b.chat || a.say || b.say || a.doing || b.doing || a.chatCd > 0 || b.chatCd > 0) continue;
       if (!a.sit !== !b.sit || a.atCafe || b.atCafe || a.cafeGo || b.cafeGo) continue;   // the two at the café only talk to each other (and with a visitor)
-      if (a.sit && cafeGuest && cafeGuest.atCafe) continue;
+      if (a.sit && cafeHere().length) continue;
       if (Math.hypot(a.x - b.x, a.y - b.y) > 38) continue;
       if (live() && (Math.hypot(player.x - a.x, player.y - a.y) < 30 || Math.hypot(player.x - b.x, player.y - b.y) < 30)) continue;
       if (Math.random() < .6) startChat(a, b); else { a.chatCd = b.chatCd = 6; }
@@ -1563,12 +1630,14 @@
   /* how a speaker calls the listener in Vietnamese */
   function addr(sp, ls) {
     var th = /^Thầy/.test(ls.d.vi);
+    if (sp.d.kind === 'student' && ls.d.kind === 'student') return 'bạn';
+    if (ls.d.kind === 'student') return 'em';
     if (sp.d.kind === 'teacher') return ls.d.kind === 'teacher' ? (th ? 'anh' : 'chị') : ls.d.kind === 'guard' ? 'chú' : 'cô';
     if (ls.d.kind === 'teacher') return th ? 'thầy' : 'cô';
     return sp.d.kind === 'guard' ? 'chị' : 'anh';
   }
   function fillLine(s, sp, ls) {
-    var you = sp.d.kind === 'teacher' ? 'em' : 'cháu', me = /^Thầy/.test(sp.d.vi) ? 'thầy' : 'cô', x = ls ? addr(sp, ls) : '';
+    var you = sp.d.kind === 'teacher' ? 'em' : sp.d.kind === 'student' ? 'bạn' : 'cháu', me = /^Thầy/.test(sp.d.vi) ? 'thầy' : 'cô', x = ls ? addr(sp, ls) : '';
     function cap(w) { return w.charAt(0).toUpperCase() + w.slice(1); }
     return s.replace(/\{you\}/g, you).replace(/\{You\}/g, cap(you)).replace(/\{me\}/g, me).replace(/\{x\}/g, x).replace(/\{X\}/g, cap(x));
   }
@@ -1606,7 +1675,7 @@
   }
   function stepChat(ch, dt) {
     if ((ch.t -= dt) > 0) return;
-    if (ch.i >= ch.ex.length) { endChat(ch, 30); ch.s.forEach(function (m) { m.wait = Math.max(m.wait, .6); }); return; }
+    if (ch.i >= ch.ex.length) { endChat(ch, ch.s[0].d.kind === 'student' && ch.s[1].d.kind === 'student' ? 9 : 30); ch.s.forEach(function (m) { m.wait = Math.max(m.wait, .6); }); return; }
     var ln = ch.ex[ch.i], sp = ch.s[ln[0]], ls = ch.s[1 - ln[0]];
     sp.say = { en: ln[1], vi: fillLine(ln[2], sp, ls), t: 2.9 }; ch.i++; ch.t = 3.1;
     if (soundOn && live() && Math.hypot(player.x - sp.x, player.y - sp.y) < 90) sfx('talk');
@@ -2398,6 +2467,7 @@
       player.moving = moving; if (moving) player.anim += dt * 9; else player.anim = 0;
     } else player.moving = false;
     updShut(); stepHerd(dt); stepStaff(dt); ambient(dt);
+    if (LIVE) LIVE.tick(dt);
     // the camera follows with frame-rate independent smoothing and stays inside the map
     zoom += (zoomTarget - zoom) * (1 - Math.exp(-10 * dt)); if (Math.abs(zoom - zoomTarget) < .01) zoom = zoomTarget;
     var tx = player.x, ty = player.y - 8;
@@ -2821,6 +2891,7 @@
     A.props.forEach(function (pr) { if (pr.x + 60 > vx && pr.x - 60 < vx + vw && pr.y + 10 > vy && pr.y - 100 < vy + vh) ents.push({ y: pr.y, pr: pr }); });
     herd.forEach(function (a) { ents.push({ y: a.y, a: a }); });
     staff.forEach(function (n) { if (n.x + 20 > vx && n.x - 20 < vx + vw && n.y + 10 > vy && n.y - 40 < vy + vh) ents.push({ y: n.y, n: n }); });
+    if (A.cafeSeats) A.cafeSeats.forEach(function (s, k) { var g = cafeGuests[k]; if (!(g && g.atCafe) && s.x + 10 > vx && s.x - 10 < vx + vw && s.y > vy && s.y - 20 < vy + vh) ents.push({ y: s.y, chair: s }); });
     shutList.forEach(function (r) { ents.push({ y: r.y + 10, gate: r }); });
     var tkOff = truckGo >= 0 && farm && farm.tk && farm.tk.done && !calm && clock - truckGo < 8 ? Math.pow(clock - truckGo, 2) * 14 : null;
     if (truckHere() || tkOff != null) ents.push({ y: TRUCK.y, truck: tkOff || 0 });
@@ -2831,6 +2902,7 @@
     festDecor(lit).forEach(function (d) { ents.push(d); });
     lifeEnts(ents, vx, vy, vw, vh);
     if (fest === 'christmas') xmasEnts(ents, vx, vy, vw, vh);
+    if (LIVE) LIVE.ents(ents, vx, vy, vw, vh);   // other players in this part of town
     ents.sort(function (a, b) { return a.y - b.y; });
     ents.forEach(function (e) {
       if (e.pr) {
@@ -2842,6 +2914,8 @@
         }
       }
       else if (e.fd) e.fd();
+      else if (e.chair) A.drawEmptyChair(ctx, e.chair.x, e.chair.y);
+      else if (e.n && e.n.atCafe && e.n.seat != null && A.drawBackSitter) A.drawBackSitter(ctx, e.n.bart || (e.n.bart = A.makeBackSitter(e.n.d.look)), snapPx(e.n.x), snapPx(e.n.y), !calm && !e.n.say && !e.n.chat && (clock + e.n.i * 1.7) % 6 < .9);
       else if (e.n) { if (e.n.sit) A.drawSitter(ctx, e.n.art, snapPx(e.n.x), snapPx(e.n.y), e.n.dir, e.n.f); else A.drawPerson(ctx, e.n.art, snapPx(e.n.x), snapPx(e.n.y), e.n.dir, e.n.f); if (e.n.doing) drawTool(e.n); }
       else if (e.sap) drawSapling(e.sap);
       else if (e.gate) drawGate(e.gate);
@@ -3094,9 +3168,9 @@
         if (!onScreen(n)) return;
         var p = sxy(n.x, n.y - 27);
         if (soundOn && live() && !staffBuf[staffVoice(n)] && Math.hypot(player.x - n.x, player.y - n.y) < 110) loadStaff(staffVoice(n));
-        npcTag(p[0], p[1], staffName(n), n.d.kind === 'teacher' ? 'rgba(26,125,61,.92)' : 'rgba(139,90,60,.92)');
+        npcTag(p[0], p[1], staffName(n), n.d.kind === 'teacher' ? 'rgba(26,125,61,.92)' : n.d.kind === 'student' ? 'rgba(47,111,208,.92)' : 'rgba(139,90,60,.92)');
       });
-
+      if (LIVE) LIVE.labels({ ctx: ctx, sxy: sxy, tagBoxes: tagBoxes, W: W, H: Hh, dpr: dpr, fs: fs, band: topBand() + 4 * dpr });   // other players' names and chat bubbles
     }
     ctx.font = '800 ' + Math.round(16 * dpr) + 'px "Be Vietnam Pro", system-ui, sans-serif';
     var band = floats.length ? topBand() + 14 * dpr : 0;
@@ -3125,6 +3199,7 @@
   function tapAt(cx, cy, noWalk) {
     var w = screenToWorld(cx, cy);
     if (overview) { setOverview(false); if (!noWalk) walkTo(w.x, w.y); return; }
+    if (LIVE && LIVE.tap(cx, cy)) return;   // another player's name: mute or report
     var target = null;
     SPOTS.forEach(function (s) {
       if (s.type === 'truck' && !truckHere()) return;
@@ -3344,6 +3419,7 @@
       br.appendChild(actBtn);
       hideKeyHint(true);
     }
+    if (LIVE && LIVE.pill && window.innerWidth >= 560) tl.appendChild(LIVE.pill);   // "12 online" (narrow phones: beside the chat button)
   }
   /* bar buttons work only next to their building (the bag works anywhere); far away they say where to go */
   var bookBtnEl = null, boardBtnEl = null, gramBtnEl = null;
@@ -4297,7 +4373,7 @@
   function hudBoxes() {
     var now = performance.now(); if (hudCache && now - hudAt < 400) return hudCache;
     var cr = canvas.getBoundingClientRect(), out = [];
-    [hudEls && hudEls[2], joyEl, questBtn, dirEl, toastEl].concat(dk() && hudEls ? [hudEls[0], dTR, dBar] : []).forEach(function (el) {
+    [hudEls && hudEls[2], joyEl, questBtn, dirEl, toastEl, LIVE && LIVE.box].concat(dk() && hudEls ? [hudEls[0], dTR, dBar] : []).forEach(function (el) {
       if (!el || el.hidden || !el.offsetParent) return;
       var kids = el === hudEls[2] ? [].slice.call(el.querySelectorAll('button')) : el === hudEls[0] || el === dTR || el === dBar ? [].slice.call(el.children) : [el];
       kids.forEach(function (k) { if (!k.offsetParent) return; var r = k.getBoundingClientRect(); if (r.width) out.push([(r.left - cr.left - 4) * dpr, (r.top - cr.top - 4) * dpr, (r.right - cr.left + 4) * dpr, (r.bottom - cr.top + 4) * dpr]); });
@@ -5012,6 +5088,7 @@
         musicMissing ? h('p', { 'class': 'pn-note vol-miss', text: t('musicMissing') }) : null]));
       body.appendChild(toggleRow(t('sound'), soundOn, function (v) { soundOn = v; setPref('sound', v); if (v) sfx('coin'); }));
       body.appendChild(toggleRow(t('motion'), calm, function (v) { calm = v; setPref('calm', v); }));
+      if (LIVE && me && mode === 'play') LIVE.settings(body, toggleRow);   // other players and the chat
       body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;margin:1rem 0 .6rem', text: t('tabHow'), onclick: function () { openBoard('how'); } }));
       body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;margin:0 0 .6rem', text: t('tutAgain'), onclick: openTutorial }));
       if (mode === 'play') {
@@ -5051,6 +5128,7 @@
   /* one character per account (older accounts may still have 2 to pick from) */
   var MAX_CHARS = 1;
   function showWho() {
+    if (LIVE) LIVE.stop();
     toDemo(); setLoad(100);
     var err = h('p', { 'class': 'err', role: 'alert', hidden: true });
     var input = h('input', { type: 'text', maxlength: '30', placeholder: t('namePh'), 'aria-label': t('namePh'), autocomplete: 'off' });
@@ -5092,6 +5170,7 @@
       if (fresh) { farm = newFarm(); me.pearls = START_COINS; if (wantLittle) farm.little = true; }
       else if (farm.upgraded) { me.pearls = Math.max((me.pearls || 0) + farm.upgraded - 1, 1500); delete farm.upgraded; fresh = true; }
       mode = 'play'; visitView = null; syncHerd(); wantLittle = false;
+      if (LIVE) LIVE.start();
       if (upgradeLearning()) fresh = true;
       if (farm.xp == null) { farm.xp = startXP(); fresh = true; }
       truckGo = -1; if (ensureTruck()) fresh = true;
@@ -5733,6 +5812,12 @@
 
   /* ---------- start ---------- */
   buildHud(); setLoad(30);
+  try {
+    LIVE = window.PollanLive ? window.PollanLive({ A: A, h: h, game: game, canvas: canvas, player: player, ctx: function () { return ctx; }, sb: function () { return sb; }, me: function () { return me; }, farm: function () { return farm; },
+      mode: function () { return mode; }, lang: function () { return lang; }, dpr: function () { return dpr; }, zoom: function () { return zoom; }, calm: function () { return calm; },
+      hudTL: function () { return hudEls[0]; }, toast: toast, sfx: sfx, addCoins: addCoins, openPanel: openPanel, closePanel: closePanel, lvInfo: lvInfo, skinId: function (f) { return skinOf(f).id; }, pref: pref, setPref: setPref }) : null;
+  } catch (e) { LIVE = null; if (window.console) console.error(e); }
+  placeHud();
   requestAnimationFrame(function (n) { last = n; requestAnimationFrame(frame); });
   if (!ALL.length || !A) { showMessage(t('errT'), t('errD'), true); return; }
   if (!savedLogin()) { showGate(); return; }

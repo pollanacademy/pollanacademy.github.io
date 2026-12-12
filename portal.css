@@ -1037,3 +1037,13 @@ body.is-auth .portal-footer { display: none; }
   .reg-tools { align-items: stretch; }
   .excel-btn { flex: 1 1 100%; justify-content: center; }
 }
+
+/* the parent's farm chat setting */
+.chat-card h2 { margin: 0 0 .3rem; }
+.chat-opts { border: 0; margin: .8rem 0 .4rem; padding: 0; display: grid; gap: .5rem; }
+.chat-opts legend { font-weight: 700; margin-bottom: .4rem; padding: 0; }
+.chat-opt { display: flex; gap: .7rem; align-items: flex-start; padding: .7rem .8rem; border: 2px solid var(--line, #D7EEDD); border-radius: 12px; cursor: pointer; background: #fff; }
+.chat-opt:has(input:checked) { border-color: var(--leaf, #1A7D3D); background: #EAF4EC; }
+.chat-opt input { width: 1.25rem; height: 1.25rem; margin-top: .15rem; accent-color: var(--leaf, #1A7D3D); flex: none; }
+.chat-opt span { display: grid; gap: .1rem; }
+.chat-opt small { color: var(--muted); font-size: var(--step--1); }

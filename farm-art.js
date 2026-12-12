@@ -251,9 +251,14 @@
     }
     return c;
   }
+  function kidFrame(c) {   // a child: the same person with shorter legs, three pixels smaller
+    var k = cv(16, 24), g = k.getContext('2d');
+    g.drawImage(c, 0, 0, 16, 17, 0, 3, 16, 17); g.drawImage(c, 0, 20, 16, 4, 0, 20, 16, 4);
+    return k;
+  }
   function makePerson(o) {
     var out = {};
-    ['down', 'up', 'right'].forEach(function (d) { out[d] = [personFrame(o, d, 0), personFrame(o, d, 1)]; });
+    ['down', 'up', 'right'].forEach(function (d) { out[d] = [personFrame(o, d, 0), personFrame(o, d, 1)]; if (o.kid) out[d] = out[d].map(kidFrame); });
     out.left = out.right.map(mirror);
     return out;
   }
@@ -281,6 +286,27 @@
     return c;
   }
   function makeSitter(o) { var r = [sitterFrame(o, 0), sitterFrame(o, 1)]; return { right: r, left: r.map(mirror) }; }
+  /* a café chair seen from behind (its back towards us), and someone sitting on it facing the table */
+  function chairBackOn(g, x0, yb) {
+    var CH = '#6E452A', CS = '#8E5E38';
+    R(g, x0 + 1, yb - 6, 1, 6, CH); R(g, x0 + 12, yb - 6, 1, 6, CH);                       // legs
+    R(g, x0, yb - 8, 14, 2, CS); R(g, x0, yb - 6, 14, 1, CH);                              // the seat
+    R(g, x0 + 1, yb - 17, 2, 10, CH); R(g, x0 + 11, yb - 17, 2, 10, CH);                   // back posts
+    R(g, x0 + 1, yb - 16, 12, 2, CS); R(g, x0 + 1, yb - 16, 12, 1, '#A9744A'); R(g, x0 + 1, yb - 12, 12, 2, CS);   // two slats
+  }
+  function chairBack() { var c = cv(14, 17); chairBackOn(c.getContext('2d'), 0, 17); return c; }
+  function backSitFrame(o, f) {
+    var p = personFrame(o, 'up', 0), c = cv(16, 26), g = c.getContext('2d'), S = o.skin || '#F1C7A0', Sh = o.shirt;
+    g.drawImage(p, 0, 0, 16, 17, 0, 0, 16, 17);   // head and back; the legs are under the table
+    R(g, 4, 17, 8, 1, o.bottom || '#33384A');
+    if (f) { R(g, 12, 10, 2, 3, Sh); R(g, 12, 9, 2, 1, S); R(g, 11, 6, 3, 3, '#F6F2E7'); R(g, 11, 6, 3, 1, '#6B3F22'); }   // a sip of coffee
+    chairBackOn(g, 1, 26);
+    return c;
+  }
+  function makeBackSitter(o) { return [backSitFrame(o, 0), backSitFrame(o, 1)]; }
+  function drawBackSitter(c, frames, x, y, f) { c.drawImage(frames[f ? 1 : 0], x - 8, y - 26); }
+  var CHAIR_B = null;
+  function drawEmptyChair(c, x, y) { CHAIR_B = CHAIR_B || chairBack(); c.drawImage(CHAIR_B, x - 7, y - 17); }
   function drawSitter(c, frames, x, y, dir, f) { var im = (frames[dir] || frames.right)[f ? 1 : 0]; c.drawImage(im, x - Math.floor(im.width / 2), y - im.height); }
   function cafeSet() {   // a little outdoor café: a striped parasol and a round table with two cups (the chairs come with the people)
     var c = cv(56, 36), g = c.getContext('2d');
@@ -1615,7 +1641,8 @@
     deco: { pond: POND, river: RIVER, dock: DOCK, cliff: CLIFF, fall: FALL, center: CENTER, grass: GRASS, blooms: BLOOMS },
     icon: icon, oval: oval, rect: R,
     SKINS: SKINS, skinIcon: skinIcon,
-    drawPet: drawPet, petIcon: petIcon, PETS: PETS, FISH: FISH, makeSitter: makeSitter, drawSitter: drawSitter, cafe: CAFE,
+    drawPet: drawPet, petIcon: petIcon, PETS: PETS, FISH: FISH, makeSitter: makeSitter, drawSitter: drawSitter, cafe: CAFE, makeBackSitter: makeBackSitter, drawBackSitter: drawBackSitter, drawEmptyChair: drawEmptyChair,
+    cafeSeats: [{ x: CAFE.x - 9, y: CAFE.y + 16 }, { x: CAFE.x + 9, y: CAFE.y + 16 }],
     propImg: propImg, gateImg: gateImg, levelCol: LEVEL_COL
   };
 })();

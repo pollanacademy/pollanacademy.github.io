@@ -68,6 +68,9 @@ const TEXT = {
     'pending.rejected': 'Tài khoản này chưa được kích hoạt. Vui lòng liên hệ trung tâm qua Zalo 0975 795 446.',
     hello: 'Xin chào, {name}',
     'parent.lead': 'Thông tin lớp học và điểm danh của con.',
+    'chat.title': 'Chat trong Nông trại từ vựng', 'chat.lead': 'Cho phép con chat với các bạn ở khu chung của nông trại (không có chat trong nông trại riêng, không có tin nhắn riêng). Mọi tin nhắn đều được lọc từ xấu và thông tin cá nhân, và thầy cô có thể xem lại trong 30 ngày.',
+    'chat.allow': 'Cho phép con chat', 'chat.off': 'Tắt', 'chat.offD': 'Con không thấy và không gửi được tin nhắn.', 'chat.quick': 'Chỉ chat nhanh', 'chat.quickD': 'Con chỉ chọn câu tiếng Anh có sẵn và biểu cảm (mặc định).',
+    'chat.full': 'Chat đầy đủ', 'chat.fullD': 'Con được gõ tin nhắn (tối đa 80 ký tự), vẫn có bộ lọc.', 'chat.saved': 'Đã lưu cài đặt chat.', 'chat.err': 'Chưa lưu được, thử lại nhé.',
     'parent.none': 'Trung tâm chưa liên kết tài khoản của bạn với học viên nào. Vui lòng nhắn Zalo cho trung tâm.',
     'parent.noneTitle': 'Chưa có học viên',
     'parent.month': 'Tháng này', 'parent.history': 'Các buổi gần đây', 'parent.noLessons': 'Chưa có buổi học nào được điểm danh.',
@@ -310,6 +313,9 @@ const TEXT = {
     'pending.rejected': 'This account isn’t active. Please contact the centre on Zalo at 0975 795 446.',
     hello: 'Hello, {name}',
     'parent.lead': 'Your child’s class and attendance.',
+    'chat.title': 'Chat in the Word Farm', 'chat.lead': 'Let your child chat with other players in the shared areas of the farm (no chat inside their own farm, no private messages). Every message is checked for bad words and personal information, and teachers can read the chat for 30 days.',
+    'chat.allow': 'Allow my child to chat', 'chat.off': 'Off', 'chat.offD': 'Your child cannot see or send messages.', 'chat.quick': 'Quick chat only', 'chat.quickD': 'Your child picks ready-made English phrases and emotes (default).',
+    'chat.full': 'Full chat', 'chat.fullD': 'Your child can type messages (80 characters at most), still filtered.', 'chat.saved': 'Chat setting saved.', 'chat.err': 'Not saved. Please try again.',
     'parent.none': 'The centre hasn’t linked your account to a student yet. Please message the centre on Zalo.',
     'parent.noneTitle': 'No students yet',
     'parent.month': 'This month', 'parent.history': 'Recent lessons', 'parent.noLessons': 'No lessons have been marked yet.',
@@ -1240,7 +1246,8 @@ async function drawParent(links) {
     }
   } catch (e) { lessonNotes = []; }
   const head = [pageHead(t('hello', { name: displayName(me) }), t('parent.lead'))];
-  if (!kids.length) return render(...head, annFeed(), emptyState('users', 'parent.noneTitle', 'parent.none'));
+  const chatCard = await farmChatCard();
+  if (!kids.length) return render(...head, annFeed(), emptyState('users', 'parent.noneTitle', 'parent.none'), chatCard);
 
   const month = todayISO().slice(0, 7);
   const cards = kids.map((kid) => {
@@ -1280,7 +1287,27 @@ async function drawParent(links) {
             badge(a.status))))
         : h('p', { class: 'note', text: t('parent.noLessons') }));
   });
-  render(...head, annFeed(), ...cards);
+  render(...head, annFeed(), ...cards, chatCard);
+}
+// The farm chat: Off / Quick chat only (default) / Full chat. Saved on the server, which checks it before every message.
+async function farmChatCard() {
+  let cur = 'quick';
+  try { const r = await withTimeout(sb.from('chat_prefs').select('allow').eq('user_id', me.id).maybeSingle(), 10000); if (r && r.data && r.data.allow) cur = r.data.allow; } catch (e) {}
+  const msg = h('p', { class: 'note', role: 'status' });
+  const opts = [['off', 'chat.off', 'chat.offD'], ['quick', 'chat.quick', 'chat.quickD'], ['full', 'chat.full', 'chat.fullD']].map(([v, k, d]) => {
+    const inp = h('input', { type: 'radio', name: 'farm-chat', value: v });
+    inp.checked = v === cur;
+    inp.addEventListener('change', async () => {
+      if (!inp.checked) return;
+      msg.textContent = ''; msg.className = 'note';
+      try { await check(sb.rpc('farm_chat_pref', { allow: v })); cur = v; msg.textContent = t('chat.saved'); msg.className = 'note ok'; }
+      catch (e) { msg.textContent = t('chat.err'); msg.className = 'note bad'; opts.forEach((o) => { o.querySelector('input').checked = o.querySelector('input').value === cur; }); }
+    });
+    return h('label', { class: 'chat-opt' }, inp, h('span', null, h('b', { text: t(k) }), h('small', { text: t(d) })));
+  });
+  return h('section', { class: 'card chat-card' },
+    h('h2', { text: t('chat.title') }), h('p', { class: 'note', text: t('chat.lead') }),
+    h('fieldset', { class: 'chat-opts' }, h('legend', { text: t('chat.allow') }), ...opts), msg);
 }
 
 /* ------------------------------------------------------------------
