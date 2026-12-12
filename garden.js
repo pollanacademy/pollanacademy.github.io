@@ -708,8 +708,8 @@
   /* more opens as you level up: the kitchen, the market and fishing, then each dish, costume and pet */
   var LV_FEAT = { kitchen: 3, market: 4, fish: 5 };
   var LV_DISH = { salad: 3, bread: 3, chips: 4, soup: 5, beans: 6, fishsoup: 6, cookies: 7, cornbowl: 8, smoothie: 9 };
-  var LV_SKIN = { gardener: 2, chef: 4, merchant: 6, scientist: 8, explorer: 10, knight: 12, wizard: 14, astronaut: 16, king: 18, dragon: 20 };
-  var LV_PET = { cat: 3, dog: 5, bunny: 7, hamster: 9, duckling: 11, turtle: 13 };
+  var LV_SKIN = { gardener: 3, chef: 6, merchant: 9, scientist: 12, explorer: 15, knight: 18, wizard: 22, astronaut: 26, king: 30, dragon: 35 };   // spread out so the dearest costumes are long-term goals (a costume someone already owns stays theirs)
+  var LV_PET = { cat: 4, dog: 7, bunny: 10, hamster: 14, duckling: 18, turtle: 22 };
   var MAX_LV = Infinity, lvEl = null, lvStar = null, xpFill = null, xpText = null;
   var STAR_SVG = PX.star ? PX.star.replace(' width="24" height="24"', '') : '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 L62.5 35.5 L95.5 38 L70 59.5 L78.5 92 L50 74.5 L21.5 92 L30 59.5 L4.5 38 L37.5 35.5 Z" fill="#FFD23F" stroke="#7A4A00" stroke-width="7" stroke-linejoin="round"/><path d="M50 19 L58 39.5 L79 41.5" fill="none" stroke="#FFF2A6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function lvNeed(l) { return 15 + 10 * (l - 1); }   // XP to go from level l to l + 1: each level needs more than the last, and there is no top level
