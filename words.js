@@ -3,7 +3,7 @@
    Part of speech: n (danh từ), v (động từ), adj (tính từ), adv (trạng từ), phr (cụm từ), prep, pron, det, conj, int.
    To add your own words, copy a line into a topic (or add a new { level, topic, words } group). Levels:
    little → Little Farm (Pre-A1, picture words for kids 3–6, see below) · starters, movers, flyers, ket → Khu 1 (A1–A2), pet → Khu 2 (B1), b2 → Khu 3 (B2), c1 → Khu 4, c2 → Khu 5.
-   New words are read by the device voice; the 480 words here also have a recorded voice (audio/words). */
+   New words are read by the device voice; the first 480 words also have a recorded voice (audio/words). */
 window.POLLAN_WORDS = [
   /* ---------- LITTLE FARM (Pre-A1, for kids 3–6): the 6th item is the picture ----------
      A picture is an emoji ('🐱'), a colour ('#E53935'), a count ('3*🍎') or a shape ('shape:circle', square, rectangle, triangle, star, heart).
@@ -67,7 +67,12 @@ window.POLLAN_WORDS = [
     ['purple', 'màu tím', 'I have a purple pencil.', 'adj', 'Em có một cây bút chì màu tím.'],
     ['black', 'màu đen', 'The cat is black.', 'adj', 'Con mèo màu đen.'],
     ['white', 'màu trắng', 'The milk in my cup is white.', 'adj', 'Sữa trong cốc của em màu trắng.'],
-    ['brown', 'màu nâu', 'The dog is brown.', 'adj', 'Con chó màu nâu.']
+    ['brown', 'màu nâu', 'The dog is brown.', 'adj', 'Con chó màu nâu.'],
+    ['grey', 'màu xám', 'The elephant is grey.', 'adj', 'Con voi màu xám.'],
+    ['colour', 'màu sắc', 'What colour is your bag?', 'n', 'Cái cặp của em màu gì?'],
+    ['paint', 'vẽ màu, sơn', 'Let\'s paint a big sun.', 'v', 'Chúng mình cùng tô một ông mặt trời thật to nhé.'],
+    ['picture', 'bức tranh', 'Look at my picture.', 'n', 'Nhìn bức tranh của em này.'],
+    ['crayon', 'bút sáp màu', 'I have a green crayon.', 'n', 'Em có một cây bút sáp màu xanh lá.']
   ] },
   { level: 'starters', topic: ['Animals', 'Động vật'], words: [
     ['cat', 'con mèo', 'The cat is on the bed.', 'n', 'Con mèo ở trên giường.'],
@@ -79,7 +84,12 @@ window.POLLAN_WORDS = [
     ['duck', 'con vịt', 'The duck can swim.', 'n', 'Con vịt biết bơi.'],
     ['frog', 'con ếch', 'The frog is green.', 'n', 'Con ếch màu xanh lá.'],
     ['monkey', 'con khỉ', 'The monkey likes bananas.', 'n', 'Con khỉ thích ăn chuối.'],
-    ['elephant', 'con voi', 'The elephant is very big.', 'n', 'Con voi rất to.']
+    ['elephant', 'con voi', 'The elephant is very big.', 'n', 'Con voi rất to.'],
+    ['giraffe', 'con hươu cao cổ', 'The giraffe has a long neck.', 'n', 'Con hươu cao cổ có cái cổ dài.'],
+    ['tiger', 'con hổ', 'The tiger is orange and black.', 'n', 'Con hổ có màu cam và đen.'],
+    ['snake', 'con rắn', 'The snake is very long.', 'n', 'Con rắn rất dài.'],
+    ['spider', 'con nhện', 'A spider has eight legs.', 'n', 'Con nhện có tám cái chân.'],
+    ['zebra', 'con ngựa vằn', 'The zebra is black and white.', 'n', 'Con ngựa vằn có màu đen và trắng.']
   ] },
   { level: 'starters', topic: ['Family', 'Gia đình'], words: [
     ['mum', 'mẹ', 'My mum is a teacher.', 'n', 'Mẹ em là cô giáo.'],
@@ -91,7 +101,12 @@ window.POLLAN_WORDS = [
     ['grandpa', 'ông', 'My grandpa reads books.', 'n', 'Ông em đọc sách.'],
     ['family', 'gia đình', 'I love my family.', 'n', 'Em yêu gia đình của em.'],
     ['boy', 'cậu bé', 'The boy is happy.', 'n', 'Cậu bé rất vui.'],
-    ['girl', 'cô bé', 'The girl has long hair.', 'n', 'Cô bé có mái tóc dài.']
+    ['girl', 'cô bé', 'The girl has long hair.', 'n', 'Cô bé có mái tóc dài.'],
+    ['father', 'bố, cha', 'My father is a doctor.', 'n', 'Bố em là bác sĩ.'],
+    ['mother', 'mẹ', 'My mother likes flowers.', 'n', 'Mẹ em thích hoa.'],
+    ['friend', 'bạn bè', 'This is my friend.', 'n', 'Đây là bạn của em.'],
+    ['man', 'người đàn ông', 'The man has a red hat.', 'n', 'Người đàn ông đội một chiếc mũ màu đỏ.'],
+    ['woman', 'người phụ nữ', 'The woman is reading a book.', 'n', 'Người phụ nữ đang đọc sách.']
   ] },
   { level: 'starters', topic: ['My body', 'Cơ thể'], words: [
     ['head', 'đầu', 'Touch your head with your hand.', 'n', 'Hãy lấy tay chạm vào đầu nhé.'],
@@ -103,7 +118,12 @@ window.POLLAN_WORDS = [
     ['arm', 'cánh tay', 'Raise your arm, please.', 'n', 'Hãy giơ cánh tay lên nào.'],
     ['leg', 'chân', 'Stand on one leg.', 'n', 'Hãy đứng bằng một chân.'],
     ['foot', 'bàn chân', 'Kick the ball with your foot.', 'n', 'Hãy đá quả bóng bằng bàn chân.'],
-    ['hair', 'tóc', 'Her hair is black.', 'n', 'Tóc của cô ấy màu đen.']
+    ['hair', 'tóc', 'Her hair is black.', 'n', 'Tóc của cô ấy màu đen.'],
+    ['body', 'cơ thể', 'The robot has a big body.', 'n', 'Người máy có cơ thể rất to.'],
+    ['face', 'khuôn mặt', 'Wash your face, please.', 'n', 'Hãy rửa mặt đi nào.'],
+    ['smile', 'nụ cười; mỉm cười', 'She has a big smile.', 'n', 'Bạn ấy có nụ cười thật tươi.'],
+    ['finger', 'ngón tay', 'I have ten fingers.', 'n', 'Em có mười ngón tay.'],
+    ['toe', 'ngón chân', 'Touch your toes.', 'n', 'Hãy chạm vào các ngón chân nào.']
   ] },
   { level: 'starters', topic: ['Food', 'Đồ ăn'], words: [
     ['apple', 'quả táo', 'I eat an apple every day.', 'n', 'Ngày nào em cũng ăn một quả táo.'],
@@ -115,7 +135,12 @@ window.POLLAN_WORDS = [
     ['water', 'nước', 'Can I have some water?', 'n', 'Cho em xin một ít nước được không ạ?'],
     ['cake', 'bánh ngọt', 'This cake is very nice.', 'n', 'Cái bánh ngọt này rất ngon.'],
     ['ice cream', 'kem', 'I love chocolate ice cream.', 'n', 'Em rất thích kem sô-cô-la.'],
-    ['carrot', 'củ cà rốt', 'The rabbit eats a carrot.', 'n', 'Con thỏ ăn một củ cà rốt.']
+    ['carrot', 'củ cà rốt', 'The rabbit eats a carrot.', 'n', 'Con thỏ ăn một củ cà rốt.'],
+    ['chocolate', 'sô-cô-la', 'I like chocolate cake.', 'n', 'Em thích bánh sô-cô-la.'],
+    ['juice', 'nước ép', 'Can I have some orange juice?', 'n', 'Cho em xin một ít nước cam được không ạ?'],
+    ['mango', 'quả xoài', 'This mango is sweet.', 'n', 'Quả xoài này ngọt lắm.'],
+    ['tomato', 'quả cà chua', 'The tomato is red.', 'n', 'Quả cà chua màu đỏ.'],
+    ['pineapple', 'quả dứa', 'I like pineapple.', 'n', 'Em thích ăn dứa.']
   ] },
   { level: 'starters', topic: ['School and toys', 'Trường học và đồ chơi'], words: [
     ['book', 'quyển sách', 'Open your book, please.', 'n', 'Hãy mở sách ra nào.'],
@@ -127,7 +152,80 @@ window.POLLAN_WORDS = [
     ['ball', 'quả bóng', "Let's play with the ball.", 'n', 'Chúng mình cùng chơi bóng nào.'],
     ['doll', 'búp bê', 'She has a pretty doll.', 'n', 'Bạn ấy có một con búp bê rất xinh.'],
     ['kite', 'con diều', 'My kite is in the sky.', 'n', 'Con diều của em đang bay trên trời.'],
-    ['robot', 'người máy', 'My robot can walk.', 'n', 'Người máy của em biết đi.']
+    ['robot', 'người máy', 'My robot can walk.', 'n', 'Người máy của em biết đi.'],
+    ['teacher', 'giáo viên', 'Our teacher is very kind.', 'n', 'Cô giáo của chúng em rất hiền.'],
+    ['desk', 'bàn học', 'My book is on the desk.', 'n', 'Quyển sách của em ở trên bàn học.'],
+    ['board', 'cái bảng', 'Look at the board, please.', 'n', 'Các em hãy nhìn lên bảng nhé.'],
+    ['bike', 'xe đạp', 'I ride my bike in the park.', 'n', 'Em đạp xe ở công viên.'],
+    ['game', 'trò chơi', 'Let\'s play a game.', 'n', 'Chúng mình cùng chơi một trò chơi nhé.']
+  ] },
+  { level: 'starters', topic: ['Things at home', 'Đồ vật trong nhà'], words: [
+    ['chair', 'cái ghế', 'Sit on the chair, please.', 'n', 'Mời em ngồi xuống ghế.'],
+    ['clock', 'đồng hồ', 'The clock is on the wall.', 'n', 'Chiếc đồng hồ treo trên tường.'],
+    ['lamp', 'cái đèn', 'The lamp is next to my bed.', 'n', 'Cái đèn ở cạnh giường em.'],
+    ['mirror', 'cái gương', 'Look in the mirror.', 'n', 'Hãy nhìn vào gương nào.'],
+    ['bath', 'bồn tắm', 'The baby is in the bath.', 'n', 'Em bé đang ở trong bồn tắm.'],
+    ['floor', 'sàn nhà', 'The cat is on the floor.', 'n', 'Con mèo ở trên sàn nhà.'],
+    ['wall', 'bức tường', 'My picture is on the wall.', 'n', 'Bức tranh của em ở trên tường.'],
+    ['room', 'căn phòng', 'This is my room.', 'n', 'Đây là phòng của em.'],
+    ['cupboard', 'cái tủ', 'The cups are in the cupboard.', 'n', 'Mấy cái cốc ở trong tủ.'],
+    ['armchair', 'ghế bành', 'Grandpa is in the armchair.', 'n', 'Ông đang ngồi trên ghế bành.'],
+    ['bookcase', 'giá sách', 'My books are in the bookcase.', 'n', 'Sách của em ở trên giá sách.'],
+    ['mat', 'tấm thảm nhỏ', 'The dog is sleeping on the mat.', 'n', 'Con chó đang ngủ trên tấm thảm.'],
+    ['television', 'ti vi', 'We watch television after dinner.', 'n', 'Chúng em xem ti vi sau bữa tối.'],
+    ['living room', 'phòng khách', 'The sofa is in the living room.', 'n', 'Ghế sofa ở trong phòng khách.'],
+    ['phone', 'điện thoại', 'Mum\'s phone is on the table.', 'n', 'Điện thoại của mẹ ở trên bàn.']
+  ] },
+  { level: 'starters', topic: ['Actions', 'Hành động'], words: [
+    ['run', 'chạy', 'I can run fast.', 'v', 'Em có thể chạy nhanh.'],
+    ['jump', 'nhảy', 'The frog can jump.', 'v', 'Con ếch biết nhảy.'],
+    ['walk', 'đi bộ', 'I walk to school.', 'v', 'Em đi bộ đến trường.'],
+    ['sit', 'ngồi', 'Sit down, please.', 'v', 'Mời các em ngồi xuống.'],
+    ['stand', 'đứng', 'Stand up, please.', 'v', 'Các em hãy đứng lên nào.'],
+    ['eat', 'ăn', 'I eat rice with my family.', 'v', 'Em ăn cơm cùng gia đình.'],
+    ['drink', 'uống', 'I drink water after school.', 'v', 'Em uống nước sau giờ học.'],
+    ['read', 'đọc', 'I like to read books.', 'v', 'Em thích đọc sách.'],
+    ['write', 'viết', 'Write your name here.', 'v', 'Hãy viết tên của em vào đây.'],
+    ['sleep', 'ngủ', 'The cat likes to sleep.', 'v', 'Con mèo thích ngủ.'],
+    ['kick', 'đá', 'Kick the ball to me!', 'v', 'Đá bóng sang cho mình nào!'],
+    ['clap', 'vỗ tay', 'Let\'s clap our hands.', 'v', 'Chúng mình cùng vỗ tay nào.'],
+    ['open', 'mở', 'Open the door, please.', 'v', 'Làm ơn mở cửa ra nhé.'],
+    ['close', 'đóng', 'Close your eyes.', 'v', 'Hãy nhắm mắt lại.'],
+    ['wave', 'vẫy tay', 'Wave goodbye to Grandma.', 'v', 'Vẫy tay chào tạm biệt bà nào.']
+  ] },
+  { level: 'starters', topic: ['Numbers 11–20', 'Số đếm 11–20'], words: [
+    ['eleven', 'số mười một', 'I have eleven pencils.', 'n', 'Em có mười một cây bút chì.'],
+    ['twelve', 'số mười hai', 'There are twelve eggs.', 'n', 'Có mười hai quả trứng.'],
+    ['thirteen', 'số mười ba', 'My brother is thirteen.', 'n', 'Anh trai em mười ba tuổi.'],
+    ['fourteen', 'số mười bốn', 'I can see fourteen birds.', 'n', 'Em nhìn thấy mười bốn con chim.'],
+    ['fifteen', 'số mười lăm', 'There are fifteen children here.', 'n', 'Ở đây có mười lăm bạn nhỏ.'],
+    ['sixteen', 'số mười sáu', 'My cousin is sixteen.', 'n', 'Anh họ em mười sáu tuổi.'],
+    ['seventeen', 'số mười bảy', 'I have seventeen stickers.', 'n', 'Em có mười bảy hình dán.'],
+    ['eighteen', 'số mười tám', 'There are eighteen books.', 'n', 'Có mười tám quyển sách.'],
+    ['nineteen', 'số mười chín', 'Count to nineteen.', 'n', 'Hãy đếm đến mười chín.'],
+    ['twenty', 'số hai mươi', 'There are twenty desks in my class.', 'n', 'Lớp em có hai mươi cái bàn.'],
+    ['number', 'con số', 'What is your favourite number?', 'n', 'Con số em thích nhất là số mấy?'],
+    ['count', 'đếm', 'Let\'s count the apples.', 'v', 'Chúng mình cùng đếm số táo nào.'],
+    ['how many', 'bao nhiêu', 'How many cats can you see?', 'phr', 'Em nhìn thấy bao nhiêu con mèo?'],
+    ['how old', 'bao nhiêu tuổi', 'How old are you?', 'phr', 'Em bao nhiêu tuổi?'],
+    ['lots of', 'nhiều', 'I have lots of toys.', 'phr', 'Em có rất nhiều đồ chơi.']
+  ] },
+  { level: 'starters', topic: ['Opposites', 'Từ trái nghĩa'], words: [
+    ['big', 'to, lớn', 'The bear is big.', 'adj', 'Con gấu rất to.'],
+    ['small', 'nhỏ, bé', 'The mouse is small.', 'adj', 'Con chuột nhỏ xíu.'],
+    ['long', 'dài', 'The snake is long.', 'adj', 'Con rắn dài.'],
+    ['short', 'ngắn, thấp', 'My hair is short.', 'adj', 'Tóc em ngắn.'],
+    ['old', 'cũ, già', 'This is an old car.', 'adj', 'Đây là một chiếc ô tô cũ.'],
+    ['new', 'mới', 'I have a new bag.', 'adj', 'Em có một cái cặp mới.'],
+    ['young', 'trẻ', 'My aunt is young.', 'adj', 'Cô em còn trẻ.'],
+    ['good', 'tốt, giỏi', 'You are a good friend.', 'adj', 'Bạn là một người bạn tốt.'],
+    ['bad', 'xấu, tệ', 'This apple is bad.', 'adj', 'Quả táo này bị hỏng rồi.'],
+    ['dirty', 'bẩn', 'My shoes are dirty.', 'adj', 'Đôi giày của em bị bẩn.'],
+    ['ugly', 'xấu xí', 'The monster is ugly.', 'adj', 'Con quái vật trông xấu xí.'],
+    ['fast', 'nhanh', 'The car is fast.', 'adj', 'Chiếc ô tô chạy nhanh.'],
+    ['slow', 'chậm', 'The snail is very slow.', 'adj', 'Con ốc sên rất chậm.'],
+    ['wrong', 'sai', 'Sorry, that is wrong.', 'adj', 'Xin lỗi, như thế là sai rồi.'],
+    ['tall', 'cao', 'My dad is very tall.', 'adj', 'Bố em rất cao.']
   ] },
 
   /* ---------- MOVERS ---------- */
@@ -141,7 +239,12 @@ window.POLLAN_WORDS = [
     ['sofa', 'ghế sofa', 'Dad is sitting on the sofa.', 'n', 'Bố đang ngồi trên ghế sofa.'],
     ['table', 'cái bàn', 'Put the cups on the table.', 'n', 'Hãy đặt mấy cái cốc lên bàn.'],
     ['window', 'cửa sổ', 'Please open the window.', 'n', 'Làm ơn mở cửa sổ ra.'],
-    ['door', 'cửa ra vào', 'Close the door, please.', 'n', 'Làm ơn đóng cửa lại nhé.']
+    ['door', 'cửa ra vào', 'Close the door, please.', 'n', 'Làm ơn đóng cửa lại nhé.'],
+    ['balcony', 'ban công', 'There are flowers on the balcony.', 'n', 'Có nhiều hoa ở ngoài ban công.'],
+    ['blanket', 'cái chăn', 'This blanket is soft and warm.', 'n', 'Cái chăn này mềm và ấm.'],
+    ['stairs', 'cầu thang', 'Walk down the stairs slowly.', 'n', 'Hãy đi xuống cầu thang chậm thôi.'],
+    ['towel', 'khăn tắm', 'Can I have a clean towel?', 'n', 'Cho em xin một chiếc khăn tắm sạch được không ạ?'],
+    ['toothbrush', 'bàn chải đánh răng', 'My toothbrush is blue.', 'n', 'Bàn chải đánh răng của em màu xanh dương.']
   ] },
   { level: 'movers', topic: ['Clothes', 'Quần áo'], words: [
     ['T-shirt', 'áo phông', 'He is wearing a white T-shirt.', 'n', 'Cậu ấy đang mặc một chiếc áo phông trắng.'],
@@ -153,7 +256,12 @@ window.POLLAN_WORDS = [
     ['hat', 'cái mũ', 'Wear a hat in the sun.', 'n', 'Hãy đội mũ khi đi nắng nhé.'],
     ['jacket', 'áo khoác', 'Take your jacket with you.', 'n', 'Nhớ mang theo áo khoác nhé.'],
     ['scarf', 'khăn quàng cổ', 'This scarf is warm.', 'n', 'Chiếc khăn quàng cổ này ấm lắm.'],
-    ['glasses', 'kính mắt', 'Grandpa wears glasses to read.', 'n', 'Ông đeo kính để đọc sách.']
+    ['glasses', 'kính mắt', 'Grandpa wears glasses to read.', 'n', 'Ông đeo kính để đọc sách.'],
+    ['jeans', 'quần bò', 'He is wearing blue jeans.', 'n', 'Cậu ấy đang mặc quần bò màu xanh.'],
+    ['boots', 'đôi ủng, đôi bốt', 'Wear your boots in the rain.', 'n', 'Hãy đi ủng khi trời mưa nhé.'],
+    ['shorts', 'quần soóc', 'I wear shorts in summer.', 'n', 'Mùa hè em mặc quần soóc.'],
+    ['sweater', 'áo len', 'Put on your sweater. It is cold.', 'n', 'Mặc áo len vào đi con. Trời lạnh đấy.'],
+    ['helmet', 'mũ bảo hiểm', 'Wear a helmet on your bike.', 'n', 'Hãy đội mũ bảo hiểm khi đi xe đạp nhé.']
   ] },
   { level: 'movers', topic: ['Weather', 'Thời tiết'], words: [
     ['weather', 'thời tiết', "What's the weather like today?", 'n', 'Hôm nay thời tiết thế nào?'],
@@ -165,7 +273,12 @@ window.POLLAN_WORDS = [
     ['cold', 'lạnh', 'The water is very cold.', 'adj', 'Nước rất lạnh.'],
     ['snow', 'tuyết', 'Children play in the snow.', 'n', 'Trẻ em chơi đùa trên tuyết.'],
     ['rainbow', 'cầu vồng', 'I can see a rainbow.', 'n', 'Em nhìn thấy cầu vồng.'],
-    ['umbrella', 'cái ô', 'Take an umbrella with you.', 'n', 'Nhớ mang theo một cái ô nhé.']
+    ['umbrella', 'cái ô', 'Take an umbrella with you.', 'n', 'Nhớ mang theo một cái ô nhé.'],
+    ['wind', 'gió', 'The wind is very strong today.', 'n', 'Hôm nay gió rất mạnh.'],
+    ['warm', 'ấm áp', 'It is warm and sunny today.', 'adj', 'Hôm nay trời ấm áp và có nắng.'],
+    ['wet', 'ướt', 'My shoes are wet.', 'adj', 'Đôi giày của em bị ướt rồi.'],
+    ['dry', 'khô', 'The towel is dry now.', 'adj', 'Bây giờ chiếc khăn đã khô rồi.'],
+    ['storm', 'cơn bão', 'There was a big storm last night.', 'n', 'Tối qua có một cơn bão lớn.']
   ] },
   { level: 'movers', topic: ['Places in town', 'Địa điểm trong phố'], words: [
     ['park', 'công viên', 'We play football in the park.', 'n', 'Chúng em chơi bóng đá ở công viên.'],
@@ -177,7 +290,12 @@ window.POLLAN_WORDS = [
     ['zoo', 'sở thú', 'We saw lions at the zoo.', 'n', 'Chúng em đã thấy sư tử ở sở thú.'],
     ['street', 'đường phố', 'This street is very busy.', 'n', 'Đường phố này rất đông đúc.'],
     ['bus stop', 'trạm xe buýt', 'Wait for me at the bus stop.', 'n', 'Hãy đợi mình ở trạm xe buýt nhé.'],
-    ['swimming pool', 'bể bơi', 'The swimming pool is near my house.', 'n', 'Bể bơi ở gần nhà em.']
+    ['swimming pool', 'bể bơi', 'The swimming pool is near my house.', 'n', 'Bể bơi ở gần nhà em.'],
+    ['supermarket', 'siêu thị', 'We buy food at the supermarket.', 'n', 'Chúng em mua đồ ăn ở siêu thị.'],
+    ['car park', 'bãi đỗ xe', 'The car park is full.', 'n', 'Bãi đỗ xe đã kín chỗ rồi.'],
+    ['sports centre', 'trung tâm thể thao', 'I play badminton at the sports centre.', 'n', 'Em chơi cầu lông ở trung tâm thể thao.'],
+    ['playground', 'sân chơi', 'The children are in the playground.', 'n', 'Các bạn nhỏ đang ở sân chơi.'],
+    ['cafe', 'quán cà phê', 'Mum and I had lunch at a cafe.', 'n', 'Mẹ và em đã ăn trưa ở một quán cà phê.']
   ] },
   { level: 'movers', topic: ['Health', 'Sức khỏe'], words: [
     ['ill', 'bị ốm', 'My brother is ill today.', 'adj', 'Hôm nay anh trai em bị ốm.'],
@@ -189,7 +307,12 @@ window.POLLAN_WORDS = [
     ['doctor', 'bác sĩ', 'You should see a doctor.', 'n', 'Bạn nên đi khám bác sĩ.'],
     ['nurse', 'y tá', 'The nurse is very kind.', 'n', 'Cô y tá rất tốt bụng.'],
     ['medicine', 'thuốc', 'Take this medicine after dinner.', 'n', 'Hãy uống thuốc này sau bữa tối.'],
-    ['dentist', 'nha sĩ', 'I go to the dentist twice a year.', 'n', 'Mỗi năm em đi khám nha sĩ hai lần.']
+    ['dentist', 'nha sĩ', 'I go to the dentist twice a year.', 'n', 'Mỗi năm em đi khám nha sĩ hai lần.'],
+    ['earache', 'đau tai', 'I have an earache.', 'n', 'Em bị đau tai.'],
+    ['hurt', 'đau, làm đau', 'My leg hurts.', 'v', 'Chân em bị đau.'],
+    ['temperature', 'nhiệt độ, sốt', 'The doctor took my temperature.', 'n', 'Bác sĩ đã đo nhiệt độ cho em.'],
+    ['rest', 'nghỉ ngơi', 'You need to rest in bed today.', 'v', 'Hôm nay con cần nằm nghỉ trên giường.'],
+    ['well', 'khỏe', 'I do not feel well today.', 'adj', 'Hôm nay em thấy không được khỏe.']
   ] },
   { level: 'movers', topic: ['Sports and hobbies', 'Thể thao và sở thích'], words: [
     ['football', 'bóng đá', 'Boys play football after school.', 'n', 'Các bạn nam chơi bóng đá sau giờ học.'],
@@ -201,7 +324,80 @@ window.POLLAN_WORDS = [
     ['dance', 'nhảy múa', 'She likes to dance.', 'v', 'Bạn ấy thích nhảy múa.'],
     ['sing', 'hát', "Let's sing a song together.", 'v', 'Chúng mình cùng hát một bài nhé.'],
     ['draw', 'vẽ', 'I like to draw animals.', 'v', 'Em thích vẽ các con vật.'],
-    ['hobby', 'sở thích', 'My hobby is reading books.', 'n', 'Sở thích của em là đọc sách.']
+    ['hobby', 'sở thích', 'My hobby is reading books.', 'n', 'Sở thích của em là đọc sách.'],
+    ['hockey', 'khúc côn cầu', 'They play hockey on Saturdays.', 'n', 'Họ chơi khúc côn cầu vào các ngày thứ Bảy.'],
+    ['skate', 'trượt patin', 'Can you skate?', 'v', 'Bạn có biết trượt patin không?'],
+    ['skip', 'nhảy dây', 'The girls like to skip at break time.', 'v', 'Các bạn nữ thích nhảy dây vào giờ ra chơi.'],
+    ['sail', 'đi thuyền buồm', 'We sail on the lake in summer.', 'v', 'Mùa hè chúng em đi thuyền buồm trên hồ.'],
+    ['table tennis', 'bóng bàn', 'My dad and I play table tennis.', 'n', 'Bố và em chơi bóng bàn.']
+  ] },
+  { level: 'movers', topic: ['Animals around the world', 'Động vật khắp thế giới'], words: [
+    ['lion', 'con sư tử', 'The lion is sleeping under a tree.', 'n', 'Con sư tử đang ngủ dưới gốc cây.'],
+    ['bear', 'con gấu', 'The bear likes honey.', 'n', 'Con gấu thích mật ong.'],
+    ['kangaroo', 'con chuột túi', 'A kangaroo can jump very far.', 'n', 'Con chuột túi có thể nhảy rất xa.'],
+    ['dolphin', 'cá heo', 'Dolphins are very clever.', 'n', 'Cá heo rất thông minh.'],
+    ['whale', 'cá voi', 'The whale is bigger than a bus.', 'n', 'Con cá voi còn to hơn cả xe buýt.'],
+    ['shark', 'cá mập', 'A shark has lots of teeth.', 'n', 'Cá mập có rất nhiều răng.'],
+    ['panda', 'gấu trúc', 'The panda is eating leaves.', 'n', 'Con gấu trúc đang ăn lá cây.'],
+    ['parrot', 'con vẹt', 'Our parrot can say hello.', 'n', 'Con vẹt nhà em biết nói xin chào.'],
+    ['bat', 'con dơi', 'Bats sleep in the day.', 'n', 'Loài dơi ngủ vào ban ngày.'],
+    ['snail', 'con ốc sên', 'There is a snail on the leaf.', 'n', 'Có một con ốc sên trên chiếc lá.'],
+    ['penguin', 'chim cánh cụt', 'Penguins live in cold places.', 'n', 'Chim cánh cụt sống ở những nơi lạnh giá.'],
+    ['crocodile', 'con cá sấu', 'The crocodile is in the river.', 'n', 'Con cá sấu ở dưới sông.'],
+    ['hippo', 'con hà mã', 'The hippo likes the water.', 'n', 'Con hà mã thích ở dưới nước.'],
+    ['lizard', 'con thằn lằn', 'A little lizard is on the wall.', 'n', 'Có một con thằn lằn nhỏ trên tường.'],
+    ['tortoise', 'con rùa (cạn)', 'The tortoise walks very slowly.', 'n', 'Con rùa bò rất chậm.']
+  ] },
+  { level: 'movers', topic: ['At the table', 'Trên bàn ăn'], words: [
+    ['bottle', 'cái chai', 'There is a bottle of water on the table.', 'n', 'Có một chai nước trên bàn.'],
+    ['bowl', 'cái bát', 'I eat my soup from a bowl.', 'n', 'Em ăn súp bằng bát.'],
+    ['cup', 'cái cốc, tách', 'Would you like a cup of tea?', 'n', 'Bạn có muốn uống một tách trà không?'],
+    ['plate', 'cái đĩa', 'Put the cake on a plate.', 'n', 'Hãy đặt bánh lên đĩa.'],
+    ['spoon', 'cái thìa', 'I need a spoon for my ice cream.', 'n', 'Em cần một cái thìa để ăn kem.'],
+    ['fork', 'cái nĩa', 'Eat your pasta with a fork.', 'n', 'Hãy ăn mì Ý bằng nĩa nhé.'],
+    ['knife', 'con dao', 'Dad cuts the bread with a knife.', 'n', 'Bố cắt bánh mì bằng dao.'],
+    ['noodles', 'mì sợi', 'I have noodles for breakfast.', 'n', 'Em ăn mì vào bữa sáng.'],
+    ['pancake', 'bánh kếp', 'Mum makes pancakes on Sunday.', 'n', 'Mẹ làm bánh kếp vào Chủ nhật.'],
+    ['pasta', 'mì Ý', 'We had pasta for dinner.', 'n', 'Bữa tối chúng em ăn mì Ý.'],
+    ['sauce', 'nước sốt', 'Do you want some tomato sauce?', 'n', 'Bạn có muốn thêm chút sốt cà chua không?'],
+    ['tea', 'trà', 'Grandma drinks tea every afternoon.', 'n', 'Chiều nào bà cũng uống trà.'],
+    ['coffee', 'cà phê', 'My dad likes black coffee.', 'n', 'Bố em thích uống cà phê đen.'],
+    ['milkshake', 'sữa lắc', 'I want a banana milkshake.', 'n', 'Em muốn một cốc sữa lắc chuối.'],
+    ['lunchbox', 'hộp cơm trưa', 'My lunchbox is in my bag.', 'n', 'Hộp cơm trưa của em ở trong cặp.']
+  ] },
+  { level: 'movers', topic: ['Town and country', 'Thành phố và nông thôn'], words: [
+    ['city', 'thành phố', 'Hanoi is a big city.', 'n', 'Hà Nội là một thành phố lớn.'],
+    ['countryside', 'vùng nông thôn', 'My grandparents live in the countryside.', 'n', 'Ông bà em sống ở vùng nông thôn.'],
+    ['farm', 'nông trại', 'There are cows and pigs on the farm.', 'n', 'Ở nông trại có bò và lợn.'],
+    ['field', 'cánh đồng', 'The horses are in the field.', 'n', 'Những chú ngựa đang ở trên cánh đồng.'],
+    ['grass', 'cỏ', 'Don\'t walk on the grass.', 'n', 'Đừng giẫm lên cỏ nhé.'],
+    ['jungle', 'rừng rậm', 'Monkeys live in the jungle.', 'n', 'Khỉ sống trong rừng rậm.'],
+    ['leaf', 'chiếc lá', 'A green leaf fell on my head.', 'n', 'Một chiếc lá xanh rơi trúng đầu em.'],
+    ['plant', 'cây (trồng)', 'Water the plant every day.', 'n', 'Hãy tưới cây mỗi ngày.'],
+    ['road', 'con đường', 'Be careful when you cross the road.', 'n', 'Hãy cẩn thận khi qua đường nhé.'],
+    ['rock', 'tảng đá', 'The boy is sitting on a big rock.', 'n', 'Cậu bé đang ngồi trên một tảng đá to.'],
+    ['town', 'thị trấn', 'There is a cinema in our town.', 'n', 'Thị trấn của em có một rạp chiếu phim.'],
+    ['village', 'ngôi làng', 'My aunt lives in a small village.', 'n', 'Cô em sống ở một ngôi làng nhỏ.'],
+    ['waterfall', 'thác nước', 'The waterfall is very high.', 'n', 'Thác nước rất cao.'],
+    ['bridge', 'cây cầu', 'We walked across the bridge.', 'n', 'Chúng em đã đi bộ qua cây cầu.'],
+    ['hill', 'ngọn đồi', 'Our school is on a hill.', 'n', 'Trường em nằm trên một ngọn đồi.']
+  ] },
+  { level: 'movers', topic: ['Family and friends', 'Gia đình và bạn bè'], words: [
+    ['aunt', 'cô, dì, bác gái', 'My aunt lives in Da Nang.', 'n', 'Cô em sống ở Đà Nẵng.'],
+    ['uncle', 'chú, cậu, bác trai', 'My uncle has a big dog.', 'n', 'Chú em có một con chó to.'],
+    ['cousin', 'anh chị em họ', 'I play with my cousin at the weekend.', 'n', 'Cuối tuần em chơi với em họ.'],
+    ['parent', 'bố hoặc mẹ', 'My parents work in a hospital.', 'n', 'Bố mẹ em làm việc ở bệnh viện.'],
+    ['grandparent', 'ông hoặc bà', 'I visit my grandparents on Sunday.', 'n', 'Em đến thăm ông bà vào Chủ nhật.'],
+    ['daughter', 'con gái', 'They have one daughter.', 'n', 'Họ có một cô con gái.'],
+    ['son', 'con trai', 'Their son is in my class.', 'n', 'Con trai của họ học cùng lớp với em.'],
+    ['husband', 'người chồng', 'Her husband is a cook.', 'n', 'Chồng cô ấy là đầu bếp.'],
+    ['wife', 'người vợ', 'His wife is a teacher.', 'n', 'Vợ chú ấy là giáo viên.'],
+    ['grandson', 'cháu trai', 'Grandma loves her grandson.', 'n', 'Bà rất yêu cháu trai của bà.'],
+    ['granddaughter', 'cháu gái', 'Grandpa reads to his granddaughter.', 'n', 'Ông đọc sách cho cháu gái nghe.'],
+    ['child', 'đứa trẻ', 'Every child has a book.', 'n', 'Mỗi bạn nhỏ đều có một quyển sách.'],
+    ['person', 'người', 'She is a very kind person.', 'n', 'Cô ấy là một người rất tốt bụng.'],
+    ['people', 'mọi người', 'There are lots of people in the park.', 'n', 'Có rất nhiều người ở công viên.'],
+    ['neighbour', 'hàng xóm', 'Our neighbour has a cat.', 'n', 'Nhà hàng xóm của em có một con mèo.']
   ] },
 
   /* ---------- FLYERS ---------- */
@@ -215,7 +411,12 @@ window.POLLAN_WORDS = [
     ['weekend', 'cuối tuần', 'What do you do at the weekend?', 'n', 'Bạn thường làm gì vào cuối tuần?'],
     ['month', 'tháng', 'My birthday is next month.', 'n', 'Sinh nhật em vào tháng sau.'],
     ['hour', 'giờ đồng hồ', 'The lesson lasts one hour.', 'n', 'Buổi học kéo dài một giờ đồng hồ.'],
-    ['minute', 'phút', 'Please wait a minute.', 'n', 'Vui lòng đợi một phút.']
+    ['minute', 'phút', 'Please wait a minute.', 'n', 'Vui lòng đợi một phút.'],
+    ['spring', 'mùa xuân', 'Flowers grow in spring.', 'n', 'Hoa nở vào mùa xuân.'],
+    ['summer', 'mùa hè', 'We go to the beach every summer.', 'n', 'Mùa hè nào chúng em cũng đi biển.'],
+    ['autumn', 'mùa thu', 'The leaves turn brown in autumn.', 'n', 'Vào mùa thu lá cây chuyển sang màu nâu.'],
+    ['winter', 'mùa đông', 'It is cold in winter.', 'n', 'Mùa đông trời lạnh.'],
+    ['midnight', 'nửa đêm', 'Everyone was asleep at midnight.', 'n', 'Lúc nửa đêm mọi người đều đã ngủ.']
   ] },
   { level: 'flyers', topic: ['Jobs', 'Nghề nghiệp'], words: [
     ['farmer', 'nông dân', 'The farmer grows rice.', 'n', 'Người nông dân trồng lúa.'],
@@ -227,7 +428,12 @@ window.POLLAN_WORDS = [
     ['police officer', 'cảnh sát', 'The police officer helps people.', 'n', 'Chú cảnh sát giúp đỡ mọi người.'],
     ['firefighter', 'lính cứu hỏa', 'A firefighter is very brave.', 'n', 'Lính cứu hỏa rất dũng cảm.'],
     ['engineer', 'kỹ sư', 'My dad is an engineer.', 'n', 'Bố em là kỹ sư.'],
-    ['astronaut', 'phi hành gia', 'The astronaut went to the moon.', 'n', 'Phi hành gia đã bay lên mặt trăng.']
+    ['astronaut', 'phi hành gia', 'The astronaut went to the moon.', 'n', 'Phi hành gia đã bay lên mặt trăng.'],
+    ['actor', 'diễn viên', 'The actor was great in the film.', 'n', 'Nam diễn viên diễn rất hay trong bộ phim.'],
+    ['writer', 'nhà văn', 'She is a writer of children\'s books.', 'n', 'Cô ấy là nhà văn viết sách thiếu nhi.'],
+    ['scientist', 'nhà khoa học', 'The scientist works in a lab.', 'n', 'Nhà khoa học làm việc trong phòng thí nghiệm.'],
+    ['mechanic', 'thợ sửa xe', 'The mechanic fixed our car.', 'n', 'Bác thợ sửa xe đã sửa xe ô tô cho nhà em.'],
+    ['photographer', 'nhiếp ảnh gia', 'The photographer took a photo of our class.', 'n', 'Nhiếp ảnh gia đã chụp ảnh cả lớp em.']
   ] },
   { level: 'flyers', topic: ['Transport', 'Phương tiện giao thông'], words: [
     ['bicycle', 'xe đạp', 'I ride my bicycle to school.', 'n', 'Em đi xe đạp đến trường.'],
@@ -239,7 +445,12 @@ window.POLLAN_WORDS = [
     ['helicopter', 'máy bay trực thăng', 'A helicopter is flying over the city.', 'n', 'Một chiếc máy bay trực thăng đang bay trên thành phố.'],
     ['taxi', 'xe taxi', "Let's take a taxi home.", 'n', 'Mình đi xe taxi về nhà nhé.'],
     ['airport', 'sân bay', 'We arrived at the airport early.', 'n', 'Chúng em đã đến sân bay sớm.'],
-    ['station', 'nhà ga', 'The train leaves the station at ten.', 'n', 'Tàu rời nhà ga lúc mười giờ.']
+    ['station', 'nhà ga', 'The train leaves the station at ten.', 'n', 'Tàu rời nhà ga lúc mười giờ.'],
+    ['ambulance', 'xe cứu thương', 'The ambulance took him to hospital.', 'n', 'Xe cứu thương đã đưa chú ấy đến bệnh viện.'],
+    ['rocket', 'tên lửa', 'The rocket flew into space.', 'n', 'Tên lửa đã bay vào vũ trụ.'],
+    ['underground', 'tàu điện ngầm', 'We took the underground to the museum.', 'n', 'Chúng em đi tàu điện ngầm đến bảo tàng.'],
+    ['fire engine', 'xe cứu hỏa', 'The fire engine is big and red.', 'n', 'Xe cứu hỏa to và có màu đỏ.'],
+    ['lorry', 'xe tải', 'A big lorry is carrying wood.', 'n', 'Một chiếc xe tải lớn đang chở gỗ.']
   ] },
   { level: 'flyers', topic: ['Nature', 'Thiên nhiên'], words: [
     ['river', 'dòng sông', 'The river is long and wide.', 'n', 'Dòng sông dài và rộng.'],
@@ -251,7 +462,12 @@ window.POLLAN_WORDS = [
     ['sea', 'biển', 'The sea is blue and clean.', 'n', 'Biển xanh và sạch.'],
     ['sky', 'bầu trời', 'There are no clouds in the sky.', 'n', 'Trên bầu trời không có đám mây nào.'],
     ['star', 'ngôi sao', 'I can see a bright star.', 'n', 'Em nhìn thấy một ngôi sao sáng.'],
-    ['moon', 'mặt trăng', 'The moon is round tonight.', 'n', 'Tối nay mặt trăng tròn.']
+    ['moon', 'mặt trăng', 'The moon is round tonight.', 'n', 'Tối nay mặt trăng tròn.'],
+    ['desert', 'sa mạc', 'It is very hot in the desert.', 'n', 'Ở sa mạc trời rất nóng.'],
+    ['cave', 'hang động', 'Bats live in this cave.', 'n', 'Loài dơi sống trong hang động này.'],
+    ['planet', 'hành tinh', 'Earth is our planet.', 'n', 'Trái Đất là hành tinh của chúng ta.'],
+    ['space', 'vũ trụ, không gian', 'I want to travel into space.', 'n', 'Em muốn bay vào vũ trụ.'],
+    ['volcano', 'núi lửa', 'We saw a volcano on our trip.', 'n', 'Chúng em đã nhìn thấy một ngọn núi lửa trong chuyến đi.']
   ] },
   { level: 'flyers', topic: ['Describing words', 'Từ miêu tả'], words: [
     ['happy', 'vui vẻ', 'I am happy to see you.', 'adj', 'Mình rất vui khi được gặp bạn.'],
@@ -263,7 +479,12 @@ window.POLLAN_WORDS = [
     ['quiet', 'yên lặng', 'Please be quiet in the library.', 'adj', 'Hãy giữ yên lặng trong thư viện.'],
     ['loud', 'to, ồn', 'The music is too loud.', 'adj', 'Nhạc to quá.'],
     ['beautiful', 'đẹp', 'This is a beautiful flower.', 'adj', 'Đây là một bông hoa đẹp.'],
-    ['difficult', 'khó', 'This question is very difficult.', 'adj', 'Câu hỏi này rất khó.']
+    ['difficult', 'khó', 'This question is very difficult.', 'adj', 'Câu hỏi này rất khó.'],
+    ['famous', 'nổi tiếng', 'She wants to be a famous singer.', 'adj', 'Bạn ấy muốn trở thành một ca sĩ nổi tiếng.'],
+    ['dangerous', 'nguy hiểm', 'It is dangerous to play near the road.', 'adj', 'Chơi gần đường xe chạy rất nguy hiểm.'],
+    ['empty', 'trống rỗng', 'My bottle is empty.', 'adj', 'Chai nước của em hết sạch rồi.'],
+    ['heavy', 'nặng', 'This box is too heavy for me.', 'adj', 'Cái hộp này quá nặng đối với em.'],
+    ['wonderful', 'tuyệt vời', 'We had a wonderful day at the beach.', 'adj', 'Chúng em đã có một ngày tuyệt vời ở bãi biển.']
   ] },
   { level: 'flyers', topic: ['Action verbs', 'Động từ hành động'], words: [
     ['wash', 'rửa', 'Please wash your hands before lunch.', 'v', 'Hãy rửa tay trước bữa trưa nhé.'],
@@ -275,7 +496,80 @@ window.POLLAN_WORDS = [
     ['throw', 'ném', 'Can you throw the ball to me?', 'v', 'Bạn ném quả bóng cho mình được không?'],
     ['listen', 'lắng nghe', 'Please listen to the teacher.', 'v', 'Các em hãy lắng nghe cô giáo.'],
     ['laugh', 'cười', 'We laugh at funny stories.', 'v', 'Chúng em cười khi nghe những câu chuyện vui.'],
-    ['build', 'xây', 'They build a sandcastle on the beach.', 'v', 'Họ xây lâu đài cát trên bãi biển.']
+    ['build', 'xây', 'They build a sandcastle on the beach.', 'v', 'Họ xây lâu đài cát trên bãi biển.'],
+    ['drop', 'làm rơi, đánh rơi', 'Don\'t drop the eggs!', 'v', 'Đừng làm rơi trứng nhé!'],
+    ['fix', 'sửa chữa', 'Dad can fix my bike.', 'v', 'Bố có thể sửa xe đạp cho em.'],
+    ['shout', 'hét to', 'Please do not shout in class.', 'v', 'Các em đừng hét to trong lớp nhé.'],
+    ['hide', 'trốn, giấu', 'The cat likes to hide under the bed.', 'v', 'Con mèo thích trốn dưới gầm giường.'],
+    ['push', 'đẩy', 'Push the door to open it.', 'v', 'Hãy đẩy cửa để mở ra.']
+  ] },
+  { level: 'flyers', topic: ['Materials', 'Chất liệu'], words: [
+    ['material', 'chất liệu', 'What material is this bag made of?', 'n', 'Chiếc túi này được làm bằng chất liệu gì?'],
+    ['made of', 'làm bằng', 'This table is made of wood.', 'phr', 'Cái bàn này được làm bằng gỗ.'],
+    ['wood', 'gỗ', 'The door is made of wood.', 'n', 'Cánh cửa được làm bằng gỗ.'],
+    ['glass', 'thủy tinh', 'Be careful, the bowl is glass.', 'n', 'Cẩn thận nhé, cái bát làm bằng thủy tinh đấy.'],
+    ['metal', 'kim loại', 'My bike is made of metal.', 'n', 'Xe đạp của em làm bằng kim loại.'],
+    ['paper', 'giấy', 'I need some paper to draw on.', 'n', 'Em cần ít giấy để vẽ.'],
+    ['gold', 'vàng (kim loại)', 'The queen has a gold ring.', 'n', 'Nữ hoàng có một chiếc nhẫn vàng.'],
+    ['silver', 'bạc', 'She won a silver medal.', 'n', 'Bạn ấy đã giành huy chương bạc.'],
+    ['wool', 'len', 'My grandma knits with wool.', 'n', 'Bà em đan bằng len.'],
+    ['cotton', 'vải bông, cotton', 'This T-shirt is made of cotton.', 'n', 'Chiếc áo phông này làm bằng vải cotton.'],
+    ['leather', 'da (thuộc)', 'Dad has a leather bag.', 'n', 'Bố có một chiếc túi da.'],
+    ['stone', 'đá', 'The old house is made of stone.', 'n', 'Ngôi nhà cổ được xây bằng đá.'],
+    ['brick', 'gạch', 'They built the wall with red bricks.', 'n', 'Họ xây bức tường bằng gạch đỏ.'],
+    ['cardboard', 'bìa các-tông', 'We made a robot from cardboard.', 'n', 'Chúng em làm một người máy từ bìa các-tông.'],
+    ['silk', 'lụa', 'Her dress is made of silk.', 'n', 'Chiếc váy của cô ấy được may bằng lụa.']
+  ] },
+  { level: 'flyers', topic: ['Directions', 'Chỉ đường'], words: [
+    ['left', 'bên trái', 'The school is on the left.', 'n', 'Trường học ở bên trái.'],
+    ['right', 'bên phải', 'The library is on the right.', 'n', 'Thư viện ở bên phải.'],
+    ['straight on', 'đi thẳng', 'Go straight on to the end of the street.', 'phr', 'Đi thẳng đến cuối phố.'],
+    ['turn', 'rẽ', 'Turn right at the traffic lights.', 'v', 'Rẽ phải ở chỗ đèn giao thông.'],
+    ['corner', 'góc phố', 'The shop is on the corner.', 'n', 'Cửa hàng ở ngay góc phố.'],
+    ['opposite', 'đối diện', 'The bank is opposite the park.', 'prep', 'Ngân hàng ở đối diện công viên.'],
+    ['between', 'ở giữa', 'The cafe is between the bank and the zoo.', 'prep', 'Quán cà phê ở giữa ngân hàng và sở thú.'],
+    ['behind', 'phía sau', 'The car park is behind the hospital.', 'prep', 'Bãi đỗ xe ở phía sau bệnh viện.'],
+    ['in front of', 'phía trước', 'Wait for me in front of the cinema.', 'prep', 'Hãy đợi mình ở phía trước rạp chiếu phim nhé.'],
+    ['near', 'gần', 'Is there a bus stop near here?', 'prep', 'Gần đây có trạm xe buýt không?'],
+    ['far', 'xa', 'The station is not far from here.', 'adj', 'Nhà ga không xa đây lắm.'],
+    ['north', 'phía bắc', 'Hanoi is in the north of Vietnam.', 'n', 'Hà Nội ở phía bắc Việt Nam.'],
+    ['south', 'phía nam', 'Birds fly south in winter.', 'n', 'Chim bay về phương nam vào mùa đông.'],
+    ['east', 'phía đông', 'The sun comes up in the east.', 'n', 'Mặt trời mọc ở phía đông.'],
+    ['west', 'phía tây', 'The sun goes down in the west.', 'n', 'Mặt trời lặn ở phía tây.']
+  ] },
+  { level: 'flyers', topic: ['School subjects', 'Môn học'], words: [
+    ['maths', 'môn toán', 'Maths is my favourite subject.', 'n', 'Toán là môn học em thích nhất.'],
+    ['science', 'môn khoa học', 'We do experiments in science.', 'n', 'Chúng em làm thí nghiệm trong giờ khoa học.'],
+    ['history', 'môn lịch sử', 'We are learning about kings in history.', 'n', 'Trong giờ lịch sử chúng em đang học về các vị vua.'],
+    ['geography', 'môn địa lý', 'In geography we learn about rivers and mountains.', 'n', 'Trong giờ địa lý chúng em học về sông và núi.'],
+    ['art', 'môn mỹ thuật', 'I painted a picture in art.', 'n', 'Em đã vẽ một bức tranh trong giờ mỹ thuật.'],
+    ['music', 'âm nhạc', 'We sing songs in music.', 'n', 'Chúng em hát trong giờ âm nhạc.'],
+    ['lesson', 'bài học, tiết học', 'Our English lesson starts at nine.', 'n', 'Tiết tiếng Anh của chúng em bắt đầu lúc chín giờ.'],
+    ['class', 'lớp học', 'There are thirty students in my class.', 'n', 'Lớp em có ba mươi học sinh.'],
+    ['test', 'bài kiểm tra', 'I got ten in the spelling test.', 'n', 'Em được mười điểm bài kiểm tra chính tả.'],
+    ['dictionary', 'từ điển', 'Look up the word in your dictionary.', 'n', 'Hãy tra từ đó trong từ điển nhé.'],
+    ['project', 'dự án, bài tập lớn', 'We are doing a project about the moon.', 'n', 'Chúng em đang làm một dự án về mặt trăng.'],
+    ['prize', 'giải thưởng', 'She won first prize in the competition.', 'n', 'Bạn ấy đã giành giải nhất trong cuộc thi.'],
+    ['competition', 'cuộc thi', 'Our class entered a drawing competition.', 'n', 'Lớp em đã tham gia một cuộc thi vẽ.'],
+    ['question', 'câu hỏi', 'Can I ask a question?', 'n', 'Em có thể hỏi một câu được không ạ?'],
+    ['answer', 'câu trả lời', 'Write your answer on the line.', 'n', 'Hãy viết câu trả lời lên dòng kẻ.']
+  ] },
+  { level: 'flyers', topic: ['Insects and birds', 'Côn trùng và chim'], words: [
+    ['insect', 'côn trùng', 'An insect has six legs.', 'n', 'Côn trùng có sáu chân.'],
+    ['bee', 'con ong', 'The bee is on the flower.', 'n', 'Con ong đang đậu trên bông hoa.'],
+    ['beetle', 'con bọ cánh cứng', 'There is a black beetle on the path.', 'n', 'Có một con bọ cánh cứng màu đen trên lối đi.'],
+    ['butterfly', 'con bướm', 'The butterfly has beautiful wings.', 'n', 'Con bướm có đôi cánh rất đẹp.'],
+    ['ant', 'con kiến', 'Ants are small but very strong.', 'n', 'Kiến nhỏ bé nhưng rất khỏe.'],
+    ['caterpillar', 'con sâu bướm', 'The caterpillar is eating a leaf.', 'n', 'Con sâu bướm đang ăn một chiếc lá.'],
+    ['ladybird', 'con bọ rùa', 'A ladybird is red with black spots.', 'n', 'Con bọ rùa màu đỏ có chấm đen.'],
+    ['dragonfly', 'con chuồn chuồn', 'A dragonfly is flying over the pond.', 'n', 'Một con chuồn chuồn đang bay trên ao.'],
+    ['eagle', 'chim đại bàng', 'The eagle flies high in the sky.', 'n', 'Chim đại bàng bay cao trên bầu trời.'],
+    ['owl', 'con cú', 'Owls wake up at night.', 'n', 'Cú thức dậy vào ban đêm.'],
+    ['swan', 'thiên nga', 'A white swan is swimming on the lake.', 'n', 'Một con thiên nga trắng đang bơi trên hồ.'],
+    ['nest', 'cái tổ', 'The bird made a nest in the tree.', 'n', 'Con chim đã làm tổ trên cây.'],
+    ['wing', 'cánh', 'The bird hurt its wing.', 'n', 'Con chim bị đau cánh.'],
+    ['feather', 'lông vũ', 'I found a blue feather in the garden.', 'n', 'Em tìm thấy một chiếc lông chim màu xanh trong vườn.'],
+    ['beak', 'cái mỏ', 'The parrot has a strong beak.', 'n', 'Con vẹt có cái mỏ rất khỏe.']
   ] },
 
   /* ---------- KET (A2) ---------- */
@@ -289,7 +583,12 @@ window.POLLAN_WORDS = [
     ['usually', 'thường', 'I usually walk to school.', 'adv', 'Tôi thường đi bộ đến trường.'],
     ['always', 'luôn luôn', 'She always gets up early.', 'adv', 'Cô ấy luôn luôn dậy sớm.'],
     ['sometimes', 'thỉnh thoảng', 'We sometimes eat out at the weekend.', 'adv', 'Thỉnh thoảng chúng tôi đi ăn ngoài vào cuối tuần.'],
-    ['never', 'không bao giờ', 'He never drinks coffee.', 'adv', 'Anh ấy không bao giờ uống cà phê.']
+    ['never', 'không bao giờ', 'He never drinks coffee.', 'adv', 'Anh ấy không bao giờ uống cà phê.'],
+    ['wake up', 'thức dậy', 'I usually wake up at six thirty.', 'phr', 'Tôi thường thức dậy lúc sáu rưỡi.'],
+    ['get up', 'ra khỏi giường, dậy', 'I get up as soon as my alarm rings.', 'phr', 'Tôi dậy ngay khi chuông báo thức reo.'],
+    ['get dressed', 'mặc quần áo', 'He gets dressed quickly in the morning.', 'phr', 'Buổi sáng cậu ấy mặc quần áo rất nhanh.'],
+    ['often', 'thường xuyên', 'We often go swimming after school.', 'adv', 'Chúng tôi thường xuyên đi bơi sau giờ học.'],
+    ['alarm clock', 'đồng hồ báo thức', 'I forgot to set my alarm clock.', 'n', 'Tôi quên đặt đồng hồ báo thức.']
   ] },
   { level: 'ket', topic: ['Food and drink', 'Đồ ăn và thức uống'], words: [
     ['restaurant', 'nhà hàng', 'We had dinner at a new restaurant.', 'n', 'Chúng tôi đã ăn tối ở một nhà hàng mới.'],
@@ -301,7 +600,12 @@ window.POLLAN_WORDS = [
     ['sandwich', 'bánh mì kẹp', 'He made a cheese sandwich for lunch.', 'n', 'Anh ấy làm một chiếc bánh mì kẹp phô mai cho bữa trưa.'],
     ['dessert', 'món tráng miệng', 'We had ice cream for dessert.', 'n', 'Chúng tôi ăn kem làm món tráng miệng.'],
     ['delicious', 'ngon', 'This pizza is really delicious.', 'adj', 'Chiếc pizza này thật sự rất ngon.'],
-    ['recipe', 'công thức nấu ăn', 'My grandmother gave me her cake recipe.', 'n', 'Bà tôi đã cho tôi công thức làm bánh của bà.']
+    ['recipe', 'công thức nấu ăn', 'My grandmother gave me her cake recipe.', 'n', 'Bà tôi đã cho tôi công thức làm bánh của bà.'],
+    ['snack', 'đồ ăn vặt', 'I have a small snack after school.', 'n', 'Tôi ăn một chút đồ ăn vặt sau giờ học.'],
+    ['meal', 'bữa ăn', 'Dinner is my favourite meal of the day.', 'n', 'Bữa tối là bữa ăn tôi thích nhất trong ngày.'],
+    ['fry', 'chiên, rán', 'Fry the eggs in a little oil.', 'v', 'Hãy rán trứng với một chút dầu.'],
+    ['bake', 'nướng (bánh)', 'We baked a cake for her birthday.', 'v', 'Chúng tôi đã nướng một chiếc bánh cho sinh nhật cô ấy.'],
+    ['spicy', 'cay', 'This soup is too spicy for me.', 'adj', 'Món súp này quá cay đối với tôi.']
   ] },
   { level: 'ket', topic: ['Shopping', 'Mua sắm'], words: [
     ['price', 'giá tiền', 'What is the price of this bag?', 'n', 'Giá tiền của chiếc túi này là bao nhiêu?'],
@@ -313,7 +617,12 @@ window.POLLAN_WORDS = [
     ['customer', 'khách hàng', 'The shop assistant smiled at the customer.', 'n', 'Cô nhân viên bán hàng mỉm cười với khách hàng.'],
     ['size', 'kích cỡ', 'Do you have this shirt in a bigger size?', 'n', 'Chiếc áo sơ mi này có kích cỡ lớn hơn không?'],
     ['receipt', 'hóa đơn', 'Please keep your receipt.', 'n', 'Vui lòng giữ lại hóa đơn của bạn.'],
-    ['shopping centre', 'trung tâm mua sắm', "Let's meet at the shopping centre.", 'n', 'Mình gặp nhau ở trung tâm mua sắm nhé.']
+    ['shopping centre', 'trung tâm mua sắm', "Let's meet at the shopping centre.", 'n', 'Mình gặp nhau ở trung tâm mua sắm nhé.'],
+    ['cash', 'tiền mặt', 'Do you want to pay in cash?', 'n', 'Bạn muốn trả bằng tiền mặt không?'],
+    ['sale', 'đợt giảm giá', 'These jeans were in the sale.', 'n', 'Chiếc quần bò này được mua trong đợt giảm giá.'],
+    ['shop assistant', 'nhân viên bán hàng', 'The shop assistant helped me find a jacket.', 'n', 'Nhân viên bán hàng đã giúp tôi tìm một chiếc áo khoác.'],
+    ['try on', 'mặc thử', 'Can I try on these shoes?', 'phr', 'Tôi có thể đi thử đôi giày này không?'],
+    ['cost', 'có giá', 'How much does this T-shirt cost?', 'v', 'Chiếc áo phông này giá bao nhiêu?']
   ] },
   { level: 'ket', topic: ['Travel and holidays', 'Du lịch và kỳ nghỉ'], words: [
     ['holiday', 'kỳ nghỉ', 'We went to the beach for our summer holiday.', 'n', 'Chúng tôi đã đi biển trong kỳ nghỉ hè.'],
@@ -325,7 +634,12 @@ window.POLLAN_WORDS = [
     ['journey', 'chuyến đi', 'The journey took three hours.', 'n', 'Chuyến đi mất ba tiếng.'],
     ['tourist', 'khách du lịch', 'A tourist asked me for directions.', 'n', 'Một khách du lịch hỏi đường tôi.'],
     ['visit', 'thăm', 'We will visit our grandparents next week.', 'v', 'Tuần sau chúng tôi sẽ đến thăm ông bà.'],
-    ['souvenir', 'quà lưu niệm', 'I bought a small souvenir for my friend.', 'n', 'Tôi đã mua một món quà lưu niệm nhỏ cho bạn tôi.']
+    ['souvenir', 'quà lưu niệm', 'I bought a small souvenir for my friend.', 'n', 'Tôi đã mua một món quà lưu niệm nhỏ cho bạn tôi.'],
+    ['flight', 'chuyến bay', 'Our flight leaves at ten in the morning.', 'n', 'Chuyến bay của chúng tôi cất cánh lúc mười giờ sáng.'],
+    ['luggage', 'hành lý', 'We had too much luggage for the car.', 'n', 'Chúng tôi mang quá nhiều hành lý so với chiếc xe.'],
+    ['abroad', 'ở nước ngoài', 'My cousin is studying abroad.', 'adv', 'Anh họ tôi đang du học ở nước ngoài.'],
+    ['guidebook', 'sách hướng dẫn du lịch', 'The guidebook says the museum is free.', 'n', 'Sách hướng dẫn du lịch nói rằng bảo tàng miễn phí.'],
+    ['campsite', 'khu cắm trại', 'Our campsite was next to a lake.', 'n', 'Khu cắm trại của chúng tôi ở ngay cạnh một hồ nước.']
   ] },
   { level: 'ket', topic: ['Feelings', 'Cảm xúc'], words: [
     ['excited', 'hào hứng', 'I am excited about the school trip.', 'adj', 'Tôi rất hào hứng với chuyến dã ngoại của trường.'],
@@ -337,7 +651,12 @@ window.POLLAN_WORDS = [
     ['angry', 'tức giận', 'Mum was angry because I was late.', 'adj', 'Mẹ đã tức giận vì tôi về muộn.'],
     ['relaxed', 'thư giãn', 'I feel relaxed after a hot bath.', 'adj', 'Tôi thấy thư giãn sau khi tắm nước nóng.'],
     ['friendly', 'thân thiện', 'Our new neighbours are very friendly.', 'adj', 'Những người hàng xóm mới của chúng tôi rất thân thiện.'],
-    ['upset', 'buồn bã', 'She was upset when she lost her keys.', 'adj', 'Cô ấy buồn bã khi làm mất chìa khóa.']
+    ['upset', 'buồn bã', 'She was upset when she lost her keys.', 'adj', 'Cô ấy buồn bã khi làm mất chìa khóa.'],
+    ['pleased', 'hài lòng', 'The teacher was pleased with our work.', 'adj', 'Cô giáo hài lòng với bài làm của chúng tôi.'],
+    ['lonely', 'cô đơn', 'He felt lonely in the new city.', 'adj', 'Cậu ấy cảm thấy cô đơn ở thành phố mới.'],
+    ['disappointed', 'thất vọng', 'I was disappointed with my test result.', 'adj', 'Tôi thất vọng về kết quả bài kiểm tra.'],
+    ['glad', 'vui mừng', 'I\'m glad you can come to the party.', 'adj', 'Tôi rất vui vì bạn có thể đến dự tiệc.'],
+    ['calm', 'bình tĩnh', 'Try to stay calm before the exam.', 'adj', 'Hãy cố gắng giữ bình tĩnh trước kỳ thi.']
   ] },
   { level: 'ket', topic: ['Technology', 'Công nghệ'], words: [
     ['computer', 'máy tính', 'I use the computer to do my homework.', 'n', 'Tôi dùng máy tính để làm bài tập về nhà.'],
@@ -349,7 +668,80 @@ window.POLLAN_WORDS = [
     ['keyboard', 'bàn phím', 'The keyboard on my laptop is broken.', 'n', 'Bàn phím máy tính xách tay của tôi bị hỏng.'],
     ['screen', 'màn hình', 'Do not sit too close to the screen.', 'n', 'Đừng ngồi quá gần màn hình.'],
     ['download', 'tải xuống', 'You can download the app for free.', 'v', 'Bạn có thể tải xuống ứng dụng này miễn phí.'],
-    ['message', 'tin nhắn', 'I will send you a message later.', 'n', 'Lát nữa tôi sẽ gửi tin nhắn cho bạn.']
+    ['message', 'tin nhắn', 'I will send you a message later.', 'n', 'Lát nữa tôi sẽ gửi tin nhắn cho bạn.'],
+    ['password', 'mật khẩu', 'Never tell anyone your password.', 'n', 'Đừng bao giờ nói mật khẩu của bạn cho ai.'],
+    ['printer', 'máy in', 'The printer in the library is not working.', 'n', 'Máy in ở thư viện đang bị hỏng.'],
+    ['app', 'ứng dụng', 'I use an app to learn new words.', 'n', 'Tôi dùng một ứng dụng để học từ mới.'],
+    ['online', 'trực tuyến, trên mạng', 'We have an online lesson tonight.', 'adj', 'Tối nay chúng tôi có một buổi học trực tuyến.'],
+    ['click', 'nhấp chuột', 'Click on the picture to make it bigger.', 'v', 'Nhấp chuột vào bức ảnh để phóng to nó.']
+  ] },
+  { level: 'ket', topic: ['Sport', 'Thể thao'], words: [
+    ['team', 'đội', 'Our team won the match.', 'n', 'Đội của chúng tôi đã thắng trận đấu.'],
+    ['match', 'trận đấu', 'We watched the football match on TV.', 'n', 'Chúng tôi đã xem trận bóng đá trên ti vi.'],
+    ['player', 'cầu thủ, người chơi', 'He is the best player in the team.', 'n', 'Anh ấy là cầu thủ giỏi nhất đội.'],
+    ['score', 'ghi bàn; tỉ số', 'She scored two goals in the game.', 'v', 'Cô ấy đã ghi hai bàn trong trận đấu.'],
+    ['coach', 'huấn luyện viên', 'Our coach tells us to practise every day.', 'n', 'Huấn luyện viên bảo chúng tôi luyện tập mỗi ngày.'],
+    ['goal', 'bàn thắng', 'That was a fantastic goal!', 'n', 'Đó là một bàn thắng tuyệt vời!'],
+    ['stadium', 'sân vận động', 'The stadium was full of fans.', 'n', 'Sân vận động chật kín người hâm mộ.'],
+    ['race', 'cuộc đua', 'He came second in the race.', 'n', 'Cậu ấy về nhì trong cuộc đua.'],
+    ['champion', 'nhà vô địch', 'She is the school tennis champion.', 'n', 'Cô ấy là nhà vô địch quần vợt của trường.'],
+    ['medal', 'huy chương', 'He won a gold medal for swimming.', 'n', 'Anh ấy đã giành huy chương vàng môn bơi.'],
+    ['court', 'sân (quần vợt, bóng rổ)', 'The basketball court is behind the school.', 'n', 'Sân bóng rổ ở phía sau trường.'],
+    ['beat', 'đánh bại', 'We beat the other team three to one.', 'v', 'Chúng tôi đã đánh bại đội bạn với tỉ số ba – một.'],
+    ['cycling', 'đạp xe', 'Cycling is a good way to keep fit.', 'n', 'Đạp xe là một cách tốt để giữ dáng.'],
+    ['skiing', 'trượt tuyết', 'They go skiing every winter.', 'n', 'Mùa đông nào họ cũng đi trượt tuyết.'],
+    ['surfing', 'lướt sóng', 'I want to try surfing this summer.', 'n', 'Hè này tôi muốn thử lướt sóng.']
+  ] },
+  { level: 'ket', topic: ['Home and furniture', 'Nhà cửa và đồ đạc'], words: [
+    ['apartment', 'căn hộ', 'They live in an apartment on the tenth floor.', 'n', 'Họ sống trong một căn hộ ở tầng mười.'],
+    ['furniture', 'đồ nội thất', 'We bought some new furniture for the living room.', 'n', 'Chúng tôi đã mua vài món nội thất mới cho phòng khách.'],
+    ['fridge', 'tủ lạnh', 'Put the milk back in the fridge.', 'n', 'Hãy cất sữa lại vào tủ lạnh.'],
+    ['cooker', 'bếp nấu', 'There is a pan of soup on the cooker.', 'n', 'Có một nồi súp trên bếp.'],
+    ['washing machine', 'máy giặt', 'Put your dirty clothes in the washing machine.', 'n', 'Hãy cho quần áo bẩn vào máy giặt.'],
+    ['microwave', 'lò vi sóng', 'Heat the rice in the microwave.', 'n', 'Hâm nóng cơm trong lò vi sóng nhé.'],
+    ['heating', 'hệ thống sưởi', 'Can you turn on the heating?', 'n', 'Bạn bật hệ thống sưởi lên được không?'],
+    ['rent', 'thuê; tiền thuê', 'They rent a small flat near the city centre.', 'v', 'Họ thuê một căn hộ nhỏ gần trung tâm thành phố.'],
+    ['address', 'địa chỉ', 'Can you write your address here?', 'n', 'Bạn có thể viết địa chỉ của bạn vào đây không?'],
+    ['garage', 'nhà để xe', 'Dad keeps his car in the garage.', 'n', 'Bố tôi để ô tô trong nhà để xe.'],
+    ['roof', 'mái nhà', 'There is a cat on the roof.', 'n', 'Có một con mèo trên mái nhà.'],
+    ['gate', 'cổng', 'Please close the gate behind you.', 'n', 'Vui lòng đóng cổng lại sau khi đi qua.'],
+    ['key', 'chìa khóa', 'I can\'t find my door key.', 'n', 'Tôi không tìm thấy chìa khóa cửa.'],
+    ['shelf', 'cái kệ, giá', 'Put the books back on the shelf.', 'n', 'Hãy đặt sách trở lại lên kệ.'],
+    ['curtain', 'rèm cửa', 'Open the curtains and let the sun in.', 'n', 'Hãy kéo rèm ra cho nắng chiếu vào.']
+  ] },
+  { level: 'ket', topic: ['Weather', 'Thời tiết'], words: [
+    ['forecast', 'dự báo', 'The forecast says it will rain tomorrow.', 'n', 'Dự báo nói rằng ngày mai trời sẽ mưa.'],
+    ['degree', 'độ', 'It is thirty-five degrees today.', 'n', 'Hôm nay trời ba mươi lăm độ.'],
+    ['fog', 'sương mù', 'The plane was late because of the fog.', 'n', 'Máy bay bị trễ vì sương mù.'],
+    ['foggy', 'có sương mù', 'Drive slowly when it is foggy.', 'adj', 'Hãy lái xe chậm khi trời có sương mù.'],
+    ['lightning', 'tia chớp', 'We saw lightning over the sea.', 'n', 'Chúng tôi nhìn thấy tia chớp trên biển.'],
+    ['thunder', 'sấm', 'The thunder woke me up last night.', 'n', 'Tối qua tiếng sấm làm tôi tỉnh giấc.'],
+    ['thunderstorm', 'cơn giông', 'There was a thunderstorm in the afternoon.', 'n', 'Buổi chiều có một cơn giông.'],
+    ['freezing', 'lạnh cóng', 'It\'s freezing outside, so wear a coat.', 'adj', 'Bên ngoài lạnh cóng, nên hãy mặc áo khoác vào.'],
+    ['ice', 'băng, đá', 'There was ice on the road this morning.', 'n', 'Sáng nay có băng trên mặt đường.'],
+    ['icy', 'đóng băng', 'Be careful, the path is icy.', 'adj', 'Cẩn thận nhé, lối đi bị đóng băng.'],
+    ['sunshine', 'ánh nắng', 'We sat in the garden and enjoyed the sunshine.', 'n', 'Chúng tôi ngồi trong vườn tận hưởng ánh nắng.'],
+    ['cool', 'mát mẻ', 'It is cool in the evening.', 'adj', 'Buổi tối trời mát mẻ.'],
+    ['heat', 'cái nóng', 'I can\'t sleep in this heat.', 'n', 'Tôi không ngủ được trong cái nóng này.'],
+    ['season', 'mùa', 'Summer is my favourite season.', 'n', 'Mùa hè là mùa tôi thích nhất.'],
+    ['boiling', 'nóng như thiêu', 'It\'s boiling today. Let\'s go swimming.', 'adj', 'Hôm nay nóng như thiêu. Mình đi bơi đi.']
+  ] },
+  { level: 'ket', topic: ['Entertainment', 'Giải trí'], words: [
+    ['director', 'đạo diễn', 'The director of the film is very young.', 'n', 'Đạo diễn của bộ phim còn rất trẻ.'],
+    ['comedy', 'phim hài, hài kịch', 'Let\'s watch a comedy tonight.', 'n', 'Tối nay mình xem một bộ phim hài nhé.'],
+    ['theatre', 'nhà hát', 'We went to the theatre to see a play.', 'n', 'Chúng tôi đến nhà hát xem một vở kịch.'],
+    ['show', 'chương trình, buổi biểu diễn', 'The show starts at eight o\'clock.', 'n', 'Buổi biểu diễn bắt đầu lúc tám giờ.'],
+    ['quiz', 'câu đố, cuộc thi đố vui', 'Our team won the music quiz.', 'n', 'Đội của chúng tôi đã thắng cuộc thi đố vui âm nhạc.'],
+    ['band', 'ban nhạc', 'My brother plays the drums in a band.', 'n', 'Anh trai tôi chơi trống trong một ban nhạc.'],
+    ['musician', 'nhạc sĩ, nhạc công', 'She wants to be a musician when she grows up.', 'n', 'Cô ấy muốn trở thành nhạc sĩ khi lớn lên.'],
+    ['drama', 'kịch; môn kịch', 'I joined the school drama club.', 'n', 'Tôi đã tham gia câu lạc bộ kịch của trường.'],
+    ['stage', 'sân khấu', 'The singer walked onto the stage.', 'n', 'Ca sĩ bước lên sân khấu.'],
+    ['museum', 'bảo tàng', 'The museum is closed on Mondays.', 'n', 'Bảo tàng đóng cửa vào thứ Hai.'],
+    ['gallery', 'phòng tranh', 'There are some beautiful paintings in the gallery.', 'n', 'Trong phòng tranh có một số bức tranh rất đẹp.'],
+    ['series', 'loạt phim, bộ (sách, phim)', 'I watched the whole series in one week.', 'n', 'Tôi đã xem hết cả loạt phim trong một tuần.'],
+    ['novel', 'tiểu thuyết', 'This novel is about a girl who travels in time.', 'n', 'Cuốn tiểu thuyết này kể về một cô gái du hành thời gian.'],
+    ['album', 'album nhạc', 'The band has a new album.', 'n', 'Ban nhạc có một album mới.'],
+    ['adventure', 'cuộc phiêu lưu', 'The film is about an adventure in the jungle.', 'n', 'Bộ phim kể về một cuộc phiêu lưu trong rừng rậm.']
   ] },
 
   /* ---------- PET (B1) ---------- */
@@ -363,7 +755,12 @@ window.POLLAN_WORDS = [
     ['university', 'trường đại học', 'My brother wants to study at university.', 'n', 'Anh trai mình muốn học ở trường đại học.'],
     ['certificate', 'chứng chỉ', 'You will get a certificate at the end of the course.', 'n', 'Bạn sẽ nhận được chứng chỉ khi kết thúc khóa học.'],
     ['knowledge', 'kiến thức', 'Reading books can improve your knowledge.', 'n', 'Đọc sách có thể giúp bạn nâng cao kiến thức.'],
-    ['improve', 'cải thiện', 'Practise every day to improve your speaking.', 'v', 'Hãy luyện tập mỗi ngày để cải thiện kỹ năng nói.']
+    ['improve', 'cải thiện', 'Practise every day to improve your speaking.', 'v', 'Hãy luyện tập mỗi ngày để cải thiện kỹ năng nói.'],
+    ['attend', 'theo học; tham dự', 'Over five hundred students attend our school.', 'v', 'Hơn năm trăm học sinh đang theo học tại trường mình.'],
+    ['lecture', 'bài giảng', 'We have a history lecture at nine o\'clock.', 'n', 'Chúng mình có một bài giảng lịch sử lúc chín giờ.'],
+    ['mark', 'điểm số', 'I got a good mark for my English essay.', 'n', 'Mình được điểm cao cho bài luận tiếng Anh.'],
+    ['fail', 'thi trượt, không đạt', 'If you fail the test, you can take it again next month.', 'v', 'Nếu bạn thi trượt, bạn có thể thi lại vào tháng sau.'],
+    ['graduate', 'tốt nghiệp', 'My cousin will graduate from university next summer.', 'v', 'Anh họ mình sẽ tốt nghiệp đại học vào mùa hè tới.']
   ] },
   { level: 'pet', topic: ['Work', 'Công việc'], words: [
     ['career', 'sự nghiệp', 'She wants a career in medicine.', 'n', 'Cô ấy muốn theo đuổi sự nghiệp trong ngành y.'],
@@ -375,7 +772,12 @@ window.POLLAN_WORDS = [
     ['experience', 'kinh nghiệm', 'Do you have any experience with children?', 'n', 'Bạn có kinh nghiệm làm việc với trẻ em không?'],
     ['apply', 'ứng tuyển', 'I want to apply for a summer job.', 'v', 'Mình muốn ứng tuyển một công việc làm thêm vào mùa hè.'],
     ['part-time', 'bán thời gian', 'He has a part-time job at a café.', 'adj', 'Anh ấy có một công việc bán thời gian ở một quán cà phê.'],
-    ['volunteer', 'tình nguyện viên', 'She works as a volunteer at the animal shelter.', 'n', 'Cô ấy làm tình nguyện viên ở trại cứu hộ động vật.']
+    ['volunteer', 'tình nguyện viên', 'She works as a volunteer at the animal shelter.', 'n', 'Cô ấy làm tình nguyện viên ở trại cứu hộ động vật.'],
+    ['employee', 'nhân viên', 'The company has over two hundred employees.', 'n', 'Công ty có hơn hai trăm nhân viên.'],
+    ['staff', 'đội ngũ nhân viên', 'All the staff at the hotel were very friendly.', 'n', 'Tất cả nhân viên ở khách sạn đều rất thân thiện.'],
+    ['earn', 'kiếm (tiền)', 'He earns extra money by teaching the guitar.', 'v', 'Anh ấy kiếm thêm tiền bằng cách dạy đàn ghi-ta.'],
+    ['full-time', 'toàn thời gian', 'My dad has a full-time job at a bank.', 'adj', 'Bố mình làm việc toàn thời gian ở một ngân hàng.'],
+    ['training', 'sự đào tạo', 'New workers get two weeks of training.', 'n', 'Nhân viên mới được đào tạo trong hai tuần.']
   ] },
   { level: 'pet', topic: ['Health and fitness', 'Sức khỏe và thể chất'], words: [
     ['exercise', 'tập thể dục', 'Regular exercise is good for your heart.', 'n', 'Tập thể dục thường xuyên rất tốt cho tim.'],
@@ -387,7 +789,12 @@ window.POLLAN_WORDS = [
     ['energy', 'năng lượng', 'Bananas give you lots of energy.', 'n', 'Chuối cung cấp cho bạn rất nhiều năng lượng.'],
     ['stress', 'sự căng thẳng', 'Exams can cause a lot of stress.', 'n', 'Thi cử có thể gây ra rất nhiều căng thẳng.'],
     ['appointment', 'cuộc hẹn', 'I have an appointment with the dentist today.', 'n', 'Hôm nay mình có cuộc hẹn với nha sĩ.'],
-    ['recover', 'hồi phục', 'It took him a week to recover from the flu.', 'v', 'Anh ấy mất một tuần mới hồi phục sau trận cúm.']
+    ['recover', 'hồi phục', 'It took him a week to recover from the flu.', 'v', 'Anh ấy mất một tuần mới hồi phục sau trận cúm.'],
+    ['pain', 'cơn đau', 'I have a pain in my back after carrying those boxes.', 'n', 'Mình bị đau lưng sau khi bê mấy cái thùng đó.'],
+    ['injure', 'làm bị thương', 'He injured his knee while he was playing football.', 'v', 'Anh ấy bị thương ở đầu gối khi đang chơi bóng đá.'],
+    ['sore', 'đau, nhức', 'My legs are sore after the long walk.', 'adj', 'Chân mình đau nhức sau chuyến đi bộ dài.'],
+    ['breathe', 'thở', 'Breathe slowly and try to relax.', 'v', 'Hãy thở chậm và cố gắng thư giãn.'],
+    ['lose weight', 'giảm cân', 'He wants to lose weight, so he cycles to school.', 'phr', 'Cậu ấy muốn giảm cân nên đạp xe đến trường.']
   ] },
   { level: 'pet', topic: ['Media and entertainment', 'Truyền thông và giải trí'], words: [
     ['programme', 'chương trình', 'My favourite TV programme starts at eight.', 'n', 'Chương trình TV mình thích nhất bắt đầu lúc tám giờ.'],
@@ -399,7 +806,12 @@ window.POLLAN_WORDS = [
     ['audience', 'khán giả', 'The audience clapped at the end of the show.', 'n', 'Khán giả vỗ tay khi buổi biểu diễn kết thúc.'],
     ['concert', 'buổi hòa nhạc', 'We went to a concert in the park.', 'n', 'Chúng mình đã đi xem một buổi hòa nhạc trong công viên.'],
     ['festival', 'lễ hội', 'The town holds a music festival every summer.', 'n', 'Mùa hè nào thị trấn cũng tổ chức một lễ hội âm nhạc.'],
-    ['exhibition', 'triển lãm', 'There is an art exhibition at the museum.', 'n', 'Ở bảo tàng đang có một cuộc triển lãm nghệ thuật.']
+    ['exhibition', 'triển lãm', 'There is an art exhibition at the museum.', 'n', 'Ở bảo tàng đang có một cuộc triển lãm nghệ thuật.'],
+    ['episode', 'tập (phim)', 'I missed the last episode of my favourite show.', 'n', 'Mình đã bỏ lỡ tập cuối của chương trình mình thích nhất.'],
+    ['presenter', 'người dẫn chương trình', 'The presenter of the quiz show is really funny.', 'n', 'Người dẫn chương trình đố vui đó thật sự rất hài hước.'],
+    ['performance', 'buổi biểu diễn, màn trình diễn', 'The band gave an amazing performance last night.', 'n', 'Ban nhạc đã có một màn trình diễn tuyệt vời tối qua.'],
+    ['celebrity', 'người nổi tiếng', 'A famous celebrity opened the new shopping centre.', 'n', 'Một người nổi tiếng đã cắt băng khai trương trung tâm mua sắm mới.'],
+    ['review', 'bài đánh giá, bài phê bình', 'The film got very good reviews in the newspapers.', 'n', 'Bộ phim nhận được những bài đánh giá rất tốt trên báo.']
   ] },
   { level: 'pet', topic: ['Personality', 'Tính cách'], words: [
     ['confident', 'tự tin', 'She feels confident when she speaks English.', 'adj', 'Cô ấy cảm thấy tự tin khi nói tiếng Anh.'],
@@ -411,7 +823,12 @@ window.POLLAN_WORDS = [
     ['hard-working', 'chăm chỉ', 'She is a hard-working student.', 'adj', 'Cô ấy là một học sinh chăm chỉ.'],
     ['reliable', 'đáng tin cậy', 'You can trust him because he is reliable.', 'adj', 'Bạn có thể tin anh ấy vì anh ấy là người đáng tin cậy.'],
     ['creative', 'sáng tạo', 'Our art teacher is very creative.', 'adj', 'Thầy dạy mỹ thuật của chúng mình rất sáng tạo.'],
-    ['responsible', 'có trách nhiệm', 'Older students should be responsible and helpful.', 'adj', 'Học sinh lớn hơn nên có trách nhiệm và biết giúp đỡ người khác.']
+    ['responsible', 'có trách nhiệm', 'Older students should be responsible and helpful.', 'adj', 'Học sinh lớn hơn nên có trách nhiệm và biết giúp đỡ người khác.'],
+    ['cheerful', 'vui vẻ', 'Our neighbour is always cheerful and smiling.', 'adj', 'Bác hàng xóm nhà mình lúc nào cũng vui vẻ và tươi cười.'],
+    ['selfish', 'ích kỷ', 'It was selfish of him to eat all the cake.', 'adj', 'Cậu ấy thật ích kỷ khi ăn hết cả cái bánh.'],
+    ['sensible', 'biết điều, khôn ngoan', 'She is very sensible and always saves some of her money.', 'adj', 'Cô ấy rất biết điều và luôn để dành một phần tiền.'],
+    ['ambitious', 'có hoài bão, tham vọng', 'He is ambitious and wants to start his own company.', 'adj', 'Anh ấy có nhiều hoài bão và muốn mở công ty riêng.'],
+    ['easy-going', 'dễ tính', 'My dad is easy-going and rarely gets angry.', 'adj', 'Bố mình dễ tính và hiếm khi nổi giận.']
   ] },
   { level: 'pet', topic: ['Environment', 'Môi trường'], words: [
     ['environment', 'môi trường', 'We must take care of the environment.', 'n', 'Chúng ta phải giữ gìn môi trường.'],
@@ -423,7 +840,80 @@ window.POLLAN_WORDS = [
     ['protect', 'bảo vệ', 'We should protect forests and rivers.', 'v', 'Chúng ta nên bảo vệ rừng và sông ngòi.'],
     ['wildlife', 'động vật hoang dã', 'The park is home to lots of wildlife.', 'n', 'Công viên là nơi sinh sống của rất nhiều động vật hoang dã.'],
     ['save', 'tiết kiệm', 'Turn off the lights to save energy.', 'v', 'Hãy tắt đèn để tiết kiệm năng lượng.'],
-    ['global warming', 'sự nóng lên toàn cầu', 'Cars and factories add to global warming.', 'n', 'Xe hơi và nhà máy góp phần gây ra sự nóng lên toàn cầu.']
+    ['global warming', 'sự nóng lên toàn cầu', 'Cars and factories add to global warming.', 'n', 'Xe hơi và nhà máy góp phần gây ra sự nóng lên toàn cầu.'],
+    ['waste', 'lãng phí', 'Try not to waste water when you brush your teeth.', 'v', 'Hãy cố gắng không lãng phí nước khi đánh răng.'],
+    ['litter', 'rác vứt bừa bãi', 'There was litter all over the beach after the festival.', 'n', 'Sau lễ hội, rác vứt bừa bãi khắp bãi biển.'],
+    ['solar', '(thuộc) mặt trời', 'Our school has solar panels on the roof.', 'adj', 'Trường mình có các tấm pin mặt trời trên mái nhà.'],
+    ['flood', 'lũ lụt', 'The heavy rain caused a flood in the village.', 'n', 'Mưa lớn đã gây ra lũ lụt trong làng.'],
+    ['damage', 'gây hại, làm hư hại', 'Plastic bags can damage the health of sea animals.', 'v', 'Túi ni-lông có thể gây hại cho sức khỏe của các loài động vật biển.']
+  ] },
+  { level: 'pet', topic: ['House and home', 'Nhà cửa'], words: [
+    ['neighbourhood', 'khu phố, khu dân cư', 'We live in a quiet neighbourhood near the park.', 'n', 'Chúng mình sống ở một khu phố yên tĩnh gần công viên.'],
+    ['cottage', 'ngôi nhà nhỏ ở nông thôn', 'My grandparents live in a small cottage by the river.', 'n', 'Ông bà mình sống trong một ngôi nhà nhỏ bên bờ sông.'],
+    ['lock', 'khóa', 'Don\'t forget to lock the door when you go out.', 'v', 'Đừng quên khóa cửa khi ra ngoài nhé.'],
+    ['ceiling', 'trần nhà', 'There is a big fan on the ceiling of our living room.', 'n', 'Trên trần phòng khách nhà mình có một chiếc quạt lớn.'],
+    ['cushion', 'cái gối tựa, đệm ghế', 'She put a soft cushion behind her back.', 'n', 'Cô ấy đặt một chiếc gối tựa mềm sau lưng.'],
+    ['drawer', 'ngăn kéo', 'The scissors are in the top drawer.', 'n', 'Cái kéo ở trong ngăn kéo trên cùng.'],
+    ['air conditioning', 'máy điều hòa', 'It is so hot today, so please turn on the air conditioning.', 'n', 'Hôm nay nóng quá, bật máy điều hòa lên đi.'],
+    ['dishwasher', 'máy rửa bát', 'Please put your plate in the dishwasher.', 'n', 'Hãy cho đĩa của bạn vào máy rửa bát nhé.'],
+    ['iron', 'là, ủi (quần áo)', 'I need to iron my shirt before the interview.', 'v', 'Mình cần là chiếc áo sơ mi trước buổi phỏng vấn.'],
+    ['move house', 'chuyển nhà', 'We are going to move house next month.', 'phr', 'Tháng sau nhà mình sẽ chuyển nhà.'],
+    ['decorate', 'trang trí', 'We decorated my bedroom with posters and lights.', 'v', 'Chúng mình trang trí phòng ngủ của mình bằng áp phích và đèn.'],
+    ['basement', 'tầng hầm', 'We keep our bikes in the basement.', 'n', 'Nhà mình để xe đạp dưới tầng hầm.'],
+    ['tap', 'vòi nước', 'Turn off the tap while you wash your hands.', 'n', 'Hãy khóa vòi nước trong lúc xoa xà phòng rửa tay.'],
+    ['pillow', 'cái gối', 'I like sleeping with two pillows.', 'n', 'Mình thích ngủ với hai cái gối.'],
+    ['mess', 'tình trạng bừa bộn', 'Your room is a mess, so please tidy it up.', 'n', 'Phòng con bừa bộn quá, con dọn dẹp đi nhé.']
+  ] },
+  { level: 'pet', topic: ['Relationships', 'Các mối quan hệ'], words: [
+    ['relative', 'họ hàng', 'All our relatives come to visit at Tet.', 'n', 'Dịp Tết, tất cả họ hàng đều đến thăm nhà mình.'],
+    ['partner', 'bạn cùng nhóm, cộng sự', 'Work with a partner and practise the dialogue.', 'n', 'Hãy làm việc với bạn cùng nhóm và luyện tập đoạn hội thoại.'],
+    ['get on with', 'hòa hợp với', 'I get on with my cousin really well.', 'phr', 'Mình rất hợp với em họ của mình.'],
+    ['argue', 'cãi nhau', 'My brother and I sometimes argue about the TV.', 'v', 'Anh trai và mình thỉnh thoảng cãi nhau vì cái TV.'],
+    ['apologise', 'xin lỗi', 'He apologised for being late.', 'v', 'Cậu ấy đã xin lỗi vì đến muộn.'],
+    ['trust', 'tin tưởng', 'You can trust her with a secret.', 'v', 'Bạn có thể tin tưởng kể bí mật cho cô ấy.'],
+    ['friendship', 'tình bạn', 'Their friendship started at primary school.', 'n', 'Tình bạn của họ bắt đầu từ hồi tiểu học.'],
+    ['couple', 'cặp đôi, vợ chồng', 'The couple next door have two small children.', 'n', 'Cặp vợ chồng nhà bên có hai đứa con nhỏ.'],
+    ['engaged', 'đã đính hôn', 'My aunt got engaged last summer.', 'adj', 'Dì mình đã đính hôn vào mùa hè năm ngoái.'],
+    ['jealous', 'ghen tị', 'She was jealous of her sister\'s new phone.', 'adj', 'Cô bé ghen tị với chiếc điện thoại mới của chị gái.'],
+    ['fall out', 'giận nhau, bất hòa', 'They fell out over a silly game but made up the next day.', 'phr', 'Họ giận nhau vì một trò chơi vớ vẩn nhưng hôm sau đã làm lành.'],
+    ['stranger', 'người lạ', 'Never give your address to a stranger online.', 'n', 'Đừng bao giờ cho người lạ trên mạng biết địa chỉ nhà bạn.'],
+    ['keep in touch', 'giữ liên lạc', 'Let\'s keep in touch after the course ends.', 'phr', 'Mình hãy giữ liên lạc sau khi khóa học kết thúc nhé.'],
+    ['respect', 'tôn trọng', 'We should respect other people\'s opinions.', 'v', 'Chúng ta nên tôn trọng ý kiến của người khác.'],
+    ['generation', 'thế hệ', 'Three generations of my family live in the same house.', 'n', 'Ba thế hệ trong gia đình mình sống chung một nhà.']
+  ] },
+  { level: 'pet', topic: ['Sport', 'Thể thao'], words: [
+    ['athlete', 'vận động viên', 'The athlete trains for four hours every day.', 'n', 'Vận động viên đó tập luyện bốn tiếng mỗi ngày.'],
+    ['tournament', 'giải đấu', 'Our school is holding a chess tournament this weekend.', 'n', 'Cuối tuần này trường mình tổ chức một giải đấu cờ vua.'],
+    ['championship', 'giải vô địch', 'The team is playing in the national championship.', 'n', 'Đội đang thi đấu ở giải vô địch quốc gia.'],
+    ['opponent', 'đối thủ', 'She shook hands with her opponent after the match.', 'n', 'Cô ấy bắt tay đối thủ sau trận đấu.'],
+    ['referee', 'trọng tài', 'The referee blew the whistle at the end of the match.', 'n', 'Trọng tài thổi còi khi trận đấu kết thúc.'],
+    ['record', 'kỷ lục', 'He broke the school record for the long jump.', 'n', 'Cậu ấy đã phá kỷ lục nhảy xa của trường.'],
+    ['goalkeeper', 'thủ môn', 'The goalkeeper caught the ball with both hands.', 'n', 'Thủ môn bắt gọn quả bóng bằng cả hai tay.'],
+    ['racket', 'cây vợt', 'I need a new racket for badminton.', 'n', 'Mình cần một cây vợt cầu lông mới.'],
+    ['trophy', 'cúp', 'The captain lifted the trophy above her head.', 'n', 'Đội trưởng giơ cao chiếc cúp lên quá đầu.'],
+    ['cheer', 'cổ vũ, reo hò', 'The fans cheered loudly when the team scored.', 'v', 'Cổ động viên reo hò ầm ĩ khi đội nhà ghi bàn.'],
+    ['equipment', 'dụng cụ, thiết bị', 'You don\'t need much equipment to go running.', 'n', 'Bạn không cần nhiều dụng cụ để chạy bộ.'],
+    ['pitch', 'sân bóng', 'The players ran onto the pitch.', 'n', 'Các cầu thủ chạy ra sân bóng.'],
+    ['athletics', 'điền kinh', 'Running and jumping are popular events in athletics.', 'n', 'Chạy và nhảy là những nội dung phổ biến trong môn điền kinh.'],
+    ['compete', 'thi đấu, cạnh tranh', 'Twenty schools will compete in the tournament.', 'v', 'Hai mươi trường sẽ thi đấu trong giải đấu.'],
+    ['warm up', 'khởi động', 'Always warm up before you start playing.', 'phr', 'Hãy luôn khởi động trước khi bắt đầu chơi.']
+  ] },
+  { level: 'pet', topic: ['Travel and tourism', 'Du lịch'], words: [
+    ['tour guide', 'hướng dẫn viên du lịch', 'Our tour guide told us the history of the old town.', 'n', 'Hướng dẫn viên du lịch kể cho chúng mình nghe về lịch sử phố cổ.'],
+    ['destination', 'điểm đến', 'Da Nang is a popular destination for tourists.', 'n', 'Đà Nẵng là một điểm đến được nhiều du khách yêu thích.'],
+    ['sightseeing', 'việc tham quan, ngắm cảnh', 'We spent the afternoon sightseeing in the old town.', 'n', 'Chúng mình dành cả buổi chiều tham quan phố cổ.'],
+    ['hostel', 'nhà nghỉ giá rẻ', 'We stayed in a cheap hostel near the station.', 'n', 'Chúng mình ở trong một nhà nghỉ giá rẻ gần nhà ga.'],
+    ['reservation', 'sự đặt chỗ trước', 'I made a reservation for four people at the restaurant.', 'n', 'Mình đã đặt chỗ trước cho bốn người ở nhà hàng.'],
+    ['accommodation', 'chỗ ở', 'The price includes flights and accommodation.', 'n', 'Giá đã bao gồm vé máy bay và chỗ ở.'],
+    ['boarding pass', 'thẻ lên máy bay', 'Please show your boarding pass at the gate.', 'n', 'Vui lòng xuất trình thẻ lên máy bay tại cửa ra máy bay.'],
+    ['delay', 'sự chậm trễ', 'There was a two-hour delay because of the storm.', 'n', 'Chuyến đi bị chậm trễ hai tiếng vì cơn bão.'],
+    ['departure', 'sự khởi hành', 'Please arrive two hours before departure.', 'n', 'Vui lòng có mặt hai tiếng trước giờ khởi hành.'],
+    ['check in', 'làm thủ tục (nhận phòng, lên máy bay)', 'We can check in at the hotel after two o\'clock.', 'phr', 'Chúng ta có thể làm thủ tục nhận phòng ở khách sạn sau hai giờ.'],
+    ['cruise', 'chuyến du ngoạn bằng tàu thủy', 'My grandparents went on a cruise around Ha Long Bay.', 'n', 'Ông bà mình đã đi du ngoạn bằng tàu quanh vịnh Hạ Long.'],
+    ['excursion', 'chuyến tham quan ngắn', 'The class went on an excursion to a pottery village.', 'n', 'Cả lớp đi tham quan một làng gốm.'],
+    ['currency', 'tiền tệ', 'You can change your currency at the airport.', 'n', 'Bạn có thể đổi tiền tệ ở sân bay.'],
+    ['brochure', 'tờ quảng cáo, cuốn giới thiệu', 'I picked up a brochure about boat trips.', 'n', 'Mình đã lấy một cuốn giới thiệu về các chuyến đi thuyền.'],
+    ['set off', 'khởi hành, lên đường', 'We set off early to avoid the traffic.', 'phr', 'Chúng mình lên đường sớm để tránh tắc đường.']
   ] },
 
   /* ---------- B2 ---------- */
@@ -437,7 +927,12 @@ window.POLLAN_WORDS = [
     ['workload', 'khối lượng công việc', 'My workload has doubled since my colleague left.', 'n', 'Khối lượng công việc của tôi đã tăng gấp đôi từ khi đồng nghiệp nghỉ việc.'],
     ['recruit', 'tuyển dụng', 'The company plans to recruit twenty engineers next year.', 'v', 'Công ty dự định tuyển dụng hai mươi kỹ sư vào năm tới.'],
     ['redundant', 'bị cho thôi việc', 'Fifty workers were made redundant when the factory closed.', 'adj', 'Năm mươi công nhân bị cho thôi việc khi nhà máy đóng cửa.'],
-    ['freelance', 'làm tự do', 'She works as a freelance designer from home.', 'adj', 'Cô ấy làm thiết kế tự do tại nhà.']
+    ['freelance', 'làm tự do', 'She works as a freelance designer from home.', 'adj', 'Cô ấy làm thiết kế tự do tại nhà.'],
+    ['applicant', 'người nộp đơn, ứng viên', 'There were over a hundred applicants for the job.', 'n', 'Có hơn một trăm người nộp đơn cho công việc đó.'],
+    ['internship', 'kỳ thực tập', 'She did a three-month internship at a design studio.', 'n', 'Cô ấy đã thực tập ba tháng tại một xưởng thiết kế.'],
+    ['shift', 'ca làm việc', 'Nurses often have to work the night shift.', 'n', 'Y tá thường phải làm ca đêm.'],
+    ['commute', 'đi lại (giữa nhà và nơi làm)', 'I commute to work by train every day.', 'v', 'Ngày nào tôi cũng đi tàu để đến chỗ làm.'],
+    ['flexible', 'linh hoạt', 'My job has flexible hours, so I can start later on Mondays.', 'adj', 'Công việc của tôi có giờ giấc linh hoạt nên thứ Hai tôi có thể bắt đầu muộn hơn.']
   ] },
   { level: 'b2', topic: ['Environment and nature', 'Môi trường và thiên nhiên'], words: [
     ['emissions', 'khí thải', 'Cities are trying to cut harmful emissions from traffic.', 'n', 'Các thành phố đang cố gắng cắt giảm khí thải độc hại từ xe cộ.'],
@@ -449,7 +944,12 @@ window.POLLAN_WORDS = [
     ['deforestation', 'nạn phá rừng', 'Heavy rain combined with deforestation often causes landslides.', 'n', 'Mưa lớn cộng với nạn phá rừng thường gây ra sạt lở đất.'],
     ['conservation', 'sự bảo tồn', 'The government has spent millions on wildlife conservation.', 'n', 'Chính phủ đã chi hàng triệu cho công tác bảo tồn động vật hoang dã.'],
     ['carbon', 'các-bon', 'Trees take in carbon and give out oxygen.', 'n', 'Cây xanh hấp thụ các-bon và thải ra khí ô-xi.'],
-    ['extinct', 'tuyệt chủng', 'Dinosaurs became extinct millions of years ago.', 'adj', 'Khủng long đã tuyệt chủng từ hàng triệu năm trước.']
+    ['extinct', 'tuyệt chủng', 'Dinosaurs became extinct millions of years ago.', 'adj', 'Khủng long đã tuyệt chủng từ hàng triệu năm trước.'],
+    ['fossil fuels', 'nhiên liệu hóa thạch', 'Burning fossil fuels releases carbon dioxide into the air.', 'n', 'Việc đốt nhiên liệu hóa thạch thải khí các-bon đi-ô-xít vào không khí.'],
+    ['ecosystem', 'hệ sinh thái', 'Plastic waste is harming the ocean ecosystem.', 'n', 'Rác thải nhựa đang gây hại cho hệ sinh thái đại dương.'],
+    ['biodegradable', 'có thể phân hủy sinh học', 'These bags are made from biodegradable material.', 'adj', 'Những chiếc túi này được làm từ vật liệu có thể phân hủy sinh học.'],
+    ['species', 'loài', 'Scientists have discovered a new species of frog in the forest.', 'n', 'Các nhà khoa học đã phát hiện một loài ếch mới trong khu rừng.'],
+    ['pesticide', 'thuốc trừ sâu', 'Many farmers are trying to use fewer pesticides on their crops.', 'n', 'Nhiều nông dân đang cố gắng dùng ít thuốc trừ sâu hơn cho cây trồng.']
   ] },
   { level: 'b2', topic: ['News and media', 'Tin tức và truyền thông'], words: [
     ['journalist', 'nhà báo', 'The journalist asked the minister some difficult questions.', 'n', 'Nhà báo đã hỏi bộ trưởng một số câu hỏi hóc búa.'],
@@ -461,7 +961,12 @@ window.POLLAN_WORDS = [
     ['censorship', 'sự kiểm duyệt', 'Many writers have spoken out against censorship.', 'n', 'Nhiều nhà văn đã lên tiếng phản đối sự kiểm duyệt.'],
     ['publish', 'xuất bản, đăng', 'The magazine will publish her story next month.', 'v', 'Tạp chí sẽ đăng câu chuyện của cô ấy vào tháng sau.'],
     ['viral', 'lan truyền nhanh', 'The funny video went viral overnight.', 'adj', 'Đoạn video hài hước đã lan truyền nhanh chóng chỉ sau một đêm.'],
-    ['podcast', 'chương trình nghe trực tuyến', 'I listen to a history podcast on my way to work.', 'n', 'Trên đường đi làm, tôi nghe một chương trình podcast về lịch sử.']
+    ['podcast', 'chương trình nghe trực tuyến', 'I listen to a history podcast on my way to work.', 'n', 'Trên đường đi làm, tôi nghe một chương trình podcast về lịch sử.'],
+    ['tabloid', 'báo lá cải', 'The tabloids are full of celebrity gossip.', 'n', 'Báo lá cải đầy rẫy tin đồn về người nổi tiếng.'],
+    ['influencer', 'người có sức ảnh hưởng (trên mạng)', 'The influencer has over a million followers.', 'n', 'Người có sức ảnh hưởng đó có hơn một triệu người theo dõi.'],
+    ['misleading', 'gây hiểu lầm', 'The advert gave a misleading picture of the hotel.', 'adj', 'Mẩu quảng cáo đã đưa ra hình ảnh gây hiểu lầm về khách sạn.'],
+    ['subscribe', 'đăng ký (theo dõi, nhận báo)', 'Subscribe to our channel to get a new video every week.', 'v', 'Hãy đăng ký kênh của chúng tôi để xem video mới mỗi tuần.'],
+    ['press', 'báo chí', 'The film star refused to speak to the press.', 'n', 'Ngôi sao điện ảnh từ chối trả lời báo chí.']
   ] },
   { level: 'b2', topic: ['Health and medicine', 'Sức khỏe và y học'], words: [
     ['symptom', 'triệu chứng', 'A high temperature is a common symptom of flu.', 'n', 'Sốt cao là một triệu chứng thường gặp của bệnh cúm.'],
@@ -473,7 +978,12 @@ window.POLLAN_WORDS = [
     ['allergy', 'dị ứng', 'My brother has an allergy to peanuts.', 'n', 'Em trai mình bị dị ứng đậu phộng.'],
     ['injury', 'chấn thương', 'The player missed three games because of a back injury.', 'n', 'Cầu thủ đó đã vắng mặt ba trận vì chấn thương lưng.'],
     ['diagnosis', 'sự chẩn đoán', 'Early diagnosis makes the disease much easier to treat.', 'n', 'Chẩn đoán sớm giúp việc điều trị bệnh dễ dàng hơn nhiều.'],
-    ['contagious', 'dễ lây', 'Stay at home because the illness is very contagious.', 'adj', 'Hãy ở nhà vì bệnh này rất dễ lây.']
+    ['contagious', 'dễ lây', 'Stay at home because the illness is very contagious.', 'adj', 'Hãy ở nhà vì bệnh này rất dễ lây.'],
+    ['chronic', 'mãn tính', 'He has suffered from chronic back pain for years.', 'adj', 'Anh ấy bị đau lưng mãn tính nhiều năm nay.'],
+    ['immune system', 'hệ miễn dịch', 'Getting enough sleep keeps your immune system strong.', 'n', 'Ngủ đủ giấc giúp hệ miễn dịch của bạn luôn khỏe mạnh.'],
+    ['side effect', 'tác dụng phụ', 'Tiredness is a common side effect of this medicine.', 'n', 'Mệt mỏi là một tác dụng phụ thường gặp của loại thuốc này.'],
+    ['outbreak', 'sự bùng phát (dịch bệnh)', 'There has been an outbreak of flu at the school.', 'n', 'Dịch cúm đã bùng phát ở trường học.'],
+    ['heal', 'lành (vết thương), chữa lành', 'The cut on my finger healed in a few days.', 'v', 'Vết cắt trên ngón tay mình đã lành sau vài ngày.']
   ] },
   { level: 'b2', topic: ['Society', 'Xã hội'], words: [
     ['poverty', 'sự nghèo đói', 'Millions of families around the world still live in poverty.', 'n', 'Hàng triệu gia đình trên khắp thế giới vẫn đang sống trong cảnh nghèo đói.'],
@@ -485,7 +995,12 @@ window.POLLAN_WORDS = [
     ['crime', 'tội phạm', 'The police say crime in the city has fallen.', 'n', 'Cảnh sát cho biết tình hình tội phạm trong thành phố đã giảm.'],
     ['immigration', 'sự nhập cư', 'The country has a long history of immigration.', 'n', 'Đất nước này có lịch sử nhập cư lâu đời.'],
     ['discrimination', 'sự phân biệt đối xử', 'The law protects workers from discrimination based on age or gender.', 'n', 'Luật pháp bảo vệ người lao động khỏi sự phân biệt đối xử dựa trên tuổi tác hoặc giới tính.'],
-    ['elderly', 'cao tuổi', 'Volunteers visit elderly people who live alone.', 'adj', 'Các tình nguyện viên đến thăm những người cao tuổi sống một mình.']
+    ['elderly', 'cao tuổi', 'Volunteers visit elderly people who live alone.', 'adj', 'Các tình nguyện viên đến thăm những người cao tuổi sống một mình.'],
+    ['donate', 'quyên góp, hiến tặng', 'Many people donate old clothes to the shelter.', 'v', 'Nhiều người quyên góp quần áo cũ cho mái ấm.'],
+    ['minority', 'thiểu số', 'Women are still a minority in the engineering industry.', 'n', 'Phụ nữ vẫn là thiểu số trong ngành kỹ thuật.'],
+    ['overcrowded', 'quá đông đúc', 'The city\'s schools are becoming overcrowded.', 'adj', 'Các trường học trong thành phố đang trở nên quá đông đúc.'],
+    ['equality', 'sự bình đẳng', 'The school promotes equality between boys and girls.', 'n', 'Nhà trường đề cao sự bình đẳng giữa học sinh nam và nữ.'],
+    ['citizen', 'công dân', 'Every citizen has the right to free healthcare here.', 'n', 'Ở đây, mọi công dân đều có quyền được chăm sóc sức khỏe miễn phí.']
   ] },
   { level: 'b2', topic: ['Science and technology', 'Khoa học và công nghệ'], words: [
     ['experiment', 'thí nghiệm', 'We did an experiment to see how plants react to light.', 'n', 'Chúng tôi đã làm một thí nghiệm để xem cây phản ứng với ánh sáng như thế nào.'],
@@ -497,7 +1012,80 @@ window.POLLAN_WORDS = [
     ['software', 'phần mềm', 'You need to update the software on your laptop.', 'n', 'Bạn cần cập nhật phần mềm trên máy tính xách tay.'],
     ['innovation', 'sự đổi mới', 'The company is famous for its innovation in design.', 'n', 'Công ty này nổi tiếng nhờ sự đổi mới trong thiết kế.'],
     ['artificial', 'nhân tạo', 'Many jobs may change because of artificial intelligence.', 'adj', 'Nhiều công việc có thể thay đổi vì trí tuệ nhân tạo.'],
-    ['discovery', 'sự khám phá', 'The discovery of penicillin saved millions of lives.', 'n', 'Sự khám phá ra penicillin đã cứu sống hàng triệu người.']
+    ['discovery', 'sự khám phá', 'The discovery of penicillin saved millions of lives.', 'n', 'Sự khám phá ra penicillin đã cứu sống hàng triệu người.'],
+    ['gadget', 'đồ công nghệ nhỏ', 'My uncle loves buying the latest gadgets.', 'n', 'Chú tôi rất thích mua những món đồ công nghệ mới nhất.'],
+    ['virtual', 'ảo', 'You can take a virtual tour of the museum online.', 'adj', 'Bạn có thể tham quan ảo bảo tàng trên mạng.'],
+    ['engineering', 'ngành kỹ thuật', 'She is studying engineering at university.', 'n', 'Cô ấy đang học ngành kỹ thuật ở trường đại học.'],
+    ['microscope', 'kính hiển vi', 'We looked at the plant cells under a microscope.', 'n', 'Chúng tôi quan sát tế bào thực vật dưới kính hiển vi.'],
+    ['breakthrough', 'bước đột phá', 'Scientists have made a major breakthrough in cancer research.', 'n', 'Các nhà khoa học đã có một bước đột phá lớn trong nghiên cứu ung thư.']
+  ] },
+  { level: 'b2', topic: ['Education and learning', 'Giáo dục và học tập'], words: [
+    ['curriculum', 'chương trình giảng dạy', 'Coding is now part of the school curriculum.', 'n', 'Lập trình giờ đã là một phần của chương trình giảng dạy ở trường.'],
+    ['tuition', 'học phí; sự giảng dạy', 'Tuition fees have gone up again this year.', 'n', 'Học phí năm nay lại tăng.'],
+    ['scholarship', 'học bổng', 'She won a scholarship to study in Australia.', 'n', 'Cô ấy giành được học bổng du học Úc.'],
+    ['assignment', 'bài tập (lớn), nhiệm vụ', 'I have to hand in my history assignment by Friday.', 'n', 'Tôi phải nộp bài tập lịch sử trước thứ Sáu.'],
+    ['undergraduate', 'sinh viên đại học (chưa tốt nghiệp)', 'The course is open to all first-year undergraduates.', 'n', 'Khóa học dành cho tất cả sinh viên năm nhất.'],
+    ['lecturer', 'giảng viên', 'Our lecturer explains difficult ideas very clearly.', 'n', 'Giảng viên của chúng tôi giải thích những ý tưởng khó rất rõ ràng.'],
+    ['compulsory', 'bắt buộc', 'English is a compulsory subject in Vietnamese schools.', 'adj', 'Tiếng Anh là môn học bắt buộc ở các trường học Việt Nam.'],
+    ['drop out', 'bỏ học', 'He dropped out of college to start his own business.', 'phr', 'Anh ấy bỏ học cao đẳng để tự khởi nghiệp.'],
+    ['enrol', 'đăng ký (khóa học), nhập học', 'You can enrol on the evening course online.', 'v', 'Bạn có thể đăng ký khóa học buổi tối trên mạng.'],
+    ['tutor', 'gia sư', 'A tutor helps me with maths twice a week.', 'n', 'Một gia sư giúp tôi học toán hai lần một tuần.'],
+    ['academic', '(thuộc) học thuật, học tập', 'Her academic results have improved a lot this term.', 'adj', 'Kết quả học tập của cô ấy đã tiến bộ nhiều trong học kỳ này.'],
+    ['distance learning', 'học từ xa', 'Distance learning lets people study from home.', 'n', 'Học từ xa cho phép mọi người học tại nhà.'],
+    ['gap year', 'năm nghỉ (trước khi vào đại học)', 'He took a gap year to travel and work before university.', 'n', 'Anh ấy nghỉ một năm để du lịch và đi làm trước khi vào đại học.'],
+    ['boarding school', 'trường nội trú', 'At boarding school, students live and study on the campus.', 'n', 'Ở trường nội trú, học sinh sống và học tập ngay trong khuôn viên trường.'],
+    ['well-educated', 'có học thức', 'The company wants well-educated and creative staff.', 'adj', 'Công ty muốn tuyển nhân viên có học thức và sáng tạo.']
+  ] },
+  { level: 'b2', topic: ['Money and consumerism', 'Tiền bạc và tiêu dùng'], words: [
+    ['budget', 'ngân sách, khoản chi tiêu dự tính', 'We planned our holiday on a tight budget.', 'n', 'Chúng tôi lên kế hoạch cho kỳ nghỉ với ngân sách eo hẹp.'],
+    ['expense', 'khoản chi phí', 'Rent is my biggest expense every month.', 'n', 'Tiền thuê nhà là khoản chi lớn nhất của tôi mỗi tháng.'],
+    ['loan', 'khoản vay', 'They took out a loan to open a small bakery.', 'n', 'Họ đã vay một khoản tiền để mở một tiệm bánh nhỏ.'],
+    ['mortgage', 'khoản vay thế chấp (mua nhà)', 'It will take them twenty years to pay off the mortgage.', 'n', 'Họ sẽ mất hai mươi năm để trả hết khoản vay mua nhà.'],
+    ['bargain', 'món hời', 'This jacket was a real bargain at half price.', 'n', 'Chiếc áo khoác này đúng là món hời khi được giảm nửa giá.'],
+    ['refund', 'tiền hoàn lại', 'The shop gave me a full refund for the broken headphones.', 'n', 'Cửa hàng đã hoàn lại toàn bộ tiền cho chiếc tai nghe bị hỏng.'],
+    ['warranty', 'giấy bảo hành', 'The laptop comes with a two-year warranty.', 'n', 'Máy tính xách tay đi kèm bảo hành hai năm.'],
+    ['purchase', 'mua (hàng)', 'You can purchase tickets online or at the door.', 'v', 'Bạn có thể mua vé trên mạng hoặc tại cửa.'],
+    ['brand', 'nhãn hiệu, thương hiệu', 'Young people often prefer well-known brands.', 'n', 'Giới trẻ thường chuộng những thương hiệu nổi tiếng.'],
+    ['savings', 'tiền tiết kiệm', 'She used her savings to buy a new bike.', 'n', 'Cô ấy dùng tiền tiết kiệm để mua một chiếc xe đạp mới.'],
+    ['income', 'thu nhập', 'Many families need two incomes to pay the bills.', 'n', 'Nhiều gia đình cần hai nguồn thu nhập để chi trả các hóa đơn.'],
+    ['luxury', 'sự xa xỉ, hàng xa xỉ', 'For my grandparents, a car was a luxury.', 'n', 'Với ông bà tôi, ô tô từng là một thứ xa xỉ.'],
+    ['value for money', 'đáng đồng tiền', 'The set lunch is excellent value for money.', 'phr', 'Suất ăn trưa theo set rất đáng đồng tiền.'],
+    ['shop around', 'tham khảo giá nhiều nơi', 'It is worth shopping around before you buy a new phone.', 'phr', 'Nên tham khảo giá nhiều nơi trước khi mua điện thoại mới.'],
+    ['second-hand', 'đã qua sử dụng, cũ', 'I bought a second-hand guitar from a friend.', 'adj', 'Tôi đã mua lại một cây đàn ghi-ta cũ của một người bạn.']
+  ] },
+  { level: 'b2', topic: ['Cities and urban life', 'Đô thị và cuộc sống thành phố'], words: [
+    ['suburb', 'vùng ngoại ô', 'They moved to a quiet suburb outside the city.', 'n', 'Họ chuyển đến một vùng ngoại ô yên tĩnh bên ngoài thành phố.'],
+    ['pedestrian', 'người đi bộ', 'This street is closed to cars and open only to pedestrians.', 'n', 'Con phố này cấm ô tô và chỉ dành cho người đi bộ.'],
+    ['residential', '(thuộc) khu dân cư', 'Factories are not allowed in residential areas.', 'adj', 'Nhà máy không được phép xây trong khu dân cư.'],
+    ['skyscraper', 'tòa nhà chọc trời', 'From the top of the skyscraper, you can see the whole city.', 'n', 'Từ đỉnh tòa nhà chọc trời, bạn có thể nhìn thấy cả thành phố.'],
+    ['outskirts', 'vùng ven', 'The new hospital is on the outskirts of town.', 'n', 'Bệnh viện mới nằm ở vùng ven thị trấn.'],
+    ['rush hour', 'giờ cao điểm', 'The buses are always packed during rush hour.', 'n', 'Xe buýt luôn chật cứng vào giờ cao điểm.'],
+    ['urban', '(thuộc) đô thị, thành thị', 'More people now live in urban areas than in the countryside.', 'adj', 'Hiện nay có nhiều người sống ở khu vực đô thị hơn ở nông thôn.'],
+    ['rural', '(thuộc) nông thôn', 'Life in rural areas is often slower and quieter.', 'adj', 'Cuộc sống ở vùng nông thôn thường chậm rãi và yên tĩnh hơn.'],
+    ['inhabitant', 'cư dân', 'The town has about fifty thousand inhabitants.', 'n', 'Thị trấn có khoảng năm mươi nghìn cư dân.'],
+    ['landmark', 'địa danh, công trình nổi bật', 'The old cathedral is the city\'s most famous landmark.', 'n', 'Nhà thờ lớn cổ kính là công trình nổi tiếng nhất của thành phố.'],
+    ['district', 'quận, khu vực', 'Our school is in District 3.', 'n', 'Trường tôi ở Quận 3.'],
+    ['facilities', 'cơ sở vật chất, tiện ích', 'The area has excellent sports facilities.', 'n', 'Khu vực này có cơ sở vật chất thể thao rất tốt.'],
+    ['pavement', 'vỉa hè', 'People park their motorbikes on the pavement.', 'n', 'Mọi người đỗ xe máy trên vỉa hè.'],
+    ['housing', 'nhà ở', 'The city needs more affordable housing for young families.', 'n', 'Thành phố cần thêm nhà ở giá phải chăng cho các gia đình trẻ.'],
+    ['run-down', 'xuống cấp, tồi tàn', 'The old market was run-down before it was repaired.', 'adj', 'Khu chợ cũ từng xuống cấp trước khi được sửa sang.']
+  ] },
+  { level: 'b2', topic: ['Crime and safety', 'Tội phạm và an ninh'], words: [
+    ['theft', 'vụ trộm, hành vi trộm cắp', 'Bike theft is common in big cities.', 'n', 'Trộm xe đạp là chuyện thường gặp ở các thành phố lớn.'],
+    ['burglar', 'kẻ trộm (đột nhập nhà)', 'The burglar got in through an open window.', 'n', 'Tên trộm đột nhập vào qua một cửa sổ để mở.'],
+    ['shoplifting', 'tội trộm đồ trong cửa hàng', 'The shop uses cameras to prevent shoplifting.', 'n', 'Cửa hàng dùng camera để ngăn chặn nạn trộm đồ.'],
+    ['vandalism', 'hành vi phá hoại của công', 'The broken bus shelter was an act of vandalism.', 'n', 'Nhà chờ xe buýt bị phá hỏng là một hành vi phá hoại của công.'],
+    ['suspect', 'nghi phạm', 'The police are questioning a suspect.', 'n', 'Cảnh sát đang thẩm vấn một nghi phạm.'],
+    ['arrest', 'bắt giữ', 'The police arrested two men for stealing cars.', 'v', 'Cảnh sát đã bắt giữ hai người đàn ông vì tội trộm ô tô.'],
+    ['victim', 'nạn nhân', 'The victims of the online scam got their money back.', 'n', 'Các nạn nhân của vụ lừa đảo trực tuyến đã được trả lại tiền.'],
+    ['commit', 'phạm (tội)', 'Most crimes are committed by a small number of people.', 'v', 'Phần lớn tội phạm là do một số ít người gây ra.'],
+    ['security', 'an ninh, sự bảo vệ', 'Airport security checked every bag carefully.', 'n', 'Bộ phận an ninh sân bay kiểm tra kỹ lưỡng từng chiếc túi.'],
+    ['pickpocket', 'kẻ móc túi', 'Watch out for pickpockets in crowded places.', 'n', 'Hãy cẩn thận với kẻ móc túi ở nơi đông người.'],
+    ['break into', 'đột nhập', 'Someone broke into our neighbour\'s car last night.', 'phr', 'Tối qua có kẻ đã đột nhập vào xe ô tô của nhà hàng xóm.'],
+    ['guilty', 'có tội', 'The court found him guilty of stealing.', 'adj', 'Tòa tuyên anh ta có tội trộm cắp.'],
+    ['innocent', 'vô tội', 'She was innocent, and the police apologised to her.', 'adj', 'Cô ấy vô tội và cảnh sát đã xin lỗi cô ấy.'],
+    ['investigate', 'điều tra', 'Detectives are investigating the robbery at the bank.', 'v', 'Các thám tử đang điều tra vụ cướp ở ngân hàng.'],
+    ['punishment', 'hình phạt', 'Many people think the punishment was too harsh.', 'n', 'Nhiều người cho rằng hình phạt đó quá nặng.']
   ] },
 
   /* ---------- C1 ---------- */
@@ -511,7 +1099,12 @@ window.POLLAN_WORDS = [
     ['perspective', 'góc nhìn', 'Travel gives you a fresh perspective on your own culture.', 'n', 'Du lịch mang lại cho bạn một góc nhìn mới về chính nền văn hóa của mình.'],
     ['refute', 'bác bỏ (bằng lý lẽ)', 'The scientist was able to refute the claim with clear figures.', 'v', 'Nhà khoa học đã bác bỏ được tuyên bố đó bằng những số liệu rõ ràng.'],
     ['valid', 'có cơ sở, hợp lý', 'That is a valid point, but I still disagree.', 'adj', 'Đó là một ý kiến có cơ sở, nhưng tôi vẫn không đồng ý.'],
-    ['acknowledge', 'thừa nhận, công nhận', 'We must acknowledge that the problem is complex.', 'v', 'Chúng ta phải thừa nhận rằng vấn đề này rất phức tạp.']
+    ['acknowledge', 'thừa nhận, công nhận', 'We must acknowledge that the problem is complex.', 'v', 'Chúng ta phải thừa nhận rằng vấn đề này rất phức tạp.'],
+    ['stance', 'lập trường, quan điểm', 'What is your stance on school uniforms?', 'n', 'Quan điểm của bạn về đồng phục học sinh là gì?'],
+    ['advocate', 'ủng hộ, chủ trương', 'Many doctors advocate a diet rich in vegetables.', 'v', 'Nhiều bác sĩ ủng hộ một chế độ ăn giàu rau xanh.'],
+    ['contradict', 'mâu thuẫn với, phủ nhận', 'The two reports contradict each other on several points.', 'v', 'Hai bản báo cáo mâu thuẫn với nhau ở một vài điểm.'],
+    ['consensus', 'sự đồng thuận', 'There is a growing consensus that sleep is vital for learning.', 'n', 'Ngày càng có sự đồng thuận rằng giấc ngủ rất quan trọng đối với việc học.'],
+    ['objective', 'khách quan', 'Try to remain objective when you look at the evidence.', 'adj', 'Hãy cố gắng giữ thái độ khách quan khi xem xét bằng chứng.']
   ] },
   { level: 'c1', topic: ['Economy and finance', 'Kinh tế và tài chính'], words: [
     ['inflation', 'lạm phát', 'Rising inflation means that food costs more every month.', 'n', 'Lạm phát tăng cao khiến giá thực phẩm đắt hơn mỗi tháng.'],
@@ -523,7 +1116,12 @@ window.POLLAN_WORDS = [
     ['entrepreneur', 'doanh nhân khởi nghiệp', 'The young entrepreneur started her first business at nineteen.', 'n', 'Nữ doanh nhân khởi nghiệp trẻ tuổi ấy đã mở công ty đầu tiên khi mới mười chín tuổi.'],
     ['fluctuate', 'dao động, lên xuống', 'Fuel prices fluctuate from week to week.', 'v', 'Giá nhiên liệu lên xuống theo từng tuần.'],
     ['prosperity', 'sự thịnh vượng', 'Trade brought great prosperity to the region.', 'n', 'Thương mại đã mang lại sự thịnh vượng lớn cho khu vực.'],
-    ['consumer', 'người tiêu dùng', 'Every consumer has the right to a refund for faulty goods.', 'n', 'Mọi người tiêu dùng đều có quyền được hoàn tiền khi mua phải hàng lỗi.']
+    ['consumer', 'người tiêu dùng', 'Every consumer has the right to a refund for faulty goods.', 'n', 'Mọi người tiêu dùng đều có quyền được hoàn tiền khi mua phải hàng lỗi.'],
+    ['shareholder', 'cổ đông', 'The shareholders voted to approve the new plan.', 'n', 'Các cổ đông đã bỏ phiếu thông qua kế hoạch mới.'],
+    ['downturn', 'sự suy giảm (kinh tế)', 'Tourism suffered badly during the economic downturn.', 'n', 'Ngành du lịch bị ảnh hưởng nặng nề trong thời kỳ kinh tế suy giảm.'],
+    ['profitable', 'có lãi, sinh lời', 'The café only became profitable after two years.', 'adj', 'Quán cà phê chỉ bắt đầu có lãi sau hai năm.'],
+    ['monopoly', 'sự độc quyền', 'One company has a monopoly on the region\'s water supply.', 'n', 'Một công ty độc quyền cung cấp nước cho cả khu vực.'],
+    ['deficit', 'sự thâm hụt', 'The country has had a large trade deficit for years.', 'n', 'Đất nước đã thâm hụt thương mại lớn trong nhiều năm.']
   ] },
   { level: 'c1', topic: ['Mind and behaviour', 'Tâm lý và hành vi'], words: [
     ['motivation', 'động lực', 'Lack of motivation is a common problem for students.', 'n', 'Thiếu động lực là vấn đề thường gặp ở học sinh.'],
@@ -535,7 +1133,12 @@ window.POLLAN_WORDS = [
     ['impulsive', 'bốc đồng', 'He regretted his impulsive decision to quit his job.', 'adj', 'Anh ấy hối hận về quyết định bốc đồng bỏ việc của mình.'],
     ['empathy', 'sự đồng cảm', 'Good nurses show great empathy towards their patients.', 'n', 'Những y tá giỏi luôn thể hiện sự đồng cảm sâu sắc với bệnh nhân.'],
     ['introvert', 'người hướng nội', 'As an introvert, she enjoys spending time alone.', 'n', 'Là người hướng nội, cô ấy thích dành thời gian một mình.'],
-    ['temperament', 'tính khí', 'The puppy has a calm and gentle temperament.', 'n', 'Chú cún con có tính khí điềm tĩnh và hiền lành.']
+    ['temperament', 'tính khí', 'The puppy has a calm and gentle temperament.', 'n', 'Chú cún con có tính khí điềm tĩnh và hiền lành.'],
+    ['extrovert', 'người hướng ngoại', 'As an extrovert, he gets his energy from being with people.', 'n', 'Là người hướng ngoại, anh ấy nạp năng lượng bằng cách ở bên mọi người.'],
+    ['self-esteem', 'lòng tự trọng, sự tự tin vào bản thân', 'Sincere praise can boost a child\'s self-esteem.', 'n', 'Lời khen chân thành có thể nâng cao sự tự tin vào bản thân của trẻ.'],
+    ['peer pressure', 'áp lực đồng trang lứa', 'Teenagers often feel peer pressure to wear the same clothes as their friends.', 'n', 'Thanh thiếu niên thường chịu áp lực đồng trang lứa phải mặc giống bạn bè.'],
+    ['instinct', 'bản năng', 'Birds build their nests by instinct.', 'n', 'Chim làm tổ theo bản năng.'],
+    ['trait', 'nét tính cách, đặc điểm', 'Curiosity is a trait shared by many great scientists.', 'n', 'Tính tò mò là một nét tính cách chung của nhiều nhà khoa học lớn.']
   ] },
   { level: 'c1', topic: ['Law and justice', 'Pháp luật và công lý'], words: [
     ['evidence', 'bằng chứng', 'The police found new evidence at the scene of the crime.', 'n', 'Cảnh sát đã tìm thấy bằng chứng mới tại hiện trường vụ án.'],
@@ -547,7 +1150,12 @@ window.POLLAN_WORDS = [
     ['convict', 'kết án', 'There was not enough proof to convict him.', 'v', 'Không có đủ chứng cứ để kết án anh ta.'],
     ['appeal', 'kháng cáo', 'Her lawyers plan to appeal against the decision.', 'v', 'Các luật sư của cô ấy dự định kháng cáo quyết định này.'],
     ['lawsuit', 'vụ kiện', 'The family filed a lawsuit against the hospital.', 'n', 'Gia đình đã đệ đơn kiện bệnh viện.'],
-    ['jury', 'bồi thẩm đoàn', 'The jury listened carefully to every witness.', 'n', 'Bồi thẩm đoàn đã lắng nghe cẩn thận lời khai của từng nhân chứng.']
+    ['jury', 'bồi thẩm đoàn', 'The jury listened carefully to every witness.', 'n', 'Bồi thẩm đoàn đã lắng nghe cẩn thận lời khai của từng nhân chứng.'],
+    ['barrister', 'luật sư tranh tụng', 'The barrister spoke to the jury for over an hour.', 'n', 'Vị luật sư tranh tụng đã trình bày trước bồi thẩm đoàn hơn một tiếng đồng hồ.'],
+    ['testimony', 'lời khai', 'Her testimony helped the court understand what happened.', 'n', 'Lời khai của cô ấy đã giúp tòa án hiểu rõ chuyện gì đã xảy ra.'],
+    ['compensation', 'tiền bồi thường', 'The passengers received compensation for the long delay.', 'n', 'Hành khách đã nhận được tiền bồi thường vì sự chậm trễ kéo dài.'],
+    ['enforce', 'thi hành, thực thi (luật)', 'The police are trying to enforce the new speed limit.', 'v', 'Cảnh sát đang cố gắng thực thi quy định giới hạn tốc độ mới.'],
+    ['loophole', 'kẽ hở (của luật)', 'The company used a legal loophole to avoid paying tax.', 'n', 'Công ty đã lợi dụng một kẽ hở pháp luật để trốn thuế.']
   ] },
   { level: 'c1', topic: ['Arts and culture', 'Nghệ thuật và văn hóa'], words: [
     ['masterpiece', 'kiệt tác', 'Many critics consider the novel a masterpiece.', 'n', 'Nhiều nhà phê bình coi cuốn tiểu thuyết này là một kiệt tác.'],
@@ -559,7 +1167,12 @@ window.POLLAN_WORDS = [
     ['portrait', 'bức chân dung', 'The artist painted a portrait of her grandmother.', 'n', 'Nữ họa sĩ đã vẽ một bức chân dung bà của mình.'],
     ['abstract', 'trừu tượng', 'I find abstract paintings hard to understand.', 'adj', 'Tôi thấy những bức tranh trừu tượng thật khó hiểu.'],
     ['playwright', 'nhà viết kịch', 'The playwright wrote his first play at the age of twenty.', 'n', 'Nhà viết kịch ấy viết vở kịch đầu tay năm hai mươi tuổi.'],
-    ['renowned', 'nổi tiếng, lừng danh', 'The city is renowned for its street food.', 'adj', 'Thành phố này nổi tiếng với các món ăn đường phố.']
+    ['renowned', 'nổi tiếng, lừng danh', 'The city is renowned for its street food.', 'adj', 'Thành phố này nổi tiếng với các món ăn đường phố.'],
+    ['acclaimed', 'được ca ngợi', 'Her first novel was widely acclaimed by critics.', 'adj', 'Cuốn tiểu thuyết đầu tay của cô ấy được giới phê bình hết lời ca ngợi.'],
+    ['curator', 'người phụ trách (bảo tàng, triển lãm)', 'The curator chose every painting in the exhibition.', 'n', 'Người phụ trách triển lãm đã tự tay chọn từng bức tranh.'],
+    ['premiere', 'buổi công chiếu đầu tiên', 'The film\'s premiere took place in London last night.', 'n', 'Buổi công chiếu đầu tiên của bộ phim đã diễn ra ở Luân Đôn tối qua.'],
+    ['craftsmanship', 'tay nghề thủ công', 'The old wooden furniture shows beautiful craftsmanship.', 'n', 'Bộ đồ gỗ cũ thể hiện tay nghề thủ công tuyệt đẹp.'],
+    ['depict', 'miêu tả, khắc họa', 'The painting depicts a busy market in old Hanoi.', 'v', 'Bức tranh khắc họa một khu chợ nhộn nhịp ở Hà Nội xưa.']
   ] },
   { level: 'c1', topic: ['Politics and government', 'Chính trị và chính phủ'], words: [
     ['democracy', 'nền dân chủ', 'In a democracy, citizens choose their own leaders.', 'n', 'Trong một nền dân chủ, người dân tự chọn ra những nhà lãnh đạo của mình.'],
@@ -571,7 +1184,80 @@ window.POLLAN_WORDS = [
     ['reform', 'cải cách', 'Many teachers support the reform of the exam system.', 'n', 'Nhiều giáo viên ủng hộ việc cải cách hệ thống thi cử.'],
     ['referendum', 'cuộc trưng cầu dân ý', 'The country held a referendum on the new constitution.', 'n', 'Đất nước đã tổ chức một cuộc trưng cầu dân ý về bản hiến pháp mới.'],
     ['opposition', 'phe đối lập', 'The opposition criticised the budget plans.', 'n', 'Phe đối lập đã chỉ trích các kế hoạch ngân sách.'],
-    ['diplomacy', 'ngoại giao', 'The conflict was finally resolved through diplomacy.', 'n', 'Cuộc xung đột cuối cùng đã được giải quyết bằng con đường ngoại giao.']
+    ['diplomacy', 'ngoại giao', 'The conflict was finally resolved through diplomacy.', 'n', 'Cuộc xung đột cuối cùng đã được giải quyết bằng con đường ngoại giao.'],
+    ['constitution', 'hiến pháp', 'The constitution protects the basic rights of every citizen.', 'n', 'Hiến pháp bảo vệ các quyền cơ bản của mọi công dân.'],
+    ['ballot', 'lá phiếu, cuộc bỏ phiếu', 'Voters cast their ballots early in the morning.', 'n', 'Cử tri bỏ phiếu từ sáng sớm.'],
+    ['minister', 'bộ trưởng', 'The education minister visited our school last week.', 'n', 'Bộ trưởng giáo dục đã đến thăm trường chúng tôi tuần trước.'],
+    ['constituency', 'khu vực bầu cử', 'Each constituency elects one member of parliament.', 'n', 'Mỗi khu vực bầu cử bầu ra một nghị sĩ.'],
+    ['coalition', 'liên minh', 'The two parties agreed to form a coalition.', 'n', 'Hai đảng đã đồng ý thành lập một liên minh.']
+  ] },
+  { level: 'c1', topic: ['Business and management', 'Kinh doanh và quản lý'], words: [
+    ['merger', 'sự sáp nhập', 'The merger of the two banks created the largest bank in the country.', 'n', 'Việc sáp nhập hai ngân hàng đã tạo ra ngân hàng lớn nhất cả nước.'],
+    ['stakeholder', 'bên liên quan', 'The plan was discussed with all the stakeholders, including local residents.', 'n', 'Kế hoạch đã được thảo luận với tất cả các bên liên quan, kể cả người dân địa phương.'],
+    ['delegate', 'giao phó, ủy thác (việc)', 'A good manager knows how to delegate tasks to the team.', 'v', 'Một nhà quản lý giỏi biết cách giao việc cho nhóm.'],
+    ['outsource', 'thuê ngoài', 'The company outsources its customer service to another firm.', 'v', 'Công ty thuê một doanh nghiệp khác làm dịch vụ chăm sóc khách hàng.'],
+    ['franchise', 'nhượng quyền thương mại', 'He opened a coffee franchise in his home town.', 'n', 'Anh ấy mở một cửa hàng cà phê nhượng quyền ở quê nhà.'],
+    ['start-up', 'công ty khởi nghiệp', 'She works for a small tech start-up in Ho Chi Minh City.', 'n', 'Cô ấy làm việc cho một công ty khởi nghiệp công nghệ nhỏ ở Thành phố Hồ Chí Minh.'],
+    ['strategy', 'chiến lược', 'The firm needs a clear strategy for growth.', 'n', 'Công ty cần một chiến lược tăng trưởng rõ ràng.'],
+    ['workforce', 'lực lượng lao động', 'Women make up half of the company\'s workforce.', 'n', 'Phụ nữ chiếm một nửa lực lượng lao động của công ty.'],
+    ['incentive', 'sự khuyến khích, ưu đãi', 'Staff receive a bonus as an incentive to meet their targets.', 'n', 'Nhân viên được thưởng như một sự khuyến khích để đạt chỉ tiêu.'],
+    ['turnover', 'doanh số; tỷ lệ nghỉ việc', 'The shop has an annual turnover of two million pounds.', 'n', 'Cửa hàng có doanh số hằng năm là hai triệu bảng.'],
+    ['implement', 'triển khai, thực hiện', 'The school will implement the new rules next term.', 'v', 'Nhà trường sẽ triển khai các quy định mới vào học kỳ tới.'],
+    ['productivity', 'năng suất', 'Short breaks can actually increase productivity.', 'n', 'Những quãng nghỉ ngắn thực sự có thể làm tăng năng suất.'],
+    ['oversee', 'giám sát', 'She was hired to oversee the building project.', 'v', 'Cô ấy được thuê để giám sát dự án xây dựng.'],
+    ['expertise', 'chuyên môn', 'We need someone with expertise in marketing.', 'n', 'Chúng tôi cần một người có chuyên môn về tiếp thị.'],
+    ['restructure', 'tái cơ cấu', 'The company plans to restructure its sales department.', 'v', 'Công ty dự định tái cơ cấu phòng kinh doanh.']
+  ] },
+  { level: 'c1', topic: ['The digital age', 'Thời đại số'], words: [
+    ['algorithm', 'thuật toán', 'The app uses an algorithm to suggest new songs.', 'n', 'Ứng dụng dùng một thuật toán để gợi ý bài hát mới.'],
+    ['encryption', 'sự mã hóa', 'Encryption keeps your messages private.', 'n', 'Việc mã hóa giúp tin nhắn của bạn được giữ kín.'],
+    ['cybersecurity', 'an ninh mạng', 'Banks spend huge amounts on cybersecurity.', 'n', 'Các ngân hàng chi những khoản tiền khổng lồ cho an ninh mạng.'],
+    ['database', 'cơ sở dữ liệu', 'All student records are stored in a database.', 'n', 'Toàn bộ hồ sơ học sinh được lưu trong một cơ sở dữ liệu.'],
+    ['bandwidth', 'băng thông', 'Streaming video in high quality needs a lot of bandwidth.', 'n', 'Xem video chất lượng cao trực tuyến cần nhiều băng thông.'],
+    ['automation', 'sự tự động hóa', 'Automation has replaced many jobs in factories.', 'n', 'Tự động hóa đã thay thế nhiều công việc trong các nhà máy.'],
+    ['streaming', 'phát trực tuyến', 'Streaming services have changed the way we watch films.', 'n', 'Các dịch vụ phát trực tuyến đã thay đổi cách chúng ta xem phim.'],
+    ['privacy', 'sự riêng tư', 'Check your privacy settings before you post photos.', 'n', 'Hãy kiểm tra cài đặt quyền riêng tư trước khi đăng ảnh.'],
+    ['hacker', 'tin tặc', 'A hacker managed to get into the company\'s system.', 'n', 'Một tin tặc đã xâm nhập được vào hệ thống của công ty.'],
+    ['malware', 'phần mềm độc hại', 'Never open attachments that might contain malware.', 'n', 'Đừng bao giờ mở tệp đính kèm có thể chứa phần mềm độc hại.'],
+    ['interface', 'giao diện', 'The new interface is much easier to use.', 'n', 'Giao diện mới dễ sử dụng hơn nhiều.'],
+    ['surveillance', 'sự giám sát', 'The station is under constant video surveillance.', 'n', 'Nhà ga luôn được giám sát bằng camera.'],
+    ['screen time', 'thời gian dùng thiết bị điện tử', 'Doctors recommend limiting children\'s screen time.', 'n', 'Các bác sĩ khuyên nên hạn chế thời gian dùng thiết bị điện tử của trẻ.'],
+    ['digitise', 'số hóa', 'The library is digitising its collection of old maps.', 'v', 'Thư viện đang số hóa bộ sưu tập bản đồ cổ.'],
+    ['user-friendly', 'dễ sử dụng, thân thiện với người dùng', 'The website is simple and user-friendly.', 'adj', 'Trang web đơn giản và dễ sử dụng.']
+  ] },
+  { level: 'c1', topic: ['Academic study', 'Học thuật'], words: [
+    ['thesis', 'luận văn, luận án', 'She is writing her thesis on climate and rice farming.', 'n', 'Cô ấy đang viết luận văn về khí hậu và nghề trồng lúa.'],
+    ['dissertation', 'luận văn (tốt nghiệp)', 'My final-year dissertation is ten thousand words long.', 'n', 'Luận văn năm cuối của tôi dài mười nghìn từ.'],
+    ['bibliography', 'danh mục tài liệu tham khảo', 'List all your sources in the bibliography.', 'n', 'Hãy liệt kê tất cả nguồn tài liệu trong danh mục tài liệu tham khảo.'],
+    ['plagiarism', 'sự đạo văn', 'Copying from the internet without credit is plagiarism.', 'n', 'Sao chép từ internet mà không ghi nguồn là đạo văn.'],
+    ['peer review', 'bình duyệt (đánh giá đồng cấp)', 'The article was published after a careful peer review.', 'n', 'Bài báo được công bố sau một quá trình bình duyệt kỹ lưỡng.'],
+    ['methodology', 'phương pháp luận', 'The study was criticised for its weak methodology.', 'n', 'Nghiên cứu bị chỉ trích vì phương pháp luận yếu.'],
+    ['footnote', 'chú thích cuối trang', 'The author explains the term in a footnote.', 'n', 'Tác giả giải thích thuật ngữ đó trong phần chú thích cuối trang.'],
+    ['seminar', 'buổi thảo luận chuyên đề', 'We discussed the novel in a small seminar.', 'n', 'Chúng tôi đã thảo luận cuốn tiểu thuyết trong một buổi chuyên đề nhỏ.'],
+    ['postgraduate', 'sau đại học', 'He is doing a postgraduate course in law.', 'adj', 'Anh ấy đang theo học chương trình sau đại học ngành luật.'],
+    ['faculty', 'khoa (đại học)', 'She teaches in the Faculty of Arts.', 'n', 'Cô ấy giảng dạy ở Khoa Nghệ thuật.'],
+    ['scholar', 'học giả', 'He is a respected scholar of Vietnamese history.', 'n', 'Ông là một học giả đáng kính về lịch sử Việt Nam.'],
+    ['discipline', 'ngành học, lĩnh vực', 'Psychology is a relatively young academic discipline.', 'n', 'Tâm lý học là một ngành học thuật tương đối non trẻ.'],
+    ['cite', 'trích dẫn', 'You must cite every source you use in your essay.', 'v', 'Bạn phải trích dẫn mọi nguồn tài liệu mà bạn sử dụng trong bài luận.'],
+    ['paraphrase', 'diễn giải lại (bằng lời của mình)', 'Try to paraphrase the text instead of copying it.', 'v', 'Hãy cố gắng diễn đạt lại văn bản bằng lời của mình thay vì chép lại.'],
+    ['critique', 'bài phê bình, sự phân tích phê bình', 'We had to write a critique of the research article.', 'n', 'Chúng tôi phải viết một bài phê bình về bài báo nghiên cứu đó.']
+  ] },
+  { level: 'c1', topic: ['Globalisation and development', 'Toàn cầu hóa và phát triển'], words: [
+    ['globalisation', 'toàn cầu hóa', 'Globalisation has made products from all over the world easy to buy.', 'n', 'Toàn cầu hóa khiến việc mua hàng hóa từ khắp nơi trên thế giới trở nên dễ dàng.'],
+    ['multinational', 'công ty đa quốc gia', 'Several multinationals have opened factories in the region.', 'n', 'Một số công ty đa quốc gia đã mở nhà máy trong khu vực.'],
+    ['developing country', 'nước đang phát triển', 'Many developing countries are investing heavily in education.', 'n', 'Nhiều nước đang phát triển đang đầu tư mạnh vào giáo dục.'],
+    ['infrastructure', 'cơ sở hạ tầng', 'Good infrastructure, such as roads and ports, attracts investors.', 'n', 'Cơ sở hạ tầng tốt, như đường sá và cảng biển, thu hút các nhà đầu tư.'],
+    ['migration', 'sự di cư', 'Migration from the countryside to the cities has increased.', 'n', 'Tình trạng di cư từ nông thôn ra thành thị đã gia tăng.'],
+    ['tariff', 'thuế quan', 'The government lowered tariffs on imported machinery.', 'n', 'Chính phủ đã giảm thuế quan đối với máy móc nhập khẩu.'],
+    ['export', 'hàng xuất khẩu', 'Coffee is one of Vietnam\'s most important exports.', 'n', 'Cà phê là một trong những mặt hàng xuất khẩu quan trọng nhất của Việt Nam.'],
+    ['sanitation', 'hệ thống vệ sinh', 'Better sanitation has greatly reduced disease in the area.', 'n', 'Hệ thống vệ sinh tốt hơn đã giúp giảm mạnh bệnh tật trong khu vực.'],
+    ['literacy', 'khả năng đọc viết', 'The country has a literacy rate of over 95 per cent.', 'n', 'Đất nước có tỷ lệ biết đọc biết viết trên 95 phần trăm.'],
+    ['life expectancy', 'tuổi thọ trung bình', 'Life expectancy has risen thanks to better healthcare.', 'n', 'Tuổi thọ trung bình đã tăng nhờ chăm sóc y tế tốt hơn.'],
+    ['aid', 'viện trợ', 'The region received international aid after the floods.', 'n', 'Khu vực đã nhận được viện trợ quốc tế sau trận lũ.'],
+    ['urbanisation', 'đô thị hóa', 'Rapid urbanisation has put pressure on housing.', 'n', 'Đô thị hóa nhanh chóng đã gây áp lực lên vấn đề nhà ở.'],
+    ['standard of living', 'mức sống', 'The standard of living has improved greatly in the last thirty years.', 'n', 'Mức sống đã được cải thiện đáng kể trong ba mươi năm qua.'],
+    ['exploit', 'khai thác; bóc lột', 'Some companies exploit cheap labour in poorer countries.', 'v', 'Một số công ty bóc lột lao động giá rẻ ở các nước nghèo hơn.'],
+    ['humanitarian', 'nhân đạo', 'The charity provides humanitarian help to families in need.', 'adj', 'Tổ chức từ thiện cung cấp hỗ trợ nhân đạo cho các gia đình khó khăn.']
   ] },
 
   /* ---------- C2 ---------- */
@@ -585,7 +1271,12 @@ window.POLLAN_WORDS = [
     ['empirical', 'dựa trên thực nghiệm', 'There is little empirical support for the theory.', 'adj', 'Có rất ít bằng chứng dựa trên thực nghiệm ủng hộ lý thuyết này.'],
     ['plausible', 'nghe có vẻ hợp lý', 'His excuse sounded plausible, but nobody believed him.', 'adj', 'Lời bào chữa của anh ta nghe có vẻ hợp lý, nhưng không ai tin.'],
     ['tenuous', 'mong manh, yếu ớt', 'The link between the two events is tenuous at best.', 'adj', 'Mối liên hệ giữa hai sự kiện này nói cho cùng cũng rất mong manh.'],
-    ['dichotomy', 'sự phân đôi đối lập', 'The writer questions the simple dichotomy between good and evil.', 'n', 'Nhà văn đặt câu hỏi về sự phân đôi đối lập đơn giản giữa thiện và ác.']
+    ['dichotomy', 'sự phân đôi đối lập', 'The writer questions the simple dichotomy between good and evil.', 'n', 'Nhà văn đặt câu hỏi về sự phân đôi đối lập đơn giản giữa thiện và ác.'],
+    ['axiom', 'tiên đề, chân lý hiển nhiên', 'It is an axiom of good teaching that students learn by doing.', 'n', 'Một chân lý hiển nhiên của việc dạy học tốt là học sinh học qua thực hành.'],
+    ['conjecture', 'sự phỏng đoán', 'The exact age of the temple is still a matter of conjecture.', 'n', 'Niên đại chính xác của ngôi đền vẫn chỉ là phỏng đoán.'],
+    ['cogent', 'chặt chẽ, có sức thuyết phục', 'She presented a cogent case for changing the timetable.', 'adj', 'Cô ấy đã đưa ra lập luận chặt chẽ cho việc thay đổi thời khóa biểu.'],
+    ['extrapolate', 'ngoại suy', 'We cannot extrapolate these results to the whole population.', 'v', 'Chúng ta không thể ngoại suy những kết quả này cho toàn bộ dân số.'],
+    ['specious', 'nghe có vẻ đúng nhưng sai', 'His reasoning is specious: it sounds convincing but falls apart under scrutiny.', 'adj', 'Lập luận của anh ta nghe có vẻ đúng nhưng thực ra sai: nghe thì thuyết phục nhưng xem xét kỹ thì đổ vỡ.']
   ] },
   { level: 'c2', topic: ['Language and rhetoric', 'Ngôn ngữ và tu từ'], words: [
     ['eloquent', 'hùng hồn, lưu loát', 'She gave an eloquent speech about the value of education.', 'adj', 'Cô ấy đã có một bài phát biểu hùng hồn về giá trị của giáo dục.'],
@@ -597,7 +1288,12 @@ window.POLLAN_WORDS = [
     ['connotation', 'hàm ý, nghĩa liên tưởng', 'The word \'cheap\' often has a negative connotation.', 'n', 'Từ \'cheap\' thường mang hàm ý tiêu cực.'],
     ['colloquial', 'thông tục, khẩu ngữ', 'Avoid colloquial expressions in formal essays.', 'adj', 'Hãy tránh dùng các cách diễn đạt thông tục trong bài luận trang trọng.'],
     ['succinct', 'ngắn gọn, súc tích', 'Please give a succinct summary of the main points.', 'adj', 'Vui lòng đưa ra một bản tóm tắt ngắn gọn, súc tích các ý chính.'],
-    ['jargon', 'biệt ngữ chuyên ngành', 'The contract was full of legal jargon.', 'n', 'Bản hợp đồng đầy rẫy biệt ngữ pháp lý.']
+    ['jargon', 'biệt ngữ chuyên ngành', 'The contract was full of legal jargon.', 'n', 'Bản hợp đồng đầy rẫy biệt ngữ pháp lý.'],
+    ['tautology', 'phép lặp thừa', 'Saying \'free gift\' is a tautology, because all gifts are free.', 'n', 'Nói \'quà tặng miễn phí\' là phép lặp thừa, vì món quà nào cũng miễn phí.'],
+    ['hyperbole', 'phép nói quá', 'Saying you have told me a million times is hyperbole.', 'n', 'Câu \'đã nói với cậu cả triệu lần rồi\' là phép nói quá.'],
+    ['vernacular', 'ngôn ngữ đời thường, tiếng địa phương', 'The poet chose to write in the vernacular of her village.', 'n', 'Nữ thi sĩ chọn viết bằng tiếng địa phương của làng mình.'],
+    ['pedantic', 'câu nệ, bắt bẻ chi li', 'It may sound pedantic, but that comma changes the meaning.', 'adj', 'Nghe có vẻ bắt bẻ chi li, nhưng dấu phẩy đó làm thay đổi ý nghĩa của câu.'],
+    ['laconic', 'kiệm lời, ngắn gọn', 'His laconic reply was simply \'Maybe\'.', 'adj', 'Câu trả lời kiệm lời của anh ấy chỉ vỏn vẹn \'Có lẽ\'.']
   ] },
   { level: 'c2', topic: ['Character and conduct', 'Tính cách và cách cư xử'], words: [
     ['meticulous', 'tỉ mỉ, kỹ lưỡng', 'She keeps meticulous records of every test she runs.', 'adj', 'Cô ấy ghi chép tỉ mỉ mọi thí nghiệm mình thực hiện.'],
@@ -609,7 +1305,12 @@ window.POLLAN_WORDS = [
     ['candid', 'thẳng thắn', 'Thank you for your candid opinion of my work.', 'adj', 'Cảm ơn bạn đã nhận xét thẳng thắn về bài làm của tôi.'],
     ['diligent', 'cần mẫn', 'Only diligent students finish the course on time.', 'adj', 'Chỉ những học viên cần mẫn mới hoàn thành khóa học đúng hạn.'],
     ['conceited', 'tự phụ, kiêu ngạo', 'He is so conceited that he never listens to advice.', 'adj', 'Anh ta tự phụ đến mức chẳng bao giờ chịu nghe lời khuyên.'],
-    ['tenacious', 'kiên trì, bền bỉ', 'The tenacious climber reached the summit on her third attempt.', 'adj', 'Nhà leo núi kiên trì ấy đã lên tới đỉnh trong lần thử thứ ba.']
+    ['tenacious', 'kiên trì, bền bỉ', 'The tenacious climber reached the summit on her third attempt.', 'adj', 'Nhà leo núi kiên trì ấy đã lên tới đỉnh trong lần thử thứ ba.'],
+    ['affable', 'hòa nhã, dễ gần', 'The new head teacher is an affable man who knows every student\'s name.', 'adj', 'Thầy hiệu trưởng mới là người hòa nhã, nhớ tên từng học sinh.'],
+    ['fastidious', 'khó tính, cầu kỳ', 'He is fastidious about keeping his desk perfectly tidy.', 'adj', 'Anh ấy rất cầu kỳ trong việc giữ bàn làm việc gọn gàng tuyệt đối.'],
+    ['unscrupulous', 'vô lương tâm, bất chấp', 'An unscrupulous seller tried to charge the tourists double.', 'adj', 'Một người bán hàng vô lương tâm đã tìm cách tính giá gấp đôi với du khách.'],
+    ['cantankerous', 'gắt gỏng, khó chịu', 'The cantankerous old man complained about everything.', 'adj', 'Ông lão gắt gỏng phàn nàn về mọi thứ.'],
+    ['altruistic', 'vị tha', 'She volunteers every weekend for purely altruistic reasons.', 'adj', 'Cô ấy làm tình nguyện mỗi cuối tuần hoàn toàn vì lòng vị tha.']
   ] },
   { level: 'c2', topic: ['Power and society', 'Quyền lực và xã hội'], words: [
     ['bureaucracy', 'bộ máy quan liêu', 'Too much bureaucracy slows down every decision.', 'n', 'Bộ máy quan liêu quá cồng kềnh làm chậm mọi quyết định.'],
@@ -621,7 +1322,12 @@ window.POLLAN_WORDS = [
     ['ideology', 'hệ tư tưởng', 'The party\'s ideology has changed over the years.', 'n', 'Hệ tư tưởng của đảng đã thay đổi qua nhiều năm.'],
     ['dissent', 'sự bất đồng chính kiến', 'The government does not tolerate any form of dissent.', 'n', 'Chính phủ không dung thứ bất kỳ hình thức bất đồng chính kiến nào.'],
     ['propaganda', 'sự tuyên truyền', 'Wartime posters were a powerful form of propaganda.', 'n', 'Áp phích thời chiến là một hình thức tuyên truyền đầy sức mạnh.'],
-    ['regime', 'chế độ cầm quyền', 'The old regime collapsed after years of protest.', 'n', 'Chế độ cũ đã sụp đổ sau nhiều năm biểu tình.']
+    ['regime', 'chế độ cầm quyền', 'The old regime collapsed after years of protest.', 'n', 'Chế độ cũ đã sụp đổ sau nhiều năm biểu tình.'],
+    ['oligarchy', 'chế độ đầu sỏ, chính thể quả đầu', 'In an oligarchy, power rests with a small group of people.', 'n', 'Trong chế độ đầu sỏ, quyền lực nằm trong tay một nhóm nhỏ.'],
+    ['hegemony', 'bá quyền', 'The ancient empire kept its hegemony over the region for centuries.', 'n', 'Đế chế cổ đại đã duy trì bá quyền đối với khu vực suốt nhiều thế kỷ.'],
+    ['disenfranchise', 'tước quyền (bầu cử)', 'Critics fear the new rules could disenfranchise elderly voters.', 'v', 'Những người phản đối lo rằng quy định mới có thể tước quyền bầu cử của cử tri cao tuổi.'],
+    ['nepotism', 'thói gia đình trị, thiên vị người thân', 'The firm was accused of nepotism after hiring the director\'s son.', 'n', 'Công ty bị cáo buộc thiên vị người thân sau khi tuyển con trai giám đốc.'],
+    ['meritocracy', 'chế độ trọng nhân tài', 'In a true meritocracy, people succeed because of their ability, not their family.', 'n', 'Trong một chế độ trọng nhân tài thực sự, con người thành công nhờ năng lực chứ không phải nhờ gia đình.']
   ] },
   { level: 'c2', topic: ['Science and inquiry', 'Khoa học và nghiên cứu'], words: [
     ['hypothesis', 'giả thuyết', 'The results did not support our original hypothesis.', 'n', 'Kết quả không ủng hộ giả thuyết ban đầu của chúng tôi.'],
@@ -633,7 +1339,12 @@ window.POLLAN_WORDS = [
     ['correlation', 'mối tương quan', 'There is a strong correlation between sleep and memory.', 'n', 'Có mối tương quan chặt chẽ giữa giấc ngủ và trí nhớ.'],
     ['replicate', 'lặp lại (kết quả)', 'Other scientists failed to replicate the results.', 'v', 'Các nhà khoa học khác đã không lặp lại được kết quả đó.'],
     ['rigorous', 'chặt chẽ, nghiêm ngặt', 'All new drugs go through rigorous testing.', 'adj', 'Mọi loại thuốc mới đều phải trải qua quá trình thử nghiệm nghiêm ngặt.'],
-    ['obsolete', 'lỗi thời', 'This technology will soon be obsolete.', 'adj', 'Công nghệ này sẽ sớm trở nên lỗi thời.']
+    ['obsolete', 'lỗi thời', 'This technology will soon be obsolete.', 'adj', 'Công nghệ này sẽ sớm trở nên lỗi thời.'],
+    ['corroborate', 'chứng thực, xác nhận', 'The new data corroborate the earlier findings.', 'v', 'Dữ liệu mới xác nhận những phát hiện trước đó.'],
+    ['quantify', 'định lượng', 'It is difficult to quantify the benefits of a good night\'s sleep.', 'v', 'Thật khó để định lượng lợi ích của một giấc ngủ ngon.'],
+    ['falsifiable', 'có thể bác bỏ (bằng thực nghiệm)', 'A scientific theory must be falsifiable.', 'adj', 'Một lý thuyết khoa học phải có khả năng bị bác bỏ bằng thực nghiệm.'],
+    ['calibrate', 'hiệu chỉnh, hiệu chuẩn', 'The instruments must be calibrated before each experiment.', 'v', 'Các thiết bị phải được hiệu chuẩn trước mỗi thí nghiệm.'],
+    ['serendipity', 'sự tình cờ may mắn', 'Many great discoveries have happened through serendipity.', 'n', 'Nhiều khám phá vĩ đại đã ra đời nhờ sự tình cờ may mắn.']
   ] },
   { level: 'c2', topic: ['Attitudes and emotions', 'Thái độ và cảm xúc'], words: [
     ['ambivalent', 'phân vân, mâu thuẫn', 'I feel ambivalent about moving to a new city.', 'adj', 'Tôi thấy phân vân về việc chuyển đến một thành phố mới.'],
@@ -645,6 +1356,79 @@ window.POLLAN_WORDS = [
     ['disillusioned', 'vỡ mộng', 'Many voters feel disillusioned with politics.', 'adj', 'Nhiều cử tri cảm thấy vỡ mộng với chính trị.'],
     ['resentment', 'sự oán giận', 'The unfair decision caused deep resentment among the staff.', 'n', 'Quyết định bất công đã gây ra sự oán giận sâu sắc trong đội ngũ nhân viên.'],
     ['apathy', 'sự thờ ơ', 'Voter apathy led to a very low turnout.', 'n', 'Sự thờ ơ của cử tri dẫn đến tỷ lệ đi bầu rất thấp.'],
-    ['exasperated', 'bực tức, phát cáu', 'The teacher was exasperated by the constant noise.', 'adj', 'Cô giáo bực tức vì tiếng ồn không ngớt.']
+    ['exasperated', 'bực tức, phát cáu', 'The teacher was exasperated by the constant noise.', 'adj', 'Cô giáo bực tức vì tiếng ồn không ngớt.'],
+    ['despondent', 'chán nản, thất vọng', 'He grew despondent after failing the audition twice.', 'adj', 'Anh ấy trở nên chán nản sau hai lần trượt buổi thử giọng.'],
+    ['elated', 'phấn khởi, vui sướng', 'She was elated to hear she had won the scholarship.', 'adj', 'Cô ấy vui sướng khi biết mình đã giành được học bổng.'],
+    ['contrite', 'ăn năn, hối lỗi', 'He looked genuinely contrite as he apologised to his sister.', 'adj', 'Cậu ấy trông thực sự hối lỗi khi xin lỗi chị gái.'],
+    ['wistful', 'bâng khuâng tiếc nuối', 'She gave a wistful smile as she looked at the old photos.', 'adj', 'Cô ấy mỉm cười bâng khuâng tiếc nuối khi ngắm những bức ảnh cũ.'],
+    ['trepidation', 'sự lo sợ, hồi hộp', 'I opened the exam results with some trepidation.', 'n', 'Tôi mở kết quả thi với đôi chút lo sợ.']
+  ] },
+  { level: 'c2', topic: ['Ethics and morality', 'Đạo đức và luân lý'], words: [
+    ['scruples', 'sự đắn đo (vì lương tâm)', 'He had no scruples about copying other people\'s ideas.', 'n', 'Anh ta chẳng hề đắn đo khi sao chép ý tưởng của người khác.'],
+    ['virtuous', 'đức hạnh, có đạo đức', 'The heroine of the novel is almost impossibly virtuous.', 'adj', 'Nữ nhân vật chính của cuốn tiểu thuyết đức hạnh đến mức khó tin.'],
+    ['benevolent', 'nhân từ, rộng lượng', 'A benevolent donor paid for the new library.', 'adj', 'Một nhà hảo tâm nhân từ đã chi trả cho thư viện mới.'],
+    ['culpable', 'đáng khiển trách, có lỗi', 'The report found the managers culpable for the failure.', 'adj', 'Báo cáo kết luận các nhà quản lý phải chịu trách nhiệm về thất bại đó.'],
+    ['reprehensible', 'đáng chê trách', 'Cheating on an exam is reprehensible behaviour.', 'adj', 'Gian lận trong thi cử là hành vi đáng chê trách.'],
+    ['probity', 'sự liêm chính', 'The judge was known for her probity and fairness.', 'n', 'Vị thẩm phán nổi tiếng vì sự liêm chính và công bằng.'],
+    ['sanctimonious', 'ra vẻ đạo đức', 'I am tired of his sanctimonious lectures about healthy eating.', 'adj', 'Tôi chán ngấy những bài giảng ra vẻ đạo đức của anh ta về ăn uống lành mạnh.'],
+    ['hypocrisy', 'thói đạo đức giả', 'It is hypocrisy to preach about recycling and then throw plastic away.', 'n', 'Rao giảng về tái chế rồi lại vứt bỏ đồ nhựa là đạo đức giả.'],
+    ['absolve', 'miễn trách nhiệm, tha tội', 'The inquiry absolved the pilot of any blame.', 'v', 'Cuộc điều tra đã miễn mọi trách nhiệm cho viên phi công.'],
+    ['atone', 'chuộc lỗi', 'He tried to atone for his mistake by working extra hours.', 'v', 'Anh ấy cố gắng chuộc lỗi bằng cách làm thêm giờ.'],
+    ['transgression', 'sự vi phạm, lỗi lầm', 'The club forgave his minor transgressions.', 'n', 'Câu lạc bộ đã bỏ qua những vi phạm nhỏ của anh ấy.'],
+    ['expedient', 'tiện lợi trước mắt (bất kể đúng sai)', 'It might be expedient to stay silent, but it would not be right.', 'adj', 'Im lặng có thể có lợi trước mắt, nhưng như thế là không đúng.'],
+    ['egregious', 'nghiêm trọng, quá đáng', 'The report contained several egregious errors.', 'adj', 'Bản báo cáo có một số lỗi nghiêm trọng.'],
+    ['philanthropy', 'lòng bác ái, hoạt động từ thiện', 'Her philanthropy has funded hundreds of scholarships.', 'n', 'Hoạt động từ thiện của bà đã tài trợ cho hàng trăm suất học bổng.'],
+    ['compunction', 'sự áy náy, cắn rứt', 'She felt no compunction about turning down the offer.', 'n', 'Cô ấy không hề áy náy khi từ chối lời đề nghị.']
+  ] },
+  { level: 'c2', topic: ['Truth and deception', 'Sự thật và sự lừa dối'], words: [
+    ['obfuscate', 'làm rối rắm, che giấu (sự thật)', 'The company tried to obfuscate the real cost with complicated charts.', 'v', 'Công ty cố tình làm rối rắm chi phí thực bằng những biểu đồ phức tạp.'],
+    ['disingenuous', 'không thành thật, giả vờ ngây thơ', 'It is disingenuous to claim you never saw the email.', 'adj', 'Nói rằng bạn chưa bao giờ thấy email đó là không thành thật.'],
+    ['duplicity', 'sự lá mặt lá trái', 'The audience gasped when the character\'s duplicity was revealed.', 'n', 'Khán giả sửng sốt khi sự lá mặt lá trái của nhân vật bị lộ.'],
+    ['spurious', 'giả mạo, không có cơ sở', 'The advert made spurious claims about the cream\'s benefits.', 'adj', 'Quảng cáo đưa ra những tuyên bố không có cơ sở về công dụng của loại kem.'],
+    ['veracity', 'tính xác thực', 'Journalists must check the veracity of every story.', 'n', 'Nhà báo phải kiểm tra tính xác thực của mọi câu chuyện.'],
+    ['mendacious', 'dối trá', 'The report was full of mendacious statements.', 'adj', 'Bản báo cáo đầy những lời khai dối trá.'],
+    ['fabricate', 'bịa đặt, ngụy tạo', 'The researcher was found to have fabricated his data.', 'v', 'Nhà nghiên cứu bị phát hiện đã ngụy tạo dữ liệu.'],
+    ['dissemble', 'che giấu (cảm xúc, ý định)', 'She smiled, trying to dissemble her disappointment.', 'v', 'Cô ấy mỉm cười, cố che giấu nỗi thất vọng.'],
+    ['credulous', 'cả tin', 'Only the most credulous readers believed the story.', 'adj', 'Chỉ những độc giả cả tin nhất mới tin câu chuyện đó.'],
+    ['hoodwink', 'lừa bịp', 'Many buyers were hoodwinked by the fake reviews.', 'v', 'Nhiều người mua đã bị lừa bởi những bài đánh giá giả.'],
+    ['subterfuge', 'mưu mẹo, thủ đoạn', 'He used a clever subterfuge to get backstage at the concert.', 'n', 'Anh ta dùng một mưu mẹo khéo léo để vào được hậu trường buổi hòa nhạc.'],
+    ['feign', 'giả vờ', 'He feigned illness to avoid the maths test.', 'v', 'Cậu ta giả vờ ốm để trốn bài kiểm tra toán.'],
+    ['debunk', 'vạch trần (quan niệm sai)', 'Scientists have debunked the myth that we only use ten per cent of our brains.', 'v', 'Các nhà khoa học đã vạch trần lầm tưởng rằng chúng ta chỉ dùng mười phần trăm bộ não.'],
+    ['charlatan', 'kẻ bịp bợm', 'The so-called expert turned out to be a charlatan.', 'n', 'Cái gọi là chuyên gia hóa ra chỉ là một kẻ bịp bợm.'],
+    ['apocryphal', 'không xác thực, được thêu dệt', 'The story about the king\'s cat is probably apocryphal.', 'adj', 'Câu chuyện về con mèo của nhà vua có lẽ chỉ là thêu dệt.']
+  ] },
+  { level: 'c2', topic: ['Time and change', 'Thời gian và sự thay đổi'], words: [
+    ['ephemeral', 'phù du, chóng tàn', 'Fame on social media is often ephemeral.', 'adj', 'Sự nổi tiếng trên mạng xã hội thường chóng tàn.'],
+    ['transient', 'nhất thời, thoáng qua', 'The pain was transient and soon disappeared.', 'adj', 'Cơn đau chỉ thoáng qua và sớm biến mất.'],
+    ['perennial', 'lâu năm, muôn thuở', 'Traffic is a perennial problem in big cities.', 'adj', 'Giao thông là vấn đề muôn thuở ở các thành phố lớn.'],
+    ['archaic', 'cổ xưa, lỗi thời', 'The poem is full of archaic words that few people understand today.', 'adj', 'Bài thơ đầy những từ cổ mà ngày nay ít ai hiểu.'],
+    ['nascent', 'mới manh nha, non trẻ', 'The country\'s nascent film industry is growing fast.', 'adj', 'Ngành điện ảnh non trẻ của đất nước đang phát triển nhanh.'],
+    ['burgeoning', 'đang phát triển nhanh', 'There is a burgeoning interest in electric scooters.', 'adj', 'Sự quan tâm tới xe máy điện đang tăng lên nhanh chóng.'],
+    ['dwindle', 'giảm dần, thu hẹp', 'The number of students in the village school has dwindled to twenty.', 'v', 'Số học sinh trong ngôi trường làng đã giảm dần xuống còn hai mươi.'],
+    ['wane', 'suy yếu, nhạt dần', 'Interest in the game waned after a few months.', 'v', 'Sự quan tâm dành cho trò chơi nhạt dần sau vài tháng.'],
+    ['inexorable', 'không thể ngăn cản', 'Nothing could stop the inexorable rise of online shopping.', 'adj', 'Không gì có thể ngăn cản sự gia tăng không ngừng của mua sắm trực tuyến.'],
+    ['anachronism', 'điều lỗi thời, sự lạc thời đại', 'A wristwatch in a film about ancient Rome is an obvious anachronism.', 'n', 'Một chiếc đồng hồ đeo tay trong phim về La Mã cổ đại là một chi tiết lạc thời đại rõ ràng.'],
+    ['protracted', 'kéo dài', 'After protracted negotiations, the two sides finally agreed.', 'adj', 'Sau những cuộc đàm phán kéo dài, hai bên cuối cùng đã đạt được thỏa thuận.'],
+    ['vestige', 'dấu vết còn sót lại', 'The old gate is the last vestige of the city walls.', 'n', 'Cánh cổng cũ là dấu vết cuối cùng còn sót lại của tường thành.'],
+    ['ubiquitous', 'có mặt ở khắp nơi', 'Smartphones have become ubiquitous in just two decades.', 'adj', 'Chỉ trong hai thập kỷ, điện thoại thông minh đã có mặt ở khắp mọi nơi.'],
+    ['metamorphosis', 'sự biến đổi hoàn toàn, sự lột xác', 'The fishing village has undergone a complete metamorphosis into a busy resort.', 'n', 'Làng chài đã lột xác hoàn toàn thành một khu nghỉ dưỡng sầm uất.'],
+    ['harbinger', 'điềm báo, dấu hiệu báo trước', 'The first swallows are a harbinger of spring.', 'n', 'Những cánh én đầu tiên là dấu hiệu báo trước mùa xuân.']
+  ] },
+  { level: 'c2', topic: ['Wealth and status', 'Sự giàu có và địa vị'], words: [
+    ['opulent', 'xa hoa, lộng lẫy', 'The hotel lobby was opulent, with marble floors and gold lamps.', 'adj', 'Sảnh khách sạn thật xa hoa với sàn đá cẩm thạch và đèn mạ vàng.'],
+    ['ostentatious', 'phô trương', 'He drove an ostentatious red sports car.', 'adj', 'Anh ta lái một chiếc xe thể thao màu đỏ phô trương.'],
+    ['frugal', 'tằn tiện, tiết kiệm', 'My grandmother lived a frugal life and wasted nothing.', 'adj', 'Bà tôi sống tằn tiện và không bao giờ phí phạm thứ gì.'],
+    ['parsimonious', 'keo kiệt, bủn xỉn', 'The parsimonious owner refused to repair the heating.', 'adj', 'Ông chủ keo kiệt từ chối sửa hệ thống sưởi.'],
+    ['destitute', 'nghèo khổ cùng cực', 'The charity helps destitute families find homes.', 'adj', 'Tổ chức từ thiện giúp các gia đình nghèo khổ cùng cực tìm được chỗ ở.'],
+    ['impoverished', 'bị bần cùng hóa, nghèo khó', 'The new factory brought jobs to an impoverished region.', 'adj', 'Nhà máy mới đã mang việc làm đến một vùng nghèo khó.'],
+    ['penury', 'cảnh túng quẫn', 'The famous painter died in penury.', 'n', 'Họa sĩ nổi tiếng ấy qua đời trong cảnh túng quẫn.'],
+    ['squander', 'phung phí', 'He squandered his prize money in a few weeks.', 'v', 'Anh ta đã phung phí hết tiền thưởng chỉ trong vài tuần.'],
+    ['largesse', 'sự hào phóng (ban phát)', 'The festival depends on the largesse of local businesses.', 'n', 'Lễ hội phụ thuộc vào sự hào phóng của các doanh nghiệp địa phương.'],
+    ['pecuniary', '(thuộc) tiền bạc', 'She helped the project without any thought of pecuniary reward.', 'adj', 'Cô ấy giúp dự án mà không hề nghĩ đến phần thưởng tiền bạc.'],
+    ['avarice', 'lòng tham', 'The story is a warning against avarice.', 'n', 'Câu chuyện là lời cảnh tỉnh về lòng tham.'],
+    ['covet', 'thèm muốn, khao khát', 'The trophy is the most coveted prize in the sport.', 'v', 'Chiếc cúp là giải thưởng được khao khát nhất trong môn thể thao này.'],
+    ['well-heeled', 'giàu có, khá giả', 'The shop sells expensive jewellery to well-heeled tourists.', 'adj', 'Cửa hàng bán trang sức đắt tiền cho những du khách giàu có.'],
+    ['insolvent', 'vỡ nợ, mất khả năng thanh toán', 'The airline became insolvent and stopped flying.', 'adj', 'Hãng hàng không mất khả năng thanh toán và ngừng bay.'],
+    ['status symbol', 'biểu tượng địa vị', 'For many people, an expensive watch is a status symbol.', 'n', 'Với nhiều người, một chiếc đồng hồ đắt tiền là biểu tượng của địa vị.']
   ] }
 ];
