@@ -9,26 +9,19 @@
   window.PollanLive = function (api) {
     var A = api.A, T = A.T || 16, doc = document, ctxOf = api.ctx;
     var ZONES = { road: ['Đường Nông Trại', 'Farm Road'], square: ['Quảng Trường', 'Town Square'], market: ['Phố Chợ', 'Market Street'], park: ['Công Viên & Trường', 'Park & School'] };
-    // the same numbers as private.chat_quick on the server
-    var QUICK = [[0, 'Hello!', 'Xin chào!'], [1, 'How are you?', 'Bạn khỏe không?'], [8, "I'm fine, thanks!", 'Mình khỏe, cảm ơn!'], [11, 'Good morning!', 'Chào buổi sáng!'],
-      [2, 'Nice farm!', 'Nông trại đẹp quá!'], [3, "Let's trade!", 'Mình đổi đồ nhé!'], [7, 'What are you selling?', 'Bạn bán gì vậy?'], [13, "Let's play together!", 'Cùng chơi nhé!'],
-      [4, 'Thank you!', 'Cảm ơn bạn!'], [5, 'Good job!', 'Giỏi lắm!'], [14, 'Wow!', 'Ồ, tuyệt!'], [16, 'Welcome!', 'Chào mừng bạn!'],
-      [9, 'Yes!', 'Có!'], [10, 'No, thanks.', 'Không, cảm ơn.'], [15, 'Sorry!', 'Xin lỗi!'], [17, 'Happy farming!', 'Chăm vườn vui nhé!'],
-      [12, 'Good night!', 'Chúc ngủ ngon!'], [6, 'See you!', 'Hẹn gặp lại!']];
-    var EMO = [[100, '😀'], [101, '👍'], [102, '❤️'], [103, '🌱']];
     var S = {
       vi: {
-        online: 'đang online', chat: 'Chat', min: 'Thu nhỏ chat', open: 'Mở chat', quick: 'Nói nhanh', send: 'Gửi', ph: 'Nhập tin nhắn…', emo: 'Biểu cảm',
-        farm: 'Chat chỉ có ở khu chung (đường, quảng trường, chợ, công viên). Trong nông trại của em thì không có chat.',
+        online: 'đang online', chat: 'Chat', min: 'Thu nhỏ chat', open: 'Mở chat', close: 'Đóng chat', send: 'Gửi', ph: 'Nhập tin nhắn…',
+        farm: 'Ra khu chung (đường, quảng trường, chợ, công viên) để chat nhé!',
         closed: 'Thầy cô đang tạm tắt chat.', hours: 'Chat mở từ {a} đến {b}.', off: 'Ba mẹ đã tắt chat cho tài khoản này.',
-        quickOnly: 'Ba mẹ cho dùng chat nhanh. Bấm "Nói nhanh" để chọn câu.', muted: 'Em đang bị tắt chat đến {t}.', banned: 'Em không được dùng chat nữa.',
+        muted: 'Em đang bị tắt chat đến {t}.', banned: 'Em không được dùng chat nữa.',
         bad: 'Tin nhắn có từ không phù hợp', private: 'Không chia sẻ thông tin cá nhân nhé!', slow: 'Chờ 3 giây rồi gửi tiếp nhé!',
         repeat: 'Em gửi một câu 3 lần rồi. Nghỉ chat 1 phút nhé!', long: 'Tin nhắn tối đa 80 ký tự.', fail: 'Chưa gửi được, thử lại nhé.',
         bonus: '+1 xu vì nói tiếng Anh!', bonusMax: 'Hôm nay em đã nhận đủ 10 xu nói tiếng Anh.', empty: 'Chưa có tin nhắn. Hãy chào các bạn nhé!',
         kicked: 'Tài khoản này vừa vào nông trại trên máy khác, nên ở máy này các bạn không thấy em nữa.',
         teacher: 'Thầy cô', lv: 'Cấp {n}', hide: 'Tắt tiếng (ẩn tin nhắn của bạn này)', unhide: 'Bật tiếng lại', hidden: 'Đã ẩn tin nhắn của {n}.', shown: 'Đã hiện lại tin nhắn của {n}.',
         report: 'Báo cáo', reportQ: 'Báo cáo sẽ gửi 20 tin nhắn gần nhất ở khu này cho thầy cô xem. Gửi báo cáo về {n}?', reportGo: 'Gửi báo cáo', cancel: 'Thôi',
-        reported: 'Đã gửi báo cáo cho thầy cô. Cảm ơn em!', reportedAgain: 'Hôm nay em đã báo cáo bạn này rồi.', tagNote: 'Mọi tin nhắn đều công khai cho cả khu. Không có tin nhắn riêng.',
+        reported: 'Đã gửi báo cáo cho thầy cô. Cảm ơn em!', reportedAgain: 'Hôm nay em đã báo cáo bạn này rồi.', tagNote: 'Tin nhắn hiện thành bong bóng trên đầu người gửi, ai ở gần cũng thấy. Không có tin nhắn riêng.',
         mute1h: 'Cấm chat 1 giờ', mute1d: 'Cấm chat 1 ngày', muteAll: 'Cấm chat hẳn', unmute: 'Gỡ cấm chat', muteOk: 'Đã cấm chat {n}.', unmuteOk: 'Đã gỡ cấm chat cho {n}.', protectedT: 'Không cấm được tài khoản này.',
         setOthers: 'Hiện người chơi khác', setChat: 'Hiện chat', admin: 'Quản lý chat',
         aReports: 'Báo cáo', aLog: 'Nhật ký', aMutes: 'Đang bị cấm', aSet: 'Cài đặt', aNone: 'Không có gì.', aDone: 'Đã xử lý', aDel: 'Xoá', aDeleted: 'đã xoá', aMore: 'Xem thêm',
@@ -36,17 +29,17 @@
         aBy: '{a} báo cáo {b}', aMsgs: '{n} tin nhắn đã lưu', aForever: 'mãi mãi', aUntil: 'đến {t}', aKeep: 'Nhật ký chat lưu 30 ngày, chỉ thầy cô xem được.'
       },
       en: {
-        online: 'online', chat: 'Chat', min: 'Minimise chat', open: 'Open chat', quick: 'Quick chat', send: 'Send', ph: 'Type a message…', emo: 'Emotes',
-        farm: 'Chat works only in shared places (roads, the square, the market, the park). There is no chat inside your farm.',
+        online: 'online', chat: 'Chat', min: 'Minimise chat', open: 'Open chat', close: 'Close chat', send: 'Send', ph: 'Type a message…',
+        farm: 'Go to a shared place (road, square, market, park) to chat!',
         closed: 'Teachers have turned chat off for now.', hours: 'Chat is open from {a} to {b}.', off: 'Your parents turned chat off for this account.',
-        quickOnly: 'Your parents allow quick chat. Tap "Quick chat" to pick a phrase.', muted: 'Your chat is off until {t}.', banned: 'You can no longer use chat.',
+        muted: 'Your chat is off until {t}.', banned: 'You can no longer use chat.',
         bad: 'That message has a word that is not OK', private: "Don't share personal information!", slow: 'Wait 3 seconds before sending again!',
         repeat: 'You sent the same message 3 times. No chat for 1 minute!', long: 'Messages can be 80 characters at most.', fail: 'Not sent. Please try again.',
         bonus: '+1 coin for speaking English!', bonusMax: 'You have earned all 10 English coins for today.', empty: 'No messages yet. Say hello!',
         kicked: 'This account just opened the farm on another device, so other players no longer see you here.',
         teacher: 'Teacher', lv: 'Level {n}', hide: 'Mute (hide their messages)', unhide: 'Unmute', hidden: "{n}'s messages are hidden.", shown: "{n}'s messages are shown again.",
         report: 'Report', reportQ: 'A report sends the last 20 messages in this area to the teachers. Report {n}?', reportGo: 'Send report', cancel: 'Cancel',
-        reported: 'Report sent to the teachers. Thank you!', reportedAgain: 'You already reported this player today.', tagNote: 'All messages are public in the area. There are no private messages.',
+        reported: 'Report sent to the teachers. Thank you!', reportedAgain: 'You already reported this player today.', tagNote: 'Messages show as a bubble over the sender, for everyone nearby. There are no private messages.',
         mute1h: 'No chat for 1 hour', mute1d: 'No chat for 1 day', muteAll: 'Ban from chat', unmute: 'Allow chat again', muteOk: '{n} can no longer chat.', unmuteOk: '{n} can chat again.', protectedT: 'This account cannot be muted.',
         setOthers: 'Show other players', setChat: 'Show chat', admin: 'Chat tools',
         aReports: 'Reports', aLog: 'Chat log', aMutes: 'Muted', aSet: 'Settings', aNone: 'Nothing here.', aDone: 'Handled', aDel: 'Delete', aDeleted: 'deleted', aMore: 'Load more',
@@ -74,7 +67,7 @@
     var st = null, stTimer = 0, lastSent = 0, sending = false;
     var lastSendPos = 0, sentX = null, sentY = null, sentD = '', sentM = false, lastMoveAt = 0, trackedKey = '', lastTrack = 0, hiddenAt = 0, paused = false;
     var showOthers = api.pref('others', true), showChat = api.pref('chat', true);
-    var boxOpen = (function () { try { var v = localStorage.getItem('pollan-farm-chatopen'); return v == null ? window.innerWidth >= 1024 : v === '1'; } catch (e) { return false; } })();
+    var boxOpen = false;
     var hide = {};
     function hideKey() { var me = api.me(); return 'pollan-chat-hide-' + (me ? me.id : ''); }
     function loadHide() { hide = {}; try { (JSON.parse(localStorage.getItem(hideKey()) || '[]') || []).forEach(function (id) { hide[id] = 1; }); } catch (e) {} }
@@ -91,27 +84,12 @@
       '.lc-fab{position:relative;width:48px;height:48px;border-radius:14px;border:3px solid #8B5A3C;background:#FFF8EC;box-shadow:0 3px 0 rgba(60,35,15,.45);display:grid;place-items:center;cursor:pointer;padding:0}',
       '.lc-fab .lv-ic{width:28px;height:28px;image-rendering:pixelated}',
       '.lc-fab .badge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#E0412F;color:#fff;font:800 .72rem/20px "Be Vietnam Pro",system-ui,sans-serif;border:2px solid #fff}',
-      '.lc-p{width:min(21rem,calc(100vw - 2rem));background:#FFF8EC;border:3px solid #8B5A3C;border-radius:14px;box-shadow:0 4px 0 rgba(60,35,15,.4);display:flex;flex-direction:column;overflow:hidden;color:#3B2A1A}',
-      '.lc-hd{display:flex;align-items:center;gap:.4rem;padding:.3rem .35rem .3rem .6rem;background:#9A5F30;color:#FFF6E2;font-weight:800;font-size:.88rem}',
-      '.lc-hd .lv-ic{width:18px;height:18px;image-rendering:pixelated}.lc-hd span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.lc-hd button{width:34px;height:30px;border:2px solid #5E3418;border-radius:8px;background:#FFF6E2;color:#5E3418;font-weight:900;font-size:1.1rem;line-height:1;cursor:pointer}',
-      '.lc-ls{list-style:none;margin:0;padding:.4rem .55rem;max-height:min(30vh,11.5rem);min-height:3.2rem;overflow-y:auto;font-size:.88rem;line-height:1.35;display:flex;flex-direction:column;gap:.18rem}',
-      '.lc-ls li{overflow-wrap:anywhere}.lc-ls b{color:#2F6FD0;margin-right:.3rem}.lc-ls li.me b{color:#8B5A3C}.lc-ls li.tch b{color:#1A7D3D}',
-      '.lc-ls .tg{display:inline-block;margin-right:.3rem;padding:0 .3rem;border-radius:5px;background:#1A7D3D;color:#fff;font-size:.68rem;font-weight:800;vertical-align:1px}',
-      '.lc-ls .em{font-size:1.15rem;line-height:1}.lc-ls .nil{color:#8B6F55;font-style:italic}',
-      '.lc-nt{margin:0;padding:.3rem .6rem;font-size:.8rem;font-weight:600;color:#7A4A1E;background:#FCEBCB;border-top:2px dashed #E6D3B3}',
-      '.lc-nt.err{color:#B3392F;background:#FDE3DE}.lc-nt.ok{color:#1A7D3D;background:#E3F4E6}',
-      '.lc-q{display:flex;flex-direction:column;gap:.35rem;padding:.45rem;border-top:2px solid #E6D3B3;max-height:min(34vh,14rem);overflow-y:auto;background:#FFFDF6}',
-      '.lc-qg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem}',
-      '.lc-qg button,.lc-em button{border:2px solid #C9A77F;border-radius:9px;background:#fff;color:#3B2A1A;cursor:pointer;text-align:left;padding:.28rem .45rem;font:700 .84rem/1.2 "Be Vietnam Pro",system-ui,sans-serif;min-height:40px}',
-      '.lc-qg button small{display:block;font-weight:500;font-size:.72rem;color:#8B6F55}',
-      '.lc-qg button:hover,.lc-em button:hover{border-color:#8B5A3C;background:#FFF3DC}',
-      '.lc-em{display:flex;gap:.3rem}.lc-em button{flex:1;text-align:center;font-size:1.3rem;padding:.15rem}',
-      '.lc-rw{display:flex;gap:.3rem;padding:.4rem;border-top:2px solid #E6D3B3}',
+      '.lc-fab.off{opacity:.55}',
+      '.lc-rw{display:flex;gap:.3rem;align-items:center;width:min(22rem,calc(100vw - 2rem - var(--sal,0px) - var(--sar,0px)));padding:.35rem;background:#FFF8EC;border:3px solid #8B5A3C;border-radius:14px;box-shadow:0 4px 0 rgba(60,35,15,.4)}',
       '.lc-rw input{flex:1;min-width:0;height:40px;border:2px solid #C9A77F;border-radius:9px;padding:0 .55rem;font:500 16px "Be Vietnam Pro",system-ui,sans-serif;background:#fff;color:#1D2B22}',
       '.lc-rw button{height:40px;border:2px solid #5E3418;border-radius:9px;padding:0 .65rem;font:800 .84rem "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer;background:#FFC531;color:#3B2A1A;box-shadow:0 2px 0 #5E3418;white-space:nowrap}',
-      '.lc-rw .lc-qb{background:#3FA34D;color:#fff}.lc-rw .lc-qb[aria-expanded="true"]{background:#2C7A37}.lc-rw button:disabled{opacity:.5;cursor:default}',
-      '@media (max-width:560px){.lc{bottom:calc(8.2rem + env(safe-area-inset-bottom));left:calc(.7rem + var(--sal,0px))}.lc-ls{max-height:min(24vh,9rem)}.lc-q{max-height:min(30vh,12rem)}}',
+      '.lc-rw .lc-x{width:40px;padding:0;background:#FFF6E2;color:#5E3418;font-size:1.1rem;box-shadow:none}.lc-rw button:disabled{opacity:.5;cursor:default}',
+      '@media (max-width:560px){.lc{bottom:calc(8.2rem + env(safe-area-inset-bottom));left:calc(.7rem + var(--sal,0px))}}',
       '@media (min-width:1024px){.lc{left:calc(.8rem + var(--sal,0px));bottom:calc(6.3rem + env(safe-area-inset-bottom))}}',
       '.lv-menu{display:flex;flex-direction:column;gap:.55rem}.lv-menu .gbuy{width:100%}.lv-menu .note{margin:0;font-size:.85rem;color:#7A5A3A}',
       '.lv-tabs{display:flex;flex-wrap:wrap;gap:.3rem;margin:0 0 .7rem}.lv-tabs button{flex:1;min-height:38px;border:2px solid #8B5A3C;border-radius:9px;background:#fff;font-weight:800;cursor:pointer;color:#3B2A1A}.lv-tabs button.on{background:#8B5A3C;color:#fff}',
@@ -127,33 +105,29 @@
     var pill = h('span', { 'class': 'pill online', role: 'status', hidden: true, html: PEOPLE + '<b>1</b><small></small>' });
     function setPill() { pill.hidden = !running || kicked; pill.querySelector('b').textContent = String(Math.max(1, onlineN)); pill.querySelector('small').textContent = L('online'); pill.setAttribute('aria-label', Math.max(1, onlineN) + ' ' + L('online')); }
 
-    var fab = h('button', { type: 'button', 'class': 'lc-fab', 'aria-label': L('open'), html: BUBBLE + '<b class="badge" hidden></b>', onclick: function () { setOpen(true); } });
-    var hdName = h('span'), list = h('ol', { 'class': 'lc-ls', 'aria-live': 'polite' }), note = h('p', { 'class': 'lc-nt', hidden: true });
-    var qBtn = h('button', { type: 'button', 'class': 'lc-qb', 'aria-expanded': 'false', onclick: function () { setQuick(qPanel.hidden); } });
+    var fab = h('button', { type: 'button', 'class': 'lc-fab', 'aria-label': L('open'), html: BUBBLE, onclick: function () { setOpen(true); } });
     var input = h('input', { type: 'text', maxlength: '80', autocomplete: 'off', enterkeyhint: 'send', 'aria-label': L('ph') });
     var sendBtn = h('button', { type: 'submit' });
-    var qGrid = h('div', { 'class': 'lc-qg' }), qEmo = h('div', { 'class': 'lc-em', role: 'group' }), qPanel = h('div', { 'class': 'lc-q', hidden: true }, [qGrid, qEmo]);
-    var form = h('form', { 'class': 'lc-rw', onsubmit: function (e) { e.preventDefault(); var v = input.value.trim(); if (v) sendMsg(null, v); } }, [qBtn, input, sendBtn]);
-    var minBtn = h('button', { type: 'button', text: '–', onclick: function () { setOpen(false); } });
-    var panelEl = h('section', { 'class': 'lc-p', hidden: true }, [h('div', { 'class': 'lc-hd' }, [h('i', { html: BUBBLE, 'aria-hidden': 'true', style: 'display:contents' }), hdName, minBtn]), list, note, qPanel, form]);
+    var closeBtn = h('button', { type: 'button', 'class': 'lc-x', text: '×', onclick: function () { setOpen(false); } });
+    // just a typing bar: what you send shows as a bubble over your penguin, there is no list of messages
+    var panelEl = h('form', { 'class': 'lc-rw', hidden: true, onsubmit: function (e) { e.preventDefault(); var v = input.value.trim(); if (v) sendMsg(v); } }, [input, sendBtn, closeBtn]);
     var box = h('div', { 'class': 'lc', hidden: true }, [panelEl, fab]);
     api.game.appendChild(box);
-    input.addEventListener('keydown', function (e) { if (e.key === 'Escape') input.blur(); e.stopPropagation(); });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); e.stopPropagation(); });
     input.addEventListener('keyup', function (e) { e.stopPropagation(); });
-    function buildQuick() {
-      qGrid.innerHTML = ''; qEmo.innerHTML = '';
-      QUICK.forEach(function (q) { qGrid.appendChild(h('button', { type: 'button', onclick: function () { sendMsg(q[0]); } }, [q[1], api.lang() === 'en' ? null : h('small', { text: q[2] })])); });
-      EMO.forEach(function (q) { qEmo.appendChild(h('button', { type: 'button', 'aria-label': q[1], text: q[1], onclick: function () { sendMsg(q[0]); } })); });
-      qEmo.setAttribute('aria-label', L('emo'));
-    }
-    function setQuick(on) { qPanel.hidden = !on; qBtn.setAttribute('aria-expanded', String(on)); if (on) qPanel.scrollTop = 0; }
     function setOpen(on) {
-      boxOpen = on; try { localStorage.setItem('pollan-farm-chatopen', on ? '1' : '0'); } catch (e) {}
-      if (on) { unread = 0; setQuick(false); }
-      render(); if (on) list.scrollTop = list.scrollHeight;
+      if (on) { var why = blockReason(); if (why) { api.toast(why); return; } }
+      boxOpen = on; render();
+      if (on) setTimeout(function () { try { input.focus(); } catch (e) {} }, 30); else input.blur();
     }
-    var noteT = 0, noteUntil = 0;
-    function say(text, kind) { note.textContent = text; note.className = 'lc-nt' + (kind ? ' ' + kind : ''); note.hidden = false; noteUntil = Date.now() + 5000; clearTimeout(noteT); noteT = setTimeout(render, 5100); if (!boxOpen || box.hidden) api.toast(text); }
+    // computer: Enter opens the typing bar
+    doc.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || boxOpen || !running || box.hidden || fab.hidden || e.repeat) return;
+      var a = doc.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(a.tagName)) return;
+      if (doc.querySelector('dialog[open]')) return;
+      e.preventDefault(); setOpen(true);
+    });
+    function say(text) { api.toast(text); }
     function vnMin() { var d = new Date(Date.now() + 7 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes(); }
     function hm(m) { return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }
     function inHours() { if (!st || st.start == null || st.end == null) return true; var m = vnMin(), a = st.start, b = st.end; return a <= b ? m >= a && m < b : m >= a || m < b; }
@@ -186,28 +160,15 @@
       var show = running && !kicked && !paused && api.mode() === 'play';
       box.hidden = !show; if (!show) return;
       place();
-      var chatOn = chatAllowed();
-      panelEl.hidden = !boxOpen || !chatOn; fab.hidden = boxOpen || !chatOn;
-      var bd = fab.querySelector('.badge'); bd.hidden = !unread; bd.textContent = unread > 9 ? '9+' : String(unread);
-      hdName.textContent = L('chat') + (zone && zone !== 'farm' ? ' · ' + zoneName(zone) : '');
-      minBtn.setAttribute('aria-label', L('min')); fab.setAttribute('aria-label', L('open'));
-      var why = blockReason(), full = st && (st.allow === 'full' || st.staff);
-      qBtn.textContent = L('quick'); sendBtn.textContent = L('send'); input.placeholder = L('ph');
-      form.hidden = !!why; if (why) setQuick(false);
-      input.hidden = sendBtn.hidden = !full;
-      if (Date.now() > noteUntil) { var nt = why || (st && !full ? L('quickOnly') : ''); note.textContent = nt; note.className = 'lc-nt'; note.hidden = !nt; }
+      var chatOn = chatAllowed(), why = blockReason();
+      if (boxOpen && (why || !chatOn)) { boxOpen = false; input.blur(); }
+      panelEl.hidden = !boxOpen; fab.hidden = boxOpen || !chatOn;
+      fab.classList.toggle('off', !!why);
+      fab.setAttribute('aria-label', L('open')); closeBtn.setAttribute('aria-label', L('close'));
+      sendBtn.textContent = L('send'); input.placeholder = L('ph'); input.setAttribute('aria-label', L('ph'));
       sendBtn.disabled = sending;
     }
-    function drawList() {
-      list.innerHTML = '';
-      var me = api.me(), shown = msgs.filter(function (m) { return !hide[m.pid]; });
-      if (!shown.length) { list.appendChild(h('li', { 'class': 'nil', text: L('empty') })); return; }
-      shown.forEach(function (m) {
-        var emo = /^\p{Extended_Pictographic}/u.test(m.body) && m.body.length <= 3;
-        list.appendChild(h('li', { 'class': (me && m.pid === me.id ? 'me' : '') + (m.staff ? ' tch' : '') }, [m.staff ? h('span', { 'class': 'tg', text: L('teacher') }) : null, h('b', { text: m.name + ':' }), h('span', { 'class': emo ? 'em' : '', text: m.body })]));
-      });
-      list.scrollTop = list.scrollHeight;
-    }
+    function drawList() {}
 
     /* ---------- the live channels ---------- */
     function sb() { return api.sb(); }
@@ -319,7 +280,7 @@
       if (!fresh || hide[m.pid]) return;
       var b = { text: m.body, until: performance.now() + 6000, id: m.id };
       if (me && m.pid === me.id) myBubble = b;
-      else { if (R[m.pid]) R[m.pid].say = b; if (!boxOpen) unread++; }
+      else if (R[m.pid]) R[m.pid].say = b;
     }
     function unsay(id) {
       msgs = msgs.filter(function (m) { return m.id !== id; });
@@ -327,30 +288,29 @@
       Object.keys(R).forEach(function (k) { if (R[k].say && R[k].say.id === id) R[k].say = null; });
       drawList();
     }
-    var ERR = { bad: 'bad', private: 'private', slow: 'slow', repeat: 'repeat', long: 'long', quick: 'quickOnly', off: 'off', closed: 'closed' };
-    function sendMsg(q, text) {
+    var ERR = { bad: 'bad', private: 'private', slow: 'slow', repeat: 'repeat', long: 'long', off: 'off', closed: 'closed' };
+    function sendMsg(text) {
       var me = api.me(); if (!me || sending) return;
       var why = blockReason(); if (why) { say(why, 'err'); return; }
       if (Date.now() - lastSent < 3000) { say(L('slow'), 'err'); return; }
-      if (text != null && text.length > 80) { say(L('long'), 'err'); return; }
+      if (text.length > 80) { say(L('long'), 'err'); return; }
       sending = true; render();
-      sb().rpc('farm_chat_send', { pid: me.id, zone: zone, msg: text == null ? null : text, q: q == null ? null : q }).then(function (r) {
+      sb().rpc('farm_chat_send', { pid: me.id, zone: zone, msg: text, q: null }).then(function (r) {
         sending = false; var d = r.data || {};
         if (r.error || !d.ok) {
           var e = d.err;
-          if (e === 'muted' || e === 'hours' || e === 'closed' || e === 'off' || e === 'quick' || e === 'repeat') refreshState();
+          if (e === 'muted' || e === 'hours' || e === 'closed' || e === 'off' || e === 'repeat') refreshState();
           if (e === 'muted') say(d.until ? L('muted', { t: till(Date.parse(d.until)) }) : L('banned'), 'err');
           else if (e === 'hours') say(L('hours', { a: hm(d.start), b: hm(d.end) }), 'err');
           else say(L(ERR[e] || 'fail'), 'err');
           render(); return;
         }
-        lastSent = Date.now(); input.value = ''; setQuick(false);
+        lastSent = Date.now(); input.value = '';
+        if (window.matchMedia && matchMedia('(pointer: coarse)').matches) setOpen(false);   // phones: put the keyboard away so the bubble shows
         if (!msgs.some(function (x) { return x.id === d.id; })) {
-          var body = text != null ? text.replace(/\s+/g, ' ').trim() : (QUICK.concat(EMO).filter(function (x) { return x[0] === q; })[0] || [0, ''])[1];
+          var body = text.replace(/\s+/g, ' ').trim();
           addMsg({ id: d.id, pid: me.id, name: myName(), body: body, staff: !!(st && st.staff) }, true); drawList();
         }
-        if (d.bonus) { api.addCoins(1); api.sfx('coin'); say(L('bonus'), 'ok'); if (st) st.bonus_left = Math.max(0, (st.bonus_left || 0) - 1); }
-        else if (q != null && q < 100 && st && st.bonus_left > 0) { st.bonus_left = 0; }
         render();
       }, function () { sending = false; say(L('fail'), 'err'); render(); });
     }
@@ -448,6 +408,8 @@
       if (ln) lines.push(ln); if (lines.length > 3) { lines = lines.slice(0, 3); lines[2] = lines[2].slice(0, -1) + '…'; }
       var w = 0; lines.forEach(function (l) { w = Math.max(w, c.measureText(l).width); }); w = Math.min(maxW, w + pad * 2);
       var lh = f * 1.25, hh = lines.length * lh + pad * 2 - 2 * dpr, bx = Math.max(6 * dpr, Math.min(o.W - w - 6 * dpr, x - w / 2)), by = Math.max(o.band || 0, yTop - hh - 8 * dpr), u = Math.max(1, Math.round(dpr * 1.5));
+      for (var k = 0; k < 4; k++) { var hit = bubB.filter(function (b) { return bx < b[2] + 2 * dpr && bx + w > b[0] - 2 * dpr && by < b[3] + 2 * dpr && by + hh > b[1] - 2 * dpr; })[0]; if (!hit) break; by = hit[1] - hh - 6 * dpr; }   // two players side by side: stack the bubbles
+      bubB.push([bx, by, bx + w, by + hh]);
       // a pixel speech bubble: square corners cut by one step, a thick dark line, a stepped tail
       c.fillStyle = '#3B2A1A'; c.fillRect(bx + u, by, w - 2 * u, hh); c.fillRect(bx, by + u, w, hh - 2 * u);
       c.fillStyle = '#FFFFFF'; c.fillRect(bx + 2 * u, by + u, w - 4 * u, hh - 2 * u); c.fillRect(bx + u, by + 2 * u, w - 2 * u, hh - 4 * u);
@@ -458,8 +420,9 @@
       lines.forEach(function (l, i) { c.fillText(l, bx + w / 2, by + pad + lh * i + lh / 2 - 1 * dpr); });
       o.tagBoxes.push([bx, by, bx + w, by + hh]);
     }
+    var bubB = [];
     function labels(o) {
-      hits = [];
+      hits = []; bubB = [];
       if (!running || kicked || paused) return;
       var now = performance.now();
       vis.forEach(function (r) {
@@ -601,7 +564,7 @@
     function start() {
       if (running) stop();
       if (kicked || !sb() || !api.me()) return;
-      running = true; joinT = Date.now(); seq = 0; loadHide(); buildQuick(); st = null;
+      running = true; joinT = Date.now(); seq = 0; loadHide(); st = null; boxOpen = false;
       sb().auth.getSession().then(function (s) {
         var tok = s && s.data && s.data.session && s.data.session.access_token;
         if (tok && sb().realtime && sb().realtime.setAuth) return sb().realtime.setAuth(tok);
@@ -617,6 +580,6 @@
     setInterval(function () { if (running) render(); }, 1000);
     setInterval(function () { if (running && !paused && !kicked && zone && zone !== 'farm' && chatAllowed()) pull(false); }, 15000);   // backup in case a live message was missed   // the joystick can move (turning the phone); chat hours and mutes run out by themselves
 
-    return { start: start, stop: stop, tick: tick, ents: ents, labels: labels, tap: tap, settings: settings, pill: pill, box: box, lang: function () { buildQuick(); setPill(); render(); drawList(); }, zone: function () { return zone; }, _R: function () { return R; }, _who: who };
+    return { start: start, stop: stop, tick: tick, ents: ents, labels: labels, tap: tap, settings: settings, pill: pill, box: box, lang: function () { setPill(); render(); }, zone: function () { return zone; }, _R: function () { return R; }, _who: who };
   };
 })();

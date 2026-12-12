@@ -1246,8 +1246,7 @@ async function drawParent(links) {
     }
   } catch (e) { lessonNotes = []; }
   const head = [pageHead(t('hello', { name: displayName(me) }), t('parent.lead'))];
-  const chatCard = await farmChatCard();
-  if (!kids.length) return render(...head, annFeed(), emptyState('users', 'parent.noneTitle', 'parent.none'), chatCard);
+  if (!kids.length) return render(...head, annFeed(), emptyState('users', 'parent.noneTitle', 'parent.none'));
 
   const month = todayISO().slice(0, 7);
   const cards = kids.map((kid) => {
@@ -1287,27 +1286,7 @@ async function drawParent(links) {
             badge(a.status))))
         : h('p', { class: 'note', text: t('parent.noLessons') }));
   });
-  render(...head, annFeed(), ...cards, chatCard);
-}
-// The farm chat: Off / Quick chat only (default) / Full chat. Saved on the server, which checks it before every message.
-async function farmChatCard() {
-  let cur = 'quick';
-  try { const r = await withTimeout(sb.from('chat_prefs').select('allow').eq('user_id', me.id).maybeSingle(), 10000); if (r && r.data && r.data.allow) cur = r.data.allow; } catch (e) {}
-  const msg = h('p', { class: 'note', role: 'status' });
-  const opts = [['off', 'chat.off', 'chat.offD'], ['quick', 'chat.quick', 'chat.quickD'], ['full', 'chat.full', 'chat.fullD']].map(([v, k, d]) => {
-    const inp = h('input', { type: 'radio', name: 'farm-chat', value: v });
-    inp.checked = v === cur;
-    inp.addEventListener('change', async () => {
-      if (!inp.checked) return;
-      msg.textContent = ''; msg.className = 'note';
-      try { await check(sb.rpc('farm_chat_pref', { allow: v })); cur = v; msg.textContent = t('chat.saved'); msg.className = 'note ok'; }
-      catch (e) { msg.textContent = t('chat.err'); msg.className = 'note bad'; opts.forEach((o) => { o.querySelector('input').checked = o.querySelector('input').value === cur; }); }
-    });
-    return h('label', { class: 'chat-opt' }, inp, h('span', null, h('b', { text: t(k) }), h('small', { text: t(d) })));
-  });
-  return h('section', { class: 'card chat-card' },
-    h('h2', { text: t('chat.title') }), h('p', { class: 'note', text: t('chat.lead') }),
-    h('fieldset', { class: 'chat-opts' }, h('legend', { text: t('chat.allow') }), ...opts), msg);
+  render(...head, annFeed(), ...cards);
 }
 
 /* ------------------------------------------------------------------
