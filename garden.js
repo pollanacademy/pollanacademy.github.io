@@ -26,7 +26,7 @@
     namePh: 'Tên nhân vật', add: 'Bắt đầu chơi', nameL: 'Tên nhân vật', rename: 'Lưu tên', renamed: 'Đã đổi tên thành {name}', nameBad: 'Tên dài từ 1 đến 30 ký tự.',
     full: 'Mỗi tài khoản chỉ có 1 nhân vật.', bFull: 'Toàn màn hình', bFullL: 'Toàn màn hình', bFullOff: 'Thoát', bFullOffL: 'Thoát toàn màn hình',
     saveErr: 'Chưa lưu được, đang thử lại…', langAria: 'Đổi ngôn ngữ giao diện',
-    bBook: 'Sổ từ', bBoard: 'Bảng tin', bBag: 'Túi đồ', bMap: 'Bản đồ', bReview: 'Ôn tập', bReviewL: 'Ôn tập hôm nay', bSet: 'Cài đặt',
+    bBook: 'Sổ từ', bBoard: 'Bảng tin', bBag: 'Túi đồ', bMap: 'Bản đồ', bReview: 'Ôn tập', bReviewL: 'Ôn tập hôm nay', bSet: 'Cài đặt', keysT: 'Hướng dẫn điều khiển', keysWalk: 'để đi', keysAct: 'để làm', keysSlots: 'nút nhanh', keysMap: 'bản đồ', keysOr: 'hoặc', tipKey: 'Phím {n}',
     hintTouch: 'Đi tới gần một nơi để làm việc', hintKeys: 'Phím mũi tên hoặc WASD để đi · E để làm',
     aSign: 'Sổ từ vựng', aLocked: 'Khu đang khóa', aBuyPlot: 'Mua ô đất', aPlant: 'Gieo hạt', aGrowing: '{crop} đang lớn', aLeft: 'còn {t}',
     aHarvest: 'Thu hoạch', aShop: 'Shop Hạt Giống', aBarn: 'Chuồng trại', aBoard: 'Bảng Tin', aRest: 'Nhà Bếp', aHouse: 'Nhà của bạn', aTalk: 'Nói chuyện', aCollect: 'Thu {p}', aVisiting: 'Đang thăm',
@@ -136,7 +136,7 @@
     namePh: 'Character name', add: 'Start playing', nameL: 'Character name', rename: 'Save name', renamed: 'Name changed to {name}', nameBad: 'The name must be 1 to 30 characters.',
     full: 'An account has only one character.', bFull: 'Full screen', bFullL: 'Full screen', bFullOff: 'Exit', bFullOffL: 'Exit full screen',
     saveErr: 'Not saved yet, trying again…', langAria: 'Change the interface language',
-    bBook: 'Words', bBoard: 'Board', bBag: 'Bag', bMap: 'Map', bReview: 'Review', bReviewL: 'Today\'s review', bSet: 'Settings',
+    bBook: 'Words', bBoard: 'Board', bBag: 'Bag', bMap: 'Map', bReview: 'Review', bReviewL: 'Today\'s review', bSet: 'Settings', keysT: 'Controls', keysWalk: 'to walk', keysAct: 'to act', keysSlots: 'quick buttons', keysMap: 'map', keysOr: 'or', tipKey: 'Key {n}',
     hintTouch: 'Walk up to something to use it', hintKeys: 'Arrow keys or WASD to walk · E to act',
     aSign: 'Word book', aLocked: 'Area locked', aBuyPlot: 'Buy this plot', aPlant: 'Sow seeds', aGrowing: '{crop} growing', aLeft: '{t} left',
     aHarvest: 'Harvest', aShop: 'Seed shop', aBarn: 'Barn', aBoard: 'Notice board', aRest: 'Kitchen', aHouse: 'Your house', aTalk: 'Talk', aCollect: 'Collect {p}', aVisiting: 'Visiting',
@@ -295,6 +295,18 @@
     nav.addEventListener('click', function (e) { if (e.target.closest('a') && nav.classList.contains('is-open')) setMenu(false); });
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('is-open')) setMenu(false, true); });
     window.matchMedia('(min-width: 1081px)').addEventListener('change', function (mq) { if (mq.matches && nav.classList.contains('is-open')) setMenu(false); });
+  })();
+
+  (function () {   // computers: the greeting band sits inside the header, so the two make one thin bar
+    var mq = window.matchMedia('(min-width: 1024px)');
+    function place() {
+      var band = doc.querySelector('.fest-band'), inner = doc.querySelector('.site-header .header-inner'), hd = doc.querySelector('.site-header');
+      if (!band || !inner || !hd) return;
+      if (mq.matches) { var br = inner.querySelector('.brand'); if (band.parentNode !== inner) inner.insertBefore(band, br ? br.nextSibling : inner.firstChild); }
+      else if (band.parentNode === inner) hd.parentNode.insertBefore(band, hd.nextSibling);
+    }
+    place(); setTimeout(place, 300); setTimeout(place, 1500); window.addEventListener('load', place);
+    mq.addEventListener('change', place);
   })();
 
   /* ---------- small helpers ---------- */
@@ -1184,15 +1196,16 @@
   };
   /* Phúc and Phong at the café table: when you talk to them */
   LINES.friend = [
-    ['We are talking about 3D models.', 'Tụi anh đang nói chuyện về mô hình 3D.'],
-    ['Blender is free. You can try it too!', 'Blender miễn phí đó, em thử xem!'],
-    ['A 3D model is made of vertices, edges and faces.', 'Mô hình 3D gồm các đỉnh, cạnh và mặt.'],
-    ['First the shape, then the colours, then the lights.', 'Làm hình dáng trước, rồi tô màu, rồi chiếu sáng.'],
-    ['Every 3D artist starts with a cube.', 'Ai làm 3D cũng bắt đầu từ một khối lập phương.'],
-    ['Practise a little every day, just like English.', 'Luyện mỗi ngày một chút, giống học tiếng Anh vậy.'],
-    ['One day we will make this farm in 3D!', 'Một ngày tụi anh sẽ làm nông trại này bằng 3D!'],
+    ['We are planning our farms for tomorrow.', 'Tụi anh đang tính chuyện nông trại ngày mai.'],
+    ['Water your crops before they get thirsty!', 'Nhớ tưới cây trước khi cây khát nước nha em!'],
+    ['I learned ten new words at the library today.', 'Hôm nay anh học được mười từ mới ở thư viện.'],
+    ['Review a little every day. It really works!', 'Ôn một chút mỗi ngày, hiệu quả thật đó!'],
+    ['Do you know "cà rốt" in English? Carrot!', 'Em biết "cà rốt" tiếng Anh là gì không? Carrot!'],
+    ['Sell your crops at the Seed Shop in the daytime.', 'Bán nông sản ở Shop Hạt Giống vào ban ngày nhé.'],
+    ['A farm grows a little every day. So does your English!', 'Nông trại lớn lên mỗi ngày, tiếng Anh của em cũng vậy!'],
     ['This coffee is really good.', 'Cà phê này ngon thật.']
   ];
+
   /* Bois Café is only for Phúc and Phong: when you try the door, one of them says so */
   var BROS_NO = [['Sorry, bois only!', 'Xin lỗi nha, quán chỉ dành cho hội anh em!'], ['Members only, bro.', 'Chỉ hội viên mới được vào thôi em.'], ['Only Phúc and Phong have the key!', 'Chỉ Phúc với Phong mới có chìa khóa!'], ['No entry. This is our secret base!', 'Cấm vào! Đây là căn cứ bí mật của tụi anh!']];
   var FRIEND_HI = [['Hi there!', 'Chào em!'], ['Hello!', 'Xin chào!'], ['Have a nice day!', 'Chúc em một ngày vui!']];
@@ -1248,29 +1261,29 @@
       [[1, 'The farm looks great today.', 'Hôm nay nông trại đẹp quá.'], [0, 'Thanks to the kids. They work hard!', 'Nhờ các bé chăm chỉ đó!']]
     ]
   };
-  CHATS['friend|friend'] = [   // Phúc and Phong talk about making 3D things in Blender
-    [[0, 'Have you tried the new Blender yet?', '{X} thử bản Blender mới chưa?'], [1, 'Yes! The new lights look amazing.', 'Rồi! Ánh sáng mới đẹp lắm.']],
-    [[0, 'I modelled a little penguin last night.', 'Tối qua mình làm một chú chim cánh cụt nhỏ.'], [1, 'Low poly or high poly?', 'Low poly hay high poly?'], [0, 'Low poly. Only five hundred faces!', 'Low poly thôi, có năm trăm mặt!']],
-    [[0, 'My render took three hours!', 'Render của mình mất ba tiếng luôn!'], [1, 'Try Eevee. It is much faster.', 'Thử Eevee đi, nhanh hơn nhiều.'], [0, 'But Cycles looks more real.', 'Nhưng Cycles nhìn thật hơn.']],
-    [[0, 'How do you make it look smooth?', 'Làm sao cho bề mặt mịn vậy {x}?'], [1, 'Add a Subdivision Surface modifier.', 'Thêm modifier Subdivision Surface.'], [0, 'Then click Shade Smooth. Thanks!', 'Rồi bấm Shade Smooth. Cảm ơn nha!']],
-    [[0, 'Press Tab to go into Edit Mode.', 'Bấm Tab để vào Edit Mode.'], [1, 'And G to move, R to rotate, S to scale.', 'Còn G để di chuyển, R để xoay, S để đổi kích thước.']],
-    [[0, 'My UV map is a mess.', 'UV map của mình rối tung.'], [1, 'Mark the seams first, then unwrap it.', 'Đánh dấu seam trước rồi mới unwrap.']],
-    [[0, 'I am learning to rig a character.', 'Mình đang học rig nhân vật.'], [1, 'Bones and weight painting? That is hard!', 'Xương với weight paint hả? Khó đó!'], [0, 'Yes, but the animation is so much fun.', 'Ừ, nhưng làm hoạt hình vui lắm.']],
-    [[0, 'Let us make this farm in 3D!', 'Mình làm nông trại này bằng 3D đi!'], [1, 'Great idea! I will model the barn.', 'Ý hay! Mình làm cái chuồng.'], [0, 'And I will make the windmill.', 'Còn mình làm cối xay gió.']],
-    [[0, 'Do not forget to save your file!', 'Nhớ lưu file nha!'], [1, 'Blender crashed once and I lost everything.', 'Có lần Blender bị treo, mình mất hết luôn.']],
-    [[0, 'What is your favourite node?', 'Node {x} thích nhất là gì?'], [1, 'Noise Texture. It makes things look natural.', 'Noise Texture, làm gì cũng tự nhiên hơn.']],
-    [[0, 'This coffee is so good.', 'Cà phê này ngon ghê.'], [1, 'Coffee and Blender. A perfect day!', 'Cà phê với Blender, ngày hoàn hảo!']],
-    [[0, 'Should the grass be real 3D hair?', 'Cỏ có nên làm bằng hair 3D thật không?'], [1, 'Yes, but your computer may get very hot!', 'Được, nhưng máy sẽ nóng lắm đó!']]
+  CHATS['friend|friend'] = [   // Phúc and Phong talk about their farms and learning English
+    [[0, 'How many words did you learn today?', 'Hôm nay {x} học được bao nhiêu từ?'], [1, 'Twenty! Then I planted carrots.', 'Hai mươi từ! Xong mình đi trồng cà rốt.']],
+    [[0, 'My wheat is almost ready.', 'Lúa mì của mình sắp thu hoạch rồi.'], [1, 'Great! Let us bake some bread.', 'Tuyệt! Mình làm bánh mì đi.']],
+    [[0, 'Did you finish your review today?', 'Hôm nay {x} ôn bài chưa?'], [1, 'Yes! I got every word right.', 'Rồi! Mình đúng hết luôn.'], [0, 'Well done!', 'Giỏi quá!']],
+    [[0, 'What does "harvest" mean?', '"Harvest" nghĩa là gì vậy {x}?'], [1, 'It means picking the crops.', 'Nghĩa là thu hoạch đó.'], [0, 'Thanks! A new word for me.', 'Cảm ơn nha! Thêm một từ mới.']],
+    [[0, 'I want to open the next area.', 'Mình muốn mở khu tiếp theo.'], [1, 'Study the grammar first.', 'Vậy học ngữ pháp trước đi.'], [0, 'Then the quiz at the sign, then the School test!', 'Rồi làm bài kiểm tra nhỏ ở bảng gỗ, rồi thi ở Trường!']],
+    [[0, 'Do not forget to water your plants!', 'Nhớ tưới cây nha!'], [1, 'I forgot once and they wilted.', 'Có lần mình quên, cây héo hết.']],
+    [[0, 'My chickens laid three eggs today.', 'Hôm nay gà của mình đẻ ba quả trứng.'], [1, 'Eggs! Let us bake some cookies.', 'Trứng! Mình làm bánh quy đi.']],
+    [[0, 'Is it "a apple" or "an apple"?', 'Là "a apple" hay "an apple" vậy {x}?'], [1, '"An apple". Before a, e, i, o, u we say "an".', 'Là "an apple". Trước a, e, i, o, u thì dùng "an".']],
+    [[0, 'The market is busy today.', 'Hôm nay chợ phiên đông ghê.'], [1, 'I sold all my potatoes!', 'Mình bán hết khoai tây rồi!']],
+    [[0, 'Shall we go fishing later?', 'Lát nữa đi câu cá không {x}?'], [1, 'Sure! I need fish for soup.', 'Được! Mình cần cá để nấu canh.']],
+    [[0, 'This coffee is so good.', 'Cà phê này ngon ghê.'], [1, 'Coffee and new words. A perfect day!', 'Cà phê với từ mới, ngày hoàn hảo!']],
+    [[0, 'How do you say "hướng dương" in English?', '"Hướng dương" tiếng Anh nói sao {x}?'], [1, 'Sunflower! I grow them in my farm.', 'Sunflower! Mình có trồng trong nông trại đó.']]
   ];
   var CAFE3 = [
-    [[2, 'Hi! What are you two working on?', 'Chào! Hai bạn đang làm gì vậy?'], [0, 'A 3D model of this farm!', 'Mô hình 3D của nông trại này nè!'], [1, 'Look, the barn is almost done.', 'Nhìn nè, cái chuồng sắp xong rồi.'], [2, 'Wow, it looks real!', 'Wow, nhìn như thật luôn!']],
-    [[2, 'Can I try Blender too?', 'Cho thử Blender với được không?'], [1, 'Sure! Start with the default cube.', 'Được chứ! Bắt đầu với khối lập phương có sẵn nhé.'], [0, 'Then press Tab and have fun!', 'Rồi bấm Tab và chơi thôi!']],
+    [[2, 'Hi! What are you two talking about?', 'Chào! Hai bạn đang nói chuyện gì vậy?'], [0, 'Our farms! My carrots are growing fast.', 'Nông trại tụi mình nè! Cà rốt của mình lớn nhanh lắm.'], [1, 'And I learned fifty words this week.', 'Còn mình học được năm mươi từ tuần này.'], [2, 'Wonderful! Keep it up!', 'Tuyệt quá! Cố lên nhé!']],
+    [[2, 'Can you spell "coffee"?', 'Đánh vần chữ "coffee" được không?'], [1, 'C, O, double F, double E!', 'C, O, hai chữ F, hai chữ E!'], [2, 'Perfect!', 'Chính xác!']],
     [[0, 'Would you like a coffee?', 'Uống cà phê không?'], [2, 'Yes, please! Not too sweet.', 'Có chứ! Ít ngọt thôi nha.'], [1, 'One coffee, coming up!', 'Một ly cà phê, có ngay!']],
-    [[2, 'How long did this render take?', 'Cái này render mất bao lâu vậy?'], [0, 'Only ten minutes with Eevee.', 'Có mười phút với Eevee thôi.'], [2, 'That is faster than my lunch!', 'Còn nhanh hơn ăn trưa nữa!']],
-    [[2, 'Can you make a 3D penguin for my class?', 'Làm giúp một chú chim cánh cụt 3D cho lớp được không?'], [1, 'Of course! What colour scarf?', 'Được luôn! Khăn quàng màu gì?'], [2, 'Green, like Pollan!', 'Màu xanh lá, giống Pollan!']],
-    [[1, 'We need a voice for our 3D video.', 'Tụi mình cần giọng đọc cho video 3D.'], [2, 'I can read it in English!', 'Để mình đọc bằng tiếng Anh cho!'], [0, 'Perfect, thank you!', 'Tuyệt, cảm ơn nha!']],
-    [[2, 'What does "render" mean?', '"Render" nghĩa là gì vậy?'], [0, 'It turns the 3D scene into a picture.', 'Là biến cảnh 3D thành một bức ảnh.'], [2, 'Great. A new English word for my students!', 'Hay quá, thêm một từ tiếng Anh cho học sinh!']],
-    [[2, 'Can we use your 3D farm in our lessons?', 'Dùng nông trại 3D này trong bài học được không?'], [1, 'Yes! The kids can walk around in it.', 'Được chứ! Các bé có thể đi dạo trong đó.'], [0, 'And learn the English names of everything!', 'Và học tên tiếng Anh của mọi thứ!']]
+    [[2, 'Did you do your review today?', 'Hôm nay hai bạn ôn bài chưa?'], [0, 'Yes! Ten words this morning.', 'Rồi! Sáng nay mười từ.'], [2, 'Great. Review every day!', 'Giỏi lắm, ngày nào cũng ôn nhé!']],
+    [[2, 'What is your favourite English word?', 'Từ tiếng Anh hai bạn thích nhất là gì?'], [1, '"Watermelon"! It is long and sweet.', '"Watermelon"! Vừa dài vừa ngọt.'], [0, 'Mine is "sunflower".', 'Của mình là "sunflower".']],
+    [[2, 'How do you say "nông trại" in English?', '"Nông trại" tiếng Anh nói sao nhỉ?'], [0, '"Farm"!', '"Farm"!'], [2, 'Very good!', 'Giỏi lắm!']],
+    [[2, 'What does "delicious" mean?', '"Delicious" nghĩa là gì nhỉ?'], [0, 'It means very, very tasty!', 'Là ngon ơi là ngon đó!'], [2, 'Like this coffee!', 'Giống ly cà phê này!']],
+    [[1, 'Are we ready for the School test?', 'Tụi mình làm bài kiểm tra ở Trường được chưa?'], [2, 'Learn your words and grammar first.', 'Học đủ từ và ngữ pháp trước đã nhé.'], [0, 'Then pass the quiz at the sign!', 'Rồi qua bài kiểm tra nhỏ ở bảng gỗ nữa!']]
   ];
   var CAFE_BYE = [[2, 'Time to go back to class. See you!', 'Tới giờ vào lớp rồi, gặp lại sau nhé!'], [0, 'Bye! Come back for coffee!', 'Tạm biệt! Lát ghé uống cà phê nha!'], [1, 'See you later!', 'Hẹn gặp lại!']];
   /* Mr Duy and Mr Minh sometimes walk over to the café and join in (Mr Duy more often); one visitor at a time */
@@ -1330,7 +1343,7 @@
     var p = staffSpot(n); n.x = p.x; n.y = p.y; n.goal = p; staffAll.push(n);
     return n;
   });
-  /* Phúc and Phong: they sit at the café table drinking coffee and chat about Blender. They never walk. */
+  /* Phúc and Phong: they sit at the café table drinking coffee and chat about their farms and English. They never walk. */
   if (A.cafe && A.makeSitter) [
     { vi: 'Phúc', en: 'Phúc', kind: 'friend', look: { skin: SKIN[0], hair: BLACK, style: 'short', big: true, shirt: '#3B6FB6', bottom: '#2E2E3A' }, dx: -16, dir: 'right' },
     { vi: 'Phong', en: 'Phong', kind: 'friend', look: { skin: SKIN[1], hair: DARK, style: 'short', shirt: '#E8833A', shirtD: '#C46A28', bottom: '#3A4150' }, dx: 16, dir: 'left' }
@@ -1754,7 +1767,7 @@
     return best;
   }
   function describe(it) {
-    if (!it) return { label: joyOnly ? t('hintTouch') : t('hintKeys'), idle: true };
+    if (!it) return { label: joyOnly ? t('hintTouch') : t('hintKeys'), idle: true, hint: true };
     if (it.type === 'npc') return talkWait(it.n) > 0 ? { label: t('aTalk'), sub: staffName(it.n) + ' · ' + Math.ceil(talkWait(it.n)) + 's', idle: true } : { label: t('aTalk'), sub: staffName(it.n) };
     if (it.type === 'guide') return { label: t('aGuide'), sub: SG.posts[it.i].st.map(function (k) { return STREETS[k].en; }).join(' · ') };
     if (it.type === 'street') return { label: t('aStreet'), sub: STREETS[it.st].en };
@@ -3200,6 +3213,8 @@
     }
     if ((e.code === 'KeyE' || ((e.code === 'Space' || e.code === 'Enter') && onMap)) && (onMap || e.code === 'KeyE')) { e.preventDefault(); act(near); return; }
     if (e.code === 'KeyM') setOverview(!overview);
+    var dg = /^(Digit|Numpad)([1-9])$/.exec(e.code);
+    if (dg && dk() && mode === 'play' && hotSlots.length) { e.preventDefault(); var sl = hotSlots[+dg[2] - 1]; sl.classList.add('hit'); setTimeout(function () { sl.classList.remove('hit'); }, 160); sl.click(); }
   });
   window.addEventListener('keyup', function (e) { keys[e.code] = false; });
   window.addEventListener('blur', function () { resetInput(); });
@@ -3214,11 +3229,12 @@
     meBtn = h('button', { type: 'button', 'class': 'pinfo', onclick: function () { if (mode === 'play') openLevel(); } });
     perkBtn = h('button', { type: 'button', 'class': 'perk-b', onclick: function () { if (mode === 'play') openPerk(); } }); perkBtn.hidden = true;
     clockEl = h('span', { 'class': 'pill clock', role: 'img', html: ICON.sun }); lastSky = '';
-    hudCoinsEl = h('span', { 'class': 'pill', title: t('coins'), html: ICON.coin + '<b>0</b><span class="visually-hidden"> ' + t('coins') + '</span>' });
-    hudWordsEl = h('span', { 'class': 'pill words', title: t('words'), html: ICON.bookC + '<b>0</b><span class="visually-hidden"> ' + t('words') + '</span>' });
-    hudStreakEl = h('span', { 'class': 'pill streak', title: t('streak'), html: ICON.flame + '<b>0</b><span class="visually-hidden"> ' + t('streak') + '</span>' });
-    var setBtn = h('button', { type: 'button', 'class': 'pill set-b', 'aria-label': t('bSet'), title: t('bSet'), html: ICON.gear, onclick: function () { openSettings(); } });
-    var tl = h('div', { 'class': 'hud hud-tl' }, [h('div', { 'class': 'pme' }, [lvStar, perkBtn, meBtn]), clockEl, setBtn, h('i', { 'class': 'brk', 'aria-hidden': 'true' }), hudCoinsEl, hudWordsEl, hudStreakEl]);
+    hudCoinsEl = h('span', { 'class': 'pill', 'data-tip': 'coins', html: ICON.coin + '<b>0</b><span class="visually-hidden"> ' + t('coins') + '</span>' });
+    hudWordsEl = h('span', { 'class': 'pill words', 'data-tip': 'words', html: ICON.bookC + '<b>0</b><span class="visually-hidden"> ' + t('words') + '</span>' });
+    hudStreakEl = h('span', { 'class': 'pill streak', 'data-tip': 'streak', html: ICON.flame + '<b>0</b><span class="visually-hidden"> ' + t('streak') + '</span>' });
+    var setBtn = h('button', { type: 'button', 'class': 'pill set-b', 'aria-label': t('bSet'), 'data-tip': 'set', html: ICON.gear, onclick: function () { openSettings(); } });
+    pmeEl = h('div', { 'class': 'pme', 'data-tip': 'lv' }, [lvStar, perkBtn, meBtn]); brkEl = h('i', { 'class': 'brk', 'aria-hidden': 'true' }); setBtnEl = setBtn; clockEl.setAttribute('data-tip', 'clock');
+    var tl = h('div', { 'class': 'hud hud-tl' }, [pmeEl, clockEl, setBtn, brkEl, hudCoinsEl, hudWordsEl, hudStreakEl]);
     langBtn = h('button', { type: 'button', 'class': 'pill lang', 'aria-label': t('langAria'), onclick: function () { setLang(lang === 'en' ? 'vi' : 'en'); },
       html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>VN</span><span' + (lang === 'en' ? ' class="on"' : '') + '>EN</span>' });
     mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false'); mapBtn.classList.add('map-b');
@@ -3254,13 +3270,122 @@
     visitBar = h('div', { 'class': 'visit-bar', hidden: true });
     toastEl = h('div', { 'class': 'toast', role: 'status', 'aria-live': 'polite', hidden: true, onclick: function () { endToast(); } });
     saveNoteEl = h('p', { 'class': 'note-err', role: 'status', hidden: true, text: t('saveErr') });
-    hudEls = [tl, tr, br];
+    buildDesk();
+    hudEls = [tl, tr, br, dTR, dBar];
     topbarEl = h('div', { 'class': 'topbar', 'aria-hidden': 'true', hidden: true }); sideEl = h('div', { 'class': 'sidestrip', 'aria-hidden': 'true', hidden: true });
-    if (window.ResizeObserver) { var ro1 = new ResizeObserver(layoutBars); ro1.observe(tl); ro1.observe(tr); }
-    [topbarEl, sideEl, tl, tr, br, joyEl, questBtn, dirEl, visitBar, toastEl, saveNoteEl, menuEl, joyHintEl, overlay].forEach(function (el) { game.appendChild(el); });
+    if (window.ResizeObserver) { var ro1 = new ResizeObserver(layoutBars); ro1.observe(tl); ro1.observe(tr); ro1.observe(dTR); ro1.observe(dBar); }
+    [topbarEl, sideEl, tl, tr, br, dTR, dBar, joyEl, questBtn, dirEl, visitBar, toastEl, saveNoteEl, menuEl, joyHintEl, keyHintEl, tipEl, overlay].forEach(function (el) { game.appendChild(el); });
+    placeHud(); dkMQ.addEventListener('change', function () { placeHud(); hideTip(); if (lastAct) setAct(lastAct); layoutBars(); });
+    tipWire();
     game.addEventListener('pointerdown', function (e) { if (!menuEl.hidden && !menuEl.contains(e.target) && !menuBtn.contains(e.target)) toggleMenu(false); });
     showHud(false);
   }
+
+  /* ---------- computers (1024px and wider): the player card top left, the counters and the gear top right, one hotbar along the bottom ---------- */
+  var dkMQ = window.matchMedia('(min-width: 1024px)'), dTR = null, dBar = null, hotSlots = [], keyHintEl = null, keyHintT = 0, tipEl = null, tipOn = null, pmeEl = null, brkEl = null, setBtnEl = null, lastAct = null;
+  function dk() { return dkMQ.matches; }
+  function pickL(vi, en) { return lang === 'en' ? en : vi; }
+  var TIPS = {
+    lv: function () { return [pickL('Cấp độ', 'Level'), pickL('Chơi và học để nhận điểm kinh nghiệm (XP). Đầy thanh là lên cấp và mở thêm cây trồng, thú nuôi, đồ mới.', 'Play and learn to earn XP. Fill the bar to level up and unlock new crops, animals and items.')]; },
+    clock: function () { return isNight() ? [pickL('Ban đêm', 'Night'), pickL('Shop Hạt Giống đóng cửa đến sáng. Về nhà ngủ để sang ngày mới.', 'The Seed Shop is closed until morning. Sleep at home to start a new day.')] : [pickL('Ban ngày', 'Daytime'), pickL('Các cửa hàng đang mở cửa.', 'The shops are open.')]; },
+    coins: function () { return [pickL('Xu', 'Coins'), pickL('Tiền trong nông trại. Bán nông sản, món ăn và làm nhiệm vụ để có xu; dùng xu mua hạt giống, thú nuôi, trang phục.', 'Farm money. Sell crops and dishes and finish quests to earn coins; spend them on seeds, animals and costumes.')]; },
+    words: function () { return [pickL('Từ đã học', 'Words learnt'), pickL('Tổng số từ bạn đã học trong nông trại.', 'How many words you have learnt on the farm.')]; },
+    streak: function () { return [pickL('Chuỗi ngày', 'Day streak'), pickL('Số ngày liên tiếp bạn làm xong bài Ôn tập hôm nay. Bỏ một ngày là chuỗi về 0.', 'Days in a row you finished Today\u2019s review. Miss a day and it goes back to 0.')]; },
+    set: function () { return [pickL('Cài đặt', 'Settings'), pickL('Ngôn ngữ VN/EN, toàn màn hình, âm thanh, hướng dẫn điều khiển và báo cáo.', 'VN/EN language, full screen, sound, controls and the report.')]; },
+    quest: function () { return [pickL('Nhiệm vụ', 'Quests'), pickL('Việc cần làm hôm nay. Làm xong để nhận xu.', 'Today\u2019s jobs. Finish them to earn coins.')]; },
+    review: function () { return [pickL('Ôn tập', 'Review'), pickL('Ôn các từ đến hạn để nhớ lâu và giữ chuỗi ngày.', 'Practise the words that are due so you remember them and keep your streak.')]; },
+    gram: function () { return [pickL('Ngữ pháp', 'Grammar'), pickL('Các bài ngữ pháp của khu bạn đang học.', 'The grammar topics for the area you are learning.')]; },
+    book: function () { return [pickL('Sổ từ', 'Word book'), pickL('Xem các từ đã học và từ mới của từng khu.', 'See the words you have learnt and the new ones in each area.')]; },
+    shop: function () { return [pickL('Shop Hạt Giống', 'Seed Shop'), pickL('Mua hạt giống bỏ vào túi. Muốn bán nông sản thì đi tới Shop.', 'Buy seeds for your bag. Walk to the shop to sell your crops.')]; },
+    market: function () { return [pickL('Chợ Phiên', 'Market'), pickL('Mua và bán nông sản, món ăn với các bạn khác.', 'Buy and sell crops and dishes with other players.')]; },
+    post: function () { return [pickL('Bưu điện', 'Post office'), pickL('Thư và quà gửi cho bạn.', 'Letters and gifts sent to you.')]; },
+    rank: function () { return [pickL('Bảng xếp hạng', 'Ranking'), pickL('So sánh nông trại của bạn với các bạn khác.', 'Compare your farm with other players.')]; },
+    perk: function () { return [pickL('Sức mạnh trang phục', 'Costume perk'), skinPerkText(skinOf(farm))]; },
+    bag: function () { return [pickL('Túi đồ', 'Bag'), pickL('Hạt giống, nông sản và món ăn bạn đang có.', 'The seeds, crops and dishes you have.')]; }
+  };
+  function buildDesk() {
+    dTR = h('div', { 'class': 'hud hud-dtr' });
+    var SLOT = [
+      ['quest', ICON.quest, pickL('Nhiệm vụ', 'Quests'), function () { openQuests(); }],
+      ['review', ICON.can, t('bReview'), function () { reviewBtn.click(); }],
+      ['gram', ICON.grammar, t('bGram'), function () { openGrammar(); }],
+      ['book', ICON.book, t('bBook'), function () { openBook(littleNow() ? -1 : currentArea()); }],
+      ['shop', ICON.sprout, 'Shop', function () { var n = nearest(); openShop(!!(n && n.type === 'shop')); }],
+      ['market', ICON.basket, pickL('Chợ Phiên', 'Market'), function () { openMarket(); }],
+      ['post', ICON.mail, pickL('Bưu điện', 'Post'), function () { openPost(); }],
+      ['rank', ICON.trophy, pickL('Xếp hạng', 'Ranking'), function () { openBoard('rank'); }],
+      ['bag', ICON.bag, t('bBag'), function () { openBag(); }]
+    ];
+    hotSlots = SLOT.map(function (s, i) {
+      var b = h('button', { type: 'button', 'class': 'hb-slot hb-' + s[0], 'data-tip': s[0], 'data-key': String(i + 1), 'aria-keyshortcuts': String(i + 1), 'aria-label': TIPS[s[0]]()[0] + ' (' + t('tipKey', { n: i + 1 }) + ')',
+        html: '<kbd class="hb-key" aria-hidden="true">' + (i + 1) + '</kbd>' + s[1] + '<span class="hb-l">' + s[2] + '</span>',
+        onclick: function () { if (mode !== 'play' || busy()) return; hideTip(); s[3](); } });
+      b.appendChild(h('b', { 'class': 'badge', hidden: true }));
+      return b;
+    });
+    dBar = h('div', { 'class': 'hud hud-dbar' }, [h('div', { 'class': 'hotbar', role: 'toolbar', 'aria-label': pickL('Nút nhanh', 'Quick buttons') }, hotSlots)]);
+    function kb(k) { return '<kbd>' + k + '</kbd>'; }
+    keyHintEl = h('div', { 'class': 'key-hint', role: 'note', hidden: true, onclick: function () { hideKeyHint(); },
+      html: '<span>' + kb('\u2191') + kb('\u2193') + kb('\u2190') + kb('\u2192') + ' ' + t('keysOr') + ' ' + kb('W') + kb('A') + kb('S') + kb('D') + ' ' + t('keysWalk') + '</span><i aria-hidden="true">\u00b7</i><span>' + kb('E') + ' ' + t('keysAct') + '</span><i aria-hidden="true">\u00b7</i><span>' + kb('1') + '\u2013' + kb('9') + ' ' + t('keysSlots') + '</span><i aria-hidden="true">\u00b7</i><span>' + kb('M') + ' ' + t('keysMap') + '</span>' });
+    tipEl = h('div', { 'class': 'px-tip', role: 'tooltip', id: 'px-tip', hidden: true });
+    setInterval(syncBar, 1000);
+  }
+  function placeHud() {   // the same buttons move between the phone layout and the computer layout
+    if (!dTR || !pmeEl) return;
+    var tl = hudEls[0], br = hudEls[2];
+    if (dk()) {
+      [hudCoinsEl, hudWordsEl, hudStreakEl, setBtnEl].forEach(function (el) { dTR.appendChild(el); });
+      dBar.appendChild(actBtn);
+    } else {
+      [pmeEl, clockEl, setBtnEl, brkEl, hudCoinsEl, hudWordsEl, hudStreakEl].forEach(function (el) { tl.appendChild(el); });
+      br.appendChild(actBtn);
+      hideKeyHint(true);
+    }
+  }
+  function syncBar() {
+    if (!hotSlots.length || !farm || mode !== 'play') return;
+    function badge(k, n, txt) { var b = hotSlots[k].querySelector('.badge'); b.hidden = !n; if (n) b.textContent = txt || (n > 99 ? '99+' : String(n)); }
+    badge(1, !reviewBadge.hidden, reviewBadge.textContent);
+    hotSlots[1].classList.toggle('dim', reviewBtn.classList.contains('dim'));
+    badge(8, bagBadge && !bagBadge.hidden, bagBadge && bagBadge.textContent);
+    badge(0, qReady()); badge(6, mailNew());
+  }
+  function showKeyHint(force) {   // the first time on a computer: which keys to press (fades after 5 seconds)
+    if (!keyHintEl || !dk() || mode !== 'play') return;
+    if (!force) { try { if (localStorage.getItem('pollan-keyhint')) return; } catch (e) {} if (busy()) return; }
+    try { localStorage.setItem('pollan-keyhint', '1'); } catch (e) {}
+    clearTimeout(keyHintT); keyHintEl.classList.remove('out'); keyHintEl.hidden = false;
+    keyHintT = setTimeout(function () { hideKeyHint(); }, 5000);
+  }
+  function hideKeyHint(now) {
+    if (!keyHintEl || keyHintEl.hidden) return;
+    clearTimeout(keyHintT);
+    if (now) { keyHintEl.hidden = true; return; }
+    keyHintEl.classList.add('out'); keyHintT = setTimeout(function () { keyHintEl.hidden = true; keyHintEl.classList.remove('out'); }, 650);
+  }
+  /* pixel tooltips on the computer HUD: what each icon and counter is */
+  function tipWire() {
+    function find(e) { var el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null; return el && game.contains(el) && TIPS[el.getAttribute('data-tip')] ? el : null; }
+    game.addEventListener('pointerover', function (e) { if (e.pointerType !== 'mouse' || !dk()) return; var el = find(e); if (el) showTip(el); else hideTip(); });
+    game.addEventListener('pointerout', function (e) { var el = find(e); if (el && !el.contains(e.relatedTarget)) hideTip(); });
+    game.addEventListener('focusin', function (e) { if (!dk()) return; var el = find(e); if (el && doc.body.classList.contains('kb')) showTip(el); });
+    game.addEventListener('focusout', hideTip);
+    game.addEventListener('pointerdown', hideTip);
+  }
+  function showTip(el) {
+    if (!tipEl || busy() || el.offsetParent === null) return;
+    var tx = TIPS[el.getAttribute('data-tip')](), key = el.getAttribute('data-key');
+    tipEl.textContent = '';
+    tipEl.appendChild(h('b', { text: tx[0] })); tipEl.appendChild(h('span', { text: tx[1] }));
+    if (key) tipEl.appendChild(h('kbd', { text: t('tipKey', { n: key }) }));
+    tipEl.hidden = false; tipOn = el; el.setAttribute('aria-describedby', 'px-tip');
+    var g = game.getBoundingClientRect(), r = el.getBoundingClientRect(), w = tipEl.offsetWidth, ht = tipEl.offsetHeight;
+    var x = Math.max(8, Math.min(g.width - w - 8, r.left - g.left + r.width / 2 - w / 2));
+    var below = r.top + r.height / 2 < g.top + g.height / 2, y = below ? r.bottom - g.top + 12 : r.top - g.top - ht - 12;
+    tipEl.style.left = Math.round(x) + 'px'; tipEl.style.top = Math.round(y) + 'px';
+    tipEl.classList.toggle('up', !below);
+  }
+  function hideTip() { if (!tipEl || tipEl.hidden) return; tipEl.hidden = true; if (tipOn) tipOn.removeAttribute('aria-describedby'); tipOn = null; }
   function toggleMenu(on) {
     if (on == null) on = menuEl.hidden;
     menuEl.hidden = !on; menuBtn.setAttribute('aria-expanded', String(on));
@@ -3304,6 +3429,7 @@
     showJoyHint();
   });
   function showJoyHint() {
+    showKeyHint();
     if (!joyOnly) return;
     try { if (localStorage.getItem('pollan-joyhint')) return; } catch (e) {}
     joyHintEl.hidden = false; setTimeout(hideJoyHint, 9000);
@@ -3377,8 +3503,12 @@
   var topbarEl = null, sideEl = null;
   function layoutBars() {   // how tall the top bar is, and how wide the side strip (computers and tablets), so the map starts below and beside them
     if (!hudEls || !hudEls[0] || !topbarEl) return;
-    var on = !hudEls[0].hidden, bh = 0, sw = 0;
-    if (on) {
+    var on = !hudEls[0].hidden, bh = 0, sw = 0, bb = 0;
+    if (on && dk() && dTR) {
+      var g0 = game.getBoundingClientRect();
+      bh = Math.round(Math.max(hudEls[0].getBoundingClientRect().bottom, dTR.getBoundingClientRect().bottom) - g0.top + 7);
+      bb = Math.round(dBar.offsetHeight);
+    } else if (on) {
       var g = game.getBoundingClientRect(), tlr = hudEls[0].getBoundingClientRect(), tr = hudEls[1], kids = tr ? [].filter.call(tr.children, function (el) { return el.offsetParent !== null; }) : [];
       bh = tlr.bottom - g.top;
       if (kids.length) { bh = Math.max(bh, kids[0].getBoundingClientRect().bottom - g.top); if (kids.length > 1) sw = g.right - tr.getBoundingClientRect().left + 8; }
@@ -3387,16 +3517,18 @@
     var ob = game.style.getPropertyValue('--barh'), os = game.style.getPropertyValue('--strip');
     if (ob !== bh + 'px') game.style.setProperty('--barh', bh + 'px');
     if (os !== Math.round(sw) + 'px') game.style.setProperty('--strip', Math.round(sw) + 'px');
+    if (game.style.getPropertyValue('--botbar') !== bb + 'px') game.style.setProperty('--botbar', bb + 'px');
     topbarEl.hidden = !on; sideEl.hidden = !sw;
     if (typeof placeSlot === 'function') placeSlot();
   }
-  function showHud(on) { doc.body.classList.toggle('farm-on', !!on); hudEls.forEach(function (el) { el.hidden = !on; }); setTimeout(layoutBars, 0); joyEl.hidden = !on || !joyOnly; if (!on) { questBtn.hidden = true; if (menuEl) toggleMenu(false); if (joyHintEl) joyHintEl.hidden = true; } }   // joystick on phones and tablets only, never on a computer
+  function showHud(on) { doc.body.classList.toggle('farm-on', !!on); hudEls.forEach(function (el) { el.hidden = !on; }); setTimeout(layoutBars, 0); joyEl.hidden = !on || !joyOnly; if (!on) { questBtn.hidden = true; if (menuEl) toggleMenu(false); if (joyHintEl) joyHintEl.hidden = true; hideKeyHint(true); hideTip(); } else setTimeout(function () { showKeyHint(); }, 900); }   // joystick on phones and tablets only, never on a computer
   function setAct(d) {
     actBtn.textContent = '';
     actBtn.appendChild(doc.createTextNode(d.label));
     if (d.sub) actBtn.appendChild(h('small', { text: d.sub }));
     actBtn.classList.toggle('idle', !!d.idle);
-    actBtn.hidden = !!d.idle && joyOnly && !hudEls[2].hidden;   // the joystick already says how to move
+    lastAct = d;
+    actBtn.hidden = (!!d.idle && joyOnly && !hudEls[2].hidden) || (dk() && !!d.hint);   // the joystick already says how to move; on a computer the keys hint shows once instead
   }
   var perkBtn = null;
   function updPerk() {
@@ -3404,7 +3536,7 @@
     var k = farm ? skinOf(farm) : SKINS[0];
     perkBtn.hidden = !k.perk || mode !== 'play';
     if (perkBtn.hidden) return;
-    pxText(perkBtn, k.ic); perkBtn.setAttribute('aria-label', t('pkAria', { p: skinPerkText(k) })); perkBtn.title = skinPerkText(k);
+    pxText(perkBtn, k.ic); perkBtn.setAttribute('aria-label', t('pkAria', { p: skinPerkText(k) })); perkBtn.removeAttribute('title'); perkBtn.setAttribute('data-tip', 'perk');
   }
   function openPerk() {
     var k = skinOf(farm);
@@ -4062,7 +4194,7 @@
     hudStreakEl.querySelector('b').textContent = String(liveStreak());
     var d = dueAll().length, todo = totalLearned() > 0 && !dailyDone();
     reviewBadge.textContent = d > 99 ? '99+' : d ? String(d) : '!'; reviewBadge.hidden = !d && !todo; reviewBtn.classList.toggle('dim', !totalLearned()); reviewBtn.setAttribute('aria-disabled', String(!totalLearned()));
-    updBag();
+    updBag(); syncBar();
     refreshQuest();
   }
 
@@ -4808,6 +4940,7 @@
         quick(isFull() ? ICON.shrink : ICON.expand, isFull() ? t('setFullOff') : t('bFull'), function () { setFull(!isFull()); }),
         mode === 'play' ? quick(ICON.grammar, t('bGram'), function () { openGrammar(); }) : null,
         quick(ICON.report, t('bReport'), openReport),
+        dk() && mode === 'play' ? quick(ICON.compass, t('keysT'), function () { showKeyHint(true); }) : null,
         quick(ICON.menu, t('siteMenu'), function () { if (isFull()) setFull(false); var tg = doc.querySelector('.site-header .menu-toggle'); if (tg) setTimeout(function () { tg.click(); }, 60); })]));
       if (farm && mode === 'play') body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%;margin:0 0 .8rem', text: '{@shirt} ' + t('skWardT'), onclick: openWardrobe }));
       // the voice's volume, with a button to hear it
