@@ -954,6 +954,24 @@
       '.kkkkkkkkkkkkkk.',
       _, _, _
     ],
+    coffee: [
+      '.....k..k.......',
+      '....k..k........',
+      '.....k..k.......',
+      '....k..k........',
+      _,
+      '..kkkkkkkkkk....',
+      '..kNNnnnnnnk....',
+      '..kcccccccckkk..',
+      '..kwcccccccck.k.',
+      '..kwccccccczk.k.',
+      '..kcccccccczkkk.',
+      '...kcccccczk....',
+      '...kcccccczk....',
+      '.kkkkkkkkkkkkk..',
+      '.kzzzzzzzzzzsk..',
+      '..kkkkkkkkkkk...'
+    ],
     drop: [
       _,
       '.......kk.......',

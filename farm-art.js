@@ -292,6 +292,44 @@
     R(g, 25, 18, 1, 1, '#E6E6E6'); R(g, 26, 17, 1, 1, '#E6E6E6');   // a little steam
     return c;
   }
+  function brosCafe() {   // Bois Café: Phúc and Phong's own coffee shop. Warm lights, a VIP door, a cup on the sign
+    var c = cv(72, 60), g = c.getContext('2d'), W = '#7A4A2B', WD = '#6A3E23', WL = '#94603A', K = '#2E1E14', CR = '#F6EBD3', CF = '#8A5A36', GL = '#FFE3A0', GD = '#F2C66E';
+    R(g, 24, 0, 24, 1, '#3B3F46'); R(g, 24, 0, 2, 11, '#3B3F46'); R(g, 46, 0, 2, 11, '#3B3F46');   // iron frame on the roof
+    R(g, 29, 1, 1, 2, '#7D838C'); R(g, 42, 1, 1, 2, '#7D838C');                                        // chains
+    R(g, 26, 3, 20, 9, K); R(g, 27, 4, 18, 7, CR);                                                       // the sign: a cup of coffee
+    R(g, 32, 6, 7, 4, '#FFFFFF'); R(g, 32, 6, 7, 1, CF); R(g, 39, 7, 2, 1, '#FFFFFF'); R(g, 40, 7, 1, 2, '#FFFFFF'); R(g, 33, 10, 5, 1, '#D7DDE3');
+    R(g, 31, 10, 9, 1, '#C9B79A'); R(g, 34, 4, 1, 1, '#B9A88C'); R(g, 36, 5, 1, 1, '#B9A88C');
+    R(g, 4, 14, 64, 44, W);                                                                             // walls: dark wooden planks
+    for (var x = 8; x < 68; x += 5) R(g, x, 14, 1, 44, WD);
+    R(g, 4, 14, 1, 44, WL); R(g, 4, 55, 64, 3, '#5A341D');
+    R(g, 1, 10, 70, 4, K); R(g, 1, 10, 70, 1, '#4A3426'); R(g, 1, 13, 70, 1, '#1E130C');                // roof edge
+    R(g, 2, 14, 68, 3, '#5A3A26'); R(g, 2, 16, 68, 1, K);                                                // the striped awning, cream and coffee
+    for (var i = 0; i < 9; i++) { var col = i % 2 ? CR : '#2F7A55'; R(g, 2 + i * 8, 17, i === 8 ? 4 : 8, 7, col); circ(g, 6 + i * 8, 24, 3, col); R(g, 2 + i * 8, 17, i === 8 ? 4 : 8, 1, i % 2 ? '#FFFFFF' : '#4E9A72'); }
+    for (x = 7; x < 66; x += 6) { R(g, x, 27, 1, 1, '#FFE58A'); R(g, x + 3, 28, 1, 1, '#FFC531'); }       // a string of little lights
+    [6, 47].forEach(function (wx) {                                                                     // two big warm windows
+      R(g, wx, 31, 19, 21, K); R(g, wx + 2, 33, 15, 18, GL); R(g, wx + 2, 46, 15, 5, GD);
+      R(g, wx + 3, 34, 1, 3, '#FFFFFF'); R(g, wx + 4, 34, 1, 1, '#FFFFFF'); R(g, wx + 9, 33, 1, 18, K);
+      R(g, wx - 1, 52, 21, 2, WL); R(g, wx - 1, 53, 21, 1, '#5A341D');
+    });
+    // left window: the coffee machine and two cups on the counter
+    R(g, 10, 38, 7, 7, '#9AA3AD'); R(g, 10, 38, 7, 1, '#D7DDE3'); R(g, 12, 45, 3, 1, '#6B7480'); R(g, 13, 40, 1, 1, '#E2483D');
+    R(g, 8, 46, 15, 1, '#8E5E38'); R(g, 18, 43, 3, 3, '#FFFFFF'); R(g, 18, 43, 3, 1, CF); R(g, 21, 44, 1, 1, '#FFFFFF');
+    R(g, 13, 46, 3, 2, '#FFFFFF');
+    // right window: a shelf of coffee-bean jars and a little plant
+    R(g, 49, 41, 7, 1, '#8E5E38'); R(g, 58, 41, 7, 1, '#8E5E38');
+    [[50, '#6B3F22'], [53, '#8A5A36'], [59, '#6B3F22'], [62, '#A8744A']].forEach(function (q) { R(g, q[0], 37, 2, 4, '#E9F4FF'); R(g, q[0], 38, 2, 3, q[1]); R(g, q[0], 36, 2, 1, '#C9A06A'); });
+    R(g, 52, 47, 3, 4, '#C98B5B'); R(g, 51, 44, 2, 3, '#3FA34D'); R(g, 53, 43, 2, 4, '#2E8B3E'); R(g, 55, 45, 1, 2, '#3FA34D');
+    R(g, 60, 48, 4, 3, '#FFFFFF'); R(g, 60, 48, 4, 1, CF);
+    // the door in the middle: dark green, with a red VIP sign (only the bois go in)
+    R(g, 28, 30, 16, 28, K); R(g, 30, 32, 12, 26, '#2F5D46'); R(g, 31, 33, 10, 8, '#244A38'); R(g, 32, 34, 8, 6, GL); R(g, 33, 35, 1, 2, '#FFFFFF');
+    R(g, 31, 43, 10, 7, '#B4232C'); R(g, 31, 43, 10, 1, '#E0565E'); R(g, 31, 49, 10, 1, '#7E1A20');
+    ['V.V.I.PP.', 'V.V.I.P.P', 'V.V.I.PP.', '.V..I.P..'].forEach(function (row, ry) { for (var rx = 0; rx < row.length; rx++) if (row[rx] !== '.') R(g, 32 + rx, 44 + ry, 1, 1, '#FFC531'); });
+    R(g, 39, 52, 2, 2, '#FFC531');
+    R(g, 26, 57, 20, 3, '#8E7A68'); R(g, 26, 57, 20, 1, '#B3A08C');                                      // door step
+    R(g, 0, 50, 4, 8, '#C98B5B'); R(g, 0, 50, 4, 1, '#E3B98A'); circ(g, 2, 47, 3, '#2E8B3E'); R(g, 1, 45, 2, 2, '#62BE5E');   // potted plants
+    R(g, 68, 50, 4, 8, '#C98B5B'); R(g, 68, 50, 4, 1, '#E3B98A'); circ(g, 70, 47, 3, '#2E8B3E'); R(g, 69, 45, 2, 2, '#62BE5E');
+    return c;
+  }
   function drawPerson(c, frames, x, y, dir, f) {
     oval(c, x, y - 1, 6, 2, 'rgba(0,0,0,.2)');
     c.drawImage((frames[dir] || frames.down)[f ? 1 : 0], x - 8, y - 24);   // x, y come snapped to screen pixels
@@ -1112,7 +1150,7 @@
     return c;
   });
 
-  var PROPS = { round: treeRound(), apple: treeRound('#E0412F'), orange: treeRound('#F28C28'), pine: treePine(), bush: bush(), bushF: bush('#FF6B8A'), bushY: bush('#FFD84D'), stall: stall(), market: marketStall(), rock: rock(true), rockS: rock(false), log: log(), stump: stump(), hay: hay(), crate: crate(), barrel: barrel(), wheelbarrow: wheelbarrow(), scarecrow: scarecrow(), mailbox: mailbox(), woodpile: woodpile(), bench: bench(), picnic: picnic(), stoneWell: stoneWell(), house: house(), barn: barn(), shop: shop(), board: board(), sign: signpost(), lamp: lamp(), well: well(), restaurant: restaurant(), mill: mill(), costume: costumeShop() };
+  var PROPS = { round: treeRound(), apple: treeRound('#E0412F'), orange: treeRound('#F28C28'), pine: treePine(), bush: bush(), bushF: bush('#FF6B8A'), bushY: bush('#FFD84D'), stall: stall(), market: marketStall(), rock: rock(true), rockS: rock(false), log: log(), stump: stump(), hay: hay(), crate: crate(), barrel: barrel(), wheelbarrow: wheelbarrow(), scarecrow: scarecrow(), mailbox: mailbox(), woodpile: woodpile(), bench: bench(), picnic: picnic(), stoneWell: stoneWell(), house: house(), barn: barn(), shop: shop(), board: board(), sign: signpost(), lamp: lamp(), well: well(), restaurant: restaurant(), mill: mill(), costume: costumeShop(), bros: brosCafe() };
   PROPS.petShop = petShop(); PROPS.school = school(); PROPS.library = library(); PROPS.postOffice = postOffice(); PROPS.questBoard = questBoard(); PROPS.stage = stage();
   PROPS.photo = photoArch('plain'); PROPS.photoXmas = photoArch('xmas'); PROPS.photoTet = photoArch('tet'); PROPS.fishSpot = fishSpot();
   PROPS.gateTeal = lockGate('#26B5A0'); PROPS.gatePink = lockGate('#F28AB8'); PROPS.gateGreen = lockGate('#3FA34D'); PROPS.gateBlue = lockGate('#4FA3FF'); PROPS.gatePurple = lockGate('#9B6BD6'); PROPS.gateOrange = lockGate('#FF8A3D'); PROPS.gateRed = lockGate('#E2483D'); PROPS.gateYellow = lockGate('#FFC531');
@@ -1165,6 +1203,8 @@
     market: { x: 31 * T + 4, y: RS0 - 72, w: 76, h: 60 },
     costume: { x: 36 * T + 12, y: RS0 - 72, w: 68, h: 60 },
     pets: { x: 41 * T + 8, y: RS0 - 72, w: 68, h: 60 },
+    // Farm Road: Bois Café, next to Phúc and Phong's table
+    bros: { x: 39 * T + 6, y: 17 * T + 6, w: 72, h: 58 },
     // the animals: the barn and one big pasture
     barn: { x: 46 * T + 8, y: RM - 92, w: 84, h: 80 },
     pen: { x: 53 * T, y: 18 * T, w: 8 * T + 8, h: 19 * T + 8 },
@@ -1197,6 +1237,7 @@
   var RS = SPOTS.restaurant; mark(blocked, RS.x + 6, RS.y + 30, RS.w - 12, RS.h - 34);
   var FS = SPOTS.stall; mark(blocked, FS.x + 2, FS.y + 32, FS.w - 4, FS.h - 34);
   var CS = SPOTS.costume; mark(blocked, CS.x + 4, CS.y + 34, CS.w - 8, CS.h - 36);
+  var BR = SPOTS.bros; mark(blocked, BR.x + 4, BR.y + 32, BR.w - 8, BR.h - 34);
   var MS = SPOTS.market; mark(blocked, MS.x + 3, MS.y + 36, MS.w - 6, MS.h - 38);
   var PS = SPOTS.pets; mark(blocked, PS.x + 4, PS.y + 34, PS.w - 8, PS.h - 36);
   var PO = SPOTS.post; mark(blocked, PO.x + 4, PO.y + 34, PO.w - 8, PO.h - 36);
@@ -1235,7 +1276,7 @@
   function addProp(kind, x, y, block) { if (!PROPS[kind]) return; props.push({ kind: kind, img: PROPS[kind], x: x, y: y }); if (block) mark(blocked, x - block[0] / 2, y - block[1], block[0], block[1]); }
   function atBase(kind, b) { addProp(kind, b.x + b.w / 2, b.y + b.h); }
   atBase('house', H); atBase('barn', B); atBase('shop', S); atBase('board', BD); atBase('restaurant', RS); atBase('stall', FS);
-  atBase('costume', CS); atBase('market', MS); atBase('mill', ML); atBase('well', WL);
+  atBase('costume', CS); atBase('bros', BR); atBase('market', MS); atBase('mill', ML); atBase('well', WL);
   atBase('petShop', PS); atBase('postOffice', PO); atBase('library', LB); atBase('school', SC); atBase('questBoard', QB); atBase('stage', STG); atBase('photo', PH0);
   addProp('fishSpot', SPOTS.fish.x + SPOTS.fish.w / 2, SPOTS.fish.y + SPOTS.fish.h);
   addProp('bridgeGate', BRIDGE.x + BRIDGE.w / 2, RIVER.y + RIVER.h + 14);
@@ -1270,6 +1311,8 @@
   var CAFE = { x: 37 * T, y: 19 * T + 8 };   // Phúc and Phong's coffee table (they sit on the two chairs)
   deco('cafe', CAFE.x, CAFE.y, [56, 10]);
   mark(reserved, CAFE.x - 40, CAFE.y, 80, 34);   // open grass in front of the table, so you can walk up and talk
+  var DECK = { x: CAFE.x - 36, y: CAFE.y - 10, w: BR.x + BR.w + 2 - (CAFE.x - 36), h: BR.y + BR.h + 12 - (CAFE.y - 10) };   // a wooden deck joins the table to the café door
+  mark(reserved, DECK.x - 6, DECK.y - 4, DECK.w + 12, DECK.h + 12);
   FIELDS.forEach(function (f) { deco('scarecrow', f.x + f.w / 2 - 40, f.gate === 'bottom' ? f.y + f.h + 18 : f.y - 2); });
   mark(blocked, DOCK.x, DOCK.y, DOCK.w, DOCK.h, 0); mark(reserved, DOCK.x - 8, DOCK.y - 4, DOCK.w + 16, DOCK.h + 12);
   mark(blocked, CLIFF.x, CLIFF.y + 8, CLIFF.w, CLIFF.h); mark(blocked, FALL.x - 10, CLIFF.y - 12, FALL.w + 20, 20); mark(reserved, CLIFF.x - 10, CLIFF.y - 16, CLIFF.w + 20, CLIFF.h + 16);
@@ -1354,6 +1397,10 @@
       R(g, sx, sy, 5, 4, '#B3ADA2'); R(g, sx, sy, 4, 1, '#D6D1C6'); R(g, sx + 1, sy + 3, 4, 1, '#958F84');
     }
   });
+  // the café deck: planks under Phúc and Phong's table and in front of Bois Café
+  R(g, DECK.x - 1, DECK.y - 1, DECK.w + 2, DECK.h + 2, '#6E452A'); R(g, DECK.x, DECK.y, DECK.w, DECK.h, '#B98C5A');
+  for (y = DECK.y + 4; y < DECK.y + DECK.h; y += 5) R(g, DECK.x, y, DECK.w, 1, '#9C7146');
+  for (y = DECK.y; y < DECK.y + DECK.h; y += 5) for (x = DECK.x + ((y - DECK.y) / 5 % 2 ? 9 : 22); x < DECK.x + DECK.w; x += 26) R(g, x, y, 1, 4, '#9C7146');
   // the ★ where everyone starts, on the road in front of the house
   ['....y....', '...yyy...', 'yyyyyyyyy', '.yyyyyyy.', '..yyyyy..', '..yy.yy..', '.y.....y.'].forEach(function (row, ry) {
     for (var rx = 0; rx < row.length; rx++) if (row[rx] === 'y') { R(g, spawn.x - 9 + rx * 2, spawn.y - 4 + ry * 2, 2, 2, '#F2C230'); if (ry < 2) R(g, spawn.x - 9 + rx * 2, spawn.y - 4 + ry * 2, 2, 1, '#FFE58A'); }
