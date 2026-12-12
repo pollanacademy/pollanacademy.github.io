@@ -176,7 +176,7 @@
     }
     function chatAllowed() { return showChat && !(st && st.allow === 'off' && !st.staff); }
     function place() {   // phones: just above the joystick, and the "online" counter moves down here so the top bar keeps its room
-      var narrow = window.innerWidth < 560, joy = api.game.querySelector('.joy');
+      var narrow = window.innerWidth < 1024, joy = api.game.querySelector('.joy');
       if (narrow && pill.parentNode !== box) box.insertBefore(pill, box.firstChild);
       if (!narrow && pill.parentNode === box && api.hudTL()) api.hudTL().appendChild(pill);
       var jr = joy && joy.offsetParent ? joy.getBoundingClientRect() : null, gr = api.game.getBoundingClientRect();

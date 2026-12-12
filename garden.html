@@ -24,13 +24,13 @@
   <link rel="image_src" href="https://pollanacademy.github.io/img/og-farm.jpg">
   <meta name="theme-color" content="#153F27">
   <link rel="icon" href="favicon.png" type="image/png">
-  <link rel="apple-touch-icon" href="favicon.png">
+  <link rel="apple-touch-icon" href="img/farm-icon-192.png">
   <!-- "Add to Home Screen" opens the farm as a full-screen app (iPhone Safari cannot make a page full screen) -->
   <link rel="manifest" href="farm.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nông trại Pollan">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap">
@@ -975,6 +975,106 @@
       #game .hb-slot svg.px-ic{width:36px;height:36px}
       #game .hb-l{font-size:.74rem}
     }
+    /* ===== phones and tablets (under 1024px): one HUD for portrait and landscape, the map edge to edge, nothing under the notch ===== */
+    @media (max-width:1023.98px){
+      html:has(body.farm-on),body.farm-on{background:#6DBE4B}
+      body.farm-on .site-header,body.farm-on .fest-band{display:none!important}
+      body.farm-on main.farm{position:fixed;inset:0;z-index:30;min-height:0}
+      #game{--px:0 -2px 0 #4A2E1A,0 2px 0 #4A2E1A,-2px 0 0 #4A2E1A,2px 0 0 #4A2E1A,0 5px 0 rgba(40,24,12,.3);--pxg:0 -2px 0 #1D5E2C,0 2px 0 #1D5E2C,-2px 0 0 #1D5E2C,2px 0 0 #1D5E2C,0 5px 0 rgba(20,40,20,.3)}
+      #game .topbar,#game .sidestrip,#game .hud-tr,#game .hud-menu{display:none!important}
+      #game #world{top:0!important;left:0;width:100%!important;height:100%!important}
+      /* top: player card, coins, words, streak, sun, gear: small floating pixel panels */
+      #game .hud-tl{top:calc(6px + env(safe-area-inset-top));left:calc(8px + var(--sal));right:calc(8px + var(--sar));flex-wrap:nowrap;gap:6px;align-items:center;max-height:48px}
+      #game .hud-tl .brk{display:none}
+      #game .hud-tl .pme{order:0}#game .hud-tl .pill.pop{order:1}#game .hud-tl .pill.words{order:2}#game .hud-tl .pill.streak{order:3}#game .hud-tl .pill.clock{order:4}#game .hud-tl .pill.set-b{order:5}
+      #game .hud-tl .pme{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:0;margin:0;padding:0;background:none;box-shadow:none}
+      #game .hud-tl .lvstar{width:42px;height:42px;flex:none;z-index:2}
+      #game .hud-tl .lvstar b{font-size:.92rem;padding-top:4px}
+      #game .hud-tl .lvstar.lv3 b{font-size:.74rem}#game .hud-tl .lvstar.lv4 b{font-size:.6rem}
+      #game .hud-tl .pinfo{flex:0 1 118px;min-width:58px;min-height:32px;margin:0 0 0 -14px;padding:2px 8px 3px 16px;gap:2px;border:0;border-radius:0;background:#FFF1D6;box-shadow:var(--px);color:#3B2414}
+      #game .hud-tl .pinfo .nm{max-width:100%;font-size:.76rem;line-height:1.1}
+      #game .hud-tl .xp{width:100%;min-width:40px;height:11px;border:0;border-radius:0;background:#5C3A22;box-shadow:0 0 0 1px #3B2414}
+      #game .hud-tl .xp i{border-radius:0;background:linear-gradient(#A6EC74 0 50%,#45AD34 50%)}
+      #game .hud-tl .xp span{line-height:11px;font-size:.56rem}
+      #game .hud-tl .perk-b{position:static;flex:none;order:3;width:26px;height:26px;margin-left:6px;border-radius:0;border:0;box-shadow:var(--px);background:#FFF1D6}
+      #game .hud-tl .pill{display:inline-flex;flex:none;height:32px;min-height:32px;margin:2px;padding:0 6px 0 4px;gap:3px;border:0;border-radius:0;background:#FFF1D6;box-shadow:var(--px);font-size:.8rem;color:#3B2414}
+      #game .hud-tl .pill svg.px-ic{width:18px;height:18px;margin:0}
+      #game .hud-tl .pill.clock{display:inline-flex;margin-left:auto;padding:0 4px}
+      #game .hud-tl .pill.clock.night{background:#1F2A52;color:#FFF6D6}
+      #game .hud-tl .pill.set-b{width:auto;min-width:32px;padding:0 3px;justify-content:center}
+      #game .hud-tl .pill.set-b svg.px-ic{width:24px;height:24px;margin:0}
+      /* left, under the card: the compass (the way to go again) and full screen where the browser has it */
+      #game .hud-ml{top:calc(62px + env(safe-area-inset-top));left:calc(10px + var(--sal));flex-direction:column;gap:10px}
+      #game .mob-b{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:0;background:#FFF1D6;color:#3B2414;box-shadow:var(--px);cursor:pointer}
+      #game .mob-b svg.px-ic{width:26px;height:26px}
+      #game .mob-b:active{transform:translateY(2px)}
+      /* bottom: Ôn tập, Sổ từ, Xếp hạng, Túi đồ, Thêm, and the square action button ("Nhà") beside them */
+      #game .hud-br{left:auto;right:calc(10px + var(--sar));bottom:calc(10px + env(safe-area-inset-bottom));flex-direction:row;align-items:flex-end;justify-content:flex-end;gap:8px;pointer-events:none}
+      #game .hud-br .gbtns{order:1;display:flex!important;width:auto;gap:0;margin:2px;padding:1px;border:0;border-radius:0;background:#FFF1D6;box-shadow:var(--px)}
+      #game .hud-br .gbtns .gbtn{flex:none;width:56px;max-width:none;height:54px;padding:0 2px;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;font-size:.62rem;color:#3B2414}
+      #game .hud-br .gbtns .gbtn+.gbtn{border-left:2px solid rgba(74,46,26,.16);border-radius:0}
+      #game .hud-br .gbtns .gbtn svg.px-ic{width:28px;height:28px}
+      #game .hud-br .gbtns .gbtn span{font-size:.62rem;letter-spacing:-.01em}
+      #game .hud-br .gbtns .gbtn:active,#game .hud-br .gbtns .gbtn.on{background:rgba(139,90,60,.18)}
+      #game .hud-br .gbtns .gbtn .badge{top:-8px;right:-4px;min-width:20px;height:20px;padding:0 4px;border-radius:0;font-size:.68rem}
+      #game .hud-br .gbtns .gbtn.has-dot::after{top:3px;right:6px;width:10px;height:10px;border-radius:0}
+      #game .hud-br .act.sq{order:2;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:56px;height:56px;min-width:0;max-width:none;min-height:0;margin:2px;padding:2px;border:0;border-radius:0;background:#3FA34D;color:#fff;box-shadow:var(--pxg);font-size:.62rem;line-height:1.05}
+      #game .hud-br .act.sq.idle{background:#FFF1D6;color:#5C4632;box-shadow:var(--px)}
+      #game .hud-br .act.sq svg.px-ic{width:28px;height:28px;flex:none}
+      #game .hud-br .act.sq .act-s{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;font-size:.62rem}
+      #game .hud-br .act.sq:active{transform:translateY(2px)}
+      #game .hud-br .act.sq[hidden]{display:flex!important;visibility:hidden}
+      /* the "Thêm" panel */
+      #game .more-pan{position:absolute;z-index:8;right:calc(12px + var(--sar));bottom:calc(84px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,84px);gap:6px;padding:8px;background:#FFF1D6;box-shadow:var(--px)}
+      #game .more-i{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-height:66px;padding:6px 3px 5px;border:0;border-radius:0;background:#FFF8EC;color:#3B2414;font:inherit;font-weight:800;font-size:.68rem;line-height:1.1;text-align:center;box-shadow:0 0 0 2px rgba(74,46,26,.25);cursor:pointer}
+      #game .more-i svg.px-ic{width:28px;height:28px;flex:none}
+      #game .more-i small{display:block;margin-top:1px;font-weight:600;font-size:.56rem;line-height:1.15;color:#7A4B12}
+      #game .more-i.locked{background:#EFE3CC;color:#6B5A48}
+      #game .more-i.locked>svg{opacity:.55}
+      #game .more-i .more-lk{position:absolute;top:3px;right:3px;line-height:0}
+      #game .more-i .more-lk svg.px-ic{width:16px;height:16px}
+      #game .more-i:active{background:#F3E4C8}
+      #game .more-i.has-dot::after{content:'';position:absolute;top:5px;right:6px;width:10px;height:10px;background:#E0412F;box-shadow:0 0 0 2px #fff}
+      /* the joystick bottom left */
+      #game .joy{left:calc(14px + var(--sal));bottom:calc(84px + env(safe-area-inset-bottom));width:112px;height:112px}
+      #game .joy i{width:50px;height:50px}
+      #game .joy-hint{left:calc(136px + var(--sal));bottom:calc(120px + env(safe-area-inset-bottom));max-width:min(13rem,calc(100% - 150px))}
+      #game .joy-hint::after{left:-8px;bottom:50%;margin-bottom:-8px;border:8px solid transparent;border-left:0;border-right-color:rgba(29,43,34,.92)}
+      /* messages and hints: a small bubble at the top centre */
+      #game .dirc{left:50%;right:auto;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:60%;display:flex;align-items:center;gap:5px;min-height:32px;margin:0;padding:3px 3px 3px 8px;border:0;border-radius:0;background:#FFF1D6;color:#3B2414;box-shadow:var(--px)}
+      #game .dirc .dir-ic{flex:none;font-size:.95rem;line-height:1}
+      #game .dirc .dir-ic svg.px-ic{width:18px;height:18px}
+      #game .dirc .dir-tx{flex:1 1 auto;min-width:0;margin:0;font-size:.8rem;line-height:1.25}
+      #game .dirc .dir-tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      #game .dirc .dir-tr{display:none}
+      #game .dirc.open{width:auto;max-width:min(30rem,calc(100% - 128px - var(--sal) - var(--sar)))}
+      #game .dirc.open .dir-tx b{white-space:normal}
+      #game .dirc.open .dir-tr:not([hidden]){display:inline-flex;align-items:center;min-height:30px}
+      #game .dirc .dir-x{width:28px;height:28px}
+      #game .quest{left:50%;right:auto;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(60%,26rem);padding:6px 10px;border-radius:0;background:rgba(29,43,34,.88);box-shadow:0 0 0 2px rgba(255,241,214,.85);font-size:.8rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      #game .quest[hidden]{display:none}
+      #game .toast{left:50%;right:auto;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(28rem,calc(100% - 128px - var(--sal) - var(--sar)));border-radius:0;font-size:.85rem}
+      /* the install button (Chrome) */
+      #game .inst-b{position:absolute;z-index:6;top:calc(62px + env(safe-area-inset-top));right:calc(10px + var(--sar));display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:2px 10px 2px 6px;border:0;border-radius:0;background:#3FA34D;color:#fff;font:inherit;font-weight:800;font-size:.78rem;box-shadow:var(--pxg);cursor:pointer}
+      #game .inst-b svg.px-ic{width:22px;height:22px}
+    }
+    /* phones upright: the bar floats over the bottom of the map, the joystick sits above it on the left */
+    @media (max-width:1023.98px) and (orientation:portrait){
+      #game .hud-br{left:calc(8px + var(--sal));right:calc(8px + var(--sar));justify-content:center}
+      #game .more-pan{right:auto;left:50%;transform:translateX(-50%)}
+    }
+    /* phones sideways: bar bottom right, joystick bottom left, the top row 48px at most */
+    @media (max-width:1023.98px) and (orientation:landscape){
+      #game .hud-tl{right:auto;max-width:calc(100% - 16px - var(--sal) - var(--sar))}
+      #game .hud-tl .pill.clock{margin-left:2px}
+      #game .joy{bottom:calc(12px + env(safe-area-inset-bottom))}
+      #game .joy-hint{bottom:calc(48px + env(safe-area-inset-bottom))}
+      #game .hud-ml{top:calc(58px + env(safe-area-inset-top))}
+      #game .inst-b{top:calc(58px + env(safe-area-inset-top))}
+      #game .dirc,#game .quest,#game .toast{top:calc(52px + env(safe-area-inset-top))}
+    }
+    @media (max-width:360px){#game .hud-tl .pill.words{display:none}#game .hud-br .gbtns .gbtn{width:50px}#game .hud-br .act.sq{width:52px}}
+    @media (min-width:1024px){#game .hud-ml,#game .more-pan,#game .inst-b{display:none!important}}
   </style>
 </head>
 <body class="farm-page">
@@ -1048,7 +1148,7 @@
   <script src="audio/staff/times.js?v=20261212a" defer></script>
   <script src="farm-art.js?v=20261228a" defer></script>
   <script src="pixel-icons.js?v=20261212c" defer></script>
-  <script src="farm-live.js?v=20261228a" defer></script>
-  <script src="garden.js?v=20261228a" defer></script>
+  <script src="farm-live.js?v=20261228b" defer></script>
+  <script src="garden.js?v=20261228b" defer></script>
 </body>
 </html>

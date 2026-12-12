@@ -26,7 +26,7 @@
     namePh: 'Tên nhân vật', add: 'Bắt đầu chơi', nameL: 'Tên nhân vật', rename: 'Lưu tên', renamed: 'Đã đổi tên thành {name}', nameBad: 'Tên dài từ 1 đến 30 ký tự.',
     full: 'Mỗi tài khoản chỉ có 1 nhân vật.', bFull: 'Toàn màn hình', bFullL: 'Toàn màn hình', bFullOff: 'Thoát', bFullOffL: 'Thoát toàn màn hình',
     saveErr: 'Chưa lưu được, đang thử lại…', langAria: 'Đổi ngôn ngữ giao diện',
-    bBook: 'Sổ từ', bBoard: 'Bảng tin', bBag: 'Túi đồ', bMap: 'Bản đồ', bReview: 'Ôn tập', bReviewL: 'Ôn tập hôm nay', bSet: 'Cài đặt', keysT: 'Hướng dẫn điều khiển', keysWalk: 'để đi', keysAct: 'để làm', keysSlots: 'nút nhanh', keysMap: 'bản đồ', keysOr: 'hoặc', tipKey: 'Phím {n}',
+    bBook: 'Sổ từ', bBoard: 'Xếp hạng', bHomeS: 'Nhà', setAcct: 'Tài khoản', setHomePage: 'Về trang chủ', homeDay: 'Trời còn sáng, ra vườn chơi nhé! Tối về nhà ngủ để sang ngày mới.', instB: 'Cài đặt game', instL: 'Cài game vào máy để chơi toàn màn hình', iosTip: 'Bấm nút Chia sẻ → Thêm vào MH chính để chơi toàn màn hình', dirShow: 'Chỉ đường', lockedL: 'Đang khóa', bBag: 'Túi đồ', bMap: 'Bản đồ', bReview: 'Ôn tập', bReviewL: 'Ôn tập hôm nay', bSet: 'Cài đặt', keysT: 'Hướng dẫn điều khiển', keysWalk: 'để đi', keysAct: 'để làm', keysSlots: 'nút nhanh', keysMap: 'bản đồ', keysOr: 'hoặc', tipKey: 'Phím {n}',
     hintTouch: 'Đi tới gần một nơi để làm việc', hintKeys: 'Phím mũi tên hoặc WASD để đi · E để làm',
     aSign: 'Sổ từ vựng', aLocked: 'Khu đang khóa', aBuyPlot: 'Mua ô đất', aPlant: 'Gieo hạt', aGrowing: '{crop} đang lớn', aLeft: 'còn {t}',
     aHarvest: 'Thu hoạch', aShop: 'Shop Hạt Giống', aBarn: 'Chuồng trại', aBoard: 'Bảng Tin', aRest: 'Nhà Bếp', aHouse: 'Nhà của bạn', aTalk: 'Nói chuyện', aCollect: 'Thu {p}', aVisiting: 'Đang thăm',
@@ -136,7 +136,7 @@
     namePh: 'Character name', add: 'Start playing', nameL: 'Character name', rename: 'Save name', renamed: 'Name changed to {name}', nameBad: 'The name must be 1 to 30 characters.',
     full: 'An account has only one character.', bFull: 'Full screen', bFullL: 'Full screen', bFullOff: 'Exit', bFullOffL: 'Exit full screen',
     saveErr: 'Not saved yet, trying again…', langAria: 'Change the interface language',
-    bBook: 'Words', bBoard: 'Board', bBag: 'Bag', bMap: 'Map', bReview: 'Review', bReviewL: 'Today\'s review', bSet: 'Settings', keysT: 'Controls', keysWalk: 'to walk', keysAct: 'to act', keysSlots: 'quick buttons', keysMap: 'map', keysOr: 'or', tipKey: 'Key {n}',
+    bBook: 'Words', bBoard: 'Ranking', bHomeS: 'Home', setAcct: 'Account', setHomePage: 'Home page', homeDay: 'It\u2019s still daytime, go and play outside! Come home at night to sleep and start a new day.', instB: 'Install game', instL: 'Install the game to play full screen', iosTip: 'Tap Share → Add to Home Screen to play full screen', dirShow: 'Directions', lockedL: 'Locked', bBag: 'Bag', bMap: 'Map', bReview: 'Review', bReviewL: 'Today\'s review', bSet: 'Settings', keysT: 'Controls', keysWalk: 'to walk', keysAct: 'to act', keysSlots: 'quick buttons', keysMap: 'map', keysOr: 'or', tipKey: 'Key {n}',
     hintTouch: 'Walk up to something to use it', hintKeys: 'Arrow keys or WASD to walk · E to act',
     aSign: 'Word book', aLocked: 'Area locked', aBuyPlot: 'Buy this plot', aPlant: 'Sow seeds', aGrowing: '{crop} growing', aLeft: '{t} left',
     aHarvest: 'Harvest', aShop: 'Seed shop', aBarn: 'Barn', aBoard: 'Notice board', aRest: 'Kitchen', aHouse: 'Your house', aTalk: 'Talk', aCollect: 'Collect {p}', aVisiting: 'Visiting',
@@ -1891,7 +1891,7 @@
       case 'board': return openBoard('rank');
       case 'restaurant': return featLock('kitchen') || openRestaurant();
       case 'stall': return featLock('kitchen') || openStall();
-      case 'house': return sleepTime() ? openBed() : openWardrobe();
+      case 'house': return sleepTime() ? openBed() : dk() ? openWardrobe() : openHome();
       case 'animal': return collect(it.a);
       case 'plot':
         var ps = plotState(it);
@@ -2485,8 +2485,9 @@
     if (mode === 'play') hudClock();
     stepLoader();
     if (live()) {
-      var d2 = describe(near), key = d2.label + '|' + (d2.sub || '') + '|' + !!d2.idle;
-      if (key !== lastAct) { lastAct = key; setAct(d2); }
+      var d2 = describe(near); d2.ty = near ? near.type : '';
+      var key = d2.ty + '|' + d2.label + '|' + (d2.sub || '') + '|' + !!d2.idle + '|' + dk();
+      if (key !== actKey) { actKey = key; setAct(d2); }
     }
   }
   /* ---------- life on the map: a dog and a cat, ducks, butterflies, birds, cloud shadows, smoke ----------
@@ -3335,6 +3336,15 @@
     actBtn = h('button', { type: 'button', 'class': 'act idle', onclick: function () { act(near); } });
     gbtnsEl = h('div', { 'class': 'gbtns' }, [reviewBtn, bookBtnEl = gbtn(ICON.book, t('bBook'), function () { if (mode === 'play' && hbGo('book')) return; openBook(littleNow() ? -1 : currentArea()); }), boardBtnEl = gbtn(ICON.trophy, t('bBoard'), function () { if (mode === 'play' && hbGo('rank')) return; openBoard('rank'); }), bagBtn = gbtn(ICON.bag, t('bBag'), openBag)]);
     bagBadge = h('b', { 'class': 'badge bagn', hidden: true }); bagBtn.appendChild(bagBadge);
+    // phones: "Thêm" opens a small panel with the rest of the buttons
+    moreBtnEl = gbtn(ICON.menu, t('moreT'), function (e) { if (e) e.stopPropagation(); toggleMore(); }); moreBtnEl.classList.add('more-b');
+    moreBtnEl.setAttribute('aria-expanded', 'false'); moreBtnEl.setAttribute('aria-controls', 'hud-more'); gbtnsEl.appendChild(moreBtnEl);
+    moreEl = h('div', { 'class': 'more-pan', id: 'hud-more', role: 'menu', 'aria-label': t('moreT'), hidden: true });
+    cmpBtnEl = h('button', { type: 'button', 'class': 'mob-b cmp-b', 'aria-label': t('dirShow'), title: t('dirShow'), html: ICON.compass, onclick: function () { reopenDir(); } });
+    fsBtnEl = h('button', { type: 'button', 'class': 'mob-b fs-b', 'aria-label': t('bFullL'), title: t('bFull'), html: ICON.expand, onclick: function () { setFull(!isFull()); } });
+    fsBtnEl.hidden = !fsOk || standalone;
+    instBtnEl = h('button', { type: 'button', 'class': 'inst-b', hidden: true, 'aria-label': t('instL'), html: ICON.gift + '<span>' + t('instB') + '</span>', onclick: function () { doInstall(); } });
+    var ml = h('div', { 'class': 'hud hud-ml' }, [cmpBtnEl, fsBtnEl]);
     var br = h('div', { 'class': 'hud hud-br' }, [gbtnsEl, actBtn]);
     joyKnob = h('i');
     joyEl = h('div', { 'class': 'joy', 'aria-hidden': 'true' }, [joyKnob]);
@@ -3343,19 +3353,21 @@
     questBtn = h('button', { type: 'button', 'class': 'quest', hidden: true, onclick: goQuest });
     dirEn = h('b'); dirVi = h('i', { hidden: true });
     dirBtn = h('button', { type: 'button', 'class': 'dir-tr', hidden: true, text: t('dich'), 'aria-expanded': 'false', onclick: function (e) { e.stopPropagation(); dirShowVi = !dirShowVi; dirVi.hidden = !dirShowVi; dirBtn.textContent = t(dirShowVi ? 'dichHide' : 'dich'); dirBtn.setAttribute('aria-expanded', String(dirShowVi)); dirLeft = Math.max(dirLeft, 8000); canvas.focus({ preventScroll: true }); } });
-    dirEl = h('div', { 'class': 'dirc', hidden: true, 'aria-label': t('dirAria'), onclick: function () { dirLeft = 0; slotTick(); canvas.focus({ preventScroll: true }); } }, [h('span', { 'class': 'dir-ic', 'aria-hidden': 'true', text: '{@compass}' }), h('p', { 'class': 'dir-tx' }, [dirEn, dirVi]), dirBtn,
+    dirEl = h('div', { 'class': 'dirc', hidden: true, 'aria-label': t('dirAria'), onclick: function () {
+      if (!dk() && !dirEl.classList.contains('open') && dirEn.scrollWidth > dirEn.clientWidth + 1) { dirEl.classList.add('open'); dirLeft = Math.max(dirLeft, 6000); return; }
+      dirLeft = 0; slotTick(); canvas.focus({ preventScroll: true }); } }, [h('span', { 'class': 'dir-ic', 'aria-hidden': 'true', text: '{@compass}' }), h('p', { 'class': 'dir-tx' }, [dirEn, dirVi]), dirBtn,
       h('button', { type: 'button', 'class': 'dir-x', 'aria-label': t('dirClose'), html: ICON.close, onclick: function (e) { e.stopPropagation(); dirLeft = 0; slotTick(); canvas.focus({ preventScroll: true }); } })]);
     visitBar = h('div', { 'class': 'visit-bar', hidden: true });
     toastEl = h('div', { 'class': 'toast', role: 'status', 'aria-live': 'polite', hidden: true, onclick: function () { endToast(); } });
     saveNoteEl = h('p', { 'class': 'note-err', role: 'status', hidden: true, text: t('saveErr') });
     buildDesk();
-    hudEls = [tl, tr, br, dTR, dBar];
+    hudEls = [tl, tr, br, dTR, dBar, ml];
     topbarEl = h('div', { 'class': 'topbar', 'aria-hidden': 'true', hidden: true }); sideEl = h('div', { 'class': 'sidestrip', 'aria-hidden': 'true', hidden: true });
     if (window.ResizeObserver) { var ro1 = new ResizeObserver(layoutBars); ro1.observe(tl); ro1.observe(tr); ro1.observe(dTR); ro1.observe(dBar); }
-    [topbarEl, sideEl, tl, tr, br, dTR, dBar, joyEl, questBtn, dirEl, visitBar, toastEl, saveNoteEl, menuEl, joyHintEl, keyHintEl, tipEl, overlay].forEach(function (el) { game.appendChild(el); });
+    [topbarEl, sideEl, tl, tr, br, dTR, dBar, ml, joyEl, questBtn, dirEl, visitBar, toastEl, saveNoteEl, menuEl, moreEl, instBtnEl, joyHintEl, keyHintEl, tipEl, overlay].forEach(function (el) { game.appendChild(el); });
     placeHud(); dkMQ.addEventListener('change', function () { placeHud(); hideTip(); if (lastAct) setAct(lastAct); layoutBars(); });
     tipWire();
-    game.addEventListener('pointerdown', function (e) { if (!menuEl.hidden && !menuEl.contains(e.target) && !menuBtn.contains(e.target)) toggleMenu(false); });
+    game.addEventListener('pointerdown', function (e) { if (!menuEl.hidden && !menuEl.contains(e.target) && !menuBtn.contains(e.target)) toggleMenu(false); if (!moreEl.hidden && !moreEl.contains(e.target) && !moreBtnEl.contains(e.target)) toggleMore(false); });
     showHud(false);
   }
 
@@ -3415,11 +3427,11 @@
       [hudCoinsEl, hudWordsEl, hudStreakEl, setBtnEl].forEach(function (el) { dTR.appendChild(el); });
       dBar.appendChild(actBtn);
     } else {
-      [pmeEl, clockEl, setBtnEl, brkEl, hudCoinsEl, hudWordsEl, hudStreakEl].forEach(function (el) { tl.appendChild(el); });
+      [pmeEl, hudCoinsEl, hudWordsEl, hudStreakEl, clockEl, setBtnEl].forEach(function (el) { tl.appendChild(el); });
       br.appendChild(actBtn);
       hideKeyHint(true);
     }
-    if (LIVE && LIVE.pill && window.innerWidth >= 560) tl.appendChild(LIVE.pill);   // "12 online" (narrow phones: beside the chat button)
+    if (LIVE && LIVE.pill && dk()) tl.appendChild(LIVE.pill);   // "12 online" (phones: beside the chat button)
   }
   /* bar buttons work only next to their building (the bag works anywhere); far away they say where to go */
   var bookBtnEl = null, boardBtnEl = null, gramBtnEl = null;
@@ -3457,6 +3469,7 @@
     hotSlots[1].classList.toggle('dim', reviewBtn.classList.contains('dim'));
     badge(8, bagBadge && !bagBadge.hidden, bagBadge && bagBadge.textContent);
     badge(0, qReady()); badge(6, mailNew());
+    if (moreBtnEl) moreBtnEl.classList.toggle('has-dot', !!(qReady() || mailNew()));
   }
   setInterval(syncFar, 300);
   function showKeyHint(force) {   // the first time on a computer: which keys to press (fades after 5 seconds)
@@ -3622,11 +3635,10 @@
       dkTop = Math.max(0, Math.round(Math.max(hudEls[0].getBoundingClientRect().bottom, dTR.getBoundingClientRect().bottom) - g0.top + 8));
       dkBot = hb ? Math.max(0, Math.round(g0.bottom - Math.min(hb.getBoundingClientRect().top, actBtn.hidden ? 1e9 : actBtn.getBoundingClientRect().top) + 8)) : 0;
       game.style.setProperty('--dkbot', dkBot + 'px');
-    } else if (on) {
-      var g = game.getBoundingClientRect(), tlr = hudEls[0].getBoundingClientRect(), tr = hudEls[1], kids = tr ? [].filter.call(tr.children, function (el) { return el.offsetParent !== null; }) : [];
-      bh = tlr.bottom - g.top;
-      if (kids.length) { bh = Math.max(bh, kids[0].getBoundingClientRect().bottom - g.top); if (kids.length > 1) sw = g.right - tr.getBoundingClientRect().left + 8; }
-      bh = Math.round(bh + 7);
+    } else if (on) {   // phones and tablets: the same, the map goes edge to edge
+      var g1 = game.getBoundingClientRect(), gb = hudEls[2].querySelector('.gbtns'), land = g1.width > g1.height;
+      dkTop = Math.max(0, Math.round(hudEls[0].getBoundingClientRect().bottom - g1.top + 6));
+      dkBot = gb && !land ? Math.max(0, Math.round(g1.bottom - gb.getBoundingClientRect().top + 6)) : 0;
     }
     var ob = game.style.getPropertyValue('--barh'), os = game.style.getPropertyValue('--strip');
     if (ob !== bh + 'px') game.style.setProperty('--barh', bh + 'px');
@@ -3638,11 +3650,97 @@
   function showHud(on) { doc.body.classList.toggle('farm-on', !!on); hudEls.forEach(function (el) { el.hidden = !on; }); setTimeout(layoutBars, 0); joyEl.hidden = !on || !joyOnly; if (!on) { questBtn.hidden = true; if (menuEl) toggleMenu(false); if (joyHintEl) joyHintEl.hidden = true; hideKeyHint(true); hideTip(); } else setTimeout(function () { showKeyHint(); }, 900); }   // joystick on phones and tablets only, never on a computer
   function setAct(d) {
     actBtn.textContent = '';
-    actBtn.appendChild(doc.createTextNode(d.label));
-    if (d.sub) actBtn.appendChild(h('small', { text: d.sub }));
+    if (!dk()) {
+      actBtn.classList.add('sq');
+      actBtn.insertAdjacentHTML('beforeend', ICON[actIcon(d)] || ICON.pin);
+      actBtn.appendChild(h('span', { 'class': 'act-s', text: actShort(d) }));
+      actBtn.setAttribute('aria-label', d.label + (d.sub ? ' · ' + String(d.sub).replace(/\{@[a-z]+\}\s*/g, '') : ''));
+    } else {
+      actBtn.classList.remove('sq'); actBtn.removeAttribute('aria-label');
+      actBtn.appendChild(doc.createTextNode(d.label));
+      if (d.sub) actBtn.appendChild(h('small', { text: d.sub }));
+    }
     actBtn.classList.toggle('idle', !!d.idle);
     lastAct = d;
     actBtn.hidden = (!!d.idle && joyOnly && !hudEls[2].hidden) || (dk() && !!d.hint);   // the joystick already says how to move; on a computer the keys hint shows once instead
+  }
+  var actKey = '';
+  var ACT_IC = { house: 'house', shop: 'sprout', barn: 'cow', board: 'trophy', restaurant: 'pot', stall: 'sandwich', costume: 'shirt', market: 'basket', pets: 'paw', school: 'school', library: 'library', post: 'mail', quest: 'quest', stage: 'music', photo: 'camera', fish: 'fish', bros: 'coffee', bridge: 'barrier', npc: 'speak', guide: 'sign', street: 'sign', mapb: 'map', animal: 'paw', truck: 'truck', sign: 'book' };
+  var ACT_SH = { house: 'bHomeS', board: 'bBoard' };
+  function actIcon(d) {
+    if (d.label === t('aWater')) return 'drop';
+    if (d.label === t('aHarvest')) return 'wheat';
+    if (d.label === t('aBuyPlot')) return 'tag';
+    if (d.label === t('aSleep')) return 'moon';
+    return ACT_IC[d.ty] || (d.ty === 'plot' || d.ty === 'gplot' ? 'sprout' : 'pin');
+  }
+  function actShort(d) { return ACT_SH[d.ty] && d.label !== t('aSleep') ? t(ACT_SH[d.ty]) : d.label; }
+  /* phones: the "Thêm" panel. Grammar and the Market show a lock and why when they are still locked */
+  var moreBtnEl = null, moreEl = null, cmpBtnEl = null, fsBtnEl = null, instBtnEl = null;
+  function moreItems() {
+    return [
+      ['gram', ICON.grammar, t('bGram'), function () { if (!hbGo('gram')) openGrammar(); }, function () { return littleNow() ? t('gfLittle') : ''; }],
+      ['report', ICON.report, t('bReport'), function () { openReport(); }],
+      ['quest', ICON.quest, pickL('Nhiệm vụ', 'Quests'), function () { if (!hbGo('quest')) openQuests(); }, null, function () { return qReady(); }],
+      ['shop', ICON.sprout, 'Shop', function () { if (hbGo('shop')) return; var n = nearest(); openShop(!!(n && n.type === 'shop')); }],
+      ['market', ICON.basket, pickL('Chợ Phiên', 'Market'), function () { if (featLock('market')) return; if (!hbGo('market')) openMarket(); }, function () { return featOpen('market') ? '' : pickL('Mở ở cấp ', 'Opens at level ') + LV_FEAT.market; }],
+      ['post', ICON.mail, pickL('Bưu điện', 'Post'), function () { if (!hbGo('post')) openPost(); }, null, function () { return mailNew(); }]
+    ].concat(installEvt ? [['install', ICON.gift, t('instB'), function () { doInstall(); }]] : []);
+  }
+  function toggleMore(on) {
+    if (!moreEl) return;
+    if (on == null) on = moreEl.hidden;
+    if (on && (mode !== 'play' || busy())) on = false;
+    if (on) {
+      moreEl.textContent = '';
+      moreItems().forEach(function (m) {
+        var lock = m[4] ? String(m[4]() || '').replace(/\{@lock\}\s*/g, '') : '', dot = m[5] ? m[5]() : 0;
+        var b = h('button', { type: 'button', role: 'menuitem', 'class': 'more-i' + (lock ? ' locked' : '') + (dot ? ' has-dot' : ''), html: m[1], onclick: function () {
+          toggleMore(false); if (mode !== 'play' || busy()) return;
+          if (lock) { sfx('talk'); toast('{@lock} ' + lock); return; }
+          m[3]();
+        } });
+        b.appendChild(h('span', { 'class': 'more-l' }, [m[2], lock ? h('small', { text: lock }) : null]));
+        if (lock) b.insertAdjacentHTML('beforeend', '<i class="more-lk" aria-hidden="true">' + ICON.lock + '</i>');
+        moreEl.appendChild(b);
+      });
+    }
+    moreEl.hidden = !on; moreBtnEl.setAttribute('aria-expanded', String(on)); moreBtnEl.classList.toggle('on', on);
+    hudCache = null;
+  }
+  /* the compass button: the way to the next job again, or the whole map when there is none */
+  function reopenDir() {
+    if (mode !== 'play' || busy()) return;
+    if (overview) return setOverview(false);
+    var d = questTarget ? dirLine(questTarget) : null;
+    if (d && !d.here) { questLeft = 0; showDir(questTarget); slotTick(); return; }
+    if (questText && questTarget) { questLeft = 6000; slotTick(); return; }
+    setOverview(true);
+  }
+  /* install the game (Chrome on Android and computers) and the one-time Home Screen tip for iPhone */
+  var installEvt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); installEvt = e;
+    var seen = 0; try { seen = +localStorage.getItem('pollan-inst-seen') || 0; } catch (er) {}
+    if (instBtnEl && !standalone && Date.now() - seen > 3 * 864e5) {
+      try { localStorage.setItem('pollan-inst-seen', String(Date.now())); } catch (er) {}
+      instBtnEl.hidden = false; setTimeout(function () { if (instBtnEl) instBtnEl.hidden = true; }, 15000);
+    }
+  });
+  window.addEventListener('appinstalled', function () { installEvt = null; if (instBtnEl) instBtnEl.hidden = true; });
+  function doInstall() {
+    if (instBtnEl) instBtnEl.hidden = true;
+    if (!installEvt) return;
+    var ev = installEvt; installEvt = null;
+    try { ev.prompt(); if (ev.userChoice) ev.userChoice.then(function () {}, function () {}); } catch (e) {}
+  }
+  function iosTipOnce() {
+    if (fsOk || standalone || !touchy || dk()) return;
+    try { if (localStorage.getItem('pollan-iostip')) return; localStorage.setItem('pollan-iostip', '1'); } catch (e) { return; }
+    setTimeout(function () { if (mode === 'play') toast('{@pin} ' + t('iosTip')); }, 4000);
+  }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('farm-sw.js', { scope: './garden' }).catch(function () {}); });
   }
   var perkBtn = null;
   function updPerk() {
@@ -4373,10 +4471,10 @@
   function hudBoxes() {
     var now = performance.now(); if (hudCache && now - hudAt < 400) return hudCache;
     var cr = canvas.getBoundingClientRect(), out = [];
-    [hudEls && hudEls[2], joyEl, questBtn, dirEl, toastEl, LIVE && LIVE.box].concat(dk() && hudEls ? [hudEls[0], dTR, dBar] : []).forEach(function (el) {
+    [hudEls && hudEls[2], joyEl, questBtn, dirEl, toastEl, LIVE && LIVE.box].concat(dk() && hudEls ? [hudEls[0], dTR, dBar] : hudEls ? [hudEls[0], hudEls[5], moreEl, instBtnEl] : []).forEach(function (el) {
       if (!el || el.hidden || !el.offsetParent) return;
-      var kids = el === hudEls[2] ? [].slice.call(el.querySelectorAll('button')) : el === hudEls[0] || el === dTR || el === dBar ? [].slice.call(el.children) : [el];
-      kids.forEach(function (k) { if (!k.offsetParent) return; var r = k.getBoundingClientRect(); if (r.width) out.push([(r.left - cr.left - 4) * dpr, (r.top - cr.top - 4) * dpr, (r.right - cr.left + 4) * dpr, (r.bottom - cr.top + 4) * dpr]); });
+      var kids = el === hudEls[2] ? [].slice.call(el.querySelectorAll('button')) : el === hudEls[0] || el === dTR || el === dBar || el === hudEls[5] ? [].slice.call(el.children) : [el];
+      kids.forEach(function (k) { if (!k.offsetParent || k.hidden) return; var r = k.getBoundingClientRect(); if (r.width) out.push([(r.left - cr.left - 4) * dpr, (r.top - cr.top - 4) * dpr, (r.right - cr.left + 4) * dpr, (r.bottom - cr.top + 4) * dpr]); });
     });
     hudCache = out; hudAt = now; return out;
   }
@@ -4553,7 +4651,7 @@
   /* ONE message slot under the top bar, one thing at a time: a message (4 s each, the rest wait), then the job hint (4 s),
      then the way there in English (8 s, or until tapped). Time only counts while it is on screen; then the way shrinks to the yellow arrow. */
   var questLeft = 0, dirLeft = 0, slotNow = '', slotLast = 0, stillAt = 0, stillPos = { x: 0, y: 0 };
-  function showDir(tg) { dirTg = tg; dirLeft = 8000; dirShowVi = false; dirAt = { x: -999, y: -999 }; if (dirVi) { dirVi.hidden = true; dirBtn.textContent = t('dich'); dirBtn.setAttribute('aria-expanded', 'false'); } }
+  function showDir(tg) { dirTg = tg; dirLeft = dk() ? 8000 : 6000; if (dirEl) dirEl.classList.remove('open'); dirShowVi = false; dirAt = { x: -999, y: -999 }; if (dirVi) { dirVi.hidden = true; dirBtn.textContent = t('dich'); dirBtn.setAttribute('aria-expanded', 'false'); } }
   function slotTick() {
     if (!questBtn || !dirEl) return;
     var now = Date.now(), dt = slotLast ? Math.min(1000, now - slotLast) : 0; slotLast = now;
@@ -4578,7 +4676,7 @@
       var g = game.getBoundingClientRect(), a = hudEls[0].getBoundingClientRect().right - g.left + 14, b = dTR.getBoundingClientRect().left - g.left - 14;
       if (b - a >= 340) { top = '10px'; left = Math.round((a + b) / 2) + 'px'; mw = Math.round(Math.min(b - a, 512)) + 'px'; }
       else top = (dkTop + 4) + 'px';
-    }
+    } else if (!dk() && hudEls && hudEls[0] && !hudEls[0].hidden && dkTop) top = (dkTop + 2) + 'px';
     [questBtn, toastEl, dirEl].forEach(function (el) { if (el) { el.style.top = top; el.style.left = left; el.style.maxWidth = mw; } });
   }
   function placeDir() { placeSlot(); }
@@ -4649,6 +4747,12 @@
       body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;min-height:52px;font-size:1.05rem', text: ok ? '{@moon} ' + t('sleepBtn') : t('reviewNow'),
         onclick: function () { closePanel(); if (ok) goToSleep(); else startDaily(); } }));
       body.appendChild(h('button', { type: 'button', 'class': 'btn btn-ghost', style: 'width:100%;min-height:46px;margin-top:.6rem', text: '{@shirt} ' + t('skWardT'), onclick: function () { closePanel(); openWardrobe(); } }));
+    });
+  }
+  function openHome() {   // phones: the house button goes into the house; the wardrobe is in there
+    openPanel(t('aHouse'), clockText(), function (body) {
+      body.appendChild(h('p', { 'class': 'pn-note', text: t('homeDay') }));
+      body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%;min-height:52px;font-size:1.05rem', text: '{@shirt} ' + t('skWardT'), onclick: function () { closePanel(); openWardrobe(); } }));
     });
   }
   var sleepEl = null;
@@ -5060,11 +5164,15 @@
       function quick(icon, label, fn) { return h('button', { type: 'button', 'class': 'set-q', html: icon + '<span>' + label + '</span>', onclick: function () { closePanel(); fn(); } }); }
       body.appendChild(h('div', { 'class': 'set-quick' }, [
         mode === 'play' || mode === 'visit' ? quick(ICON.map, t('bMap'), function () { setOverview(!overview); }) : null,
-        quick(isFull() ? ICON.shrink : ICON.expand, isFull() ? t('setFullOff') : t('bFull'), function () { setFull(!isFull()); }),
+        dk() || (fsOk && !standalone) ? quick(isFull() ? ICON.shrink : ICON.expand, isFull() ? t('setFullOff') : t('bFull'), function () { setFull(!isFull()); }) : null,
+        !dk() && installEvt ? quick(ICON.gift, t('instB'), function () { doInstall(); }) : null,
+        !dk() && !fsOk && !standalone && touchy ? quick(ICON.pin, t('fsT'), function () { fsGuide(); }) : null,
         mode === 'play' ? quick(ICON.grammar, t('bGram'), function () { if (!hbGo('gram')) openGrammar(); }) : null,
         quick(ICON.report, t('bReport'), openReport),
         dk() && mode === 'play' ? quick(ICON.compass, t('keysT'), function () { showKeyHint(true); }) : null,
-        quick(ICON.menu, t('siteMenu'), function () { if (isFull()) setFull(false); var tg = doc.querySelector('.site-header .menu-toggle'); if (tg) setTimeout(function () { tg.click(); }, 60); })]));
+        dk() ? quick(ICON.menu, t('siteMenu'), function () { if (isFull()) setFull(false); var tg = doc.querySelector('.site-header .menu-toggle'); if (tg) setTimeout(function () { tg.click(); }, 60); }) : null,
+        dk() ? null : quick(ICON.shield, t('setAcct'), function () { location.href = 'portal.html?lang=' + lang; }),
+        dk() ? null : quick(ICON.house, t('setHomePage'), function () { location.href = './'; })]));
       if (farm && mode === 'play') body.appendChild(h('button', { type: 'button', 'class': 'gbuy blue', style: 'width:100%;margin:0 0 .8rem', text: '{@shirt} ' + t('skWardT'), onclick: openWardrobe }));
       // the voice's volume, with a button to hear it
       var vNum = h('b', { 'class': 'vol-n', text: voiceVol ? voiceVol + '%' : t('voiceOff') });
@@ -5171,6 +5279,7 @@
       else if (farm.upgraded) { me.pearls = Math.max((me.pearls || 0) + farm.upgraded - 1, 1500); delete farm.upgraded; fresh = true; }
       mode = 'play'; visitView = null; syncHerd(); wantLittle = false;
       if (LIVE) LIVE.start();
+      iosTipOnce();
       if (upgradeLearning()) fresh = true;
       if (farm.xp == null) { farm.xp = startXP(); fresh = true; }
       truckGo = -1; if (ensureTruck()) fresh = true;
