@@ -458,7 +458,7 @@
     duck(900 + String(text).length * 70);
     try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = voice ? voice.lang : 'en-US'; if (voice) u.voice = voice; u.rate = .85; u.volume = elVol(); speechSynthesis.speak(u); } catch (e) {}
   }
-  // Each level is one MP3; POLLAN_AUDIO says where each word starts and ends in it.
+  // Each level is one or two MP3s (<level>.mp3, <level>-2.mp3); POLLAN_AUDIO says where each word starts and ends in them.
   var REC = window.POLLAN_AUDIO || {}, recAt = {}, AUDIO_V = '20261211';
   Object.keys(REC).forEach(function (k) { Object.keys(REC[k]).forEach(function (w) { if (!recAt[w]) recAt[w] = k; }); });
   var canWA = !!((window.AudioContext || window.webkitAudioContext) && window.fetch), canRec = Object.keys(recAt).length > 0;
@@ -2403,10 +2403,12 @@
     var tx = player.x, ty = player.y - 8;
     if (overview) { tx = A.PW / 2; ty = A.PH / 2; }
     if (mode === 'demo' || mode === 'boot') { tx = A.spawn.x + Math.sin(clock * .12) * 160; ty = A.spawn.y - 40 + Math.cos(clock * .09) * 90; }
+    var dkOn = (dkTop || dkBot) && mode === 'play' && !overview, pt = dkOn ? dkTop * dpr / zoom : 0, pb = dkOn ? dkBot * dpr / zoom : 0;
+    ty -= (pt - pb) / 2;   // computers: centre the player between the top panels and the hotbar
     var k = 1 - Math.exp(-7 * dt); cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
     var vw = canvas.width / zoom, vh = canvas.height / zoom;
     cam.x = vw >= A.PW ? A.PW / 2 : Math.max(vw / 2, Math.min(A.PW - vw / 2, cam.x));
-    cam.y = vh >= A.PH ? A.PH / 2 : Math.max(vh / 2, Math.min(A.PH - vh / 2, cam.y));
+    cam.y = vh - pt - pb >= A.PH ? A.PH / 2 + (pb - pt) / 2 : Math.max(vh / 2 - pt, Math.min(A.PH - vh / 2 + pb, cam.y));
     trauma = Math.max(0, trauma - dt * 1.6);
     floats = floats.filter(function (f) { f.t += dt; return f.t < 1.3; });
     near = live() ? nearest() : null;
@@ -3501,13 +3503,16 @@
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isFull() && !fsEl() && !busy()) setFull(false); });
   function resetInput() { keys = {}; stick = null; joyEnd(); }
   var topbarEl = null, sideEl = null;
+  var dkTop = 0, dkBot = 0;   // computers: how much of the top and bottom of the map the floating panels cover (CSS pixels)
   function layoutBars() {   // how tall the top bar is, and how wide the side strip (computers and tablets), so the map starts below and beside them
     if (!hudEls || !hudEls[0] || !topbarEl) return;
     var on = !hudEls[0].hidden, bh = 0, sw = 0, bb = 0;
-    if (on && dk() && dTR) {
-      var g0 = game.getBoundingClientRect();
-      bh = Math.round(Math.max(hudEls[0].getBoundingClientRect().bottom, dTR.getBoundingClientRect().bottom) - g0.top + 7);
-      bb = Math.round(dBar.offsetHeight);
+    dkTop = dkBot = 0;
+    if (on && dk() && dTR) {   // computers: no strips, the map runs under the floating wooden panels
+      var g0 = game.getBoundingClientRect(), hb = dBar.querySelector('.hotbar');
+      dkTop = Math.max(0, Math.round(Math.max(hudEls[0].getBoundingClientRect().bottom, dTR.getBoundingClientRect().bottom) - g0.top + 8));
+      dkBot = hb ? Math.max(0, Math.round(g0.bottom - Math.min(hb.getBoundingClientRect().top, actBtn.hidden ? 1e9 : actBtn.getBoundingClientRect().top) + 8)) : 0;
+      game.style.setProperty('--dkbot', dkBot + 'px');
     } else if (on) {
       var g = game.getBoundingClientRect(), tlr = hudEls[0].getBoundingClientRect(), tr = hudEls[1], kids = tr ? [].filter.call(tr.children, function (el) { return el.offsetParent !== null; }) : [];
       bh = tlr.bottom - g.top;
@@ -4259,9 +4264,9 @@
   function hudBoxes() {
     var now = performance.now(); if (hudCache && now - hudAt < 400) return hudCache;
     var cr = canvas.getBoundingClientRect(), out = [];
-    [hudEls && hudEls[2], joyEl, questBtn, dirEl, toastEl].forEach(function (el) {
+    [hudEls && hudEls[2], joyEl, questBtn, dirEl, toastEl].concat(dk() && hudEls ? [hudEls[0], dTR, dBar] : []).forEach(function (el) {
       if (!el || el.hidden || !el.offsetParent) return;
-      var kids = el === hudEls[2] ? [].slice.call(el.querySelectorAll('button')) : [el];
+      var kids = el === hudEls[2] ? [].slice.call(el.querySelectorAll('button')) : el === hudEls[0] || el === dTR || el === dBar ? [].slice.call(el.children) : [el];
       kids.forEach(function (k) { if (!k.offsetParent) return; var r = k.getBoundingClientRect(); if (r.width) out.push([(r.left - cr.left - 4) * dpr, (r.top - cr.top - 4) * dpr, (r.right - cr.left + 4) * dpr, (r.bottom - cr.top + 4) * dpr]); });
     });
     hudCache = out; hudAt = now; return out;
@@ -4455,8 +4460,13 @@
     if (want) placeSlot();
   }
   function placeSlot() {
-    var bh = parseFloat(game.style.getPropertyValue('--barh')) || 0;
-    [questBtn, toastEl, dirEl].forEach(function (el) { if (el) el.style.top = bh ? (bh + 6) + 'px' : ''; });
+    var bh = parseFloat(game.style.getPropertyValue('--barh')) || 0, top = bh ? (bh + 6) + 'px' : '', left = '', mw = '';
+    if (dk() && dTR && hudEls && !hudEls[0].hidden) {
+      var g = game.getBoundingClientRect(), a = hudEls[0].getBoundingClientRect().right - g.left + 14, b = dTR.getBoundingClientRect().left - g.left - 14;
+      if (b - a >= 340) { top = '10px'; left = Math.round((a + b) / 2) + 'px'; mw = Math.round(Math.min(b - a, 512)) + 'px'; }
+      else top = (dkTop + 4) + 'px';
+    }
+    [questBtn, toastEl, dirEl].forEach(function (el) { if (el) { el.style.top = top; el.style.left = left; el.style.maxWidth = mw; } });
   }
   function placeDir() { placeSlot(); }
   setInterval(slotTick, 250);

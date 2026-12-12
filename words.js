@@ -3,7 +3,7 @@
    Part of speech: n (danh từ), v (động từ), adj (tính từ), adv (trạng từ), phr (cụm từ), prep, pron, det, conj, int.
    To add your own words, copy a line into a topic (or add a new { level, topic, words } group). Levels:
    little → Little Farm (Pre-A1, picture words for kids 3–6, see below) · starters, movers, flyers, ket → Khu 1 (A1–A2), pet → Khu 2 (B1), b2 → Khu 3 (B2), c1 → Khu 4, c2 → Khu 5.
-   New words are read by the device voice; the first 480 words also have a recorded voice (audio/words). */
+   All 1200 words have a recorded voice (audio/words: <level>.mp3 for the first 480, <level>-2.mp3 for the next 720); a word added later is read by the device voice. */
 window.POLLAN_WORDS = [
   /* ---------- LITTLE FARM (Pre-A1, for kids 3–6): the 6th item is the picture ----------
      A picture is an emoji ('🐱'), a colour ('#E53935'), a count ('3*🍎') or a shape ('shape:circle', square, rectangle, triangle, star, heart).
