@@ -79,7 +79,7 @@
     animalOk: 'Đúng rồi! +{n} xu', needWords: 'Gieo hạt học từ trước đã nhé!',
     testT: 'Bài kiểm tra mở Khu {n}', testReady: 'Bạn đã sẵn sàng! Đến Trường Học làm bài kiểm tra để mở Khu {n}.', testBtn: 'Làm bài kiểm tra 10 từ',
     testPassT: 'Đạt {r}/{t}! Đã mở Khu {n}', testFailT: 'Được {r}/{t}', testPassD: 'Giỏi lắm! Khu mới đã mở, gieo hạt để học từ mới nhé.', testFailD: 'Cần đúng ít nhất {p} câu. Ôn lại từ và ngữ pháp rồi thử lại nhé.',
-    qTest: 'Khu {n} sẵn sàng: đến Trường Học làm bài kiểm tra', qStart: '(chạm để bắt đầu)', qWater: 'Cây khát nước, tưới cây nào!', qWilt: 'Có cây bị héo! Trả lời đúng để cứu cây', qDead: 'Có cây bị chết! Trả lời đúng 3 từ để dọn ô đất', aClear: 'Dọn cây chết', clearSub: 'Trả lời đúng {n} từ', clearT: 'Dọn cây chết · câu {i}/{n}', clearOk: 'Đúng rồi! Còn {n} câu nữa.', clearAsk: 'Nghe từ rồi chọn nghĩa đúng', clearDone: 'Ô đất sạch rồi! Gieo hạt mới nhé.', featLockT: '{name} mở ở cấp {n}', fsKitchen: 'Nhà Bếp', fsMarket: 'Chợ Phiên', fsFish: 'Câu cá', featLockD: 'Bạn đang ở cấp {l}. Còn {x} XP nữa để lên cấp {m}. Chăm cây, ôn từ và làm nhiệm vụ để lên cấp nhanh hơn.', lvGo: 'Xem cấp độ', lvLock: '{@lock} Cấp {n}', ulKitchen: 'Nhà Bếp: nấu món ăn', ulMarket: 'Chợ Phiên: mua bán với bạn bè', ulFish: 'Câu cá ở hồ', ulDish: 'Món mới: {name}', ulSkin: 'Trang phục: {name}', ulPet: 'Thú cưng: {name}', lvSoonT: 'Sắp mở khóa', qDaily: 'Ôn tập hôm nay: {n} từ để giữ chuỗi ngày',
+    qTest: 'Khu {n} sẵn sàng: đến Trường Học làm bài kiểm tra', qStart: '(chạm để bắt đầu)', qWater: 'Cây khát nước, tưới cây nào!', qWilt: 'Có cây bị héo! Trả lời đúng để cứu cây', qDead: 'Có cây bị chết! Trả lời đúng 3 từ để dọn ô đất', aClear: 'Dọn cây chết', clearSub: 'Trả lời đúng {n} từ', clearT: 'Dọn cây chết · câu {i}/{n}', clearOk: 'Đúng rồi! Còn {n} câu nữa.', clearAsk: 'Nghe từ rồi chọn nghĩa đúng', clearDone: 'Ô đất sạch rồi! Gieo hạt mới nhé.', featLockT: '{name} mở ở cấp {n}', fsKitchen: 'Nhà Bếp', fsMarket: 'Chợ Phiên', fsFish: 'Câu cá', featLockD: 'Bạn đang ở cấp {l}. Còn {x} XP nữa để lên cấp {m}. Chăm cây, ôn từ và làm nhiệm vụ để lên cấp nhanh hơn.', lvGo: 'Xem cấp độ', lvLock: '{@lock} Cấp {n}', ulKitchen: 'Nhà Bếp: nấu món ăn', ulMarket: 'Chợ Phiên: mua bán với bạn bè', ulFish: 'Câu cá ở hồ', ulDish: 'Món mới: {name}', ulSkin: 'Trang phục: {name}', ulPet: 'Thú cưng: {name}', lvSoonT: 'Sắp mở khóa', qDaily: 'Ôn tập hôm nay: {n} từ ở Thư Viện để giữ chuỗi ngày', hbFar: 'Hãy đến {place} để dùng nút này.', hbSign: 'biển của khu', hbWhere: 'Dùng ở: {place}',
     dailyT: 'Ôn tập hôm nay', dailyDoneT: 'Xong ôn tập hôm nay!', dailyDoneD: 'Đúng {r}/{n} từ ngay lần đầu. Chuỗi ngày: {s} {@flame}', dailyAgain: 'Hôm nay đã ôn xong. Mai quay lại để giữ chuỗi ngày nhé!',
     bReport: 'Báo cáo', bReportL: 'Báo cáo học tập cho giáo viên', reportT: 'Báo cáo học tập', reportSub: 'Nông trại từ vựng Pollan', rName: 'Học sinh', rDate: 'Ngày',
     rZone: 'Đang học', rWords: 'Từ đã học', rAcc: 'Độ chính xác', rStreak: 'Chuỗi ngày', rSure: 'Đã thuộc', rAnswers: '{r}/{n} câu đúng', rNoAcc: 'chưa có câu trả lời',
@@ -105,7 +105,7 @@
     tut2T: 'Gieo hạt = học từ mới', tut2: 'Đến ô đất trống và gieo hạt. Mỗi hạt giống dạy bạn một từ mới. Hết hạt thì mua thêm ở Shop Hạt Giống.',
     tut3T: 'Tưới cây = ôn từ', tut3: 'Khi cây khát nước, trả lời đúng từ của cây để tưới. Trả lời sai sẽ có lời giải thích. Để lâu cây sẽ héo: trả lời đúng để cứu cây. Héo lâu quá cây sẽ chết: trả lời đúng 3 từ để dọn.',
     tut4T: 'Thu hoạch và bán', tut4: 'Cây chín thì trả lời thêm một câu để thu hoạch. Mang nông sản tới Shop Hạt Giống để bán lấy xu, hoặc nấu món ở Nhà Bếp rồi bán ở Quầy Đồ Ăn.',
-    tut5T: 'Mỗi ngày một chút', tut5: 'Bấm Ôn tập mỗi ngày để giữ chuỗi ngày. Gieo hạt ở Nông trại Ngữ pháp để học ngữ pháp và được thưởng xu. Không biết làm gì tiếp? Bấm vào gợi ý ở trên cùng, hoặc mở Bản đồ để xem ngôi sao.',
+    tut5T: 'Mỗi ngày một chút', tut5: 'Đến Thư Viện ôn tập mỗi ngày để giữ chuỗi ngày. Gieo hạt ở Nông trại Ngữ pháp để học ngữ pháp và được thưởng xu. Không biết làm gì tiếp? Bấm vào gợi ý ở trên cùng, hoặc mở Bản đồ để xem ngôi sao.',
     sellAway: 'Muốn bán nông sản, hãy đi tới Shop Hạt Giống.', shopNoteAway: 'Mua hạt bỏ vào túi rồi gieo vào ô đất trống. Hạt rẻ lớn nhanh, hạt đắt lời nhiều.', siteMenu: 'Menu trang web', grToday: 'Ngữ pháp hôm nay: {t} · {d}/{n}. Học xong được thưởng +{c} xu.',
     rGramT: 'Ngữ pháp', rGramDone: 'Chủ điểm đã xong: {d}/{t}', rGramNow: 'Đang học: {t} ({d}/{n})', rGramAllDone: 'Đã xong mọi chủ điểm đang mở', rGramNone: 'Chưa trả lời câu ngữ pháp nào.',
     rGramTopic: 'Độ chính xác theo chủ điểm', rWeakT: 'Chủ điểm hay sai nhất',
@@ -189,7 +189,7 @@
     animalOk: 'Correct! +{n} coins', needWords: 'Sow some seeds and learn a word first!',
     testT: 'Test to open Area {n}', testReady: 'You are ready! Go to the School and take the test to open Area {n}.', testBtn: 'Take the 10-word test',
     testPassT: '{r}/{t}, passed! Area {n} is open', testFailT: '{r}/{t}', testPassD: 'Well done! Sow seeds in the new area to learn new words.', testFailD: 'You need at least {p} correct. Review the words and grammar, then try again.',
-    qTest: 'Area {n} is ready: take the test at the School', qStart: '(tap to start)', qWater: 'Your crop is thirsty: water it!', qWilt: 'A crop has wilted! Answer its word to save it', qDead: 'A crop has died! Answer 3 words to clear the plot', aClear: 'Clear the dead crop', clearSub: 'Answer {n} words right', clearT: 'Clearing the dead crop · {i}/{n}', clearOk: 'Right! {n} more to go.', clearAsk: 'Listen to the word, then choose its meaning', clearDone: 'The plot is clear! Plant new seeds.', featLockT: '{name} opens at level {n}', fsKitchen: 'The kitchen', fsMarket: 'The market', fsFish: 'Fishing', featLockD: 'You are level {l}. {x} more XP to reach level {m}. Grow crops, review words and do quests to level up faster.', lvGo: 'See my level', lvLock: '{@lock} Level {n}', ulKitchen: 'Kitchen: cook dishes', ulMarket: 'Market: trade with friends', ulFish: 'Fishing at the pond', ulDish: 'New dish: {name}', ulSkin: 'Costume: {name}', ulPet: 'Pet: {name}', lvSoonT: 'Coming up', qDaily: 'Today\'s review: {n} words to keep your streak',
+    qTest: 'Area {n} is ready: take the test at the School', qStart: '(tap to start)', qWater: 'Your crop is thirsty: water it!', qWilt: 'A crop has wilted! Answer its word to save it', qDead: 'A crop has died! Answer 3 words to clear the plot', aClear: 'Clear the dead crop', clearSub: 'Answer {n} words right', clearT: 'Clearing the dead crop · {i}/{n}', clearOk: 'Right! {n} more to go.', clearAsk: 'Listen to the word, then choose its meaning', clearDone: 'The plot is clear! Plant new seeds.', featLockT: '{name} opens at level {n}', fsKitchen: 'The kitchen', fsMarket: 'The market', fsFish: 'Fishing', featLockD: 'You are level {l}. {x} more XP to reach level {m}. Grow crops, review words and do quests to level up faster.', lvGo: 'See my level', lvLock: '{@lock} Level {n}', ulKitchen: 'Kitchen: cook dishes', ulMarket: 'Market: trade with friends', ulFish: 'Fishing at the pond', ulDish: 'New dish: {name}', ulSkin: 'Costume: {name}', ulPet: 'Pet: {name}', lvSoonT: 'Coming up', qDaily: 'Today\'s review: {n} words at the Library to keep your streak', hbFar: 'Go to the {place} to use this button.', hbSign: 'area sign', hbWhere: 'Use it at: {place}',
     dailyT: 'Today\'s review', dailyDoneT: 'Today\'s review is done!', dailyDoneD: '{r}/{n} right first time. Streak: {s} {@flame}', dailyAgain: 'You finished today\'s review. Come back tomorrow to keep your streak!',
     bReport: 'Report', bReportL: 'Learning report for the teacher', reportT: 'Learning report', reportSub: 'Pollan word farm', rName: 'Student', rDate: 'Date',
     rZone: 'Level', rWords: 'Words learnt', rAcc: 'Accuracy', rStreak: 'Day streak', rSure: 'Known well', rAnswers: '{r}/{n} correct', rNoAcc: 'no answers yet',
@@ -215,7 +215,7 @@
     tut2T: 'Sow seeds = learn new words', tut2: 'Go to an empty plot and sow seeds. Every seed teaches you one new word. Out of seeds? Buy more at the Seed Shop.',
     tut3T: 'Water = review words', tut3: 'When a crop is thirsty, answer its word to water it. A wrong answer shows you why. Wait too long and it wilts: answer right to save it. Wilted too long, it dies: answer 3 words to clear it.',
     tut4T: 'Harvest and sell', tut4: 'When a crop is ripe, answer one more question to harvest it. Sell your crops at the Seed Shop for coins, or cook them in the kitchen and sell the dishes at the Food stall.',
-    tut5T: 'A little every day', tut5: 'Press Review every day to keep your streak. Sow seeds in the Grammar Farm to learn grammar and earn bonus coins. Not sure what to do next? Tap the hint at the top, or open the Map and look for the star.',
+    tut5T: 'A little every day', tut5: 'Go to the Library and review every day to keep your streak. Sow seeds in the Grammar Farm to learn grammar and earn bonus coins. Not sure what to do next? Tap the hint at the top, or open the Map and look for the star.',
     sellAway: 'To sell your crops, walk to the Seed Shop.', shopNoteAway: 'Buy seeds for your bag, then sow them in an empty plot. Cheap seeds grow fast; dear seeds earn more.', siteMenu: 'Website menu', grToday: 'Today’s grammar: {t} · {d}/{n}. Finish it for +{c} coins bonus.',
     rGramT: 'Grammar', rGramDone: 'Topics done: {d}/{t}', rGramNow: 'Now: {t} ({d}/{n})', rGramAllDone: 'All open topics are done', rGramNone: 'No grammar answers yet.',
     rGramTopic: 'Accuracy by topic', rWeakT: 'Most-missed grammar topics',
@@ -3241,7 +3241,7 @@
       html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>VN</span><span' + (lang === 'en' ? ' class="on"' : '') + '>EN</span>' });
     mapBtn = gbtn(ICON.map, t('bMap'), function () { setOverview(!overview); }); mapBtn.setAttribute('aria-pressed', 'false'); mapBtn.classList.add('map-b');
     fullBtn = gbtn(ICON.expand, t('bFull'), function () { setFull(!isFull()); }, t('bFullL')); fullBtn.setAttribute('aria-pressed', 'false'); fullBtn.classList.add('full-b');
-    var gramBtn = gbtn(ICON.grammar, t('bGram'), function () { if (mode === 'play') openGrammar(); }); gramBtn.classList.add('gram-b');
+    var gramBtn = gramBtnEl = gbtn(ICON.grammar, t('bGram'), function () { if (mode === 'play' && !hbGo('gram')) openGrammar(); }); gramBtn.classList.add('gram-b');
     var tr = h('div', { 'class': 'hud hud-tr' }, [langBtn, fullBtn, gramBtn, gbtn(ICON.report, t('bReport'), openReport, t('bReportL'))]);
     menuBtn = gbtn(ICON.menu, t('bMenu'), function () { toggleMenu(); }); menuBtn.classList.add('menu-b'); menuBtn.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-controls', 'hud-menu'); tr.appendChild(menuBtn);
     function mItem(icon, label, fn) { return h('button', { type: 'button', role: 'menuitem', html: icon + '<span>' + label + '</span>', onclick: function () { toggleMenu(false); fn(); } }); }
@@ -3252,12 +3252,13 @@
       h('button', { type: 'button', role: 'menuitem', 'class': 'm-lang', 'aria-label': t('langAria'), html: '<span' + (lang === 'vi' ? ' class="on"' : '') + '>Tiếng Việt</span><span' + (lang === 'en' ? ' class="on"' : '') + '>English</span>', onclick: function () { setLang(lang === 'en' ? 'vi' : 'en'); } })]);
     joyHintEl = h('div', { 'class': 'joy-hint', role: 'note', hidden: true, text: t('joyHint'), onclick: function () { hideJoyHint(); } });
     reviewBtn = gbtn(ICON.can, t('bReview'), function () {
+      if (mode === 'play' && hbGo('review')) return;
       if (!dailyDone()) return startDaily();
       var d = dueAll(); if (d.length) startReview(d.slice(0, 15), 'review'); else toast(t('dailyAgain'));
     }, t('bReviewL'));
     reviewBadge = h('b', { 'class': 'badge' }); reviewBtn.appendChild(reviewBadge);
     actBtn = h('button', { type: 'button', 'class': 'act idle', onclick: function () { act(near); } });
-    gbtnsEl = h('div', { 'class': 'gbtns' }, [reviewBtn, gbtn(ICON.book, t('bBook'), function () { openBook(littleNow() ? -1 : currentArea()); }), gbtn(ICON.trophy, t('bBoard'), function () { openBoard('rank'); }), bagBtn = gbtn(ICON.bag, t('bBag'), openBag)]);
+    gbtnsEl = h('div', { 'class': 'gbtns' }, [reviewBtn, bookBtnEl = gbtn(ICON.book, t('bBook'), function () { if (mode === 'play' && hbGo('book')) return; openBook(littleNow() ? -1 : currentArea()); }), boardBtnEl = gbtn(ICON.trophy, t('bBoard'), function () { if (mode === 'play' && hbGo('rank')) return; openBoard('rank'); }), bagBtn = gbtn(ICON.bag, t('bBag'), openBag)]);
     bagBadge = h('b', { 'class': 'badge bagn', hidden: true }); bagBtn.appendChild(bagBadge);
     var br = h('div', { 'class': 'hud hud-br' }, [gbtnsEl, actBtn]);
     joyKnob = h('i');
@@ -3321,7 +3322,7 @@
     hotSlots = SLOT.map(function (s, i) {
       var b = h('button', { type: 'button', 'class': 'hb-slot hb-' + s[0], 'data-tip': s[0], 'data-key': String(i + 1), 'aria-keyshortcuts': String(i + 1), 'aria-label': TIPS[s[0]]()[0] + ' (' + t('tipKey', { n: i + 1 }) + ')',
         html: '<kbd class="hb-key" aria-hidden="true">' + (i + 1) + '</kbd>' + s[1] + '<span class="hb-l">' + s[2] + '</span>',
-        onclick: function () { if (mode !== 'play' || busy()) return; hideTip(); s[3](); } });
+        onclick: function () { if (mode !== 'play' || busy()) return; hideTip(); if (s[0] !== 'review' && hbGo(s[0])) return; s[3](); } });
       b.appendChild(h('b', { 'class': 'badge', hidden: true }));
       return b;
     });
@@ -3344,6 +3345,35 @@
       hideKeyHint(true);
     }
   }
+  /* bar buttons work only next to their building (the bag works anywhere); far away they say where to go */
+  var bookBtnEl = null, boardBtnEl = null, gramBtnEl = null;
+  var HB_AT = { quest: ['quest'], review: ['library'], gram: ['gsign'], book: ['library', 'sign'], shop: ['shop'], market: ['market'], post: ['post'], rank: ['board'] };
+  function hbSpots(k) {
+    return SPOTS.filter(function (s) { return (HB_AT[k] || []).some(function (w) { return w === 'gsign' ? s.type === 'sign' && s.area === -2 : w === 'sign' ? s.type === 'sign' && s.area !== -2 : s.type === w; }); });
+  }
+  function hbNear(k) {
+    if (!HB_AT[k] || mode !== 'play') return true;
+    return hbSpots(k).some(function (s) { return Math.hypot(player.x - s.x, player.y - s.y) < s.r + 24; });
+  }
+  function hbPlace(s) {
+    if (s.type === 'sign') return s.area === -2 ? areaFull(-2) : t('hbSign');
+    var L = { quest: 'labelQuest', library: 'labelLibrary', shop: 'labelShop', market: 'labelMarket', post: 'labelPost', board: 'labelBoard' }[s.type];
+    return L ? t(L) : s.type;
+  }
+  function hbGo(k) {   // true when the player is too far away (and has been told where to go)
+    if (hbNear(k)) return false;
+    var best = null, bd = 1e9;
+    hbSpots(k).forEach(function (s) { var d = Math.hypot(player.x - s.x, player.y - s.y); if (d < bd) { bd = d; best = s; } });
+    if (!best) return false;
+    var dl = null; try { dl = dirLine(best); } catch (e) {}
+    sfx('talk'); toast('{@pin} ' + t('hbFar', { place: hbPlace(best) }) + (dl && !dl.here ? ' ' + (lang === 'en' ? dl.en : dl.vi) : ''));
+    return true;
+  }
+  function syncFar() {   // grey out the buttons whose building is not here
+    if (mode !== 'play' || !farm) return;
+    hotSlots.forEach(function (b) { var k = b.getAttribute('data-tip'); b.classList.toggle('far', !hbNear(k)); });
+    [[reviewBtn, 'review'], [bookBtnEl, 'book'], [boardBtnEl, 'rank'], [gramBtnEl, 'gram']].forEach(function (p) { if (p[0]) p[0].classList.toggle('far', !hbNear(p[1])); });
+  }
   function syncBar() {
     if (!hotSlots.length || !farm || mode !== 'play') return;
     function badge(k, n, txt) { var b = hotSlots[k].querySelector('.badge'); b.hidden = !n; if (n) b.textContent = txt || (n > 99 ? '99+' : String(n)); }
@@ -3352,6 +3382,7 @@
     badge(8, bagBadge && !bagBadge.hidden, bagBadge && bagBadge.textContent);
     badge(0, qReady()); badge(6, mailNew());
   }
+  setInterval(syncFar, 300);
   function showKeyHint(force) {   // the first time on a computer: which keys to press (fades after 5 seconds)
     if (!keyHintEl || !dk() || mode !== 'play') return;
     if (!force) { try { if (localStorage.getItem('pollan-keyhint')) return; } catch (e) {} if (busy()) return; }
@@ -3379,6 +3410,8 @@
     var tx = TIPS[el.getAttribute('data-tip')](), key = el.getAttribute('data-key');
     tipEl.textContent = '';
     tipEl.appendChild(h('b', { text: tx[0] })); tipEl.appendChild(h('span', { text: tx[1] }));
+    var hk = el.getAttribute('data-tip'), hs = HB_AT[hk] ? hbSpots(hk) : [];
+    if (hs.length) tipEl.appendChild(h('span', { 'class': 'tip-at', text: '{@pin} ' + t('hbWhere', { place: hs.map(hbPlace).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(' / ') }) }));
     if (key) tipEl.appendChild(h('kbd', { text: t('tipKey', { n: key }) }));
     tipEl.hidden = false; tipOn = el; el.setAttribute('aria-describedby', 'px-tip');
     var g = game.getBoundingClientRect(), r = el.getBoundingClientRect(), w = tipEl.offsetWidth, ht = tipEl.offsetHeight;
@@ -4219,7 +4252,7 @@
     else if (wilt) { q = t('qWilt'); tgt = plotOf(wilt); }
     else if (dead) { q = t('qDead'); tgt = plotOf(dead); }
     else if (ripe) { q = t('qHarvest'); tgt = plotOf(ripe); }
-    else if (learned && !dailyDone()) { q = t('qDaily', { n: dailyWords().length }); actn = startDaily; }
+    else if (learned && !dailyDone()) { q = t('qDaily', { n: dailyWords().length }); tgt = spotOf('library'); if (!tgt) actn = startDaily; }
     else if (thirsty) { q = t('qWater'); tgt = plotOf(thirsty); }
     else if (learned && emptyG && hasSeeds && gramToday()) { q = t('qGramFarm'); tgt = plotOf(emptyG); }
     else if (gateZ > 0 && emptyG && hasSeeds) { var gz = gateTopics(gateZ - 1); q = t('qGate', { n: zoneCode(gateZ), d: gz.filter(grDone).length, t: gz.length }); tgt = plotOf(emptyG); }
@@ -4407,6 +4440,10 @@
       costume: ['The costume shop is by the pond, next to Market Street.', B('labelCostume').vi + ' ở cạnh hồ nước, gần đường Market Street.'],
       market: ['The Market is next to the costume shop, on Market Street.', B('labelMarket').vi + ' ở cạnh Tiệm Trang Phục, trên đường Market Street.'],
       truck: ['The truck is in front of the seed shop.', 'Xe tải ở phía trước ' + B('labelShop').vi + '.'],
+      post: ['The post office is next to the notice board.', B('labelPost').vi + ' ở cạnh ' + B('labelBoard').vi + '.'],
+      quest: ['The quest board is just above the post office.', B('labelQuest').vi + ' ở ngay phía trên ' + B('labelPost').vi + '.'],
+      library: ['The library is below your home, on the next road down.', B('labelLibrary').vi + ' ở phía dưới nhà của bạn, trên con đường kế tiếp.'],
+      school: ['The school is next to the Grammar Farm.', B('labelSchool').vi + ' ở cạnh Nông trại Ngữ pháp.'],
       bros: ['Bois Café is on Farm Road, next to Phúc and Phong’s table.', 'Bois Café ở trên đường Farm Road, cạnh bàn của Phúc và Phong.']
     };
     if (W[id]) return { en: W[id][0], vi: W[id][1] };
@@ -4948,7 +4985,7 @@
       body.appendChild(h('div', { 'class': 'set-quick' }, [
         mode === 'play' || mode === 'visit' ? quick(ICON.map, t('bMap'), function () { setOverview(!overview); }) : null,
         quick(isFull() ? ICON.shrink : ICON.expand, isFull() ? t('setFullOff') : t('bFull'), function () { setFull(!isFull()); }),
-        mode === 'play' ? quick(ICON.grammar, t('bGram'), function () { openGrammar(); }) : null,
+        mode === 'play' ? quick(ICON.grammar, t('bGram'), function () { if (!hbGo('gram')) openGrammar(); }) : null,
         quick(ICON.report, t('bReport'), openReport),
         dk() && mode === 'play' ? quick(ICON.compass, t('keysT'), function () { showKeyHint(true); }) : null,
         quick(ICON.menu, t('siteMenu'), function () { if (isFull()) setFull(false); var tg = doc.querySelector('.site-header .menu-toggle'); if (tg) setTimeout(function () { tg.click(); }, 60); })]));
