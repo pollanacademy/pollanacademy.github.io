@@ -830,45 +830,47 @@
     });
     return c;
   }
-  function chessCorner() {   // two small wooden tables, each with a flat 8x8 board (3x2px squares), two stools, a few pieces mid-game, and a little knight sign between them
-    var c = cv(83, 38), g = c.getContext('2d'), OUT = '#5A3A22', W0 = '#6E452A', W1 = '#8E5E38', W2 = '#9A6A40', W3 = '#B98C5A', W4 = '#D2A574', LT = '#f0d9b5', DK = '#b58863', WH = '#FFFFFF', BK = '#1B1B22';
-    function stool(x) {
-      R(g, x, 36, 5, 1, 'rgba(0,0,0,.16)');
-      R(g, x + 1, 30, 1, 6, W1); R(g, x + 3, 30, 1, 6, W0);                          // two legs
-      R(g, x, 27, 5, 3, W3); R(g, x, 26, 5, 1, W4); R(g, x + 1, 26, 3, 1, W4); R(g, x, 29, 5, 1, W1);   // the round seat
-      R(g, x + 1, 25, 3, 1, OUT); R(g, x, 26, 1, 1, OUT); R(g, x + 4, 26, 1, 1, OUT);
+  function chessCorner() {   // two short wooden tables seen from above, like picnic(): a wide top with a flat 8x8 board on it (far rows 1px, near rows 2px), little upright pieces standing on it, and a round stool at each side
+    var c = cv(85, 30), g = c.getContext('2d'), OUT = '#4A2F1B', W0 = '#6E452A', W1 = '#8E5E38', W3 = '#B98C5A', W4 = '#D2A574', W5 = '#E3BE8A', LT = '#f0d9b5', DK = '#b58863', SH = 'rgba(0,0,0,.18)';
+    var RH = [1, 1, 1, 1, 1, 1, 2, 2], RY = [], y0 = 8;   // the board's row heights: the far rows are squashed, so it lies flat
+    RH.forEach(function (h, j) { RY[j] = y0; y0 += h; });
+    var SPR = {   // each piece's body, 3px wide, top to bottom: a dark outline all round; the black ones have a little shine
+      k: ['.x.', 'xxx', '.x.', 'xxx'],          // the king: a cross on top, the tallest
+      q: ['x.x', '.x.', 'xxx'],                 // the queen: a crown
+      r: ['x.x', 'xxx', 'xxx'],                 // the rook: a flat top with a notch
+      p: ['.x.', 'xxx']                         // the pawn: a small round head
+    };
+    function piece(tx, kind, black, i, j) {   // stands on square (i, j): its base sits on the square, the rest pokes up above the board
+      var s = SPR[kind], x = tx + 2 + 3 * i, by = RY[j] + RH[j] - 1, top = by - s.length + 1;
+      function on(xx, yy) { return yy >= 0 && yy < s.length && xx >= 0 && xx < 3 && s[yy].charAt(xx) === 'x'; }
+      R(g, x + 1, by + 1, 3, 1, 'rgba(0,0,0,.28)');                                              // a tiny shadow on the board
+      for (var yy = -1; yy <= s.length; yy++) for (var xx = -1; xx <= 3; xx++) {
+        if (on(xx, yy)) R(g, x + xx, top + yy, 1, 1, black ? (xx === 0 && !on(xx, yy - 1) ? '#6A6A7C' : '#34343F') : (xx === 2 && yy === s.length - 1 ? '#D9D2C6' : '#FFFFFF'));
+        else if (on(xx - 1, yy) || on(xx + 1, yy) || on(xx, yy - 1) || on(xx, yy + 1)) R(g, x + xx, top + yy, 1, 1, black ? '#0E0E13' : '#3B2A1E');
+      }
     }
-    function piece(ox, kind, col, i, j) {   // standing on square (i, j); white pieces sit on brown squares and black ones on cream, so they always show
-      var cx = ox + 5 + 3 * i + 1, y = 3 + 2 * j, p;
-      if (kind === 'p') p = [[0, 1]];
-      else if (kind === 'r') p = [[-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
-      else if (kind === 'k') p = [[0, -1], [-1, 0], [0, 0], [1, 0], [0, 1]];
-      else p = [[-1, -1], [1, -1], [0, 0], [0, 1], [-1, 0], [1, 0]];   // queen: a little crown on a stem
-      p.forEach(function (q) { R(g, cx + q[0], y + q[1], 1, 1, col); });
+    function stool(x) {   // a low round stool seen from the same angle: the round seat top, its side, two short legs
+      oval(g, x + 2, 25, 3, 1, SH);
+      R(g, x + 1, 23, 1, 2, W0); R(g, x + 3, 23, 1, 2, OUT);
+      R(g, x + 1, 18, 3, 1, OUT); R(g, x, 19, 5, 4, OUT);
+      R(g, x + 1, 19, 3, 1, W5); R(g, x + 1, 20, 3, 1, W4); R(g, x, 20, 1, 1, W3); R(g, x + 4, 20, 1, 1, W3); R(g, x, 21, 5, 1, W1); R(g, x, 22, 5, 1, W0);
     }
     var BOARDS = [
-      [['k', 0, 6, 7], ['q', 0, 3, 4], ['r', 0, 0, 7], ['r', 0, 5, 6], ['p', 0, 1, 6], ['p', 0, 2, 5], ['p', 0, 4, 5], ['p', 0, 7, 6],
-       ['k', 1, 4, 2], ['q', 1, 3, 1], ['r', 1, 0, 0], ['r', 1, 7, 1], ['p', 1, 1, 1], ['p', 1, 5, 1], ['p', 1, 2, 2], ['p', 1, 6, 2]],
-      [['k', 0, 3, 6], ['q', 0, 5, 4], ['r', 0, 6, 5], ['p', 0, 0, 5], ['p', 0, 2, 5], ['p', 0, 7, 6],
-       ['k', 1, 6, 2], ['q', 1, 3, 3], ['r', 1, 1, 1], ['r', 1, 5, 1], ['p', 1, 0, 2], ['p', 1, 7, 1], ['p', 1, 4, 2]]];
-    [0, 49].forEach(function (ox, n) {
-      R(g, ox + 3, 30, 28, 3, 'rgba(0,0,0,.16)');                                       // a soft shadow on the grass
-      R(g, ox + 7, 25, 2, 6, W2); R(g, ox + 7, 25, 1, 6, W1); R(g, ox + 7, 30, 2, 1, OUT);        // four short legs: two at the front corners
-      R(g, ox + 25, 25, 2, 6, W2); R(g, ox + 26, 25, 1, 6, W0); R(g, ox + 25, 30, 2, 1, OUT);
-      R(g, ox + 12, 25, 1, 4, W0); R(g, ox + 21, 25, 1, 4, W0);                         // ...and the two back ones, seen between them
-      R(g, ox + 1, 22, 32, 1, W3); R(g, ox + 1, 23, 32, 1, W2); R(g, ox + 1, 24, 32, 1, W0); R(g, ox + 2, 25, 30, 1, OUT);   // the front edge of the table top
-      R(g, ox + 1, 0, 32, 22, OUT); R(g, ox + 2, 1, 30, 20, W4); R(g, ox + 2, 1, 30, 1, '#E3BE8A'); R(g, ox + 2, 20, 30, 1, W3);   // the wooden table top, seen from above
-      R(g, ox + 2, 2, 2, 18, W3); R(g, ox + 30, 2, 2, 18, W3);                          // a little wood shows on every side of the board
-      R(g, ox + 4, 2, 26, 18, W0);                                                      // the thin dark wood border
-      for (var j = 0; j < 8; j++) for (var i = 0; i < 8; i++) R(g, ox + 5 + i * 3, 3 + j * 2, 3, 2, (i + j) % 2 ? DK : LT);   // the flat board: 8x8 squares
-      BOARDS[n].forEach(function (b) { piece(ox, b[0], b[1] ? BK : WH, b[2], b[3]); });
-      stool(ox); stool(ox + 29);
+      [['r', 1, 1, 0], ['k', 1, 6, 1], ['p', 1, 4, 2], ['q', 0, 2, 4], ['p', 0, 5, 5], ['k', 0, 4, 7]],
+      [['k', 1, 2, 0], ['p', 1, 6, 2], ['q', 1, 4, 3], ['p', 0, 1, 5], ['r', 0, 6, 6], ['k', 0, 3, 7]]];
+    [0, 45].forEach(function (ox, n) {
+      var tx = ox + 6;
+      R(g, tx + 1, 25, 26, 3, SH); R(g, tx + 3, 28, 22, 1, SH);                                     // a soft shadow on the grass
+      R(g, tx + 1, 25, 2, 3, W0); R(g, tx + 2, 25, 1, 3, OUT); R(g, tx + 25, 25, 2, 3, W0); R(g, tx + 26, 25, 1, 3, OUT);   // short legs at the front corners
+      R(g, tx + 5, 25, 1, 1, OUT); R(g, tx + 22, 25, 1, 1, OUT);                                   // ...and the back ones, just showing
+      R(g, tx + 1, 4, 26, 1, W0); R(g, tx, 5, 28, 17, W4); R(g, tx + 1, 5, 26, 1, W5); R(g, tx + 27, 6, 1, 15, W3);   // the wide wooden top, its back edge catching the light
+      R(g, tx, 21, 28, 1, W3); R(g, tx, 22, 28, 1, W1); R(g, tx, 23, 28, 2, W0); R(g, tx + 1, 24, 26, 1, OUT);       // the front edge: a darker apron
+      R(g, tx + 1, 7, 26, 12, W0);                                                                 // the board's thin dark border...
+      for (var j = 0; j < 8; j++) for (var i = 0; i < 8; i++) R(g, tx + 2 + i * 3, RY[j], 3, RH[j], (i + j) % 2 ? DK : LT);   // ...and its 8x8 squares
+      R(g, tx + 1, 19, 26, 1, OUT);                                                                // the board's front edge: it has a little thickness
+      BOARDS[n].forEach(function (b) { piece(tx, b[0], b[1], b[2], b[3]); });
+      stool(ox); stool(ox + 35);
     });
-    R(g, 39, 35, 4, 1, 'rgba(0,0,0,.2)');                                                // the knight sign
-    R(g, 40, 29, 2, 7, W0); R(g, 40, 29, 1, 7, W1);
-    R(g, 36, 18, 10, 11, OUT); R(g, 37, 19, 8, 9, W4); R(g, 37, 19, 8, 1, '#E3BE8A'); R(g, 37, 27, 8, 1, W3);
-    var K = ['..XX..', '.XXXX.', 'XXoXXX', 'XXXXX.', '.XXXX.', 'XXXXXX'];
-    K.forEach(function (row, y) { for (var x = 0; x < 6; x++) { var ch = row.charAt(x); if (ch !== '.') R(g, 38 + x, 20 + y, 1, 1, ch === 'o' ? W4 : OUT); } });
     return c;
   }
   function musicCorner() {   // Góc Âm Nhạc: a little cream shop with a teal roof, a note on its sign, and a red jukebox glowing in the window
@@ -1283,7 +1285,7 @@
     // the nature park
     stage: { x: 2 * T + 8, y: RS0 - 64, w: 104, h: 60 },
     photo: { x: 10 * T, y: RS0 - 64, w: 56, h: 60 },
-    chess: { x: 21 * T - 2, y: 32 * T + 6, w: 83, h: 38 },   // the Chess Corner: x 334-417, y 518-556, grass east of the library; below Market Street (ends y512), above the flower bed (y562+), left of the Town Square street sign (x424)
+    chess: { x: 21 * T - 2, y: 32 * T + 8, w: 85, h: 30 },   // the Chess Corner: x 334-419, y 520-550, grass east of the library; below Market Street (ends y512), above the flower bed (y562+), left of the Town Square street sign (x424)
     music: { x: 15 * T, y: 19 * T + 8, w: 64, h: 56 },   // the Music Corner: x 240-304, y 312-368, the town lawn north of the house (above its label, below Farm Road which ends y272)
     // shop street
     shop: { x: 31 * T + 8, y: RM - 72, w: 68, h: 60 },
@@ -1334,7 +1336,7 @@
   var SC = SPOTS.school; mark(blocked, SC.x + 6, SC.y + 40, SC.w - 12, SC.h - 42);
   var STG = SPOTS.stage; mark(blocked, STG.x + 4, STG.y + 22, STG.w - 8, STG.h - 26);
   var PH0 = SPOTS.photo; mark(blocked, PH0.x + 2, PH0.y + PH0.h - 8, 9, 8); mark(blocked, PH0.x + PH0.w - 11, PH0.y + PH0.h - 8, 9, 8);   // only the arch's two feet
-  var CHS = SPOTS.chess; [0, 49].forEach(function (ox) { mark(blocked, CHS.x + ox, CHS.y + 14, 34, 23); });   // each table with its two stools
+  var CHS = SPOTS.chess; [0, 45].forEach(function (ox) { mark(blocked, CHS.x + ox, CHS.y + 8, 40, 20); });   // each table with its two stools (you can stand just behind or in front)
   var MCS = SPOTS.music; mark(blocked, MCS.x + 4, MCS.y + 24, MCS.w - 8, MCS.h - 26);   // the shop body (the door side stays open)
   var QB = SPOTS.quest; mark(blocked, QB.x + 6, QB.y + QB.h - 8, 6, 8); mark(blocked, QB.x + QB.w - 12, QB.y + QB.h - 8, 6, 8);
   var ML = SPOTS.mill; mark(blocked, ML.x + 12, ML.y + 44, ML.w - 24, ML.h - 46);
