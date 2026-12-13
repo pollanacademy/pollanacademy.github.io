@@ -13,7 +13,7 @@
         title: 'Góc Cờ Vua', tbl: 'Bàn {n}', loading: 'Đang tải…',
         note: 'Chọn đồng hồ để ngồi vào bàn trống. Bạn thứ hai ngồi xuống là bắt đầu! Thắng 15 xu, hoà 10 xu, thua 5 xu (3 ván đầu mỗi ngày).',
         free: 'Bàn trống. Chọn đồng hồ cho mỗi bạn:', min: '{n} phút', wait: '{name} đang chờ · {n} phút', play: 'Vào chơi', watch: 'Xem', back: 'Về ván của em',
-        youWait: 'Đang chờ một bạn vào chơi…', seatFree: 'Ghế trống', leave: 'Rời bàn', tables: 'Xem các bàn', you: 'em',
+        leftLost: 'Em đã rời ván cờ nên bị tính thua.', youWait: 'Đang chờ một bạn vào chơi…', seatFree: 'Ghế trống', leave: 'Rời bàn', tables: 'Xem các bàn', you: 'em',
         yourTurn: 'Đến lượt em!', theirTurn: 'Chờ {name} đi…', wTurn: 'Lượt Trắng đi', bTurn: 'Lượt Đen đi', check: 'Chiếu!', outTime: 'Hết giờ!',
         resign: 'Đầu hàng', resignQ: 'Em chắc muốn đầu hàng không?', cancel: 'Thôi',
         draw: 'Mời hoà', drawSent: 'Đã mời hoà, chờ bạn ấy trả lời…', drawAsk: '{name} mời hoà.', drawYes: 'Đồng ý hoà', drawNo: 'Không',
@@ -31,7 +31,7 @@
         title: 'Chess Corner', tbl: 'Table {n}', loading: 'Loading…',
         note: 'Pick a clock to sit at a free table. The game starts when a second player sits down! Win 15 coins, draw 10, lose 5 (first 3 games each day).',
         free: 'Free table. Pick a clock for each player:', min: '{n} min', wait: '{name} is waiting · {n} min', play: 'Play', watch: 'Watch', back: 'Back to my game',
-        youWait: 'Waiting for someone to join…', seatFree: 'Empty seat', leave: 'Leave', tables: 'See the tables', you: 'you',
+        leftLost: 'You left the game, so it counts as a loss.', youWait: 'Waiting for someone to join…', seatFree: 'Empty seat', leave: 'Leave', tables: 'See the tables', you: 'you',
         yourTurn: 'Your turn!', theirTurn: 'Waiting for {name}…', wTurn: 'White to move', bTurn: 'Black to move', check: 'Check!', outTime: 'Out of time!',
         resign: 'Resign', resignQ: 'Do you really want to resign?', cancel: 'Cancel',
         draw: 'Offer draw', drawSent: 'Draw offered, waiting for an answer…', drawAsk: '{name} offers a draw.', drawYes: 'Accept draw', drawNo: 'Decline',
@@ -525,6 +525,21 @@
       if (resumeWant && (!mine || view)) resumeWant = false;
       if (resumeWant && api.mode() === 'play' && !doc.querySelector('dialog[open]')) { resumeWant = false; showBoard(mine); }   // once other windows (tips, gifts) are closed
     }
+    // closing or reloading the page: give up a game in play (it counts as a loss) and free a seat nobody joined.
+    // keepalive lets the request finish after the page is gone; if it never arrives, the 3-minute away rule still ends the game.
+    window.addEventListener('pagehide', function () {
+      var g = mine, m = me(), c = sb(); if (!running || !g || !m || !c || (g.status !== 'play' && g.status !== 'wait')) return;
+      try {
+        var key = c.auth && c.auth.storageKey, raw = key && localStorage.getItem(key), tok = raw && JSON.parse(raw);
+        tok = tok && (tok.access_token || (tok.currentSession && tok.currentSession.access_token));
+        if (!tok || !c.supabaseUrl || !c.supabaseKey) return;
+        fetch(c.supabaseUrl + '/rest/v1/rpc/' + (g.status === 'play' ? 'chess_resign' : 'chess_leave'), {
+          method: 'POST', keepalive: true,
+          headers: { 'Content-Type': 'application/json', apikey: c.supabaseKey, Authorization: 'Bearer ' + tok },
+          body: JSON.stringify({ pid: m.id, gid: g.id })
+        }).catch(noop);
+      } catch (e) {}
+    });
     doc.addEventListener('visibilitychange', function () {
       if (!running || doc.hidden) return;
       if (mine) { ping(); fetchGame(mine.id); }
@@ -573,7 +588,14 @@
             var w = mine; mine = null; seatSync();
             return call('chess_leave', { pid: m.id, gid: w.id }).then(function () { if (running) loadTables(); });
           }
-          if (mine && !view) resumeWant = true;   // a game with an opponent: step() reopens it
+          if (mine && mine.status === 'play') {   // back after a reload in the middle of a game: leaving the page counts as giving up
+            var lg = mine;
+            return call('chess_resign', { pid: m.id, gid: lg.id }).then(function (d) {
+              if (!running) return;
+              if (d.ok && d.game) take(d.game); else fetchGame(lg.id, true);
+              api.toast(L('leftLost')); loadTables();
+            });
+          }
         });
       });
       clearInterval(tick); tick = setInterval(step, 250);
