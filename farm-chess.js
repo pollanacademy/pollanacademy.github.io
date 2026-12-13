@@ -56,12 +56,18 @@
 
     /* ---------- the look: original pixel pieces (x = body, d = a dark line), outlined and shaded in code ---------- */
     var SHAPES = {
-      p: ['..............', '..............', '..............', '......xx......', '.....xxxx.....', '.....xxxx.....', '......xx......', '.....xxxx.....', '......xx......', '......xx......', '....xxxxxx....', '...xxxxxxxx...', '...xxxxxxxx...', '..............'],
-      r: ['..............', '..............', '...xx.xx.xx...', '...xxxxxxxx...', '...xxxxxxxx...', '....xxxxxx....', '....xxxxxx....', '....xxxxxx....', '....xxxxxx....', '....xxxxxx....', '...xxxxxxxx...', '..xxxxxxxxxx..', '..xxxxxxxxxx..', '..............'],
-      n: ['..............', '..............', '.......x......', '......xxx.....', '.....xxxxx....', '....xxdxxxx...', '...xxxxxxxx...', '..xxxxxxxxx...', '..xx...xxxx...', '......xxxxx...', '.....xxxxxx...', '....xxxxxxxx..', '....xxxxxxxx..', '..............'],
-      b: ['..............', '......xx......', '.....xxxx.....', '....xxxxxx....', '....xxxdxx....', '....xxdxxx....', '.....xxxx.....', '......xx......', '.....xxxx.....', '......xx......', '....xxxxxx....', '...xxxxxxxx...', '...xxxxxxxx...', '..............'],
-      q: ['..............', '...x..xx..x...', '...x..xx..x...', '...xx.xx.xx...', '...xxxxxxxx...', '....xxxxxx....', '....xxxxxx....', '.....xxxx.....', '.....xxxx.....', '....xxxxxx....', '...xxxxxxxx...', '..xxxxxxxxxx..', '..xxxxxxxxxx..', '..............'],
-      k: ['..............', '......xx......', '.....xxxx.....', '......xx......', '....xxxxxx....', '...xxxxxxxx...', '...xdxxxxdx...', '....xxxxxx....', '.....xxxx.....', '.....xxxx.....', '....xxxxxx....', '..xxxxxxxxxx..', '..xxxxxxxxxx..', '..............']
+      // pawn: short, with a round head
+      p: ['..............', '..............', '..............', '..............', '.....xxxx.....', '....xxxxxx....', '....xxxxxx....', '.....xxxx.....', '......xx......', '.....xxxx.....', '....xxxxxx....', '...xxxxxxxx...', '...xxxxxxxx...', '..............'],
+      // rook: a castle - square battlements, straight walls, a door
+      r: ['..............', '..............', '..xx..xx..xx..', '..xx..xx..xx..', '..xxxxxxxxxx..', '..xddddddddx..', '...xxxxxxxx...', '...xxxxxxxx...', '...xxxxxxxx...', '...xxxddxxx...', '...xxxddxxx...', '..xxxxxxxxxx..', '..xxxxxxxxxx..', '..............'],
+      // knight: a horse head looking left - ears, eye, nose, open jaw
+      n: ['..............', '......x.x.....', '.....xxxxx....', '....xxxxxxx...', '...xxdxxxxxx..', '..xxxxxxxxxx..', '.xdxxxxxxxxx..', '.xxxxxxxxxxx..', '.xx...xxxxxx..', '.....xxxxxxx..', '....xxxxxxxx..', '..xxxxxxxxxx..', '..xxxxxxxxxx..', '..............'],
+      // bishop: a ball on a rounded, pointed hat with a slit
+      b: ['..............', '......xx......', '..............', '.....xxxx.....', '....xxxxdx....', '....xxxdxx....', '....xxdxxx....', '....xxxxxx....', '.....xxxx.....', '....xxxxxx....', '.....xxxx.....', '...xxxxxxxx...', '..xxxxxxxxxx..', '..............'],
+      // queen: a crown of many points, a narrow waist and a wide skirt
+      q: ['..............', '..............', '.x..x.xx.x..x.', '.xx.xxxxxx.xx.', '.xxxxxxxxxxxx.', '..xxxxxxxxxx..', '...xddddddx...', '....xxxxxx....', '.....xxxx.....', '....xxxxxx....', '...xxxxxxxx...', '..xxxxxxxxxx..', '.xxxxxxxxxxxx.', '..............'],
+      // king: the tallest, with a big cross on top
+      k: ['..............', '......xx......', '....xxxxxx....', '......xx......', '......xx......', '...xxxxxxxx...', '..xxxxxxxxxx..', '..xxxxxxxxxx..', '...xddddddx...', '....xxxxxx....', '...xxxxxxxx...', '..xxxxxxxxxx..', '..xxxxxxxxxx..', '..............']
     };
     var PAL = { w: ['#3B2A1A', '#FFF4DC', '#FFFFFF', '#D8B985'], b: ['#0F0C16', '#4B4468', '#7F77A8', '#2E2945'] };   // line, body, light, shade
     var ART = {};
