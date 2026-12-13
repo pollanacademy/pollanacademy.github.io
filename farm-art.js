@@ -869,6 +869,26 @@
     K.forEach(function (row, y) { for (var x = 0; x < 6; x++) { var ch = row.charAt(x); if (ch !== '.') R(g, 37 + x, 20 + y, 1, 1, ch === 'o' ? W4 : OUT); } });
     return c;
   }
+  function musicCorner() {   // Góc Âm Nhạc: a little cream shop with a teal roof, a note on its sign, and a red jukebox glowing in the window
+    var c = cv(64, 56), g = c.getContext('2d'), OUT = '#4A2F1B', WALL = '#F6E7C6', WALL2 = '#E5CFA0', RF = '#2D8C93', RFD = '#1F6A70', RFL = '#55B8BD', WD = '#8E5E38', WDD = '#6E452A', GOLD = '#F2C230', RED = '#C73A3A', REDD = '#8F2328', GLASS = '#BFE4F2';
+    R(g, 3, 53, 58, 3, 'rgba(0,0,0,.16)');                                              // a soft shadow on the grass
+    R(g, 5, 24, 54, 29, OUT); R(g, 6, 25, 52, 27, WALL); R(g, 6, 48, 52, 4, WALL2);      // the walls
+    for (var i = 0; i < 10; i++) { var x0 = 10 - i, w = 44 + 2 * i; R(g, x0, 14 + i, w, 1, OUT); R(g, x0 + 1, 14 + i, w - 2, 1, i % 3 === 2 ? RFD : RF); if (i % 3 === 0) for (var k = x0 + 3 + (i % 2) * 2; k < x0 + w - 3; k += 6) R(g, k, 14 + i, 2, 1, RFL); }   // the roof, with shingle rows
+    R(g, 1, 24, 62, 1, OUT); R(g, 11, 13, 42, 1, OUT); R(g, 2, 23, 60, 1, RFL);          // eave and ridge
+    R(g, 27, 11, 2, 3, OUT); R(g, 35, 11, 2, 3, OUT);                                  // the sign's two posts
+    R(g, 23, 0, 18, 12, OUT); R(g, 24, 1, 16, 10, '#FFF1C9'); R(g, 24, 10, 16, 1, '#E8CE8A');   // the sign board
+    R(g, 28, 7, 3, 3, OUT); R(g, 34, 6, 3, 3, OUT); R(g, 30, 2, 1, 7, OUT); R(g, 36, 2, 1, 6, OUT); R(g, 30, 2, 7, 2, OUT);   // two beamed notes
+    R(g, 8, 28, 28, 22, OUT); R(g, 9, 29, 26, 20, GLASS); R(g, 9, 29, 26, 20, '#6B5A82');   // the window, dark inside
+    R(g, 14, 33, 14, 15, REDD); R(g, 15, 31, 12, 3, RED); R(g, 17, 30, 8, 1, RED); R(g, 14, 33, 1, 15, GOLD); R(g, 27, 33, 1, 15, GOLD);   // the jukebox: arched top, gold sides
+    R(g, 17, 34, 8, 5, '#FFE9A6'); R(g, 18, 35, 2, 3, RED); R(g, 21, 35, 2, 3, '#2F9FD6'); R(g, 24, 35, 1, 3, GOLD);   // its lit display
+    R(g, 17, 41, 8, 5, '#3A2A22'); for (var q = 0; q < 3; q++) for (var r = 0; r < 2; r++) R(g, 18 + q * 3, 42 + r * 2, 1, 1, '#7A6A5A');   // the speaker grille
+    R(g, 11, 30, 1, 7, 'rgba(255,255,255,.55)'); R(g, 12, 38, 1, 3, 'rgba(255,255,255,.4)');   // a shine on the glass
+    for (var s = 0; s < 7; s++) { R(g, 8 + s * 4, 25, 4, 3, s % 2 ? '#FFF1C9' : RED); R(g, 8 + s * 4, 28, 4, 1, s % 2 ? WALL2 : REDD); }   // the striped awning
+    R(g, 7, 49, 30, 2, WD); R(g, 7, 51, 30, 1, WDD);                                    // the window sill
+    R(g, 41, 32, 13, 21, OUT); R(g, 42, 33, 11, 19, WD); R(g, 44, 35, 7, 7, GLASS); R(g, 44, 35, 1, 3, 'rgba(255,255,255,.6)'); R(g, 43, 44, 9, 7, WDD); R(g, 50, 45, 1, 2, GOLD);   // the door
+    R(g, 39, 52, 17, 2, '#BDB09A'); R(g, 39, 54, 17, 1, '#9A8E78');                     // the doorstep
+    return c;
+  }
   function photoArch(kind) {   // a photo-spot arch on two planters: 'plain' (flowers), 'xmas' (pine garland, bows, lights) or 'tet' (red and gold, apricot blossoms, two lanterns)
     var c = cv(56, 60), g = c.getContext('2d'), r = rng(kind === 'xmas' ? 77 : kind === 'tet' ? 88 : 66), GD = '#F2C230';
     var P3 = kind === 'xmas' ? ['#1E5E3A', '#24744A', '#3C9C55'] : kind === 'tet' ? ['#B4232C', '#D8343D', '#E24A50'] : ['#25773A', '#3FA34D', '#62BE5E'];
@@ -1217,7 +1237,7 @@
 
   var PROPS = { round: treeRound(), apple: treeRound('#E0412F'), orange: treeRound('#F28C28'), pine: treePine(), bush: bush(), bushF: bush('#FF6B8A'), bushY: bush('#FFD84D'), stall: stall(), market: marketStall(), rock: rock(true), rockS: rock(false), log: log(), stump: stump(), hay: hay(), crate: crate(), barrel: barrel(), wheelbarrow: wheelbarrow(), scarecrow: scarecrow(), mailbox: mailbox(), woodpile: woodpile(), bench: bench(), picnic: picnic(), stoneWell: stoneWell(), house: house(), barn: barn(), shop: shop(), board: board(), sign: signpost(), lamp: lamp(), well: well(), restaurant: restaurant(), mill: mill(), costume: costumeShop(), bros: brosCafe() };
   PROPS.petShop = petShop(); PROPS.school = school(); PROPS.library = library(); PROPS.postOffice = postOffice(); PROPS.questBoard = questBoard(); PROPS.stage = stage();
-  PROPS.photo = photoArch('plain'); PROPS.photoXmas = photoArch('xmas'); PROPS.photoTet = photoArch('tet'); PROPS.fishSpot = fishSpot(); PROPS.chess = chessCorner();
+  PROPS.photo = photoArch('plain'); PROPS.photoXmas = photoArch('xmas'); PROPS.photoTet = photoArch('tet'); PROPS.fishSpot = fishSpot(); PROPS.chess = chessCorner(); PROPS.music = musicCorner();
   PROPS.gateTeal = lockGate('#26B5A0'); PROPS.gatePink = lockGate('#F28AB8'); PROPS.gateGreen = lockGate('#3FA34D'); PROPS.gateBlue = lockGate('#4FA3FF'); PROPS.gatePurple = lockGate('#9B6BD6'); PROPS.gateOrange = lockGate('#FF8A3D'); PROPS.gateRed = lockGate('#E2483D'); PROPS.gateYellow = lockGate('#FFC531');
   PROPS.postTeal = levelPost('#26B5A0'); PROPS.postPink = levelPost('#F28AB8'); PROPS.postGreen = levelPost('#3FA34D'); PROPS.postBlue = levelPost('#4FA3FF'); PROPS.postPurple = levelPost('#9B6BD6'); PROPS.postOrange = levelPost('#FF8A3D'); PROPS.postRed = levelPost('#E2483D'); PROPS.postYellow = levelPost('#FFC531');
   PROPS.bridgeGate = bridgeGate(); PROPS.flowerBed = flowerBed(); PROPS.troughDouble = troughDouble(); PROPS.mailboxLit = mailboxLit();
@@ -1262,6 +1282,7 @@
     stage: { x: 2 * T + 8, y: RS0 - 64, w: 104, h: 60 },
     photo: { x: 10 * T, y: RS0 - 64, w: 56, h: 60 },
     chess: { x: 21 * T + 1, y: 32 * T + 6, w: 80, h: 38 },   // the Chess Corner: x 337-417, y 518-556, grass east of the library; below Market Street (ends y512), above the flower bed (y562+), left of the Town Square street sign (x424)
+    music: { x: 15 * T, y: 19 * T + 8, w: 64, h: 56 },   // the Music Corner: x 240-304, y 312-368, the town lawn north of the house (above its label, below Farm Road which ends y272)
     // shop street
     shop: { x: 31 * T + 8, y: RM - 72, w: 68, h: 60 },
     restaurant: { x: 36 * T + 8, y: RM - 88, w: 84, h: 76 },
@@ -1312,6 +1333,7 @@
   var STG = SPOTS.stage; mark(blocked, STG.x + 4, STG.y + 22, STG.w - 8, STG.h - 26);
   var PH0 = SPOTS.photo; mark(blocked, PH0.x + 2, PH0.y + PH0.h - 8, 9, 8); mark(blocked, PH0.x + PH0.w - 11, PH0.y + PH0.h - 8, 9, 8);   // only the arch's two feet
   var CHS = SPOTS.chess; [0, 46].forEach(function (ox) { mark(blocked, CHS.x + ox, CHS.y + 14, 34, 18); });   // each table with its two stools
+  var MCS = SPOTS.music; mark(blocked, MCS.x + 4, MCS.y + 24, MCS.w - 8, MCS.h - 26);   // the shop body (the door side stays open)
   var QB = SPOTS.quest; mark(blocked, QB.x + 6, QB.y + QB.h - 8, 6, 8); mark(blocked, QB.x + QB.w - 12, QB.y + QB.h - 8, 6, 8);
   var ML = SPOTS.mill; mark(blocked, ML.x + 12, ML.y + 44, ML.w - 24, ML.h - 46);
   var BD = SPOTS.board; mark(blocked, BD.x + 4, BD.y + 32, 6, 8); mark(blocked, BD.x + 27, BD.y + 32, 6, 8);
@@ -1344,7 +1366,7 @@
   function atBase(kind, b) { addProp(kind, b.x + b.w / 2, b.y + b.h); }
   atBase('house', H); atBase('barn', B); atBase('shop', S); atBase('board', BD); atBase('restaurant', RS); atBase('stall', FS);
   atBase('costume', CS); atBase('bros', BR); atBase('market', MS); atBase('mill', ML); atBase('well', WL);
-  atBase('petShop', PS); atBase('postOffice', PO); atBase('library', LB); atBase('school', SC); atBase('questBoard', QB); atBase('stage', STG); atBase('photo', PH0); atBase('chess', CHS);
+  atBase('petShop', PS); atBase('postOffice', PO); atBase('library', LB); atBase('school', SC); atBase('questBoard', QB); atBase('stage', STG); atBase('photo', PH0); atBase('chess', CHS); atBase('music', MCS);
   addProp('fishSpot', SPOTS.fish.x + SPOTS.fish.w / 2, SPOTS.fish.y + SPOTS.fish.h);
   addProp('bridgeGate', BRIDGE.x + BRIDGE.w / 2, RIVER.y + RIVER.h + 14);
   FIELDS.forEach(function (f) {
