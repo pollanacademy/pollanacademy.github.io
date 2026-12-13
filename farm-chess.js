@@ -25,7 +25,9 @@
         joined: 'Có bạn vào bàn cờ rồi! Bấm để chơi.', myTurnT: 'Đến lượt em đi cờ! Bấm để xem.', endT: 'Ván cờ xong rồi: {r}. Bấm để xem.',
         e_busy: 'Em đang chơi ở bàn khác rồi.', e_taken: 'Bàn này đang có người chơi.', e_muted: 'Em đang bị tạm khoá nên chưa chơi cờ được.',
         e_early: 'Chưa nhận thắng được, bạn ấy vẫn còn ở đây.', e_slow: 'Chờ 10 giây rồi mời tiếp nhé.', e_fail: 'Chưa được, thử lại nhé.',
-        white: 'Trắng', black: 'Đen', p: 'Tốt', n: 'Mã', b: 'Tượng', r: 'Xe', q: 'Hậu', k: 'Vua'
+        white: 'Trắng', black: 'Đen', p: 'Tốt', n: 'Mã', b: 'Tượng', r: 'Xe', q: 'Hậu', k: 'Vua',
+        prof: 'Hồ sơ cờ', profT: 'Hồ sơ cờ vua', elo: 'Elo {n}', peak: 'Elo cao nhất: {n}', wdl: 'Thắng {w} · Hoà {d} · Thua {l}', last: '10 ván gần nhất', noGames: 'Chưa có ván nào được tính Elo.', rank: 'Hạng: {r}',
+        u_same: 'Cùng tài khoản/thiết bị: không tính Elo', u_short: 'Ván quá ngắn (dưới 4 nước mỗi bên): không tính Elo', u_daily: 'Đã đủ 3 ván tính Elo với bạn này hôm nay', rWin: 'Thắng', rDraw: 'Hoà', rLoss: 'Thua'
       },
       en: {
         title: 'Chess Corner', tbl: 'Table {n}', loading: 'Loading…',
@@ -43,7 +45,9 @@
         joined: 'Someone sat at your chess table! Tap to play.', myTurnT: 'Your turn in chess! Tap to see.', endT: 'Chess game over: {r}. Tap to see.',
         e_busy: 'You are already playing at another table.', e_taken: 'Someone is already playing at this table.', e_muted: 'You are paused for now, so you cannot play chess yet.',
         e_early: 'You cannot claim yet, they are still here.', e_slow: 'Wait 10 seconds before inviting again.', e_fail: 'That did not work, please try again.',
-        white: 'White', black: 'Black', p: 'Pawn', n: 'Knight', b: 'Bishop', r: 'Rook', q: 'Queen', k: 'King'
+        white: 'White', black: 'Black', p: 'Pawn', n: 'Knight', b: 'Bishop', r: 'Rook', q: 'Queen', k: 'King',
+        prof: 'Chess profile', profT: 'Chess profile', elo: 'Elo {n}', peak: 'Highest Elo: {n}', wdl: 'Won {w} · Drew {d} · Lost {l}', last: 'Last 10 games', noGames: 'No rated games yet.', rank: 'Rank: {r}',
+        u_same: 'Same account/device: no Elo change', u_short: 'Game too short (under 4 moves each): no Elo change', u_daily: 'Already 3 rated games with this player today', rWin: 'Win', rDraw: 'Draw', rLoss: 'Loss'
       }
     };
     function L(k, v) { var s = (S[api.lang()] || S.vi)[k]; if (s == null) s = S.vi[k] || k; if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); }); return s; }
@@ -117,6 +121,7 @@
       '.ch-promo{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;background:rgba(40,25,10,.6);color:#fff;font-weight:800}',
       '.ch-promo .row{display:flex;gap:.4rem}.ch-promo .pc{width:62px;height:62px;padding:5px;border:3px solid #8B5A3C;border-radius:10px;background:#FFF8EC;cursor:pointer}.ch-promo .pc svg{width:100%;height:100%}',
       '.ch-st{margin:0;text-align:center;font-weight:800;color:#3B2A1A;min-height:1.4em}.ch-st.go{color:#1A7D3D}',
+      '.ch-elo{display:flex;align-items:center;justify-content:center;gap:.4rem;margin:0 auto;padding:.35rem .7rem;border:3px solid #3B2A1A;border-radius:10px;background:#FFF4DC;color:#3B2A1A;font-weight:900;font-size:1.1rem}.ch-elo.up{background:#DDF5D0;color:#1A6B2A}.ch-elo.dn{background:#FBE0DA;color:#9A2A1A}.ch-elo.off{font-size:.9rem;font-weight:800;text-align:center;background:#EEE6D6}.ch-ic{display:inline-block;width:28px;height:28px}.ch-ic svg{width:100%;height:100%;display:block}.ch-pf{display:flex;flex-direction:column;gap:.4rem}.ch-pf table{width:100%;border-collapse:collapse;font-size:.85rem}.ch-pf td{padding:.2rem .3rem;border-bottom:1px solid #E6D3B3}.ch-pf .w{color:#1A6B2A;font-weight:800}.ch-pf .l{color:#9A2A1A;font-weight:800}',
       '.ch-res{margin:0;text-align:center;font-weight:900;font-size:1.15rem;color:#5C3A20}.ch-coin{margin:0;text-align:center;font-weight:900;color:#B07A00}',
       '.ch-acts{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}.ch-acts .gbuy{flex:1 1 8rem}.ch-acts p{flex-basis:100%;margin:0;text-align:center;font-weight:700;color:#5C3A20}',
       '.gbuy.red{background:#B3261E;box-shadow:0 3px 0 #7A1A14}',
@@ -144,6 +149,12 @@
     /* ---------- game helpers ---------- */
     function seat(g) { var m = me(); if (!g || !m) return null; if (g.white && g.white.id === m.id) return 'w'; if (g.black && g.black.id === m.id) return 'b'; return null; }
     function nm(p) { return p && p.name ? String(p.name) : '?'; }
+    function nmE(p) { return nm(p) + (p && p.elo != null ? ' · Elo ' + p.elo : ''); }
+    function devId() { var k = 'pollan-dev-id', v = null; try { v = localStorage.getItem(k); } catch (e) {} if (!v) { v = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); try { localStorage.setItem(k, v); } catch (e) {} } return v; }
+    function rankKey(e) { return e >= 1000 ? 'k' : e >= 800 ? 'q' : e >= 600 ? 'r' : e >= 400 ? 'b' : e >= 200 ? 'n' : 'p'; }
+    var myElo = null, IMG = {};
+    function pieceImg(k) { if (!IMG[k]) { var i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(art(k.toUpperCase()).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); IMG[k] = i; } return IMG[k]; }
+    function icon(k) { return h('span', { 'class': 'ch-ic', 'aria-hidden': 'true', html: art(k.toUpperCase()) }); }
     function toMove(g) { return g.ply % 2 === 0 ? 'w' : 'b'; }
     function snow() { return Date.now() + offset; }
     function leftMs(g, side) {   // from the server's turn_started: a reload never refills the clock
@@ -198,6 +209,8 @@
       var old = cur && cur.id === g.id ? cur : mine && mine.id === g.id ? mine : null, my = seat(g);
       if (old && !force && (g.ply < old.ply || (g.ply === old.ply && RANK[g.status] < RANK[old.status]))) return false;
       var seen = viewing(g);
+      if (my && g.status === 'done' && g[my === 'w' ? 'white_elo' : 'black_elo'] != null) myElo = g[my === 'w' ? 'white_elo' : 'black_elo'];
+      else if (my && g[my === 'w' ? 'white' : 'black'] && g[my === 'w' ? 'white' : 'black'].elo != null && g.status !== 'done') myElo = g[my === 'w' ? 'white' : 'black'].elo;
       if (old && seen && g.ply > old.ply && !busy) { if (((g.ply - 1) % 2 === 0 ? 'w' : 'b') !== my) api.sfx('talk'); sel = null; promo = null; }
       if (cur && cur.id === g.id) cur = g;
       if (my) {
@@ -300,6 +313,7 @@
       if (!tables) out.appendChild(txt('p', 'pn-note', L('loading')));
       else {
         out.appendChild(txt('p', 'pn-note', L('note')));
+        out.appendChild(btn(L('prof'), 'blue', function () { profile(me() && me().id); }));
         tables.forEach(function (x) { if (!focus || x.tbl === focus) out.appendChild(tableCard(x)); });
         if (focus) out.appendChild(btn(L('tables'), 'blue', function () { showList(0); }));
       }
@@ -308,10 +322,10 @@
     function tableCard(x) {
       var g = x.game, t = +x.tbl, my = g && seat(g), kids = [h('h4', { text: L('tbl', { n: t }) })];
       if (g && g.status === 'wait') {
-        kids.push(txt('p', '', L('wait', { name: nm(g.white), n: Math.round(g.clock_ms / 60000) })));
+        kids.push(txt('p', '', L('wait', { name: nmE(g.white), n: Math.round(g.clock_ms / 60000) })));
         kids.push(h('div', { 'class': 'row' }, [my ? btn(L('back'), '', function () { showBoard(g); }) : btn(L('play'), '', function () { sit(t, Math.round(g.clock_ms / 60000)); }, !!mine)]));
       } else if (g && g.status === 'play') {
-        kids.push(txt('p', 'res', nm(g.white) + ' – ' + nm(g.black)));
+        kids.push(txt('p', 'res', nmE(g.white) + ' – ' + nmE(g.black)));
         kids.push(h('div', { 'class': 'row' }, [btn(my ? L('back') : L('watch'), my ? '' : 'blue', function () { showBoard(g); })]));
       } else {
         if (g) kids.push(txt('p', 'res', resultText(g) + ' · ' + reasonText(g) + ' (' + nm(g.white) + ' – ' + nm(g.black) + ')'));
@@ -323,10 +337,38 @@
     function sit(t, mins) {
       var m = me(); if (!m || sitting) return;
       sitting = true;
-      call('chess_sit', { pid: m.id, tbl: t, mins: mins }).then(function (d) {
+      call('chess_sit', { pid: m.id, tbl: t, mins: mins, dev: devId() }).then(function (d) {
         sitting = false;
         if (!d.ok || !d.game) { api.sfx('wrong'); api.toast(errText(d.err)); if (view === 'list') loadTables(); return; }
         api.sfx('buy'); lastPing = Date.now(); take(d.game, true); showBoard(d.game);
+      });
+    }
+    function profile(pid) {
+      if (!pid || !sb()) return;
+      view = 'prof'; sel = null; promo = null; asking = null; cur = null;
+      api.openPanel(L('profT'), '', function (body) { root = h('div', { 'class': 'ch-wrap' }); body.appendChild(root); });
+      hook(); root.appendChild(txt('p', 'pn-note', L('loading')));
+      var r0 = root;
+      call('chess_profile', { pid: pid }).then(function (d) {
+        if (root !== r0 || view !== 'prof') return;
+        r0.textContent = '';
+        if (!d.ok) { r0.appendChild(txt('p', 'pn-note', errText(d.err))); return; }
+        var m = me(); if (m && m.id === pid) myElo = d.elo;
+        var k = rankKey(d.elo), box = h('div', { 'class': 'ch-pf' });
+        box.appendChild(h('div', { 'class': 'ch-elo' }, [icon(k), txt('b', '', L('elo', { n: d.elo }) + ' \u00b7 ' + L(k))]));
+        box.appendChild(txt('p', 'ch-st', L('peak', { n: d.peak }) + ' \u00b7 ' + L('wdl', { w: d.wins, d: d.draws, l: d.losses })));
+        box.appendChild(txt('p', 'pn-note', L('last')));
+        if (!d.last || !d.last.length) box.appendChild(txt('p', 'pn-note', L('noGames')));
+        else {
+          var tb = h('table'), df = { win: 'rWin', draw: 'rDraw', loss: 'rLoss' };
+          d.last.slice(0, 10).forEach(function (x) {
+            var dt = new Date(x.at), dl = x.delta | 0;
+            tb.appendChild(h('tr', {}, [txt('td', '', x.opp_name || '?'), txt('td', x.result === 'win' ? 'w' : x.result === 'loss' ? 'l' : '', L(df[x.result] || 'rDraw')),
+              txt('td', dl > 0 ? 'w' : dl < 0 ? 'l' : '', (dl > 0 ? '+' : dl < 0 ? '\u2212' : '\u00b1') + Math.abs(dl)), txt('td', '', dt.getDate() + '/' + (dt.getMonth() + 1))]));
+          });
+          box.appendChild(tb);
+        }
+        r0.appendChild(box);
       });
     }
     function openTable(t) {
@@ -363,7 +405,7 @@
       var p = side === 'w' ? g.white : g.black, c = txt('span', 'ch-clk', '');
       clk[side] = c;
       return h('div', { 'class': 'ch-pl' }, [h('span', { 'class': 'sw ' + side, 'aria-hidden': 'true' }),
-        txt('span', 'nm', p ? nm(p) + (seat(g) === side ? ' (' + L('you') + ')' : '') : L('seatFree')), c]);
+        txt('span', 'nm', p ? nmE(p) + (seat(g) === side ? ' (' + L('you') + ')' : '') : L('seatFree')), c]);
     }
     function canTap(g, my) { return g.status === 'play' && !!my && toMove(g) === my && !busy && leftMs(g, my) > 0; }
     function drawBoard(g, pos, look, my) {
@@ -394,6 +436,7 @@
       if (g.status === 'wait') return [txt('p', 'ch-st', my ? L('youWait') : L('wait', { name: nm(g.white), n: Math.round(g.clock_ms / 60000) }))];
       if (g.status === 'done') {
         var out = [txt('p', 'ch-res', resultText(g) + (g.reason ? ' · ' + reasonText(g) : ''))];
+        if (my) out.push(eloPanel(g, my));
         if (my) { var n = (my === 'w' ? g.pay_white : g.pay_black) | 0; out.push(txt('p', n > 0 ? 'ch-coin' : 'ch-st', n > 0 ? L('coins', { n: n }) : L('noCoins'))); }
         return out;
       }
@@ -402,6 +445,13 @@
       else s = mv === 'w' ? L('wTurn') : L('bTurn');
       if (CR.status(pos, []).check) s += ' ' + L('check');
       return [txt('p', 'ch-st' + (my && mv === my ? ' go' : ''), s)];
+    }
+    function eloPanel(g, my) {
+      if (g.rated == null) return doc.createDocumentFragment();
+      var d = my === 'w' ? g.white_delta : g.black_delta, e = my === 'w' ? g.white_elo : g.black_elo;
+      if (g.rated === false) return h('div', { 'class': 'ch-elo off' }, [txt('span', '', L('u_' + g.unrated_reason) === 'u_' + g.unrated_reason ? L('u_same') : L('u_' + g.unrated_reason))]);
+      d = d | 0;
+      return h('div', { 'class': 'ch-elo ' + (d > 0 ? 'up' : d < 0 ? 'dn' : '') }, [icon(rankKey(e)), txt('b', '', (d > 0 ? '+' : d < 0 ? '\u2212' : '\u00b1') + Math.abs(d) + ' \u00b7 Elo ' + e)]);
     }
     function claimable(g) { var my = seat(g); return g.status === 'play' && !!my && toMove(g) !== my && !!g.turn_started && snow() - g.turn_started > 180000; }
     function flags(g) { var my = seat(g); return [claimable(g), my ? leftMs(g, my) > 0 : 1, busy].join(); }
@@ -427,6 +477,7 @@
         if (claimable(g)) { box.appendChild(txt('p', '', L('claimNote'))); box.appendChild(btn(L('claim'), '', function () { claim(g, false); })); }
       }
       box.appendChild(btn(L('tables'), 'blue', function () { showList(0); }));
+      box.appendChild(btn(L('prof'), 'blue', function () { profile(m && m.id); }));
       return box;
     }
     function clocks() {
@@ -598,6 +649,7 @@
           }
         });
       });
+      call('chess_profile', { pid: m.id }).then(function (d) { if (d && d.ok && typeof d.elo === 'number') myElo = d.elo; });
       clearInterval(tick); tick = setInterval(step, 250);
     }
     function stop() {
@@ -609,6 +661,6 @@
       hideNotice();
     }
 
-    return { open: open, invite: invite, start: start, stop: stop };
+    return { open: open, invite: invite, start: start, stop: stop, profile: profile, elo: function () { return myElo; }, rank: function (e) { var k = rankKey(e | 0); return { key: k, name: L(k) }; }, img: function (e) { return pieceImg(rankKey(e | 0)); }, icon: function (e) { return icon(rankKey(e | 0)); } };
   };
 })();

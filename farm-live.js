@@ -220,6 +220,7 @@
       if (!posCh || !posOk) return;
       var p = api.player, me = api.me(); seq++;
       var meta = { s: sess, t: joinT, q: seq, x: Math.round(p.x), y: Math.round(p.y), d: p.dir, sk: skinNow() };
+      var ce = api.chessElo && api.chessElo(); if (ce != null) meta.e = ce;
       if (p.sitting) meta.si = 1;   // on a chess stool ('t' is taken here: it is when they joined)
       trackedKey = meta.x + ',' + meta.y + ',' + meta.d + ',' + meta.sk + (p.sitting ? ',t' : ''); lastTrack = performance.now();
       try { posCh.track(meta); } catch (e) {}
@@ -228,7 +229,7 @@
     function sendPos(moving) {
       var p = api.player, me = api.me(); seq++;
       sentX = p.x; sentY = p.y; sentD = p.dir; sentM = moving; lastSendPos = performance.now();
-      var pl = { i: me.id, s: sess, q: seq, x: Math.round(p.x), y: Math.round(p.y), d: p.dir, m: moving ? 1 : 0 }; if (p.sitting) pl.t = 1;   // t: sitting on a chess stool (old clients ignore it)
+      var pl = { i: me.id, s: sess, q: seq, x: Math.round(p.x), y: Math.round(p.y), d: p.dir, m: moving ? 1 : 0 }; if (p.sitting) pl.t = 1; var ce = api.chessElo && api.chessElo(); if (ce != null) pl.e = ce;   // t: sitting on a chess stool (old clients ignore it)
       try { posCh.send({ type: 'broadcast', event: 'p', payload: pl }); } catch (e) {}
     }
     function syncPresence() {
@@ -242,7 +243,7 @@
         var r = R[k], q = +best.q || 0;
         if (!r) { r = R[k] = { id: k, x: num(best.x), y: num(best.y), tx: num(best.x), ty: num(best.y), d: DIRS[best.d] ? best.d : 'down', m: false, anim: 0, q: q, say: null, sit: !!best.si }; ask(k); }
         if (r.s && r.s !== best.s) { r.x = r.tx = num(best.x, r.x); r.y = r.ty = num(best.y, r.y); r.q = q; }   // they opened the farm on another device: that one wins
-        r.s = best.s; r.sk = cleanSkin(best.sk);
+        r.s = best.s; r.sk = cleanSkin(best.sk); if (best.e != null) r.e = +best.e || 0;
         if (q > r.q) { r.q = q; r.tx = num(best.x, r.tx); r.ty = num(best.y, r.ty); r.d = DIRS[best.d] ? best.d : r.d; r.m = false; r.sit = !!best.si; if (r.sit) { r.x = r.tx; r.y = r.ty; } }
       });
       Object.keys(R).forEach(function (k) { if (!seen[k]) delete R[k]; });
@@ -252,7 +253,7 @@
       var r = R[pl.i]; if (!r || (r.s && pl.s !== r.s)) return;
       var q = +pl.q || 0; if (q <= r.q) return;
       r.q = q; r.tx = num(pl.x, r.tx); r.ty = num(pl.y, r.ty); if (DIRS[pl.d]) r.d = pl.d; r.m = !!pl.m;
-      r.sit = !!pl.t; if (r.sit) { r.x = r.tx; r.y = r.ty; }   // sat down on a chess stool: jump onto it, no sliding
+      if (pl.e != null) r.e = +pl.e || 0; r.sit = !!pl.t; if (r.sit) { r.x = r.tx; r.y = r.ty; }   // sat down on a chess stool: jump onto it, no sliding
     }
     function ask(id) { if (who[id] && Date.now() - who[id].at < 300000) return; whoQ[id] = 1; clearTimeout(whoTimer); whoTimer = setTimeout(askNow, 250); }
     function askNow() {
@@ -437,6 +438,7 @@
       var x0 = Math.max(4 * dpr, Math.min(o.W - tot - 4 * dpr, p[0] - tot / 2)), y = p[1], top = y - hgt / 2;
       c.lineWidth = 1.5 * dpr; c.fillStyle = 'rgba(29,43,34,.86)'; rr(c, x0, top, tot, hgt, 6 * dpr); c.fill(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke();
       c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(w.name, x0 + tot / 2, y + .5 * dpr);
+      if (r.e && api.chessNear && api.chessNear(r.x, r.y)) { var im = api.chessImg(r.e); if (im && im.complete && im.naturalWidth) { var is = Math.round(hgt * .9); c.imageSmoothingEnabled = false; c.drawImage(im, Math.min(o.W - is - 2 * dpr, x0 + tot + 3 * dpr), Math.round(top + (hgt - is) / 2), is, is); } }
       c.textAlign = 'center';
       var bx = [x0, top, x0 + tot, top + hgt]; o.tagBoxes.push(bx);
       return bx;
