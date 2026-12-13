@@ -567,7 +567,14 @@
         var ch = pCh = sb().channel('farm:chess:p:' + m.id, CFG);
         ch.on('broadcast', { event: 'i' }, function (x) { if (pCh === ch) onInvite(x && x.payload); });
         ch.subscribe();
-        return loadTables().then(function () { if (running && mine && !view) resumeWant = true; });   // back after a reload: step() reopens your game
+        return loadTables().then(function () {
+          if (!running || me() !== m) return;
+          if (mine && mine.status === 'wait') {   // back after a reload while nobody had joined yet: get up and free the table
+            var w = mine; mine = null; seatSync();
+            return call('chess_leave', { pid: m.id, gid: w.id }).then(function () { if (running) loadTables(); });
+          }
+          if (mine && !view) resumeWant = true;   // a game with an opponent: step() reopens it
+        });
       });
       clearInterval(tick); tick = setInterval(step, 250);
     }
