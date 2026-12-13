@@ -490,9 +490,8 @@
     if (!canWA) return;
     try { var c = audio(), b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } catch (e) {}
     if (!warmedArea) { warmedArea = true; setTimeout(warmArea, 400); }
-    musicStart();
   }
-  ['touchend', 'pointerdown', 'click', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { if (!warmedArea || !actx || actx.state !== 'running') unlockAudio(); if (MUSIC_SRC && musicOn && !musicMissing && (!musicEl || musicEl.paused) && !doc.hidden) musicStart(); }, true); });
+  ['touchend', 'pointerdown', 'click', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { if (!warmedArea || !actx || actx.state !== 'running') unlockAudio(); musicUnlock(); }, true); });
   function warmArea() {
     try {
       if (mode !== 'play' || !farm) return;
@@ -501,32 +500,10 @@
     } catch (e) {}
   }
   var recBuf = {}, recBad = {}, recSrc = null, recSeq = 0;
-  var MUSIC_SRC = '';   // background music: off until a file is added (e.g. 'audio/music/farm.mp3'); then the Settings switch appears
-  var musicOn = pref('bgm', true), musicVol = (function () { try { var v = parseInt(localStorage.getItem('pollan-farm-bgmvol'), 10); return isNaN(v) ? 35 : Math.max(0, Math.min(100, v)); } catch (e) { return 35; } })();
-  var musicEl = null, musicGain = null, musicMissing = false, duckT = 0, ducked = false;
-  function musicLevel() { return musicOn ? musicVol / 100 * (ducked ? .25 : 1) : 0; }
-  function musicApply() {
-    if (!musicEl) return;
-    if (musicGain) { try { var now = actx.currentTime; musicGain.gain.cancelScheduledValues(now); musicGain.gain.setTargetAtTime(musicLevel(), now, .12); } catch (e) { musicGain.gain.value = musicLevel(); } }
-    else musicEl.volume = Math.min(1, musicLevel());
-  }
-  function musicStart() {   // after the first tap: browsers do not let a page play sound before that
-    if (!MUSIC_SRC || !musicOn || musicMissing || doc.hidden) return;
-    if (!musicEl) {
-      musicEl = new Audio(MUSIC_SRC); musicEl.loop = true; musicEl.preload = 'auto';
-      musicEl.addEventListener('error', function () { musicMissing = true; musicEl = null; musicGain = null; });
-      try { if (canWA) { var c = audio(), src = c.createMediaElementSource(musicEl); musicGain = c.createGain(); musicGain.gain.value = 0; src.connect(musicGain); musicGain.connect(c.destination); } } catch (e) { musicGain = null; }
-    }
-    musicApply();
-    if (musicEl && musicEl.paused) { var p = musicEl.play(); if (p && p.catch) p.catch(function () {}); }
-  }
-  function musicStop() { if (musicEl && !musicEl.paused) musicEl.pause(); }
-  function duck(ms) {   // the music steps back while a word or sentence is spoken
-    if (!musicEl) return;
-    ducked = true; musicApply(); clearTimeout(duckT);
-    duckT = setTimeout(function () { ducked = false; musicApply(); }, ms + 350);
-  }
-  document.addEventListener('visibilitychange', function () { if (doc.hidden) musicStop(); else if (musicEl) musicStart(); });
+  var MUSIC = null;   // the Music Corner (farm-music.js): all background music; made after the game starts, so a music problem never stops the farm
+  function musicUnlock() { if (MUSIC) { try { MUSIC.unlock(); } catch (e) { if (window.console) console.error(e); } } }
+  function duck(ms) { if (MUSIC) { try { MUSIC.duck(ms); } catch (e) {} } }   // the music steps back while a word or sentence is spoken
+  document.addEventListener('visibilitychange', function () { if (!MUSIC) return; try { if (doc.hidden) MUSIC.pause(); else MUSIC.resume(); } catch (e) {} });
   var voiceGain = null;
   function voiceLevel() { return voiceVol / 100 * 2.2; }   // 80 -> about 1.75x: the recordings are on the quiet side
   function voiceOut(c) {
@@ -5186,14 +5163,7 @@
       });
       body.appendChild(h('div', { 'class': 'vol-row' }, [h('label', { 'for': 'voice-vol' }, [h('span', { 'aria-hidden': 'true', html: ICON.speak }), t('voiceVol')]), vNum,
         h('div', { 'class': 'vol-ctl' }, [vIn, h('button', { type: 'button', 'class': 'gbuy blue vol-try', text: t('voiceTry'), onclick: function () { speak('apple'); } })])]));
-      var mNum = h('b', { 'class': 'vol-n', text: musicVol + '%' });
-      var mIn = h('input', { type: 'range', min: '0', max: '100', step: '5', value: String(musicVol), 'aria-label': t('musicVol'), id: 'music-vol', disabled: !musicOn });
-      mIn.addEventListener('input', function () { musicVol = parseInt(mIn.value, 10) || 0; mNum.textContent = musicVol + '%'; try { localStorage.setItem('pollan-farm-bgmvol', String(musicVol)); } catch (e) {} musicApply(); });
-      var mCb = h('input', { type: 'checkbox', id: 'music-on', 'aria-label': t('musicL') }); mCb.checked = musicOn;
-      mCb.addEventListener('change', function () { musicOn = mCb.checked; setPref('bgm', musicOn); mIn.disabled = !musicOn; if (musicOn) musicStart(); else { musicApply(); musicStop(); } });
-      if (MUSIC_SRC) body.appendChild(h('div', { 'class': 'vol-row' }, [h('label', { 'for': 'music-on' }, [h('span', { 'aria-hidden': 'true', html: ICON.music || '♪' }), t('musicL')]), mCb,
-        h('div', { 'class': 'vol-ctl' }, [h('span', { 'class': 'vol-sub', text: t('musicVol') }), mIn, mNum]),
-        musicMissing ? h('p', { 'class': 'pn-note vol-miss', text: t('musicMissing') }) : null]));
+      if (MUSIC) body.appendChild(h('button', { type: 'button', 'class': 'gbuy', style: 'width:100%;min-height:48px;margin:.2rem 0 .6rem', text: '{@music} ' + t('musicL'), onclick: function () { try { MUSIC.open(); } catch (e) { if (window.console) console.error(e); } } }));
       body.appendChild(toggleRow(t('sound'), soundOn, function (v) { soundOn = v; setPref('sound', v); if (v) sfx('coin'); }));
       body.appendChild(toggleRow(t('motion'), calm, function (v) { calm = v; setPref('calm', v); }));
       if (LIVE && me && mode === 'play') LIVE.settings(body, toggleRow);   // other players and the chat
@@ -5933,6 +5903,10 @@
   try {   // the Chess Corner (farm-chess.js): the same helpers, plus the texts and the live module
     CHESS = window.PollanChess && modApi ? window.PollanChess(Object.assign({}, modApi, { live: function () { return LIVE; }, t: t })) : null;
   } catch (e) { CHESS = null; if (window.console) console.error(e); }
+  try {   // the Music Corner (farm-music.js): all background music
+    MUSIC = window.PollanMusic ? window.PollanMusic({ h: h, lang: function () { return lang; }, toast: toast, openPanel: openPanel, isNight: function () { return isNight(); }, farm: function () { return farm; }, queueFarm: queueFarm,
+      audioCtx: function () { try { return canWA ? audio() : null; } catch (e) { return null; } }, mode: function () { return mode; }, pref: pref }) : null;
+  } catch (e) { MUSIC = null; if (window.console) console.error(e); }
   placeHud();
   requestAnimationFrame(function (n) { last = n; requestAnimationFrame(frame); });
   if (!ALL.length || !A) { showMessage(t('errT'), t('errD'), true); return; }
