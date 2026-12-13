@@ -23,7 +23,7 @@
         report: 'Báo cáo', reportQ: 'Báo cáo sẽ gửi 20 tin nhắn gần nhất ở khu này cho thầy cô xem. Gửi báo cáo về {n}?', reportGo: 'Gửi báo cáo', cancel: 'Thôi',
         reported: 'Đã gửi báo cáo cho thầy cô. Cảm ơn em!', reportedAgain: 'Hôm nay em đã báo cáo bạn này rồi.', tagNote: 'Tin nhắn hiện thành bong bóng trên đầu người gửi, ai ở gần cũng thấy. Không có tin nhắn riêng.',
         mute1h: 'Cấm chat 1 giờ', mute1d: 'Cấm chat 1 ngày', muteAll: 'Cấm chat hẳn', unmute: 'Gỡ cấm chat', muteOk: 'Đã cấm chat {n}.', unmuteOk: 'Đã gỡ cấm chat cho {n}.', protectedT: 'Không cấm được tài khoản này.',
-        setOthers: 'Hiện người chơi khác', setChat: 'Hiện chat', admin: 'Quản lý chat',
+        chessInv: 'Mời chơi cờ', setOthers: 'Hiện người chơi khác', setChat: 'Hiện chat', admin: 'Quản lý chat',
         aReports: 'Báo cáo', aLog: 'Nhật ký', aMutes: 'Đang bị cấm', aSet: 'Cài đặt', aNone: 'Không có gì.', aDone: 'Đã xử lý', aDel: 'Xoá', aDeleted: 'đã xoá', aMore: 'Xem thêm',
         aSearch: 'Tìm chữ hoặc tên…', aAll: 'Mọi khu', aOn: 'Bật chat cho cả game', aHours: 'Chỉ cho chat trong giờ', aFrom: 'Từ', aTo: 'Đến', aSave: 'Lưu', aSaved: 'Đã lưu.',
         aBy: '{a} báo cáo {b}', aMsgs: '{n} tin nhắn đã lưu', aForever: 'mãi mãi', aUntil: 'đến {t}', aKeep: 'Nhật ký chat lưu 30 ngày, chỉ thầy cô xem được.'
@@ -41,7 +41,7 @@
         report: 'Report', reportQ: 'A report sends the last 20 messages in this area to the teachers. Report {n}?', reportGo: 'Send report', cancel: 'Cancel',
         reported: 'Report sent to the teachers. Thank you!', reportedAgain: 'You already reported this player today.', tagNote: 'Messages show as a bubble over the sender, for everyone nearby. There are no private messages.',
         mute1h: 'No chat for 1 hour', mute1d: 'No chat for 1 day', muteAll: 'Ban from chat', unmute: 'Allow chat again', muteOk: '{n} can no longer chat.', unmuteOk: '{n} can chat again.', protectedT: 'This account cannot be muted.',
-        setOthers: 'Show other players', setChat: 'Show chat', admin: 'Chat tools',
+        chessInv: 'Invite to chess', setOthers: 'Show other players', setChat: 'Show chat', admin: 'Chat tools',
         aReports: 'Reports', aLog: 'Chat log', aMutes: 'Muted', aSet: 'Settings', aNone: 'Nothing here.', aDone: 'Handled', aDel: 'Delete', aDeleted: 'deleted', aMore: 'Load more',
         aSearch: 'Search words or names…', aAll: 'All areas', aOn: 'Chat on for the whole game', aHours: 'Only allow chat during set hours', aFrom: 'From', aTo: 'To', aSave: 'Save', aSaved: 'Saved.',
         aBy: '{a} reported {b}', aMsgs: '{n} messages saved', aForever: 'forever', aUntil: 'until {t}', aKeep: 'The chat log is kept for 30 days and only teachers can read it.'
@@ -486,6 +486,7 @@
         function btn(text, cls, fn) { return h('button', { type: 'button', 'class': 'gbuy' + (cls ? ' ' + cls : ''), text: text, onclick: fn }); }
         function main() {
           box2.innerHTML = '';
+          if (api.chessInvite && me && r.id !== me.id) box2.appendChild(btn(L('chessInv'), '', function () { api.chessInvite(r.id); }));
           box2.appendChild(btn(hide[r.id] ? L('unhide') : L('hide'), 'blue', function () {
             if (hide[r.id]) { delete hide[r.id]; api.toast(L('shown', { n: w.name })); } else { hide[r.id] = 1; r.say = null; api.toast(L('hidden', { n: w.name })); }
             saveHide(); drawList(); api.closePanel();

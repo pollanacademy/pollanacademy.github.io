@@ -5237,6 +5237,7 @@
   var MAX_CHARS = 1;
   function showWho() {
     if (LIVE) LIVE.stop();
+    if (CHESS) CHESS.stop();
     toDemo(); setLoad(100);
     var err = h('p', { 'class': 'err', role: 'alert', hidden: true });
     var input = h('input', { type: 'text', maxlength: '30', placeholder: t('namePh'), 'aria-label': t('namePh'), autocomplete: 'off' });
@@ -5279,6 +5280,7 @@
       else if (farm.upgraded) { me.pearls = Math.max((me.pearls || 0) + farm.upgraded - 1, 1500); delete farm.upgraded; fresh = true; }
       mode = 'play'; visitView = null; syncHerd(); wantLittle = false;
       if (LIVE) LIVE.start();
+      if (CHESS) CHESS.start();
       iosTipOnce();
       if (upgradeLearning()) fresh = true;
       if (farm.xp == null) { farm.xp = startXP(); fresh = true; }
@@ -5922,10 +5924,15 @@
   /* ---------- start ---------- */
   buildHud(); setLoad(30);
   try {
-    LIVE = window.PollanLive ? window.PollanLive({ A: A, h: h, game: game, canvas: canvas, player: player, ctx: function () { return ctx; }, sb: function () { return sb; }, me: function () { return me; }, farm: function () { return farm; },
+    var modApi = { A: A, h: h, game: game, canvas: canvas, player: player, ctx: function () { return ctx; }, sb: function () { return sb; }, me: function () { return me; }, farm: function () { return farm; },
       mode: function () { return mode; }, lang: function () { return lang; }, dpr: function () { return dpr; }, zoom: function () { return zoom; }, calm: function () { return calm; },
-      hudTL: function () { return hudEls[0]; }, toast: toast, sfx: sfx, addCoins: addCoins, openPanel: openPanel, closePanel: closePanel, lvInfo: lvInfo, skinId: function (f) { return skinOf(f).id; }, pref: pref, setPref: setPref }) : null;
+      hudTL: function () { return hudEls[0]; }, toast: toast, sfx: sfx, addCoins: addCoins, openPanel: openPanel, closePanel: closePanel, lvInfo: lvInfo, skinId: function (f) { return skinOf(f).id; }, pref: pref, setPref: setPref,
+      chessInvite: function (id) { if (CHESS) CHESS.invite(id); } };
+    LIVE = window.PollanLive ? window.PollanLive(modApi) : null;
   } catch (e) { LIVE = null; if (window.console) console.error(e); }
+  try {   // the Chess Corner (farm-chess.js): the same helpers, plus the texts and the live module
+    CHESS = window.PollanChess && modApi ? window.PollanChess(Object.assign({}, modApi, { live: function () { return LIVE; }, t: t })) : null;
+  } catch (e) { CHESS = null; if (window.console) console.error(e); }
   placeHud();
   requestAnimationFrame(function (n) { last = n; requestAnimationFrame(frame); });
   if (!ALL.length || !A) { showMessage(t('errT'), t('errD'), true); return; }
