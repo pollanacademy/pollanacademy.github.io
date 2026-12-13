@@ -275,6 +275,8 @@
     mv = getCfg().mute ? 0 : getCfg().vol / 100;
     setAuto();
 
-    return { open: open, unlock: unlock, duck: duck, pause: pause, resume: resume, _dbg: function () { return { m: m, pv: pv, cfg: getCfg(), cur: curFile, started: started, fm: fm, dk: dk, mv: mv, previewing: previewing, tracks: tracks, missing: missing }; } };
+    // read the list and check the files now, so the first tap (iPhone) can start a song without waiting on the network
+    loadTracks().then(function (a) { a.forEach(function (x) { exists(x.file); }); });
+    return { open: open, unlock: unlock, duck: duck, pause: pause, resume: resume };
   };
 })();
