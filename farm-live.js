@@ -220,14 +220,16 @@
       if (!posCh || !posOk) return;
       var p = api.player, me = api.me(); seq++;
       var meta = { s: sess, t: joinT, q: seq, x: Math.round(p.x), y: Math.round(p.y), d: p.dir, sk: skinNow() };
-      trackedKey = meta.x + ',' + meta.y + ',' + meta.d + ',' + meta.sk; lastTrack = performance.now();
+      if (p.sitting) meta.si = 1;   // on a chess stool ('t' is taken here: it is when they joined)
+      trackedKey = meta.x + ',' + meta.y + ',' + meta.d + ',' + meta.sk + (p.sitting ? ',t' : ''); lastTrack = performance.now();
       try { posCh.track(meta); } catch (e) {}
       sentX = p.x; sentY = p.y; sentD = p.dir; sentM = false;
     }
     function sendPos(moving) {
       var p = api.player, me = api.me(); seq++;
       sentX = p.x; sentY = p.y; sentD = p.dir; sentM = moving; lastSendPos = performance.now();
-      try { posCh.send({ type: 'broadcast', event: 'p', payload: { i: me.id, s: sess, q: seq, x: Math.round(p.x), y: Math.round(p.y), d: p.dir, m: moving ? 1 : 0 } }); } catch (e) {}
+      var pl = { i: me.id, s: sess, q: seq, x: Math.round(p.x), y: Math.round(p.y), d: p.dir, m: moving ? 1 : 0 }; if (p.sitting) pl.t = 1;   // t: sitting on a chess stool (old clients ignore it)
+      try { posCh.send({ type: 'broadcast', event: 'p', payload: pl }); } catch (e) {}
     }
     function syncPresence() {
       var me = api.me(), state = posCh.presenceState() || {}, seen = {};
@@ -238,10 +240,10 @@
         if (!/^[0-9a-f-]{36}$/i.test(k)) return;
         seen[k] = 1;
         var r = R[k], q = +best.q || 0;
-        if (!r) { r = R[k] = { id: k, x: num(best.x), y: num(best.y), tx: num(best.x), ty: num(best.y), d: DIRS[best.d] ? best.d : 'down', m: false, anim: 0, q: q, say: null }; ask(k); }
+        if (!r) { r = R[k] = { id: k, x: num(best.x), y: num(best.y), tx: num(best.x), ty: num(best.y), d: DIRS[best.d] ? best.d : 'down', m: false, anim: 0, q: q, say: null, sit: !!best.si }; ask(k); }
         if (r.s && r.s !== best.s) { r.x = r.tx = num(best.x, r.x); r.y = r.ty = num(best.y, r.y); r.q = q; }   // they opened the farm on another device: that one wins
         r.s = best.s; r.sk = cleanSkin(best.sk);
-        if (q > r.q) { r.q = q; r.tx = num(best.x, r.tx); r.ty = num(best.y, r.ty); r.d = DIRS[best.d] ? best.d : r.d; r.m = false; }
+        if (q > r.q) { r.q = q; r.tx = num(best.x, r.tx); r.ty = num(best.y, r.ty); r.d = DIRS[best.d] ? best.d : r.d; r.m = false; r.sit = !!best.si; if (r.sit) { r.x = r.tx; r.y = r.ty; } }
       });
       Object.keys(R).forEach(function (k) { if (!seen[k]) delete R[k]; });
     }
@@ -250,6 +252,7 @@
       var r = R[pl.i]; if (!r || (r.s && pl.s !== r.s)) return;
       var q = +pl.q || 0; if (q <= r.q) return;
       r.q = q; r.tx = num(pl.x, r.tx); r.ty = num(pl.y, r.ty); if (DIRS[pl.d]) r.d = pl.d; r.m = !!pl.m;
+      r.sit = !!pl.t; if (r.sit) { r.x = r.tx; r.y = r.ty; }   // sat down on a chess stool: jump onto it, no sliding
     }
     function ask(id) { if (who[id] && Date.now() - who[id].at < 300000) return; whoQ[id] = 1; clearTimeout(whoTimer); whoTimer = setTimeout(askNow, 250); }
     function askNow() {
@@ -396,7 +399,7 @@
           if (others && now - lastSendPos >= 200 && (sentX == null || Math.abs(p.x - sentX) > .6 || Math.abs(p.y - sentY) > .6 || p.dir !== sentD)) sendPos(true);   // at most 5 a second, only while walking
         } else {
           if (sentM) sendPos(false);
-          var key = Math.round(p.x) + ',' + Math.round(p.y) + ',' + p.dir + ',' + skinNow();
+          var key = Math.round(p.x) + ',' + Math.round(p.y) + ',' + p.dir + ',' + skinNow() + (p.sitting ? ',t' : '');
           if (key !== trackedKey && now - lastMoveAt > 1200 && now - lastTrack > 1000) trackNow();   // standing still: the presence keeps the spot for players who arrive later
         }
       }
@@ -419,7 +422,7 @@
       var c = ctxOf();
       vis.forEach(function (r) {
         if (r.x + 20 < vx || r.x - 20 > vx + vw || r.y + 10 < vy || r.y - 40 > vy + vh) return;
-        list.push({ y: r.y - .01, fd: function () { var z = api.zoom(); A.drawPenguin(c, Math.round(r.x * z) / z, Math.round(r.y * z) / z, r.d, r.walk && !api.calm() ? Math.floor(r.anim) % 2 : 0, r.sk); } });
+        list.push({ y: r.y - .01, fd: function () { var z = api.zoom(); if (r.sit && A.drawPenguinSit) { A.drawPenguinSit(c, Math.round(r.x), Math.round(r.y), r.d, r.sk); return; } A.drawPenguin(c, Math.round(r.x * z) / z, Math.round(r.y * z) / z, r.d, r.walk && !api.calm() ? Math.floor(r.anim) % 2 : 0, r.sk); } });
       });
     }
 
@@ -429,7 +432,7 @@
     function pxStar(c, x, y, u, col) { c.fillStyle = col; STAR.forEach(function (row, j) { for (var i = 0; i < 5; i++) if (row[i] === '#') c.fillRect(Math.round(x + i * u), Math.round(y + j * u), Math.ceil(u), Math.ceil(u)); }); }
     function tagAt(o, r, w) {   // only the name, the same plate as everyone's
       var c = o.ctx, dpr = o.dpr, fs = o.fs, F = '700 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif';
-      var p = o.sxy(r.x, r.y - 30), hgt = fs + 9 * dpr;
+      var p = o.sxy(r.x, r.y - 30 - (r.sit ? 9 : 0)), hgt = fs + 9 * dpr;   // sitting on a stool: the head is 9 px higher
       c.font = F; var tot = c.measureText(w.name).width + 14 * dpr;
       var x0 = Math.max(4 * dpr, Math.min(o.W - tot - 4 * dpr, p[0] - tot / 2)), y = p[1], top = y - hgt / 2;
       c.lineWidth = 1.5 * dpr; c.fillStyle = 'rgba(29,43,34,.86)'; rr(c, x0, top, tot, hgt, 6 * dpr); c.fill(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke();
@@ -465,11 +468,11 @@
       vis.forEach(function (r) {
         var p0 = o.sxy(r.x, r.y - 26), p1 = o.sxy(r.x, r.y);
         if (p1[0] < -40 * o.dpr || p1[0] > o.W + 40 * o.dpr || p1[1] < -10 * o.dpr || p0[1] > o.H + 10 * o.dpr) return;
-        var w = who[r.id], tb = tagAt(o, r, w), body = [o.sxy(r.x - 10, r.y - 28), o.sxy(r.x + 10, r.y + 3)];
+        var w = who[r.id], tb = tagAt(o, r, w), body = [o.sxy(r.x - 10, r.y - 28 - (r.sit ? 9 : 0)), o.sxy(r.x + 10, r.y + 3)];
         hits.push({ r: r, box: [Math.min(tb[0], body[0][0]), Math.min(tb[1], body[0][1]), Math.max(tb[2], body[1][0]), Math.max(tb[3], body[1][1])] });
         if (r.say && showChat && !hide[r.id] && now < r.say.until) bubbleAt(o, (tb[0] + tb[2]) / 2, tb[1] - 2 * o.dpr, r.say.text);
       });
-      if (myBubble && showChat && now < myBubble.until && api.mode() === 'play') { var mp = o.sxy(api.player.x, api.player.y - 29); bubbleAt(o, mp[0], mp[1], myBubble.text); }
+      if (myBubble && showChat && now < myBubble.until && api.mode() === 'play') { var mp = o.sxy(api.player.x, api.player.y - 29 - (api.player.sitting ? 9 : 0)); bubbleAt(o, mp[0], mp[1], myBubble.text); }
     }
     function tap(cx, cy) {
       if (!hits.length) return false;
@@ -618,6 +621,7 @@
     setInterval(function () { if (running) render(); }, 1000);
     setInterval(function () { if (running && !paused && !kicked && zone && zone !== 'farm' && chatAllowed()) pull(zone, false); }, 15000);   // backup in case a live message was missed   // the joystick can move (turning the phone); chat hours and mutes run out by themselves
 
-    return { start: start, stop: stop, tick: tick, ents: ents, labels: labels, tap: tap, settings: settings, pill: pill, box: box, lang: function () { setPill(); render(); }, zone: function () { return zone; }, _R: function () { return R; }, _who: who };
+    function posNow() { if (running && !kicked && !paused && posCh && posOk && api.me()) sendPos(false); }   // sat down or stood up: tell the others now
+    return { start: start, stop: stop, tick: tick, ents: ents, posNow: posNow, labels: labels, tap: tap, settings: settings, pill: pill, box: box, lang: function () { setPill(); render(); }, zone: function () { return zone; }, _R: function () { return R; }, _who: who };
   };
 })();

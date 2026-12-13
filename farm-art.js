@@ -1650,6 +1650,28 @@
     oval(c, x, y - 1, 6, 2, 'rgba(0,0,0,.2)');
     c.drawImage(img, x - (img.width >> 1), y - img.height - (f ? 1 : 0));   // feet stay at (x, y) however tall the hat is
   }
+  /* the penguin sitting sideways on a chess stool: the standing side view without its feet, its bottom resting on the
+     seat (the stool's side and legs show below it), the feet stuck out forward past the seat's edge with the toes hanging
+     down, and a flipper reaching to the board. x = the stool's middle; y = 13 px below the seat top, so the sitter
+     sorts after the chess tables (they stand at y 550) and draws over its stool; the seat's light top shows just under it */
+  var SIT_CACHE = {};
+  function sitImg(skin, dir) {
+    var key = skin + '|' + dir;
+    if (SIT_CACHE[key]) return SIT_CACHE[key];
+    var src = (SKIN_SPR[skin] || PENGUIN).right[0], H = src.height, c = cv(16, H), g = c.getContext('2d'), O = PAL.o, OD = '#C9772A', K = PAL.b;
+    g.drawImage(src, 0, 0, 16, H - 2, 0, 0, 16, H - 2);                            // head and body, no feet
+    R(g, 4, H - 3, 6, 1, PAL.k);                                                     // a flat bottom, resting on the seat
+    R(g, 12, H - 7, 1, 2, PAL.k); R(g, 13, H - 6, 1, 1, PAL.k);                    // a flipper reaching forward to the board
+    R(g, 9, H - 4, 4, 2, K); R(g, 9, H - 4, 4, 1, O); R(g, 10, H - 3, 3, 1, OD);   // the legs stuck straight out in front, over the seat's edge...
+    R(g, 13, H - 4, 1, 3, K); R(g, 12, H - 2, 2, 1, O);                            // ...and the feet hanging down past it
+    SIT_CACHE[skin + '|right'] = c; SIT_CACHE[skin + '|left'] = mirror(c);
+    return SIT_CACHE[key];
+  }
+  function drawPenguinSit(c, x, y, dir, skin) {   // returns where a standing penguin with this head would stand (for hats drawn on top)
+    var d = dir === 'left' ? 'left' : 'right', img = sitImg(SKIN_SPR[skin] ? skin : 'farmer', d), px = d === 'left' ? x : x + 1, top = y - 14 - (img.height - 3);
+    c.drawImage(img, px - 8, top);
+    return { x: px, y: top + img.height };
+  }
   function drawProp(c, pr, t) {
     c.drawImage(pr.img, Math.round(pr.x - pr.img.width / 2), Math.round(pr.y - pr.img.height));
     if (pr.kind === 'mill') c.drawImage(MILL_BLADES[Math.floor((t || 0) * 5) % 4], Math.round(pr.x - 32), Math.round(pr.y - pr.img.height + 24 - 32));
@@ -1703,13 +1725,18 @@
   window.FarmArt = {
     T: T, PW: PW, PH: PH, C8: C8, GW: GW, GH: GH, world: world, blocked: blocked, isBlockedPx: isBlockedPx,
     fields: FIELDS, spots: SPOTS, props: props, spawn: spawn,
-    drawPlot: drawPlot, drawCrop: drawCrop, drawWilt: drawWilt, drawAnimal: drawAnimal, drawPenguin: drawPenguin, drawProp: drawProp, drawSparkles: drawSparkles,
+    drawPlot: drawPlot, drawCrop: drawCrop, drawWilt: drawWilt, drawAnimal: drawAnimal, drawPenguin: drawPenguin, drawPenguinSit: drawPenguinSit, drawProp: drawProp, drawSparkles: drawSparkles,
     makePerson: makePerson, drawPerson: drawPerson, roads: ROADS, isFree: freeArea, signs: SIGNS,
     deco: { pond: POND, river: RIVER, dock: DOCK, cliff: CLIFF, fall: FALL, center: CENTER, grass: GRASS, blooms: BLOOMS },
     icon: icon, oval: oval, rect: R,
     SKINS: SKINS, skinIcon: skinIcon,
     drawPet: drawPet, petIcon: petIcon, PETS: PETS, FISH: FISH, makeSitter: makeSitter, drawSitter: drawSitter, cafe: CAFE, makeBackSitter: makeBackSitter, drawBackSitter: drawBackSitter, drawEmptyChair: drawEmptyChair,
     cafeSeats: [{ x: CAFE.x - 9, y: CAFE.y + 16 }, { x: CAFE.x + 9, y: CAFE.y + 16 }],
+    chessSeats: (function () {   // the stools in chessCorner(): white sits on the left one facing right, black on the right one facing left
+      var b = SPOTS.chess, out = {};
+      [0, 45].forEach(function (ox, n) { out[n + 1] = { w: { x: b.x + ox + 2, y: b.y + b.h + 1, dir: 'right' }, b: { x: b.x + ox + 37, y: b.y + b.h + 1, dir: 'left' } }; });
+      return out;
+    })(),
     propImg: propImg, gateImg: gateImg, levelCol: LEVEL_COL
   };
 })();

@@ -132,7 +132,14 @@
     var running = false, offset = 0, view = null, root = null, focus = 0, tables = null, cur = null, mine = null;
     var sel = null, promo = null, asking = null, busy = false, sitting = false, clk = {}, flagsWas = '';
     var resumeWant = false, chans = {}, pCh = null, tick = 0, lastPing = 0, lastSync = 0, gseq = {}, needForce = {}, claimKey = '', sweepKey = '';
-    var CFG = { config: { private: true, broadcast: { self: false, ack: false } } }, RANK = { wait: 0, play: 1, done: 2 };
+    var CFG = { config: { private: true, broadcast: { self: false, ack: false } } }, RANK = { wait: 0, play: 1, done: 2 }, seatKey = '';
+    // tell garden.js where your penguin sits: { tbl, side } while your game waits or plays, else null.
+    // force = put them back on the stool even if nothing changed (they walked off, then opened the board or moved)
+    function seatSync(force) {
+      var g = mine, s = g && (g.status === 'wait' || g.status === 'play') ? seat(g) : null, k = s ? g.tbl + s : '';
+      if (k === seatKey && !(force && s)) return;
+      seatKey = k; if (api.onSeat) api.onSeat(s ? { tbl: +g.tbl, side: s } : null);
+    }
 
     /* ---------- game helpers ---------- */
     function seat(g) { var m = me(); if (!g || !m) return null; if (g.white && g.white.id === m.id) return 'w'; if (g.black && g.black.id === m.id) return 'b'; return null; }
@@ -201,7 +208,7 @@
           else if (g.status === 'play' && g.ply > old.ply && toMove(g) === my) { api.sfx('talk'); notice(L('myTurnT'), open); }
         }
       } else if (old && seen && g.status === 'done' && old.status !== 'done') api.sfx('right');
-      syncChans();
+      syncChans(); seatSync();
       return true;
     }
     function finish(g, old, seen) {
@@ -215,7 +222,7 @@
     function gone(gid) {
       if (mine && mine.id === gid) mine = null;
       if (cur && cur.id === gid) { var t = cur.tbl; cur = null; if (view === 'board' && panelOpen()) showList(t); }
-      syncChans();
+      syncChans(); seatSync();
     }
 
     /* ---------- live topics: a table while you look at it or sit at it, and your own invites ---------- */
@@ -331,7 +338,7 @@
     function showBoard(g) {
       view = 'board'; cur = g; sel = null; promo = null; asking = null; flagsWas = '';
       api.openPanel(L('title'), L('tbl', { n: g.tbl }), function (body) { root = h('div', { 'class': 'ch-wrap' }); body.appendChild(root); });
-      hook(); renderBoard(); syncChans(); fetchGame(g.id);
+      hook(); renderBoard(); syncChans(); fetchGame(g.id); seatSync(!!mine && mine.id === g.id);   // your own game: back on your stool
     }
     function redraw() { if (view === 'board') renderBoard(); else if (view === 'list') renderList(); }
     function renderBoard() {
@@ -455,7 +462,7 @@
       var loc = copy(g);
       loc.fen = nf; loc.moves = g.moves ? g.moves + ' ' + uci : uci; loc.ply = g.ply + 1; loc.turn_started = now; loc.draw_offer = null;
       if (my === 'w') loc.white_ms = Math.max(0, g.white_ms - used); else loc.black_ms = Math.max(0, g.black_ms - used);
-      cur = loc; if (mine && mine.id === loc.id) mine = loc;
+      cur = loc; if (mine && mine.id === loc.id) { mine = loc; seatSync(true); }
       busy = true; api.sfx('plant'); renderBoard();
       call('chess_move', { pid: m.id, gid: g.id, uci: uci, fen: nf, ply: g.ply, ending: st.over ? st.reason : null }).then(function (d) {
         busy = false;
@@ -478,7 +485,7 @@
       call('chess_leave', { pid: m.id, gid: g.id }).then(function (d) {
         if (!d.ok && d.err !== 'gone') { api.toast(errText(d.err)); fetchGame(g.id, true); return; }
         if (mine && mine.id === g.id) mine = null;
-        cur = null; syncChans(); if (view === 'board') showList(g.tbl);
+        cur = null; syncChans(); seatSync(); if (view === 'board') showList(g.tbl);
       });
     }
     function claim(g, auto) {
@@ -568,7 +575,7 @@
       if (view && panelOpen()) api.closePanel();
       running = false; clearInterval(tick); tick = 0;
       view = null; root = null; cur = null; mine = null; tables = null; sel = null; promo = null; asking = null; busy = false; sitting = false;
-      syncChans();
+      syncChans(); seatSync();
       if (pCh) { var o = pCh; pCh = null; try { sb().removeChannel(o); } catch (e) {} }
       hideNotice();
     }

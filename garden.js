@@ -1769,7 +1769,25 @@
     }
     return out;
   }
+  /* chess: farm-chess.js says where you sit ({ tbl, side }) or null. You sit on that stool until you walk; then you
+     stand up on free grass beside it (the stools are inside the tables' blocked area) */
+  function chessSeat(info) {
+    var s = info && A.chessSeats && A.chessSeats[info.tbl] && A.chessSeats[info.tbl][info.side];
+    if (!s || mode !== 'play') { standUp(); return; }
+    player.x = s.x; player.y = s.y; player.dir = s.dir; player.path = null; player.then = null; player.moving = false; player.anim = 0; player.sitting = true;
+    if (LIVE && LIVE.posNow) LIVE.posNow();
+  }
+  function standUp() {
+    if (!player.sitting) return;
+    player.sitting = false;
+    for (var r = 4; r <= 64 && hit(player.x, player.y); r += 4) {
+      var tries = [[0, r], [-r, 0], [r, 0], [0, -r], [-r, r], [r, r]];
+      for (var k = 0; k < tries.length; k++) if (!hit(player.x + tries[k][0], player.y + tries[k][1])) { player.x += tries[k][0]; player.y += tries[k][1]; break; }
+    }
+    if (LIVE && LIVE.posNow) LIVE.posNow();
+  }
   function walkTo(x, y, then) {
+    standUp();
     player.path = findPath(x, y);
     player.then = player.path ? then || null : null;
     if (player.path && !player.path.length) { player.path = null; if (then) then(); }
@@ -1802,6 +1820,7 @@
   /* the nearest thing to use */
   function nearest() {
     var best = null, bd = 1e9;
+    if (player.sitting) { var cs = SPOTS.filter(function (s) { return s.type === 'chess'; })[0]; if (cs) return cs; }   // on a chess stool: E opens your game
     SPOTS.forEach(function (s) {
       if (s.type === 'truck' && !truckHere()) return;
       var d = Math.hypot(player.x - s.x, player.y - s.y);
@@ -2428,7 +2447,7 @@
     var on = live() && !busy();
     if (on) {
       var v = inputVec(), sp = 78 * dt * (myPerk('walk') ? 1.2 : 1), moving = false;
-      if (v.x || v.y) { player.path = null; player.then = null; moving = moveBy(v.x * sp, v.y * sp); }
+      if (v.x || v.y) { standUp(); player.path = null; player.then = null; moving = moveBy(v.x * sp, v.y * sp); }
       else if (player.path && player.path.length) {
         var tgt = player.path[0], dx = tgt.x - player.x, dy = tgt.y - player.y, d = Math.hypot(dx, dy);
         if (d < 1.2) { player.path.shift(); if (!player.path.length) { player.path = null; var then = player.then; player.then = null; if (then) then(); } }
@@ -2917,6 +2936,9 @@
           A.rect(ctx, bx - 5, by, 10, 9, '#FFFFFF'); A.rect(ctx, bx - 1, by + 9, 2, 2, '#FFFFFF');
           A.rect(ctx, bx - 3, by + 2, 6, 5, { chicken: '#F7EBD3', duck: '#CFE7D6', pig: '#7A5230', sheep: '#EDEAE2', cow: '#BFE3FF' }[e.a.k] || '#FFC531');
         }
+      } else if (player.sitting && A.drawPenguinSit) {   // on a chess stool
+        var at = A.drawPenguinSit(ctx, snapPx(player.x), snapPx(player.y), player.dir, skinOf(farm).id);
+        if (skinOf(farm).id === 'farmer') festHat(at.x, at.y, 0, player.dir);
       } else {
         A.drawPenguin(ctx, snapPx(player.x), snapPx(player.y), player.dir, player.moving ? Math.floor(player.anim) % 2 : 0, skinOf(farm).id);
         if (skinOf(farm).id === 'farmer') festHat(snapPx(player.x), snapPx(player.y), player.moving ? Math.floor(player.anim) % 2 : 0, player.dir);
@@ -5119,7 +5141,7 @@
       var pg = {}; (res.data.prog || []).forEach(function (x) { pg[x[0]] = { box: x[1], due_on: '2999-01-01' }; });
       visitView = { name: res.data.name || r.name, farm: cleanFarm(res.data.farm) || cleanFarm(newFarm()), prog: pg };
       mode = 'visit'; closePanel(); syncHerd();
-      player.x = A.spawn.x; player.y = A.spawn.y; player.path = null; player.then = null;
+      player.x = A.spawn.x; player.y = A.spawn.y; player.path = null; player.then = null; player.sitting = false;
       visitBar.textContent = '';
       visitBar.appendChild(h('span', { text: t('visiting', { name: visitView.name }) }));
       visitBar.appendChild(h('button', { type: 'button', text: t('goHome'), onclick: goHome }));
@@ -5128,7 +5150,7 @@
   }
   function goHome() {
     visitView = null; mode = 'play'; visitBar.hidden = true; gbtnsEl.hidden = false; hudEls[0].hidden = false;
-    syncHerd(); player.x = A.spawn.x; player.y = A.spawn.y; player.path = null; refreshHud();
+    syncHerd(); player.x = A.spawn.x; player.y = A.spawn.y; player.path = null; player.sitting = false; refreshHud();
     canvas.focus({ preventScroll: true });
   }
   function openSettings() {
@@ -5267,7 +5289,7 @@
       if (farm.xp == null) { farm.xp = startXP(); fresh = true; }
       truckGo = -1; if (ensureTruck()) fresh = true;
       if (fresh) { statsDirty = true; queueFarm(); }
-      player.x = A.spawn.x; player.y = A.spawn.y; player.dir = 'down'; player.path = null; player.then = null;
+      player.x = A.spawn.x; player.y = A.spawn.y; player.dir = 'down'; player.path = null; player.then = null; player.sitting = false;
       cam.x = player.x; cam.y = player.y;
       overlay.hidden = true; showHud(true); gbtnsEl.hidden = false; lastAct = ''; refreshHud(); dragonGift();
       clearInterval(mkTimer); setTimeout(mkPoll, 2500); mkTimer = setInterval(function () { if (!busy()) mkPoll(); }, 90000);
@@ -5912,7 +5934,7 @@
     LIVE = window.PollanLive ? window.PollanLive(modApi) : null;
   } catch (e) { LIVE = null; if (window.console) console.error(e); }
   try {   // the Chess Corner (farm-chess.js): the same helpers, plus the texts and the live module
-    CHESS = window.PollanChess && modApi ? window.PollanChess(Object.assign({}, modApi, { live: function () { return LIVE; }, t: t })) : null;
+    CHESS = window.PollanChess && modApi ? window.PollanChess(Object.assign({}, modApi, { live: function () { return LIVE; }, t: t, onSeat: chessSeat })) : null;
   } catch (e) { CHESS = null; if (window.console) console.error(e); }
   try {   // the Music Corner (farm-music.js): all background music
     MUSIC = window.PollanMusic ? window.PollanMusic({ h: h, lang: function () { return lang; }, toast: toast, openPanel: openPanel, isNight: function () { return isNight(); }, farm: function () { return farm; }, queueFarm: queueFarm,
