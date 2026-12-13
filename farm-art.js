@@ -830,6 +830,21 @@
     });
     return c;
   }
+  function chessCorner() {   // two small stone tables with a checkerboard top (8x8 squares) and two stools each, and a little red flag between them
+    var c = cv(64, 38), g = c.getContext('2d'), SD = '#6B707A', S1 = '#8A8F99', S2 = '#A7ADB6', S3 = '#767B85';
+    function stool(x) { R(g, x, 26, 6, 3, '#B98C5A'); R(g, x, 26, 6, 1, '#D2A574'); R(g, x + 1, 29, 4, 6, '#9A6A40'); R(g, x + 1, 34, 4, 1, '#6E452A'); }
+    [1, 34].forEach(function (ox) {
+      R(g, ox + 3, 36, 24, 2, 'rgba(0,0,0,.16)');                                   // a soft shadow on the grass
+      stool(ox); stool(ox + 24);
+      R(g, ox + 6, 5, 18, 18, SD);                                                  // the top: outline, then 8x8 squares of 2px
+      for (var j = 0; j < 8; j++) for (var i = 0; i < 8; i++) R(g, ox + 7 + i * 2, 6 + j * 2, 2, 2, (i + j) % 2 ? '#8E5E38' : '#EAD9B2');
+      R(g, ox + 6, 23, 18, 2, S2); R(g, ox + 6, 24, 18, 1, S1);                     // the stone edge under the board
+      R(g, ox + 9, 25, 12, 8, S1); R(g, ox + 9, 25, 2, 8, S2); R(g, ox + 19, 25, 2, 8, S3);   // the pedestal
+      R(g, ox + 7, 33, 16, 3, S3); R(g, ox + 7, 33, 16, 1, S1); R(g, ox + 7, 35, 16, 1, SD);
+    });
+    R(g, 31, 8, 2, 28, '#6E452A'); R(g, 33, 8, 1, 28, '#5A3A22'); R(g, 33, 8, 7, 5, '#D9534F'); R(g, 33, 8, 7, 1, '#E8706C'); R(g, 33, 12, 7, 1, '#A8322E'); R(g, 31, 7, 2, 1, '#F2C230');
+    return c;
+  }
   function photoArch(kind) {   // a photo-spot arch on two planters: 'plain' (flowers), 'xmas' (pine garland, bows, lights) or 'tet' (red and gold, apricot blossoms, two lanterns)
     var c = cv(56, 60), g = c.getContext('2d'), r = rng(kind === 'xmas' ? 77 : kind === 'tet' ? 88 : 66), GD = '#F2C230';
     var P3 = kind === 'xmas' ? ['#1E5E3A', '#24744A', '#3C9C55'] : kind === 'tet' ? ['#B4232C', '#D8343D', '#E24A50'] : ['#25773A', '#3FA34D', '#62BE5E'];
@@ -1178,7 +1193,7 @@
 
   var PROPS = { round: treeRound(), apple: treeRound('#E0412F'), orange: treeRound('#F28C28'), pine: treePine(), bush: bush(), bushF: bush('#FF6B8A'), bushY: bush('#FFD84D'), stall: stall(), market: marketStall(), rock: rock(true), rockS: rock(false), log: log(), stump: stump(), hay: hay(), crate: crate(), barrel: barrel(), wheelbarrow: wheelbarrow(), scarecrow: scarecrow(), mailbox: mailbox(), woodpile: woodpile(), bench: bench(), picnic: picnic(), stoneWell: stoneWell(), house: house(), barn: barn(), shop: shop(), board: board(), sign: signpost(), lamp: lamp(), well: well(), restaurant: restaurant(), mill: mill(), costume: costumeShop(), bros: brosCafe() };
   PROPS.petShop = petShop(); PROPS.school = school(); PROPS.library = library(); PROPS.postOffice = postOffice(); PROPS.questBoard = questBoard(); PROPS.stage = stage();
-  PROPS.photo = photoArch('plain'); PROPS.photoXmas = photoArch('xmas'); PROPS.photoTet = photoArch('tet'); PROPS.fishSpot = fishSpot();
+  PROPS.photo = photoArch('plain'); PROPS.photoXmas = photoArch('xmas'); PROPS.photoTet = photoArch('tet'); PROPS.fishSpot = fishSpot(); PROPS.chess = chessCorner();
   PROPS.gateTeal = lockGate('#26B5A0'); PROPS.gatePink = lockGate('#F28AB8'); PROPS.gateGreen = lockGate('#3FA34D'); PROPS.gateBlue = lockGate('#4FA3FF'); PROPS.gatePurple = lockGate('#9B6BD6'); PROPS.gateOrange = lockGate('#FF8A3D'); PROPS.gateRed = lockGate('#E2483D'); PROPS.gateYellow = lockGate('#FFC531');
   PROPS.postTeal = levelPost('#26B5A0'); PROPS.postPink = levelPost('#F28AB8'); PROPS.postGreen = levelPost('#3FA34D'); PROPS.postBlue = levelPost('#4FA3FF'); PROPS.postPurple = levelPost('#9B6BD6'); PROPS.postOrange = levelPost('#FF8A3D'); PROPS.postRed = levelPost('#E2483D'); PROPS.postYellow = levelPost('#FFC531');
   PROPS.bridgeGate = bridgeGate(); PROPS.flowerBed = flowerBed(); PROPS.troughDouble = troughDouble(); PROPS.mailboxLit = mailboxLit();
@@ -1222,6 +1237,7 @@
     // the nature park
     stage: { x: 2 * T + 8, y: RS0 - 64, w: 104, h: 60 },
     photo: { x: 10 * T, y: RS0 - 64, w: 56, h: 60 },
+    chess: { x: 21 * T + 8, y: 32 * T + 6, w: 64, h: 38 },   // the Chess Corner: x 344-408, y 518-556, grass east of the library; below Market Street (ends y512), above the flower bed (y562+), left of the Town Square street sign (x424)
     // shop street
     shop: { x: 31 * T + 8, y: RM - 72, w: 68, h: 60 },
     restaurant: { x: 36 * T + 8, y: RM - 88, w: 84, h: 76 },
@@ -1271,6 +1287,7 @@
   var SC = SPOTS.school; mark(blocked, SC.x + 6, SC.y + 40, SC.w - 12, SC.h - 42);
   var STG = SPOTS.stage; mark(blocked, STG.x + 4, STG.y + 22, STG.w - 8, STG.h - 26);
   var PH0 = SPOTS.photo; mark(blocked, PH0.x + 2, PH0.y + PH0.h - 8, 9, 8); mark(blocked, PH0.x + PH0.w - 11, PH0.y + PH0.h - 8, 9, 8);   // only the arch's two feet
+  var CHS = SPOTS.chess; [1, 34].forEach(function (ox) { mark(blocked, CHS.x + ox + 7, CHS.y + 24, 16, 12); });   // only the two table bodies
   var QB = SPOTS.quest; mark(blocked, QB.x + 6, QB.y + QB.h - 8, 6, 8); mark(blocked, QB.x + QB.w - 12, QB.y + QB.h - 8, 6, 8);
   var ML = SPOTS.mill; mark(blocked, ML.x + 12, ML.y + 44, ML.w - 24, ML.h - 46);
   var BD = SPOTS.board; mark(blocked, BD.x + 4, BD.y + 32, 6, 8); mark(blocked, BD.x + 27, BD.y + 32, 6, 8);
@@ -1303,7 +1320,7 @@
   function atBase(kind, b) { addProp(kind, b.x + b.w / 2, b.y + b.h); }
   atBase('house', H); atBase('barn', B); atBase('shop', S); atBase('board', BD); atBase('restaurant', RS); atBase('stall', FS);
   atBase('costume', CS); atBase('bros', BR); atBase('market', MS); atBase('mill', ML); atBase('well', WL);
-  atBase('petShop', PS); atBase('postOffice', PO); atBase('library', LB); atBase('school', SC); atBase('questBoard', QB); atBase('stage', STG); atBase('photo', PH0);
+  atBase('petShop', PS); atBase('postOffice', PO); atBase('library', LB); atBase('school', SC); atBase('questBoard', QB); atBase('stage', STG); atBase('photo', PH0); atBase('chess', CHS);
   addProp('fishSpot', SPOTS.fish.x + SPOTS.fish.w / 2, SPOTS.fish.y + SPOTS.fish.h);
   addProp('bridgeGate', BRIDGE.x + BRIDGE.w / 2, RIVER.y + RIVER.h + 14);
   FIELDS.forEach(function (f) {
