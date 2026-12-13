@@ -5916,7 +5916,7 @@
   } catch (e) { CHESS = null; if (window.console) console.error(e); }
   try {   // the Music Corner (farm-music.js): all background music
     MUSIC = window.PollanMusic ? window.PollanMusic({ h: h, lang: function () { return lang; }, toast: toast, openPanel: openPanel, isNight: function () { return isNight(); }, farm: function () { return farm; }, queueFarm: queueFarm,
-      audioCtx: function () { try { return canWA ? audio() : null; } catch (e) { return null; } }, mode: function () { return mode; }, pref: pref }) : null;
+      audioCtx: function () { try { return canWA ? audio() : null; } catch (e) { return null; } }, mode: function () { return mode; }, pref: pref, coins: coins, addCoins: addCoins, sfx: sfx, t: t }) : null;
   } catch (e) { MUSIC = null; if (window.console) console.error(e); }
   placeHud();
   requestAnimationFrame(function (n) { last = n; requestAnimationFrame(frame); });

@@ -6,8 +6,8 @@
   'use strict';
   var DIR = 'audio/music/', MOODS = { calm: 'sprout', happy: 'sun', adventure: 'compass', night: 'moon', christmas: 'gift' };
   var TXT = {
-    vi: { title: 'Góc Âm Nhạc', prev: 'Nghe thử', stopP: 'Dừng', use: 'Chọn', playing: 'Đang phát', shuffle: 'Ngẫu nhiên', auto: 'Tự động theo giờ', mute: 'Tắt nhạc', unmute: 'Bật nhạc', none: 'Chưa có bài nhạc nào', vol: 'Âm lượng nhạc', miss: 'Chưa có file nhạc này.' },
-    en: { title: 'Music Corner', prev: 'Preview', stopP: 'Stop', use: 'Use', playing: 'Playing', shuffle: 'Shuffle', auto: 'Auto by time of day', mute: 'Mute', unmute: 'Unmute', none: 'No songs yet', vol: 'Music volume', miss: 'This song file is missing.' }
+    vi: { title: 'Góc Âm Nhạc', prev: 'Nghe thử', stopP: 'Dừng', use: 'Chọn', playing: 'Đang phát', shuffle: 'Ngẫu nhiên', auto: 'Tự động theo giờ', mute: 'Tắt nhạc', unmute: 'Bật nhạc', none: 'Chưa có bài nhạc nào', vol: 'Âm lượng nhạc', miss: 'Chưa có file nhạc này.', buy: 'Mua', visit: 'Về nông trại của em để mua bài nhạc' },
+    en: { title: 'Music Corner', prev: 'Preview', stopP: 'Stop', use: 'Use', playing: 'Playing', shuffle: 'Shuffle', auto: 'Auto by time of day', mute: 'Mute', unmute: 'Unmute', none: 'No songs yet', vol: 'Music volume', miss: 'This song file is missing.', buy: 'Buy', visit: 'Go back to your own farm to buy songs' }
   };
 
   window.PollanMusic = function (api) {
@@ -18,13 +18,14 @@
     var panelBody = null;
 
     function L() { return TXT[api.lang() === 'en' ? 'en' : 'vi']; }
+    var LOW = 3;   // the starting music volume (%), until a player changes it
     function slot(n) { return { n: n, el: null, gain: null }; }
 
     /* ---------- settings: the account copy (farm.music) wins, localStorage is the backup ---------- */
     function clean(o) {
       o = o || {};
-      var v = parseInt(o.vol, 10);
-      return { track: typeof o.track === 'string' ? o.track : '', vol: isNaN(v) ? 35 : Math.max(0, Math.min(100, v)), mute: !!o.mute, mode: o.mode === 'shuffle' || o.mode === 'auto' ? o.mode : 'one' };
+      var v = parseInt(o.vol, 10), vs = !!o.vs && !isNaN(v);   // vs: the player moved the slider themself; until then the music stays low
+      return { track: typeof o.track === 'string' ? o.track : '', vol: vs ? Math.max(0, Math.min(100, v)) : LOW, vs: vs, mute: !!o.mute, mode: o.mode === 'shuffle' || o.mode === 'auto' ? o.mode : 'one', owned: Array.isArray(o.owned) ? o.owned.filter(function (f) { return typeof f === 'string'; }) : [] };
     }
     function localCfg() { try { return JSON.parse(localStorage.getItem('pollan-farm-music')); } catch (e) { return null; } }
     function farmCfg() { try { var f = api.mode() === 'play' && api.farm(); return f && f.music && typeof f.music === 'object' ? f.music : null; } catch (e) { return null; } }
@@ -34,15 +35,15 @@
         var raw = fc, from = 'farm';
         if (!raw) { raw = localCfg(); from = 'local'; }
         if (!raw) {   // first time: keep the old volume and the old on/off switch if they exist
-          var ov = 35; try { var s = parseInt(localStorage.getItem('pollan-farm-bgmvol'), 10); if (!isNaN(s)) ov = s; } catch (e) {}
-          raw = { vol: ov, mute: !api.pref('bgm', true) }; from = 'none';
+          var ov = LOW, ovs = false; try { var s = parseInt(localStorage.getItem('pollan-farm-bgmvol'), 10); if (!isNaN(s)) { ov = s; ovs = true; } } catch (e) {}
+          raw = { vol: ov, vs: ovs, mute: !api.pref('bgm', true) }; from = 'none';
         }
         cfg = clean(raw); cfgFrom = from;
       }
       return cfg;
     }
     function save() {
-      var c = getCfg(), o = { track: c.track, vol: c.vol, mute: c.mute, mode: c.mode };
+      var c = getCfg(), o = { track: c.track, vol: c.vol, vs: c.vs, mute: c.mute, mode: c.mode, owned: c.owned };
       try { localStorage.setItem('pollan-farm-music', JSON.stringify(o)); } catch (e) {}
       try { var f = api.mode() === 'play' && api.farm(); if (f) { f.music = o; cfgFrom = 'farm'; api.queueFarm(); } } catch (e) {}
     }
@@ -52,7 +53,7 @@
       if (tracks) return Promise.resolve(tracks);
       if (tracksP) return tracksP;
       tracksP = fetch(DIR + 'tracks.json?v=' + Date.now()).then(function (r) { if (!r.ok) throw new Error('tracks ' + r.status); return r.json(); }).then(function (a) {
-        tracks = (Array.isArray(a) ? a : []).filter(function (x) { return x && typeof x.file === 'string' && x.file; }).map(function (x) { return { name: String(x.name || x.file), file: x.file, mood: MOODS[x.mood] ? x.mood : 'calm' }; });
+        tracks = (Array.isArray(a) ? a : []).filter(function (x) { return x && typeof x.file === 'string' && x.file; }).map(function (x) { return { name: String(x.name || x.file), file: x.file, mood: MOODS[x.mood] ? x.mood : 'calm', price: typeof x.price === 'number' && isFinite(x.price) && x.price >= 0 ? Math.floor(x.price) : 100 }; });
         return tracks;
       }).catch(function () { tracks = []; return tracks; });
       return tracksP;
@@ -64,7 +65,8 @@
       return (probed[f] = fetch(url(f), { method: 'HEAD' }).then(function (r) { if (!r.ok) missing[f] = true; return r.ok; }, function () { return true; }));
     }
     function find(f) { var r = null; (tracks || []).forEach(function (x) { if (x.file === f) r = x; }); return r; }
-    function okList() { return (tracks || []).filter(function (x) { return !missing[x.file]; }); }
+    function owned(x) { return !!x && (x.price === 0 || getCfg().owned.indexOf(x.file) >= 0); }
+    function okList() { return (tracks || []).filter(function (x) { return !missing[x.file] && owned(x); }); }   // only songs the player may play
     function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
     function shufflePick() { var a = okList(), b = a.filter(function (x) { return x.file !== curFile; }); return rnd(b.length ? b : a); }
     function autoPick() {
@@ -81,7 +83,7 @@
       if (c.mode === 'shuffle') return rnd(a) || null;
       if (c.mode === 'auto') return autoPick();
       var t = find(c.track);
-      return t && !missing[t.file] ? t : a[0] || null;
+      return t && !missing[t.file] && owned(t) ? t : a[0] || null;   // not owned: the default (first owned) song
     }
 
     /* ---------- audio elements, gains and the fade ticker ---------- */
@@ -99,7 +101,7 @@
       if (Math.abs(mT - mv) < .002) mv = mT;
       if (Math.abs(dT - dk) < .002) dk = dT;
       out(m, fm * dk * mv);
-      out(pv, fp * (ducked ? .25 : 1) * Math.max(c.vol, 35) / 100);
+      out(pv, fp * (ducked ? .25 : 1) * Math.max(c.vol, LOW) / 100);
       return mv === mT && dk === dT;
     }
     function run() { if (!tick) tick = setInterval(step, 40); }
@@ -205,7 +207,7 @@
       css();
       loadTracks().then(function () {
         api.openPanel(L().title, null, function (body) { panelBody = body; draw(); });
-        okList().forEach(function (x) { exists(x.file).then(function (ok) { if (!ok) refreshPanel(); }); });
+        (tracks || []).forEach(function (x) { exists(x.file).then(function (ok) { if (!ok) refreshPanel(); }); });
       });
     }
     function refreshPanel() { if (panelBody && panelBody.isConnected) draw(); else panelBody = null; }
@@ -213,8 +215,8 @@
       var b = panelBody, c = getCfg(), T = L(), keepY = b.scrollTop;
       b.textContent = '';
       var vNum = h('b', { text: c.vol + '%' });
-      var vIn = h('input', { type: 'range', min: '0', max: '100', step: '5', value: String(c.vol), 'aria-label': T.vol });
-      vIn.addEventListener('input', function () { var q = getCfg(); q.vol = parseInt(vIn.value, 10) || 0; vNum.textContent = q.vol + '%'; try { localStorage.setItem('pollan-farm-bgmvol', String(q.vol)); } catch (e) {} run(); });
+      var vIn = h('input', { type: 'range', min: '0', max: '100', step: '1', value: String(c.vol), 'aria-label': T.vol });
+      vIn.addEventListener('input', function () { var q = getCfg(); q.vol = parseInt(vIn.value, 10) || 0; q.vs = true; vNum.textContent = q.vol + '%'; try { localStorage.setItem('pollan-farm-bgmvol', String(q.vol)); } catch (e) {} run(); });
       vIn.addEventListener('change', save);
       b.appendChild(h('div', { 'class': 'mu-ctl' }, [
         h('label', { 'class': 'mu-vol' }, [h('span', { 'aria-hidden': 'true', text: '{@music}' }), vIn, vNum]),
@@ -230,13 +232,22 @@
           h('span', { 'class': 'mu-name', text: x.name }),
           h('span', { 'class': 'mu-btns' }, [
             h('button', { type: 'button', 'class': 'gbuy blue', disabled: gone, text: previewing === x.file ? T.stopP : T.prev, onclick: function () { preview(x.file); } }),
-            h('button', { type: 'button', 'class': 'gbuy', disabled: gone || (chosen && now), text: now ? T.playing : T.use, onclick: function () { choose(x.file); } })
+            owned(x) ? h('button', { type: 'button', 'class': 'gbuy', disabled: gone || (chosen && now), text: now ? T.playing : T.use, onclick: function () { choose(x.file); } })
+              : h('button', { type: 'button', 'class': 'gbuy', disabled: gone, text: '{@coin} ' + T.buy + ' ' + x.price, onclick: function () { buy(x); } })
           ])
         ]);
       })));
       b.scrollTop = keepY;
     }
+    function buy(x) {
+      if (owned(x) || missing[x.file]) return;   // already bought: a second fast tap never charges twice
+      if (api.mode() !== 'play') return api.toast(L().visit);
+      if (api.coins() < x.price) { api.sfx('wrong'); return api.toast(api.t('noCoins')); }
+      var c = getCfg(); c.owned.push(x.file); api.addCoins(-x.price); api.sfx('buy'); save();
+      choose(x.file);
+    }
     function choose(file) {
+      if (!owned(find(file))) return;
       stopPreview();
       playFile(file, { user: true });
       refreshPanel();
