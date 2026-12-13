@@ -12,7 +12,7 @@
 
   window.PollanMusic = function (api) {
     var h = api.h, tracks = null, tracksP = null, missing = {}, probed = {};
-    var cfg = null, cfgFrom = '', started = false, starting = false, curFile = '', seq = 0, ducked = false, duckT = 0, autoT = 0, hidden = false;
+    var cfg = null, cfgFrom = '', cfgFarm = null, started = false, starting = false, curFile = '', seq = 0, ducked = false, duckT = 0, autoT = 0, hidden = false;
     var m = slot('main'), pv = slot('preview');
     var fm = 0, fmT = 0, fmStep = 0, fmDone = null, fp = 0, fpT = 0, fpStep = 0, fpDone = null, dk = 1, mv = 0, tick = 0, previewing = '', pvT = 0, pvSeq = 0;
     var panelBody = null;
@@ -28,24 +28,26 @@
       return { track: typeof o.track === 'string' ? o.track : '', vol: vs ? Math.max(0, Math.min(100, v)) : LOW, vs: vs, mute: !!o.mute, mode: o.mode === 'shuffle' || o.mode === 'auto' ? o.mode : 'one', owned: Array.isArray(o.owned) ? o.owned.filter(function (f) { return typeof f === 'string'; }) : [] };
     }
     function localCfg() { try { return JSON.parse(localStorage.getItem('pollan-farm-music')); } catch (e) { return null; } }
-    function farmCfg() { try { var f = api.mode() === 'play' && api.farm(); return f && f.music && typeof f.music === 'object' ? f.music : null; } catch (e) { return null; } }
+    function myFarm() { try { return api.mode() === 'play' && api.farm() || null; } catch (e) { return null; } }
+    function farmCfg() { var f = myFarm(); return f && f.music && typeof f.music === 'object' ? f.music : null; }
     function getCfg() {
-      var fc = farmCfg();
-      if (!cfg || (fc && cfgFrom !== 'farm')) {
+      var fc = farmCfg(), mf = myFarm();
+      if (!cfg || (fc && (cfgFrom !== 'farm' || cfgFarm !== mf)) || (mf && cfgFarm && cfgFarm !== mf)) {   // a different account on this page: read its own settings
         var raw = fc, from = 'farm';
         if (!raw) { raw = localCfg(); from = 'local'; }
         if (!raw) {   // first time: keep the old volume and the old on/off switch if they exist
           var ov = LOW, ovs = false; try { var s = parseInt(localStorage.getItem('pollan-farm-bgmvol'), 10); if (!isNaN(s)) { ov = s; ovs = true; } } catch (e) {}
           raw = { vol: ov, vs: ovs, mute: !api.pref('bgm', true) }; from = 'none';
         }
-        cfg = clean(raw); cfgFrom = from;
+        cfg = clean(raw); cfgFrom = from; cfgFarm = mf;
+        if (from !== 'farm') cfg.owned = [];   // bought songs come only from the account, never from this device's backup (a shared phone must not share them)
       }
       return cfg;
     }
     function save() {
       var c = getCfg(), o = { track: c.track, vol: c.vol, vs: c.vs, mute: c.mute, mode: c.mode, owned: c.owned };
       try { localStorage.setItem('pollan-farm-music', JSON.stringify(o)); } catch (e) {}
-      try { var f = api.mode() === 'play' && api.farm(); if (f) { f.music = o; cfgFrom = 'farm'; api.queueFarm(); } } catch (e) {}
+      try { var f = api.mode() === 'play' && api.farm(); if (f) { f.music = o; cfgFrom = 'farm'; cfgFarm = f; api.queueFarm(); } } catch (e) {}
     }
 
     /* ---------- the track list ---------- */
