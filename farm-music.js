@@ -200,6 +200,7 @@
       s.textContent = '.mu-ctl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 .7rem}.mu-vol{flex:1 1 100%;display:flex;gap:.5rem;align-items:center;font-weight:800;color:#5B432C}.mu-vol input{flex:1;min-width:90px}.mu-vol b{min-width:2.8rem;text-align:right}' +
         '.mu-ctl .gbuy[aria-pressed="true"]{background:#B8651F;box-shadow:0 3px 0 #7E440F}.mu-list{display:flex;flex-direction:column;gap:.5rem}' +
         '.mu-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.5rem .6rem;border:2px solid #E4D6BC;border-radius:10px;background:#FFF9EC}.mu-row.on{border-color:#3FA34D;background:#EEF8E8}.mu-row.off{opacity:.5;filter:grayscale(1)}' +
+        '.mu-row.lock{background:#EEEAE3;border-style:dashed;border-color:#C9BFAE}.mu-row.lock .mu-name{color:#8C8172}.mu-row.lock .mu-btns .gbuy.blue{opacity:.85}.mu-buy{background:#E0A526;box-shadow:0 3px 0 #9C6F12}' +
         '.mu-name{flex:1 1 150px;min-width:0;font-weight:800;color:#3B2A1A;overflow-wrap:anywhere}.mu-btns{display:flex;gap:.4rem;flex:none}.mu-btns .gbuy{min-width:0}';
       document.head.appendChild(s);
     }
@@ -227,13 +228,14 @@
       if (!tracks || !tracks.length) { b.appendChild(h('p', { 'class': 'pn-note', text: T.none })); return; }
       b.appendChild(h('div', { 'class': 'mu-list' }, tracks.map(function (x) {
         var gone = !!missing[x.file], now = curFile === x.file && !gone && started, chosen = c.mode === 'one' && c.track === x.file;
-        return h('div', { 'class': 'mu-row' + (gone ? ' off' : '') + (now ? ' on' : '') }, [
-          h('span', { 'aria-hidden': 'true', text: '{@' + MOODS[x.mood] + '}' }),
+        var mine = owned(x);   // not bought yet: a grey row with a lock, and a gold buy button
+        return h('div', { 'class': 'mu-row' + (gone ? ' off' : '') + (now ? ' on' : '') + (mine ? '' : ' lock') }, [
+          h('span', { 'class': 'mu-ic', 'aria-hidden': 'true', text: mine ? '{@' + MOODS[x.mood] + '}' : '{@lock}' }),
           h('span', { 'class': 'mu-name', text: x.name }),
           h('span', { 'class': 'mu-btns' }, [
             h('button', { type: 'button', 'class': 'gbuy blue', disabled: gone, text: previewing === x.file ? T.stopP : T.prev, onclick: function () { preview(x.file); } }),
-            owned(x) ? h('button', { type: 'button', 'class': 'gbuy', disabled: gone || (chosen && now), text: now ? T.playing : T.use, onclick: function () { choose(x.file); } })
-              : h('button', { type: 'button', 'class': 'gbuy', disabled: gone, text: '{@coin} ' + T.buy + ' ' + x.price, onclick: function () { buy(x); } })
+            mine ? h('button', { type: 'button', 'class': 'gbuy', disabled: gone || (chosen && now), text: now ? T.playing : T.use, onclick: function () { choose(x.file); } })
+              : h('button', { type: 'button', 'class': 'gbuy mu-buy', disabled: gone, text: '{@coin} ' + T.buy + ' ' + x.price, onclick: function () { buy(x); } })
           ])
         ]);
       })));
