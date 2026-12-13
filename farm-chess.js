@@ -252,6 +252,7 @@
     function onInvite(p) {
       var m = me(), t = p && +p.tbl;
       if (!running || !m || !p || p.from === m.id || (t !== 1 && t !== 2)) return;
+      try { if ((JSON.parse(localStorage.getItem('pollan-chat-hide-' + m.id) || '[]') || []).indexOf(p.from) >= 0) return; } catch (e) {}
       api.sfx('talk');
       notice(L('inviteIn', { name: String(p.name || '?').slice(0, 40), t: L('tbl', { n: t }) }), function () { openTable(t); });
     }
