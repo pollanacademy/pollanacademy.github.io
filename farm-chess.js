@@ -13,7 +13,7 @@
         title: 'Góc Cờ Vua', tbl: 'Bàn {n}', loading: 'Đang tải…',
         note: 'Chọn đồng hồ để ngồi vào bàn trống. Bạn thứ hai ngồi xuống là bắt đầu! Thắng 15 xu, hoà 10 xu, thua 5 xu (3 ván đầu mỗi ngày).',
         free: 'Bàn trống. Chọn đồng hồ cho mỗi bạn:', min: '{n} phút', wait: '{name} đang chờ · {n} phút', play: 'Vào chơi', watch: 'Xem', back: 'Về ván của em',
-        leftLost: 'Em đã rời ván cờ nên bị tính thua.', youWait: 'Đang chờ một bạn vào chơi…', seatFree: 'Ghế trống', leave: 'Rời bàn', tables: 'Xem các bàn', you: 'em',
+        leftLost: 'Em đã rời ván cờ nên bị tính thua.', seatFree: 'Ghế trống', leave: 'Rời bàn', holdT: 'Chờ bạn thứ hai', holdMe: 'Cờ vua cần 2 bạn. Có bạn ngồi vào ghế kia là ván cờ bắt đầu, và em đi trước!', holdOther: 'Bấm “Vào chơi” để ngồi vào ghế còn lại và bắt đầu!', holdInv: 'Mời bạn', tables: 'Xem các bàn', you: 'em',
         yourTurn: 'Đến lượt em!', theirTurn: 'Chờ {name} đi…', wTurn: 'Lượt Trắng đi', bTurn: 'Lượt Đen đi', check: 'Chiếu!', outTime: 'Hết giờ!',
         resign: 'Đầu hàng', resignQ: 'Em chắc muốn đầu hàng không?', cancel: 'Thôi',
         draw: 'Mời hoà', drawSent: 'Đã mời hoà, chờ bạn ấy trả lời…', drawAsk: '{name} mời hoà.', drawYes: 'Đồng ý hoà', drawNo: 'Không',
@@ -22,7 +22,7 @@
         r_mate: 'Chiếu hết', r_stalemate: 'Hết nước đi', r_insufficient: 'Không đủ quân để chiếu hết', r_repetition: 'Lặp lại 3 lần', r_fifty: 'Luật 50 nước',
         r_resign: 'Đầu hàng', r_agreed: 'Hai bạn đồng ý hoà', r_time: 'Hết giờ', r_left: 'Bạn ấy đã rời bàn',
         promo: 'Phong cấp thành:', invited: 'Đã mời!', inviteIn: '{name} mời em chơi cờ ở {t}! Bấm vào đây.',
-        joined: 'Có bạn vào bàn cờ rồi! Bấm để chơi.', myTurnT: 'Đến lượt em đi cờ! Bấm để xem.', endT: 'Ván cờ xong rồi: {r}. Bấm để xem.',
+        joined: 'Có bạn vào bàn cờ rồi! Bấm để chơi.', joinT: '{name} vừa ngồi ở bàn này. Bấm “Vào chơi”!', askT: '{name} đang chờ ở Bàn {n}. Em muốn chơi với {name} không?', askYes: 'Chơi với {name}', askNo: 'Ngồi Bàn {n}', myTurnT: 'Đến lượt em đi cờ! Bấm để xem.', endT: 'Ván cờ xong rồi: {r}. Bấm để xem.',
         e_busy: 'Em đang chơi ở bàn khác rồi.', e_taken: 'Bàn này đang có người chơi.', e_muted: 'Em đang bị tạm khoá nên chưa chơi cờ được.',
         e_early: 'Chưa nhận thắng được, bạn ấy vẫn còn ở đây.', e_slow: 'Chờ 10 giây rồi mời tiếp nhé.', e_fail: 'Chưa được, thử lại nhé.',
         white: 'Trắng', black: 'Đen', p: 'Tốt', n: 'Mã', b: 'Tượng', r: 'Xe', q: 'Hậu', k: 'Vua',
@@ -33,7 +33,7 @@
         title: 'Chess Corner', tbl: 'Table {n}', loading: 'Loading…',
         note: 'Pick a clock to sit at a free table. The game starts when a second player sits down! Win 15 coins, draw 10, lose 5 (first 3 games each day).',
         free: 'Free table. Pick a clock for each player:', min: '{n} min', wait: '{name} is waiting · {n} min', play: 'Play', watch: 'Watch', back: 'Back to my game',
-        leftLost: 'You left the game, so it counts as a loss.', youWait: 'Waiting for someone to join…', seatFree: 'Empty seat', leave: 'Leave', tables: 'See the tables', you: 'you',
+        leftLost: 'You left the game, so it counts as a loss.', seatFree: 'Empty seat', leave: 'Leave', holdT: 'Waiting for player 2', holdMe: 'Chess needs 2 players. The game starts when someone sits in the other seat, and you move first!', holdOther: 'Tap “Play” to take the other seat and start!', holdInv: 'Invite a friend', tables: 'See the tables', you: 'you',
         yourTurn: 'Your turn!', theirTurn: 'Waiting for {name}…', wTurn: 'White to move', bTurn: 'Black to move', check: 'Check!', outTime: 'Out of time!',
         resign: 'Resign', resignQ: 'Do you really want to resign?', cancel: 'Cancel',
         draw: 'Offer draw', drawSent: 'Draw offered, waiting for an answer…', drawAsk: '{name} offers a draw.', drawYes: 'Accept draw', drawNo: 'Decline',
@@ -42,7 +42,7 @@
         r_mate: 'Checkmate', r_stalemate: 'Stalemate', r_insufficient: 'Not enough pieces to checkmate', r_repetition: 'Same position 3 times', r_fifty: '50-move rule',
         r_resign: 'Resigned', r_agreed: 'Draw agreed', r_time: 'Out of time', r_left: 'Player left',
         promo: 'Promote to:', invited: 'Invite sent!', inviteIn: '{name} invites you to play chess at {t}! Tap here.',
-        joined: 'Someone sat at your chess table! Tap to play.', myTurnT: 'Your turn in chess! Tap to see.', endT: 'Chess game over: {r}. Tap to see.',
+        joined: 'Someone sat at your chess table! Tap to play.', joinT: '{name} just sat at this table. Tap “Play”!', askT: '{name} is waiting at Table {n}. Do you want to play with {name}?', askYes: 'Play with {name}', askNo: 'Sit at Table {n}', myTurnT: 'Your turn in chess! Tap to see.', endT: 'Chess game over: {r}. Tap to see.',
         e_busy: 'You are already playing at another table.', e_taken: 'Someone is already playing at this table.', e_muted: 'You are paused for now, so you cannot play chess yet.',
         e_early: 'You cannot claim yet, they are still here.', e_slow: 'Wait 10 seconds before inviting again.', e_fail: 'That did not work, please try again.',
         white: 'White', black: 'Black', p: 'Pawn', n: 'Knight', b: 'Bishop', r: 'Rook', q: 'Queen', k: 'King',
@@ -119,6 +119,7 @@
       '.ch-sq .co{position:absolute;z-index:2;font:800 9px/1 system-ui,sans-serif;color:rgba(60,35,15,.75);pointer-events:none}.ch-sq.d .co{color:rgba(255,244,220,.9)}',
       '.ch-sq .co.r{left:2px;top:2px}.ch-sq .co.f{right:2px;bottom:2px}',
       '.ch-promo{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;background:rgba(40,25,10,.6);color:#fff;font-weight:800}',
+      '.ch-hold{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:1rem;background:rgba(40,25,10,.72);color:#fff;text-align:center;border-radius:6px}.ch-hold b{font-size:1.25rem;font-weight:900}.ch-hold span{font-size:1rem;font-weight:700;max-width:18rem}',
       '.ch-promo .row{display:flex;gap:.4rem}.ch-promo .pc{width:62px;height:62px;padding:5px;border:3px solid #8B5A3C;border-radius:10px;background:#FFF8EC;cursor:pointer}.ch-promo .pc svg{width:100%;height:100%}',
       '.ch-st{margin:0;text-align:center;font-weight:800;color:#3B2A1A;min-height:1.4em}.ch-st.go{color:#1A7D3D}',
       '.ch-elo{display:flex;align-items:center;justify-content:center;gap:.4rem;margin:0 auto;padding:.35rem .7rem;border:3px solid #3B2A1A;border-radius:10px;background:#FFF4DC;color:#3B2A1A;font-weight:900;font-size:1.1rem}.ch-elo.up{background:#DDF5D0;color:#1A6B2A}.ch-elo.dn{background:#FBE0DA;color:#9A2A1A}.ch-elo.off{font-size:.9rem;font-weight:800;text-align:center;background:#EEE6D6}.ch-ic{display:inline-block;width:28px;height:28px}.ch-ic svg{width:100%;height:100%;display:block}.ch-pf{display:flex;flex-direction:column;gap:.4rem}.ch-pf table{width:100%;border-collapse:collapse;font-size:.85rem}.ch-pf td{padding:.2rem .3rem;border-bottom:1px solid #E6D3B3}.ch-pf .w{color:#1A6B2A;font-weight:800}.ch-pf .l{color:#9A2A1A;font-weight:800}',
@@ -135,7 +136,7 @@
 
     /* ---------- state ---------- */
     var running = false, offset = 0, view = null, root = null, focus = 0, tables = null, cur = null, mine = null;
-    var sel = null, promo = null, asking = null, busy = false, sitting = false, clk = {}, flagsWas = '';
+    var sel = null, promo = null, asking = null, busy = false, sitting = false, chAsk = null, clk = {}, flagsWas = '';
     var resumeWant = false, chans = {}, pCh = null, tick = 0, lastPing = 0, lastSync = 0, gseq = {}, needForce = {}, claimKey = '', sweepKey = '';
     var CFG = { config: { private: true, broadcast: { self: false, ack: false } } }, RANK = { wait: 0, play: 1, done: 2 }, seatKey = '';
     // tell garden.js where your penguin sits: { tbl, side } while your game waits or plays, else null.
@@ -300,10 +301,10 @@
       if (d && !d._chessHook) { d._chessHook = 1; d.addEventListener('close', function () { setTimeout(checkView, 0); }); }
     }
     function checkView() {
-      if (view && !panelOpen()) { view = null; root = null; cur = null; sel = null; promo = null; asking = null; syncChans(); }
+      if (view && !panelOpen()) { view = null; root = null; chAsk = null; cur = null; sel = null; promo = null; asking = null; syncChans(); }
     }
     function showList(t) {
-      view = 'list'; focus = t || 0; sel = null; promo = null; asking = null; cur = null;
+      view = 'list'; focus = t || 0; chAsk = null; sel = null; promo = null; asking = null; cur = null;
       api.openPanel(L('title'), focus ? L('tbl', { n: focus }) : '', function (body) { root = h('div', { 'class': 'ch-wrap' }); body.appendChild(root); });
       hook(); renderList(); syncChans(); loadTables();
     }
@@ -314,7 +315,8 @@
       else {
         out.appendChild(txt('p', 'pn-note', L('note')));
         out.appendChild(btn(L('prof'), 'blue', function () { profile(me() && me().id); }));
-        tables.forEach(function (x) { if (!focus || x.tbl === focus) out.appendChild(tableCard(x)); });
+        if (chAsk && !(waiter(chAsk.w) && !busyAt(chAsk.t))) chAsk = null;   // the friend left, or the table filled up: no question any more
+        tables.slice().sort(function (a, b) { return (waiter(+b.tbl) ? 1 : 0) - (waiter(+a.tbl) ? 1 : 0); }).forEach(function (x) { if (!focus || +x.tbl === focus) out.appendChild(tableCard(x)); });   // a table where a friend waits comes first
         if (focus) out.appendChild(btn(L('tables'), 'blue', function () { showList(0); }));
       }
       root.textContent = ''; root.appendChild(out);
@@ -329,10 +331,31 @@
         kids.push(h('div', { 'class': 'row' }, [btn(my ? L('back') : L('watch'), my ? '' : 'blue', function () { showBoard(g); })]));
       } else {
         if (g) kids.push(txt('p', 'res', resultText(g) + ' · ' + reasonText(g) + ' (' + nm(g.white) + ' – ' + nm(g.black) + ')'));
-        kids.push(txt('p', 'pn-note', L('free')));
-        kids.push(h('div', { 'class': 'row' }, [1, 5, 10].map(function (n) { return btn(L('min', { n: n }), '', function () { sit(t, n); }, !!mine); })));
+        if (!(chAsk && chAsk.t === t)) kids.push(txt('p', 'pn-note', L('free')));
+        if (chAsk && chAsk.t === t) {   // a friend waits at the other table: ask before sitting alone
+          var wg = waiter(chAsk.w), wn = nm(wg.white), c2 = chAsk;
+          kids.push(txt('p', '', L('askT', { name: wn, n: c2.w })));
+          kids.push(h('div', { 'class': 'row' }, [btn(L('askYes', { name: wn }), '', function () { chAsk = null; sit(c2.w, Math.round(wg.clock_ms / 60000)); }, !!mine), btn(L('askNo', { n: t }), 'blue', function () { chAsk = null; sit(t, c2.mins); }, !!mine)]));
+        } else kids.push(h('div', { 'class': 'row' }, [1, 5, 10].map(function (n) { return btn(L('min', { n: n }), '', function () { pickClock(t, n); }, !!mine); })));
       }
       return h('div', { 'class': 'ch-tb' + (focus === t ? ' focus' : '') }, kids);
+    }
+    function tblGame(t) { var x = (tables || []).filter(function (q) { return +q.tbl === t; })[0]; return x && x.game || null; }
+    function waiter(t) { var g = tblGame(t); return g && g.status === 'wait' && !seat(g) ? g : null; }   // someone else waits at table t
+    function busyAt(t) { var g = tblGame(t); return !!g && g.status !== 'done'; }
+    function pickClock(t, mins) {   // press a clock on a free table: first look again, so you do not sit alone while a friend waits
+      if (!me() || sitting || mine) return;
+      sitting = true; chAsk = null;
+      loadTables().then(function (d) {
+        sitting = false;
+        if (!running || view !== 'list' || !root) return;
+        if (!d || !d.ok) { sit(t, mins); return; }
+        var w = waiter(t), o = null;
+        if (w || busyAt(t)) { if (w) api.toast(L('joinT', { name: nm(w.white) })); renderList(); return; }
+        (tables || []).forEach(function (x) { if (!o && +x.tbl !== t && waiter(+x.tbl)) o = +x.tbl; });
+        if (o) { chAsk = { t: t, w: o, mins: mins }; renderList(); return; }
+        sit(t, mins);
+      });
     }
     function sit(t, mins) {
       var m = me(); if (!m || sitting) return;
@@ -394,6 +417,7 @@
       out.appendChild(playerRow(g, look === 'w' ? 'b' : 'w'));
       var bw = h('div', { 'class': 'ch-bw' }, [drawBoard(g, pos, look, my)]);
       if (promo && my) bw.appendChild(promoBox(my));
+      if (g.status === 'wait') bw.appendChild(holdBox(my));
       out.appendChild(bw);
       out.appendChild(playerRow(g, look));
       statusRows(g, pos, my).forEach(function (e) { out.appendChild(e); });
@@ -432,8 +456,13 @@
       }));
       return h('div', { 'class': 'ch-promo' }, [txt('span', '', L('promo')), row, btn(L('cancel'), 'blue', function () { promo = null; sel = null; renderBoard(); })]);
     }
+    function holdBox(my) {   // alone at the table: cover the board so it does not look broken
+      var lv = api.live && api.live(), kids = [txt('b', '', L('holdT')), txt('span', '', L(my ? 'holdMe' : 'holdOther'))];
+      if (my && lv && lv.pill) kids.push(btn(L('holdInv'), '', function () { lv.pill.click(); if (panelOpen()) api.toast(L('e_fail')); }));
+      return h('div', { 'class': 'ch-hold' }, kids);
+    }
     function statusRows(g, pos, my) {
-      if (g.status === 'wait') return [txt('p', 'ch-st', my ? L('youWait') : L('wait', { name: nm(g.white), n: Math.round(g.clock_ms / 60000) }))];
+      if (g.status === 'wait') return my ? [] : [txt('p', 'ch-st', L('wait', { name: nm(g.white), n: Math.round(g.clock_ms / 60000) }))];
       if (g.status === 'done') {
         var out = [txt('p', 'ch-res', resultText(g) + (g.reason ? ' · ' + reasonText(g) : ''))];
         if (my) out.push(eloPanel(g, my));
@@ -599,11 +628,11 @@
     });
 
     /* ---------- open, invite, start and stop ---------- */
-    function open() {
+    function open(tbl) {
       if (api.mode() !== 'play') { api.toast(api.t ? api.t('visitOnly') : ''); return; }
       if (!me() || !sb()) return;
       if (!running) start();
-      if (mine) showBoard(mine); else showList(0);
+      if (mine) showBoard(mine); else showList(tbl || 0);
     }
     function invite(id) {
       var m = me(); if (!m || !id || id === m.id || !sb()) return;
@@ -655,7 +684,7 @@
     function stop() {
       if (view && panelOpen()) api.closePanel();
       running = false; clearInterval(tick); tick = 0;
-      view = null; root = null; cur = null; mine = null; tables = null; sel = null; promo = null; asking = null; busy = false; sitting = false;
+      view = null; root = null; cur = null; mine = null; tables = null; chAsk = null; sel = null; promo = null; asking = null; busy = false; sitting = false;
       syncChans(); seatSync();
       if (pCh) { var o = pCh; pCh = null; try { sb().removeChannel(o); } catch (e) {} }
       hideNotice();

@@ -3222,20 +3222,21 @@
     var r0 = canvas.getBoundingClientRect(), px = (cx - r0.left) * dpr, py = (cy - r0.top) * dpr;
     guideHit.forEach(function (b) { if (px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3]) target = SPOTS.filter(function (s) { return s.type === 'guide' && s.i === b[4]; })[0]; });
     if (target && (target.type === 'guide' || target.type === 'street' || target.type === 'mapb')) { act(target); return; }
-    if (sameThing(near, target)) { act(near); return; }   // already next to it: use it
+    if (sameThing(near, target)) { tapUse(near, w); return; }   // already next to it: use it
     if (noWalk && !target) return;                         // phones: tap a plot or a building to walk there, the joystick for the rest
     if (!target) { walkTo(w.x, w.y); return; }
-    goUse(target);
+    goUse(target, 0, w);
   }
   /* walk to something and use it; animals can move, so follow them for a few tries */
-  function goUse(s, tries) {
+  function tapUse(it, w) { if (w && it.type === 'chess' && it.box) chessTbl = w.x < it.box.x + it.box.w / 2 ? 1 : 2; try { act(it); } finally { chessTbl = 0; } }   // a tap on a chess table opens THAT table (E and the action button pass no number: both tables)
+  function goUse(s, tries, w) {
     tries = tries || 0;
     var mob = s.type === 'animal' ? s.a : s.type === 'npc' ? s.n : null;
     var gx = mob ? mob.x : s.x, gy = mob ? mob.y + 8 : s.y;
     walkTo(gx, gy, function () {
       var n = nearest();
-      if (sameThing(n, s)) act(n);
-      else if (mob && tries < 3) goUse(s, tries + 1);
+      if (sameThing(n, s)) tapUse(n, w);
+      else if (mob && tries < 3) goUse(s, tries + 1, w);
     });
   }
   canvas.addEventListener('pointerdown', function (e) {
@@ -3897,6 +3898,7 @@
     var n = ss[Math.floor(Math.random() * ss.length)], l = pickFrom(BROS_NO, n, function (q) { return q[0]; });
     n.say = { en: l[0], vi: l[1], t: 3.2 }; n.greetCd = 30;
   }
+  var chessTbl = 0;   // 1 or 2 only while a tap on that table is being used
   function townAct(k) {
     if (k === 'pets') return openPets();
     if (k === 'school') return openSchool();
@@ -3905,7 +3907,7 @@
     if (k === 'quest') return openQuests();
     if (k === 'stage') return openStage();
     if (k === 'photo') return openPhoto();
-    if (k === 'chess') return CHESS ? CHESS.open() : toast(t('chessSoon'));
+    if (k === 'chess') return CHESS ? CHESS.open(chessTbl) : toast(t('chessSoon'));
     if (k === 'music') return MUSIC ? MUSIC.open() : toast(t('musicSoon'));
     if (k === 'fish') return featLock('fish') || openFishing();
     if (k === 'bridge') { sfx('talk'); return toast('{@barrier} ' + t('bridgeSoon')); }

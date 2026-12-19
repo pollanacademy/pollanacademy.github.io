@@ -830,8 +830,9 @@
     });
     return c;
   }
+  var CHESS_DX = 61;   // how far table 2 stands to the right of table 1 (the corner is 101 wide): shared by the picture, the spot, the blocked area and the stools
   function chessCorner() {   // two short wooden tables seen from above, like picnic(): a wide top with a flat 8x8 board on it (far rows 1px, near rows 2px), little upright pieces standing on it, and a round stool at each side
-    var c = cv(85, 30), g = c.getContext('2d'), OUT = '#4A2F1B', W0 = '#6E452A', W1 = '#8E5E38', W3 = '#B98C5A', W4 = '#D2A574', W5 = '#E3BE8A', LT = '#f0d9b5', DK = '#b58863', SH = 'rgba(0,0,0,.18)';
+    var c = cv(CHESS_DX + 40, 30), g = c.getContext('2d'), OUT = '#4A2F1B', W0 = '#6E452A', W1 = '#8E5E38', W3 = '#B98C5A', W4 = '#D2A574', W5 = '#E3BE8A', LT = '#f0d9b5', DK = '#b58863', SH = 'rgba(0,0,0,.18)';
     var RH = [1, 1, 1, 1, 1, 1, 2, 2], RY = [], y0 = 8;   // the board's row heights: the far rows are squashed, so it lies flat
     RH.forEach(function (h, j) { RY[j] = y0; y0 += h; });
     var SPR = {   // each piece's body, 3px wide, top to bottom: a dark outline all round; the black ones have a little shine
@@ -858,7 +859,8 @@
     var BOARDS = [
       [['r', 1, 1, 0], ['k', 1, 6, 1], ['p', 1, 4, 2], ['q', 0, 2, 4], ['p', 0, 5, 5], ['k', 0, 4, 7]],
       [['k', 1, 2, 0], ['p', 1, 6, 2], ['q', 1, 4, 3], ['p', 0, 1, 5], ['r', 0, 6, 6], ['k', 0, 3, 7]]];
-    [0, 45].forEach(function (ox, n) {
+    var DIG = [['.x.', 'xx.', '.x.', '.x.', 'xxx'], ['xxx', '..x', 'xxx', 'x..', 'xxx']];   // the numbers 1 and 2, 3x5
+    [0, CHESS_DX].forEach(function (ox, n) {
       var tx = ox + 6;
       R(g, tx + 1, 25, 26, 3, SH); R(g, tx + 3, 28, 22, 1, SH);                                     // a soft shadow on the grass
       R(g, tx + 1, 25, 2, 3, W0); R(g, tx + 2, 25, 1, 3, OUT); R(g, tx + 25, 25, 2, 3, W0); R(g, tx + 26, 25, 1, 3, OUT);   // short legs at the front corners
@@ -869,6 +871,9 @@
       for (var j = 0; j < 8; j++) for (var i = 0; i < 8; i++) R(g, tx + 2 + i * 3, RY[j], 3, RH[j], (i + j) % 2 ? DK : LT);   // ...and its 8x8 squares
       R(g, tx + 1, 19, 26, 1, OUT);                                                                // the board's front edge: it has a little thickness
       BOARDS[n].forEach(function (b) { piece(tx, b[0], b[1], b[2], b[3]); });
+      var px = tx + 10;   // the number plate: a small cream wooden tag on the front edge, a dark digit on it (not over the board)
+      R(g, px, 21, 7, 7, OUT); R(g, px + 1, 22, 5, 5, '#F6E7C6'); R(g, px + 1, 26, 5, 1, '#E3CFA0');
+      DIG[n].forEach(function (row, yy) { for (var xx = 0; xx < 3; xx++) if (row.charAt(xx) === 'x') R(g, px + 2 + xx, 22 + yy, 1, 1, '#3B2A1E'); });
       stool(ox); stool(ox + 35);
     });
     return c;
@@ -1285,7 +1290,7 @@
     // the nature park
     stage: { x: 2 * T + 8, y: RS0 - 64, w: 104, h: 60 },
     photo: { x: 10 * T, y: RS0 - 64, w: 56, h: 60 },
-    chess: { x: 21 * T - 2, y: 32 * T + 8, w: 85, h: 30 },   // the Chess Corner: x 334-419, y 520-550, grass east of the library; below Market Street (ends y512), above the flower bed (y562+), left of the Town Square street sign (x424)
+    chess: { x: 21 * T - 2, y: 32 * T + 8, w: CHESS_DX + 40, h: 30 },   // the Chess Corner: x 334-435, y 520-550, grass east of the library; below Market Street (ends y512), above the flower bed (y562+), left of the Town Square street sign (x438)
     music: { x: 15 * T, y: 19 * T + 8, w: 64, h: 56 },   // the Music Corner: x 240-304, y 312-368, the town lawn north of the house (above its label, below Farm Road which ends y272)
     // shop street
     shop: { x: 31 * T + 8, y: RM - 72, w: 68, h: 60 },
@@ -1336,7 +1341,7 @@
   var SC = SPOTS.school; mark(blocked, SC.x + 6, SC.y + 40, SC.w - 12, SC.h - 42);
   var STG = SPOTS.stage; mark(blocked, STG.x + 4, STG.y + 22, STG.w - 8, STG.h - 26);
   var PH0 = SPOTS.photo; mark(blocked, PH0.x + 2, PH0.y + PH0.h - 8, 9, 8); mark(blocked, PH0.x + PH0.w - 11, PH0.y + PH0.h - 8, 9, 8);   // only the arch's two feet
-  var CHS = SPOTS.chess; [0, 45].forEach(function (ox) { mark(blocked, CHS.x + ox, CHS.y + 8, 40, 20); });   // each table with its two stools (you can stand just behind or in front)
+  var CHS = SPOTS.chess; [0, CHESS_DX].forEach(function (ox) { mark(blocked, CHS.x + ox, CHS.y + 8, 40, 20); });   // each table with its two stools (you can stand just behind or in front)
   var MCS = SPOTS.music; mark(blocked, MCS.x + 4, MCS.y + 24, MCS.w - 8, MCS.h - 26);   // the shop body (the door side stays open)
   var QB = SPOTS.quest; mark(blocked, QB.x + 6, QB.y + QB.h - 8, 6, 8); mark(blocked, QB.x + QB.w - 12, QB.y + QB.h - 8, 6, 8);
   var ML = SPOTS.mill; mark(blocked, ML.x + 12, ML.y + 44, ML.w - 24, ML.h - 46);
@@ -1435,7 +1440,7 @@
       { x: 26 * T + 12, y: 40 * T + 14, cx: 29 * T, cy: 39 * T, st: ['park', 'school', 'river'] }],
     // a blue name sign at the ends of every street
     streets: [{ x: 3 * T, y: 17 * T + 12, st: 'farm' }, { x: 60 * T, y: 14 * T + 10, st: 'farm' },
-      { x: 3 * T, y: 32 * T + 14, st: 'square' }, { x: 26 * T + 8, y: 32 * T + 14, st: 'square' }, { x: 45 * T + 12, y: 29 * T + 10, st: 'market' },
+      { x: 3 * T, y: 32 * T + 14, st: 'square' }, { x: 26 * T + 22, y: 32 * T + 14, st: 'square' }, { x: 45 * T + 12, y: 29 * T + 10, st: 'market' },
       { x: 3 * T, y: 40 * T + 14, st: 'park' }, { x: 23 * T, y: 40 * T + 14, st: 'park' }, { x: 31 * T + 6, y: 40 * T + 14, st: 'school' },
       { x: 31 * T + 6, y: 3 * T + 8, st: 'river' }, { x: 31 * T + 6, y: RIVER.y - 6, st: 'river' }],
     map: { x: H.x - 18, y: RM - 6 }   // the welcome map board, beside the ★
@@ -1732,9 +1737,10 @@
     SKINS: SKINS, skinIcon: skinIcon,
     drawPet: drawPet, petIcon: petIcon, PETS: PETS, FISH: FISH, makeSitter: makeSitter, drawSitter: drawSitter, cafe: CAFE, makeBackSitter: makeBackSitter, drawBackSitter: drawBackSitter, drawEmptyChair: drawEmptyChair,
     cafeSeats: [{ x: CAFE.x - 9, y: CAFE.y + 16 }, { x: CAFE.x + 9, y: CAFE.y + 16 }],
+    chessDX: CHESS_DX,
     chessSeats: (function () {   // the stools in chessCorner(): white sits on the left one facing right, black on the right one facing left
       var b = SPOTS.chess, out = {};
-      [0, 45].forEach(function (ox, n) { out[n + 1] = { w: { x: b.x + ox + 2, y: b.y + b.h + 1, dir: 'right' }, b: { x: b.x + ox + 37, y: b.y + b.h + 1, dir: 'left' } }; });
+      [0, CHESS_DX].forEach(function (ox, n) { out[n + 1] = { w: { x: b.x + ox + 2, y: b.y + b.h + 1, dir: 'right' }, b: { x: b.x + ox + 37, y: b.y + b.h + 1, dir: 'left' } }; });
       return out;
     })(),
     propImg: propImg, gateImg: gateImg, levelCol: LEVEL_COL
