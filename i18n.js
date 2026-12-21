@@ -1,4 +1,4 @@
-/* English strings. Vietnamese is the source text in index.html,
+/* English strings. Vietnamese is the source text in each page's HTML,
    so the page reads correctly even before (or without) JavaScript. */
 window.POLLAN_EN = {
   "meta.title": "Pollan Academy | English centre in Vinh Long",
@@ -55,7 +55,8 @@ window.POLLAN_EN = {
   "about.f5.t": "Phone and Zalo",
 
   "programmes.eyebrow": "Programmes",
-  "programmes.title": "Programmes and fees for 2026",
+  "programmes.title": "Programmes and fees",
+  "fee.h2": "Fees by programme",
   "programmes.lead": "Fees are per course and do not include books. Before starting, every student takes a placement test so we can put them in the right class.",
   "programmes.note": "Reference fees for 2026, books not included. Please contact the centre for the next start dates.",
   "fee.n12": "12 lessons",
@@ -229,7 +230,38 @@ window.POLLAN_EN = {
   "footer.privacy": "Information you send the centre is only used to contact you about learning.",
   "ev.event": "Event", "ev.notice": "Notice", "ev.exam": "Exam", "ev.holiday": "No class",
   "ev.today": "Today", "ev.ongoing": "Happening now", "ev.tomorrow": "Tomorrow", "ev.inDays": "In {n} days",
-  "ev.until": "until {date}", "ev.more": "See details", "ev.close": "Close this notice"
+  "ev.until": "until {date}", "ev.more": "See details", "ev.close": "Close this notice",
+
+  "meta.about.title": "About us | Pollan Academy",
+  "meta.about.desc": "About Pollan Academy, an English centre in Vinh Long: how we teach, where students learn and how parents follow their child's progress.",
+  "meta.prog.title": "Programmes and fees | Pollan Academy",
+  "meta.prog.desc": "Six English programmes at Pollan Academy, Vinh Long: Kids, Pre-Starters, Cambridge exam prep, PET and IELTS, grammar and conversation.",
+  "meta.adm.title": "Admissions | Pollan Academy",
+  "meta.adm.desc": "How to enrol at Pollan Academy, Vinh Long: get in touch, placement test, class placement, progress follow-up and end-of-course review.",
+  "meta.news.title": "Events and notices | Pollan Academy",
+  "meta.news.desc": "The latest events, days off and notices from Pollan Academy English centre in Vinh Long.",
+  "meta.contact.title": "Contact | Pollan Academy",
+  "meta.contact.desc": "Contact Pollan Academy: 339 Vo Van Kiet Street, Long Chau Ward, Vinh Long Province. Phone and Zalo 0975 795 446.",
+  "nav.home": "Home",
+  "hero.f3.d": "Cambridge, KET, PET, IELTS, conversation",
+  "hero.f4.d": "Monthly report on Zalo",
+  "home.aboutLink": "More about the centre",
+  "home.approachLink": "See how we teach",
+  "home.prog.title": "Six programmes, from age 4 to working adults",
+  "events.all": "See all events",
+  "events.loading": "Loading…",
+  "events.empty.t": "There are no new events or notices right now.",
+  "events.empty.d": "New notices from the centre will appear here.",
+  "teach.eyebrow": "Teachers",
+  "teach.title": "Time with foreign teachers",
+  "teach.lead": "The share of lessons with a foreign teacher differs by programme.",
+  "env.title": "Where students learn",
+  "about.motto": "Our motto",
+  "adm.who.eyebrow": "Who it's for",
+  "contact.street": "339 Vo Van Kiet Street, Long Chau Ward, Vinh Long Province",
+  "ph.classroom": "Classroom photo",
+  "ph.entrance": "Photo of the centre's entrance",
+  "contact.parking": "Free motorbike parking right outside the centre."
 };
 
 /* Vietnamese strings that only exist in JavaScript (messages created at runtime). */

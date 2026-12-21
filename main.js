@@ -1,3 +1,5 @@
+/* Pollan Academy site script, shared by every page (index, about, programmes, admissions, news, contact).
+   Each feature looks for its own elements first and quietly does nothing on pages that don't have them. */
 (function () {
   'use strict';
 
@@ -6,6 +8,7 @@
   var EN = window.POLLAN_EN || {};
   var VI_RUNTIME = window.POLLAN_VI_RUNTIME || {};
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var page = (doc.body.className.match(/page-(\S+)/) || [])[1] || '';
 
   /* ------------------------------------------------------------------
      1. Language (VI source text lives in the HTML; EN comes from i18n.js)
@@ -40,7 +43,7 @@
     lang = next;
     root.lang = next;
     textNodes.forEach(function (el) {
-      if (el.hasAttribute('data-split') || !el.dataset.i18n) return;   /* e.g. the header login button now showing a name */
+      if (!el.dataset.i18n) return;   /* e.g. the header login button now showing a name */
       el.textContent = t(el.dataset.i18n);
     });
     attrNodes.forEach(function (el) {
@@ -66,51 +69,47 @@
   doc.querySelectorAll('.lang-switch button').forEach(function (btn) {
     btn.addEventListener('click', function () {
       if (btn.dataset.lang === lang) return;
-      applyLang(btn.dataset.lang, { animate: true, updateUrl: true });
+      applyLang(btn.dataset.lang, { updateUrl: true });
     });
   });
 
   /* ------------------------------------------------------------------
-     3. Header: border on scroll, mobile menu, active section
+     2. Header shadow on scroll + back-to-top button
      ------------------------------------------------------------------ */
   var header = doc.querySelector('.site-header');
+  var toTop = doc.getElementById('to-top');
   var ticking = false;
+  function onScroll() {
+    ticking = false;
+    if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
+    if (toTop) toTop.classList.toggle('is-visible', window.scrollY > window.innerHeight * 0.9);
+  }
   window.addEventListener('scroll', function () {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(function () {
-      header.classList.toggle('is-scrolled', window.scrollY > 8);
-      updateToTop();
-      ticking = false;
-    });
+    requestAnimationFrame(onScroll);
   }, { passive: true });
-
-  var toTop = doc.getElementById('to-top');
-  function updateToTop() {
-    if (!toTop) return;
-    var show = window.scrollY > window.innerHeight * 0.9;
-    if (show === toTop.classList.contains('is-visible')) return;
-    toTop.classList.toggle('is-visible', show);
-    toTop.setAttribute('aria-hidden', String(!show));
-    toTop.tabIndex = show ? 0 : -1;
-  }
+  onScroll();
   if (toTop) {
-    toTop.addEventListener('click', function (e) {
-      e.preventDefault();
+    toTop.addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
       var brand = doc.querySelector('.brand');
       if (brand) brand.focus({ preventScroll: true });
     });
-    updateToTop();
   }
 
+  /* ------------------------------------------------------------------
+     3. Phone/tablet menu sheet (below 1024px): Esc closes, focus stays inside while open
+     ------------------------------------------------------------------ */
   var nav = doc.getElementById('main-nav');
   var toggle = doc.querySelector('.menu-toggle');
+  var desktopMQ = window.matchMedia('(min-width: 1024px)');
   function updateMenuLabel() {
     if (!toggle) return;
     var open = toggle.getAttribute('aria-expanded') === 'true';
     toggle.querySelector('.visually-hidden').textContent = t(open ? 'nav.menuClose' : 'nav.menu');
   }
+  function menuOpen() { return !!nav && nav.classList.contains('is-open'); }
   function setMenu(open, returnFocus) {
     toggle.setAttribute('aria-expanded', String(open));
     nav.classList.toggle('is-open', open);
@@ -123,42 +122,69 @@
       toggle.focus();
     }
   }
+  function focusables() {
+    return [toggle].concat(Array.prototype.filter.call(nav.querySelectorAll('a, button'), function (x) {
+      return x.offsetParent !== null;
+    }));
+  }
   if (toggle && nav) {
-    toggle.addEventListener('click', function () {
-      setMenu(toggle.getAttribute('aria-expanded') !== 'true');
-    });
+    toggle.addEventListener('click', function () { setMenu(!menuOpen()); });
     nav.addEventListener('click', function (e) {
-      if (e.target.closest('a') && nav.classList.contains('is-open')) setMenu(false);
+      if (e.target.closest('a') && menuOpen()) setMenu(false);
     });
     doc.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && nav.classList.contains('is-open')) setMenu(false, true);
+      if (!menuOpen()) return;
+      if (e.key === 'Escape') { setMenu(false, true); return; }
+      if (e.key !== 'Tab') return;
+      var items = focusables();
+      var first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
     });
-    window.matchMedia('(min-width: 1081px)').addEventListener('change', function (mq) {
-      if (mq.matches && nav.classList.contains('is-open')) setMenu(false);
-    });
-  }
-
-  if ('IntersectionObserver' in window) {
-    var navLinks = {};
-    doc.querySelectorAll('.main-nav ul a').forEach(function (a) { navLinks[a.hash.slice(1)] = a; });
-    var sectionObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        var link = navLinks[entry.target.id];
-        if (!link) return;
-        if (entry.isIntersecting) {
-          Object.keys(navLinks).forEach(function (k) { navLinks[k].removeAttribute('aria-current'); });
-          link.setAttribute('aria-current', 'true');
-        }
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    Object.keys(navLinks).forEach(function (id) {
-      var s = doc.getElementById(id);
-      if (s) sectionObserver.observe(s);
+    desktopMQ.addEventListener('change', function (mq) {
+      if (mq.matches && menuOpen()) setMenu(false);
     });
   }
 
   /* ------------------------------------------------------------------
-     7. Map loads only when asked (keeps the page light on mobile data)
+     4. "Games" dropdown in the desktop header (on phones its links are always listed in the sheet)
+     ------------------------------------------------------------------ */
+  var games = doc.querySelector('.nav-games');
+  var gamesBtn = games && games.querySelector('.nav-games-btn');
+  function setGames(open, focusBtn) {
+    games.classList.toggle('is-open', open);
+    gamesBtn.setAttribute('aria-expanded', String(open));
+    if (!open && focusBtn) gamesBtn.focus();
+  }
+  if (gamesBtn) {
+    gamesBtn.addEventListener('click', function () { setGames(!games.classList.contains('is-open')); });
+    gamesBtn.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setGames(true);
+        var a = games.querySelector('.games-menu a');
+        if (a) a.focus();
+      }
+    });
+    games.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && games.classList.contains('is-open')) { e.stopPropagation(); setGames(false, true); }
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target.closest('.games-menu')) {
+        e.preventDefault();
+        var links = Array.prototype.slice.call(games.querySelectorAll('.games-menu a'));
+        var i = links.indexOf(e.target.closest('a')) + (e.key === 'ArrowDown' ? 1 : -1);
+        links[(i + links.length) % links.length].focus();
+      }
+    });
+    games.addEventListener('focusout', function (e) {
+      if (games.classList.contains('is-open') && !games.contains(e.relatedTarget)) setGames(false);
+    });
+    doc.addEventListener('click', function (e) {
+      if (games.classList.contains('is-open') && !games.contains(e.target)) setGames(false);
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     5. Map loads only when asked (keeps the page light on mobile data)
      ------------------------------------------------------------------ */
   var mapBtn = doc.querySelector('.map-btn');
   if (mapBtn) {
@@ -176,7 +202,7 @@
   }
 
   /* ------------------------------------------------------------------
-     8. Booking form: validate on blur, error summary on submit
+     6. Booking form (admissions + contact pages): validate on blur, error summary on submit
      ------------------------------------------------------------------ */
   var form = doc.getElementById('booking-form');
   var success = doc.getElementById('form-success');
@@ -219,6 +245,7 @@
     if (submitBtn && submitBtn.getAttribute('aria-busy') === 'true') {
       submitBtn.querySelector('.btn-label').textContent = t('form.sending');
     }
+    if (form.elements.lang) form.elements.lang.value = lang;
   }
 
   function renderSummary() {
@@ -266,6 +293,8 @@
         if (touched.course) validateField('course');
       });
     });
+    var pre = new URLSearchParams(location.search).get('course');
+    if (pre && form.elements.course.querySelector('option[value="' + pre.replace(/[^a-z]/g, '') + '"]')) form.elements.course.value = pre;
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -282,6 +311,7 @@
         time: (form.querySelector('input[name="time"]:checked') || {}).value,
         note: form.elements.note.value.trim(),
         lang: lang,
+        page: page,
         submittedAt: new Date().toISOString()
       };
 
@@ -301,7 +331,8 @@
       form.reset();
       errors = {}; touched = {};
       form.querySelectorAll('[aria-invalid]').forEach(function (f) { f.removeAttribute('aria-invalid'); });
-      form.querySelectorAll('.err').forEach(function (el) { el.textContent = ''; });
+      form.querySelectorAll('.err').forEach(function (x) { x.textContent = ''; });
+      summary.hidden = true;
       success.hidden = true;
       form.hidden = false;
       form.elements.name.focus();
@@ -358,13 +389,14 @@
   }
 
   /* ------------------------------------------------------------------
-     8b. Events & notices posted by the centre in the portal (public ones only).
-         Shown as a banner under the header and as cards in the Events section.
-         Everything is inserted as text, never as HTML.
+     7. Events & notices posted by the centre in the portal (public ones only).
+        Banner under the header on every page, the full list on news.html,
+        and the next three on the home page. Everything is inserted as text, never as HTML.
      ------------------------------------------------------------------ */
   var SB_URL = 'https://tdnhmpcyfnhgbnfgengk.supabase.co';
   var SB_KEY = 'sb_publishable__AwIQp-2I9ihm8pLJ3Lakg_e8Yplq0x'; // public key: can only read what the rules allow
   var events = [];
+  var eventsLoaded = false;
   function isoDay(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function dateOfIso(iso) { var p = iso.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
   function fill(s, vars) { Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); }); return s; }
@@ -377,7 +409,7 @@
   }
   function el(tag, cls, text) { var x = doc.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
 
-  function eventCard(e, today) {
+  function eventCard(e, today, headingTag) {
     var card = el('article', 'event-card kind-' + e.kind);
     var tile = el('div', 'event-date');
     tile.setAttribute('aria-hidden', 'true');
@@ -389,7 +421,7 @@
     var w = whenLabel(e, today);
     if (w) tags.appendChild(el('span', 'event-when', w));
     main.appendChild(tags);
-    main.appendChild(el('h3', 'event-title', e.title));
+    main.appendChild(el(headingTag || 'h3', 'event-title', e.title));
     var meta = [fmtDay(e.starts_on, { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })];
     if (e.start_time) meta.push(e.start_time.slice(0, 5));
     if (e.ends_on && e.ends_on !== e.starts_on) meta.push(fill(t('ev.until'), { date: fmtDay(e.ends_on, { day: '2-digit', month: '2-digit', year: 'numeric' }) }));
@@ -402,25 +434,38 @@
   }
 
   function renderEvents() {
-    var section = doc.getElementById('events');
-    if (!section) return;
     var today = isoDay(new Date());
     var upcoming = events.filter(function (e) { return endOf(e) >= today; });
     var past = events.filter(function (e) { return endOf(e) < today; }).reverse().slice(0, 3);
+
+    // news.html: the full list, recent past ones, or a calm empty state
     var list = doc.getElementById('event-list');
-    var pastBox = doc.getElementById('event-past');
-    var pastList = doc.getElementById('event-past-list');
-    list.textContent = ''; pastList.textContent = '';
-    upcoming.forEach(function (e) { list.appendChild(eventCard(e, today)); });
-    past.forEach(function (e) { pastList.appendChild(eventCard(e, today)); });
-    list.hidden = !upcoming.length;
-    pastBox.hidden = !past.length;
-    section.hidden = !upcoming.length && !past.length;
-    var navItem = doc.getElementById('nav-events');
-    if (navItem) navItem.hidden = section.hidden;
+    if (list) {
+      var pastBox = doc.getElementById('event-past');
+      var pastList = doc.getElementById('event-past-list');
+      var empty = doc.getElementById('events-empty');
+      var loading = doc.getElementById('events-loading');
+      list.textContent = ''; if (pastList) pastList.textContent = '';
+      upcoming.forEach(function (e) { list.appendChild(eventCard(e, today, 'h2')); });
+      if (pastList) past.forEach(function (e) { pastList.appendChild(eventCard(e, today, 'h3')); });
+      list.hidden = !upcoming.length;
+      if (pastBox) pastBox.hidden = !past.length;
+      if (loading) loading.hidden = eventsLoaded;
+      if (empty) empty.hidden = !eventsLoaded || upcoming.length > 0;
+    }
+
+    // Home: the next three, only when there are some
+    var latest = doc.getElementById('latest');
+    var latestList = doc.getElementById('latest-list');
+    if (latest && latestList) {
+      latestList.textContent = '';
+      upcoming.slice(0, 3).forEach(function (e) { latestList.appendChild(eventCard(e, today, 'h3')); });
+      latest.hidden = !upcoming.length;
+    }
 
     // Banner: the nearest event that is on now or coming up (unless this visitor closed it)
     var banner = doc.getElementById('event-banner');
+    if (!banner) return;
     banner.textContent = '';
     var next = upcoming[0];
     var closed = null;
@@ -428,7 +473,7 @@
     if (!next || closed === next.id) { banner.hidden = true; return; }
     var inner = el('div', 'container event-banner-inner');
     var link = el('a', 'event-banner-link');
-    link.href = '#events';
+    link.href = list ? '#event-list' : 'news.html';
     var label = el('span', 'event-banner-kind', whenLabel(next, today) || t('ev.' + next.kind));
     var text = el('span', 'event-banner-text', next.title + ' · ' + next.starts_on.slice(8, 10) + '/' + next.starts_on.slice(5, 7) + (next.start_time ? ', ' + next.start_time.slice(0, 5) : ''));
     var more = el('span', 'event-banner-more', t('ev.more') + ' →');
@@ -446,24 +491,23 @@
   }
 
   function loadEvents() {
-    if (!('fetch' in window)) return;
+    function done(rows) { events = Array.isArray(rows) ? rows : []; eventsLoaded = true; renderEvents(); }
+    if (!('fetch' in window)) return done([]);
     var from = new Date(); from.setDate(from.getDate() - 60);
     var since = isoDay(from);
     var url = SB_URL + '/rest/v1/announcements?select=id,kind,title,body,location,starts_on,start_time,ends_on'
       + '&audience=eq.public&or=(ends_on.gte.' + since + ',and(ends_on.is.null,starts_on.gte.' + since + '))&order=starts_on.asc';
     fetch(url, { headers: { apikey: SB_KEY } })
       .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (rows) { events = Array.isArray(rows) ? rows : []; renderEvents(); })
-      .catch(function () { /* events are optional: the page works without them */ });
+      .then(done)
+      .catch(function () { done([]); /* events are optional: the page works without them */ });
   }
+
   /* ------------------------------------------------------------------
-     9. Start
+     8. Logged in to the portal on this device? Show the person's name on the header button.
      ------------------------------------------------------------------ */
   if (new URLSearchParams(location.search).get('review') === '1') root.classList.add('review-mode');
 
-  // Already logged in to the portal on this device? Then the header button shows the person's name
-  // instead of "Log in" ("My account" until the name is known). The portal keeps its login and the
-  // name in this browser's storage; the name is only fetched from our own database with that login.
   (function markLoggedIn() {
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem('sb-tdnhmpcyfnhgbnfgengk-auth-token') || 'null'); } catch (e) {}
@@ -501,8 +545,10 @@
       .catch(function () { /* keep "My account" */ });
   })();
 
-  // Course fees are not in the page: they come from our database, which only gives them to
-  // signed-in accounts the centre has approved (parents, teachers, admins).
+  /* ------------------------------------------------------------------
+     9. Course fees (programmes.html) are not in the page: they come from our database,
+        which only gives them to signed-in accounts the centre has approved.
+     ------------------------------------------------------------------ */
   (function unlockFees() {
     var grid = doc.getElementById('fee-grid'), gate = doc.getElementById('fee-gate');
     if (!grid) return;
@@ -512,9 +558,9 @@
     var fees = null;
     function money(n) { return (lang === 'en' ? n.toLocaleString('en-US') : n.toLocaleString('de-DE')) + 'đ'; }   /* 1,750,000đ / 1.750.000đ */
     function show() {
-      grid.querySelectorAll('.fee-amt').forEach(function (el) {
-        var n = fees[el.dataset.fee];
-        if (n) el.textContent = money(n);
+      grid.querySelectorAll('.fee-amt').forEach(function (x) {
+        var n = fees[x.dataset.fee];
+        if (n) x.textContent = money(n);
       });
     }
     import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(function (mod) {
@@ -541,202 +587,73 @@
   })();
 
   /* ------------------------------------------------------------------
-     Motion: "blur fade" reveal (after Magic UI's Blur Fade on 21st.dev).
-     Items in a grid come in one after another; each item animates once,
-     then its reveal styles are removed so hover effects stay crisp.
-     Content stays visible if this never runs; off for reduced motion.
+     10. Motion
+         Reveal: only blocks that start below the first screen are hidden, and only until they
+         scroll in. A sweep after load and after every scroll shows anything still waiting that is
+         already above the bottom of the screen (fast jumps, anchors), so nothing stays invisible.
      ------------------------------------------------------------------ */
-  var STAGGER_GRIDS = '.programme-grid, .feature-grid, .card-grid-3, .steps, .faq-list, .event-list';
-  var revealObserver = null;
-  function finishReveal(node) {
-    node.classList.remove('reveal', 'is-visible');
-    node.style.transitionDelay = '';
-  }
-  function observeReveals(scope) {
-    if (!revealObserver) return;
-    // A grid reveals item by item instead of as one block
-    scope.querySelectorAll(STAGGER_GRIDS).forEach(function (grid) {
-      grid.classList.remove('reveal');
-      Array.prototype.forEach.call(grid.children, function (item) {
-        if (!item.dataset.revealed) item.classList.add('reveal');
-      });
-    });
-    scope.querySelectorAll('.reveal').forEach(function (node) { revealObserver.observe(node); });
-  }
-  if ('IntersectionObserver' in window && !reduceMotion.matches) {
-    root.classList.add('reveal-on');
-    revealObserver = new IntersectionObserver(function (entries) {
-      var shown = 0;
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        var node = entry.target;
-        revealObserver.unobserve(node);
-        node.dataset.revealed = '1';
-        // Items that arrive together come in 90ms apart (at most ~0.45s in total)
-        node.style.transitionDelay = Math.min(shown, 5) * 90 + 'ms';
-        shown += 1;
-        node.classList.add('is-visible');
-        setTimeout(function () { finishReveal(node); }, 1400);
-      });
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.12 });
-    observeReveals(doc);
-  }
-
   var motionOK = !reduceMotion.matches;
+  if (motionOK && 'IntersectionObserver' in window) {
+    var pending = Array.prototype.filter.call(doc.querySelectorAll('.reveal'), function (node) {
+      return node.getBoundingClientRect().top > window.innerHeight * 0.95;
+    });
+    var showReveal = function (node, delay) {
+      if (!node.classList.contains('is-pending')) return;
+      io.unobserve(node);
+      if (delay) node.style.setProperty('--reveal-delay', delay + 'ms');
+      node.classList.add('is-in');
+      node.classList.remove('is-pending');
+      /* Drop the animation once it has played: the block then simply shows at full opacity,
+         even if the browser skipped frames (background tab, slow phone). */
+      setTimeout(function () { node.classList.remove('is-in'); node.style.removeProperty('--reveal-delay'); }, 700 + (delay || 0));
+    };
+    var io = new IntersectionObserver(function (entries) {
+      var n = 0;
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { showReveal(en.target, Math.min(n, 3) * 80); n += 1; }
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    pending.forEach(function (node) { node.classList.add('is-pending'); io.observe(node); });
 
-  /* Rotating word in the opening line (after "Animated hero" by Tommy Jepsen, 21st.dev):
-     "Tiếng Anh cho [trẻ em từ 4 tuổi → học sinh THCS – THPT → …]" */
+    var sweep = function () {
+      pending.forEach(function (node) {
+        if (node.classList.contains('is-pending') && node.getBoundingClientRect().top < window.innerHeight) showReveal(node, 0);
+      });
+    };
+    var sweepTimer = null;
+    window.addEventListener('scroll', function () {
+      clearTimeout(sweepTimer);
+      sweepTimer = setTimeout(sweep, 150);
+    }, { passive: true });
+    window.addEventListener('hashchange', function () { setTimeout(sweep, 50); });
+    window.addEventListener('load', function () { setTimeout(sweep, 1200); });
+    reduceMotion.addEventListener('change', function (mq) {
+      if (mq.matches) pending.forEach(function (node) { showReveal(node, 0); });
+    });
+  }
+
+  /* Rotating words in the home hero: "Tiếng Anh cho [trẻ em từ 4 tuổi → học sinh THCS – THPT → …]".
+     Crossfades every 3.5 s, pauses while hovered or focused, and stays on the first word for reduced motion. */
   var rotator = doc.querySelector('.rotator');
   if (rotator && motionOK) {
     var words = rotator.querySelectorAll('.rotator-word');
-    var current = 0;
-    rotator.classList.add('is-live');
+    var current = 0, paused = false;
+    var holder = rotator.closest('.hero-copy') || rotator;
+    holder.addEventListener('mouseenter', function () { paused = true; });
+    holder.addEventListener('mouseleave', function () { paused = false; });
+    holder.addEventListener('focusin', function () { paused = true; });
+    holder.addEventListener('focusout', function () { paused = false; });
     setInterval(function () {
-      if (doc.hidden) return;
-      var leaving = words[current];
+      if (doc.hidden || paused || reduceMotion.matches) return;
+      words[current].classList.remove('is-active');
       current = (current + 1) % words.length;
-      words.forEach(function (w) { w.classList.remove('is-leaving'); });
-      leaving.classList.remove('is-active');
-      leaving.classList.add('is-leaving');
       words[current].classList.add('is-active');
-    }, 2600);
+    }, 3500);
   }
 
-  /* Flowing lines behind the opening section (after "Background Paths" by Kokonut UI, 21st.dev, MIT).
-     Thin green curves with a slow light running along them; paused when off screen. */
-  var intro = doc.querySelector('.intro');
-  if (intro && motionOK) {
-    var NS = 'http://www.w3.org/2000/svg';
-    var bg = doc.createElementNS(NS, 'svg');
-    bg.setAttribute('class', 'intro-paths');
-    bg.setAttribute('viewBox', '0 0 696 316');
-    // On a tall phone screen "slice" would show only a thin strip of the curves,
-    // so there the drawing is stretched to fill the section and lines keep a fixed pixel width
-    var narrow = window.innerWidth < 700;
-    bg.setAttribute('preserveAspectRatio', narrow ? 'none' : 'xMidYMid slice');
-    if (narrow) bg.classList.add('is-narrow');
-    bg.setAttribute('aria-hidden', 'true');
-    bg.setAttribute('focusable', 'false');
-    var layers = [1, -1];
-    layers.forEach(function (pos) {
-      for (var i = 0; i < 36; i += 2) {
-        var a = 380 - i * 5 * pos, b = 312 - i * 5 * pos, c = 152 - i * 5 * pos, d = 616 - i * 5 * pos, e = 684 - i * 5 * pos;
-        var p = doc.createElementNS(NS, 'path');
-        p.setAttribute('d', 'M-' + a + ' -' + (189 + i * 6) + 'C-' + a + ' -' + (189 + i * 6) + ' -' + b + ' ' + (216 - i * 6) + ' ' + c + ' ' + (343 - i * 6) +
-          'C' + d + ' ' + (470 - i * 6) + ' ' + e + ' ' + (875 - i * 6) + ' ' + e + ' ' + (875 - i * 6));
-        p.setAttribute('pathLength', '1');
-        p.style.strokeWidth = narrow ? (1 + i * 0.035).toFixed(2) : (0.5 + i * 0.03).toFixed(2);
-        p.style.opacity = narrow ? Math.min(0.75, 0.22 + i * 0.02).toFixed(3) : (0.12 + i * 0.016).toFixed(3);
-        p.style.animationDuration = (18 + ((i * 7) % 11)) + 's';
-        p.style.animationDelay = -((i * 1.7) % 9) + 's';
-        bg.appendChild(p);
-      }
-    });
-    intro.insertBefore(bg, intro.firstChild);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        bg.classList.toggle('is-paused', !entries[0].isIntersecting);
-      }).observe(intro);
-    }
-  }
-
-  /* Scroll-linked effects, one requestAnimationFrame per scroll:
-     - activity photos tilt back and straighten as they scroll in
-       (after "Container Scroll Animation" by Aceternity, 21st.dev)
-     - admission steps: a line runs from step 1 to step 5 and each number fills
-       as the line reaches it (after Aceternity's "Timeline") */
-  var tiltItems = Array.prototype.slice.call(doc.querySelectorAll('.gallery-grid figure'));
-  var steps = doc.querySelector('.steps');
-  var stepNums = steps ? Array.prototype.slice.call(steps.querySelectorAll('.step-num')) : [];
-  var line = null, lineFill = null, lineVertical = false, lineLen = 0, stepFracs = [];
-
-  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-
-  function layoutLine() {
-    if (!line) return;
-    var box = steps.getBoundingClientRect();
-    var centers = stepNums.map(function (n) {
-      var r = n.getBoundingClientRect();
-      return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
-    });
-    var first = centers[0], last = centers[centers.length - 1];
-    var sameX = centers.every(function (c) { return Math.abs(c.x - first.x) < 2; });
-    var sameY = centers.every(function (c) { return Math.abs(c.y - first.y) < 2; });
-    line.hidden = !(sameX || sameY);
-    lineVertical = sameX;
-    if (line.hidden) return;
-    lineLen = sameX ? last.y - first.y : last.x - first.x;
-    line.classList.toggle('is-vertical', sameX);
-    line.style.left = first.x + 'px';
-    line.style.top = first.y + 'px';
-    line.style.width = sameX ? '' : lineLen + 'px';
-    line.style.height = sameX ? lineLen + 'px' : '';
-    stepFracs = centers.map(function (c) { return lineLen ? (sameX ? c.y - first.y : c.x - first.x) / lineLen : 0; });
-  }
-
-  function onScrollFrame() {
-    motionTicking = false;
-    var vh = window.innerHeight;
-    // Photos: progress 0 when the photo's top enters the screen, 1 when it reaches 40% from the top
-    tiltItems.forEach(function (fig) {
-      var r = fig.getBoundingClientRect();
-      var p = clamp01((vh - r.top) / (vh * 0.6));
-      var ease = 1 - Math.pow(1 - p, 3);
-      fig.style.transform = 'perspective(1100px) rotateX(' + ((1 - ease) * 22).toFixed(2) + 'deg) scale(' + (0.9 + 0.1 * ease).toFixed(3) + ')';
-      fig.style.opacity = (0.35 + 0.65 * ease).toFixed(3);
-    });
-    // Timeline (re-measured each frame: the cards may still be settling after their reveal)
-    if (line) {
-      layoutLine();
-      // The line shows up together with the first step card, not before it
-      line.classList.toggle('is-on', !!stepNums[0].parentNode.dataset.revealed);
-    }
-    if (line && !line.hidden && lineLen) {
-      var lr = line.getBoundingClientRect();
-      var p2 = lineVertical
-        ? clamp01((vh * 0.6 - lr.top) / lineLen)
-        : clamp01((vh * 0.85 - lr.top) / (vh * 0.45));
-      lineFill.style.transform = (lineVertical ? 'scaleY(' : 'scaleX(') + p2.toFixed(4) + ')';
-      stepNums.forEach(function (n, k) { n.parentNode.classList.toggle('is-done', p2 >= stepFracs[k] - 0.001 && p2 > 0); });
-    }
-  }
-  var motionTicking = false;
-  // One update per frame; a timer backs it up so photos never stay tilted if a browser pauses frames
-  function requestFrame() {
-    if (motionTicking) return;
-    motionTicking = true;
-    var done = false;
-    var run = function () { if (!done) { done = true; onScrollFrame(); } };
-    window.requestAnimationFrame(run);
-    setTimeout(run, 120);
-  }
-
-  if (motionOK && (tiltItems.length || steps)) {
-    tiltItems.forEach(function (fig) { fig.classList.add('tilt-in'); });
-    if (steps && stepNums.length > 1) {
-      steps.classList.add('steps-animate');
-      line = doc.createElement('div');
-      line.className = 'steps-line';
-      line.setAttribute('aria-hidden', 'true');
-      lineFill = doc.createElement('span');
-      line.appendChild(lineFill);
-      steps.appendChild(line);
-    }
-    layoutLine();
-    onScrollFrame();
-    window.addEventListener('scroll', requestFrame, { passive: true });
-    window.addEventListener('resize', function () { layoutLine(); requestFrame(); });
-    window.addEventListener('load', function () { layoutLine(); requestFrame(); });
-  }
-
-  // Event cards arrive later (after the fetch), so watch them too
-  var renderEventsBase = renderEvents;
-  renderEvents = function () {
-    renderEventsBase();
-    var section = doc.getElementById('events');
-    if (section) observeReveals(section);
-  };
-
+  /* ------------------------------------------------------------------
+     11. Start
+     ------------------------------------------------------------------ */
   var initial = readInitialLang();
   if (initial !== 'vi') applyLang(initial);
   loadEvents();
