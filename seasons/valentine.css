@@ -1,0 +1,475 @@
+/* Valentine: "Letters of kindness". The site as a writing desk: letter paper, envelopes, stamps, wax seals, pressed flowers.
+   Loaded after site.css, only while this theme is on. Artwork: seasons/valentine/*.svg. Guide: plans/reports/2026-12-22-themes-guide.md */
+@font-face { font-family: 'Dancing Script'; font-style: normal; font-weight: 600; font-display: swap; src: url(https://fonts.gstatic.com/s/dancingscript/v29/If2cXTr6YS-zF4S-kcSWSVi_sxjsohD9F50Ruu7B7y03Rep8ltA.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}
+@font-face { font-family: 'Dancing Script'; font-style: normal; font-weight: 600; font-display: swap; src: url(https://fonts.gstatic.com/s/dancingscript/v29/If2cXTr6YS-zF4S-kcSWSVi_sxjsohD9F50Ruu7B7y03Sup8.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face { font-family: 'Lora'; font-style: italic; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/lora/v37/0QIhMX1D_JOuMw_LLvtLp_A.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}
+@font-face { font-family: 'Lora'; font-style: italic; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/lora/v37/0QIhMX1D_JOuMw_LIftL.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face { font-family: 'Lora'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/lora/v37/0QIvMX1D_JOuMwX7I-NP.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}
+@font-face { font-family: 'Lora'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(https://fonts.gstatic.com/s/lora/v37/0QIvMX1D_JOuMwr7Iw.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+
+/* ---------- 1. Tokens ---------- */
+html[data-fest="valentine"] {
+  --browser-color: #FFFDF8;
+  --paper: #FFF9EF; --paper-2: #DCE7EE; --surface: #FFFDF8;
+  --ink: #27445A; --ink-2: #27445A; --text: #40404C; --muted: #565663;
+  --leaf: #A3214B; --leaf-dark: #7C1638; --leaf-ring: rgba(163, 33, 75, .22);
+  --mint: #FBE1DE; --sage: #F6CFCB; --sun: #D9788A; --sun-text: #A3214B; --sun-light: #F3B9C4; --sun-soft: #FBE7E3;
+  --line: #E4D2C5; --line-strong: #8D6D75; --line-hover: #D9A0AC; --rule: #D9A0AC;
+  --on-dark: #FFF9EF; --on-dark-muted: #DCE7EE; --on-accent: #FFFDF8; --on-solid: #FFFDF8;
+  --focus: #0B57D0; --focus-on-dark: #FFE2A6; --danger: #B3261E; --danger-bg: #FFF1EE;
+  --caption-bg: #FFFDF8;
+  --header-bg: #FFFDF8; --header-mark: #A3214B; --header-mark-soft: #D9A0AC; --switch-line: #D8C3B6; --switch-on-bg: #27445A;
+  --band-line-strong: rgba(255, 249, 239, .34); --band-line: rgba(255, 249, 239, .3);
+  --panel-line-strong: rgba(255, 249, 239, .3); --panel-line: rgba(255, 249, 239, .22);
+  --cta-bg: #A3214B; --btn-light-bg: #FFF9EF; --btn-light-ink: #7C1638; --btn-light-hover: #FFFFFF;
+  --btn-outline-line: rgba(255, 249, 239, .75); --btn-outline-hover: rgba(255, 249, 239, .14);
+  --banner-link: #F6CFCB;
+  --footer-title: #F3B9C4; --footer-text: #DCE7EE; --footer-line: rgba(255, 249, 239, .22); --footer-mark-bg: #FFFDF8;
+  --icon-bg: #FBE1DE; --fee-bar: #E9C3C4;
+  --chip-bg: #FBE1DE; --chip-ink: #7C1638; --chip-when-bg: #FFF0CF; --chip-when-ink: #6B4708;
+  --field-accent: #27445A; --field-ring: #5B7C95;
+  --map-bg: #DCE7EE; --map-land: #F5EADF; --map-water: #B4CBD9; --map-road: #FFFDF8; --map-pin: #A3214B;
+  --ph-art: none; --ph-bg: #7D9BB0; --ph-label-bg: #FFFDF8;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 7.5 5 5 5-5' fill='none' stroke='%23A3214B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --font-display: "Lora", "Be Vietnam Pro", Georgia, serif;
+  --fs-display: clamp(2.35rem, 1.5rem + 2.4vw, 3.7rem);
+  --fs-h1: clamp(2.35rem, 1.6rem + 3vw, 3.9rem);
+  --fs-h2: clamp(1.9rem, 1.4rem + 2vw, 2.9rem);
+  --r-sm: 5px; --r: 5px; --r-lg: 3px; --r-pill: 7px;
+  --space-section: clamp(4rem, 3rem + 4.6vw, 7rem);
+  --header-h: 80px;
+  --shadow-header: 0 10px 24px -18px rgba(39, 68, 90, .7);
+  --shadow-sheet: 0 24px 50px -24px rgba(39, 68, 90, .55);
+  --top-shadow: none;
+  /* this theme's own */
+  --desk: #F4D2CD;
+  --edge: max(var(--gutter), calc(50% - var(--container) / 2));     /* left or right side of the content column */
+  --lift: 0 1px 2px rgba(39, 68, 90, .22), 0 16px 24px -18px rgba(39, 68, 90, .6);
+  --stitch-line: repeating-linear-gradient(90deg, currentColor 0 7px, transparent 7px 12px);
+  --flap-blush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 108' preserveAspectRatio='none'%3E%3Cg fill='%2327445A'%3E%3Cpath id='p' d='M0 7H400V14L222 98Q200 108 178 98L0 14Z' opacity='.08'/%3E%3Cpath d='M0 2H400V10L222 94Q200 104 178 94L0 10Z' opacity='.16'/%3E%3C/g%3E%3Cpath d='M0 0H400V7L222 91Q200 101 178 91L0 7Z' fill='%23F4D2CD'/%3E%3C/svg%3E");
+  --flap-blue: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 108' preserveAspectRatio='none'%3E%3Cg fill='%2327445A'%3E%3Cpath d='M0 7H400V14L222 98Q200 108 178 98L0 14Z' opacity='.08'/%3E%3Cpath d='M0 2H400V10L222 94Q200 104 178 94L0 10Z' opacity='.16'/%3E%3C/g%3E%3Cpath d='M0 0H400V7L222 91Q200 101 178 91L0 7Z' fill='%237D9BB0'/%3E%3C/svg%3E");
+  --flap-sand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 108' preserveAspectRatio='none'%3E%3Cg fill='%2327445A'%3E%3Cpath d='M0 7H400V14L222 98Q200 108 178 98L0 14Z' opacity='.08'/%3E%3Cpath d='M0 2H400V10L222 94Q200 104 178 94L0 10Z' opacity='.16'/%3E%3C/g%3E%3Cpath d='M0 0H400V7L222 91Q200 101 178 91L0 7Z' fill='%23EBD9C8'/%3E%3C/svg%3E");
+  --flap-deep: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 108' preserveAspectRatio='none'%3E%3Cpath d='M0 4H400V12L222 96Q200 106 178 96L0 12Z' fill='%23142A3A' opacity='.4'/%3E%3Cpath d='M0 0H400V7L222 91Q200 101 178 91L0 7Z' fill='%233B5E77'/%3E%3C/svg%3E");
+}
+@media (max-width: 1023px) { html[data-fest="valentine"] { --header-h: 70px; } }
+
+/* ---------- 2. Type and small pieces ---------- */
+h1, h2, h3, h4 { letter-spacing: -.01em; line-height: 1.18; }
+h3 { letter-spacing: 0; line-height: 1.3; }
+.eyebrow::before { width: 31px; height: 2px; background: var(--stitch-line); }
+.band-dark .eyebrow::before, .cta-band .eyebrow::before, .contact-aside .eyebrow::before { background: var(--stitch-line); }
+.cta-band .eyebrow { color: #F8D3D6; }
+.brand-name, .footer-brand { letter-spacing: -.01em; }
+.season-greeting { color: var(--leaf); font: 600 1.5rem/1.3 "Dancing Script", "Lora", cursive; }
+
+/* Buttons: a ribbon label with a fine printed line inside */
+.btn { box-shadow: inset 0 0 0 3px var(--btn-bg), inset 0 0 0 4px var(--btn-key, #E59AAC); }
+.btn-secondary { --btn-bg: #FFFDF8; --btn-key: #D7BBC0; }
+.btn-secondary:hover { --btn-bg: #FBE7E3; --btn-key: #C98495; }
+.btn-light { --btn-key: #D9A0AC; }
+.btn-outline-light { box-shadow: none; }
+.btn:disabled { cursor: not-allowed; }
+.text-link > span:first-child { background: linear-gradient(90deg, currentColor 60%, transparent 0) left bottom / 10px 0 repeat-x; }
+.text-link:hover > span:first-child { background-size: 10px 2px; }
+
+/* ---------- 3. Header: letter paper with an airmail edge ---------- */
+.site-header::after { content: ""; position: absolute; inset: auto 0 0; height: 8px; background: url("valentine/airmail.svg") 50% 0 / 32px 8px; }
+.header-inner { padding-bottom: 8px; }
+.header-lang button { min-width: 44px; min-height: 44px; }
+.event-banner-link, .footer-col li, .footer-col a { min-height: 44px; }
+.nav-link::after, .nav-games-btn::after { height: 2px; border-radius: 0; background: var(--stitch-line); color: var(--header-mark-soft); }
+.nav-link[aria-current="page"]::after { background: var(--stitch-line); color: var(--header-mark); }
+@media (min-width: 1024px) and (max-width: 1240px) {
+  .brand { flex: none; }
+  .header-inner { gap: .9rem; }
+  .nav-link, .nav-games-btn { padding-inline: .3rem; font-size: .84rem; }
+  .site-header .btn { padding-inline: .8rem; white-space: nowrap; }
+}
+.games-menu { top: calc(100% + 14px); }
+@media (max-width: 1023px) {
+  .main-nav { border-top: 0; background: url("valentine/pressed-flowers.svg") calc(100% + 40px) calc(100% + 178px) / 180px no-repeat, var(--paper); }
+  .nav-link, .nav-lang, .games-menu a { border-color: var(--line); }
+  .nav-link { border-bottom-style: dashed; }
+  .nav-link[aria-current="page"]::before { width: 30px; height: 30px; border-radius: 0; background: url("valentine/hearts.svg") 0 0 / 120px 30px no-repeat; }
+  .nav-lang { border-top: 0; }
+}
+
+/* ---------- 4. Section joins ---------- */
+.section { position: relative; }
+/* paper lace hangs over the pale blue bands */
+.band-2 { --line: #B7CAD6; --rule: #8FACBF; }
+.band-2::before, .page-about .page-hero::after, .page-programmes .page-hero::after {
+  content: ""; position: absolute; inset: 0 0 auto; height: 44px; background: var(--paper); pointer-events: none;
+  -webkit-mask: url("valentine/scallop.svg") 50% 0 / 60px 44px repeat-x; mask: url("valentine/scallop.svg") 50% 0 / 60px 44px repeat-x;
+}
+.band-2 { padding-top: calc(var(--space-section) + 1.5rem); }
+.page-about .page-hero::after, .page-programmes .page-hero::after { inset: auto 0 -1px; transform: scaleY(-1); }
+
+/* the section above closes over dark bands like an envelope flap, sealed with wax */
+.band-dark, .cta-band { --flap: var(--paper); }
+.page-index .band-dark, .page-about .cta-band, .page-programmes .cta-band, #latest:not([hidden]) + .cta-band { --flap: var(--paper-2); }
+.band-dark { padding-top: calc(var(--space-section) + 4.5rem); }
+.cta-band { padding-block: 11rem clamp(4rem, 3rem + 3vw, 6rem); }
+.is-band .s1, .is-band .s2, .is-cta .s1, .is-cta .s2 {
+  inset: 0 0 auto; height: 130px; background: var(--flap);
+  -webkit-mask: url("valentine/flap-edge.svg") 50% 0 / max(2400px, 100%) 130px no-repeat; mask: url("valentine/flap-edge.svg") 50% 0 / max(2400px, 100%) 130px no-repeat;
+}
+.is-band .s1, .is-cta .s1 { top: 7px; background: #0E1F2C; opacity: .3; }
+.is-cta .s1 { background: #4A0D22; opacity: .45; }
+.is-band .s3, .is-cta .s3 { inset: 62px auto auto calc(50% - 42px); width: 84px; height: 84px; background: url("valentine/seal-heart.svg") 0 0 / 100% no-repeat; }
+.is-cta .s3 { background-image: url("valentine/seal-blue.svg"); }
+.is-cta .s4 { inset: auto; right: calc(var(--edge) + 90px); top: 108px; width: 400px; height: 137px; background: url("valentine/flight.svg") 0 0 / 100% no-repeat; opacity: .55; }
+.is-cta .s6 { inset: auto; right: calc(var(--edge) + 6px); top: 88px; width: 96px; height: 73px; background: url("valentine/plane.svg") 0 0 / 100% no-repeat; }
+@media (max-width: 860px) {
+  .is-band .s1, .is-band .s2, .is-cta .s1, .is-cta .s2 { -webkit-mask-size: 1100px 110px; mask-size: 1100px 110px; }
+  .is-band .s3, .is-cta .s3 { top: 52px; left: calc(50% - 36px); width: 72px; height: 72px; }
+  .is-cta .s4 { display: none; }
+  .is-cta .s6 { right: 24px; top: 74px; width: 76px; height: 58px; }
+  .cta-band { padding-top: 9.5rem; }
+}
+@media (min-width: 861px) and (max-width: 1100px) { .is-cta .s4 { display: none; } }
+
+/* ---------- 5. Home hero: an opened envelope on a desk ---------- */
+.hero {
+  overflow: hidden; padding: 58px 0 14px;
+  background: var(--desk) url("valentine/flap.svg") 50% -18px / max(2400px, 100%) auto no-repeat;
+}
+.hero::after, .page-admissions .page-hero + .section::before, .page-news .page-hero::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 14px; background: url("valentine/airmail.svg") 50% 0 / 56px 14px; pointer-events: none;
+}
+.hero-grid {
+  grid-template-columns:
+    [full-start] minmax(var(--gutter), 1fr) [content-start] minmax(0, calc(var(--container) * .47))
+    [split] minmax(0, calc(var(--container) * .53)) [content-end] minmax(var(--gutter), 1fr) [full-end];
+}
+.hero::after { z-index: 2; }
+/* the letter: straight, so the words stay sharp; a second sheet lies askew behind it */
+.hero-copy { position: relative; z-index: 0; padding: 5.1rem 2.6rem 8.1rem; }
+.hero-copy::before, .hero-copy::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.hero-copy::before { background: #C9D9E3; rotate: -1.7deg; box-shadow: 0 2px 8px rgba(39, 68, 90, .3); }
+.hero-copy::after {
+  background: url("valentine/postmark.svg") right 22px bottom 24px / 158px auto no-repeat, var(--surface);
+  box-shadow: 0 1px 2px rgba(39, 68, 90, .25), 0 18px 34px -16px rgba(39, 68, 90, .6);
+}
+.hero-copy .season-greeting { position: absolute; left: 2.6rem; right: 2rem; top: 2.1rem; }
+.hero-copy .eyebrow { margin-bottom: .7rem; }
+.hero h1 { line-height: 1.12; letter-spacing: -.02em; }
+.hero-slogan { margin-top: .7rem; color: var(--leaf); font-size: clamp(1.2rem, 1.1rem + .4vw, 1.4rem); }
+.hero-rotator { margin-top: 1.25rem; padding-top: 1.15rem; border-top: 1px dashed #D3B9AC; }
+.hero-lead { margin-top: .7rem; color: var(--text); font-size: 1rem; }
+.hero-actions { margin-top: 1.4rem; gap: .5rem 1.35rem; }
+/* the photo: a perforated stamp. 3:2 keeps every child whole */
+.hero-photo { grid-column: split / content-end; z-index: 2; align-self: center; margin: 0 0 5.4rem; padding-left: 2.6rem; }
+.hero-photo picture { display: block; rotate: 1.1deg; filter: drop-shadow(0 2px 2px rgba(39, 68, 90, .3)) drop-shadow(0 14px 14px rgba(39, 68, 90, .32)); }
+.hero-photo img { aspect-ratio: auto; border: 24px solid transparent; border-radius: 0; background: none; border-image: url("valentine/stamp-frame.svg") 24 fill round; }
+.hero-photo figcaption {
+  position: static; width: fit-content; max-width: 100%; margin: 1.15rem 0 0 1.5rem; padding: .4rem .9rem; border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(39, 68, 90, .35);
+}
+/* the pocket: the letter slips behind it, the facts are written on it */
+.hero > .container { position: relative; z-index: 1; }
+.hero > .container::before {
+  content: ""; position: absolute; z-index: -1; left: calc(50% - 50vw); right: calc(50% - 50vw); top: -146px; bottom: -14px; pointer-events: none;
+  /* the folds fade out before they reach the words */
+  background: linear-gradient(transparent var(--tip, 150px), #FFF5EA calc(var(--tip, 150px) + 22px)), url("valentine/pocket.svg") 50% 0 / max(2400px, 100%) 900px no-repeat;
+}
+.facts-strip { margin: 0; padding: 1.5rem 0 1.2rem; border: 0; }
+.facts-strip > div, .facts-strip > div + div { padding-block: .6rem; }
+.facts-strip > div + div { border-left: 1px dashed #C9A19F; }
+
+/* things on the desk */
+.is-hero > * { background: 0 0 / 100% no-repeat; }
+.page-index .is-hero .s2 { inset: 8px auto auto max(-58px, calc(50% - 890px)); width: 226px; height: 309px; rotate: -14deg; background-image: url("valentine/pressed-flowers.svg"); }
+.page-index .is-hero .s3 { inset: 12px max(-104px, calc(50% - 900px)) auto auto; width: 280px; height: 212px; rotate: 14deg; background-image: url("valentine/letters.svg"); }
+.page-index .is-hero .s4 { inset: 10px auto auto calc(50% - 480px); width: 340px; height: 31px; rotate: -5deg; background-image: url("valentine/pencil.svg"); }
+.page-index .is-hero .s6 { inset: 26px auto auto calc(50% - 40px); width: 400px; height: 137px; background-image: url("valentine/flight.svg"); }
+.page-index .is-hero .s7 { inset: 0 auto auto calc(50% + 342px); width: 104px; height: 79px; background-image: url("valentine/plane.svg"); }
+
+@media (max-width: 1180px) and (min-width: 900px) {
+  .hero-copy { padding: 5.1rem 1.9rem 6.4rem; }
+  .hero-copy .season-greeting { left: 1.9rem; right: 1rem; font-size: 1.3rem; }
+  .hero-photo { padding-left: 1.75rem; }
+  .page-index .is-hero .s3 { display: none; }
+  .hero-copy::after { background-size: 0; }
+}
+@media (max-width: 899px) {
+  .hero { padding-top: 62px; }
+  .hero-grid { grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, var(--container)) minmax(var(--gutter), 1fr); }
+  .hero-copy { grid-column: 2; margin-inline: -.4rem; padding: 4.6rem 1.4rem 1.6rem; }
+  .hero-copy::after { background-size: 0; }
+  .hero-copy .season-greeting { left: 1.4rem; right: 1rem; top: 1.7rem; }
+  .hero-photo { grid-column: 2; margin: 2.1rem -.4rem 5rem; padding: 0; }
+  .hero-photo img { aspect-ratio: auto; border-width: 18px; }
+  .hero > .container::before { --tip: 184px; top: -176px; background-size: auto, 2400px 1100px; }
+  .facts-strip { padding-top: 1.2rem; }
+  .facts-strip > div:nth-child(3) { border-left: 0; }
+  .facts-strip > div:nth-child(n+3) { border-top: 1px dashed #C9A19F; }
+  .page-index .is-hero .s3, .page-index .is-hero .s4, .page-index .is-hero .s6 { display: none; }
+  .page-index .is-hero .s2 { inset: -46px auto auto -30px; width: 116px; height: 159px; rotate: 150deg; }
+  .page-index .is-hero .s7 { inset: 8px 20px auto auto; width: 68px; height: 52px; }
+}
+@media (max-width: 520px) {
+  .hero-copy { padding-top: 6.1rem; }
+  .hero-copy .season-greeting, .page-hero .season-greeting { display: flex; align-items: flex-end; height: 3.9rem; }
+  .hero-copy .season-greeting { top: 1.4rem; }
+}
+
+/* ---------- 6. Inner page openings: five different desks ---------- */
+.page-hero { overflow: hidden; border: 0; padding: clamp(2.5rem, 2rem + 2.2vw, 4.2rem) 0 clamp(5rem, 4rem + 3vw, 7rem); }
+.page-hero-grid > div:first-child { position: relative; padding-top: 3.4rem; }
+.page-hero .season-greeting { position: absolute; left: 0; right: 0; top: 0; }
+.page-hero h1 { line-height: 1.14; }
+.page-hero .lead { color: var(--text); }
+.page-hero-aside { border-left: 0; padding-left: 0; }
+/* about: pressed flowers mounted on a sheet */
+.page-about .page-hero { background: var(--desk); }
+.page-about .is-hero .s1 { inset: -40px calc(var(--edge) + 120px) auto auto; width: 330px; height: 470px; background: url("valentine/liner.svg"); rotate: -9deg; box-shadow: var(--lift); }
+.page-about .is-hero .s2 { inset: 26px calc(var(--edge) + 20px) auto auto; width: 330px; height: 480px; background: var(--surface); rotate: 5deg; box-shadow: var(--lift); }
+.page-about .is-hero .s3 { inset: 44px calc(var(--edge) + 42px) auto auto; width: 278px; height: 380px; rotate: 5deg; background-image: url("valentine/pressed-flowers.svg"); }
+.page-about .is-hero .s6 { inset: auto calc(var(--edge) + 330px) 66px auto; width: 118px; height: 106px; rotate: -10deg; background-image: url("valentine/heart-layers.svg"); }
+/* programmes: a bundle of letters waiting to be opened */
+.page-programmes .page-hero { background: #C9D9E3; }
+.page-programmes .is-hero .s1 { inset: 0 0 0 calc(50% + min(100% - 2 * var(--gutter), var(--container)) * .078); background: var(--desk); box-shadow: -2px 0 0 #fff, -10px 0 24px -8px rgba(39, 68, 90, .35); }
+.page-programmes .is-hero .s2 { inset: 36px calc(var(--edge) - 10px) auto auto; width: 330px; height: 250px; rotate: 4deg; background-image: url("valentine/letters.svg"); }
+.page-programmes .is-hero .s3 { inset: auto calc(var(--edge) - 210px) 158px auto; width: 380px; height: 35px; rotate: -58deg; background-image: url("valentine/pencil.svg"); }
+.page-programmes .page-hero-aside { padding-left: 1.5rem; }
+/* admissions: the letter itself, on its way into the envelope */
+.page-admissions .page-hero { padding: 66px 0 36px; background: var(--desk) url("valentine/flap.svg") 50% -18px / max(2400px, 100%) auto no-repeat; }
+.page-admissions .page-hero-grid { max-width: 1080px; padding: 2rem 3rem 6.4rem; background: url("valentine/postmark.svg") right 34px top 30px / 190px auto no-repeat, var(--surface); box-shadow: 0 1px 2px rgba(39, 68, 90, .25), 0 18px 34px -16px rgba(39, 68, 90, .6); }
+.page-admissions .page-hero::after { content: ""; position: absolute; inset: auto 0 0; height: 170px; pointer-events: none; background: url("valentine/pocket.svg") 50% 0 / max(2400px, 100%) 900px no-repeat; }
+.page-admissions .page-hero + .section { padding-top: calc(14px + clamp(3rem, 2.5rem + 3vw, 5rem)); }
+.page-admissions .page-hero + .section::before { inset: 0 0 auto; }
+.page-admissions .is-hero .s2 { inset: 2px auto auto calc(50% - 500px); width: 100px; height: 76px; background-image: url("valentine/plane.svg"); transform: scaleX(-1); }
+.page-admissions .is-hero .s3 { inset: 16px max(-110px, calc(50% - 880px)) auto auto; width: 270px; height: 204px; rotate: 12deg; background-image: url("valentine/letters.svg"); }
+.page-admissions .is-hero .s4 { inset: 60px auto auto max(-66px, calc(50% - 880px)); width: 216px; height: 295px; rotate: -12deg; background-image: url("valentine/pressed-flowers.svg"); }
+/* news: the front of an envelope, stamped and postmarked */
+.page-news .page-hero { background: #FBE7E3; }
+.page-news .is-hero .s1 { inset: 46px calc(var(--edge) + 6px) auto auto; width: 214px; height: 262px; rotate: 4deg; border: 24px solid transparent; border-image: url("valentine/stamp-frame.svg") 24 round; background: url("valentine/heart-layers.svg") 50% 50% / 128px no-repeat, url("valentine/liner.svg") 47px 59px; background-clip: padding-box; filter: drop-shadow(0 6px 6px rgba(39, 68, 90, .3)); }
+.page-news .is-hero .s2 { inset: 84px calc(var(--edge) + 208px) auto auto; width: 170px; height: 208px; rotate: -5deg; border: 22px solid transparent; border-image: url("valentine/stamp-frame.svg") 24 round; background: #DCE7EE url("valentine/letterbox.svg") 50% 100% / auto 138px no-repeat; background-clip: padding-box; filter: drop-shadow(0 6px 6px rgba(39, 68, 90, .3)); }
+.page-news .is-hero .s3 { inset: 232px calc(var(--edge) + 250px) auto auto; width: 268px; height: 156px; rotate: -9deg; opacity: .7; background-image: url("valentine/postmark.svg"); }
+/* contact: the letterbox in the garden */
+.page-contact .page-hero { background: linear-gradient(#DCE7EE, #EEF3F3); padding-bottom: 9rem; }
+.page-contact .is-hero .s1 { inset: auto -10% -330px 38%; height: 420px; border-radius: 50%; background: #B4CBD0; }
+.page-contact .is-hero .s2 { inset: auto 0 0; height: 120px; background: url("valentine/garden.svg") 50% 0 / 1010px 160px repeat-x; }
+.page-contact .is-hero .s7 { inset: auto calc(var(--edge) + 96px) 16px auto; width: 208px; height: 364px; background-image: url("valentine/letterbox.svg"); }
+.page-contact .is-hero .s3 { inset: 40px calc(var(--edge) + 330px) auto auto; width: 330px; height: 113px; background-image: url("valentine/flight.svg"); }
+.page-contact .is-hero .s4 { inset: 14px calc(var(--edge) + 262px) auto auto; width: 92px; height: 70px; background-image: url("valentine/plane.svg"); }
+
+@media (min-width: 861px) {
+  .page-about .page-hero, .page-news .page-hero, .page-contact .page-hero, .page-programmes .page-hero { min-height: 500px; }
+}
+@media (max-width: 1100px) and (min-width: 861px) {
+  .page-about .is-hero .s1, .page-programmes .is-hero .s3, .page-contact .is-hero .s3, .page-contact .is-hero .s4 { display: none; }
+  .page-about .is-hero .s6 { right: calc(var(--edge) + 270px); }
+  .page-programmes .is-hero .s2 { width: 270px; height: 205px; }
+  .page-news .is-hero .s2 { right: calc(var(--edge) + 140px); top: 210px; }
+  .page-news .is-hero .s3 { display: none; }
+  .page-contact .is-hero .s7 { right: var(--edge); }
+}
+/* phones and small tablets: the same things lie below the words */
+@media (max-width: 860px) {
+  .page-hero { padding: 1.9rem 0 14.5rem; }
+  .page-hero-grid > div:first-child { padding-top: 3.2rem; }
+  /* both cards lie whole above the lace edge */
+  .page-about .page-hero { padding-bottom: 21rem; }
+  .page-about .is-hero .s1 { inset: auto auto 72px calc(50% - 142px); width: 156px; height: 196px; }
+  .page-about .is-hero .s2 { inset: auto auto 66px calc(50% - 26px); width: 170px; height: 232px; }
+  .page-about .is-hero .s3 { inset: auto auto 78px calc(50% - 15px); width: 148px; height: 202px; }
+  .page-about .is-hero .s6 { inset: auto auto 92px calc(50% - 134px); width: 100px; height: 90px; }
+  .page-programmes .is-hero .s1 { inset: auto 0 0; height: 200px; box-shadow: 0 -2px 0 #fff, 0 -8px 20px -8px rgba(39, 68, 90, .35); }
+  .page-programmes .is-hero .s2 { inset: auto 6% 40px auto; width: 230px; height: 174px; }
+  .page-programmes .is-hero .s3 { inset: auto auto 112px -60px; width: 250px; height: 23px; }
+  .page-programmes .page-hero-aside { padding-left: 0; }
+  .page-admissions .page-hero { padding: 62px 0 18px; }
+  .page-admissions .page-hero-grid { width: calc(100% - 28px); padding: 1.5rem 1.4rem 4rem; background: var(--surface); }
+  .page-admissions .page-hero::after { height: 150px; background-size: 2000px 1000px; }
+  .page-admissions .is-hero .s2 { inset: 6px 22px auto auto; width: 66px; height: 50px; transform: none; }
+  .page-admissions .is-hero .s3 { display: none; }
+  .page-admissions .is-hero .s4 { inset: -46px auto auto -30px; width: 116px; height: 159px; rotate: 150deg; }
+  .page-news .is-hero .s1 { inset: auto 8% 38px auto; width: 142px; height: 172px; border-width: 18px; background-size: 84px, auto; }
+  .page-news .is-hero .s2 { inset: auto calc(8% + 118px) 24px auto; width: 118px; height: 146px; border-width: 16px; background-size: auto 96px, auto; }
+  .page-news .is-hero .s3 { inset: auto auto 86px 4%; width: 180px; height: 105px; }
+  .page-contact .page-hero { padding-bottom: 14.5rem; }
+  .page-contact .is-hero .s1 { left: -20%; right: -20%; height: 380px; }
+  .page-contact .is-hero .s7 { inset: auto 12% 12px auto; width: 112px; height: 196px; }
+  .page-contact .is-hero .s3 { inset: auto auto 118px 4%; width: 240px; height: 82px; }
+  .page-contact .is-hero .s4 { inset: auto auto 158px calc(4% + 200px); width: 64px; height: 48px; }
+  .page-contact .is-hero .s2 { height: 96px; background-size: 820px 130px; }
+}
+@media (max-width: 420px) {
+  .page-contact .is-hero .s3 { inset: auto auto 150px -30px; }
+  .page-contact .is-hero .s4 { inset: auto auto 192px 140px; }
+  .page-news .is-hero .s3 { bottom: 120px; left: 3px; width: 150px; height: 87px; }
+}
+@media (max-width: 520px) { .page-hero-grid > div:first-child { padding-top: 4.8rem; } }
+
+/* ---------- 7. Sealed letters: programmes ---------- */
+.prog-index:not(.prog-index-plain), .programme { --line: #E4D2C5; }
+.prog-index, .prog-index li { border: 0; }
+.prog-index:not(.prog-index-plain) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem 1.75rem; }
+.prog-index li { position: relative; }
+.prog-index a, .prog-index a:hover { position: relative; background: var(--surface); box-shadow: var(--lift); transition: transform var(--dur-ui) var(--ease); }
+.prog-index a:hover { transform: translateY(-4px); }
+.prog-index a::after, .programme::after, .fee-gate::after, .feature-list::after, .section-tight .pull-quote::after, .faq-list details::after {
+  content: ""; position: absolute; inset: 5px; border: 20px solid transparent; border-image: url("valentine/stitch.svg") 20 round; pointer-events: none;
+}
+.prog-index:not(.prog-index-plain) a, .prog-index:not(.prog-index-plain) a:hover {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; height: 100%; padding: 7.6rem 2.1rem 2rem;
+  background: var(--card-flap) 0 0 / 100% 92px no-repeat, var(--surface);
+}
+.prog-index:not(.prog-index-plain) a::after { z-index: 0; clip-path: polygon(0 0, 0 100%, 100% 100%, 100% 0, 88% 0, 50% 88px, 12% 0); }
+.prog-index:not(.prog-index-plain) a::before {
+  position: absolute; z-index: 1; left: calc(50% - 35px); top: 42px; display: grid; place-items: center; width: 70px; height: 70px;
+  background: url("valentine/seal.svg") 0 0 / 100% no-repeat; color: #FFF4EA; font-weight: 600; font-size: 1.15rem; text-shadow: 0 -1px 0 #66102D;
+}
+.prog-index li, .programme { --card-flap: var(--flap-blush); }
+.prog-index li:nth-child(3n+2), .programme:nth-child(3n+2) { --card-flap: var(--flap-blue); }
+.prog-index li:nth-child(3n), .programme:nth-child(3n) { --card-flap: var(--flap-sand); }
+.prog-index strong { font-size: 1.35rem; line-height: 1.3; letter-spacing: 0; }
+.prog-index:not(.prog-index-plain) .arrow { align-self: flex-end; margin-top: auto; }
+.prog-index-plain { display: grid; gap: 1rem; }
+.prog-index-plain a, .prog-index-plain a:hover { padding: 1.5rem 1.9rem; }
+@media (max-width: 1023px) and (min-width: 641px) { .prog-index:not(.prog-index-plain) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .prog-index:not(.prog-index-plain) { grid-template-columns: 1fr; gap: 1rem; }
+  .prog-index:not(.prog-index-plain) a, .prog-index:not(.prog-index-plain) a:hover { display: grid; grid-template-columns: 58px minmax(0, 1fr) 1.25rem; gap: .2rem 1rem; align-items: center; padding: 1.4rem 1.5rem; background: var(--surface); }
+  .prog-index:not(.prog-index-plain) a::before { position: static; grid-row: 1 / span 2; width: 58px; height: 58px; font-size: 1rem; }
+  .prog-index:not(.prog-index-plain) a::after { clip-path: none; }
+  .prog-index:not(.prog-index-plain) strong { grid-column: 2; font-size: 1.2rem; }
+  .prog-index:not(.prog-index-plain) .tagline { grid-column: 2; grid-row: 2; }
+  .prog-index:not(.prog-index-plain) .arrow { align-self: center; margin: 0; }
+}
+.programme-grid { gap: 2.25rem 1.75rem; }
+.programme { position: relative; padding: 8rem 2.1rem 2.1rem; border: 0; background: var(--surface); box-shadow: var(--lift); }
+.programme::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 122px; pointer-events: none; background: url("valentine/seal-heart.svg") 50% 44px / 74px no-repeat, var(--card-flap) 0 0 / 100% 96px no-repeat; }
+.programme::after { clip-path: polygon(0 0, 0 100%, 100% 100%, 100% 0, 88% 0, 50% 88px, 12% 0); }
+.programme-head { border-bottom: 1px dashed var(--rule); }
+.programme-head .tag::before { width: 9px; height: 2px; border-radius: 0; transform: translateY(-4px); }
+.fee-list li { border-bottom-style: dashed; }
+.fee-lock { border-radius: 3px; }
+.fee-gate { position: relative; padding: 1.7rem 2rem; border: 0; box-shadow: var(--lift); }
+.fee-gate-ico { width: 68px; height: 68px; padding: 22px; border-radius: 0; background: url("valentine/seal.svg") 0 0 / 100% no-repeat; stroke: #FFF4EA; }
+@media (max-width: 640px) { .programme { padding-inline: 1.8rem; } .fee-gate { padding: 1.7rem 1.6rem; } }
+
+/* ---------- 8. Dark band: four sealed principles ---------- */
+.principles { border-top: 0; }
+.principles .num, .step-num {
+  display: grid; place-items: center; width: 84px; height: 84px; margin: 0 0 1.4rem -5px; padding: 0; border: 0;
+  background: url("valentine/seal.svg") 0 0 / 100% no-repeat; color: #FFF4EA; font: 600 1.5rem/1 var(--font-display); letter-spacing: 0; text-shadow: 0 -1px 0 #66102D;
+}
+.principles li { padding-top: 1rem; }
+.principles li + li { border-left-style: dashed; }
+@media (max-width: 1023px) { .principles li:nth-child(n+3) { border-top-style: dashed; } }
+@media (max-width: 600px) { .principles .num { width: 64px; height: 64px; margin: 0 0 0 -4px; font-size: 1.2rem; } .principles li, .principles li + li, .principles li:nth-child(n+3) { grid-template-columns: 64px minmax(0, 1fr); border-left: 0; }
+  .principles li + li { border-top-style: dashed; }
+  }
+
+/* ---------- 9. Letters, lists, parents ---------- */
+#intro .split > .reveal:first-child::after {
+  content: ""; display: block; width: 230px; height: 315px; margin: 1.25rem 0 -4rem 8%; rotate: 8deg; background: url("valentine/pressed-flowers.svg") 0 0 / 100% auto no-repeat;
+}
+#parents .split > .reveal:first-child::after, #tracking .split > .reveal:first-child::after {
+  content: ""; display: block; width: 280px; height: 212px; margin: 2.25rem 0 0 6%; rotate: -4deg; background: url("valentine/letters.svg") 0 0 / 100% auto no-repeat;
+}
+@media (max-width: 899px) { #intro .split > .reveal:first-child::after, #parents .split > .reveal:first-child::after, #tracking .split > .reveal:first-child::after { display: none; } }
+.feature-list { position: relative; padding: 1.6rem 2.3rem; border: 0; background: var(--surface); box-shadow: var(--lift); }
+.feature-list li { border-bottom: 1px dashed var(--line); }
+.feature-list li:last-child { border-bottom: 0; }
+.feature-list .ico { border-radius: 3px; }
+.fact-list, .who-list { border-top: 1px dashed var(--rule); }
+.fact-list > div, .who-list li { border-bottom-style: dashed; }
+.who-list li { grid-template-columns: 56px minmax(0, 1fr); align-items: center; padding: .8rem 0; }
+.who-num { display: grid; place-items: center; width: 56px; height: 56px; background: url("valentine/seal.svg") 0 0 / 100% no-repeat; color: #FFF4EA; font: 600 .95rem/1 var(--font-display); }
+.who-list li:nth-child(even) .who-num { background-image: url("valentine/seal-blue.svg"); }
+.section-tight .pull-quote { position: relative; max-width: 780px; margin-inline: auto; padding: 3.2rem 2rem 3rem; background: var(--surface); box-shadow: var(--lift); }
+.section-tight .pull-quote::before { content: ""; display: block; width: 104px; height: 94px; margin: 0 auto 1.2rem; background: url("valentine/heart-layers.svg") 0 0 / 100% no-repeat; }
+.section-tight .pull-quote p { font-size: clamp(1.7rem, 1.3rem + 2vw, 2.75rem); line-height: 1.25; }
+@media (max-width: 520px) { .feature-list { padding: 1.2rem 1.75rem; } }
+
+/* ---------- 10. Photos are stamps, games are postcards ---------- */
+.photo picture { display: block; filter: drop-shadow(0 1px 1px rgba(39, 68, 90, .3)) drop-shadow(0 10px 10px rgba(39, 68, 90, .22)); }
+.photo img, .ph-box, .map { border: 20px solid transparent; border-radius: 0; border-image: url("valentine/stamp-frame.svg") 24 round; }
+.gallery > .photo:nth-child(2) picture { rotate: -.7deg; }
+.gallery > .photo:nth-child(3) picture { rotate: .7deg; }
+.photo figcaption, .ph figcaption { padding-inline: 1.25rem; }
+.ph-box { background: url("valentine/liner.svg"); }
+.photo img { background: var(--surface) padding-box; }
+.ph-box, .map { background-clip: padding-box; filter: drop-shadow(0 8px 9px rgba(39, 68, 90, .24)); }
+.ph-box img { box-sizing: content-box; padding: 16px; border-radius: 50%; background: var(--surface); }
+.play-card, .form-card {
+  border: 9px solid; border-radius: 0; border-image: repeating-linear-gradient(-55deg, #A3214B 0 11px, #FFF9EF 11px 21px, #5B7C95 21px 32px, #FFF9EF 32px 42px) 9; box-shadow: var(--lift);
+}
+.play-card:hover { transform: translateY(-4px); }
+.play-card .game-ico { width: 76px; height: 76px; padding: 13px; border: 8px solid transparent; border-radius: 0; border-image: url("valentine/stamp-frame.svg") 24 fill round; background: none; }
+@media (max-width: 700px) { .play-card .game-ico { width: 66px; height: 66px; padding: 10px; } }
+
+/* ---------- 11. Steps: a postal route from seal to seal ---------- */
+.step { position: relative; }
+.step:nth-child(even) .step-num { background-image: url("valentine/seal-blue.svg"); text-shadow: 0 -1px 0 #294559; }
+.step-num::after { display: none; }
+.step h3 { margin-top: 0; }
+.step::after { content: ""; position: absolute; left: 88px; right: -1.2rem; top: 14px; height: 54px; background: url("valentine/route.svg") 0 0 / 100% 100% no-repeat; }
+.step:last-child::after { display: none; }
+@media (max-width: 1023px) and (min-width: 701px) { .step:nth-child(3)::after { display: none; } }
+@media (max-width: 700px) {
+  .step { grid-template-columns: 72px minmax(0, 1fr); min-height: 124px; padding-bottom: 1.6rem; align-content: start; }
+  .step::before { display: none; }
+  .step:last-child { min-height: 0; }
+  .step-num { width: 72px; height: 72px; margin: 0; font-size: 1.4rem; }
+  .step h3 { margin-top: 0; min-height: 0; padding-top: 1.35rem; }
+  .step::after { left: 24px; right: auto; width: 24px; top: 74px; bottom: 2px; height: auto; background-image: url("valentine/route-v.svg"); }
+}
+
+/* ---------- 12. News ---------- */
+.event-list { display: grid; gap: 1.25rem; border-top: 0; }
+.event-card { --line: #E4D2C5; align-items: start; padding: 1.75rem 2rem; border: 0; background: var(--surface); box-shadow: var(--lift); }
+.event-date { align-items: center; padding: 6px 0 4px; border: 14px solid transparent; border-image: url("valentine/stamp-frame.svg") 24 fill round; filter: drop-shadow(0 2px 2px rgba(39, 68, 90, .3)); }
+.event-day { font-size: 2.6rem; font-weight: 600; color: var(--leaf); letter-spacing: 0; }
+.event-month { text-align: center; }
+.event-list.is-past .event-card { opacity: 1; background: #FBF1E8; box-shadow: none; }
+.events-empty { position: relative; grid-template-columns: 76px minmax(0, 1fr) 120px; align-items: center; padding: 2.4rem 2.6rem; border: 9px solid; border-radius: 0; border-image: repeating-linear-gradient(-55deg, #A3214B 0 11px, #FFF9EF 11px 21px, #5B7C95 21px 32px, #FFF9EF 32px 42px) 9; box-shadow: var(--lift); }
+.events-empty > img { width: 72px; height: 72px; }
+.events-empty::after { content: ""; width: 116px; height: 203px; background: url("valentine/letterbox.svg") 0 0 / 100% no-repeat; }
+@media (max-width: 760px) { .events-empty { grid-template-columns: 1fr; padding: 1.6rem; } .events-empty::after { display: none; } }
+@media (max-width: 560px) { .event-card { grid-template-columns: 5rem minmax(0, 1fr); padding: 1.25rem 1.1rem; } .event-date { border-width: 11px; } .event-month { font-size: .72rem; white-space: nowrap; } .event-day { font-size: 2rem; } }
+
+/* ---------- 13. Questions: envelopes that open ---------- */
+.faq-list { display: grid; gap: .9rem; border-top: 0; }
+.faq-list details { position: relative; border: 0; background: var(--surface); box-shadow: var(--lift); }
+.faq-list details:not([open])::after { display: none; }
+.faq-list summary { padding: 1.35rem 4.6rem 1.35rem 1.75rem; letter-spacing: 0; background: radial-gradient(circle at calc(100% - 36px) 50%, #FBE1DE 0 18px, transparent 18.6px); }
+.faq-list summary::before, .faq-list summary::after { right: 28px; }
+.faq-list details p { padding: 0 2.2rem 1.9rem 1.75rem; color: var(--text); }
+.faq-list details[open] summary { padding-top: 1.7rem; color: var(--leaf); }
+@media (max-width: 560px) { .faq-list summary { padding-left: 1.4rem; padding-right: 4.2rem; } .faq-list details p { padding-inline: 1.4rem; } .faq-list summary::before, .faq-list summary::after { right: 28px; } }
+
+/* ---------- 14. Contact panel, form ---------- */
+.contact-aside { position: relative; padding-top: 8.6rem; border-radius: 3px; box-shadow: var(--lift); }
+.contact-aside::before { content: ""; position: absolute; inset: 0 0 auto; height: 134px; pointer-events: none; background: url("valentine/seal-heart.svg") 50% 50px / 78px no-repeat, var(--flap-deep) 0 0 / 100% 104px no-repeat; }
+.contact-list, .contact-list > div { border-style: dashed; border-width: 1px 0 0; }
+.contact-list > div:first-child { border-top: 0; }
+.form-title { margin-bottom: 1.4rem; }
+.form-card { padding: clamp(1.35rem, 1rem + 2vw, 2.5rem); }
+input[type="text"], input[type="tel"], input[type="number"], select, textarea { background-color: #FFFFFF; }
+.form-success svg { width: 104px; height: 104px; padding: 29px; fill: none; background: url("valentine/seal.svg") 0 0 / 100% no-repeat; }
+.form-success svg circle { fill: none; }
+
+/* ---------- 15. Footer: letterbox in the garden ---------- */
+.site-footer { padding-bottom: 200px; }
+.is-footer .s1 { inset: 0 0 auto; height: 14px; background: url("valentine/airmail.svg") 50% 0 / 56px 14px; }
+.is-footer .s2 { inset: auto -24px -6px; height: 190px; background: url("valentine/garden.svg") 50% 100% / 1200px 190px repeat-x; transform-origin: 50% 100%; }
+.is-footer .s3 { inset: auto calc(var(--edge) + 70px) 0 auto; width: 114px; height: 200px; background: url("valentine/letterbox.svg") 0 0 / 100% no-repeat; }
+@media (max-width: 860px) { .site-footer { padding-bottom: 150px; } .is-footer .s2 { height: 158px; background-size: 1000px 158px; } .is-footer .s3 { right: auto; left: 22px; width: 92px; height: 161px; } }
+@media (max-width: 600px) { .footer-bottom { padding-bottom: 2.4rem; } }
+.to-top { width: 56px; height: 56px; background: url("valentine/seal-blue.svg") 0 0 / 100% no-repeat; color: #FFFDF8; }
+.to-top:hover { background: url("valentine/seal.svg") 0 0 / 100% no-repeat; }
+
+/* ---------- 16. Motion: a plane glides in and hovers, flowers lean in the breeze ---------- */
+@keyframes val-glide { from { transform: translate(-150px, 46px) rotate(-7deg); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes val-hover { to { transform: translate(7px, -6px) rotate(-3deg); } }
+@keyframes val-breeze { from { transform: skewX(-1deg); } to { transform: skewX(1deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .page-index .is-hero .s7, .page-contact .is-hero .s4 { animation: val-glide 3.2s .3s cubic-bezier(.3, .6, .3, 1) backwards, val-hover 4.5s 3.5s ease-in-out infinite alternate; }
+  .is-cta .s6 { animation: val-hover 4.5s ease-in-out infinite alternate; }
+  .is-footer .s2, .page-contact .is-hero .s2 { animation: val-breeze 6s ease-in-out infinite alternate; }
+}

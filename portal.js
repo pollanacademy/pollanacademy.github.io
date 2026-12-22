@@ -192,7 +192,7 @@ const TEXT = {
     'class.hoursAuto': 'Chỉ cần nhập nếu lớp chưa có giờ học cố định. Có giờ học thì tự tính.',
     'tab.ann': 'Thông báo', 'tview.ann': 'Thông báo',
     'fest.title': 'Giao diện lễ hội', 'fest.hint': 'Đổi giao diện cho cả trang web: trang chủ, bể cá và cổng thông tin. Mọi người sẽ thấy khi mở trang. Chỉ quản trị đổi được.',
-    'fest.none': 'Bình thường', 'fest.christmas': 'Giáng sinh', 'fest.tet': 'Tết Nguyên Đán', 'fest.midautumn': 'Trung thu', 'fest.halloween': 'Halloween',
+    'fest.none': 'Bình thường', 'fest.christmas': 'Giáng sinh', 'fest.tet': 'Tết Nguyên Đán', 'fest.midautumn': 'Trung thu', 'fest.halloween': 'Halloween', 'fest.valentine': 'Valentine',
     'fest.saved': 'Đã đổi giao diện: {name}', 'fest.denied': 'Chỉ quản trị mới đổi được giao diện.', 'fest.label': 'Chọn giao diện lễ hội',
     'ann.kind.event': 'Sự kiện', 'ann.kind.notice': 'Thông báo', 'ann.kind.exam': 'Lịch thi', 'ann.kind.holiday': 'Nghỉ học',
     'ann.aud.public': 'Mọi người (hiện trên trang chủ)', 'ann.aud.members': 'Tất cả phụ huynh và giáo viên', 'ann.aud.class': 'Chỉ một lớp',
@@ -437,7 +437,7 @@ const TEXT = {
     'class.hoursAuto': 'Only needed if the class has no fixed time. With a time, it’s worked out for you.',
     'tab.ann': 'Notices', 'tview.ann': 'Notices',
     'fest.title': 'Holiday theme', 'fest.hint': 'Changes the look of the whole website: homepage, aquarium and portal. Everyone sees it when they open the site. Only admins can change it.',
-    'fest.none': 'Normal', 'fest.christmas': 'Christmas', 'fest.tet': 'Lunar New Year (Tết)', 'fest.midautumn': 'Mid-Autumn', 'fest.halloween': 'Halloween',
+    'fest.none': 'Normal', 'fest.christmas': 'Christmas', 'fest.tet': 'Lunar New Year (Tết)', 'fest.midautumn': 'Mid-Autumn', 'fest.halloween': 'Halloween', 'fest.valentine': 'Valentine\'s Day',
     'fest.saved': 'Theme changed: {name}', 'fest.denied': 'Only admins can change the theme.', 'fest.label': 'Choose a holiday theme',
     'ann.kind.event': 'Event', 'ann.kind.notice': 'Notice', 'ann.kind.exam': 'Exam', 'ann.kind.holiday': 'No class',
     'ann.aud.public': 'Everyone (shown on the homepage)', 'ann.aud.members': 'All parents and teachers', 'ann.aud.class': 'One class only',
@@ -926,6 +926,7 @@ function showAuth(tab = 'login', notice = null) {
       icon('chevron', 'arrow')));
 
   render(h('div', { class: 'auth' }, hero, panel));
+  if (window.PollanSeason) window.PollanSeason.fill();   // the holiday greeting, when a theme is on
 }
 
 // Turns what was typed into the hidden login address. Parents: phone only. Staff: username or phone.
@@ -1142,7 +1143,7 @@ async function annDialog(existing, classes, isAdmin) {
 }
 
 // Holiday theme for the whole website (admin only; the database refuses anyone else)
-const FEST = [['none', '#1A7D3D'], ['christmas', '#B4232C'], ['tet', '#C21F1F'], ['midautumn', '#B4530A'], ['halloween', '#3B1F5C']];
+const FEST = [['none', '#1A7D3D'], ['christmas', '#B4232C'], ['tet', '#C21F1F'], ['midautumn', '#B4530A'], ['halloween', '#3B1F5C'], ['valentine', '#D14D72']];
 function themePicker() {
   let cur = (window.PollanTheme && window.PollanTheme.current()) || 'none', busy = false;
   const btns = FEST.map(([id, col]) => h('button', {

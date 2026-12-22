@@ -1,0 +1,558 @@
+/* =====================================================================
+   Christmas: "Winter evening at the reading house"
+   Dusk over a snowy village. You walk past a cranberry clapboard house; through its lit, arched window
+   you see the children. Snow has settled over every edge, and the pages continue on snow-white paper.
+   Shapes: arched windows, gift tags, advent doors, baubles, knitted borders. Nothing is drawn on photos.
+   Art: christmas/*.svg. Snowfall: christmas.js. Loads only while the theme is on.
+   ===================================================================== */
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 500 700; font-display: swap; src: url(https://fonts.gstatic.com/s/playfairdisplay/v40/nuFkD-vYSZviVYUb_rj3ij__anPXDTnojUk72xU.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 500 700; font-display: swap; src: url(https://fonts.gstatic.com/s/playfairdisplay/v40/nuFkD-vYSZviVYUb_rj3ij__anPXDTnogkk7.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 500 800; font-display: swap; src: url(https://fonts.gstatic.com/s/playfairdisplay/v40/nuFiD-vYSZviVYUb_rj3ij__anPXDTPYgFE_.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 500 800; font-display: swap; src: url(https://fonts.gstatic.com/s/playfairdisplay/v40/nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgA.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+html[data-fest="christmas"] {
+  /* this theme's own names */
+  --night: #0B1F29; --night-2: #11333B; --pine: #0E3A33; --pine-2: #1C5548;
+  --cran: #96192F; --cran-2: #701224; --gold: #C99A3F; --candle: #FFD98A; --snow: #F7FAFA;
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23C99A3F' d='M12 0c1 7.5 4.5 11 12 12-7.5 1-11 4.5-12 12-1-7.5-4.5-11-12-12 7.5-1 11-4.5 12-12z'/%3E%3C/svg%3E");
+  --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='300' fill='%23EAF4F7'%3E%3Cg opacity='.55'%3E%3Ccircle cx='30' cy='44' r='1'/%3E%3Ccircle cx='96' cy='160' r='.8'/%3E%3Ccircle cx='150' cy='70' r='1.3'/%3E%3Ccircle cx='214' cy='210' r='.9'/%3E%3Ccircle cx='258' cy='30' r='.8'/%3E%3Ccircle cx='322' cy='130' r='1.1'/%3E%3Ccircle cx='390' cy='250' r='.9'/%3E%3Ccircle cx='60' cy='262' r='1'/%3E%3Ccircle cx='376' cy='64' r='.7'/%3E%3C/g%3E%3Cpath opacity='.8' d='M182 128q.7 4.3 5 5-4.3.7-5 5-.7-4.3-5-5 4.3-.7 5-5zM300 236q.6 3.4 4 4-3.4.6-4 4-.6-3.4-4-4 3.4-.6 4-4z'/%3E%3C/svg%3E");
+  --hair: inset 0 0 0 3px var(--btn-bg), inset 0 0 0 4px;      /* the gold line inside buttons */
+  --bleed: max(var(--gutter), calc(50vw - var(--container) / 2));
+
+  --browser-color: #0E3A33;
+  --paper: #F7FAFA; --paper-2: #E3EDEF; --surface: #FFFFFF;
+  --ink: #14272F; --ink-2: #0B1F29; --text: #22343B; --muted: #4C6068;
+  --leaf: #96192F; --leaf-dark: #701224; --leaf-ring: rgba(150, 25, 47, .2);
+  --mint: #F6E4E3; --sage: #FFD98A;
+  --sun: #C99A3F; --sun-text: #96192F; --sun-light: #FFD98A; --sun-soft: #FBEBC8;
+  --line: #CFDDE0; --line-strong: #6E858D; --line-hover: #C99A3F;
+  --on-dark: #FFF8EA; --on-dark-muted: #CBDADC;
+  --focus: #0B6B58; --focus-on-dark: #FFE09A; --focus-header: #FFE09A;
+  --danger: #B42318; --danger-bg: #FDEEEB;
+  --accent-bg: #96192F; --accent-bg-hover: #7A1326; --icon-bg: #E1EEEA; --icon-ink: #1C5548;
+  --solid: #0E3A33; --select-bg: #96192F; --select-ink: #FFF8EA; --fee-bar: #C4D6DA;
+  --header-bg: #0E3A33; --header-ink: #FFF8EA; --header-text: #F1EBDB; --header-muted: #BFD3CB; --header-control-line: rgba(255, 217, 138, .6);
+  --switch-bg: rgba(255, 255, 255, .07); --switch-line: rgba(255, 217, 138, .4); --switch-ink: #E6E0CF; --switch-ink-hover: #FFF; --switch-on-bg: #FFD98A; --switch-on-ink: #14272F;
+  --menu-bg: #0B1F29; --menu-ink: #FFF8EA; --menu-muted: #CBDADC; --menu-label: #FFD98A; --menu-line: rgba(255, 217, 138, .22); --menu-mark: #FFD98A;
+  --band-dark-bg: #0B1F29; --panel-bg: #0B1F29; --cta-bg: transparent;
+  --panel-line-strong: rgba(255, 217, 138, .35); --panel-line: rgba(255, 217, 138, .2);
+  --banner-bg: #701224; --banner-link: #FFE3E0;
+  --btn-light-bg: #FFF8EA; --btn-light-ink: #701224; --btn-outline-line: rgba(255, 217, 138, .75);
+  --footer-line: transparent; --footer-mark-bg: #FFF8EA;
+  --top-bg: #96192F; --top-ink: #FFF8EA; --top-shadow: inset 7px 8px 12px rgba(255, 190, 190, .35), inset -6px -8px 14px rgba(50, 0, 14, .5), 0 8px 18px -8px rgba(11, 31, 41, .7);
+  --field-accent: #1C5548; --field-ring: rgba(28, 85, 72, .24); --field-on-bg: #E1EEEA;
+  --chip-bg: #DDECE6; --chip-ink: #0F4A3B; --chip-when-bg: #FBEBC8; --chip-when-ink: #6B4508;
+  --map-bg: #DCE8EC; --map-land: #EDF3F5; --map-water: #BFD7E0; --map-road: #FFFFFF; --map-pin: #96192F;
+  --ph-bg: linear-gradient(#0D2630, #2A5C5A); --ph-art: var(--stars); --ph-label-bg: #FFF8EA;
+
+  --font-display: "Playfair Display", "Be Vietnam Pro", Georgia, serif;
+  --fs-display: clamp(3.1rem, 1.6rem + 4.6vw, 5.6rem);
+  --fs-h1: clamp(2.5rem, 1.6rem + 3.4vw, 4.25rem);
+  --fs-h2: clamp(1.95rem, 1.4rem + 2.2vw, 3rem);
+  --header-h: 78px; --shelf: 28px;
+  --r-sm: 5px; --r: 6px; --r-lg: 4px; --r-pill: 5px;
+  --shadow-header: 0 14px 30px -18px rgba(4, 16, 22, .7);
+  --shadow-sheet: 0 24px 50px -24px rgba(4, 16, 22, .6);
+}
+@media (max-width: 1023px) { html[data-fest="christmas"] { --header-h: 68px; --shelf: 24px; } }
+
+html[data-fest="christmas"] { scroll-padding-top: calc(var(--header-h) + var(--shelf) + 1.25rem); }
+
+/* Printed on: snow-white paper with a breath of frost */
+body {
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' fill='none' stroke='%2390B4C0' stroke-width='1.2' stroke-linecap='round' opacity='.2'%3E%3Cg id='f' transform='translate(120 130)'%3E%3Cg id='a'%3E%3Cpath d='M0 0v-58M0-22l-13-13M0-22l13-13M0-38l-10-10M0-38l10-10M0-12l-6-6M0-12l6-6'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3C/g%3E%3Cuse href='%23f' transform='translate(285 280)scale(.7)rotate(15)'/%3E%3Cuse href='%23f' transform='translate(20 330)scale(.42)rotate(8)'/%3E%3Cuse href='%23f' transform='translate(345 20)scale(.46)rotate(22)'/%3E%3C/svg%3E") 50% 0;
+}
+h1, h2, h3, h4 { letter-spacing: -.005em; line-height: 1.16; font-weight: 600; }
+h3 { line-height: 1.3; letter-spacing: 0; }
+body * { font-variant-numeric: lining-nums !important; } /* the font: shorthand resets it, so it has to be firm: phone numbers stand level */
+a { text-decoration-color: var(--gold); }
+
+/* ---------- small pieces ---------- */
+.eyebrow { gap: .6rem; font: italic 600 1.1875rem/1.35 var(--font-display); letter-spacing: 0; }
+.eyebrow::before, .band-dark .eyebrow::before, .cta-band .eyebrow::before, .contact-aside .eyebrow::before { width: 15px; height: 15px; background: var(--star) center / contain no-repeat; }
+.btn { box-shadow: var(--hair) rgba(255, 217, 138, .8); }
+.btn-secondary { --btn-fg: var(--leaf); --btn-bd: var(--leaf); box-shadow: none; }
+.btn-secondary:hover { --btn-bg: var(--leaf); --btn-fg: #FFF; --btn-bd: var(--leaf); }
+.btn-light { box-shadow: var(--hair) rgba(150, 25, 47, .55); }
+.btn-outline-light { box-shadow: none; }
+.btn-lg { padding-inline: 2rem; }
+.text-link > span:first-child { background: linear-gradient(var(--gold), var(--gold)) left bottom / 100% 1px no-repeat; }
+
+/* ---------- header: a pine-green porch with a garland along its edge ---------- */
+.site-header { background: linear-gradient(#11433A, #0C332D); }
+.site-header::after {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 13px); height: 46px; z-index: 45; pointer-events: none;
+  background: url("christmas/garland.svg") 50% 0 / 360px 46px repeat-x;
+}
+/* at the top the garland hangs free over the sky; once the page moves (or the phone menu opens) it lies on a solid pine shelf, so no words pass behind it */
+.site-header::before { content: ""; position: absolute; inset: 100% 0 auto; height: var(--shelf); z-index: 44; margin-top: -1px; border-bottom: 2px solid var(--gold); background: #0C332D; box-shadow: var(--shadow-header); visibility: hidden; pointer-events: none; }
+.site-header.is-scrolled { box-shadow: none; }
+.site-header.is-scrolled::before, .nav-open .site-header::before { visibility: visible; }
+.brand { position: relative; z-index: 46; gap: .85rem; }
+.brand-mark { width: 70px; height: 70px; margin-block: 8px -8px; padding: 9px; border-radius: 50%; background: #FFF8EA; box-shadow: 0 0 0 2px var(--gold), 0 0 0 5px #0C332D, 0 0 0 6px rgba(201, 154, 63, .6); }
+.brand-name { font-size: 1.5rem; letter-spacing: 0; }
+.main-nav { margin-inline: auto; }
+.login-btn { white-space: nowrap; }
+.nav-games-btn .chev { flex: none; }
+.nav-link::after { left: 50%; right: auto; bottom: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 0; background: var(--star) center / contain no-repeat; transform: scale(.3); transform-origin: center; opacity: 0; transition: transform var(--dur-ui) var(--ease), opacity var(--dur-ui) ease; }
+.nav-games-btn::after { display: none; }
+.nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: none; opacity: 1; background: var(--star) center / contain no-repeat; }
+.nav-link[aria-current="page"] { color: var(--candle); }
+.games-menu { top: calc(100% + 26px); border-color: var(--gold); }
+.games-menu a:hover, .games-menu a:focus-visible { background: #F6E4E3; }
+
+@media (max-width: 1023px) {
+  .site-header::after { background-size: 282px 36px; height: 36px; top: calc(100% - 9px); }
+  .brand-mark { width: 58px; height: 58px; padding: 8px; margin-block: 6px -6px; }
+  .main-nav { margin: 0; top: calc(var(--header-h) + var(--shelf) - 1px); padding-top: .75rem; padding-bottom: calc(11rem + env(safe-area-inset-bottom)); border-top: 0;
+    background: url("christmas/drift.svg") 0 100% / 900px 68px repeat-x, url("christmas/village.svg") -640px calc(100% - 26px) / auto 170px repeat-x, linear-gradient(#0B1F29, #1C4A4E); background-attachment: local; }
+  .nav-link { min-height: 60px; font: 600 1.5625rem/1.2 var(--font-display); }
+  .nav-link:hover, .nav-link[aria-current="page"] { color: var(--candle); }
+  .nav-link[aria-current="page"]::before { width: 18px; height: 18px; border-radius: 0; background: var(--star) center / contain no-repeat; }
+  .nav-link::after { display: none; }
+  .games-menu a { background: #FFF8EA; border-color: var(--gold); }
+}
+@media (max-width: 520px) { .brand-mark { width: 54px; height: 54px; padding: 7px; } .brand-name { font-size: 1.3125rem; } }
+@media (max-width: 400px) { .brand-mark { width: 50px; height: 50px; } }
+
+.event-banner { padding-top: 24px; background: linear-gradient(#5C0E1D, #7E162A); border-bottom: 1px solid rgba(255, 217, 138, .45); }
+.event-banner-inner { max-width: 60rem; }
+.event-banner-link { justify-content: center; }
+@media (max-width: 1023px) { .event-banner { padding-top: 18px; } }
+@media (max-width: 640px) { .event-banner-link { justify-content: flex-start; } }
+
+/* ---------- everything that stands in the night: light words, candle accents ---------- */
+.hero-copy, .page-hero {
+  --ink: #FFF8EA; --text: #F1EBDB; --muted: #CBDADC; --leaf: #FFD98A; --leaf-dark: #FFE7B5; --sun-text: #FFD98A; --line: rgba(255, 217, 138, .28);
+  --focus: #FFE09A;
+}
+.season-greeting {
+  position: absolute; display: flex; align-items: center; gap: .75rem; white-space: nowrap;
+  color: var(--candle); font: italic 600 clamp(.95rem, .55rem + 1.7vw, 1.25rem)/1.4 var(--font-display);
+}
+.season-greeting::before, .season-greeting::after { content: ""; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+.season-greeting::after { background: linear-gradient(90deg, var(--gold), transparent); }
+.is-hero, .is-band { background: linear-gradient(#0B1F29, #11333B 34%, #1F4F54 72%, #4C7A7B); }
+.is-band { background: linear-gradient(#0B1F29, #11333B 60%, #1F4F54); }
+/* stars only where no words stand: beside the text column, above it, or over the roofs (a stray dot could read as a Vietnamese accent) */
+.is-hero .s3, .is-band .s1, .is-footer .s1 { background: var(--stars); --side: linear-gradient(90deg, #000, transparent calc(50vw - var(--container) / 2), transparent calc(50vw + var(--container) / 2), #000); }
+.is-hero .s3 { -webkit-mask-image: linear-gradient(#000, transparent 72px), var(--side); mask-image: linear-gradient(#000, transparent 72px), var(--side); }
+.is-band .s1 { -webkit-mask-image: linear-gradient(#000 60px, transparent 130px), var(--side); mask-image: linear-gradient(#000 60px, transparent 130px), var(--side); }
+.is-footer .s1 { -webkit-mask-image: linear-gradient(transparent calc(100% - 23rem), #000 calc(100% - 21rem)), var(--side); mask-image: linear-gradient(transparent calc(100% - 23rem), #000 calc(100% - 21rem)), var(--side); }
+/* moon with a soft ring */
+.is-hero .s2 { inset: auto; right: 7%; top: 164px; width: 74px; height: 74px; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #FFFBEB 0 34%, #F6E7BF 72%, #E7CF97); box-shadow: 0 0 0 16px rgba(255, 240, 200, .06), 0 0 0 40px rgba(255, 240, 200, .04), 0 0 90px 30px rgba(255, 232, 170, .16); }
+
+/* ---------- home: the reading house ---------- */
+.hero { padding-top: 0; overflow: hidden; background: var(--night); }
+.season-ground > .season-scene { height: 34rem; }
+.is-ground .s1 { background: radial-gradient(60rem 15rem at 72% 100%, rgba(232, 164, 116, .5), transparent 70%); }
+.is-ground .s2, .is-ground .s3, .is-ground .s4 { inset: auto 0 44px; height: 360px; background: url("christmas/village.svg") calc(50vw - 1130px) 100% / auto 360px repeat-x; }
+.is-ground .s3 { background-image: url("christmas/lights-1.svg"); animation: xmas-glow 5s ease-in-out infinite; }
+.is-ground .s4 { background-image: url("christmas/lights-2.svg"); animation: xmas-glow 6.5s ease-in-out -2.4s infinite; }
+.is-ground .s8 { inset: auto 0 -1px; height: 112px; background: url("christmas/drift.svg") 0 100% / 1500px 112px repeat-x; }
+@keyframes xmas-glow { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+.hero-grid {
+  align-items: stretch;
+  grid-template-columns: [full-start] minmax(var(--gutter), 1fr) [content-start] minmax(0, calc(var(--container) * .59)) [split] minmax(0, calc(var(--container) * .41)) [content-end] minmax(var(--gutter), 1fr) [full-end];
+}
+.hero-copy { position: relative; grid-row: 1; grid-column: split / content-end; padding: 6.75rem 0 17.25rem clamp(1.75rem, 4vw, 3.75rem); }
+.hero-copy .season-greeting { top: 3.5rem; left: clamp(1.75rem, 4vw, 3.75rem); right: 0; }
+.hero-copy .season-greeting::before { width: 15px; height: 15px; background: var(--star) center / contain no-repeat; }
+.hero-copy .season-greeting::after { flex: 1; }
+.hero h1 { line-height: 1.02; letter-spacing: -.01em; font-weight: 700; }
+.hero-slogan { margin-top: 1rem; color: var(--candle); font-weight: 500; }
+.hero-rotator { margin-top: 1.25rem; padding-top: 1.25rem; }
+.hero-photo {
+  grid-row: 1; grid-column: full-start / split; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center;
+  padding: 3.25rem calc(26px + clamp(1rem, 3vw, 2.5rem)) 7.5rem var(--bleed);
+  background:
+    url("christmas/drift.svg") 0 calc(100% + 1px) / 1500px 112px repeat-x,
+    url("christmas/pines.svg") 0 calc(100% - 34px) / 210px 280px no-repeat,
+    linear-gradient(90deg, #CDBB98, #F3E9D6 30%, #F3E9D6 72%, #BBA67F) 100% 0 / 26px 100% no-repeat,
+    linear-gradient(rgba(5, 15, 24, .62), transparent 150px),
+    radial-gradient(ellipse 58% 52% at 56% 48%, rgba(255, 176, 84, .5), transparent 72%),
+    linear-gradient(90deg, rgba(5, 15, 24, .5), transparent 34%),
+    repeating-linear-gradient(#7F2030 0, #741B2B 21px, #4A0D1A 22px, #4A0D1A 23px, #8F2A3B 24px);
+  
+}
+.hero-photo::before, .hero-photo::after { content: ""; width: 100%; background: url("christmas/fanlight.svg") 50% 100% / 100% 100% no-repeat; }
+.hero-photo::before { aspect-ratio: 640 / 209; }
+.hero-photo picture { width: 100%; padding: 0 4.375% 9px; margin-top: -1px; background: linear-gradient(90deg, #F3E9D6, #F3E9D6 97%, #D8C7A8); }
+.hero-photo img { aspect-ratio: 3 / 2; object-position: 50% 50%; border-radius: 0; box-shadow: 0 0 0 2px #B9A27C, 0 0 0 5px #FFFAEE; }
+.hero-photo::after { order: 1; width: 112.5%; margin-top: -4px; aspect-ratio: 720 / 76; background-image: url("christmas/sill.svg"); }
+.hero-photo figcaption { position: static; order: 2; max-width: 34rem; margin-top: .25rem; padding: 0; background: none; color: #FFF1DA; font: italic 500 1rem/1.45 var(--font-display); text-align: center; }
+
+/* facts on the snow in front of the house */
+.hero > .container { position: relative; }
+.hero > .container::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--paper); }
+.facts-strip { margin-top: 0; padding: .5rem 0 1rem; border: 0; }
+.facts-strip > div, .facts-strip > div + div { position: relative; padding: 1rem 1.5rem; border: 0; text-align: center; }
+.facts-strip > div + div::before { content: ""; position: absolute; left: -8px; top: 50%; width: 15px; height: 15px; margin-top: -8px; background: var(--star) center / contain no-repeat; }
+.facts-strip dt { font: italic 600 1rem/1.35 var(--font-display); }
+.facts-strip dd { font-size: 1.1875rem; font-weight: 600; }
+
+@media (max-width: 1100px) and (min-width: 900px) {
+  .hero-copy { padding-top: 6.5rem; }
+  .hero-photo { align-content: center; padding-right: 46px; }
+}
+@media (max-width: 899px) {
+  .hero-grid { grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, var(--container)) minmax(var(--gutter), 1fr); }
+  .hero-copy { grid-column: 1 / -1; padding: 5.75rem var(--gutter) 200px; background: url("christmas/lights-1.svg") -1290px 100% / auto 230px repeat-x, url("christmas/village.svg") -1290px 100% / auto 230px repeat-x; }
+  .hero-copy .season-greeting { top: 3rem; left: var(--gutter); right: var(--gutter); }
+  .hero-photo { grid-row: 2; grid-column: 1 / -1; padding: 2.75rem clamp(1.5rem, 7vw, 5rem) 6.25rem;
+    background:
+      url("christmas/drift.svg") 0 calc(100% + 1px) / 1100px 82px repeat-x,
+      linear-gradient(#FFFFFF, #C9DCE4 12px, #F3E9D6 12px, #D8C7A8 22px, rgba(5, 15, 24, .5) 22px, transparent 90px),
+      radial-gradient(ellipse 70% 50% at 50% 48%, rgba(255, 176, 84, .5), transparent 74%),
+      repeating-linear-gradient(#7F2030 0, #741B2B 21px, #4A0D1A 22px, #4A0D1A 23px, #8F2A3B 24px); }
+  .hero-photo::after { width: 110%; }
+  .is-ground .s1, .is-ground .s2, .is-ground .s3, .is-ground .s4, .is-ground .s8 { display: none; }
+  .hero .is-hero .s2 { right: 34px; top: 158px; width: 50px; height: 50px; }
+  .facts-strip { row-gap: .5rem; }
+  .facts-strip > div:nth-child(n+3) { border: 0; }
+  .facts-strip > div:nth-child(3)::before { display: none; }
+}
+@media (max-width: 420px) { .facts-strip > div, .facts-strip > div + div, .facts-strip > div:nth-child(3) { padding: .75rem .75rem; } .facts-strip > div + div::before { display: none; } .facts-strip dd { font-size: 1.0625rem; } }
+
+/* ---------- inner pages: the village under the same sky, words in the middle ---------- */
+.page-hero { padding: 7.25rem 0 18.25rem; border: 0; background: var(--night); text-align: center; }
+.page-hero-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1.75rem; }
+.page-hero-grid > div:first-child { position: static; max-width: 50rem; }
+.page-hero .season-greeting { top: 4.25rem; left: var(--gutter); right: var(--gutter); justify-content: center; }
+.page-hero .season-greeting::before, .page-hero .season-greeting::after { flex: 0 1 7rem; min-width: 0; }
+@media (max-width: 400px) { .season-greeting { gap: .5rem; } }
+@media (max-width: 340px) { .page-hero .season-greeting::before, .page-hero .season-greeting::after { display: none; } }
+.page-hero .eyebrow { justify-content: center; margin-bottom: .75rem; }
+.page-hero h1 { max-width: none; font-weight: 700; }
+.page-hero .lead { margin: 1.125rem auto 0; }
+.page-hero-aside { flex-flow: row wrap; justify-content: center; align-items: center; gap: .5rem 2rem; padding: 0; border: 0; }
+.is-hero .s5, .is-hero .s6, .is-hero .s7 { display: none; }
+/* one village, five views of it: --vh how near we stand, --vx where we look */
+.page-hero .is-hero { --vh: 310px; --vx: 170px; }
+.page-hero .is-hero .s1 { background: radial-gradient(70rem 15rem at 50% 100%, rgba(232, 164, 116, .5), transparent 72%); }
+.page-hero .s5, .page-hero .s6, .page-hero .s7 { display: block; inset: auto 0 36px; height: var(--vh); background: url("christmas/village.svg") calc(50% + var(--vx)) 100% / auto var(--vh) repeat-x; }
+.page-hero .s6 { background-image: url("christmas/lights-1.svg"); animation: xmas-glow 5s ease-in-out infinite; }
+.page-hero .s7 { background-image: url("christmas/lights-2.svg"); animation: xmas-glow 6.5s ease-in-out -2.4s infinite; }
+.page-hero .s8 { inset: auto 0 -1px; height: 96px; background: url("christmas/drift.svg") 0 100% / 1280px 96px repeat-x; }
+/* about: close to the reading house, moon on the left */
+.page-about .is-hero { --vh: 390px; --vx: 520px; }
+.page-about .is-hero .s2, .page-news .is-hero .s2 { right: auto; left: 8%; }
+/* admissions: the village seen from the edge of the wood */
+.page-admissions .is-hero { --vh: 215px; --vx: 0px; }
+.page-admissions .is-hero .s4, .page-admissions .is-hero .s2 { display: block; inset: auto auto 40px 0; width: 330px; height: 440px; border-radius: 0; box-shadow: none; background: url("christmas/pines.svg") 0 100% / contain no-repeat; }
+.page-admissions .is-hero .s2 { left: auto; right: 0; transform: scaleX(-1); }
+/* news: the clock tower in the middle; contact: down among the cottages */
+.page-about .page-hero, .page-news .page-hero, .page-contact .page-hero { padding-bottom: 20rem; }
+.page-news .is-hero { --vx: -150px; }
+.page-contact .is-hero { --vh: 370px; --vx: -640px; }
+@media (max-width: 1180px) { .page-admissions .is-hero .s4, .page-admissions .is-hero .s2 { width: 210px; height: 280px; } }
+@media (max-width: 1100px) { .page-hero .is-hero .s2 { display: none; } }
+@media (max-width: 760px) {
+  .page-hero { padding: 6.25rem 0 12.5rem; }
+  .page-about .page-hero, .page-news .page-hero, .page-contact .page-hero { padding-bottom: 13.75rem; }
+  .page-hero .is-hero { --vh: 230px; --vx: 90px; }
+  .page-about .is-hero { --vh: 215px; --vx: 40px; }
+  .page-news .is-hero { --vh: 215px; --vx: -104px; }
+  .page-contact .is-hero { --vh: 270px; --vx: -375px; }
+  .page-admissions .is-hero { --vh: 165px; --vx: 0px; }
+  .page-admissions .is-hero .s4, .page-admissions .is-hero .s2 { bottom: 24px; width: 112px; height: 150px; }
+  .page-hero .season-greeting { top: 3.125rem; }
+  .page-hero .s5, .page-hero .s6, .page-hero .s7 { bottom: 26px; }
+  .page-hero .s8 { height: 68px; background-size: 900px 68px; }
+}
+
+/* ---------- section headings: centred, like a card ---------- */
+.section-head { max-width: 50rem; margin-inline: auto; text-align: center; }
+.section-head .eyebrow { justify-content: center; margin-bottom: .75rem; }
+.section-head .lead { margin-inline: auto; }
+.section-head-row { flex-direction: column; align-items: center; justify-content: center; }
+.section-head-row .section-head { width: 100%; }
+.section-flush-top { padding-top: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+
+/* knitted bands: wool texture, a Fair Isle border on top, a cast-off edge below */
+.band-2 {
+  position: relative; padding-top: calc(var(--space-section) + 40px); padding-bottom: calc(var(--space-section) + 12px);
+  background: var(--paper-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath fill='%23D3E2E6' d='M0 0l6 5v7L0 7zM12 0L6 5v7l6-5z' opacity='.5'/%3E%3Cpath fill='none' stroke='%23C2D5DB' stroke-width='.7' d='M0 0l6 5 6-5M6 5v7' opacity='.6'/%3E%3C/svg%3E");
+}
+.band-2::before, .band-2::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 81px; background: url("christmas/hem.svg") 50% 0 / 108px 81px repeat-x; box-shadow: 0 5px 10px -6px rgba(11, 31, 41, .45); }
+.band-2::after { top: auto; bottom: 0; height: 18px; background-position: 50% 100%; box-shadow: none; }
+@media (max-width: 640px) { .band-2::before { height: 63px; background-size: 84px 63px; } }
+
+/* welcome text: one centred column */
+#intro .split { display: block; max-width: 54rem; text-align: center; }
+#intro .eyebrow { justify-content: center; margin-bottom: .75rem; }
+#intro h2::after { content: ""; display: block; width: 180px; height: 34px; margin: 1.25rem auto 1.5rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 34' fill='none' stroke-linecap='round'%3E%3Cg stroke='%231C5548' stroke-width='2'%3E%3Cg id='b'%3E%3Cpath d='M82 18Q50 26 14 14'/%3E%3Cpath stroke-width='1.7' d='M74 19l-9-9M74 19l-12 7M64 21l-9-11M64 21l-12 8M53 21l-9-11M53 21l-12 7M42 20l-9-11M42 20l-12 5M31 18l-9-9M31 18l-12 3'/%3E%3C/g%3E%3Cuse href='%23b' transform='matrix(-1 0 0 1 180 0)'/%3E%3C/g%3E%3Cg fill='%2396192F'%3E%3Ccircle cx='85' cy='14' r='4.5'/%3E%3Ccircle cx='95' cy='14' r='4.5'/%3E%3Ccircle cx='90' cy='22' r='4.5'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+.prose .big { font-weight: 500; line-height: 1.5; letter-spacing: 0; }
+#intro .prose p { max-width: none; }
+
+/* ---------- six programmes: an advent calendar ---------- */
+.prog-index { border: 0; }
+.prog-index:not(.prog-index-plain) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.prog-index li { border: 0; }
+.prog-index:not(.prog-index-plain) li { display: grid; perspective: 1100px; border-radius: 4px; background: var(--star) 82% 50% / 46px no-repeat, radial-gradient(circle at 82% 50%, #FFF6D8, #FFD27C 45%, #E39A3C); box-shadow: 0 12px 24px -16px rgba(11, 31, 41, .6); }
+.prog-index:not(.prog-index-plain) a {
+  --door: #FFFFFF; --edge: rgba(150, 25, 47, .35);
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .375rem; min-height: 17.25rem; padding: 1.75rem 2rem 1.5rem;
+  border-radius: 4px; background: var(--door); color: var(--ink); transform-origin: 0 50%;
+  outline: 1.5px dashed var(--edge); outline-offset: -11px;
+  transition: transform 420ms var(--ease);
+}
+.prog-index:not(.prog-index-plain) a::before { content: counter(prog); margin-bottom: auto; padding-bottom: .75rem; font: 600 4.25rem/1 var(--font-display); }
+.prog-index:not(.prog-index-plain) a::after { content: ""; position: absolute; right: 24px; top: 50%; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF0C2, #DDAE52 50%, #8F6420); box-shadow: 0 2px 3px rgba(0, 0, 0, .3); }
+.prog-index:not(.prog-index-plain) strong { max-width: 88%; line-height: 1.25; }
+.prog-index a[href$="p-talk"] strong:lang(vi) { max-width: max(6.2em, (100% - 9.5em) * 999) !important; } /* one line if it fits, otherwise a break after the dot */
+.prog-index:not(.prog-index-plain) .tagline { padding-right: 2rem; }
+.prog-index:not(.prog-index-plain) .arrow { position: absolute; right: 24px; bottom: 1.5rem; }
+.prog-index:not(.prog-index-plain) li:nth-child(6n+1) a, .prog-index:not(.prog-index-plain) li:nth-child(6n+5) a { --door: linear-gradient(135deg, #A31E36, #7E1428); --edge: rgba(255, 217, 138, .6); }
+.prog-index:not(.prog-index-plain) li:nth-child(6n+3) a, .prog-index:not(.prog-index-plain) li:nth-child(6n+4) a { --door: linear-gradient(135deg, #1B5447, #0E3A33); --edge: rgba(255, 217, 138, .55); }
+.prog-index:not(.prog-index-plain) li:nth-child(6n+1) a, .prog-index:not(.prog-index-plain) li:nth-child(6n+3) a, .prog-index:not(.prog-index-plain) li:nth-child(6n+4) a, .prog-index:not(.prog-index-plain) li:nth-child(6n+5) a { --ink: #FFF8EA; --muted: #F0E4D4; --leaf: #FFD98A; --sun-text: #FFD98A; --focus: #FFE09A; }
+@media (hover: hover) { .prog-index:not(.prog-index-plain) a:hover { padding-inline: 2rem; background: var(--door); transform: rotateY(-20deg); } }
+.prog-index:not(.prog-index-plain) a:focus-visible { outline: 3px solid var(--focus); outline-offset: -9px; }
+@media (max-width: 960px) { .prog-index:not(.prog-index-plain) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 960px) and (min-width: 561px) { /* two columns: a checkerboard of the same three colours */
+  .prog-index:not(.prog-index-plain) a { min-height: 13.5rem; }
+}
+@media (max-width: 560px) {
+  .prog-index:not(.prog-index-plain) { grid-template-columns: 1fr; gap: .875rem; }
+  .prog-index:not(.prog-index-plain) a, .prog-index:not(.prog-index-plain) a:hover { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); align-items: center; gap: .125rem .75rem; min-height: 0; padding: 1.5rem 3.25rem 1.5rem 1.5rem; }
+  .prog-index:not(.prog-index-plain) a::before { grid-row: 1 / span 2; margin: 0; padding: 0; font-size: 3rem; }
+  .prog-index:not(.prog-index-plain) strong { grid-column: 2; max-width: none; }
+  .prog-index:not(.prog-index-plain) .tagline { grid-column: 2; padding: 0; }
+  .prog-index:not(.prog-index-plain) .arrow { display: none; }
+}
+
+/* ---------- gift tags on their side: parent features, teacher list ---------- */
+.feature-list { display: grid; gap: 1rem; border: 0; filter: drop-shadow(0 0 .6px #7F99A1) drop-shadow(0 9px 12px rgba(11, 31, 41, .13)); }
+.feature-list li, .prog-index-plain a {
+  border: 0; padding: 1.375rem 1.5rem 1.375rem 4rem;
+  background: linear-gradient(var(--tag, var(--cran)), var(--tag, var(--cran))) 100% 0 / 6px 100% no-repeat, radial-gradient(circle at 30px 50%, transparent 7px, var(--gold) 7.5px 10px, #FFFFFF 10.5px);
+  clip-path: polygon(26px 0, 100% 0, 100% 100%, 26px 100%, 0 calc(100% - 26px), 0 26px);
+}
+.feature-list li:nth-child(2), .prog-index-plain li:nth-child(2) a { --tag: var(--pine-2); }
+.feature-list li:nth-child(3), .prog-index-plain li:nth-child(3) a { --tag: var(--gold); }
+.prog-index-plain { display: grid; gap: 1rem; filter: drop-shadow(0 0 .6px #7F99A1) drop-shadow(0 9px 12px rgba(11, 31, 41, .13)); }
+.prog-index.prog-index-plain a { --ink: #14272F; --muted: #4C6068; --leaf: #96192F; --focus: #0B6B58; color: var(--ink); }
+.prog-index.prog-index-plain a:hover { padding-inline: 4rem 1.5rem; background-color: transparent; background-image: linear-gradient(var(--tag, var(--cran)), var(--tag, var(--cran))), radial-gradient(circle at 30px 50%, transparent 7px, var(--gold) 7.5px 10px, #FDF3EC 10.5px); }
+.prog-index.prog-index-plain a:focus-visible { outline-offset: -6px; }
+
+@media (max-width: 560px) { .feature-list li, .prog-index-plain a, .prog-index.prog-index-plain a:hover { padding: 1.25rem 1.375rem 1.25rem 3rem; } .feature-list li { grid-template-columns: 40px minmax(0, 1fr); column-gap: .875rem; } .feature-list .ico { width: 40px; height: 40px; padding: 9px; } }
+
+/* ---------- approach: four lit windows in the evening ---------- */
+.band-dark { background: linear-gradient(var(--night) 50%, var(--paper) 50%); padding-top: calc(var(--space-section) + 30px); padding-bottom: calc(var(--space-section) + 100px); }
+.is-band .s7 { inset: auto 0 -1px; height: 112px; background: url("christmas/drift.svg") 0 100% / 1500px 112px repeat-x; }
+.is-band .s8, .is-footer .s8 { inset: -1px 0 auto; height: 74px; background: url("christmas/eaves.svg") 0 0 / 1060px 74px repeat-x; }
+.is-band .s5, .is-band .s6 { inset: auto auto 40px max(-70px, calc(50vw - 860px)); width: 270px; height: 360px; background: url("christmas/pines.svg") 0 100% / contain no-repeat; }
+.is-band .s6 { left: auto; right: max(-70px, calc(50vw - 860px)); transform: scaleX(-1); }
+.principles { gap: 1.75rem; padding: 0 .5rem; border: 0; }
+.principles li, .principles li + li {
+  --ink: #14272F; --on-dark: #14272F; --on-dark-muted: #46351F;
+  position: relative; margin: 0; padding: 2.75rem 1.375rem 2.25rem; border: 8px solid #F3E9D6; border-radius: 12rem 12rem 4px 4px;
+  background: linear-gradient(90deg, transparent calc(50% - 3px), rgba(243, 233, 214, .85) 0 calc(50% + 3px), transparent 0) 0 0 / 100% 5.5rem no-repeat, radial-gradient(ellipse 90% 60% at 50% 30%, #FFF7DC, #FFE5AA 60%, #FBCB78);
+  box-shadow: 0 0 0 1px #A88F64, 0 0 60px rgba(255, 186, 90, .34); text-align: center;
+}
+.principles li::after { content: ""; position: absolute; left: -22px; right: -22px; bottom: -20px; aspect-ratio: 720 / 76; background: url("christmas/sill.svg") center / 100% 100% no-repeat; }
+.principles .num { width: 4.75rem; margin: 0 auto 1.75rem; border-radius: 50%; background: #F3E9D6; box-shadow: 0 0 0 1px #A88F64; font: 700 1.75rem/4.75rem var(--font-display); letter-spacing: 0; color: var(--cran); }
+.principles h3 { font-size: 1.25rem; }
+.principles p { font-size: .9688rem; }
+@media (max-width: 1240px) { .is-band .s5, .is-band .s6 { display: none; } }
+@media (max-width: 1023px) { .principles { gap: 3rem 1.75rem; } .principles li:nth-child(n+3) { margin: 0; border-top: 8px solid #F3E9D6; padding-left: 1.375rem; } }
+@media (max-width: 1023px) and (min-width: 601px) { .principles li, .principles li + li { padding-top: 3.5rem; } }
+@media (max-width: 600px) {
+  .principles { gap: 2.25rem; }
+  .principles li, .principles li + li, .principles li:nth-child(n+3) { display: block; padding: 2.25rem 1.375rem 1.75rem; border: 7px solid #F3E9D6; border-radius: 50% 50% 4px 4px / 5.5rem 5.5rem 4px 4px; }
+  .principles .num { margin: 0 auto 1rem; width: 4rem; font: 700 1.5rem/4rem var(--font-display); }
+}
+
+/* ---------- photos: Christmas cards pegged on a line ---------- */
+.gallery { row-gap: 4.5rem; }
+.photo { position: relative; padding: 14px 14px 18px; background: #FFF; box-shadow: 0 0 0 1px #D5E0E2, inset 0 0 0 6px #FFF, inset 0 0 0 7px rgba(201, 154, 63, .55), 0 18px 34px -22px rgba(11, 31, 41, .7); }
+.photo img { border-radius: 0; }
+.photo figcaption { margin-top: 1rem; padding: 0 .75rem; text-align: center; }
+.photo figcaption strong { font-size: 1.25rem; }
+.photo.g-main { padding: 20px 20px 22px; }
+.gallery > .photo:not(.g-main) { padding-top: 34px; rotate: -.7deg; }
+.gallery > .photo:not(.g-main) + .photo { rotate: .7deg; }
+.gallery > .photo:not(.g-main)::before { content: ""; position: absolute; left: calc(clamp(1.25rem, 2.5vw, 2rem) * -.55); right: calc(clamp(1.25rem, 2.5vw, 2rem) * -.55); top: -22px; height: 48px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 48'%3E%3Cpath fill='%23B98A5A' d='M3 2q5-3 10 0l-1 44q-4 2-8 0z'/%3E%3Cpath fill='%238A6038' d='M8 1q3 0 5 1l-1 44q-2 1-4 1z'/%3E%3Cpath stroke='%23E8EEF0' stroke-width='2' d='M2 21h12'/%3E%3C/svg%3E") 50% 0 / 16px 48px no-repeat, linear-gradient(#A98B63, #A98B63) 0 20px / 100% 2px no-repeat; }
+.split .photo.ratio-4-5 img { aspect-ratio: 4 / 3; }
+@media (max-width: 640px) { .photo.g-main { padding: 14px 14px 18px; } .gallery > .photo:not(.g-main) { rotate: none !important; } }
+
+/* a photo still to come: a window onto the village */
+.ph { position: relative; padding: 14px 14px 18px; background: #FFF; box-shadow: 0 0 0 1px #D5E0E2, inset 0 0 0 6px #FFF, inset 0 0 0 7px rgba(201, 154, 63, .55), 0 18px 34px -22px rgba(11, 31, 41, .7); }
+.ph-box { border-radius: 0; align-content: start; padding-top: clamp(1.25rem, 3vw, 2.75rem); background: url("christmas/lights-1.svg") 34% 100% / auto 50% repeat-x, url("christmas/village.svg") 34% 100% / auto 50% repeat-x, var(--stars), linear-gradient(#0D2630, #2A5C5A); }
+.ph-box img { width: 76px; height: 76px; padding: 9px; border-radius: 50%; background: #FFF8EA; box-shadow: 0 0 0 2px var(--gold); }
+/* front of the centre: an arched window; the logo is the moon over the reading house */
+.ratio-4-5 .ph-box { align-content: end; gap: 1.25rem; padding-bottom: 62%; border: 8px solid #F3E9D6; border-radius: 50% 50% 0 0 / 40% 40% 0 0; box-shadow: 0 0 0 1px #A88F64;
+  background: url("christmas/drift.svg") 30% 100% / 760px 56px repeat-x, url("christmas/lights-1.svg") 48.4% calc(100% - 14px) / auto 52% repeat-x, url("christmas/village.svg") 48.4% calc(100% - 14px) / auto 52% repeat-x, var(--stars) 80px -40px, linear-gradient(#0B1F29, #1F4F54 60%, #4C7A7B); }
+.ratio-4-5 .ph-box img { width: 104px; height: 104px; padding: 13px; box-shadow: 0 0 0 2px var(--gold), 0 0 0 18px rgba(255, 240, 200, .08), 0 0 80px 30px rgba(255, 232, 170, .2); }
+.ratio-4-5 .ph-box span { font-size: 1rem; }
+
+.gallery > .ph { display: grid; }
+.gallery > .ph .ph-box { height: 100%; min-height: 15rem; aspect-ratio: auto; }
+#story .split { align-items: start; }
+
+/* games: two wrapped parcels */
+.games-title { text-align: center; font-size: clamp(1.5rem, 1.3rem + .8vw, 2rem); }
+.play-card { --ink: #FFF8EA; --muted: #F3E3D6; --leaf: #FFD98A; --focus: #0B6B58; --wrap: #8B172C; --wrap-2: #7A1226; min-height: 140px; border: 0; border-radius: 4px; box-shadow: 0 14px 26px -16px rgba(11, 31, 41, .75);
+  background: linear-gradient(90deg, #A97B2B, #E7C274 22%, #D3A54B 78%, #97691F) 51px 0 / 18px 100% no-repeat, repeating-linear-gradient(135deg, var(--wrap) 0 16px, var(--wrap-2) 16px 32px); }
+.play-card + .play-card { --wrap: #17493E; --wrap-2: #113C33; }
+.play-card .game-ico { width: 64px; height: 64px; background: #FFF8EA; stroke: #96192F; box-shadow: 0 0 0 2px var(--gold), 0 3px 8px rgba(0, 0, 0, .35); }
+@media (max-width: 700px) { .play-card { background-position: 37px 0, 0 0; } .play-card .game-ico { width: 52px; height: 52px; } }
+
+/* ---------- steps: ornaments on one garland ---------- */
+.steps { position: relative; padding-top: 24px; gap: 2rem 1.5rem; }
+.steps::before { content: ""; position: absolute; left: -12px; right: -12px; top: 0; height: 46px; -webkit-mask: linear-gradient(90deg, transparent, #000 40px calc(100% - 40px), transparent); mask: linear-gradient(90deg, transparent, #000 40px calc(100% - 40px), transparent); background: url("christmas/garland.svg") 50% 0 / 360px 46px repeat-x; }
+.step { --drop: 34px; text-align: center; padding-top: var(--drop); }
+.step:nth-child(even) { --drop: 74px; }
+.step-num, .step:last-child .step-num, .step:nth-child(3) .step-num {
+  --ball: #B92A44; --ball-2: #7A1226; --ball-3: #4B0815;
+  width: 104px; height: 104px; margin: 0 auto; padding: 0; border: 0; border-radius: 50%;
+  background: radial-gradient(circle at 27% 21%, rgba(255, 255, 255, .8), rgba(255, 255, 255, 0) 12%), radial-gradient(circle at 40% 34%, var(--ball), var(--ball-2) 62%, var(--ball-3));
+  box-shadow: inset 0 -6px 14px rgba(0, 0, 0, .28), 0 16px 20px -14px rgba(11, 31, 41, .65);
+  color: #FFF8EA; font: 700 2.75rem/104px var(--font-display); letter-spacing: 0; text-align: center;
+  transform-origin: 50% calc(var(--drop) * -1); animation: xmas-sway 6s ease-in-out infinite alternate;
+}
+.step:nth-child(2) .step-num, .step:nth-child(5) .step-num { --ball: #2B7463; --ball-2: #124237; --ball-3: #08251F; animation-delay: -2s; }
+.step:nth-child(3) .step-num { --ball: #F3D48F; --ball-2: #D0A048; --ball-3: #8F6420; color: #3A2508; animation-delay: -4s; }
+.step:nth-child(4) .step-num { animation-delay: -5s; }
+.step-num::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1.5px; height: calc(var(--drop) - 2px); background: var(--gold); }
+.step-num::after { left: 50%; bottom: auto; top: -9px; width: 26px; height: 13px; margin-left: -13px; border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, #8F6420, #F3D48F 40%, #C99A3F 70%, #7F5718); }
+@keyframes xmas-sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+.step p { margin-inline: auto; }
+@media (max-width: 1023px) and (min-width: 701px) { .steps { row-gap: 1rem; } .step:nth-child(n+4) { --drop: 30px; } .step:nth-child(n+4) .step-num::before { height: 20px; } }
+@media (max-width: 700px) {
+  .steps { padding-top: 44px; gap: 0; }
+  .step, .step:nth-child(even) { --drop: 0px; grid-template-columns: 72px minmax(0, 1fr); padding-bottom: 2.25rem; text-align: left; align-items: start; }
+  .step::before { left: 35px; top: -14px; bottom: 0; width: 2px; background: var(--gold); }
+  .step:last-child::before { display: block; bottom: auto; height: 30px; }
+  .step-num, .step:last-child .step-num, .step:nth-child(3) .step-num { grid-row: span 2; width: 72px; height: 72px; font: 700 1.875rem/72px var(--font-display); animation: none; }
+  .step-num::before { display: none; }
+  .step-num::after { display: block; }
+  .step h3 { margin-top: .75rem; }
+  .steps:not(.steps-full) .step h3 { margin-top: 1.375rem; }
+}
+
+/* ---------- events: leaves of a tear-off calendar ---------- */
+.event-list { display: grid; gap: 1rem; border: 0; }
+.event-list[hidden] { display: none; }
+.event-card { grid-template-columns: 6rem minmax(0, 1fr); align-items: center; padding: 1.25rem 1.5rem 1.25rem 1.25rem; border: 1px solid var(--line); border-radius: var(--r); background: #FFF; box-shadow: 0 14px 24px -20px rgba(11, 31, 41, .7); }
+.event-date { overflow: hidden; border: 1px solid #D9C9A6; border-radius: 6px; background: #FFFDF7; text-align: center; box-shadow: 0 3px 0 -1px #FFF, 0 4px 0 -1px #D9C9A6; }
+.event-month { order: -1; margin: 0; padding: .75rem .25rem .4rem; background: radial-gradient(circle at 26% 7px, #FFF8EA 2.5px, transparent 3px), radial-gradient(circle at 74% 7px, #FFF8EA 2.5px, transparent 3px), var(--cran); color: #FFF8EA; }
+.event-day { padding: .35rem 0 .6rem; font: 700 2.875rem/1 var(--font-display); letter-spacing: 0; }
+.event-tags span { border-radius: 4px; }
+.event-list.is-past .event-card { opacity: 1; --ink: #4C6068; --text: #4C6068; background: #EDF3F4; box-shadow: none; }
+.is-past .event-date { background: #F7FAFA; border-color: #B9CACE; box-shadow: none; }
+.is-past .event-month { background-color: #566B73; }
+.events-empty { grid-template-columns: 112px minmax(0, 1fr); gap: 1.75rem; align-items: center; border: 1px solid var(--gold); box-shadow: inset 0 0 0 5px #FFF, inset 0 0 0 6px rgba(201, 154, 63, .4); }
+.events-empty > img { width: 112px; height: 112px; padding: 20px 18px 24px; border-radius: 50%; background: radial-gradient(circle at 32% 24%, #FFF, transparent 26%), radial-gradient(circle at 28% 40%, #FFF 2px, transparent 2.5px), radial-gradient(circle at 70% 22%, #FFF 2.5px, transparent 3px), radial-gradient(circle at 80% 52%, #FFF 2px, transparent 2.5px), linear-gradient(#CFE2E9 74%, #FFF 74.5%); box-shadow: 0 0 0 3px #9DBECB, 0 12px 0 -4px var(--cran), 0 15px 0 -4px var(--gold); }
+@media (max-width: 560px) { .event-card { grid-template-columns: 4.75rem minmax(0, 1fr); gap: 1rem; padding: 1rem; align-items: start; } .event-day { font-size: 2.125rem; } .events-empty { grid-template-columns: 1fr; gap: 2rem; } }
+
+/* ---------- fees: gift tags with a ribbon ---------- */
+.fee-gate { --ink: #FFF8EA; --muted: #D3E0DA; --focus: #FFE09A; border: 0; border-radius: 4px; background: linear-gradient(100deg, #1B5447, #0E3A33); box-shadow: inset 0 0 0 6px #14463C, inset 0 0 0 7px rgba(255, 217, 138, .6); padding: 1.75rem 2rem; }
+.fee-gate-ico { width: 52px; height: 52px; padding: 13px; background: var(--candle); stroke: #14272F; }
+.programme-grid { gap: 4rem 1.75rem; padding-top: 2.5rem; }
+.programme { --rib: #96192F; position: relative; isolation: isolate; padding: 4.75rem clamp(1.5rem, 1.2rem + 1vw, 2rem) 2rem; border: 0; border-radius: 0; background: none; filter: drop-shadow(0 0 .6px #6E858D) drop-shadow(0 14px 16px rgba(11, 31, 41, .14)); scroll-margin-top: calc(var(--header-h) + 5rem); }
+.programme::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 34px, transparent 9px, var(--gold) 9.5px 13px, transparent 13.5px), linear-gradient(var(--rib), var(--rib)) 0 100% / 100% 8px no-repeat, #FFF; -webkit-mask: radial-gradient(circle at 50% 34px, transparent 9px, #000 9.5px); mask: radial-gradient(circle at 50% 34px, transparent 9px, #000 9.5px); clip-path: polygon(46px 0, calc(100% - 46px) 0, 100% 46px, 100% 100%, 0 100%, 0 46px); }
+.programme::before { content: ""; position: absolute; left: 50%; top: -48px; width: 72px; height: 86px; margin-left: -36px; background: var(--rib); 
+  --loop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 86' fill='none' stroke='%23000' stroke-width='7'%3E%3Cpath d='M35 82C33 60 14 46 20 22c4-15 28-16 32 0 6 24-13 38-15 60'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--loop); mask: var(--loop); }
+.programme:nth-child(3n+2) { --rib: #1C5548; }
+.programme:nth-child(3n) { --rib: #B4842E; }
+.programme-head { padding-bottom: 1.125rem; border-bottom: 3px double var(--rib); text-align: center; }
+.programme-head .tag { justify-content: center; }
+.programme-head .tag::before { display: none; }
+.fee-list li { border-bottom: 1px dashed #B9CACE; }
+
+/* ---------- questions: one centred column of folded notes ---------- */
+.faq-grid { display: block; max-width: 52rem; }
+.faq-aside { position: static; margin-bottom: 2.5rem; text-align: center; }
+.faq-aside .eyebrow { justify-content: center; margin-bottom: .75rem; }
+.faq-list { display: grid; gap: .75rem; border: 0; }
+.faq-list details { border: 1px solid var(--line); border-radius: var(--r); background: linear-gradient(var(--cran), var(--cran)) 0 0 / 5px 100% no-repeat #FFF; overflow: hidden; }
+.faq-list details:nth-child(even) { background-image: linear-gradient(var(--pine-2), var(--pine-2)); }
+.faq-list details[open] { border-color: var(--gold); }
+.faq-list summary { padding: 1.25rem 4.25rem 1.25rem 1.75rem; font-weight: 600; background: radial-gradient(circle at calc(100% - 34px) 50%, #F6E4E3 16px, transparent 16.5px); }
+.faq-list summary::before, .faq-list summary::after { right: 27px; width: 14px; }
+.faq-list summary:focus-visible { outline-offset: -4px; }
+.faq-list details p { padding: 0 2rem 1.5rem 1.75rem; }
+@media (max-width: 560px) { .faq-list summary { padding: 1.125rem 3.75rem 1.125rem 1.375rem; } .faq-list summary::before, .faq-list summary::after { right: 27px; } .faq-list details p { padding: 0 1.375rem 1.25rem; } }
+
+/* ---------- about, admissions ---------- */
+.fact-list { border-top: 3px double var(--cran); }
+.fact-list > div { border-bottom: 1px dashed #B0C3C8; }
+.fact-title, .who-prefix { font: italic 600 1.25rem/1.35 var(--font-display); color: var(--sun-text); }
+.who-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; border: 0; margin-top: 1.25rem; }
+.who-list li { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .875rem; padding: 1.75rem 1rem 1.5rem; border: 1px solid var(--line); border-radius: 50% 50% 5px 5px / 4rem 4rem 5px 5px; background: #FFF; text-align: center; font-size: clamp(1.125rem, 1rem + .6vw, 1.4375rem); font-weight: 600; box-shadow: inset 0 0 0 5px #FFF, inset 0 0 0 6px rgba(201, 154, 63, .5), 0 14px 24px -20px rgba(11, 31, 41, .7); }
+.who-list li { text-wrap: balance; }
+@media (max-width: 359px) { .who-list li { padding-inline: .375rem; font-size: 1rem; } }
+.who-num { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #B92A44, #96192F 55%, #5E0D1E); color: #FFF8EA; font-weight: 700; }
+.who-list li:nth-child(2) .who-num, .who-list li:nth-child(3) .who-num { background: radial-gradient(circle at 34% 28%, #2B7463, #1C5548 55%, #0A2C25); }
+.pull-quote p::before, .pull-quote p::after { color: var(--gold); }
+.section-tight .pull-quote::before { content: ""; display: block; width: 260px; max-width: 70%; height: 48px; margin: 0 auto 1.25rem; background: url("christmas/garland.svg") 50% 0 / auto 100% repeat-x; -webkit-mask: linear-gradient(90deg, transparent, #000 25% 75%, transparent); mask: linear-gradient(90deg, transparent, #000 25% 75%, transparent); }
+.section-tight.band-2 { padding-top: calc(clamp(3.5rem, 2.5rem + 4vw, 6rem) + 60px); }
+.section-tight .pull-quote p { font-weight: 500; }
+
+/* ---------- contact: a night window beside a letter ---------- */
+.contact-aside { padding: 5rem clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem) 13rem; border: 8px solid #F3E9D6; border-radius: 50% 50% 5px 5px / 6.5rem 6.5rem 5px 5px; text-align: center;
+  background: url("christmas/lights-1.svg") -860px 100% / auto 190px repeat-x, url("christmas/village.svg") -860px 100% / auto 190px repeat-x, linear-gradient(#0B1F29, #11333B 50%, #2A5C5A);
+  box-shadow: 0 0 0 1px #A88F64, 0 20px 36px -24px rgba(11, 31, 41, .8); }
+.contact-aside .eyebrow { justify-content: center; margin-bottom: .5rem; }
+.contact-aside .big-phone { font-weight: 600; }
+.contact-aside .btn-row { justify-content: center; }
+@media (max-width: 400px), (min-width: 961px) and (max-width: 1023px) { .contact-aside { padding-inline: .875rem; } .contact-list dd { font-size: .9375rem; text-wrap: balance; } } /* opening hours: one line each */
+.form-card { border: 1px solid #D9C9A6; padding-top: calc(clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem) + 14px);
+  background: repeating-linear-gradient(115deg, #A31E36 0 14px, #FFF 14px 28px) 0 0 / 100% 12px no-repeat, #FFF; box-shadow: 0 22px 40px -30px rgba(11, 31, 41, .8); }
+.form-title { margin-bottom: 1rem; font-size: 1.75rem; }
+.field > label, .field legend { font-weight: 600; }
+[aria-invalid="true"] { border-width: 2px; background-color: var(--danger-bg); }
+.form-success svg { fill: var(--pine-2); }
+.map { box-shadow: 0 0 0 6px #FFF, 0 0 0 7px var(--gold); }
+
+/* ---------- call to action: a parcel with a bow ---------- */
+.cta-band { padding-block: clamp(4rem, 3rem + 4vw, 6rem) clamp(5rem, 4rem + 4vw, 7rem); }
+.cta-inner { position: relative; width: min(100% - 2 * var(--gutter), var(--container)); align-items: center; padding: 3.75rem 3.5rem 3.75rem 17.5rem; border-radius: 5px;
+  background: linear-gradient(90deg, #A97B2B, #E7C274 22%, #D3A54B 78%, #97691F) 118px 0 / 40px 100% no-repeat, linear-gradient(90deg, transparent 112px, rgba(40, 0, 10, .3) 112px 164px, transparent 164px), repeating-linear-gradient(135deg, #8E182E 0 22px, #821429 22px 44px);
+  box-shadow: 0 30px 40px -28px rgba(11, 31, 41, .8), inset 0 -10px 24px rgba(40, 0, 10, .35); }
+.cta-inner::before { content: ""; position: absolute; left: 28px; top: 50%; width: 220px; height: 132px; margin-top: -66px; background: url("christmas/bow.svg") center / contain no-repeat; filter: drop-shadow(0 6px 6px rgba(40, 0, 10, .45)); }
+.cta-band .eyebrow { margin-bottom: .5rem; }
+.cta-band p { color: #F6E3DA; }
+.cta-band .eyebrow { color: var(--candle); }
+.cta-band .actions { flex-direction: column; align-items: stretch; }
+@media (max-width: 1023px) and (min-width: 701px) { .cta-inner { grid-template-columns: 1fr; padding: 3rem 2.5rem 3rem 14rem; background-position: 82px 0, -36px 0, 0 0; } .cta-inner::before { left: 12px; width: 180px; height: 108px; margin-top: -54px; } .cta-band .actions { flex-direction: row; } }
+@media (max-width: 700px) {
+  .cta-inner { grid-template-columns: 1fr; gap: 1.75rem; padding: 8.75rem 1.5rem 2rem; text-align: center;
+    background: linear-gradient(#A97B2B, #E7C274 22%, #D3A54B 78%, #97691F) 0 48px / 100% 26px no-repeat, linear-gradient(transparent 44px, rgba(40, 0, 10, .3) 44px 78px, transparent 78px), repeating-linear-gradient(135deg, #8E182E 0 22px, #821429 22px 44px); }
+  .cta-inner::before { left: 50%; top: 14px; width: 160px; height: 96px; margin: 0 0 0 -80px; }
+  .cta-band .eyebrow { justify-content: center; }
+  .cta-band h2 { max-width: none; }
+}
+
+/* ---------- footer: the village at night; the page ends on its snow ---------- */
+.site-footer { padding-top: clamp(6rem, 5rem + 3vw, 8rem); overflow: hidden; }
+.is-footer { background: linear-gradient(#081821, #0D2832 50%, #1C484D); }
+.footer-top { padding-bottom: 19rem; }
+.footer-brand { letter-spacing: 0; }
+.footer-mark { width: 64px; height: 64px; box-shadow: 0 0 0 2px var(--gold); }
+.footer-title { font: italic 600 1.1875rem/1.35 var(--font-display); }
+.footer-bottom { position: relative; border: 0; padding: .5rem 0 1.75rem; color: #33474E; }
+.footer-bottom::before, .footer-bottom::after { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--snow); }
+.footer-bottom::after { inset: auto calc(50% - 50vw) calc(100% - 1px); height: 331px;
+  background: url("christmas/drift.svg") 0 100% / 1280px 96px repeat-x, url("christmas/lights-1.svg") calc(50% - 90px) calc(100% - 36px) / auto 290px repeat-x, linear-gradient(rgba(8, 24, 33, .28), rgba(8, 24, 33, .28)) 0 100% / 0 0 no-repeat, url("christmas/village.svg") calc(50% - 90px) calc(100% - 36px) / auto 290px repeat-x; }
+@media (max-width: 760px) {
+  .footer-top { padding-bottom: 14.5rem; }
+  .footer-bottom::after { height: 240px; background-size: 900px 68px, auto 210px, 0 0, auto 210px; background-position: 0 100%, calc(50% - 60px) calc(100% - 26px), 0 0, calc(50% - 60px) calc(100% - 26px); }
+}
+@media (max-width: 600px) { .footer-bottom { padding-bottom: 5.5rem; } }
+
+.to-top::before { content: ""; position: absolute; left: 50%; top: -7px; width: 16px; height: 9px; margin-left: -8px; border-radius: 3px 3px 1px 1px; background: linear-gradient(90deg, #8F6420, #F3D48F 40%, #C99A3F 70%, #7F5718); }
+
+@media (prefers-reduced-motion: reduce) { .prog-index:not(.prog-index-plain) a:hover { transform: none; } }
+
+/* narrow desktops: the logo roundel is bigger than the normal mark, so give the menu its room back */
+@media (min-width: 1024px) and (max-width: 1260px) {
+  .brand { gap: .625rem; }
+  .brand-name { font-size: 1.375rem; }
+  .brand-mark { width: 62px; height: 62px; padding: 8px; margin-block: 4px -4px; }
+}
+@media (min-width: 1024px) and (max-width: 1180px) { .brand-mark { width: 58px; height: 58px; } .nav-link, .nav-games-btn { padding: 0 .375rem; } }

@@ -61,11 +61,25 @@
   }
   </script>
   <!-- ?v= changes with every update so phones fetch the new files instead of an old saved copy -->
-  <link rel="stylesheet" href="site.css?v=20261222r">
+  <link rel="stylesheet" href="site.css?v=20261223a">
   <script>document.documentElement.classList.add('js');</script>
-  <script>try{var f=new URLSearchParams(location.search).get('theme')||localStorage.getItem('pollan-fest');if(f&&f!=='none')document.documentElement.setAttribute('data-fest',f)}catch(e){}</script>
-  <link rel="stylesheet" href="theme.css?v=20261222r">
-  <script src="theme.js?v=20261222r" defer></script>
+  <!-- Seasonal theme, before the first paint: ?theme= or the last known one; only known names. First visit: wait 0.7 s at most for season.js to ask. -->
+  <script id="season-loader">
+  (function (d) {
+    var r = d.documentElement, ok = /^(christmas|tet|midautumn|halloween|valentine)$/, q = null, c = null;
+    try { q = new URLSearchParams(location.search).get('theme'); c = localStorage.getItem('pollan-fest'); } catch (e) {}
+    var f = q !== null ? q : c;
+    if (ok.test(f)) {
+      r.setAttribute('data-fest', f);
+      window.seasonFail = function (l) { r.removeAttribute('data-fest'); l.remove(); };
+      d.write('<link class="season-css" rel="stylesheet" media="screen" href="seasons/' + f + '.css?v=20261223a" onerror="seasonFail(this)">');
+    } else if (f !== 'none' && q === null) {
+      r.classList.add('fest-wait');
+      setTimeout(function () { r.classList.remove('fest-wait'); }, 700);
+    }
+  })(document);
+  </script>
+  <script src="season.js?v=20261223a" async></script>
 </head>
 <body class="page-index">
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Bỏ qua, đến nội dung chính</a>
@@ -133,8 +147,8 @@
           <p class="eyebrow" data-i18n="intro.eyebrow">Trung tâm Anh ngữ · Vĩnh Long</p>
           <h1 id="hero-title">Pollan Academy</h1>
           <p class="hero-slogan" lang="en">Place of language learners and nature.</p>
-          <p class="hero-rotator"><span data-i18n="intro.rotPrefix">Tiếng Anh cho</span> <span class="rotator"><span class="rotator-word is-active" data-i18n="intro.rot1">trẻ em từ 4 tuổi</span><span class="rotator-word" data-i18n="intro.rot2">học sinh THCS – THPT</span><span class="rotator-word" data-i18n="intro.rot3">người luyện thi IELTS</span><span class="rotator-word" data-i18n="intro.rot4">người đi làm</span></span></p>
-          <p class="hero-lead" data-i18n="intro.lead">Pollan Academy dạy tiếng Anh cho trẻ em từ 4 tuổi, học sinh THCS – THPT, người luyện thi Cambridge, IELTS và người đi làm. Chúng tôi chú trọng nền tảng phát âm, học qua hoạt động, và gửi báo cáo tiến bộ cho phụ huynh mỗi tháng.</p>
+          <p class="hero-rotator"><span data-i18n="intro.rotPrefix">Tiếng Anh cho</span> <span class="rotator"><span class="rotator-word is-active" data-i18n="intro.rot1">trẻ em từ 4&nbsp;tuổi</span><span class="rotator-word" data-i18n="intro.rot2">học sinh THCS – THPT</span><span class="rotator-word" data-i18n="intro.rot3">người luyện thi IELTS</span><span class="rotator-word" data-i18n="intro.rot4">người đi làm</span></span></p>
+          <p class="hero-lead" data-i18n="intro.lead">Pollan Academy dạy tiếng Anh cho trẻ em từ 4&nbsp;tuổi, học sinh THCS – THPT, người luyện thi Cambridge, IELTS và người đi làm. Chúng tôi chú trọng nền tảng phát âm, học qua hoạt động, và gửi báo cáo tiến bộ cho phụ huynh mỗi tháng.</p>
           <div class="hero-actions">
             <a class="btn btn-lg" href="programmes.html" data-i18n="intro.programmes">Xem chương trình học</a>
             <a class="text-link" href="admissions.html"><span data-i18n="intro.admissions">Thông tin tuyển sinh</span> <span class="arrow" aria-hidden="true">→</span></a>
@@ -147,7 +161,7 @@
       </div>
       <div class="container">
         <dl class="facts-strip">
-          <div><dt data-i18n="about.f2.t">Học viên</dt><dd data-i18n="about.f2.d">Từ 4 tuổi đến người đi làm</dd></div>
+          <div><dt data-i18n="about.f2.t">Học viên</dt><dd data-i18n="about.f2.d">Từ 4&nbsp;tuổi đến người đi làm</dd></div>
           <div><dt data-i18n="about.f3.t">Chương trình</dt><dd data-i18n="hero.f3.d">Cambridge, KET, PET, IELTS, giao tiếp</dd></div>
           <div><dt data-i18n="about.f4.t">Theo dõi học tập</dt><dd data-i18n="hero.f4.d">Báo cáo hằng tháng qua Zalo</dd></div>
           <div><dt data-i18n="about.f5.t">Điện thoại và Zalo</dt><dd><a href="tel:+84975795446">0975 795 446</a></dd></div>
@@ -176,7 +190,7 @@
         <div class="section-head-row reveal">
           <div class="section-head">
             <p class="eyebrow" data-i18n="programmes.eyebrow">Chương trình học</p>
-            <h2 id="prog-title" data-i18n="home.prog.title">Sáu chương trình, từ 4 tuổi đến người đi làm</h2>
+            <h2 id="prog-title" data-i18n="home.prog.title">Sáu chương trình, từ 4&nbsp;tuổi đến người đi làm</h2>
           </div>
           <a class="btn btn-secondary" href="programmes.html" data-i18n="intro.programmes">Xem chương trình học</a>
         </div>
@@ -271,7 +285,7 @@
           <div class="section-head">
             <p class="eyebrow" data-i18n="admissions.eyebrow">Tuyển sinh</p>
             <h2 id="adm-title" data-i18n="admissions.title">Quy trình nhập học</h2>
-            <p class="lead" data-i18n="admissions.lead">Trung tâm nhận học viên từ 4 tuổi. Việc nhập học gồm các bước sau.</p>
+            <p class="lead" data-i18n="admissions.lead">Trung tâm nhận học viên từ 4&nbsp;tuổi. Việc nhập học gồm các bước sau.</p>
           </div>
           <a class="btn btn-secondary" href="admissions.html" data-i18n="intro.admissions">Thông tin tuyển sinh</a>
         </div>
@@ -360,7 +374,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
   </button>
 
-  <script src="i18n.js?v=20261222r" defer></script>
+  <script src="i18n.js?v=20261223a" defer></script>
   <script src="main.js?v=20261222r" defer></script>
 </body>
 </html>

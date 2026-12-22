@@ -1,4 +1,4 @@
-/* Festive themes for the whole site (Christmas, Tết, Mid-Autumn, Halloween).
+/* Festive themes for the two games (Christmas, Tết, Mid-Autumn, Halloween, Valentine).
    The admin picks one in the portal; theme.js sets <html data-fest="…">.
    Both colour sets are overridden: styles.css (--leaf, --ink…) and the aquarium (--forest, --sprout…). */
 
@@ -25,6 +25,12 @@ html[data-fest="halloween"] {
   --ink: #3B1F5C; --forest: #3B1F5C; --muted: #5E4C72; --line: #DCCDEB;
   --sprout: #8B5CF6; --fest-a: #C2410C; --fest-b: #3B1F5C; --fest-c: #FFB347; --fest-bg: #F6EFFC;
 }
+html[data-fest="valentine"] {
+  --leaf: #A3214B; --leaf-dark: #7C1638; --leaf-2: #C8365F; --leaf-3: #D9788A;
+  --mint: #FBE1DE; --mint-2: #F3B9C4; --mist: #FFF9EF; --link: #A3214B;
+  --ink: #27445A; --forest: #27445A; --muted: #565663; --line: #E4D2C5;
+  --sprout: #D9788A; --fest-a: #A3214B; --fest-b: #27445A; --fest-c: #F3B9C4; --fest-bg: #FFF9EF;
+}
 
 /* ---------- the greeting band under the header ---------- */
 .fest-band {
@@ -39,6 +45,8 @@ html[data-fest="halloween"] {
 html[data-fest="tet"] .fest-band { background-color: #B71C1C; color: #FFE38A; }
 html[data-fest="midautumn"] .fest-band { background-color: #26285C; color: #FFE2A8; }
 html[data-fest="halloween"] .fest-band { background-color: #2A1640; color: #FFB347; }
+html[data-fest="valentine"] .fest-band { background-color: #A3214B; color: #FFF9EF; }
+@media (max-width: 560px) { html[data-fest="valentine"] .fest-band { padding-top: 22px; } }
 .fest-band .fest-ico { flex: none; width: 22px; height: 22px; }
 .fest-band .fest-msg { text-wrap: balance; }
 /* the string along the top of the band (lights, bunting, lanterns) */
@@ -64,7 +72,7 @@ html[data-fest="halloween"] .fest-band { background-color: #2A1640; color: #FFB3
 .fest-logo { position: relative; display: inline-block; line-height: 0; flex: none; }
 .fest-hat { position: absolute; pointer-events: none; left: 40%; top: -30%; width: 68%; height: 68%; transform: rotate(14deg); }
 .fest-hat svg { width: 100%; height: 100%; overflow: visible; }
-html[data-fest="tet"] .fest-hat, html[data-fest="midautumn"] .fest-hat { left: 58%; top: -14%; width: 52%; height: 52%; transform: rotate(8deg); }
+html[data-fest="tet"] .fest-hat, html[data-fest="midautumn"] .fest-hat, html[data-fest="valentine"] .fest-hat { left: 58%; top: -14%; width: 52%; height: 52%; transform: rotate(8deg); }
 
 /* ---------- falling / floating decorations over the page ---------- */
 .fest-sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }

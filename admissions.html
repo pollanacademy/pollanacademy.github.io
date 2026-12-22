@@ -29,11 +29,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,400..500,0..100&amp;display=swap">
   <!-- ?v= changes with every update so phones fetch the new files instead of an old saved copy -->
-  <link rel="stylesheet" href="site.css?v=20261222r">
+  <link rel="stylesheet" href="site.css?v=20261223a">
   <script>document.documentElement.classList.add('js');</script>
-  <script>try{var f=new URLSearchParams(location.search).get('theme')||localStorage.getItem('pollan-fest');if(f&&f!=='none')document.documentElement.setAttribute('data-fest',f)}catch(e){}</script>
-  <link rel="stylesheet" href="theme.css?v=20261222r">
-  <script src="theme.js?v=20261222r" defer></script>
+  <!-- Seasonal theme, before the first paint: ?theme= or the last known one; only known names. First visit: wait 0.7 s at most for season.js to ask. -->
+  <script id="season-loader">
+  (function (d) {
+    var r = d.documentElement, ok = /^(christmas|tet|midautumn|halloween|valentine)$/, q = null, c = null;
+    try { q = new URLSearchParams(location.search).get('theme'); c = localStorage.getItem('pollan-fest'); } catch (e) {}
+    var f = q !== null ? q : c;
+    if (ok.test(f)) {
+      r.setAttribute('data-fest', f);
+      window.seasonFail = function (l) { r.removeAttribute('data-fest'); l.remove(); };
+      d.write('<link class="season-css" rel="stylesheet" media="screen" href="seasons/' + f + '.css?v=20261223a" onerror="seasonFail(this)">');
+    } else if (f !== 'none' && q === null) {
+      r.classList.add('fest-wait');
+      setTimeout(function () { r.classList.remove('fest-wait'); }, 700);
+    }
+  })(document);
+  </script>
+  <script src="season.js?v=20261223a" async></script>
 </head>
 <body class="page-admissions">
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Bỏ qua, đến nội dung chính</a>
@@ -99,7 +113,7 @@
         <div>
           <p class="eyebrow" data-i18n="admissions.eyebrow">Tuyển sinh</p>
           <h1 id="page-title" data-i18n="admissions.title">Quy trình nhập học</h1>
-          <p class="lead" data-i18n="admissions.lead">Trung tâm nhận học viên từ 4 tuổi. Việc nhập học gồm các bước sau.</p>
+          <p class="lead" data-i18n="admissions.lead">Trung tâm nhận học viên từ 4&nbsp;tuổi. Việc nhập học gồm các bước sau.</p>
         </div>
         <div class="page-hero-aside">
           <a class="btn btn-lg" href="#booking" data-i18n="form.title">Gửi câu hỏi cho trung tâm</a>
@@ -124,14 +138,14 @@
       <div class="container split">
         <div class="reveal">
           <p class="eyebrow" data-i18n="adm.who.eyebrow">Dành cho ai</p>
-          <h2 id="who-title" data-i18n="about.f2.d">Từ 4 tuổi đến người đi làm</h2>
+          <h2 id="who-title" data-i18n="about.f2.d">Từ 4&nbsp;tuổi đến người đi làm</h2>
           <p class="lead" data-i18n="about.p1">Pollan Academy là trung tâm Anh ngữ tại Vĩnh Long, có lớp cho trẻ nhỏ, học sinh phổ thông, người luyện thi chứng chỉ quốc tế và người đi làm.</p>
           <p><a class="text-link" href="programmes.html"><span data-i18n="intro.programmes">Xem chương trình học</span> <span class="arrow" aria-hidden="true">→</span></a></p>
         </div>
         <div class="reveal">
           <p class="who-prefix" data-i18n="intro.rotPrefix">Tiếng Anh cho</p>
           <ul class="who-list">
-            <li><span class="who-num" aria-hidden="true">01</span><span data-i18n="intro.rot1">trẻ em từ 4 tuổi</span></li>
+            <li><span class="who-num" aria-hidden="true">01</span><span data-i18n="intro.rot1">trẻ em từ 4&nbsp;tuổi</span></li>
             <li><span class="who-num" aria-hidden="true">02</span><span data-i18n="intro.rot2">học sinh THCS – THPT</span></li>
             <li><span class="who-num" aria-hidden="true">03</span><span data-i18n="intro.rot3">người luyện thi IELTS</span></li>
             <li><span class="who-num" aria-hidden="true">04</span><span data-i18n="intro.rot4">người đi làm</span></li>
@@ -304,7 +318,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
   </button>
 
-  <script src="i18n.js?v=20261222r" defer></script>
+  <script src="i18n.js?v=20261223a" defer></script>
   <script src="main.js?v=20261222r" defer></script>
 </body>
 </html>

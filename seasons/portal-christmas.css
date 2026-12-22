@@ -1,0 +1,66 @@
+/* Christmas in the portal: "Snowy village night". Log in = the village at night, the photo in a lit window; inside = clean snow paper.
+   Loaded after portal.css, only on portal.html and only while this theme is on. Shares the artwork in christmas/. */
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 500 800; font-display: swap; src: url(https://fonts.gstatic.com/s/playfairdisplay/v40/nuFiD-vYSZviVYUb_rj3ij__anPXDTPYgFE_.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 500 800; font-display: swap; src: url(https://fonts.gstatic.com/s/playfairdisplay/v40/nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgA.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+html[data-fest="christmas"] { --browser-color: #0C332D; }
+html[data-fest="christmas"] .portal {
+  --paper: #F7FAFA; --paper-2: #E3EDEF; --surface: #FFFFFF;
+  --ink: #14272F; --ink-2: #0E3A33; --text: #22343B; --muted: #465A62;
+  --leaf: #96192F; --leaf-dark: #701224; --leaf-ring: rgba(150, 25, 47, .2); --mint: #E1EEEA; --sage: #B4D3CB;
+  --sun: #C99A3F; --sun-text: #7A5212; --sun-light: #FFD98A; --sun-soft: #FBEFD2;
+  --line: #CFDDE0; --line-strong: #6E858D; --dash: #7F989F;
+  --solid: #0E3A33; --on-solid: #FFF8EA; --on-dark: #FFF8EA; --bar-bg: #0E3A33; --bar-note: #BFE0D6; --bar-info: #FFD98A;
+  --avatar-bg: #96192F; --avatar-ink: #FFE9BF; --on-accent: #FFFFFF; --btn-light-ink: #14272F;
+  --header-bg: linear-gradient(#11433A, #0C332D); --backdrop: rgba(11, 31, 41, .6);
+  --hair: #DDE7E9; --press-1: rgba(14, 58, 51, .07); --press-2: rgba(14, 58, 51, .14);
+  --grid-line: #E0E9EB; --grid-line-2: #B9CACE; --cell-off: #F0F5F6; --row-on: #EEF7F2; --hover-soft: #EFF5F5;
+  --font-display: "Playfair Display", "Be Vietnam Pro", Georgia, serif;
+  --r-sm: 5px; --r: 6px; --r-lg: 6px; --r-pill: 6px; --focus: #0B6B58;
+  --head-ink: #FFF8EA; --head-text: #DCE9EA; --head-edge: 14px;
+  --foot-bg: #0B1F29; --foot-text: #C9DADD; --foot-link: #FFE3A6; --foot-art: 92px;
+  --scene-ink: #FFF8EA; --scene-text: #E4EEEF; --scene-mark: #FFD98A; --scene-line: rgba(255, 217, 138, .55); --ground: 220px;
+  --candy: repeating-linear-gradient(115deg, #A31E36 0 10px, #FFF 10px 20px);
+  --lift: 0 1px 2px rgba(11, 31, 41, .14), 0 14px 24px -20px rgba(11, 31, 41, .7);
+}
+.portal, .portal * { font-variant-numeric: lining-nums tabular-nums !important; }   /* level figures: dates and counts read faster */
+
+/* Header: pine green, a gold line and a rim of snow */
+.portal .site-header { --header-ink: #FFF8EA; --header-muted: #C6DDD6; --ink: #FFF8EA; --muted: #D3E4DF; --paper-2: #0A2924; --line: #3F7165; --line-strong: #8FB8AC; --solid: #FFD98A; --on-solid: #14272F; --on-solid-2: #14272F; --focus: #FFE09A; --press-1: rgba(255, 248, 234, .1); --press-2: rgba(255, 248, 234, .18); }
+.portal .site-header::before { background: var(--header-bg); }
+html[data-fest="christmas"] .portal .site-header::after { background: linear-gradient(#C99A3F 2px, transparent 0), radial-gradient(ellipse 15px 7px at 50% 100%, #F7FAFA 96%, transparent) 50% 100% / 26px 6px repeat-x, #0C332D; }
+.portal .brand-mark { border-radius: 50%; background: #FFF8EA; padding: 4px; box-shadow: 0 0 0 1.5px #C99A3F; }
+
+/* The strip under the header: a winter night with the village at the far end */
+.portal .page-head { --surface: #11333B; --ink: #FFF8EA; --leaf: #FFD98A; --leaf-dark: #FFE9BF; --line: #45707A; --line-strong: #7FA6AE; --focus: #FFE09A; background: linear-gradient(#0B1F29, #17434B); }
+.portal .page-head::before { inset: auto 0 -1px; height: 16px; background: url("christmas/drift.svg") 50% 100% / 760px 18px repeat-x; }
+.portal .role-chip { background: #FFD98A; color: #14272F; }
+.portal .avatar { box-shadow: 0 0 0 2px #C99A3F; }
+.portal .kid-avatar { background: #0E3A33; color: #FFE9BF; }
+
+/* Paper: white cards with a candy-cane edge on the main ones */
+.portal .card, .portal .fest-pick, .portal .modal { background: var(--candy) 0 0 / 100% 5px no-repeat, var(--surface); box-shadow: var(--lift); }
+.portal .class-card, .portal .student-card, .portal .person-card, .portal .group-card, .portal .pay-card, .portal .ann-card, .portal .ov, .portal .tabs { box-shadow: 0 1px 2px rgba(11, 31, 41, .1); }
+.portal .reg-head { background: #E7F0EE; }
+.portal .btn-primary { box-shadow: inset 0 -3px 0 #701224; }
+.portal .state-ico { width: 96px; height: 58px; border-radius: 0; background: url("christmas/bow.svg") 50% / contain no-repeat; }
+.portal .state-ico .ico { display: none; }
+
+.portal .portal-footer { background: linear-gradient(#0B1F29, #17434B); }
+.portal .portal-footer::before { background: url("christmas/village.svg") 50% 100% / auto 100px repeat-x; }
+
+/* ---------- Log in ---------- */
+.portal.is-auth { background: #DDE9EC; }
+.is-auth .portal-main { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='620' height='420' fill='%23FFF4DC' fill-opacity='.8'%3E%3Ccircle cx='38' cy='52' r='1.3'/%3E%3Ccircle cx='171' cy='18' r='1'/%3E%3Ccircle cx='262' cy='140' r='1.5'/%3E%3Ccircle cx='401' cy='61' r='1.1'/%3E%3Ccircle cx='528' cy='22' r='1.4'/%3E%3Ccircle cx='583' cy='171' r='1'/%3E%3Ccircle cx='96' cy='231' r='1'/%3E%3Ccircle cx='334' cy='262' r='1.2'/%3E%3Ccircle cx='470' cy='318' r='1'/%3E%3Ccircle cx='211' cy='372' r='1.4'/%3E%3Ccircle cx='25' cy='390' r='1'/%3E%3C/svg%3E"), linear-gradient(#0B1F29, #11333B 45%, #2A5C66); }
+.is-auth .portal-main::before { inset: auto 0 -1px; height: 230px; background: url("christmas/village.svg") 50% 100% / 1200px 230px repeat-x; }
+.portal .auth-photo { border: 6px solid #F3E9D6; border-radius: 62px 62px 4px 4px; box-shadow: 0 0 0 1.5px #C99A3F, 0 0 26px rgba(255, 190, 100, .45); }
+.portal .auth-card { border: 0; border-top: 10px solid; border-image: repeating-linear-gradient(115deg, #A31E36 0 14px, #FFF 14px 28px) 10; border-radius: 0; background: #FFF; box-shadow: 0 0 0 1px #D9C9A6, 0 22px 40px -24px rgba(5, 15, 24, .9); }
+.portal .help-card { border-color: #D9C9A6; }
+@media (min-width: 900px) {
+  .portal .auth-photo, .portal .auth-hero::after { width: 100%; max-width: 430px; align-self: flex-start; }
+  html[data-fest="christmas"] .portal .auth-hero::after { content: ""; position: static; order: 1; aspect-ratio: 640 / 209; margin: .5rem 0 -.95rem; background: url("christmas/fanlight.svg") 50% 100% / 100% 100% no-repeat; border-radius: 0; }
+  .portal .auth-photo { border: 10px solid #F3E9D6; border-width: 6px 12px 10px; border-radius: 0 0 3px 3px; margin-top: 0; box-shadow: 0 1.5px 0 #C99A3F, 0 18px 40px rgba(255, 176, 84, .28); }
+}
+@media (min-width: 1024px) {
+  .portal .page-head::after { inset: auto 0 6px auto; height: 104px; background: url("christmas/village.svg") 100% 100% / auto 104px no-repeat; }
+}
