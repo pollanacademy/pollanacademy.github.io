@@ -32,14 +32,14 @@
     if (ok.test(f)) {
       r.setAttribute('data-fest', f);
       window.seasonFail = function (l) { r.removeAttribute('data-fest'); l.remove(); };
-      d.write('<link class="season-css" rel="stylesheet" media="screen" href="seasons/portal-' + f + '.css?v=20261223a" onerror="seasonFail(this)">');
+      d.write('<link class="season-css" rel="stylesheet" media="screen" href="seasons/portal-' + f + '.css?v=20261225a" onerror="seasonFail(this)">');
     } else if (f !== 'none' && q === null) {
       r.classList.add('fest-wait');
       setTimeout(function () { r.classList.remove('fest-wait'); }, 700);
     }
   })(document);
   </script>
-  <script src="season.js?v=20261223a" data-set="portal-" async></script>
+  <script src="season.js?v=20261225a" data-set="portal-" async></script>
 </head>
 <body class="portal">
   <a class="skip-link" href="#app">Bỏ qua, đến nội dung chính</a>

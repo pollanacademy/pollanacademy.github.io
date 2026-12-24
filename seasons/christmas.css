@@ -1,7 +1,7 @@
 /* =====================================================================
    Christmas: "Winter evening at the reading house"
-   Dusk over a snowy village. You walk past a cranberry clapboard house; through its lit, arched window
-   you see the children. Snow has settled over every edge, and the pages continue on snow-white paper.
+   Dusk over a snowy village. In front of it, under a small snowy gable hung with lights, stands the class
+   photo. Snow has settled over every edge, and the pages continue on snow-white paper.
    Shapes: arched windows, gift tags, advent doors, baubles, knitted borders. Nothing is drawn on photos.
    Art: christmas/*.svg. Snowfall: christmas.js. Loads only while the theme is on.
    ===================================================================== */
@@ -142,49 +142,62 @@ a { text-decoration-color: var(--gold); }
 /* moon with a soft ring */
 .is-hero .s2 { inset: auto; right: 7%; top: 164px; width: 74px; height: 74px; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #FFFBEB 0 34%, #F6E7BF 72%, #E7CF97); box-shadow: 0 0 0 16px rgba(255, 240, 200, .06), 0 0 0 40px rgba(255, 240, 200, .04), 0 0 90px 30px rgba(255, 232, 170, .16); }
 
-/* ---------- home: the reading house ---------- */
-.hero { padding-top: 0; overflow: hidden; background: var(--night); }
+/* ---------- home: the whole village on one winter evening ----------
+   --stand  width of the photo house   --vh  height of the village   --vx  where the village starts
+   The clock tower always stands in the gap between the words and the photo house. */
+.hero {
+  --stand: min(45vw, clamp(27rem, 55svh + 60px, 35.5rem)); --vh: clamp(224px, 52svh - 175px, 330px);
+  --vx: calc(100vw - var(--bleed) - var(--stand) - 64px - var(--vh) * 3.093);
+  padding-top: 0; overflow: hidden; background: var(--night);
+}
 .season-ground > .season-scene { height: 34rem; }
-.is-ground .s1 { background: radial-gradient(60rem 15rem at 72% 100%, rgba(232, 164, 116, .5), transparent 70%); }
-.is-ground .s2, .is-ground .s3, .is-ground .s4 { inset: auto 0 44px; height: 360px; background: url("christmas/village.svg") calc(50vw - 1130px) 100% / auto 360px repeat-x; }
+.is-ground .s1 { background: radial-gradient(75rem 17rem at 62% 100%, rgba(232, 164, 116, .55), transparent 72%); }
+.is-ground .s2, .is-ground .s3, .is-ground .s4 { inset: auto 0 30px; height: var(--vh); background: url("christmas/village.svg") var(--vx) 100% / auto var(--vh) repeat-x; }
+/* no chimney smoke left of the clock tower: words stand above those roofs */
+.is-ground .s2 { --p: calc(var(--vx) + var(--vh) * 2.5); --m: linear-gradient(90deg, transparent var(--p), #000 0), linear-gradient(transparent 41%, #000 44%), linear-gradient(#000 0 0) calc(var(--p) - var(--vh) * .35) 100% / calc(var(--vh) * .35) 62% no-repeat; -webkit-mask: var(--m); mask: var(--m); }
 .is-ground .s3 { background-image: url("christmas/lights-1.svg"); animation: xmas-glow 5s ease-in-out infinite; }
 .is-ground .s4 { background-image: url("christmas/lights-2.svg"); animation: xmas-glow 6.5s ease-in-out -2.4s infinite; }
-.is-ground .s8 { inset: auto 0 -1px; height: 112px; background: url("christmas/drift.svg") 0 100% / 1500px 112px repeat-x; }
+.is-ground .s8 { inset: auto 0 -1px; height: 96px; background: url("christmas/drift.svg") 0 100% / 1500px 96px repeat-x; }
+/* window light around the photo house */
+.is-ground .s7 { inset: auto calc(var(--bleed) - 5rem) 50px auto; width: calc(var(--stand) + 10rem); height: 30rem; background: radial-gradient(closest-side, rgba(255, 184, 92, .42) 30%, rgba(255, 184, 92, .17) 72%, transparent); }
+.hero .is-hero .s2 { right: calc(var(--bleed) - 34px); top: 58px; }
 @keyframes xmas-glow { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 
 .hero-grid {
-  align-items: stretch;
-  grid-template-columns: [full-start] minmax(var(--gutter), 1fr) [content-start] minmax(0, calc(var(--container) * .59)) [split] minmax(0, calc(var(--container) * .41)) [content-end] minmax(var(--gutter), 1fr) [full-end];
+  align-items: stretch; min-height: min(100svh - 147px, 50rem);
+  grid-template-columns: [full-start] minmax(var(--gutter), 1fr) [content-start] minmax(0, calc(var(--container) - var(--stand))) [split] minmax(0, var(--stand)) [content-end] minmax(var(--gutter), 1fr) [full-end];
 }
-.hero-copy { position: relative; grid-row: 1; grid-column: split / content-end; padding: 6.75rem 0 17.25rem clamp(1.75rem, 4vw, 3.75rem); }
-.hero-copy .season-greeting { top: 3.5rem; left: clamp(1.75rem, 4vw, 3.75rem); right: 0; }
+/* a little lighter than on the inner pages, and softer snow, so words keep 4.5:1 when a flake drifts past */
+.hero .is-hero canvas { opacity: .8; }
+.hero-copy { --muted: #E3EBEC; --leaf: #FFE3A6; position: relative; align-self: center; grid-column: content-start / split; padding: min(5rem, 8.6svh) 3rem calc(var(--vh) * .62 + 30px) 0; }
+.hero-copy .season-greeting { top: min(2.5rem, 4svh); left: 0; right: 3rem; }
 .hero-copy .season-greeting::before { width: 15px; height: 15px; background: var(--star) center / contain no-repeat; }
 .hero-copy .season-greeting::after { flex: 1; }
-.hero h1 { line-height: 1.02; letter-spacing: -.01em; font-weight: 700; }
-.hero-slogan { margin-top: 1rem; color: var(--candle); font-weight: 500; }
-.hero-rotator { margin-top: 1.25rem; padding-top: 1.25rem; }
+.hero-copy .eyebrow { margin-bottom: .5rem; font-size: min(1.1875rem, 5.4vw); }
+.hero h1 { font-size: min(5.5vw, 9svh, 5rem); line-height: 1.05; letter-spacing: -.01em; font-weight: 700; }
+.hero h1, .hero-slogan { white-space: nowrap; }   /* one line from the first paint, before the font arrives */
+.hero-slogan { margin-top: .5rem; font-size: min(2.3vw, 1.75rem); color: var(--candle); font-weight: 500; }
+.hero-rotator { margin-top: .75rem; padding-top: .75rem; }
+.hero-lead { margin-top: .5rem; max-width: 60ch; }
+.hero-actions { margin-top: 1.25rem; }
+/* the photo house: snowy gable, clapboard wall, the photo as its lit window, a window box with the caption, snow against the wall */
 .hero-photo {
-  grid-row: 1; grid-column: full-start / split; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center;
-  padding: 3.25rem calc(26px + clamp(1rem, 3vw, 2.5rem)) 7.5rem var(--bleed);
-  background:
-    url("christmas/drift.svg") 0 calc(100% + 1px) / 1500px 112px repeat-x,
-    url("christmas/pines.svg") 0 calc(100% - 34px) / 210px 280px no-repeat,
-    linear-gradient(90deg, #CDBB98, #F3E9D6 30%, #F3E9D6 72%, #BBA67F) 100% 0 / 26px 100% no-repeat,
-    linear-gradient(rgba(5, 15, 24, .62), transparent 150px),
-    radial-gradient(ellipse 58% 52% at 56% 48%, rgba(255, 176, 84, .5), transparent 72%),
-    linear-gradient(90deg, rgba(5, 15, 24, .5), transparent 34%),
-    repeating-linear-gradient(#7F2030 0, #741B2B 21px, #4A0D1A 22px, #4A0D1A 23px, #8F2A3B 24px);
-  
+  grid-column: split / content-end; display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; justify-items: center; padding: 1rem 0 6.25rem;
+  isolation: isolate; clip-path: inset(0 -20% 2px);
 }
-.hero-photo::before, .hero-photo::after { content: ""; width: 100%; background: url("christmas/fanlight.svg") 50% 100% / 100% 100% no-repeat; }
-.hero-photo::before { aspect-ratio: 640 / 209; }
-.hero-photo picture { width: 100%; padding: 0 4.375% 9px; margin-top: -1px; background: linear-gradient(90deg, #F3E9D6, #F3E9D6 97%, #D8C7A8); }
-.hero-photo img { aspect-ratio: 3 / 2; object-position: 50% 50%; border-radius: 0; box-shadow: 0 0 0 2px #B9A27C, 0 0 0 5px #FFFAEE; }
-.hero-photo::after { order: 1; width: 112.5%; margin-top: -4px; aspect-ratio: 720 / 76; background-image: url("christmas/sill.svg"); }
-.hero-photo figcaption { position: static; order: 2; max-width: 34rem; margin-top: .25rem; padding: 0; background: none; color: #FFF1DA; font: italic 500 1rem/1.45 var(--font-display); text-align: center; }
+.hero-photo::before { content: ""; z-index: 1; width: 100%; aspect-ratio: 640 / 200; background: url("christmas/gable.svg") center / 100% 100% no-repeat; }
+.hero-photo picture { position: relative; width: 81%; margin-top: 12px; padding: 10px; background: linear-gradient(90deg, #F3E9D6 96%, #D8C7A8); box-shadow: 0 2px 6px 1px rgba(48, 4, 14, .5); }
+/* the wall: from under the gable down into the snow, a little wider than the window */
+.hero-photo picture::before {
+  content: ""; position: absolute; z-index: -2; inset: -14px -4.6% -40rem;
+  background: linear-gradient(90deg, #F3E9D6 7px, transparent 7px calc(100% - 7px), #CDB88F calc(100% - 7px)), linear-gradient(90deg, transparent 40%, rgba(40, 4, 14, .45)), radial-gradient(60% 17rem at 50% 9rem, rgba(255, 170, 80, .5), transparent), repeating-linear-gradient(#8F2537 0, #851F31 15px, #560F1E 16px, #9A2E40 17px);
+}
+.hero-photo img { aspect-ratio: 3 / 2; object-position: 50% 50%; border-radius: 0; box-shadow: 0 0 0 2px #C99A3F; }
+.hero-photo figcaption { position: relative; z-index: -1; inset: auto; width: 85%; max-width: none; margin-top: -8px; padding: 36px .375rem .5rem; border-radius: 0 0 5px 5px; background: url("christmas/garland.svg") 50% 0 / 250px 32px repeat-x, linear-gradient(#0E3A33, #092822) 0 100% / 100% calc(100% - 13px) no-repeat; color: #FFF1DA; font: italic 500 clamp(.87rem, var(--stand) * .0305, 1rem)/1.4 var(--font-display); text-align: center; text-wrap: balance; }
+.hero-photo::after { content: ""; position: absolute; inset: auto -5% -4px; height: 57px; z-index: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 54' preserveAspectRatio='none'%3E%3Cpath fill='%23B5D0DB' d='M40 44C70 10 110 8 150 11s90 10 150 4 110-10 160-4 100-2 140 34z'/%3E%3Cpath fill='%23F7FAFA' d='M0 54c30-4 26-28 66-31s120 15 230 5 120-9 170-2 70-10 106-6 34 28 68 34z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 
-/* facts on the snow in front of the house */
-.hero > .container { position: relative; }
+/* facts on the snow in front of the village */
+.hero > .container { position: relative; box-shadow: 0 -4px var(--paper); }   /* the strip hides the hairline where the house wall is cut off */
 .hero > .container::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--paper); }
 .facts-strip { margin-top: 0; padding: .5rem 0 1rem; border: 0; }
 .facts-strip > div, .facts-strip > div + div { position: relative; padding: 1rem 1.5rem; border: 0; text-align: center; }
@@ -192,23 +205,22 @@ a { text-decoration-color: var(--gold); }
 .facts-strip dt { font: italic 600 1rem/1.35 var(--font-display); }
 .facts-strip dd { font-size: 1.1875rem; font-weight: 600; }
 
-@media (max-width: 1100px) and (min-width: 900px) {
-  .hero-copy { padding-top: 6.5rem; }
-  .hero-photo { align-content: center; padding-right: 46px; }
+@media (min-width: 1200px) and (min-height: 740px) { .hero-photo figcaption { white-space: nowrap; } }
+@media (min-width: 1600px) {
+  .is-ground .s5, .is-ground .s6 { inset: auto auto 24px 0; width: 255px; height: 340px; background: url("christmas/pines.svg") 0 100% / contain no-repeat; }
+  .is-ground .s6 { left: auto; right: 0; transform: scaleX(-1); }
 }
 @media (max-width: 899px) {
-  .hero-grid { grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, var(--container)) minmax(var(--gutter), 1fr); }
-  .hero-copy { grid-column: 1 / -1; padding: 5.75rem var(--gutter) 200px; background: url("christmas/lights-1.svg") -1290px 100% / auto 230px repeat-x, url("christmas/village.svg") -1290px 100% / auto 230px repeat-x; }
-  .hero-copy .season-greeting { top: 3rem; left: var(--gutter); right: var(--gutter); }
-  .hero-photo { grid-row: 2; grid-column: 1 / -1; padding: 2.75rem clamp(1.5rem, 7vw, 5rem) 6.25rem;
-    background:
-      url("christmas/drift.svg") 0 calc(100% + 1px) / 1100px 82px repeat-x,
-      linear-gradient(#FFFFFF, #C9DCE4 12px, #F3E9D6 12px, #D8C7A8 22px, rgba(5, 15, 24, .5) 22px, transparent 90px),
-      radial-gradient(ellipse 70% 50% at 50% 48%, rgba(255, 176, 84, .5), transparent 74%),
-      repeating-linear-gradient(#7F2030 0, #741B2B 21px, #4A0D1A 22px, #4A0D1A 23px, #8F2A3B 24px); }
-  .hero-photo::after { width: 110%; }
-  .is-ground .s1, .is-ground .s2, .is-ground .s3, .is-ground .s4, .is-ground .s8 { display: none; }
-  .hero .is-hero .s2 { right: 34px; top: 158px; width: 50px; height: 50px; }
+  .hero { --stand: min(100vw - 2 * var(--gutter), 30rem); --vh: 220px; --vx: calc(50vw - 595px); }
+  .hero-grid { min-height: 0; grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, var(--container)) minmax(var(--gutter), 1fr); }
+  .hero-copy { grid-column: 2; padding: 5rem 0 1.5rem; }
+  .hero-copy .season-greeting { top: 2.75rem; right: 0; }
+  .hero h1 { font-size: min(11.2vw, 5rem); }
+  .hero-slogan { font-size: min(4.9vw, 1.75rem); }
+  .hero-photo { grid-column: 2; width: var(--stand); margin-inline: auto; padding: 0 0 5rem; }
+  .is-ground .s7 { right: calc(50vw - var(--stand) / 2 - 5rem); height: min(26rem, 95vw); }
+  .is-ground .s8 { height: 68px; background-size: 900px 68px; }
+  .hero .is-hero .s2 { display: none; }
   .facts-strip { row-gap: .5rem; }
   .facts-strip > div:nth-child(n+3) { border: 0; }
   .facts-strip > div:nth-child(3)::before { display: none; }

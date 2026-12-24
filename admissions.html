@@ -40,14 +40,14 @@
     if (ok.test(f)) {
       r.setAttribute('data-fest', f);
       window.seasonFail = function (l) { r.removeAttribute('data-fest'); l.remove(); };
-      d.write('<link class="season-css" rel="stylesheet" media="screen" href="seasons/' + f + '.css?v=20261223a" onerror="seasonFail(this)">');
+      d.write('<link class="season-css" rel="stylesheet" media="screen" href="seasons/' + f + '.css?v=20261225a" onerror="seasonFail(this)">');
     } else if (f !== 'none' && q === null) {
       r.classList.add('fest-wait');
       setTimeout(function () { r.classList.remove('fest-wait'); }, 700);
     }
   })(document);
   </script>
-  <script src="season.js?v=20261223a" async></script>
+  <script src="season.js?v=20261225a" async></script>
 </head>
 <body class="page-admissions">
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Bỏ qua, đến nội dung chính</a>
