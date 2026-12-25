@@ -1,4 +1,5 @@
 import './touch.css';
+import './drive.css';
 import type { InputModule } from '../core/types.ts';
 import { ICON } from '../ui/icons.ts';
 import { STRINGS } from '../ui/strings.ts';
@@ -8,7 +9,10 @@ const TOUCH = 0.0052;
 const PAD = 2.6;        // radians per second at full stick
 const STICK = 52;       // joystick radius in px
 
-const GAME_KEYS = /^(Key[WASDEFP]|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right))$/;
+const svg = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ARROW = svg('<path d="M6 13l6-6 6 6M6 18l6-6 6 6"/>');
+const PEDAL = { gas: svg('<path d="M8 3h8l1.5 18h-11z"/><path d="M9.2 8h5.6M8.9 12h6.2M8.6 16h6.8"/>'), brake: svg('<rect x="4" y="7" width="16" height="10" rx="2.5"/><path d="M8.5 10.5v3M12 10.5v3M15.5 10.5v3"/>'), horn: svg('<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M16.5 9.5a4 4 0 010 5M19 7a8 8 0 010 10"/>') };
+const GAME_KEYS = /^(Key[WASDEFHPV]|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right))$/;
 
 /**
  * lookX > 0 = turn right, lookY > 0 = look down (invertY is left to the game).
@@ -26,7 +30,8 @@ export class Input implements InputModule {
   private keys = new Set<string>();
   private held = false;       // left mouse
   private toggled = false;
-  private use = false;
+  private use = false; private jump = false; private swap = false; private driving = false;
+  private pedal = { gas: false, brake: false, horn: false };
   private lx = 0; private ly = 0;
 
   private locked = false;
@@ -44,6 +49,7 @@ export class Input implements InputModule {
 
   private base: HTMLElement; private knob: HTMLElement;
   private cutBtn: HTMLButtonElement; private useBtn: HTMLButtonElement;
+  private jumpBtn: HTMLButtonElement; private pedals: HTMLElement;
   private canvas: HTMLElement; private touchRoot: HTMLElement;
 
   constructor(canvas: HTMLElement, touchRoot: HTMLElement) {
@@ -62,7 +68,15 @@ export class Input implements InputModule {
     this.base.append(this.knob);
     this.cutBtn = btn('t-btn t-cut', ICON.cut);
     this.useBtn = btn('t-btn t-use', ICON.hand);
-    touchRoot.append(this.base, this.useBtn, this.cutBtn);
+    this.jumpBtn = btn('t-btn t-jump', ARROW);
+    this.pedals = document.createElement('div'); this.pedals.className = 't-pedals';
+    for (const k of ['horn', 'brake', 'gas'] as const) {
+      const b = btn(`t-btn t-${k}`, PEDAL[k]); this.pedals.append(b); let id = -1;
+      b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.seeTouch(e); id = e.pointerId; this.pedal[k] = true; b.setPointerCapture?.(id); });
+      for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) b.addEventListener(n, e => { if (e.pointerId === id) { this.pedal[k] = false; id = -1; } });
+    }
+    touchRoot.append(this.base, this.useBtn, this.cutBtn, this.jumpBtn, this.pedals);
+    this.jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.seeTouch(e); this.jump = true; });
 
     this.cutBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.seeTouch(e); this.flipCut(); });
     this.useBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.seeTouch(e); this.use = true; });
@@ -109,10 +123,17 @@ export class Input implements InputModule {
       cut: this.active && (this.held || this.cutOn || !!pad?.cut),
       interact: this.active && this.use,
       sprint: on('ShiftLeft', 'ShiftRight') > 0 || this.stick.sprint || !!pad?.sprint,
+      jump: this.active && this.jump, view: this.active && this.swap,
+      steer: 0, gas: 0, hand: on('Space') > 0 || !!pad?.hand, horn: on('KeyH') > 0 || this.pedal.horn || !!pad?.horn,
     };
+    if (this.driving) {
+      out.steer = Math.max(-1, Math.min(1, on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + this.stick.x * Math.abs(this.stick.x) ** 0.4 + (pad?.x ?? 0)));
+      out.gas = Math.max(-1, Math.min(1, on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') + (this.pedal.gas ? 1 : 0) - (this.pedal.brake ? 1 : 0) + (pad?.gas ?? 0)));
+    }
+    this.jump = this.swap = false;
     this.lx = this.ly = 0;
     this.use = false;
-    if (!this.active) { out.moveX = out.moveY = out.lookX = out.lookY = 0; out.sprint = false; }
+    if (!this.active) { out.moveX = out.moveY = out.lookX = out.lookY = 0; out.steer = out.gas = 0; out.sprint = out.hand = out.horn = false; }
     return out;
   }
   setActive(on: boolean): void {
@@ -127,6 +148,8 @@ export class Input implements InputModule {
     }
     this.paint();
   }
+  /** Swaps walking controls for pedals. */
+  setDriving(on: boolean): void { if (on === this.driving) return; this.driving = on; this.pedal.gas = this.pedal.brake = this.pedal.horn = false; this.touchRoot.classList.toggle('drive', on); }
   setSensitivity(v: number): void { this.sens = v; }
   setAutoCut(on: boolean): void {
     if (on === this.autoCut) return;
@@ -147,7 +170,7 @@ export class Input implements InputModule {
     this.keys.clear();
     this.held = false;
     this.dragId = this.look.id = -1;
-    this.padHeld.clear();
+    this.padHeld.clear(); this.pedal.gas = this.pedal.brake = this.pedal.horn = false;
     this.endStick();
   }
   private release(): void {
@@ -161,6 +184,8 @@ export class Input implements InputModule {
     const t = STRINGS[document.documentElement.lang === 'en' ? 'en' : 'vi'];
     this.cutBtn.setAttribute('aria-label', t.cut);
     this.useBtn.setAttribute('aria-label', t.use);
+    const vi = document.documentElement.lang !== 'en', name = (b: Element | null, v: string, e: string) => b?.setAttribute('aria-label', vi ? v : e);
+    name(this.jumpBtn, 'Nhảy', 'Jump'); name(this.pedals.children[0], 'Còi', 'Horn'); name(this.pedals.children[1], 'Phanh, lùi', 'Brake, reverse'); name(this.pedals.children[2], 'Ga', 'Gas');
     document.body.dataset.look = this.isTouch ? 'touch' : this.active && !this.locked && this.lockFails > 0 ? 'drag' : 'lock';
   }
   private setTouch(on: boolean): void {
@@ -293,7 +318,9 @@ export class Input implements InputModule {
     if (e.repeat) return;
     if (this.isTouch) { this.setTouch(false); this.wantLock(); }
     if (e.code === 'KeyE') this.use = true;
-    else if (e.code === 'KeyF' || e.code === 'Space') this.flipCut();
+    else if (e.code === 'KeyF') this.flipCut();
+    else if (e.code === 'KeyV') this.swap = true;
+    else if (e.code === 'Space') { this.jump = true; this.keys.add(e.code); }
     else if (e.code === 'KeyP') this.release();
     else this.keys.add(e.code);
   }
@@ -312,8 +339,10 @@ export class Input implements InputModule {
     };
     if (press(0)) this.use = true;
     if (press(2)) this.flipCut();
+    if (press(1)) this.jump = true;
+    if (press(3)) this.swap = true;
     if (press(9)) { this.release(); return null; }
     const curve = (v: number) => v * Math.abs(v);
-    return { x: ax(0), y: -ax(1), lx: curve(ax(2)) * PAD * dt, ly: curve(ax(3)) * PAD * 0.7 * dt, cut: (g.buttons[7]?.value ?? 0) > 0.3, sprint: !!(g.buttons[10]?.pressed || g.buttons[4]?.pressed) };
+    return { x: ax(0), y: -ax(1), lx: curve(ax(2)) * PAD * dt, ly: curve(ax(3)) * PAD * 0.7 * dt, cut: (g.buttons[7]?.value ?? 0) > 0.3, sprint: !!(g.buttons[10]?.pressed || g.buttons[4]?.pressed), gas: (g.buttons[7]?.value ?? 0) - (g.buttons[6]?.value ?? 0), hand: !!g.buttons[1]?.pressed, horn: !!g.buttons[11]?.pressed };
   }
 }

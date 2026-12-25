@@ -1,0 +1,125 @@
+/** The player's vehicle in the world: standing where it was left, being got on, driven and left again. Also the ones in the showroom. */
+import * as THREE from 'three';
+import type { Collider, Collision } from '../core/collide.ts';
+import type { Ctx, Quality } from '../core/types.ts';
+import { floorAt } from '../core/ground.ts';
+import type { Motion } from '../people/types.ts';
+import { BUILD } from './catalog.ts';
+import { Drive, type Pedals } from './drive.ts';
+import { VEHICLES, type GarageState } from './garage.ts';
+import { Model, shape, type Shape } from './model.ts';
+import type { VehicleId } from './types.ts';
+
+export interface Spot { x: number; z: number; yaw: number; /** height of the platform it stands on */ y?: number }
+export type RideEvent = 'open' | 'shut' | 'start' | 'stop' | 'stand' | 'seated' | 'left';
+const LEAN = 0.13, ease = (t: number) => t * t * (3 - 2 * t), span = (t: number, a: number, b: number) => ease(Math.min(1, Math.max(0, (t - a) / (b - a))));
+const paintOf = (id: VehicleId, paint: string) => VEHICLES[id].paints.find(p => p.id === paint) ?? VEHICLES[id].paints[0];
+export const detailFor = (q: Quality) => (q.id === 'low' ? 0.45 : q.id === 'medium' ? 0.75 : 1);
+
+export class Ride {
+  /** walk: stepping up to it. */
+  state: 'foot' | 'walk' | 'on' | 'ride' | 'off' = 'foot';
+  drive: Drive | null = null; id: VehicleId | null = null; model: Model | null = null;
+  /** How far the body turned this step, for the camera. */
+  turned = 0; gone = 0;
+  onEvent: (e: RideEvent) => void = () => {};
+  private t = 0; private from = { x: 0, z: 0 }; private leave = false; private lean = 0; private solid: Collider | null = null;
+  private shapes = new Map<VehicleId, Shape>(); private displays: { id: VehicleId; model: Model; yaw: number }[] = [];
+  private ctx: Ctx; private col: Collision; private rich = true; private axis: [number, number, number] = [0, 1, 0]; private at: [number, number, number] = [0, 0, 0];
+  constructor(ctx: Ctx, col: Collision) { this.ctx = ctx; this.col = col; }
+
+  /** Shape every model once. Copies share it. */
+  async init(progress: (p: number) => void = () => {}) {
+    this.rich = this.ctx.quality.id !== 'low'; const ids = Object.keys(BUILD) as VehicleId[], d = detailFor(this.ctx.quality);
+    for (const [i, id] of ids.entries()) { this.shapes.set(id, shape(BUILD[id]!.make(d))); progress((i + 1) / ids.length); await new Promise(r => setTimeout(r)); }
+  }
+  build(id: VehicleId, paint: string): Model { const b = BUILD[id]!, m = new Model(this.shapes.get(id)!, b.wheels, b.radius, this.rich), p = paintOf(id, paint); m.paint(p.body, p.accent); return m; }
+  private box(id: VehicleId, s: Spot): Collider { const car = VEHICLES[id].kind === 'car'; return { t: 'b', x: s.x, z: s.z, hx: car ? 0.95 : 0.3, hz: car ? 2.2 : 0.92, rot: s.yaw }; }
+
+  /** Vehicles for sale, standing still. */
+  show(spots: Partial<Record<VehicleId, Spot>>) {
+    for (const d of this.displays) d.model.dispose(); this.displays = [];
+    for (const [id, s] of Object.entries(spots) as [VehicleId, Spot][]) {
+      if (!this.shapes.has(id)) continue; const m = this.build(id, VEHICLES[id].paints[0].id), y = m.root; this.stand(m, id, s); this.displays.push({ id, model: m, yaw: y.rotation.y });
+    }
+  }
+  /** Show one in a colour, turned by hand. Null puts everything back. */
+  pose(v: { id: VehicleId; paint: string; turn: number } | null) {
+    for (const d of this.displays) { const on = v?.id === d.id, p = paintOf(d.id, on ? v!.paint : ''); d.model.paint(p.body, p.accent); d.model.root.rotation.y = d.yaw + (on ? v!.turn : 0); }
+  }
+  kind(id: VehicleId) { return VEHICLES[id].kind; }
+  /** Where the rider's eyes are. */
+  eyes(out: THREE.Vector3) { const m = this.model, s = this.id && BUILD[this.id]!.seat; if (!m || !s) return; m.root.updateMatrixWorld(true); const lean = s.lean; out.set(s.hip[0], s.hip[1] + 0.68 * Math.cos(lean), s.hip[2] - 0.68 * Math.sin(lean) - 0.08).applyMatrix4(m.tilt.matrixWorld); }
+  private stand(m: Model, id: VehicleId, s: Spot) {
+    const d = new Drive(VEHICLES[id].drive, this.col, floorAt); d.place(s.x, s.z, s.yaw); m.root.position.set(d.x, d.y + (s.y ?? 0), d.z); m.root.rotation.y = d.yaw;
+    m.tilt.rotation.set(d.pitch, 0, VEHICLES[id].kind === 'bike' ? LEAN : d.roll, 'YXZ'); m.pose(VEHICLES[id].kind === 'bike' ? 0.35 : 0, 0, BUILD[id]!.ratio); this.ctx.scene.add(m.root);
+  }
+  private unsolid(c: Collider | null) { const i = c ? this.col.loose.indexOf(c) : -1; if (i >= 0) this.col.loose.splice(i, 1); }
+
+  /** Bring the world in line with what is owned: call after loading, buying, painting, taking out or putting away. */
+  sync(g: GarageState) {
+    const o = g.out; if (o && !g.owned.some(v => v.id === o.id)) return;
+    if (!o || o.id !== this.id) { this.clear(); if (!o || !this.shapes.has(o.id)) return; this.id = o.id; this.model = this.build(o.id, g.owned.find(v => v.id === o.id)!.paint); this.drive = new Drive(VEHICLES[o.id].drive, this.col, floorAt); this.ctx.scene.add(this.model.root); this.lean = VEHICLES[o.id].kind === 'bike' ? LEAN : 0; }
+    else { const p = paintOf(o.id, g.owned.find(v => v.id === o.id)!.paint); this.model!.paint(p.body, p.accent); }
+    if (this.state === 'foot') { this.unsolid(this.solid); this.solid = null; this.drive!.place(o.x, o.z, o.yaw); this.draw(0); this.park(); }
+  }
+  private clear() { this.model?.dispose(); this.unsolid(this.solid); this.model = this.drive = this.id = this.solid = null; this.state = 'foot'; }
+  private park() { const d = this.drive!; this.unsolid(this.solid); this.solid = this.box(this.id!, d); this.col.loose.push(this.solid); }
+  spot(): GarageState['out'] { const d = this.drive; return d && this.id ? { id: this.id, x: d.x, z: d.z, yaw: d.yaw } : null; }
+
+  /** Where one stands to get on, in the world. */
+  private door(mirror = 1) { const d = this.drive!, s = BUILD[this.id!]!.seat.door, sn = Math.sin(d.yaw), cs = Math.cos(d.yaw), x = s[0] * mirror; return { x: d.x + cs * x + sn * s[2], z: d.z - sn * x + cs * s[2] }; }
+  near(x: number, z: number): boolean {
+    const d = this.drive; if (!d || this.state !== 'foot') return false; const sn = Math.sin(d.yaw), cs = Math.cos(d.yaw), dx = x - d.x, dz = z - d.z, car = d.spec.kind === 'car';
+    return Math.abs(dx * cs - dz * sn) < (car ? 2 : 1.35) && Math.abs(dx * sn + dz * cs) < (car ? 2.5 : 1.6);
+  }
+  get busy() { return this.state !== 'foot'; }
+  get riding() { return this.state === 'ride'; }
+  /** 0 beside it, 1 seated. */
+  get seated() { return this.state === 'ride' ? 1 : this.state === 'on' || this.state === 'off' ? this.t : 0; }
+
+  enter(x: number, z: number) { if (this.state !== 'foot' || !this.drive) return; this.state = 'walk'; this.t = 0; this.from.x = x; this.from.z = z; this.leave = false; this.unsolid(this.solid); this.solid = null; }
+  /** Slows down first if it has to. */
+  exit() { if (this.state === 'ride') this.leave = !this.leave; }
+  /** At once, for travelling. */
+  abandon() { if (this.busy) { this.state = 'foot'; this.leave = false; this.doors(0); this.drive!.v = this.drive!.side = 0; if (this.drive!.spec.kind === 'bike') this.lean = LEAN; this.draw(0); this.park(); } }
+  private doors(o: number) { this.model?.door(1, o * 1.15); }
+
+  /** Moves the player along with it: `p` is written while on, or getting on. */
+  update(dt: number, i: Pedals, p: { x: number; z: number }) {
+    this.turned = 0; if (!this.model || !this.drive || this.state === 'foot') return;
+    const d = this.drive, car = d.spec.kind === 'car', len = car ? 1.9 : 1.15, was = this.t;
+    if (this.state === 'walk') {
+      const q = this.door(); this.t = Math.min(1, this.t + dt / Math.max(0.18, Math.hypot(q.x - this.from.x, q.z - this.from.z) / 3)); const k = ease(this.t); p.x = this.from.x + (q.x - this.from.x) * k; p.z = this.from.z + (q.z - this.from.z) * k;
+      if (this.t >= 1) { this.state = 'on'; this.t = 0; if (car) this.onEvent('open'); }
+    } else if (this.state === 'on') {
+      this.t = Math.min(1, was + dt / len); if (car) { this.doors(span(this.t, 0, 0.22) - span(this.t, 0.76, 0.95)); if (was < 0.93 && this.t >= 0.93) this.onEvent('shut'); } else { this.lean = LEAN * (1 - span(this.t, 0.55, 0.95)); if (was < 0.6 && this.t >= 0.6) this.onEvent('stand'); }
+      p.x = d.x; p.z = d.z; if (this.t >= 1) { this.state = 'ride'; this.onEvent('start'); this.onEvent('seated'); }
+    } else if (this.state === 'ride') {
+      const yaw = d.yaw, stop = this.leave; if (stop && Math.abs(i.gas) > 0.5 && Math.abs(d.v) > 3) this.leave = false; // changed their mind
+      const gas = this.leave ? (d.v > 0.3 ? -1 : d.v < -0.3 ? 1 : 0) : i.gas; d.wantGas = d.v < -0.3 || d.reversing ? Math.max(0, -gas) * 0.6 : Math.max(0, gas);
+      d.step(dt, { gas, steer: i.steer, hand: i.hand || (this.leave && Math.abs(d.v) <= 0.3) }); this.gone += Math.abs(d.rolled); this.turned = d.yaw - yaw; p.x = d.x; p.z = d.z;
+      if (this.leave && Math.abs(d.v) < 0.35) { d.v = d.side = 0; this.leave = false; this.state = 'off'; this.t = 1; this.onEvent('stop'); if (car) this.onEvent('open'); }
+    } else {
+      this.t = Math.max(0, was - dt / len); if (car) { this.doors(span(1 - this.t, 0, 0.22) - span(1 - this.t, 0.8, 1)); } else { this.lean = LEAN * span(1 - this.t, 0.3, 0.8); if (was > 0.6 && this.t <= 0.6) this.onEvent('stand'); }
+      p.x = d.x; p.z = d.z; if (this.t <= 0) { this.state = 'foot'; if (car) { this.doors(0); this.onEvent('shut'); } this.park(); this.release(p); this.onEvent('left'); }
+    }
+    this.draw(dt);
+  }
+  /** Stand the player next to it, on whichever side there is room. */
+  private release(p: { x: number; z: number }) {
+    let best = 1e9; const d = this.drive!, y = floorAt(d.x, d.z);
+    for (const side of [1, -1]) { const q = this.door(side), w = { ...q }; this.col.resolve(w, 0.32); const off = Math.hypot(w.x - q.x, w.z - q.z) + (Math.abs(floorAt(w.x, w.z) - y) > 0.5 ? 3 : 0) + (side < 0 ? 0.35 : 0); if (off < best) { best = off; p.x = w.x; p.z = w.z; } }
+  }
+  private draw(_dt: number) {
+    const m = this.model!, d = this.drive!, b = BUILD[this.id!]!, bike = d.spec.kind === 'bike'; m.root.position.set(d.x, d.y, d.z); m.root.rotation.y = d.yaw;
+    m.tilt.rotation.set(d.pitch, 0, d.roll + (bike ? this.lean : 0), 'YXZ'); if (!this.riding && bike) d.steer = this.lean / LEAN * 0.35; m.pose(d.steer, d.rolled, b.ratio);
+  }
+  /** What the rider's body should be doing. */
+  seat(): Motion['seat'] {
+    const s = this.model && this.id ? this.shapes.get(this.id)!.built.steer : undefined, d = this.drive; if (!d || !this.id || this.state === 'foot' || this.state === 'walk') return null; const b = BUILD[this.id]!;
+    if (s) { this.at = s.at; this.axis = s.axis; } return { kind: d.spec.kind, seat: b.seat, t: this.t0(), steer: d.steer * b.ratio, axisAt: this.at, axis: this.axis, speed: d.v };
+  }
+  private t0() { return this.state === 'ride' ? 1 : this.t; }
+  setQuality() { this.rich = this.ctx.quality.id !== 'low'; }
+}

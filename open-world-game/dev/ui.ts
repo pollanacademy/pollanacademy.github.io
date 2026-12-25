@@ -2,15 +2,18 @@
  * Interface harness: a fake GameApi over a painted backdrop. URL options:
  * ?screen=loading|title|play|pause|shop|settings &from=pause &load=0..1 &lang= &money= &bag= &value= &cap= &lv=speed,width,storage,efficiency
  * &here=garden|orchard|pond|estate|none &p=0..1 &open=orchard,pond &cleared=garden &prompt=sell|shop|gate|regrow &area= &save &cut= &earned=
+ * &own=vario160:do,huracan:mars &out=huracan &drive=<km/h> (screen=dealer|garage, prompt=dealer|garage|ride)
  * &event=sold|full|unlock|clear|money|max|two &fatal=webgl|other &auto &dbg &sim (walking near things is simulated by keys 1-5)
  */
 import { AREAS, AREA_BY_ID } from '../src/core/layout.ts';
 import type { AreaId } from '../src/core/layout.ts';
 import { CLEAR_BONUS, MAX_LEVEL, PRICES, STATS, UPGRADE_IDS, toolForWidth } from '../src/core/config.ts';
 import type { UpgradeId } from '../src/core/config.ts';
-import type { GameApi, GameState, Prompt, Settings, UiScreen } from '../src/core/types.ts';
+import type { GameApi, GameState, Prompt, Settings, UiScreen, VehicleShow } from '../src/core/types.ts';
 import { Input } from '../src/input/index.ts';
 import { Ui } from '../src/ui/index.ts';
+import * as G from '../src/vehicles/garage.ts';
+import type { VehicleId } from '../src/vehicles/types.ts';
 
 const q = new URLSearchParams(location.search);
 const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -45,17 +48,18 @@ const fresh = (): GameState => ({
   unlocked: rec(id => id === 'garden' || list('open').includes(id)), cleared: rec(id => list('cleared').includes(id)),
   progress: rec(id => list('cleared').includes(id) ? 0.97 : id === here ? Number(q.get('p') ?? 0) : list('open').includes(id) ? 0.35 : 0),
   rounds: rec(() => 0), here, tool: toolForWidth(lv[1]), totalEarned: Number(q.get('earned') ?? 0), totalCut: Number(q.get('cut') ?? 0), town: { runs: 0, fish: {}, stars: [] },
+  garage: { owned: list('own').filter(Boolean).map(o => { const [id, paint] = o.split(':'); return { id: id as VehicleId, paint }; }), out: q.has('out') ? { id: q.get('out') as VehicleId, x: 0, z: 0, yaw: 0 } : null },
 });
 let state = fresh();
-const settings: Settings = { quality: 'auto', volume: 0.8, music: 0.5, sensitivity: 1, autoCut: q.has('auto'), invertY: false, lang: 'vi', fov: 70 };
+const settings: Settings = { quality: 'auto', volume: 0.8, music: 0.5, sensitivity: 1, autoCut: q.has('auto'), invertY: false, lang: 'vi', fov: 70, view: 'third' };
 const area = (q.get('area') ?? 'orchard') as AreaId;
 const gate = (): Prompt => ({ kind: 'gate', area, price: AREA_BY_ID[area].price, canAfford: state.money >= AREA_BY_ID[area].price });
 let kind = q.get('prompt');
-const prompt = (): Prompt => kind === 'gate' ? gate() : kind === 'regrow' ? { kind, area: 'garden', gain: 1.35 } : kind === 'sell' || kind === 'shop' ? { kind } : null;
+const prompt = (): Prompt => kind === 'gate' ? gate() : kind === 'regrow' ? { kind, area: 'garden', gain: 1.35 } : kind === 'ride' ? { kind, id: (q.get('id') ?? 'vario160') as VehicleId } : kind === 'sell' || kind === 'shop' || kind === 'dealer' || kind === 'garage' ? { kind } : null;
 
 const input = new Input(canvas, document.getElementById('touch')!);
 input.setAutoCut(settings.autoCut);
-const log: string[] = [];
+const log: string[] = []; let show: VehicleShow | null = null;
 const go = (s: UiScreen) => { ui.show(s); input.setActive(s === 'play'); };
 const api: GameApi = {
   get state() { return state; }, settings, hasSave: q.has('save'),
@@ -68,6 +72,9 @@ const api: GameApi = {
     log.push(`buy ${id}`);
     return true;
   },
+  buyVehicle(id, paint) { const d = G.buyVehicle(state, id, paint); if (d === 'money') ui.denied('money'); log.push(`car ${id} ${d}`); return d === 'ok'; },
+  repaintVehicle(id, paint) { const d = G.repaint(state, id, paint); if (d === 'money') ui.denied('money'); log.push(`paint ${paint} ${d}`); return d === 'ok'; },
+  takeOutVehicle: id => (log.push(`out ${id}`), G.takeOut(state.garage, id, { x: 0, z: 0, yaw: 0 })), storeVehicle: () => (log.push('store'), !!G.store(state.garage)), showVehicle(v) { show = v; }, leaveVehicle() { log.push('leave'); },
   setSetting(k, v) { settings[k] = v; if (k === 'sensitivity') input.setSensitivity(v as number); if (k === 'autoCut') input.setAutoCut(v as boolean); log.push(`set ${k}=${v}`); },
   resume() { log.push('resume'); go('play'); },
   interact() {
@@ -78,7 +85,7 @@ const api: GameApi = {
     else if (p?.kind === 'gate') { if (!p.canAfford) ui.denied('money'); else { state.money -= p.price; state.unlocked[area] = true; kind = null; ui.unlockedArea(area); } }
     else if (p?.kind === 'regrow') { state.progress.garden = 0; state.cleared.garden = false; kind = null; }
   },
-  place: () => null, town: () => null, enter() { log.push('enter'); go('play'); }, travel() {}, resetSave() { log.push('reset'); state = { ...fresh(), money: 0, bag: 0, bagValue: 0, levels: { speed: 0, width: 0, storage: 0, efficiency: 0 }, totalEarned: 0, totalCut: 0 }; },
+  place: () => (q.has('town') || q.has('drive') ? 'palmRoad' : null), town: () => null, enter() { log.push('enter'); go('play'); }, travel() {}, resetSave() { log.push('reset'); state = { ...fresh(), money: 0, bag: 0, bagValue: 0, levels: { speed: 0, width: 0, storage: 0, efficiency: 0 }, totalEarned: 0, totalCut: 0 }; },
 };
 input.setSensitivity(settings.sensitivity);
 input.onRelease = () => { log.push('release'); ui.show('pause'); };
@@ -97,7 +104,7 @@ const frame = (now: number) => {
     state.bag += add; state.bagValue += add; state.totalCut += add; if (state.here) state.progress[state.here] = Math.min(1, state.progress[state.here] + dt * 0.02);
     if (state.bag >= state.capacity) ui.bagFull();
   }
-  ui.update(dt, prompt());
+  ui.update(dt, prompt(), q.has('drive') ? { id: (q.get('id') ?? 'vario160') as VehicleId, speed: Number(q.get('drive')) / 3.6, reverse: q.has('rev') } : null);
   if (dbg) dbg.textContent = `move ${i.moveX.toFixed(2)},${i.moveY.toFixed(2)} yaw ${sum.yaw.toFixed(2)} pitch ${sum.pitch.toFixed(2)} cut ${i.cut} run ${i.sprint} touch ${input.isTouch} ${log.at(-1) ?? ''}`;
   requestAnimationFrame(frame);
 };
@@ -115,4 +122,4 @@ setTimeout(() => {
   if (q.has('fatal')) ui.fatal(q.get('fatal') === 'webgl' ? 'WebGL2 is not available: getContext returned null' : 'TypeError: something broke');
 }, 60);
 document.fonts.ready.then(() => { (window as unknown as { __ready: boolean }).__ready = true; });
-Object.assign(window, { __t: { ui, input, api, sum, log, get state() { return state; }, UPGRADE_IDS } });
+Object.assign(window, { __t: { ui, input, api, sum, log, get show() { return show; }, get state() { return state; }, UPGRADE_IDS } });

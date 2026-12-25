@@ -1,0 +1,19 @@
+import type { Kit } from '../world/kit.ts';
+export type V3 = [number, number, number];
+
+/** A model in pieces: each kit is one mesh. Metres. Origin on the ground between the wheels, nose toward -Z, +X is the rider's right. */
+export interface Built {
+  body: Kit; glass: Kit;
+  /** Turns with the handlebar, or the steering wheel of a car. Axis points up the column. */
+  steer?: { kit: Kit; at: V3; axis: V3 };
+  /** Doors hinge at their front edge. Right-hand and left-hand. */
+  doors?: { kit: Kit; glass: Kit; at: V3; sign: 1 | -1 }[];
+  /** Front wheel, rear wheel, axle along X, outer face toward +X. */
+  wheel: Kit[];
+  /** Badges and lettering: quads laid on the body (Net.patch with `uv`), one picture for all of them. `steer` true if they turn with the bar. */
+  decals?: { kit: Kit; steer?: boolean; draw: (g: CanvasRenderingContext2D, size: number) => void }[];
+}
+/** Where a person sits, in vehicle space. Hands are given in the space of the steering part's parent (vehicle space, straight ahead) and turn with it. */
+export interface Seat { hip: V3; hands: [V3, V3]; feet: [V3, V3]; /** forward lean of the back, radians; negative leans back */ lean: number; /** where one stands before getting on */ door: V3; }
+export interface Build { make: (detail: number) => Built; wheels: V3[]; radius: [number, number]; /** turns of the bar per turn of the front wheels */ ratio: number; seat: Seat }
+export type VehicleId = 'vario160' | 'huracan';

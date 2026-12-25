@@ -3,16 +3,16 @@ import type { Surface } from '../core/types.ts';
 import { rng } from '../core/noise.ts';
 
 export interface Pcm { sr: number; ch: Float32Array[] }
-const TAU = Math.PI * 2;
+export const TAU = Math.PI * 2;
 
 /** Two-pole resonator, returns a step function. */
-function reso(sr: number, f: number, q: number) {
+export function reso(sr: number, f: number, q: number) {
   const w = TAU * Math.min(f, sr * 0.45) / sr, r = Math.exp(-w / (2 * q)), a1 = 2 * r * Math.cos(w), a2 = -r * r, g = (1 - r) * Math.sqrt(1 - 2 * r * Math.cos(2 * w) + r * r);
   let y1 = 0, y2 = 0;
   return (x: number) => { const y = g * x + a1 * y1 + a2 * y2; y2 = y1; y1 = y; return y; };
 }
-const onePole = (sr: number, f: number) => { const k = 1 - Math.exp(-TAU * f / sr); let y = 0; return (x: number) => (y += k * (x - y)); };
-function norm(ch: Float32Array[], rms: number, peak = 0.98): Float32Array[] {
+export const onePole = (sr: number, f: number) => { const k = 1 - Math.exp(-TAU * f / sr); let y = 0; return (x: number) => (y += k * (x - y)); };
+export function norm(ch: Float32Array[], rms: number, peak = 0.98): Float32Array[] {
   let s = 0, p = 0, n = 0;
   for (const c of ch) for (let i = 0; i < c.length; i++) { s += c[i] * c[i]; p = Math.max(p, Math.abs(c[i])); n++; }
   const g = Math.min(rms / Math.sqrt(s / n || 1), peak / (p || 1));
@@ -61,7 +61,7 @@ export function engineLoop(s: EngineSpec, hard: boolean, seed: number): Pcm {
 }
 
 /** Add one short filtered noise grain. */
-function grain(buf: Float32Array, at: number, sr: number, f: number, q: number, dec: number, amp: number, R: () => number) {
+export function grain(buf: Float32Array, at: number, sr: number, f: number, q: number, dec: number, amp: number, R: () => number) {
   const r = reso(sr, f, q), n = Math.ceil(dec * 6 * sr), N = buf.length, att = Math.max(4, dec * 0.12 * sr);
   for (let i = 0; i < n; i++) buf[(at + i) % N] += r(R() * 2 - 1) * amp * Math.min(1, i / att) * Math.exp(-i / (dec * sr));
 }

@@ -43,10 +43,12 @@ export class Collision {
   /** Solid things filed by 4 m squares, so a whole town costs no more per step than one garden. */
   private near = new Map<number, Collider[]>();
   private gates = new Map<AreaId, Collider>();
+  /** Things that come and go: parked vehicles. Few, so they are simply all tried. */
+  readonly loose: Collider[] = [];
   constructor(extra: Collider[]) {
     const solid: Collider[] = [...fenceBoxes(), ...TREES.map((t): Collider => ({ t: 'c', x: t.x, z: t.z, r: t.trunk * 1.15 })), ...extra];
     for (const c of solid) {
-      const e = 0.6, co = c.t === 'b' ? Math.abs(Math.cos(c.rot)) : 0, si = c.t === 'b' ? Math.abs(Math.sin(c.rot)) : 0;
+      const e = 1.05, co = c.t === 'b' ? Math.abs(Math.cos(c.rot)) : 0, si = c.t === 'b' ? Math.abs(Math.sin(c.rot)) : 0;
       const ex = (c.t === 'c' ? c.r : c.hx * co + c.hz * si) + e, ez = (c.t === 'c' ? c.r : c.hx * si + c.hz * co) + e;
       for (let j = Math.floor((c.z - ez) / 4); j <= Math.floor((c.z + ez) / 4); j++) for (let i = Math.floor((c.x - ex) / 4); i <= Math.floor((c.x + ex) / 4); i++) { const k = cell(i, j), l = this.near.get(k); if (l) l.push(c); else this.near.set(k, [c]); }
     }
@@ -55,6 +57,15 @@ export class Collision {
       this.gates.set(a.id, { t: 'b', x: g.x, z: g.z, hx: g.axis === 'x' ? h : POST, hz: g.axis === 'x' ? POST : h, rot: 0 });
     }
   }
+  /** True where a view from (x, z) would be inside something as big as a house or a wall. Posts, pots and benches do not count. */
+  blocks(x: number, z: number, r: number): boolean {
+    for (const c of this.near.get(cell(Math.floor(x / 4), Math.floor(z / 4))) ?? NONE) {
+      if (c.t === 'c' ? c.r < 1.6 : Math.max(c.hx, c.hz) < 1.5) continue;
+      this.probe.x = x; this.probe.z = z; if (push(c, this.probe, r)) return true;
+    }
+    return false;
+  }
+  private probe = { x: 0, z: 0 };
   openGate(id: AreaId) { this.gates.delete(id); }
 
   /** Push a circle of radius r out of everything it overlaps. Moves p in place. */
@@ -63,6 +74,7 @@ export class Collision {
       let hit = false;
       for (const c of this.near.get(cell(Math.floor(p.x / 4), Math.floor(p.z / 4))) ?? NONE) if (push(c, p, r)) hit = true;
       for (const c of this.gates.values()) if (push(c, p, r)) hit = true;
+      for (const c of this.loose) if (push(c, p, r)) hit = true;
       if (pondDist(p.x, p.z) < 1.06) {
         const e = 0.05, d = pondDist(p.x, p.z);
         const gx = pondDist(p.x + e, p.z) - d, gz = pondDist(p.x, p.z + e) - d, l = Math.hypot(gx, gz) || 1;

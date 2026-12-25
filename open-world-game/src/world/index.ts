@@ -47,7 +47,7 @@ export class World implements WorldModule {
 
   async init(progress: (p: number) => void = () => {}) {
     const q = this.ctx.quality;
-    this.shared.uGrassFar.value = q.grassDistance;
+    this.shared.uGrassFar.value = q.grassDistance; this.shared.uWear.value = q.id === 'low' ? 0 : 1;
     this.ctx.scene.add(this.root);
     const b = new Bakery(this.ctx.renderer, texSize(q));
     await b.bake(p => progress(p * 0.4));
@@ -105,7 +105,7 @@ export class World implements WorldModule {
     else if (!this.open.has(id)) this.open.set(id, 0);
   }
   setQuality(q: Quality) {
-    this.shared.uGrassFar.value = q.grassDistance;
+    this.shared.uGrassFar.value = q.grassDistance; this.shared.uWear.value = q.id === 'low' ? 0 : 1;
     if (!this.bakery) return;
     if (texSize(q) !== this.bakery.size) {
       const b = this.bakery = new Bakery(this.ctx.renderer, texSize(q));

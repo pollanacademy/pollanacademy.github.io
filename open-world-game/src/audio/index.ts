@@ -1,12 +1,14 @@
 import type { ToolId } from '../core/config.ts';
 import { pondDist, POND } from '../core/layout.ts';
 import { shoreZ } from '../core/town.ts';
-import type { AudioModule, Sfx, Surface, ToolState } from '../core/types.ts';
+import type { AudioModule, Sfx, Surface, ToolState, VehicleSound } from '../core/types.ts';
 import { Birds } from './birds.ts';
 import { ENGINES, engineLoop, feltNote, pinkLoop, pluckNote, room, shredLoop, step, waterLoop, wavesLoop, type Pcm } from './dsp.ts';
 import { Kit } from './kit.ts';
+import { gritLoop, motorLoop, MOTORS, pop, squealLoop, type MotorId } from './motor.ts';
 import { Music } from './music.ts';
 import { playSfx } from './sfx.ts';
+import { Ride } from './vehicle.ts';
 
 const TOOLS: ToolId[] = ['trimmer', 'mower', 'pro'];
 /** Playback rates, level and tone per machine. sag = rate lost under full load, lp = brightness in Hz. */
@@ -20,7 +22,7 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x));
 interface Engine { id: ToolId; soft: GainNode; hard: GainNode; src: AudioBufferSourceNode[]; out: GainNode; lp: BiquadFilterNode }
 
 export class GameAudio implements AudioModule {
-  private ac?: AudioContext; private kit?: Kit; private pcm = new Map<string, Pcm>(); private jobs: (() => void)[] = [];
+  private ac?: AudioContext; private kit?: Kit; private pcm = new Map<string, Pcm>(); private jobs: { k: string; /** true when there is nothing left to do */ run: () => boolean }[] = []; private ride = new Ride();
   private vol = 0.8; private mus = 0.5; private paused = false; private broken = false; private pauseTimer = 0;
   private tool: ToolId = 'trimmer'; private eng?: Engine;
   private shred?: { g: GainNode; lp: BiquadFilterNode; src: AudioBufferSourceNode };
@@ -30,7 +32,7 @@ export class GameAudio implements AudioModule {
 
   constructor() {
     // raw material is computed in small slices from the start, so the first click does not stall
-    const add = (k: string, f: () => Pcm) => { this.jobs.push(() => { this.pcm.set(k, f()); this.ready(k); }); };
+    const add = (k: string, f: () => Pcm) => { this.jobs.push({ k, run: () => { this.pcm.set(k, f()); this.ready(k); return true; } }); };
     add('pink', () => pinkLoop(7, 3)); add('room', room);
     TOOLS.forEach((t, i) => { add(t + 'S', () => engineLoop(ENGINES[t], false, 11 + i)); add(t + 'H', () => engineLoop(ENGINES[t], true, 21 + i)); });
     add('shred', shredLoop);
@@ -38,11 +40,13 @@ export class GameAudio implements AudioModule {
     for (const m of [62, 74, 50, 38, 68, 56, 80, 44]) add('p' + m, () => feltNote(m));
     for (const m of [62, 50, 72]) add('g' + m, () => pluckNote(m));
     add('water', waterLoop); add('waves', wavesLoop);
+    add('grit', gritLoop); add('squeal', squealLoop); for (let i = 0; i < 3; i++) add('pop' + i, () => pop(i));
+    for (const id of ['vario160', 'huracan'] as const) MOTORS[id].bands.forEach((_, i) => { let g: ReturnType<typeof motorLoop> | undefined; this.jobs.push({ k: id + i, run: () => { const r = (g ??= motorLoop(MOTORS[id], i, 31 + i)).next(); if (r.done) { this.pcm.set(id + i, r.value); this.ready(id + i); } return !!r.done; } }); });
     if (typeof window !== 'undefined') setTimeout(this.pump, 60);
   }
-  private pump = () => { const j = this.jobs.shift(); if (!j) return; try { j(); } catch (e) { console.warn('audio', e); } setTimeout(this.pump, 12); };
+  private pump = () => { const j = this.jobs[0]; if (!j) return; let done = true; try { done = j.run(); } catch (e) { console.warn('audio', e); } if (done) this.jobs.splice(this.jobs.indexOf(j), 1); setTimeout(this.pump, 12); };
   /** Finish all preparation at once (tests). */
-  flush() { while (this.jobs.length) this.jobs.shift()!(); }
+  flush() { while (this.jobs.length) if (this.jobs[0].run()) this.jobs.shift(); }
 
   unlock() {
     if (this.broken) return;
@@ -60,7 +64,7 @@ export class GameAudio implements AudioModule {
   attach(ac: BaseAudioContext) {
     this.kit = new Kit(ac);
     for (const k of [...this.pcm.keys()]) this.ready(k);
-    this.birds = new Birds(this.kit); this.applyVolume(0);
+    this.birds = new Birds(this.kit); this.applyVolume(0); this.ride.attach(this.kit);
   }
   private ready(key: string) {
     const k = this.kit, p = this.pcm.get(key); if (!k || !p) return;
@@ -75,6 +79,7 @@ export class GameAudio implements AudioModule {
     else if (key === 'waves') { const g = k.gain(0, k.amb), lp = k.filter('lowpass', 6000, 0.3, g); this.waves = { g, lp }; k.loop(b, lp); }
     else if (key === 'p38') this.music = new Music(k);
     if (key === this.tool + 'H') this.mount();
+    if (this.ride.kind) this.ride.mount();
   }
   /** Connect the current machine's loops, fading the previous one out. */
   private mount() {
@@ -86,6 +91,12 @@ export class GameAudio implements AudioModule {
     this.eng = { id: this.tool, out, lp, soft, hard, src: [k.loop(S, soft, 0.4), k.loop(H, hard, 0.4)] }; this.rate = 0.2; this.level = 0; this.wasOn = false; this.idleFor = 1e9;
   }
   setTool(id: ToolId) { if (id === this.tool && this.eng) return; this.tool = id; this.mount(); }
+
+  setVehicle(kind: MotorId | null) {
+    if (kind) { const first = (j: { k: string }) => j.k === 'pink' ? 0 : j.k.startsWith(kind) || j.k === 'grit' || j.k === 'squeal' ? 1 : 2; this.jobs.sort((a, b) => first(a) - first(b)); } // whoever gets on early is served first
+    this.ride.set(kind);
+  }
+  vehicle(s: VehicleSound) { this.ride.input(s); }
 
   setVolume(master: number, music: number) { this.vol = clamp(master); this.mus = clamp(music); this.applyVolume(0.05); }
   private applyVolume(tc: number) {
@@ -100,7 +111,9 @@ export class GameAudio implements AudioModule {
     if (p) { g.linearRampToValueAtTime(0, now + 0.16); if (ac) this.pauseTimer = window.setTimeout(() => { if (this.paused) void ac.suspend().catch(() => {}); }, 220); }
     else { if (ac) void ac.resume().catch(() => {}); g.linearRampToValueAtTime(this.vol ** 1.6 * 1.25, now + 0.22); }
   }
-  play(s: Sfx, strength = 1) { const k = this.kit; if (!k || this.paused && this.ac?.state !== 'running') return; try { playSfx(k, s, Math.min(1.5, Math.max(0.1, strength))); } catch { /* a missed sound must never stop the game */ } }
+  play(s: Sfx, strength = 1) { const k = this.kit; if (!k || this.paused && this.ac?.state !== 'running') return; try {
+    const now = k.ac.currentTime, kind = this.ride.kind; let wait = 0; if (s === 'engineStart') wait = this.ride.crank(now); else if (s === 'engineStop') this.ride.cut(now);
+    playSfx(k, s, Math.min(1.5, Math.max(0.1, strength)), kind, wait); } catch { /* a missed sound must never stop the game */ } }
   footstep(surface: Surface) {
     const k = this.kit; if (!k) return; this.foot ^= 1;
     k.shot(k.get(`step${surface}${Math.random() * 4 | 0}`), k.ac.currentTime + 0.005, k.pan(this.foot ? 0.14 : -0.14, k.sfx), { grass: 0.34, gravel: 0.42, mown: 0.34, stone: 0.3, sand: 0.3, wood: 0.42 }[surface] * (0.75 + 0.4 * Math.random()), 0.9 + 0.2 * Math.random());
@@ -116,6 +129,7 @@ export class GameAudio implements AudioModule {
     const e = this.eng, F = FEEL[this.tool];
     if (e) {
       const want = s.running, was = this.idleFor > 6; this.idleFor = want ? 0 : this.idleFor + dt;
+      if (this.ride.kind) this.idleFor = 1e9;
       const on = this.idleFor < 6; // after a few quiet seconds the engine is switched off
       if (on && !this.wasOn && was) this.startAt = this.clock;
       this.wasOn = on;
@@ -131,6 +145,7 @@ export class GameAudio implements AudioModule {
       for (const q of e.src) to(q.playbackRate, Math.max(0.05, this.rate * hunt), 0.03);
       to(e.out.gain, this.level * F.gain); to(e.hard.gain, 0.12 * rn + 0.62 * this.load); to(e.soft.gain, 1 - 0.45 * this.load); to(e.lp.frequency, F.lp * (0.42 + 0.58 * rn + 0.75 * this.load));
     }
+    this.ride.update(dt, now);
     if (this.shred) {
       const L = this.load; this.bump += (L - this.bump) * Math.min(1, dt * 2.5);
       const lively = clamp(0.8 + 1.4 * (L - this.bump)); // entering a thick patch bites a little harder

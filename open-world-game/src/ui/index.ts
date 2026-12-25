@@ -4,16 +4,19 @@ import './styles.css';
 import { GARDEN, UPGRADE_IDS } from '../core/config.ts';
 import { AREAS } from '../core/layout.ts';
 import type { AreaId } from '../core/layout.ts';
-import type { GameApi, LoadStep, Prompt, Settings, UiModule, UiScreen } from '../core/types.ts';
+import { VEHICLES } from '../vehicles/garage.ts';
+import type { DriveHud, GameApi, LoadStep, Prompt, Settings, UiModule, UiScreen } from '../core/types.ts';
 import { focusables, h, reducedMotion, replay, svg } from './dom.ts';
 import { ICON, SACK } from './icons.ts';
 import { Loading } from './loading/index.ts';
 import { WAVE } from './loading/wave.ts';
+import { kmh, Lot } from './lot.ts';
 import { Shop } from './shop.ts';
 import { STRINGS, num, saveSiteLang, siteLang } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
 
-type Modal = 'title' | 'pause' | 'shop' | 'settings';
+type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage';
+const isLot = (s: UiScreen): s is 'dealer' | 'garage' => s === 'dealer' || s === 'garage';
 type HintId = 'move' | 'look' | 'cut' | 'sprint' | 'stop';
 interface Banner { kind: 'unlock' | 'clear' | 'full' | 'info' | 'catch'; title: string; sub: string; coins?: number }
 const HINT_KEY = 'bennang-hints';
@@ -28,6 +31,7 @@ export class Ui implements UiModule {
   private t!: Strings;
   private lang!: Lang;
   private shop!: Shop;
+  private lots!: Record<'dealer' | 'garage', Lot>;
   private el!: ReturnType<Ui['hud']>;
   private modals = {} as Record<Modal, HTMLElement>;
   private last = new Map<string, unknown>();
@@ -39,6 +43,7 @@ export class Ui implements UiModule {
   private fullQuiet = 0;
   private hintsUsed: Set<HintId>;
   private hintTime = 0;
+  private wheelTime = 0;
   private doneLeft = 0;
   private guiding = false;
   private dead = false;
@@ -70,8 +75,9 @@ export class Ui implements UiModule {
     this.last.clear();
     this.moneyShown = -1;
     this.shop = new Shop(this.api, this.t, this.lang);
+    this.lots = { dealer: new Lot(this.api, this.t, this.lang, 'dealer'), garage: new Lot(this.api, this.t, this.lang, 'garage') };
     this.el = this.hud();
-    this.modals = { title: this.titleScreen(), pause: this.pauseScreen(), shop: this.shopScreen(), settings: this.settingsScreen() };
+    this.modals = { dealer: this.lots.dealer.el, garage: this.lots.garage.el, title: this.titleScreen(), pause: this.pauseScreen(), shop: this.shopScreen(), settings: this.settingsScreen() };
     this.root.replaceChildren(this.el.hud, ...Object.values(this.modals), this.el.banner, this.el.live);
     this.paintBanner();
   }
@@ -119,14 +125,19 @@ export class Ui implements UiModule {
       hint('stop', [k('Esc')], t.hint.stop));
     const tMove = h('span', { class: 'th th-move', 'data-hint': 'move' }, t.touchMove), tLook = h('span', { class: 'th th-look', 'data-hint': 'look' }, t.touchLook);
 
+    const kph = h('b'), gear = h('span', { class: 'gear' }), leaveTxt = h('span');
+    const leave = h('button', { type: 'button', tabindex: -1, onclick: () => this.api.leaveVehicle() }, svg(ICON.exit), leaveTxt, h('kbd', {}, 'E'));
+    const drive = h('div', { class: 'patch drive', hidden: true }, h('div', { class: 'kph', role: 'img' }, kph, h('small', {}, 'km/h'), gear), leave);
+
+    const wheel = h('ul', { class: 'hints wheel' }, ...([[['W'], 'gas'], [['S'], 'brake'], [['A', 'D'], 'steer'], [['Space'], 'hand'], [['H'], 'horn'], [['V'], 'view']] as const).map(([ks, id]) => h('li', {}, h('span', { class: 'ks' }, ...ks.map(k)), h('span', {}, t.driveHint[id]))));
     const hud = h('div', { class: 'hud', hidden: true },
       h('div', { class: 'hud-tl' }, area, guide, todo),
       h('div', { class: 'hud-tr' }, h('div', { class: 'hud-row' }, purse, pause), floats),
-      bag, h('span', { class: 'dot', 'aria-hidden': 'true' }), prompt, hints, tMove, tLook);
+      bag, drive, h('span', { class: 'dot', 'aria-hidden': 'true' }), prompt, hints, wheel, tMove, tLook);
 
     const banner = h('div', { class: 'banner', hidden: true });
     const live = h('div', { class: 'sr', role: 'status', 'aria-live': 'polite' });
-    return { hud, todo, todoHead, todoSub, todoRows, area, areaName, areaPct, areaBar, areaSub, bar, guide, steps, guideDone, money, purse, floats, bag, bagN, bagCap, bagNote, bagBar, sack, prompt, pTitle, pSub, pPrice, hints, look, banner, live };
+    return { hud, todo, todoHead, todoSub, todoRows, area, areaName, areaPct, areaBar, areaSub, bar, guide, steps, guideDone, money, purse, floats, bag, bagN, bagCap, bagNote, bagBar, sack, prompt, pTitle, pSub, pPrice, hints, look, banner, live, drive, kph, gear, leaveTxt, wheel };
   }
 
   private wordmark(tag: 'h1' | 'div'): HTMLElement {
@@ -163,7 +174,7 @@ export class Ui implements UiModule {
       h('div', { class: 'pause-body' },
         h('button', { class: 'btn', type: 'button', 'data-first': true, onclick: () => this.api.resume() }, t.resume),
         h('button', { class: 'btn quiet', type: 'button', onclick: () => this.openSettings('pause') }, t.settings),
-        h('div', { class: 'travel', role: 'group', 'aria-label': t.travel }, h('span', { class: 'travel-h' }, t.travel), ...([...(GARDEN ? ['garden' as const] : []), 'town', 'beach', 'pier'] as const).map(id => h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.travel(id) }, t.travelTo[id]))),
+        h('div', { class: 'travel', role: 'group', 'aria-label': t.travel }, h('span', { class: 'travel-h' }, t.travel), ...([...(GARDEN ? ['garden' as const] : []), 'town', 'showroom', 'beach', 'pier'] as const).map(id => h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.travel(id) }, t.travelTo[id]))),
         h('a', { class: 'btn quiet', href: HOME }, t.site),
         h('p', { class: 'fine' }, t.pauseNote)));
   }
@@ -209,6 +220,7 @@ export class Ui implements UiModule {
         row(t.sensitivity, slider('sensitivity', 0.2, 3, 0.1, v => `x${num(this.lang, v)}`), undefined, 'set-sensitivity'),
         row(t.fov, slider('fov', 55, 95, 1, v => `${v}°`), undefined, 'set-fov'),
         GARDEN && row(t.autoCut, toggle('autoCut'), t.autoCutSub, 'set-autoCut'),
+        h('div', { class: 'set wide' }, h('span', {}, t.viewMode), h('div', { class: 'seg', role: 'radiogroup', 'aria-label': t.viewMode }, ...(['third', 'first'] as const).map(v => h('label', {}, h('input', { type: 'radio', name: 'view', value: v, checked: s.view === v, onchange: () => api.setSetting('view', v) }), h('span', {}, t.viewModes[v]))))),
         row(t.invertY, toggle('invertY'), undefined, 'set-invertY'),
         row(t.language, this.langSwitch('set')),
         h('div', { class: 'reset' }, reset, ask)));
@@ -224,14 +236,16 @@ export class Ui implements UiModule {
     if (was === 'loading' && screen !== 'loading') { this.modals.title.hidden = false; this.loading.leave(this.modals.title); }
     if (screen === 'settings') { if (was === 'title' || was === 'pause') this.from = was; this.swap('settings', this.settingsScreen()); }
     if (screen === 'shop') { this.shop.refresh(); this.paintPurse(); }
+    if (isLot(was) && was !== screen) this.api.showVehicle(null);
     for (const [k, m] of Object.entries(this.modals)) m.hidden = k !== screen;
     const hud = this.el.hud;
-    hud.hidden = screen === 'loading' || screen === 'title' || (screen === 'settings' && this.from === 'title');
+    hud.hidden = screen === 'loading' || screen === 'title' || isLot(screen) || (screen === 'settings' && this.from === 'title');
     hud.inert = screen !== 'play';
     if (screen === 'play') { (document.activeElement as HTMLElement | null)?.blur?.(); return; }
     if (screen === 'loading') return;
+    if (isLot(screen)) this.lots[screen].open();
     const m = this.modals[screen];
-    const first = m.querySelector<HTMLElement>('[data-first]') ?? m.querySelector<HTMLElement>('.buy') ?? focusables(m)[0];
+    const first = isLot(screen) ? this.lots[screen].first : m.querySelector<HTMLElement>('[data-first]') ?? m.querySelector<HTMLElement>('.buy') ?? focusables(m)[0];
     first?.focus({ preventScroll: true });
     m.querySelectorAll('.sheet > div').forEach(d => { d.scrollTop = 0; });
   }
@@ -266,12 +280,12 @@ export class Ui implements UiModule {
     if (e.repeat || this.dead) return;
     // The key that opened this screen must not also close it.
     const fresh = performance.now() - this.shownAt < 250;
-    if (e.code === 'Escape' || (e.code === 'KeyE' && this.cur === 'shop')) {
+    if (e.code === 'Escape' || (e.code === 'KeyE' && (this.cur === 'shop' || isLot(this.cur)))) {
       // This press belongs to the menu. Without this the game would see it too and pause or reopen the shop.
       e.preventDefault(); e.stopImmediatePropagation();
       if (fresh) return;
       if (this.cur === 'settings') this.closeSettings();
-      else if (this.cur === 'pause' || this.cur === 'shop') this.api.resume();
+      else if (this.cur === 'pause' || this.cur === 'shop' || isLot(this.cur)) this.api.resume();
       return;
     }
     if (this.cur === 'loading') return;
@@ -306,13 +320,17 @@ export class Ui implements UiModule {
 
   setLoading(p: number, step: LoadStep = 'town'): void { this.loading.set(p, step, this.lang); }
 
-  update(dt: number, prompt: Prompt): void {
+  /** The part of the window the vehicle screens leave free, in CSS pixels. */
+  pictureArea() { if (!isLot(this.cur)) return null; const r = this.lots[this.cur].stage.getBoundingClientRect(); return r.width > 40 && r.height > 40 ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; }
+
+  update(dt: number, prompt: Prompt, drive: DriveHud | null = null): void {
     if (this.dead) return;
     if (this.api.settings.lang !== this.lang) this.relang();
     const s = this.api.state, { el, t, lang } = this;
     if (this.changed('touch', this.touch)) this.root.classList.toggle('is-touch', this.touch);
     this.tickBanner(dt);
     if (this.cur === 'shop') { this.shop.refresh(); this.paintPurse(); }
+    if (isLot(this.cur)) this.lots[this.cur].update(dt);
     if (el.hud.hidden) return;
 
     // money counts toward its real value
@@ -349,7 +367,7 @@ export class Ui implements UiModule {
       el.areaBar.style.transform = `scaleX(${pct / 100})`;
       el.bar.setAttribute('aria-valuenow', String(pct));
     }
-    this.paintTown();
+    this.paintTown(); this.paintDrive(drive, dt);
     this.paintPrompt(prompt);
     this.paintHints(dt);
     this.paintGuide(dt);
@@ -379,10 +397,20 @@ export class Ui implements UiModule {
     });
   }
 
+  private paintDrive(d: DriveHud | null, dt: number): void {
+    const { el, t } = this;
+    if (this.changed('drive', d?.id ?? '')) { el.drive.hidden = !d; el.hud.classList.toggle('driving', !!d); if (d) { el.leaveTxt.textContent = t.leave[VEHICLES[d.id].kind]; replay(el.drive, 'in'); } }
+    // the keys are shown for the first half minute at the wheel
+    if (d) this.wheelTime += dt; if (this.changed('wheel', !!d && this.wheelTime < 30)) el.wheel.classList.toggle('on', !!d && this.wheelTime < 30);
+    if (!d) return;
+    const v = kmh(d.speed); if (this.changed('kph', v)) { el.kph.textContent = String(v); el.drive.style.setProperty('--f', Math.min(1, d.speed / VEHICLES[d.id].drive.top).toFixed(2)); el.kph.parentElement!.setAttribute('aria-label', `${t.speedNow} ${v} km/h`); }
+    if (this.changed('gear', d.reverse)) el.gear.textContent = d.reverse ? t.reverse : '';
+  }
+
   private paintPrompt(p: Prompt): void {
     const s = this.api.state, { el, t, lang } = this;
     const bag = Math.floor(s.bag), worth = Math.floor(s.bagValue);
-    const key = !p ? '' : p.kind === 'gate' ? `g${p.area}${p.price}${p.canAfford}${Math.floor(s.money)}` : p.kind === 'regrow' ? `r${p.area}` : p.kind === 'sell' ? `s${bag}/${worth}` : p.kind === 'fish' ? `f${p.phase}` : p.kind === 'door' ? `d${p.to}/${p.tip}` : p.kind;
+    const key = !p ? '' : p.kind === 'gate' ? `g${p.area}${p.price}${p.canAfford}${Math.floor(s.money)}` : p.kind === 'regrow' ? `r${p.area}` : p.kind === 'sell' ? `s${bag}/${worth}` : p.kind === 'fish' ? `f${p.phase}` : p.kind === 'door' ? `d${p.to}/${p.tip}` : p.kind === 'ride' ? `v${p.id}` : p.kind;
     if (!this.changed('prompt', key)) return;
     const was = el.prompt.dataset.kind ?? '';
     document.body.dataset.prompt = p ? (p.kind === 'sell' && bag <= 0 ? 'idle' : p.kind) : '';
@@ -395,7 +423,9 @@ export class Ui implements UiModule {
       title = off ? t.sellEmpty : t.sell;
       sub = off ? t.sellEmptySub : t.sellSub(num(lang, bag));
       if (!off) price = worth;
-    } else if (p.kind === 'shop') { title = t.openShop; sub = t.openShopSub; }
+    } else if (p.kind === 'ride') { title = t.ride[VEHICLES[p.id].kind]; sub = VEHICLES[p.id].name; }
+    else if (p.kind === 'dealer') { title = t.openDealer; sub = t.openDealerSub; } else if (p.kind === 'garage') { title = t.openGarage; sub = t.openGarageSub; }
+    else if (p.kind === 'shop') { title = t.openShop; sub = t.openShopSub; }
     else if (p.kind === 'gate') {
       off = !p.canAfford; price = p.price;
       title = t.gate(t.areas[p.area]);
@@ -501,7 +531,7 @@ export class Ui implements UiModule {
   }
   denied(reason: 'money' | 'max'): void {
     const msg = reason === 'money' ? this.t.deniedMoney : this.t.deniedMax;
-    if (this.cur === 'shop') this.shop.denied();
+    if (this.cur === 'shop') this.shop.denied(); else if (isLot(this.cur)) this.lots[this.cur].denied();
     else { replay(this.el.prompt, 'shake'); replay(this.el.purse, 'shake'); }
     this.el.live.textContent = msg;
   }

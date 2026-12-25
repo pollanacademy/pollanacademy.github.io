@@ -8,7 +8,8 @@ function coin(k: Kit, t: number, a: number, to: AudioNode, p = 1) { // small str
 }
 const knock = (k: Kit, t: number, f: number, a: number, to: AudioNode) => { k.ping(t, f, 0.10, a, to, f * 0.82, 0.0015); k.ping(t, f * 2.7, 0.035, a * 0.4, to, undefined, 0.001); k.puff(t, 0.03, 1800, 900, 0.7, a * 0.7, to, 0.1); };
 
-export function playSfx(k: Kit, s: Sfx, x: number) {
+/** kind and wait: the vehicle being used, and how long its starter turns. */
+export function playSfx(k: Kit, s: Sfx, x: number, kind: 'vario160' | 'huracan' | null = null, wait = 0.5) {
   const t = k.ac.currentTime + 0.012, o = k.gain(x, k.sfx), wet = k.gain(0.22 * x, k.verb), both = k.gain(1, o); both.connect(wet);
   let len = 3;
   switch (s) {
@@ -26,6 +27,23 @@ export function playSfx(k: Kit, s: Sfx, x: number) {
       const n = 7 + Math.round(6 * Math.min(1.5, x)); const sc = [1, 1.122, 1.26, 1.498, 1.682, 2];
       for (let i = 0; i < n; i++) { const u = i / n; coin(k, t + 0.32 + 0.95 * u ** 0.85 + R() * 0.03, 0.055 + 0.04 * R(), both, 0.78 * sc[Math.min(5, Math.floor(u * 4 + R() * 2))]); }
       [50, 57, 62, 66, 69].forEach((m, i) => k.note('p', t + 1.12 + i * 0.035, m, 0.22, both)); k.note('p', t + 1.36, 74, 0.2, both); break; }
+    case 'engineStart': { // the scooter's generator turns the crank itself, almost silently; the car has a geared starter
+      const turns = kind === 'huracan' ? 9 : 4, step = wait / turns; knock(k, t, 1250, 0.05, o);
+      for (let i = 0; i < turns; i++) { const at = t + 0.03 + i * step; if (at < t + wait - 0.02) k.puff(at, step * 1.05, kind === 'huracan' ? 620 : 300, kind === 'huracan' ? 480 : 420, 0.9, kind === 'huracan' ? 0.42 : 0.5, o, 0.45); }
+      if (kind === 'huracan') { const N = 48, F = new Float32Array(N), A = new Float32Array(N); for (let i = 0; i < N; i++) { const u = i / (N - 1), c = Math.abs(Math.sin(Math.PI * turns * u)); F[i] = (330 + 160 * Math.min(1, u * 5)) * (0.93 + 0.07 * c); A[i] = 0.05 * (0.5 + 0.5 * c) * Math.min(1, u * 9, (1 - u) * 9); } A[0] = A[N - 1] = 0; k.curve(t + 0.02, wait, F, A, k.filter('lowpass', 1700, 0.4, o), 'sawtooth'); k.ping(t + wait, 82, 0.2, 0.3, o, 58, 0.008); }
+      break; }
+    case 'engineStop': knock(k, t, 1100, 0.07, o); if (kind === 'huracan') for (let i = 0; i < 3; i++) k.ping(t + 1.1 + i * 0.7 + R() * 0.4, 2600 + 500 * R(), 0.05, 0.012, o, undefined, 0.001); break; // metal ticks as it cools
+    case 'doorOpen': knock(k, t, 980, 0.12, both); knock(k, t + 0.035, 300, 0.24, both); k.puff(t + 0.05, 0.28, 420, 900, 0.6, 0.32, o, 0.3); k.ping(t + 0.34, 118, 0.09, 0.1, o, 96, 0.006); break;
+    case 'doorShut': k.puff(t, 0.12, 700, 260, 0.6, 0.42, o, 0.85); k.ping(t + 0.1, 128, 0.17, 0.5, both, 74, 0.004); k.ping(t + 0.1, 236, 0.07, 0.2, both, 190); k.puff(t + 0.1, 0.09, 520, 300, 0.7, 0.7, both, 0.08); knock(k, t + 0.125, 760, 0.09, o); break;
+    case 'stand': { // a spring pulls a steel leg against its stop
+      const f = 1080 * (0.95 + 0.1 * R()); k.puff(t, 0.12, 1500, 2300, 1.2, 0.12, o, 0.6);
+      for (const [at, a] of [[0.12, 1], [0.165, 0.35]]) { knock(k, t + at, 260, 0.26 * a, both); for (const [p, g, d] of [[1, 0.09, 0.11], [1.71, 0.055, 0.08], [2.53, 0.025, 0.05]]) k.ping(t + at, f * p, d, g * a, both, undefined, 0.001); }
+      break; }
+    case 'bump': { // harder knocks go lower and last longer, and shake the panels
+      const h = Math.min(1, x); k.ping(t, 150 - 55 * h, 0.09 + 0.14 * h, 0.62, both, 62, 0.003); k.puff(t, 0.05 + 0.09 * h, 900, 260, 0.6, 0.95, both, 0.08); knock(k, t + 0.004, 340, 0.2, both);
+      for (let i = 0; i < Math.round(1 + 5 * h); i++) knock(k, t + 0.03 + i * 0.028 + R() * 0.02, 520 + 700 * R(), 0.09 * h * 0.8 ** i, both); break; }
+    case 'jump': k.puff(t, 0.16, 420, 1100, 0.6, 0.3, o, 0.3); k.ping(t, 92, 0.05, 0.16, o, 74, 0.004); break;
+    case 'land': k.ping(t, 98, 0.08, 0.34, o, 58, 0.003); k.ping(t + 0.028, 112, 0.07, 0.24, o, 66, 0.003); k.puff(t, 0.11, 760, 320, 0.6, 0.5, o, 0.12); k.puff(t + 0.05, 0.14, 1500, 800, 0.6, 0.12, o, 0.3); break;
     case 'gate': { // latch, then hinges: stick-slip clicks ringing dry wood
       len = 4; knock(k, t, 1150, 0.13, both); knock(k, t + 0.07, 420, 0.3, both);
       const d = 1.35, N = 160, F = new Float32Array(N), A = new Float32Array(N); let w = 0;

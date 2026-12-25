@@ -14,6 +14,7 @@ import type { Rect, TreeDef } from './layout.ts';
 import type { Collider } from './collide.ts';
 import { rng } from './noise.ts';
 import { GARDEN } from './config.ts';
+import type { VehicleId } from '../vehicles/types.ts';
 
 export const SEA_Y = -1.9;
 /** Height of pavements and squares above the road. */
@@ -76,6 +77,7 @@ export function deckAt(x: number, z: number): number {
     const n = 7, t = Math.min(n, Math.floor((PROM.z0 - z) / (STAIR_RUN / n)) + 1); return KERB - t * 0.158;
   }
   if (x > PROM.x0 && x < PROM.x1 && z >= PROM.z0 && z < PROM.z1) return KERB;
+  if (x >= BLOCK.x1 && x < 63 && Math.abs(z - SHOWROOM.z) < SHOWROOM.gate / 2 + 0.3) return KERB * (63 - x); // the drive slopes down to the road
   if (x > BLOCK.x0 && x < BLOCK.x1 && z > BLOCK.z0 && z < BLOCK.z1) {
     const d = Math.hypot(x - BANDSTAND.x, z - BANDSTAND.z);
     return d < BANDSTAND.r ? KERB + 0.45 : d < BANDSTAND.r + 0.45 ? KERB + 0.22 : KERB;
@@ -86,6 +88,30 @@ export function deckAt(x: number, z: number): number {
   return -1e9;
 }
 export const BANDSTAND = { x: 11.6, z: -97.6, r: 2.9 };
+/**
+ * The vehicle showroom behind market street. Its front faces east, to the side road, across a small forecourt.
+ * Inside it is measured from the middle of the front: `a` along the front (north is +), `b` back into the building.
+ * From south to north: a workshop bay to drive into, the entrance, and the glass front with the vehicles behind it.
+ */
+const at = (a: number, b: number) => ({ x: 52 + b, z: -111.9 - a });
+export interface Stand { x: number; z: number; yaw: number }
+export const SHOWROOM = {
+  x: 52, z: -111.9, w: 11.6, d: 9.2, at,
+  /** Clear opening in the east wall, between its two gateposts. */ gate: 5.6, gateX: 59.6,
+  /** Where to stand to talk to the dealer, and to use the garage; both are reached inside `r` metres. */
+  dealer: { ...at(-0.25, -6.5), r: 1.9 }, garage: { ...at(-3.3, -4), r: 2.6 },
+  /** Round platforms the vehicles stand on: middle, way the nose points, radius and height. */
+  display: { vario160: { ...at(3.5, -1.8), yaw: -2.62, r: 1.15, y: 0.14 }, huracan: { ...at(2.85, -5.75), yaw: -2.09, r: 2.5, y: 0.14 } } as Record<VehicleId, Stand & { r: number; y: number }>,
+  /** Camera places that show each of them well from the aisle: eye and target. */
+  views: { vario160: { eye: [49.3, 1.35, -112.9], at: [50.2, 0.75, -115.4] }, huracan: { eye: [50.5, 1.55, -111.3], at: [46.25, 0.72, -114.75] } } as Record<VehicleId, { eye: [number, number, number]; at: [number, number, number] }>,
+  /** Behind the desk, for whoever sells. */ seller: { ...at(-0.2, -8.42), yaw: -Math.PI / 2 } as Stand,
+  /** On the forecourt, nose to the gate. */ spawn: { x: 56, z: -111.9, yaw: -Math.PI / 2 } as Stand,
+};
+/** Solid parts of the building, [a0, b0, a1, b1] as above. Drawn in src/town/showroom.ts. */
+export const SHOWROOM_SOLID: readonly [number, number, number, number][] = [
+  [-5.8, -9.2, -5.5, 0], [5.5, -9.2, 5.8, 0], [-5.8, -9.2, 5.8, -8.9], [-5.8, -0.4, -5.2, 0], [-1.5, -0.4, -1, 0], [1, -0.4, 1.5, 0], [5.2, -0.4, 5.8, 0], [1.5, -0.3, 5.2, -0.1],
+  [-1.4, -8.9, -1.2, -6.2], [-1.4, -4.2, -1.2, -0.4], [-0.95, -7.95, 0.55, -7.35], [-5.5, -8.9, -1.4, -8.2], [-5.5, -7.7, -5.02, -4.5], [-1.95, -8.2, -1.4, -7.2], [0.93, -1.3, 1.03, -0.4], [-1.2, -1.3, -0.93, -0.4],
+];
 /** The parcel desk on the plaza; `rot` turns its front. */
 export const POST = { x: 8.6, z: -85.6, rot: -0.55 };
 export const BIG_TREE = { x: -11.2, z: -93.6, r: 2.0 };
@@ -194,6 +220,10 @@ const put = (kind: Thing, x: number, z: number, rot = 0, zone: Zone = 'plaza', c
   put('table', 52, -93.6, 0, 'east', 0x3f6b4d); put('chairs', 52, -93.6, 0, 'east'); put('table', 55.6, -93.4, 0.6, 'east', 0x3f6b4d); put('chairs', 55.6, -93.4, 0.6, 'east');
   put('pots', 41.9, -94.8, 0, 'east'); put('board', 37.2, -94.4, 0.2, 'east'); put('bench', 33.4, -94.7, 0, 'east'); put('bin', 34.9, -94.7, 0, 'east'); put('pots', 21.6, -96.4, 1, 'east'); put('pots', 21.6, -101, 2, 'east');
 }
+{ // forecourt of the showroom
+  const S = SHOWROOM; for (const q of [-1, 1]) { put('lamp', 58.7, S.z + q * 3.7, 0, 'east'); put('pots', S.x + 0.42, S.z + q * 1.42, q, 'east'); }
+  put('bench', 55.2, -117.3, 0, 'east'); put('planter', S.x + 0.75, S.z - 5.5, 0, 'east');
+}
 { // promenade, sea road and beach
   for (let i = 0; i < 9; i++) put('lamp', -64 + i * 16, -137.4, 0, 'front');
   for (let i = 0; i < 8; i++) put('bench', -56 + i * 16, -142.4, Math.PI, 'front');
@@ -217,7 +247,7 @@ export const PALMS: { x: number; z: number; h: number; a: number }[] = [];
   for (let i = 0; i < 9; i++) if (i !== 4) p(-56 + i * 16 + (R() - 0.5), -138.2);
   for (let i = 0; i < 12; i++) if (Math.abs(-64.5 + i * 11.7) > 6) p(-64.5 + i * 11.7, -67.4);
   for (const z of [-82, -92, -104, -116, -126]) { p(-71.2, z); p(71.2, z); }
-  for (const [x, z] of [[-58, -147.5], [-52, -149], [-22, -147.4], [-10.5, -148], [22, -147.6], [27, -149.2], [58, -148], [64, -150], [-66, -150], [-68.5, -146.5], [69, -147], [-20.8, -112], [-56, -114.6], [20.9, -119], [47.6, -112], [31, -113], [57, -108], [24.4, -108.4], [13.6, -80.6], [-14.6, -86.8], [14.8, -90.8]]) p(x, z);
+  for (const [x, z] of [[-58, -147.5], [-52, -149], [-22, -147.4], [-10.5, -148], [22, -147.6], [27, -149.2], [58, -148], [64, -150], [-66, -150], [-68.5, -146.5], [69, -147], [-20.8, -112], [-56, -114.6], [20.9, -119], [58.5, -116.9], [31, -113], [58.5, -106.2], [24.4, -108.4], [13.6, -80.6], [-14.6, -86.8], [14.8, -90.8]]) p(x, z);
 }
 /** Broad-leaved trees, grown by the same code as the garden trees. */
 export const TOWN_TREES: TreeDef[] = [
@@ -226,7 +256,7 @@ export const TOWN_TREES: TreeDef[] = [
   { kind: 'oak', x: -61.5, z: -59.6, height: 10.5, trunk: 0.42, seed: 63 }, { kind: 'oak', x: 62, z: -59.8, height: 11, trunk: 0.42, seed: 64 },
   { kind: 'apple', x: -8.4, z: -62.4, height: 4.8, trunk: 0.18, seed: 65 }, { kind: 'apple', x: 8.4, z: -62.2, height: 4.6, trunk: 0.18, seed: 66 },
   { kind: 'lime', x: -47.5, z: -107.6, height: 9.6, trunk: 0.3, seed: 67 }, { kind: 'apple', x: -34, z: -112.6, height: 5, trunk: 0.19, seed: 68 }, { kind: 'apple', x: -40.4, z: -114.6, height: 4.6, trunk: 0.18, seed: 69 },
-  { kind: 'lime', x: 39, z: -111.4, height: 10, trunk: 0.31, seed: 70 }, { kind: 'apple', x: 53, z: -113, height: 5, trunk: 0.19, seed: 71 },
+  { kind: 'lime', x: 37.4, z: -111.4, height: 10, trunk: 0.31, seed: 70 }, { kind: 'apple', x: 28.2, z: -109.2, height: 5, trunk: 0.19, seed: 71 },
   { kind: 'apple', x: 16.6, z: -100.8, height: 4.7, trunk: 0.18, seed: 72 },
 ];
 
@@ -234,7 +264,7 @@ export const TOWN_TREES: TreeDef[] = [
 export const BEDS: { x: number; z: number; hx: number; hz: number; zone: Zone }[] = [
   { x: -10.6, z: -80.2, hx: 3.4, hz: 0.8, zone: 'plaza' }, { x: 10.6, z: -80.2, hx: 3.4, hz: 0.8, zone: 'plaza' },
   { x: 14.6, z: -90.6, hx: 1.7, hz: 1.7, zone: 'plaza' },
-  { x: -47.5, z: -107.6, hx: 2.2, hz: 1.4, zone: 'west' }, { x: -34, z: -112.8, hx: 2.6, hz: 1.2, zone: 'west' }, { x: 39, z: -111.4, hx: 3, hz: 1.5, zone: 'east' }, { x: 53, z: -113, hx: 2.2, hz: 1.4, zone: 'east' },
+  { x: -47.5, z: -107.6, hx: 2.2, hz: 1.4, zone: 'west' }, { x: -34, z: -112.8, hx: 2.6, hz: 1.2, zone: 'west' }, { x: 37.4, z: -111.4, hx: 3, hz: 1.5, zone: 'east' }, { x: 28.2, z: -109.2, hx: 2.2, hz: 1.4, zone: 'east' },
 ];
 
 const box = (x: number, z: number, hx: number, hz: number, rot = 0): Collider => ({ t: 'b', x, z, hx, hz, rot });
@@ -257,6 +287,9 @@ export function townColliders(): Collider[] {
   for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832 + Math.PI / 6; o.push({ t: 'c', x: BANDSTAND.x + Math.sin(a) * 2.55, z: BANDSTAND.z + Math.cos(a) * 2.55, r: 0.12 }); }
   for (const s of [-1, 1]) o.push(box(s * 3.55, TOWN_GATE.z, 0.42, 0.42));
   if (!GARDEN) o.push(box(0, TOWN_GATE.z, 3.6, 0.14)); // the gate is shut
+  for (const [a0, b0, a1, b1] of SHOWROOM_SOLID) { const p = SHOWROOM.at((a0 + a1) / 2, (b0 + b1) / 2); o.push(box(p.x, p.z, (b1 - b0) / 2, (a1 - a0) / 2)); }
+  for (const d of Object.values(SHOWROOM.display)) o.push({ t: 'c', x: d.x, z: d.z, r: d.r });
+  for (const q of [-1, 1]) o.push(box(SHOWROOM.gateX, SHOWROOM.z + q * (SHOWROOM.gate / 2 + 0.05), 0.3, 0.3));
   // garden walls that close the block between houses
   for (const w of WALLS) o.push(box((w[0] + w[2]) / 2, (w[1] + w[3]) / 2, Math.max(0.16, Math.abs(w[2] - w[0]) / 2), Math.max(0.16, Math.abs(w[3] - w[1]) / 2)));
   // sea wall, open at the stairs and the pier
@@ -273,7 +306,7 @@ export function townColliders(): Collider[] {
 }
 /** Garden walls inside the block: x0, z0, x1, z1. */
 export const WALLS: [number, number, number, number][] = [
-  [-60.9, -104.4, -60.9, -118], [-57.4, -118, -54.9, -118], [-37.9, -118, -37, -118], [-24.2, -104.6, -24.2, -112], [59.6, -104.6, 59.6, -118.4], [57.9, -118.3, 59.6, -118.3], [45.7, -118, 50.1, -118], [29.6, -118.2, 33.5, -118.2], [57.9, -104.6, 59.6, -104.6], [-60.9, -104.5, -59.3, -104.5],
+  [-60.9, -104.4, -60.9, -118], [-57.4, -118, -54.9, -118], [-37.9, -118, -37, -118], [-24.2, -104.6, -24.2, -112], [59.6, -104.6, 59.6, -109.1], [59.6, -114.7, 59.6, -118.4], [57.9, -118.3, 59.6, -118.3], [45.7, -118, 50.1, -118], [29.6, -118.2, 33.5, -118.2], [57.9, -104.6, 59.6, -104.6], [-60.9, -104.5, -59.3, -104.5],
 ];
 const offset = (side: number): [number, number][] => LANE.map((p, i) => {
   const a = LANE[Math.max(0, i - 1)], b = LANE[Math.min(LANE.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -288,7 +321,7 @@ EDGES.push([-73.4, -56.6, -3.6, -56.6], [3.6, -56.6, 73.4, -56.6], [-73.4, -56.6
 // wading stops when the water is about 80 cm deep; the pier runs on over it
 { const deep = (x: number) => shoreZ(x) - 11.5, xs = [-73.4, -60, -48, -36, -24, -12, 0, 12, 24, PIER.x - 1.8, PIER.x + 1.8, 48, 60, 73.4]; for (let i = 0; i + 1 < xs.length; i++) if (xs[i] !== PIER.x - 1.8) EDGES.push([xs[i], deep(xs[i]), xs[i + 1], deep(xs[i + 1])]); }
 
-export type PlaceId = 'lane' | 'gateGreen' | 'plaza' | 'lanternStreet' | 'courtyard' | 'market' | 'seafront' | 'beach' | 'pier' | 'palmRoad';
+export type PlaceId = 'lane' | 'gateGreen' | 'plaza' | 'lanternStreet' | 'courtyard' | 'market' | 'seafront' | 'beach' | 'pier' | 'palmRoad' | 'showroom';
 /** Named part of town the player stands in, or null in the gardens. */
 export function placeAt(x: number, z: number): PlaceId | null {
   if (z > -10.4) return null;
@@ -298,11 +331,12 @@ export function placeAt(x: number, z: number): PlaceId | null {
   if (z < -143.6) return 'beach';
   if (z < -128) return 'seafront';
   if (z > -76 || Math.abs(x) > 62) return 'palmRoad';
+  if (x > SHOWROOM.x - SHOWROOM.d && z < -104.6 && z > -118) return 'showroom';
   if (z < -106.5 && x > -57 && x < -21 && z > -118) return 'courtyard';
   return x < -20 ? 'lanternStreet' : x > 20 ? 'market' : 'plaza';
 }
 /** Where the travel buttons put the player. */
-export const TRAVEL = { garden: { x: 0, z: 13.5, yaw: 0 }, town: { x: 0.6, z: -79.6, yaw: -0.12 }, pier: { x: 34, z: -203.4, yaw: 0 }, beach: { x: 14, z: -140, yaw: 0 } } as const;
+export const TRAVEL = { garden: { x: 0, z: 13.5, yaw: 0 }, town: { x: 0.6, z: -79.6, yaw: -0.12 }, pier: { x: 34, z: -203.4, yaw: 0 }, beach: { x: 14, z: -140, yaw: 0 }, showroom: { x: 61.2, z: -111.9, yaw: Math.PI / 2 } } as const;
 export type TravelId = keyof typeof TRAVEL;
 
 /** Metres to the lane's middle line. */

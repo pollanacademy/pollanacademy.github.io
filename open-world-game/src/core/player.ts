@@ -20,11 +20,27 @@ export class Player {
   private vx = 0; private vz = 0; bob = 0; private amp = 0; private y = 0;
   /** Hands free, on the lane or in town: the run is a real run. */
   free = false;
+  /** Which way the body faces, apart from where the player looks. */
+  body = SPAWN.yaw;
+  /** Upward speed while off the ground, else null. */
+  air: number | null = null;
+  onLand?: (speed: number) => void;
   onStep?: () => void;
   private col: Collision;
   constructor(col: Collision) { this.col = col; this.y = floorAt(this.pos.x, this.pos.z); }
 
-  place(x: number, z: number, yaw: number) { this.pos.set(x, 0, z); this.yaw = yaw; this.vx = this.vz = 0; this.pitch = WORK_PITCH; this.y = floorAt(x, z); }
+  place(x: number, z: number, yaw: number) { this.pos.set(x, 0, z); this.yaw = yaw; this.body = yaw; this.vx = this.vz = 0; this.air = null; this.pitch = WORK_PITCH; this.pos.y = this.y = floorAt(x, z); }
+  jump() { if (this.air === null) this.air = 3.9; }
+  /** Carried along by a vehicle. */
+  ride(y: number, yaw: number) { this.y = this.pos.y = y; this.body = yaw; this.vx = this.vz = this.speed = this.forward = 0; this.air = null; }
+  /** Turn the body the way it walks. `face` keeps it turned to where the player looks. */
+  turnBody(dt: number, face: boolean) {
+    const go = Math.hypot(this.vx, this.vz) > 0.35; if (!go && !face) return;
+    const d = (face ? this.yaw : Math.atan2(-this.vx, -this.vz)) - this.body; this.body += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * 11));
+  }
+  /** Speed along the body and to its right. */
+  get along() { return -this.vx * Math.sin(this.body) - this.vz * Math.cos(this.body); }
+  get across() { return this.vx * Math.cos(this.body) - this.vz * Math.sin(this.body); }
   look(dx: number, dy: number) {
     this.yaw -= dx;
     this.pitch = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, this.pitch - dy));
@@ -64,9 +80,12 @@ export class Player {
     if (dt > 0 && this.speed < Math.hypot(this.vx, this.vz) * 0.98) { this.vx = dx / dt; this.vz = dz / dt; } // slide, don't store speed into walls
     const before = Math.floor(this.bob / Math.PI);
     this.bob += this.speed * dt * 2.3;
-    if (Math.floor(this.bob / Math.PI) !== before && this.speed > 0.4) this.onStep?.();
+    if (Math.floor(this.bob / Math.PI) !== before && this.speed > 0.4 && this.air === null) this.onStep?.();
     this.amp += (Math.min(1, this.speed / 3) - this.amp) * (1 - Math.exp(-dt * 6));
-    this.y += (floorAt(this.pos.x, this.pos.z) - this.y) * (1 - Math.exp(-dt * 14));
+    const floor = floorAt(this.pos.x, this.pos.z);
+    if (this.air === null && this.y - floor > 0.45) this.air = 0; // walked off an edge
+    if (this.air === null) this.y += (floor - this.y) * (1 - Math.exp(-dt * 14));
+    else { this.air -= 11.5 * dt; this.y += this.air * dt; if (this.y <= floor) { this.onLand?.(-this.air); this.y = floor; this.air = null; } }
     this.pos.y = this.y;
   }
   applyTo(cam: THREE.PerspectiveCamera, calm: boolean) {

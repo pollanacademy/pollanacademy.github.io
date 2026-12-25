@@ -1,0 +1,81 @@
+// The vehicles, rendered offline from the sources: firing rate against the real engines, loudness, seams, clicks. Nobody listens here; it only measures.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+const SR = 48000, say = (ok, ...a) => { console.log(ok ? 'PASS' : 'FAIL', ...a); if (!ok) process.exitCode = 1; };
+
+function power(x, at, n = 65536) {
+  const re = new Float64Array(n), im = new Float64Array(n), p = new Float64Array(n / 2); for (let i = 0; i < n; i++) re[i] = (x[at + i] || 0) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n));
+  for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { const t = re[i]; re[i] = re[j]; re[j] = t; } }
+  for (let l = 2; l <= n; l <<= 1) for (let k = 0; k < l / 2; k++) { const c = Math.cos(2 * Math.PI * k / l), s = -Math.sin(2 * Math.PI * k / l); for (let i = k; i < n; i += l) { const j = i + l / 2, a = re[j] * c - im[j] * s, b = re[j] * s + im[j] * c; re[j] = re[i] - a; im[j] = im[i] - b; re[i] += a; im[i] += b; } }
+  for (let i = 0; i < n / 2; i++) p[i] = re[i] ** 2 + im[i] ** 2; return p;
+}
+/** Repeat rate near f whose whole overtone series is strongest. */
+function repeat(x, at, f) { const p = power(x, at), h = SR / 65536; let top = 0, got = 0; for (let q = f * 0.88; q < f * 1.12; q += h / 16) { let s = 0; for (let k = 1; k <= 8; k++) { const i = q * k / h, j = i | 0; s += Math.sqrt(p[j]) * (1 - i + j) + Math.sqrt(p[j + 1]) * (i - j); } if (s > top) { top = s; got = q; } } return got; }
+const biquad = (x, b, a) => { const y = new Float32Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const v = b[0] * x[i] + b[1] * x1 + b[2] * x2 - a[0] * y1 - a[1] * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v; } return y; };
+/** Loudness as broadcasters measure it (ITU-R BS.1770), no gating. */
+function lufs(r, a, b) { let s = 0; for (const c of r) { const k = biquad(biquad(c, [1.53512485958697, -2.69169618940638, 1.19839281085285], [-1.69065929318241, 0.73248077421585]), [1, -2, 1], [-1.99004745483398, 0.99007225036621]); for (let i = a * SR | 0; i < b * SR; i++) s += (k[i] || 0) ** 2; } return -0.691 + 10 * Math.log10(s / ((b - a) * SR) + 1e-12); }
+const peak = (r, a = 0, b = 1e6) => { let p = 0; for (const c of r) for (let i = a * SR | 0; i < Math.min(c.length, b * SR); i++) p = Math.max(p, Math.abs(c[i])); return p; };
+const share = (x, at, lo, hi) => { const p = power(x, at), h = SR / 65536; let s = 0, t = 0; p.forEach((v, i) => { t += v; if (i * h >= lo && i * h < hi) s += v; }); return 10 * Math.log10(s / t); };
+/** Sharpest corner in the wave: a click is a corner. */
+const corner = (x, a, b) => { let m = 0; for (let i = Math.max(2, a * SR | 0); i < b * SR; i++) m = Math.max(m, Math.abs(x[i] - 2 * x[i - 1] + x[i - 2])); return m; };
+function wav(file, [L, R]) { const n = L.length, b = Buffer.alloc(44 + n * 4), q = x => Math.max(-32768, Math.min(32767, Math.round(x * 32767))); b.write('RIFF'); b.writeUInt32LE(36 + n * 4, 4); b.write('WAVEfmt ', 8); [[16, 4], [1, 2], [2, 2], [SR, 4], [SR * 4, 4], [4, 2], [16, 2]].reduce((o, [v, l]) => (b.writeUIntLE(v, o, l), o + l), 16); b.write('data', 36); b.writeUInt32LE(n * 4, 40); for (let i = 0; i < n; i++) { b.writeInt16LE(q(L[i]), 44 + i * 4); b.writeInt16LE(q(R[i]), 46 + i * 4); } writeFileSync(file, b); }
+/** Someone stands beside the road while it goes past: distance, delay (so the pitch falls) and side. */
+function passBy([L, R], speed, dt, near = 5, when = 0.5) { const n = L.length, x = [0]; for (const v of speed) x.push(x.at(-1) + v * dt); const mid = x[Math.floor(speed.length * when)], at = i => { const t = i / SR / dt, j = Math.min(x.length - 2, t | 0); return x[j] + (x[j + 1] - x[j]) * Math.min(1, t - j) - mid; }, o = [new Float32Array(n), new Float32Array(n)];
+  for (let i = 0; i < n; i++) { const s = at(i), d = Math.hypot(s, near), j = i - d / 343 * SR, k = Math.floor(j), u = j - k; if (k < 0 || k + 1 >= n) continue; const y = ((L[k] + R[k]) * (1 - u) + (L[k + 1] + R[k + 1]) * u) * 0.5 * (near + 3) / (d + 3), p = s / d * 0.7; o[0][i] = y * Math.sqrt((1 - p) / 2) * 1.41; o[1][i] = y * Math.sqrt((1 + p) / 2) * 1.41; } return o; }
+
+export async function vehicles(p, base, out) {
+  p.on('pageerror', e => say(false, 'page error', e.message));
+  await p.route('**/__blank', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body>' })); await p.goto(new URL('/__blank', base).href);
+  const slices = await p.evaluate(async () => {
+    const { GameAudio } = await import('/src/audio/index.ts'), { Drive } = await import('/src/vehicles/drive.ts'), { VEHICLES } = await import('/src/vehicles/garage.ts');
+    Object.assign(window, { Drive, VEHICLES });
+    window.hear = async o => { // f(t, dt, audio, store) is called 60 times a second and returns what the vehicle does
+      const sr = 48000, ac = new OfflineAudioContext(2, o.dur * sr, sr), au = new GameAudio(); au.flush(); au.attach(ac); au.setVolume(0.8, 0); if (!o.town) { au.kit.amb.disconnect(); au.birds = undefined; }
+      const f = (0, eval)(`(${o.f})`), keep = {}, still = { running: false, cutting: false, load: 0, speed: 0, blocked: false }; let err; au.setPosition(0, -100); window.last = { au, keep };
+      for (let i = 0; i < o.dur * 60 - 1; i++) ac.suspend(i / 60).then(() => { try { if (!i && o.kind) au.setVehicle(o.kind); const s = f(i / 60, 1 / 60, au, keep); if (s) au.vehicle({ rpm: 0, load: 0, speed: 0, slip: 0, braking: false, reverse: false, horn: false, surface: 'stone', ...s }); au.update(1 / 60, still); } catch (e) { err ??= e; } ac.resume(); });
+      const b = await ac.startRendering(); if (err) throw err; let s = ''; const u = new Uint8Array(Float32Array.from([...b.getChannelData(0), ...b.getChannelData(1)]).buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s);
+    };
+    const a = new GameAudio(); let max = 0, sum = 0, n = 0; while (a.jobs.length) { const j = a.jobs[0], t = performance.now(), d = j.run(), e = performance.now() - t; if (/^(vario|hura|grit|sque|pop)/.test(j.k)) { max = Math.max(max, e); sum += e; n++; } if (d) a.jobs.shift(); }
+    return { max, sum, n };
+  });
+  console.log(`     preparation: ${slices.n} slices, ${slices.sum.toFixed(0)} ms in all, longest ${slices.max.toFixed(1)} ms`);
+  const hear = async (kind, dur, f, town = false) => { const b = Buffer.from(await p.evaluate(o => window.hear(o), { kind, dur, f: String(f), town }), 'base64'), a = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), n = a.length / 2; return [a.slice(0, n), a.slice(n)]; };
+  const save = (name, r) => { if (out) { mkdirSync(out, { recursive: true }); wav(join(out, name + '.wav'), r); } };
+
+  const air = await hear(null, 5, () => null, true), town = lufs(air, 2.3, 5); say(air[0].every(Number.isFinite) && town > -60, `town air alone ${town.toFixed(1)} LUFS`);
+  const none = await hear(null, 1, () => null); say(peak(none) === 0 && await p.evaluate(() => !last.au.ride.rig), 'nobody rides: silent, and no vehicle nodes exist');
+
+  // a single fires once in two turns; each bank of the ten repeats every 144 degrees
+  for (const [kind, idle, limit, turn, steady] of [['vario160', 1700, 9000, 720, [-36, -17]], ['huracan', 900, 8500, 144, [-34, -13]]]) {
+    let worst = 0, line = [], loud = [];
+    for (const [u, load] of [[0, 0], [0.3, 0.5], [0.6, 0.5], [1, 1]]) {
+      const r = await hear(kind, 2.7, `() => ({ rpm: ${u}, load: ${load} })`), rpm = idle + u * (limit - idle), real = rpm / 60 * 360 / turn, got = repeat(r[0], 1.2 * SR, real); worst = Math.max(worst, Math.abs(got / real - 1)); loud.push(lufs(r, 1.2, 2.6));
+      line.push(`${rpm} rpm ${got.toFixed(1)}/${real.toFixed(1)} Hz ${loud.at(-1).toFixed(1)} LUFS peak ${peak(r).toFixed(2)} 2-5 kHz ${share(r[0], 1.2 * SR, 2000, 5000).toFixed(0)} dB`);
+    }
+    say(worst < 0.01, kind, 'fires at the real rate, heard/real:\n       ' + line.join('\n       ')); say(Math.min(...loud) > steady[0] && Math.max(...loud) < steady[1], kind, `loudness ${Math.min(...loud).toFixed(1)} to ${Math.max(...loud).toFixed(1)} LUFS`);
+
+    const seams = await p.evaluate(async ([kind]) => { const { MOTORS, motorLoop } = await import('/src/audio/motor.ts'); return MOTORS[kind].bands.map((_, i) => { const g = motorLoop(MOTORS[kind], i, 31 + i); let r; while (!(r = g.next()).done); return Math.max(...r.value.ch.map(c => { const n = c.length, d = i => Math.abs(c[(i + 1) % n] - 2 * c[i % n] + c[(i - 1 + n) % n]); let m = 0; for (let i = 2; i < n - 2; i++) m = Math.max(m, d(i)); return Math.max(d(0), d(n - 1)) / m; })); }); }, [kind]);
+    say(Math.max(...seams) < 1, kind, 'loops join without a corner', seams.map(v => v.toFixed(2)).join(' '));
+
+    // getting on, off and pausing must not add a sharper corner than the engine itself makes
+    const c = await hear(kind, 4.4, `(t, dt, a, s) => { if (t > 1.5 && !s.p) { s.p = 1; a.setPaused(true); } if (t > 2 && !s.q) { s.q = 1; a.setPaused(false); } if (t > 3.2 && !s.r) { s.r = 1; a.setVehicle(null); } return { rpm: 0.35, load: 0.4 }; }`), run = corner(c[0], 0.8, 1.5);
+    say(corner(c[0], 0, 0.6) < run * 1.3 && corner(c[0], 1.5, 2.6) < run * 1.3 && corner(c[0], 3.15, 4.3) < run * 1.3 && peak(c, 1.75, 1.98) < 2e-3 && peak(c, 4.1, 4.3) < 2e-3, kind, `no clicks: corner ${run.toFixed(4)} running, ${corner(c[0], 0, 0.6).toFixed(4)} getting on, ${corner(c[0], 1.5, 2.6).toFixed(4)} pausing, ${corner(c[0], 3.15, 4.3).toFixed(4)} getting off`);
+
+    if (out) {
+      save(kind + '-idle', await hear(kind, 6, `(t, dt, a, s) => { if (!s.a) { s.a = 1; a.play('engineStart'); } if (t > 5 && !s.b) { s.b = 1; a.play('engineStop'); } return {}; }`));
+      save(kind + '-sweep', await hear(kind, 9, `t => { const u = t < 1 ? 0 : t < 6 ? (t - 1) / 5 : Math.max(0, 1 - (t - 6) / 2.4); return { rpm: u, load: t > 1 && t < 6 ? 1 : 0 }; }`));
+    }
+    // a ride with the game's own driving: away from the lights, lift, gas again, horn, hard braking with a slide, stop, key off
+    const car = kind === 'huracan', gas = car ? 't < 1.6 ? 0 : t < 7 ? 1 : t < 8.4 ? 0 : t < 9.6 ? 0.8 : t < 10 ? 0 : -1' : 't < 1.6 ? 0 : t < 7.4 ? 1 : t < 9.4 ? 0.5 : t < 10 ? 0 : -1';
+    const r = await hear(kind, 15, `(t, dt, a, s) => { const d = s.d ??= new Drive(VEHICLES.${kind}.drive, { resolve() {} }, () => 0), once = (k, at, f) => { if (t >= at && !s[k]) { s[k] = 1; f(); } }; s.v ??= [];
+      once('a', 0.1, () => a.play('engineStart')); once('b', 14, () => { a.play('engineStop'); a.setVehicle(null); }); const g = ${gas}; d.wantGas = Math.max(0, g); d.step(dt, { gas: g < 0 && d.v < 0.4 ? 0 : g, steer: t > 10.2 && t < 11 ? 0.8 : 0, hand: t > 10.3 && t < 11 }); s.v.push(d.v);
+      return { rpm: d.rpm, load: d.load, speed: d.v, slip: d.slip, braking: d.braking, reverse: d.reversing, horn: t > 9 && t < 9.4 }; }`, true), v = await p.evaluate(() => last.keep.v);
+    say(r[0].every(Number.isFinite) && peak(r) < 0.95, kind, `a ride: top ${(Math.max(...v) * 3.6).toFixed(0)} km/h, standing ${lufs(r, 0.9, 1.5).toFixed(1)}, pulling ${lufs(r, 4, 7).toFixed(1)}, after ${lufs(r, 14.6, 15).toFixed(1)} LUFS, peak ${peak(r).toFixed(2)}`); save(kind + '-ride', r);
+    if (out) { const w = []; const by = await hear(kind, 8, `(t, dt, a, s) => { const d = s.d ??= new Drive(VEHICLES.${kind}.drive, { resolve() {} }, () => 0); if (!s.v) { s.v = []; d.v = ${car ? 16 : 9}; d.gear = 3; } const g = ${car ? 't < 5 ? 1 : 0' : '1'}; d.wantGas = g; d.step(dt, { gas: g, steer: 0, hand: false }); s.v.push(d.v); return { rpm: d.rpm, load: d.load, speed: d.v }; }`); w.push(...await p.evaluate(() => last.keep.v)); save(kind + '-drive-by', passBy(by, w, 1 / 60)); }
+  }
+
+  const each = {}; for (const s of ['engineStart', 'engineStop', 'doorOpen', 'doorShut', 'stand', 'bump', 'jump', 'land']) { const r = await hear(null, 1.2, `(t, dt, a, s) => { if (!s.a && t > 0.05) { s.a = 1; a.play('${s}'); } return null; }`); each[s] = [peak(r), lufs(r, 0, 1.2)]; save('one-' + s, r); }
+  say(Object.values(each).every(([q]) => q > 0.01 && q < 0.95), 'one-off sounds, peak:', Object.entries(each).map(([k, v]) => `${k} ${v[0].toFixed(2)}`).join(', '));
+  for (const [kind] of [['vario160'], ['huracan']]) { const r = await hear(kind, 1.5, `t => ({ horn: t > 0.6 && t < 1 })`); say(peak(r, 0.6, 1) > 0.1 && peak(r) < 0.9 && corner(r[0], 1.3, 1.5) < corner(r[0], 0.65, 0.95), kind, `horn ${lufs(r, 0.65, 0.98).toFixed(1)} LUFS, peak ${peak(r).toFixed(2)}`); save(kind + '-horn', r); }
+  const g = {}; for (const s of ['stone', 'gravel', 'mown', 'grass', 'sand', 'wood']) { const r = await hear('vario160', 1.6, `() => ({ speed: 9, rpm: 0, surface: '${s}' })`), q = await hear('huracan', 1.6, `() => ({ speed: 15, rpm: 0.3, slip: 0.9, surface: '${s}' })`); g[s] = `${lufs(r, 0.8, 1.5).toFixed(0)}/${lufs(q, 0.8, 1.5).toFixed(0)}`; } console.log('     tyres, scooter rolling / car sliding, LUFS:', JSON.stringify(g));
+}

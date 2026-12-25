@@ -4,6 +4,8 @@ import type * as THREE from 'three';
 import type { CutMask } from './cutmask.ts';
 import type { AreaId } from './layout.ts';
 import type { ToolId, UpgradeId } from './config.ts';
+import type { GarageState } from '../vehicles/garage.ts';
+import type { VehicleId } from '../vehicles/types.ts';
 
 export type QualityId = 'low' | 'medium' | 'high' | 'ultra';
 export interface Quality {
@@ -92,7 +94,10 @@ export interface FxModule extends GameModule {
   /** Short burst at a world position. */
   burst(kind: 'sell' | 'upgrade' | 'unlock' | 'clear', x: number, y: number, z: number): void;
 }
-export type Sfx = 'splash' | 'bite' | 'coin' | 'sell' | 'buy' | 'denied' | 'gate' | 'full' | 'click' | 'clear' | 'open' | 'close';
+export type Sfx = 'splash' | 'bite' | 'coin' | 'sell' | 'buy' | 'denied' | 'gate' | 'full' | 'click' | 'clear' | 'open' | 'close'
+  | 'engineStart' | 'engineStop' | 'doorOpen' | 'doorShut' | /** side stand */ 'stand' | /** a knock, by strength */ 'bump' | 'jump' | 'land';
+/** What the vehicle being ridden is doing, for its sound. rpm 0..1 from idle to the limiter, load is the gas 0..1, speed in m/s, slip 0..1. */
+export interface VehicleSound { rpm: number; load: number; speed: number; slip: number; braking: boolean; reverse: boolean; horn: boolean; surface: Surface }
 /** src/audio/index.ts -> class GameAudio. All sound is synthesised; no files. */
 export interface AudioModule {
   /** Must be called from a user gesture. Safe to call again. */
@@ -105,12 +110,17 @@ export interface AudioModule {
   setPaused(p: boolean): void;
   /** Where the player stands, for sounds that belong to a place. */
   setPosition(x: number, z: number): void;
+  /** Getting on or in, and off (null). Then play 'engineStart'; the engine waits for the starter. Before leaving play 'engineStop'. */
+  setVehicle(kind: 'vario160' | 'huracan' | null): void;
+  /** Every frame while riding or driving. */
+  vehicle(s: VehicleSound): void;
 }
 
 /** src/input/index.ts -> class Input */
 export interface InputModule {
   /** Read once per frame. look* are radians since the last read. move is -1..1, y = forward. */
-  read(): { moveX: number; moveY: number; lookX: number; lookY: number; cut: boolean; interact: boolean; sprint: boolean };
+  read(): { moveX: number; moveY: number; lookX: number; lookY: number; cut: boolean; interact: boolean; sprint: boolean; jump: boolean; /** first or third person */ view: boolean; /** pedals and wheel while driving: right and forward are positive */ steer: number; gas: number; hand: boolean; horn: boolean };
+  setDriving(on: boolean): void;
   readonly isTouch: boolean;
   /** Pointer lock (desktop) or on-screen controls (touch) on or off. */
   setActive(on: boolean): void;
@@ -124,6 +134,8 @@ export interface Settings {
   quality: QualityId | 'auto';
   volume: number; music: number; sensitivity: number;
   autoCut: boolean; invertY: boolean; lang: 'vi' | 'en'; fov: number;
+  /** Camera behind the player or in their eyes. */
+  view: 'third' | 'first';
 }
 export interface GameState {
   money: number;
@@ -141,6 +153,7 @@ export interface GameState {
   tool: ToolId;
   totalEarned: number; totalCut: number;
   town: TownSave;
+  garage: GarageState;
 }
 export interface TownScene {
   stars: readonly number[]; pins: ({ x: number; z: number } | null)[]; carrying: boolean; rod: boolean;
@@ -158,8 +171,14 @@ export interface TownCard {
 export type Prompt =
   | { kind: 'parcel' } | { kind: 'door'; to: number; pay: number; tip: number } | { kind: 'fish'; phase: FishPhase }
   | { kind: 'sell' } | { kind: 'shop' }
+  | { kind: 'dealer' } | { kind: 'garage' } | { kind: 'ride'; id: VehicleId }
   | { kind: 'gate'; area: AreaId; price: number; canAfford: boolean }
   | { kind: 'regrow'; area: AreaId; /** value after regrowing, against now, e.g. 1.35 */ gain: number } | null;
+
+/** The vehicle to show behind the dealer and garage screens. `turn` is how far the player has dragged it round, in radians. */
+export interface VehicleShow { id: VehicleId; paint: string; turn: number }
+/** For the readout while driving. `speed` is in m/s, never negative. */
+export interface DriveHud { id: VehicleId; speed: number; reverse: boolean }
 
 /** What the interface may ask of the game. Implemented in src/core/game.ts. */
 export type Surface = 'grass' | 'gravel' | 'mown' | 'stone' | 'sand' | 'wood';
@@ -180,10 +199,20 @@ export interface GameApi {
   enter(to: 'town' | 'garden'): void;
   /** What there is to do, or null at home in the gardens. */
   town(): TownCard | null;
+  /** Buy, paint again, take out and put away. True if it happened; if not, the game calls Ui.denied when money was short. */
+  buyVehicle(id: VehicleId, paint: string): boolean;
+  repaintVehicle(id: VehicleId, paint: string): boolean;
+  /** Stands the vehicle at SHOWROOM.spawn. The screen closes itself afterwards with resume(). */
+  takeOutVehicle(id: VehicleId): boolean;
+  storeVehicle(): boolean;
+  /** What to draw in the free part of the screen (Ui.pictureArea), or null when neither screen is open. */
+  showVehicle(v: VehicleShow | null): void;
+  /** Get off or out. Called by the button on the speed readout. */
+  leaveVehicle(): void;
   readonly hasSave: boolean;
   readonly isTouch: boolean;
 }
-export type UiScreen = 'loading' | 'title' | 'play' | 'pause' | 'shop' | 'settings';
+export type UiScreen = 'loading' | 'title' | 'play' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage';
 /** src/ui/index.ts -> class Ui */
 /** What the game is busy with while it starts. */
 export type LoadStep = 'town' | 'trees' | 'light' | 'ready';
@@ -191,8 +220,10 @@ export interface UiModule {
   setLoading(p: number, step?: LoadStep): void;
   show(screen: UiScreen): void;
   readonly screen: UiScreen;
-  /** Every frame. Must only touch the DOM when a value changed. */
-  update(dt: number, prompt: Prompt): void;
+  /** Every frame. Must only touch the DOM when a value changed. `drive` while the player is driving. */
+  update(dt: number, prompt: Prompt, drive?: DriveHud | null): void;
+  /** Part of the window left free for the live vehicle, in CSS pixels. Null when neither vehicle screen is open. */
+  pictureArea(): { x: number; y: number; w: number; h: number } | null;
   /** Event feedback. */
   sold(units: number, money: number): void;
   unlockedArea(id: AreaId): void;

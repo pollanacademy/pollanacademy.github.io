@@ -20,7 +20,7 @@ export class Kit {
   }
   setRoom(p: Pcm) {
     // unlike a buffer source, a convolver only accepts the context's own sample rate
-    const sr = this.ac.sampleRate, q = p.sr / sr, n = Math.floor(p.ch[0].length / q) - 1;
+    const sr = this.ac.sampleRate, q = p.sr / sr, n = Math.floor((p.ch[0].length - 1) / q);
     const ch = p.ch.map(a => { const o = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i * q, j = x | 0; o[i] = a[j] + (a[j + 1] - a[j]) * (x - j); } return o; });
     const c = this.ac.createConvolver(); c.normalize = true; c.buffer = this.buffer('room', { sr, ch }); const o = this.ac.createGain(); o.gain.value = 0.9; this.verb.disconnect(); this.verb.connect(c); c.connect(o); o.connect(this.master);
   }

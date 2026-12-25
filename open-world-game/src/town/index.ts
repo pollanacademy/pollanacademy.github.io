@@ -13,6 +13,11 @@ import { beds, bougain, entrance, garden, lights, market, paving, plaza, roads, 
 import { buildSea, islands } from './sea.ts';
 import { Signs } from './signs.ts';
 import { mural } from './mural.ts';
+import { Lawn } from './lawn.ts';
+import { pits } from './pits.ts';
+import { fronts } from './fronts.ts';
+import { showroom } from './showroom.ts';
+import { ground, shore, trade } from './wear.ts';
 
 const ZONES: Zone[] = ['green', 'plaza', 'west', 'east', 'front'];
 /** Drawn between `from` and `near` metres away. */
@@ -25,6 +30,7 @@ export class Town {
   private ctx: Ctx;
   private plant: THREE.MeshStandardMaterial;
   private glass = glassMaterial();
+  private lawn?: Lawn;
   constructor(ctx: Ctx) { this.ctx = ctx; this.group.name = 'town'; this.plant = plantMaterial(ctx); }
 
   /** `tier` 0 phones, 1 medium, 2 high. */
@@ -34,7 +40,7 @@ export class Town {
     const Z = Object.fromEntries(ZONES.map((z, i) => [z, { k: K(310 + i), f: K(320 + i), pl: new Plants(g, dens, 330 + i) }])) as Record<Zone, { k: Kit; f: Kit; pl: Plants }>;
     const houses: { b: (typeof BUILDINGS)[number]; near: Kit; far: Kit; pl: Plants }[] = [];
     const jobs: (() => void)[] = [
-      () => { roads(base); paving(base); }, () => { plaza(Z.plaza.k, Z.plaza.f, Z.plaza.pl, sg); beds(Z.plaza.k, Z.plaza.pl, 'plaza'); },
+      () => { roads(base); paving(base); pits(base); }, () => { plaza(Z.plaza.k, Z.plaza.f, Z.plaza.pl, sg); beds(Z.plaza.k, Z.plaza.pl, 'plaza'); },
       () => { market(Z.east.k, Z.east.f, Z.east.pl); beds(Z.east.k, Z.east.pl, 'east'); walls(Z.east.k, Z.east.pl, 'east'); }, () => { beds(Z.west.k, Z.west.pl, 'west'); walls(Z.west.k, Z.west.pl, 'west'); },
       () => seafront(Z.front.k, Z.front.f), () => { entrance(Z.green.k, Z.green.f, Z.green.pl, sg); },
       // every house stands on its own, with a lighter twin that takes over at a distance
@@ -45,6 +51,8 @@ export class Town {
       }),
       ...ZONES.map(z => () => { for (const i of ITEMS) if (i.zone === z) item(Z[z].k, Z[z].f, Z[z].pl, sg, i, i.z < -143.6 ? heightAt(i.x, i.z) - 0.04 : z === 'green' && !(i.kind === 'lamp') ? heightAt(i.x, i.z) : KERB); }),
       () => this.dress(Z),
+      () => showroom(Z.east.k, Z.east.f, gl, Z.east.pl, sg),
+      ...(tier > 1 ? [() => fronts(Z), () => ground(Z), () => trade(Z), () => shore(Z)] : []),
     ];
     for (let i = 0; i < jobs.length; i++) { jobs[i](); step((i / jobs.length) * 0.85); await pause(); }
     const add = (geo: THREE.BufferGeometry, mat: THREE.Material, name: string, cast: boolean, near: number) => {
@@ -63,6 +71,7 @@ export class Town {
     this.palms(tier); step(0.95); await pause();
     const sea = buildSea(ctx, tier === 0); this.group.add(sea); this.parts.push({ mesh: sea, near: 1e4, box: new THREE.Box3() });
     const far = islands(tier === 0); this.group.add(far); this.parts.push({ mesh: far, near: 1e4, box: new THREE.Box3() });
+    if (tier > 1) { this.lawn = new Lawn(ctx); this.group.add(this.lawn.group); }
     ctx.scene.add(this.group); step(1);
   }
 
@@ -91,7 +100,8 @@ export class Town {
   /** Hide what is too far to matter. From inside the gardens the wood hides the whole town. */
   update() {
     const c = this.ctx.camera.position, away = c.z > -12; this.group.visible = !away; if (away) return;
+    this.lawn?.update();
     for (const p of this.parts) { const d = p.near > 5000 ? 0 : p.box.distanceToPoint(c); p.mesh.visible = d < p.near && d >= (p.from ?? 0); }
   }
-  dispose() { this.group.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (o.name === 'signs' || o.name === 'mural') { (o.material as THREE.MeshStandardMaterial).map?.dispose(); (o.material as THREE.Material).dispose(); } if (o.name === 'sea' || o.name === 'islands') (o.material as THREE.Material).dispose(); } }); this.group.removeFromParent(); this.group.clear(); this.parts = []; }
+  dispose() { this.lawn?.dispose(); this.lawn = undefined; this.group.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (o.name === 'signs' || o.name === 'mural') { (o.material as THREE.MeshStandardMaterial).map?.dispose(); (o.material as THREE.Material).dispose(); } if (o.name === 'sea' || o.name === 'islands') (o.material as THREE.Material).dispose(); } }); this.group.removeFromParent(); this.group.clear(); this.parts = []; }
 }

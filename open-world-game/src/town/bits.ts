@@ -9,7 +9,7 @@ import type { Signs } from './signs.ts';
 const IRON = 0x25302c, BRASS = 0xc9a55c;
 const spot = new THREE.Vector3();
 /** Kit-local point to world, for plants, which are written in world space. */
-const at = (k: Kit, x: number, y: number, z: number): V3 => { spot.set(x, y, z).applyMatrix4(k.m); return [spot.x, spot.y, spot.z]; };
+export const at = (k: Kit, x: number, y: number, z: number): V3 => { spot.set(x, y, z).applyMatrix4(k.m); return [spot.x, spot.y, spot.z]; };
 const ring = (r: number, y: number, n = 16, sx = 1, sz = 1): V3[] => Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * 6.2832; return [Math.sin(a) * r * sx, y, Math.cos(a) * r * sz]; });
 
 export function silkLantern(k: Kit, x: number, y: number, z: number, r: number, color: number, glow = 0.5, from = 0) {
@@ -60,10 +60,10 @@ export function scooter(k: Kit, color: number) {
 }
 /** A full, leafy bush in the kit's frame: a dark leafy heart so nothing shows through, then real leaves all round it. */
 export function shrub(k: Kit, pl: Plants, x: number, y: number, z: number, r: number, h: number, cols: number[], len = 0.085, bloom = 0, n = 0) {
-  k.mat(L.leafy, 0x7f9a58, { weather: 0, vary: 0.1 }).rock(r * 0.86, h * 0.5, r * 0.86, x, y + h * 0.46, z, { det: 2, rough: 0.28, sq: 0 });
-  const p = at(k, x, y, z), a = 4.6 * r * (r + h * 0.8); pl.bushy(p[0], p[2], r, h, Math.round((a / (len * len)) * 1.15), cols, len, p[1]); if (bloom) blooms(pl, p[0], p[1] + h * 0.42, p[2], Math.max(r, h * 0.55), n || Math.round(a * 42), bloom);
+  k.mat(L.leafy, 0x34451f, { weather: 0, vary: 0.1 }).rock(r * 0.76, h * 0.45, r * 0.76, x, y + h * 0.45, z, { det: 2, rough: 0.28, sq: 0 });
+  const p = at(k, x, y, z), a = 4.6 * r * (r + h * 0.8); pl.bushy(p[0], p[2], r, h, Math.round((a / (len * len)) * (pl.density < 1 ? 1.15 : 1.5)), cols, len, p[1]); if (bloom) blooms(pl, p[0], p[1] + h * 0.42, p[2], Math.max(r, h * 0.55), n || Math.round(a * 42), bloom);
 }
-const pot = (k: Kit, r: number, h: number, c: number) => k.mat(L.tile, c, { weather: 5 }).lathe([[0.001, 0], [r * 0.68, 0], [r * 0.95, h * 0.72], [r * 0.97, h * 0.8], [r * 1.08, h * 0.82], [r * 1.08, h], [r * 0.93, h], [r * 0.9, h * 0.88], [0.001, h * 0.88]], 18);
+export const pot = (k: Kit, r: number, h: number, c: number) => k.mat(L.tile, c, { weather: 5 }).lathe([[0.001, 0], [r * 0.68, 0], [r * 0.95, h * 0.72], [r * 0.97, h * 0.8], [r * 1.08, h * 0.82], [r * 1.08, h], [r * 0.93, h], [r * 0.9, h * 0.88], [0.001, h * 0.88]], 18);
 export function potPlant(k: Kit, pl: Plants, x: number, y: number, z: number, s: number, c: number, kind = Math.floor(k.rnd() * 4)) {
   k.push(x, y, z); pot(k, 0.24 * s, 0.4 * s, c); const [wx, wy, wz] = at(k, 0, 0.36 * s, 0); k.pop();
   if (kind === 0) bananaPlant(pl, wx, wy, wz, 1.1 * s); else if (kind === 1) shrub(k, pl, x, y + 0.34 * s, z, 0.31 * s, 0.6 * s, [GREEN.deep, GREEN.mid, 0x4f8a3a], 0.075 * s, 0xd9356a);
@@ -72,30 +72,20 @@ export function potPlant(k: Kit, pl: Plants, x: number, y: number, z: number, s:
 }
 export function blooms(pl: Plants, x: number, y: number, z: number, r: number, n: number, c: number) { for (let i = pl.count(n); i--;) { const a = pl.rnd() * 6.283, u = pl.r(-0.1, 1), q = Math.sqrt(Math.max(0, 1 - u * u)); pl.flower([x + Math.cos(a) * q * r, y + u * r * 0.9, z + Math.sin(a) * q * r], [Math.cos(a) * q, u + 0.3, Math.sin(a) * q], 0.055, 5, c, 0xf3e08a, { sway: 0.08 }); } }
 export function bananaPlant(pl: Plants, x: number, y: number, z: number, s: number) {
-  // broad paddle leaves on long stalks: each is a stack of leaf pieces along a bending rib, folded at the middle
-  const n = 8; for (let i = 0; i < n; i++) {
-    const a = i * 2.4 + pl.r(-0.25, 0.25), up = 1.9 - (i / n) * 1.35 + pl.r(-0.12, 0.12), dir: V3 = [Math.cos(a), 0, Math.sin(a)], side: V3 = [-Math.sin(a), 0, Math.cos(a)], len = pl.r(0.85, 1.2) * s, col = [0x5f9238, 0x72a546, 0x4d8232][i % 3];
-    let e = Math.atan2(up, 0.75), p: V3 = [x + dir[0] * 0.04 * s, y, z + dir[2] * 0.04 * s]; const m = 9, st = (len * 1.25) / m;
-    for (let j = 0; j < m; j++) {
-      const t = (j + 0.5) / m, d: V3 = [dir[0] * Math.cos(e), Math.sin(e), dir[2] * Math.cos(e)], u: V3 = [-dir[0] * Math.sin(e), Math.cos(e), -dir[2] * Math.sin(e)];
-      if (j < m - 1) pl.blade(p, d, st * 1.1, 0.022 * s * (1 - t * 0.6), 0xa9b866, { bend: 0, dir, seg: 1, sway: t * 0.12, face: side, tip: 0.9 });
-      if (t > 0.2) { const q = (t - 0.2) / 0.8, w = 0.27 * s * Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + q * 0.86)), 0.6); for (const g of [-1, 1]) pl.blade([p[0] - d[0] * st * 0.15, p[1] - d[1] * st * 0.15, p[2] - d[2] * st * 0.15], [side[0] * g * 0.95 + d[0] * 0.35 + u[0] * 0.3, d[1] * 0.35 + u[1] * 0.3, side[2] * g * 0.95 + d[2] * 0.35 + u[2] * 0.3], w, st * 1.75, col, { bend: 0.45, dir: [side[0] * g, -0.4, side[2] * g], seg: 2, sway: 0.05 + t * 0.14, face: d, tip: 0.72 }); }
-      p = [p[0] + d[0] * st, p[1] + d[1] * st, p[2] + d[2] * st]; e -= 0.07 + 0.24 * t;
-    }
-  }
+  const n = 9; for (let i = 0; i < n; i++) { const t = i / n; pl.paddle([x, y, z], i * 2.4 + pl.r(-0.25, 0.25), 1.45 - t * 0.75 + pl.r(-0.08, 0.08), pl.r(1.15, 1.5) * s, pl.r(0.34, 0.44) * s, [0x5f9238, 0x72a546, 0x4d8232][i % 3], { stalk: 0.26, arch: 1.5 + t * 0.5, tears: i % 3 }); }
 }
 /** Crown of a coconut palm, origin where the fronds meet. */
 export function palmCrown(pl: Plants, seed: number, rich: number) {
-  const n = 22 + (seed % 3);
+  const n = Math.round((rich < 1 ? 22 : 26) + (seed % 3));
   for (let i = 0; i < n; i++) {
-    const a = i * 2.39996 + seed, t0 = i / n, el = 1.25 - t0 * 1.65 + pl.r(-0.12, 0.12), len = pl.r(2.9, 3.6) * (0.86 + 0.2 * Math.sin(t0 * 3.1)), dir: V3 = [Math.cos(a), 0, Math.sin(a)], side: V3 = [-Math.sin(a), 0, Math.cos(a)];
-    const m = Math.round(16 + 14 * rich), col = t0 > 0.9 ? 0x9a8a56 : t0 > 0.7 ? 0x748a42 : [0x5c8338, 0x6b9242, 0x507836][i % 3];
+    const a = i * 2.39996 + seed, t0 = i / n, el = 1.3 - t0 * 1.85 + pl.r(-0.12, 0.12), len = pl.r(3.0, 3.8) * (0.84 + 0.2 * Math.sin(t0 * 3.1)), dir: V3 = [Math.cos(a), 0, Math.sin(a)], side: V3 = [-Math.sin(a), 0, Math.cos(a)], tw = pl.r(-0.35, 0.35);
+    const m = Math.round(16 + 18 * rich * rich), col = t0 > 0.93 ? 0x9a8a56 : t0 > 0.75 ? 0x7f9446 : [0x5c8338, 0x6b9242, 0x507836][i % 3];
     let p: V3 = [0, 0, 0], e = el; const st = len / m;
     for (let j = 0; j < m; j++) {
       const t = j / m, d: V3 = [dir[0] * Math.cos(e), Math.sin(e), dir[2] * Math.cos(e)], q: V3 = [p[0] + d[0] * st, p[1] + d[1] * st, p[2] + d[2] * st];
-      if (j % 3 === 0) pl.blade(p, d, st * 3.05, 0.05 * (1 - t * 0.7), t0 > 0.9 ? 0x8f7c50 : 0x879250, { bend: -0.0, dir, seg: 1, sway: 0.0 + t * 0.2, face: side, tip: 0.85 });
-      if (t > 0.1) { const l = 0.72 * Math.sin(Math.PI * Math.min(1, 0.16 + t * 0.86)) + 0.12, droop = 0.42 + 0.5 * (1 - Math.max(0, Math.sin(e))); for (const s of [-1, 1]) { const o: V3 = [side[0] * s + d[0] * 0.55, d[1] * 0.4 - droop * 0.35 + 0.22, side[2] * s + d[2] * 0.55], L2 = Math.hypot(...o); pl.blade(p, [o[0] / L2, o[1] / L2, o[2] / L2], l * pl.r(1.0, 1.25), 0.125 * Math.pow(30 / m, 0.9), col, { bend: droop, dir: [side[0] * s, -0.8, side[2] * s], seg: 2, sway: 0.1 + t * 0.3, face: d, tip: 0.1 }); } }
-      p = q; e -= (0.075 + 0.11 * t) * (24 / m) * 0.8;
+      if (j % 3 === 0) pl.blade(p, d, st * 3.05, 0.055 * (1 - t * 0.7), t0 > 0.9 ? 0x8f7c50 : 0x9aa35a, { bend: -0.0, dir, seg: 1, sway: 0.0 + t * 0.2, face: side, tip: 0.85 });
+      if (t > 0.1) { const l = 0.92 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.2 + t * 0.78)), 0.8) + 0.1, droop = 0.55 + 0.55 * (1 - Math.max(0, Math.sin(e))); for (const s of [-1, 1]) { const w = pl.r(-0.16, 0.16), o: V3 = [side[0] * s + d[0] * (0.5 + 0.9 * t + w), d[1] * 0.4 - droop * 0.3 + 0.2 + s * tw + w, side[2] * s + d[2] * (0.5 + 0.9 * t + w)], L2 = Math.hypot(...o); pl.blade(p, [o[0] / L2, o[1] / L2, o[2] / L2], l * pl.r(0.86, 1.2), 0.112 * Math.pow(34 / m, 0.9), col, { bend: droop * pl.r(0.8, 1.35), dir: [side[0] * s, -0.95, side[2] * s], seg: 2, sway: 0.1 + t * 0.3, face: d, tip: 0.08 }); } }
+      p = q; e -= (0.07 + 0.12 * t) * (24 / m) * 0.8;
     }
   }
 }

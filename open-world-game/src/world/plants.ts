@@ -31,12 +31,11 @@ export class Plants {
   leaf(p: V3, d: V3, up: V3, len: number, wid: number, color: number, o: { droop?: number; fold?: number; ao?: number; sway?: number; soft?: V3; k?: number } = {}) {
     const c = hex(color), dr = o.droop ?? 0.25, fo = o.fold ?? 0.35, ao = o.ao ?? 1, s = o.sway ?? 0.2, k = (o.k ?? 1) * this.r(0.84, 1.12);
     const sd = norm(cross(d, up)), n = norm(cross(sd, d));
-    const m = add(add(p, d, len * 0.45), n, -dr * len * 0.10), t = add(add(p, d, len * 0.96), n, -dr * len * 0.55);
-    const l = add(add(m, sd, -wid * 0.5), n, fo * wid * 0.5), r = add(add(m, sd, wid * 0.5), n, fo * wid * 0.5);
+    const t = add(add(p, d, len), n, -dr * len * 0.55), at = (u: number, w: number): V3 => add(add(add(p, d, len * u), n, -dr * len * u * u * 0.55 + fo * Math.abs(w) * wid * 0.5), sd, w * wid * 0.5);
     const soft = o.soft, bend = (q: V3): V3 => norm(soft ? [q[0] * 0.45 + soft[0] * 0.75, q[1] * 0.45 + soft[1] * 0.75, q[2] * 0.45 + soft[2] * 0.75] : q);
     const nl = bend(norm(add(n, sd, fo * 0.9))), nr = bend(norm(add(n, sd, -fo * 0.9))), nm = bend(n);
-    const a = this.v(p, nm, c, k * 0.86, ao * 0.7, s), b = this.v(l, nl, c, k, ao, s * 1.08), q = this.v(r, nr, c, k, ao, s * 1.08), e = this.v(t, nm, c, k * 1.06, ao, s * 1.2), mm = this.v(m, nm, c, k * 0.93, ao, s * 1.08);
-    this.idx.push(a, mm, b, b, mm, e, a, q, mm, mm, q, e);
+    const a = this.v(p, nm, c, k * 0.86, ao * 0.7, s), b = this.v(at(0.26, -0.86), nl, c, k * 0.93, ao, s * 1.05), q = this.v(at(0.26, 0.86), nr, c, k * 0.97, ao, s * 1.05), g = this.v(at(0.64, -0.8), nl, c, k * 0.99, ao, s * 1.1), h = this.v(at(0.64, 0.8), nr, c, k * 1.03, ao, s * 1.1), e = this.v(t, nm, c, k * 1.08, ao, s * 1.2);
+    this.idx.push(a, q, b, b, q, h, b, h, g, g, h, e);
   }
   /** Curved strip: grass, iris and reed leaves, stems. */
   blade(p: V3, d: V3, len: number, wid: number, color: number, o: { bend?: number; dir?: V3; seg?: number; sway?: number; ao?: number; tip?: number; face?: V3 } = {}): V3 {
@@ -59,7 +58,8 @@ export class Plants {
       const a = (i / n) * 6.283 + this.r(-0.06, 0.06), q = (b: number, r: number, h: number): V3 => add(add(add(p, x, Math.cos(b) * r), y, Math.sin(b) * r), d, h);
       const nn = norm(add(d, q(a, 1, 0).map((v, j) => v - p[j]) as V3, -cup));
       const l = this.v(q(a - w, rad * 0.72, rad * cup * 0.6), nn, c, k * 0.96, 1, s), r = this.v(q(a + w, rad * 0.72, rad * cup * 0.6), nn, c, k * 0.9, 1, s), t = this.v(q(a, rad * this.r(0.94, 1.06), rad * cup), nn, c, k * 1.04, 1, s);
-      this.idx.push(mid, l, t, mid, t, r);
+      if (this.density < 1) { this.idx.push(mid, l, t, mid, t, r); continue; }
+      const l2 = this.v(q(a - w * 0.55, rad * 0.97, rad * cup * 0.9), nn, c, k * 1.02, 1, s), r2 = this.v(q(a + w * 0.55, rad * 0.97, rad * cup * 0.9), nn, c, k * 0.97, 1, s); this.idx.push(mid, l, l2, mid, l2, t, mid, t, r2, mid, r2, r);
     }
     const er = rad * (o.eyeR ?? 0.24), b0 = this.v(add(p, d, er * 0.8), d, e, 1, 1, s); const ring: number[] = [];
     for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283, off = add(add([0, 0, 0], x, Math.cos(a)), y, Math.sin(a)); ring.push(this.v(add(p, off, er), norm(add(d, off, 0.7)), e, 0.85, 1, s)); }
@@ -76,6 +76,17 @@ export class Plants {
         const b = this.v(q(a, R * 0.1, 0), n0, c, k * 0.66, 0.55, sway), l = this.v(q(a - wd * 0.5, R * 0.86, lift * 0.8), n0, c, k * 0.9, 0.9, sway), r = this.v(q(a + wd * 0.5, R * 0.86, lift * 0.8), n0, c, k * 0.9, 0.9, sway), t = this.v(q(a, R * 1.05, lift), n1, c, k * 1.05, 1, sway);
         this.idx.push(b, l, t, b, t, r);
       }
+    }
+  }
+  /** One big paddle leaf (banana, canna) on an arching rib: an unbroken surface with a few tears down to the rib. */
+  paddle(p: V3, a: number, up: number, len: number, wid: number, color: number, o: { stalk?: number; sway?: number; arch?: number; tears?: number } = {}) {
+    const c = hex(color), rib = hex(0x9bb35c), dir: V3 = [Math.cos(a), 0, Math.sin(a)], side: V3 = [-Math.sin(a), 0, Math.cos(a)], m = this.density < 0.5 ? 6 : 12, st = len / m, stalk = o.stalk ?? 0.22, k0 = this.r(0.88, 1.1), sw = o.sway ?? 0.14; let e = up, row: number[] = [];
+    for (let j = 0; j <= m; j++) {
+      const t = j / m, d: V3 = [dir[0] * Math.cos(e), Math.sin(e), dir[2] * Math.cos(e)], u: V3 = [-dir[0] * Math.sin(e), Math.cos(e), -dir[2] * Math.sin(e)], q = (t - stalk) / (1 - stalk), w = q < 0 ? 0.013 : wid * 0.5 * Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, 0.05 + q * 0.95))), 0.55) + 0.006, s = sw * t * t + 0.01, now: number[] = [];
+      for (const g of [-1, -0.4, 0, 0.4, 1]) { const x = w * g, ed = Math.abs(g), nk = o.tears && ed === 1 && q > 0 && (j * 7 + Math.round(a * 9)) % 5 < o.tears ? 0.55 : 1, lift = w * (0.42 * ed - 0.55 * ed * ed) * (q < 0 ? 0 : 1) - (nk < 1 ? w * 0.12 : 0), back = -w * 0.25 * ed * ed * (q < 0 ? 0 : 1);
+        now.push(this.v(add(add(add(p, side, x * nk), u, lift), d, back), norm(add(add(u, side, -g * 0.5 + 0), UP, 0.25)), g === 0 || q < 0 ? rib : c, k0 * (0.86 + 0.18 * ed + (j % 2 ? 0.05 : 0)) * (0.8 + 0.25 * t), 0.55 + 0.45 * t, s)); }
+      if (j) for (let i = 0; i < 4; i++) { if (q < 0.02 && (i === 0 || i === 3)) continue; this.idx.push(row[i], row[i + 1], now[i + 1], row[i], now[i + 1], now[i]); }
+      row = now; p = add(p, d, st); e -= ((o.arch ?? 1.5) * (0.35 + 1.3 * t)) / m;
     }
   }
   /** Slim bud or spike: a six-sided spindle. */

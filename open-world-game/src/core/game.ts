@@ -3,13 +3,19 @@ import { CLEAR_AT, GARDEN, STATS, TOOL_SHAPE, type UpgradeId } from './config.ts
 import { Collision, type Collider } from './collide.ts';
 import { CutMask } from './cutmask.ts';
 import * as eco from './economy.ts';
-import { heightAt } from './ground.ts';
-import { POST, TRAVEL, allowedSpot, deckAt, placeAt, type TravelId } from './town.ts';
+import { floorAt, heightAt } from './ground.ts';
+import { POST, SHOWROOM, TRAVEL, allowedSpot, deckAt, placeAt, type TravelId } from './town.ts';
 import { AREAS, AREA_BY_ID, STATIONS, YARD, areaAt, inRect, pathDist, type AreaId } from './layout.ts';
 import { FISH_SPOT, Jobs, STARS, STARS_BONUS, STAR_PAY, door } from './jobs.ts';
 import { Player } from './player.ts';
+import { View } from './view.ts';
+import { BUILD } from '../vehicles/catalog.ts';
+import { buyVehicle, ownedOf, repaint, store as putAway, takeOut } from '../vehicles/garage.ts';
+import { Ride } from '../vehicles/ride.ts';
+import type { VehicleId } from '../vehicles/types.ts';
+import type { Motion } from '../people/types.ts';
 import { QUALITY, guessQuality } from './quality.ts';
-import type { AudioModule, Ctx, EnvironmentModule, FxModule, GameApi, GameModule, GameState, InputModule, LoadStep, Prompt, QualityId, TownCard, TownScene, Settings, ToolState, ToolsModule, UiModule, WorldModule } from './types.ts';
+import type { AudioModule, Ctx, EnvironmentModule, FxModule, DriveHud, GameApi, GameModule, GameState, InputModule, LoadStep, Prompt, QualityId, TownCard, TownScene, Settings, ToolState, ToolsModule, UiModule, VehicleShow, WorldModule } from './types.ts';
 
 // The town keeps its own save. The first time, it picks up what was earned while the two games were one, and leaves that save alone.
 const SAVE = 'bennang-save-v1', PREFS = 'bennang-settings-v1', OLD_SAVE = 'catco-save-v1', OLD_PREFS = 'catco-settings-v1';
@@ -22,7 +28,11 @@ const store = {
 export interface Parts {
   world: WorldModule; env: EnvironmentModule; grass: GameModule; tools: ToolsModule; fx: FxModule;
   audio: AudioModule; input: InputModule;
+  /** The player's own body. */
+  human?: Body;
 }
+/** What the game needs of src/people/human.ts. */
+export interface Body { readonly root: THREE.Object3D; readonly parcelAt?: THREE.Object3D; readonly rodAt?: THREE.Object3D; update(dt: number, m: Motion): void }
 
 /** A throwaway context, only to ask which graphics chip this is before the real one is made. */
 function probe(): WebGL2RenderingContext {
@@ -32,11 +42,12 @@ function probe(): WebGL2RenderingContext {
 }
 
 function loadSettings(): Settings {
-  const s: Settings = { quality: 'auto', volume: 0.8, music: 0.45, sensitivity: 1, autoCut: matchMedia('(pointer: coarse)').matches, invertY: false, lang: 'vi', fov: 68 };
+  const s: Settings = { quality: 'auto', volume: 0.8, music: 0.45, sensitivity: 1, autoCut: matchMedia('(pointer: coarse)').matches, invertY: false, lang: 'vi', fov: 68, view: 'third' };
   try {
     const d = JSON.parse(store.get(PREFS) ?? store.get(OLD_PREFS) ?? '{}');
     for (const k of Object.keys(s) as (keyof Settings)[]) if (typeof d[k] === typeof s[k]) (s as unknown as Record<string, unknown>)[k] = d[k];
   } catch { /* defaults */ }
+  if (s.view !== 'first') s.view = 'third';
   if (s.quality !== 'auto' && !QUALITY[s.quality]) s.quality = 'auto';
   // language is shared with the rest of the Pollan site
   const q = new URLSearchParams(location.search).get('lang');
@@ -52,6 +63,10 @@ export class Game implements GameApi {
   isTouch = matchMedia('(pointer: coarse)').matches;
   player!: Player;
   jobs!: Jobs;
+  ride!: Ride;
+  private view!: View;
+  private motion: Motion = { speed: 0, side: 0, air: null, seat: null, helmet: false, hold: null };
+  private shown: VehicleShow | null = null; private looked = 0;
   private parts!: Parts;
   private ui!: UiModule;
   private col!: Collision;
@@ -89,6 +104,15 @@ export class Game implements GameApi {
     this.parts = parts; this.ui = ui;
     this.col = new Collision(extra);
     this.player = new Player(this.col); this.jobs = new Jobs(this.state.town);
+    this.view = new View(this.col); this.ride = new Ride(this.ctx, this.col);
+    this.ride.onEvent = e => {
+      const a = parts.audio, car = this.ride.drive?.spec.kind === 'car';
+      if (e === 'open') a.play('doorOpen'); else if (e === 'shut') a.play('doorShut'); else if (e === 'stand') a.play('stand');
+      else if (e === 'start') { a.setVehicle(this.ride.id); a.play('engineStart'); parts.input.setDriving(true); this.player.pitch = car ? -0.15 : -0.17; }
+      else if (e === 'stop') { a.setVehicle(null); a.play('engineStop'); parts.input.setDriving(false); }
+      else if (e === 'left') { this.keepSpot(); this.save(); }
+    };
+    this.player.onLand = v => { parts.audio.play('land', Math.min(1, v / 6)); };
     this.player.onStep = () => {
       const p = this.player.pos, town = this.place();
       if (town && town !== 'lane') return parts.audio.footstep(town === 'pier' ? 'wood' : deckAt(p.x, p.z) > heightAt(p.x, p.z) - 0.02 || Math.abs(p.x) < 2.8 ? 'stone' : town === 'beach' ? 'sand' : town === 'gateGreen' ? 'mown' : 'stone');
@@ -103,6 +127,8 @@ export class Game implements GameApi {
       done += w; ui.setLoading(done, name);
       await new Promise(r => setTimeout(r)); // let the bar repaint
     }
+    await this.ride.init(); this.ride.show(Object.fromEntries((Object.keys(BUILD) as VehicleId[]).filter(id => SHOWROOM.display[id]).map(id => [id, SHOWROOM.display[id]])));
+    if (parts.human) this.ctx.scene.add(parts.human.root);
     this.restore();
     if (GARDEN) parts.tools.setTool(this.state.tool, STATS.width[this.state.levels.width], true);
     parts.audio.setTool(this.state.tool);
@@ -138,7 +164,7 @@ export class Game implements GameApi {
     this.titleCamera(0); ctx.scene.updateMatrixWorld(true); progress(0.05);
     await parts.env.warm(p => progress(0.05 + p * 0.45));
     for (const title of [false, true]) {
-      if (title) this.titleCamera(0); else this.player.applyTo(ctx.camera, true);
+      if (title) this.titleCamera(0); else this.camera(0, true);
       ctx.camera.updateMatrixWorld(true); parts.world.setTown(null); parts.world.update(0); parts.env.update(0); parts.env.render(0);
       await drawn(); progress(title ? 1 : 0.75);
     }
@@ -147,6 +173,8 @@ export class Game implements GameApi {
   private restore() {
     const d = this.saved, s = this.state, m = this.ctx.mask;
     if (!GARDEN) this.player.place(TRAVEL.town.x, TRAVEL.town.z, TRAVEL.town.yaw);
+    if (!GARDEN) this.player.pitch = -0.08;
+    this.ride.sync(s.garage);
     if (d) {
       if (!m.deserialize(d.mask)) for (const a of AREAS) s.cleared[a.id] = false;
       if (isFinite(d.pos[0]) && isFinite(d.pos[1]) && allowedSpot(d.pos[0], d.pos[1])) { const p = { x: d.pos[0], z: d.pos[1] }; this.col.resolve(p, 0.32); this.player.place(p.x, p.z, d.pos[2]); }
@@ -158,8 +186,11 @@ export class Game implements GameApi {
     }
   }
 
+  /** The save knows where the vehicle was left, also in the middle of a drive. */
+  private keepSpot() { const o = this.ride.spot(); if (o && this.state.garage.out) this.state.garage.out = o; }
   private save() {
     if (!this.player || !this.started) return;
+    this.keepSpot();
     const p = this.player.pos;
     const d: eco.SaveData = { v: 1, s: this.state, mask: this.ctx.mask.serialize(), pos: [p.x, p.z, this.player.yaw] };
     store.set(SAVE, JSON.stringify(d));
@@ -167,6 +198,22 @@ export class Game implements GameApi {
   }
 
   // ---- GameApi ----
+  buyVehicle(id: VehicleId, paint: string): boolean {
+    const r = buyVehicle(this.state, id, paint); if (r !== 'ok') { this.parts.audio.play('denied'); if (r === 'money') this.ui.denied('money'); return false; }
+    this.parts.audio.play('buy'); this.save(); return true;
+  }
+  repaintVehicle(id: VehicleId, paint: string): boolean {
+    const r = repaint(this.state, id, paint); if (r !== 'ok') { this.parts.audio.play('denied'); if (r === 'money') this.ui.denied('money'); return false; }
+    this.parts.audio.play('buy'); this.ride.sync(this.state.garage); this.save(); return true;
+  }
+  takeOutVehicle(id: VehicleId): boolean {
+    if (this.ride.busy || !takeOut(this.state.garage, id, SHOWROOM.spawn)) return false;
+    this.ride.sync(this.state.garage); this.save(); return true;
+  }
+  storeVehicle(): boolean { if (this.ride.busy || !putAway(this.state.garage)) return false; this.ride.sync(this.state.garage); this.save(); return true; }
+  showVehicle(v: VehicleShow | null) { this.shown = v; if (!v) { this.ctx.camera.clearViewOffset(); this.ride.pose(null); this.view.cut(); } }
+  leaveVehicle() { this.ride.exit(); }
+  private driving(): DriveHud | null { const d = this.ride.drive; return this.ride.riding && d ? { id: this.ride.id!, speed: Math.abs(d.v), reverse: d.reversing && d.v < 0.4 } : null; }
   buy(id: UpgradeId): boolean {
     const r = eco.buy(this.state, id);
     if (r !== 'ok') { this.parts.audio.play('denied'); this.ui.denied(r); return false; }
@@ -206,7 +253,7 @@ export class Game implements GameApi {
     this.parts.input.read(); // drop whatever piled up in the menu
     this.perf.wait = 2;
   }
-  private open(screen: 'pause' | 'shop') {
+  private open(screen: 'pause' | 'shop' | 'dealer' | 'garage') {
     this.ui.show(screen);
     this.parts.input.setActive(false);
     this.parts.audio.play('open');
@@ -217,7 +264,8 @@ export class Game implements GameApi {
   /** No machine in town: past the first bend of the lane it is left behind. */
   private get handsFree() { return !GARDEN || (!!this.player && this.player.pos.z < -15); }
   travel(to: TravelId) {
-    const t = TRAVEL[to]; this.player.place(t.x, t.z, t.yaw); if (to !== 'garden') this.player.pitch = 0;
+    if (this.ride.busy) { this.ride.abandon(); this.parts.audio.setVehicle(null); this.parts.input.setDriving(false); }
+    const t = TRAVEL[to]; this.view.cut(); this.player.place(t.x, t.z, t.yaw); if (to !== 'garden') this.player.pitch = 0;
     this.bar.on = false; this.save(); this.resume();
   }
   enter(to: 'town' | 'garden') { if (this.hasSave && !!this.place() === (to === 'town')) this.resume(); else this.travel(to); }
@@ -261,7 +309,11 @@ export class Game implements GameApi {
   }
   interact() {
     const p = this.prompt, s = this.state, { audio, fx, world } = this.parts;
-    if (!p || this.townUse(p)) return;
+    if (this.ride.busy) return this.ride.exit();
+    if (!p) return;
+    if (p.kind === 'ride') { if (this.jobs.phase === 'off') this.ride.enter(this.player.pos.x, this.player.pos.z); return; }
+    if (p.kind === 'dealer' || p.kind === 'garage') return this.open(p.kind);
+    if (this.townUse(p)) return;
     if (p.kind === 'shop') return this.open('shop');
     if (p.kind === 'sell') {
       const r = eco.sell(s);
@@ -284,9 +336,13 @@ export class Game implements GameApi {
   private findPrompt(): Prompt {
     const { x, z } = this.player.pos, s = this.state;
     const near = (a: { x: number; z: number }, r: number) => Math.hypot(x - a.x, z - a.z) < r;
+    if (this.ride?.busy) return null;
     if (this.handsFree) {
-      const j = this.jobs;
-      if (j.carry) return j.atDoor(x, z) ? { kind: 'door', to: j.carry.to, pay: j.carry.pay, tip: j.tipNow } : null;
+      const j = this.jobs, ride: Prompt = this.ride.near(x, z) ? { kind: 'ride', id: this.ride.id! } : null;
+      if (j.carry) return j.atDoor(x, z) ? { kind: 'door', to: j.carry.to, pay: j.carry.pay, tip: j.tipNow } : ride;
+      if (ride && j.phase === 'off') return ride;
+      if (near(SHOWROOM.dealer, SHOWROOM.dealer.r)) return { kind: 'dealer' };
+      if (near(SHOWROOM.garage, SHOWROOM.garage.r)) return { kind: 'garage' };
       if (j.phase !== 'off' || j.cast(x, z, this.player.yaw)) return { kind: 'fish', phase: j.phase };
       return j.nearPost(x, z) ? { kind: 'parcel' } : null;
     }
@@ -300,11 +356,18 @@ export class Game implements GameApi {
   private step(dt: number) {
     const { ctx, player, state: s, tool, parts } = this;
     const i = parts.input.read();
-    player.look(i.lookX, this.settings.invertY ? -i.lookY : i.lookY);
+    player.look(i.lookX, this.settings.invertY ? -i.lookY : i.lookY); this.looked = Math.abs(i.lookX) + Math.abs(i.lookY);
+    if (i.view) this.setSetting('view', this.settings.view === 'third' ? 'first' : 'third');
+    const { ride } = this, aboard = ride.busy;
+    if (aboard) {
+      ride.update(dt, i, player.pos); const d = ride.drive!; player.ride(ride.state === 'walk' || ride.state === 'foot' ? floorAt(player.pos.x, player.pos.z) : d.y, d.yaw);
+      if (d.hit > 1.2) parts.audio.play('bump', Math.min(1, d.hit / 12));
+      if (ride.riding) { const h = player.pos, town = this.place(); parts.audio.vehicle({ rpm: d.rpm, load: d.load, speed: Math.abs(d.v), slip: d.slip, braking: d.braking, reverse: d.reversing, horn: i.horn, surface: town === 'beach' ? 'sand' : town === 'pier' ? 'wood' : deckAt(h.x, h.z) > heightAt(h.x, h.z) - 0.02 || town !== 'lane' ? 'stone' : 'gravel' }); }
+    }
     const full = eco.isFull(s), free = this.handsFree;
     tool.running = i.cut && !full && !free; tool.blocked = i.cut && full && !free;
     player.free = free;
-    player.move(dt, i.moveX, i.moveY, i.sprint, tool.running, tool.load, s);
+    if (!aboard) { if (i.jump && player.air === null) { player.jump(); parts.audio.play('jump'); } player.move(dt, i.moveX, i.moveY, i.sprint, tool.running, tool.load, s); }
     player.settle(dt, tool.running && player.speed > 0.5);
     this.idle = player.speed < 0.2 && !tool.running ? this.idle + dt : 0;
 
@@ -338,7 +401,7 @@ export class Game implements GameApi {
       for (const a of AREAS) s.progress[a.id] = Math.min(1, ctx.mask.progress(a.id) / CLEAR_AT);
       if (s.here && s.progress[s.here] >= 1 && !s.cleared[s.here] && !ctx.mask.isRegrowing(s.here)) this.clear(s.here);
     }
-    this.townStep(dt);
+    if (!aboard || this.jobs.carry) this.townStep(dt);
     this.prompt = this.findPrompt();
     if (i.interact) this.interact();
     if ((this.saveIn -= dt) <= 0) this.save();
@@ -355,8 +418,35 @@ export class Game implements GameApi {
     const a = Math.sin(this.titleT * 0.05) * 0.16, c = this.ctx.camera;
     c.position.set(-1.2 + a * 9, 2.35, -75.2);
     c.rotation.set(0.02, 0.2 + a, 0, 'YXZ');
+    if (c.fov !== this.settings.fov && innerWidth >= innerHeight) { c.fov = this.settings.fov; c.updateProjectionMatrix(); }
     this.ctx.uniforms.uPlayer.value.copy(c.position);
     this.ctx.uniforms.uPlayer.value.y = -50;
+  }
+
+  /** The live vehicle behind the dealer and garage screens, kept in the part of the window those leave free. */
+  private showCamera(v: VehicleShow) {
+    const c = this.ctx.camera, { eye, at } = SHOWROOM.views[v.id], w = innerWidth, h = innerHeight, r = this.ui.pictureArea() ?? { x: 0, y: 0, w, h }; this.ride.pose(v);
+    const dist = Math.hypot(eye[0] - at[0], eye[1] - at[1], eye[2] - at[2]), car = this.ride.kind(v.id) === 'car', half = Math.max((car ? 2.5 : 1.12) * (r.h / r.w), car ? 0.95 : 0.82); // half the height that must fit
+    c.fov = Math.min(100, (2 * Math.atan((half * 1.12) / dist * (h / r.h)) * 180) / Math.PI); c.setViewOffset(w, h, w / 2 - (r.x + r.w / 2), h / 2 - (r.y + r.h / 2), w, h);
+    c.position.set(...eye); c.lookAt(...at); c.updateProjectionMatrix();
+  }
+  /** Camera and body, for walking, riding and menus over the game. */
+  private camera(dt: number, calm: boolean) {
+    const { player: p, ride, view, motion: m, ctx, settings } = this, cam = ctx.camera, d = ride.drive, base = innerWidth < innerHeight ? Math.min(88, settings.fov * 1.18) : settings.fov, first = settings.view === 'first', body = this.parts.human;
+    if (this.shown) { this.showCamera(this.shown); if (body) body.root.visible = false; return; }
+    const seat = ride.seat(), j = this.jobs, fishing = j.phase !== 'off'; m.seat = seat; m.speed = seat ? 0 : p.along; m.side = seat ? 0 : p.across; m.air = p.air; m.helmet = seat?.kind === 'bike' && seat.t > 0.35;
+    m.hold = seat ? null : j.carry ? 'parcel' : this.place() === 'pier' && p.pos.z < -172 ? 'rod' : null;
+    if (!ride.busy) p.turnBody(dt, first || fishing);
+    if (seat && d) {
+      const aim = { yaw: p.yaw, pitch: p.pitch }, y = d.y; view.chase(cam, { x: d.x, y, z: d.z, yaw: d.yaw, speed: d.v, turned: ride.turned, car: seat.kind === 'car' }, aim, this.looked, base, calm, dt); p.yaw = aim.yaw; p.pitch = aim.pitch;
+      if (first) { ride.eyes(cam.position); cam.rotation.set(p.pitch + d.pitch + 0.08, p.yaw, seat.kind === 'bike' ? d.roll * 0.5 : d.roll, 'YXZ'); view.eyes(cam, base, dt); }
+    } else if (first) { view.eyes(cam, base, dt); p.applyTo(cam, calm); }
+    else view.walk(cam, p.pos, p.yaw, p.pitch, Math.min(1, Math.max(0, p.speed - 3) / 4), base, dt);
+    if (!body) return;
+    body.root.visible = !first && view.dist > (seat ? 1.4 : 0.75);
+    if (seat) { if (body.root.parent !== ride.model!.tilt) { ride.model!.tilt.add(body.root); body.root.position.set(0, 0, 0); body.root.rotation.set(0, 0, 0); } }
+    else { if (body.root.parent !== ctx.scene) { ctx.scene.add(body.root); p.body = d?.yaw ?? p.body; } body.root.position.copy(p.pos); body.root.rotation.set(0, p.body, 0); }
+    body.update(dt, m);
   }
 
   private frame = (now: number) => {
@@ -368,7 +458,8 @@ export class Game implements GameApi {
     else { this.tool.running = this.tool.blocked = false; this.tool.load = this.tool.speed = this.tool.forward = this.tool.lookDX = this.tool.lookDY = 0; this.bar.on = false; ctx.uniforms.uBlade.value.z = 0; }
     const title = ui.screen === 'title' || (ui.screen === 'settings' && !this.started);
     if (playing) this.started = true;
-    if (title) this.titleCamera(dt); else this.player.applyTo(ctx.camera, this.calm);
+    if (parts.human && title) parts.human.root.visible = false;
+    if (title) this.titleCamera(dt); else this.camera(playing ? dt : 0, this.calm);
     ctx.camera.updateMatrixWorld(true);
     ctx.mask.tick(dt);
     if (GARDEN) parts.tools.setState(this.tool);
@@ -376,7 +467,7 @@ export class Game implements GameApi {
     parts.world.setTown(title ? null : this.scene());
     parts.world.update(dt); if (GARDEN) { parts.grass.update(dt); parts.tools.update(dt); } parts.fx.update(dt); parts.env.update(dt);
     parts.audio.setPosition(this.player.pos.x, this.player.pos.z); parts.audio.update(dt, this.tool);
-    ui.update(dt, playing ? this.prompt : null);
+    ui.update(dt, playing ? this.prompt : null, playing ? this.driving() : null);
     parts.env.render(dt);
   };
   private started = false;
