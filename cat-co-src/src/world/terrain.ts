@@ -1,0 +1,190 @@
+import * as THREE from 'three';
+import type { Ctx } from '../core/types.ts';
+import { heightAt } from '../core/ground.ts';
+import { COTTAGE, PATHS, POND, WATER_Y, YARD, pondDist } from '../core/layout.ts';
+import { NOISE_GLSL } from '../core/noise.ts';
+import { L, LAYERS } from './bake.ts';
+import type { Shared } from './materials.ts';
+
+const PLAY = { x0: -50, z0: -24, x1: 46, z1: 60 };
+/** How far the ground mesh runs past the play area; the environment's hills take over from there. */
+const REACH = 135;
+
+function axis(a: number, b: number, step: number, reach: number): number[] {
+  const n = Math.round((b - a) / step), mid = Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n), lo: number[] = [], hi: number[] = [];
+  let d = 0, s = step;
+  while (d < reach) { s = Math.min(9, s * 1.16); d += s; lo.unshift(a - d); hi.push(b + d); }
+  return [...lo, ...mid, ...hi];
+}
+
+export class Terrain {
+  mesh!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  private grid!: Float32Array; private gw = 0; private gh = 0; private step: number;
+  private low: boolean;
+  constructor(low: boolean) { this.low = low; this.step = low ? 1 : 0.5; }
+
+  /** Fast bilinear height inside the play area, exact outside. */
+  sample = (x: number, z: number): number => {
+    const fx = (x - PLAY.x0) * 2, fz = (z - PLAY.z0) * 2, i = Math.floor(fx), j = Math.floor(fz);
+    if (i < 0 || j < 0 || i >= this.gw - 1 || j >= this.gh - 1) return heightAt(x, z);
+    const u = fx - i, v = fz - j, g = this.grid, k = j * this.gw + i;
+    return (g[k] * (1 - u) + g[k + 1] * u) * (1 - v) + (g[k + this.gw] * (1 - u) + g[k + this.gw + 1] * u) * v;
+  };
+
+  prepare() {
+    this.gw = (PLAY.x1 - PLAY.x0) * 2 + 1; this.gh = (PLAY.z1 - PLAY.z0) * 2 + 1; this.grid = new Float32Array(this.gw * this.gh);
+    for (let j = 0; j < this.gh; j++) for (let i = 0; i < this.gw; i++) this.grid[j * this.gw + i] = heightAt(PLAY.x0 + i / 2, PLAY.z0 + j / 2);
+  }
+
+  build(ctx: Ctx, s: Shared): THREE.Mesh {
+    const X = axis(PLAY.x0, PLAY.x1, this.step, REACH), Z = axis(PLAY.z0, PLAY.z1, this.step, REACH), w = X.length, h = Z.length;
+    const pos = new Float32Array(w * h * 3), nor = new Float32Array(w * h * 3), pond = new Float32Array(w * h);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const k = j * w + i, x = X[i], z = Z[j];
+      pos[k * 3] = x; pos[k * 3 + 1] = this.sample(x, z); pos[k * 3 + 2] = z;
+      pond[k] = Math.abs(x - POND.x) < 14 && Math.abs(z - POND.z) < 12 ? Math.min(4, pondDist(x, z)) : 4;
+    }
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const a = Math.max(0, i - 1), b = Math.min(w - 1, i + 1), c = Math.max(0, j - 1), d = Math.min(h - 1, j + 1), k = j * w + i;
+      const dx = (pos[(j * w + b) * 3 + 1] - pos[(j * w + a) * 3 + 1]) / (X[b] - X[a]), dz = (pos[(d * w + i) * 3 + 1] - pos[(c * w + i) * 3 + 1]) / (Z[d] - Z[c]), l = Math.hypot(dx, 1, dz);
+      nor[k * 3] = -dx / l; nor[k * 3 + 1] = 1 / l; nor[k * 3 + 2] = -dz / l;
+    }
+    const idx = new Uint32Array((w - 1) * (h - 1) * 6); let q = 0;
+    for (let j = 0; j + 1 < h; j++) for (let i = 0; i + 1 < w; i++) { const a = j * w + i, b = a + 1, c = a + w, d = c + 1; idx[q++] = a; idx[q++] = c; idx[q++] = b; idx[q++] = b; idx[q++] = c; idx[q++] = d; }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aPond', new THREE.BufferAttribute(pond, 1));
+    g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere();
+    this.mesh = new THREE.Mesh(g, this.material(ctx, s));
+    this.mesh.receiveShadow = true; this.mesh.name = 'terrain'; this.mesh.matrixAutoUpdate = false;
+    return this.mesh;
+  }
+
+  private material(ctx: Ctx, s: Shared) {
+    const m = new THREE.MeshStandardMaterial({ roughness: 1 });
+    const f1 = (n: number) => n.toFixed(4);
+    let path = 'float pathD(vec2 p){ float b = 1e3; vec2 a, v; float t;\n';
+    for (const P of PATHS) for (let i = 0; i + 1 < P.pts.length; i++) {
+      const [ax, az] = P.pts[i], [bx, bz] = P.pts[i + 1];
+      path += `a = vec2(${f1(ax)},${f1(az)}); v = vec2(${f1(bx - ax)},${f1(bz - az)}); t = clamp(dot(p - a, v)/dot(v, v), 0., 1.); b = min(b, length(p - a - v*t) - ${f1(P.half)});\n`;
+    }
+    path += 'return b; }';
+    const low = this.low;
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, s, ctx.mask.uniforms);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPond; varying float vPond; varying vec3 vWp; varying vec3 vWn;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPond = aPond; vWp = position; vWn = normal;');
+      let f = sh.fragmentShader;
+      f = f.replace('#include <common>', `#include <common>
+        uniform highp sampler2DArray uAlb, uNrm; uniform vec2 uTile[${LAYERS}]; uniform float uGrassFar;
+        uniform sampler2D uCutMask; uniform vec2 uMaskOrigin, uMaskSize;
+        varying float vPond; varying vec3 vWp; varying vec3 vWn;
+        ${NOISE_GLSL} ${path}
+        float rectD(vec2 p, vec4 r){ vec2 c = (r.xy + r.zw)*.5, q = abs(p - c) - (r.zw - r.xy)*.5; return length(max(q, 0.)) + min(max(q.x, q.y), 0.); }
+        // two offset copies picked by slow noise, so no repeat shows
+        void layer(int L, vec2 p, vec2 dx, vec2 dy, out vec4 a, out vec4 n){
+          vec2 uv = p*uTile[L]; dx *= uTile[L]; dy *= uTile[L];
+          float k = gNoise(uv*.55 + float(L)*7.)*7., i = floor(k), q = k - i; vec2 oa = fract(sin(vec2(3., 7.)*(i + 1.))*43.7), ob = fract(sin(vec2(3., 7.)*(i + 2.))*43.7);
+          vec4 a0 = textureGrad(uAlb, vec3(uv + oa, float(L)), dx, dy), a1 = textureGrad(uAlb, vec3(uv + ob, float(L)), dx, dy);
+          q = smoothstep(.25, .75, q + .25*(a1.a - a0.a)); a = mix(a0, a1, q);
+          ${low ? 'n = textureGrad(uNrm, vec3(uv + (q < .5 ? oa : ob), float(L)), dx, dy);' : 'n = mix(textureGrad(uNrm, vec3(uv + oa, float(L)), dx, dy), textureGrad(uNrm, vec3(uv + ob, float(L)), dx, dy), q);'} }`);
+      f = f.replace('#include <map_fragment>', `
+        vec2 P = vWp.xz, dPx = dFdx(P), dPy = dFdy(P); float dist = length(vViewPosition);
+        float n0 = gNoise(P*.23), n1 = gNoise(P*1.1 + 5.), n2 = gNoise(P*4.3 + 9.), n3 = gNoise(P*13. + 2.); float nz = n1*.5 + n2*.32 + n3*.18;
+        vec2 mUv = (P - uMaskOrigin)/uMaskSize; vec2 ms = texture2D(uCutMask, mUv).rg*step(0., mUv.x)*step(mUv.x, 1.)*step(0., mUv.y)*step(mUv.y, 1.);
+        float outD = length(max(max(vec2(-52., -26.) - P, P - vec2(48., 62.)), 0.));
+        float grow = smoothstep(.01, .22, ms.g), tall = max(smoothstep(.13, .45, ms.r), smoothstep(.78, .96, ms.r/max(ms.g, .02))); // short because uncut edge, not because mown
+        float inProp = step(-46.2, P.x)*step(P.x, 42.2)*step(-10.2, P.y)*step(P.y, 56.2);
+        inProp *= 1. - (P.y > 20. ? step(28.2, abs(P.x)) : 0.);
+        float home = smoothstep(.3, -.3, rectD(P, vec4(-12.2, -20.4, 12.2, -9.8)) + (n1 - .5)*.8);
+        float yd = smoothstep(.10, -.10, rectD(P, vec4(${f1(YARD.x0 + 0.12)}, ${f1(YARD.z0 + 0.02)}, ${f1(YARD.x1 - 0.12)}, ${f1(YARD.z1 - 0.1)})) + (nz - .5)*.30);
+        float pd = pathD(P); float wPath = smoothstep(.30, -.10, pd + (nz - .5)*.38)*step(P.y, 10.2);
+        // the path runs out over the gravel as a dusty track
+        float bare = inProp*(1. - grow)*(1. - yd);
+        float mud = smoothstep(1.34, 1.08, vPond + (nz - .5)*.16);
+        float wG = yd, wD = max(max(wPath, mud), bare*(.45 + .5*n2))*(1. - yd*.9);
+        float rest = max(0., 1. - wG - wD);
+        float cutw = grow*(1. - tall); float lawn = max(cutw, home*(1. - wD));
+        float wT = rest*lawn, wM = rest*(1. - lawn);
+        // worn edges: weeds and grit creep over the yard rim
+        wM += yd*smoothstep(.62, .80, n1*.5 + n2*.3 + .42*smoothstep(-1.6, -.1, rectD(P, vec4(-12., 9.6, 12., 20.))))*.9;
+        wD += yd*smoothstep(.60, .85, n0*.6 + n1*.4)*.40;
+        vec4 aG = vec4(0.), nG = vec4(.5,.5,.9,1.), aD = aG, nD = nG, aT = aG, nT = nG, aM = aG, nM = nG;
+        if (wG > .004) layer(${L.gravel}, P, dPx, dPy, aG, nG);
+        if (wD > .004) layer(${L.dirt}, P, dPx, dPy, aD, nD);
+        if (wT > .004) layer(${L.turf}, P, dPx, dPy, aT, nT);
+        if (wM > .004) layer(${L.thatch}, P, dPx, dPy, aM, nM);
+        vec4 W = vec4(wG, wD, wT, wM); vec4 H = vec4(aG.a*1.1, aD.a, aT.a, aM.a*.9);
+        vec4 q4 = W + H*.55*step(.004, W); float top = max(max(q4.x, q4.y), max(q4.z, q4.w)) - .28; W = max(q4 - top, 0.)*step(.004, W); W /= max(1e-4, W.x + W.y + W.z + W.w);
+        vec3 tint = grassTint(P);
+        // near the player the blades cover the thatch; far off the ground itself must read as grass
+        float far = smoothstep(uGrassFar*.55, uGrassFar, dist); float under = inProp*tall*(1. - far);
+        float ragged = .72 + .56*(n0*.35 + n1*.4 + n2*.25);
+        vec3 cM = aM.rgb*tint*mix(2.7*ragged, 1.0, under); cM = mix(cM, aD.rgb*.0 + vec3(.052, .040, .022)*(.4 + 1.2*aM.a), under*.42);
+        cM = mix(cM, aM.rgb*vec3(.30, .25, .11), (1. - inProp)*(1. - home)*smoothstep(.45, .85, n0*.55 + n1*.45)*.55);
+        vec3 cT = aT.rgb*mix(tint, vec3(.125, .175, .040), .35)*3.1*(.86 + .28*n1);
+        vec3 cD = aD.rgb*(.78 + .4*n1); cD *= mix(vec3(1.), vec3(.40, .37, .31), mud);
+        vec3 cG = aG.rgb*mix(vec3(1.02, 1., .97), vec3(1.05, .97, .86), n0)*(.80 + .36*n0)*mix(1., .74, smoothstep(.45, .8, n1*.7 + n0*.3));
+        cM = mix(cM, grassTint(P*.3)*(.55 + .85*aM.r)*(.85 + .3*n1), smoothstep(6., 40., outD));
+        diffuseColor.rgb = cG*W.x + cD*W.y + cT*W.z + cM*W.w;
+        float hd = rectD(P, vec4(${f1(COTTAGE.x - COTTAGE.w / 2)}, ${f1(COTTAGE.z - COTTAGE.d / 2)}, ${f1(COTTAGE.x + COTTAGE.w / 2)}, ${f1(COTTAGE.z + COTTAGE.d / 2)}));
+        float gAo = mix(.35, 1., smoothstep(-.1, .9, hd))*mix(1., .55, under);
+        vec4 nn = nG*W.x + nD*W.y + nT*W.z + nM*W.w;
+        float wet = mud*smoothstep(1.30, 1.02, vPond);`);
+      f = f.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(nn.b, .28, wet*.8);');
+      f = f.replace('#include <normal_fragment_maps>', `
+        { vec2 t = (nn.xy*2. - 1.)*mix(1., .35, smoothstep(12., 60., dist)); t += (vec2(gNoise(P*2.1 + .4) - gNoise(P*2.1 - .4), gNoise(P*2.1 + vec2(-.4,.4)) - gNoise(P*2.1 + vec2(.4,-.4))))*.35*W.w;
+          normal = normalize((viewMatrix*vec4(normalize(vWn + vec3(t.x, 0., t.y)), 0.)).xyz); }`);
+      f = f.replace('#include <aomap_fragment>', `
+        float gc = mix(.5, 1., nn.a)*gAo; reflectedLight.indirectDiffuse *= gc; reflectedLight.indirectSpecular *= gc*mix(.5, 1., W.x + wet); reflectedLight.directDiffuse *= mix(.62, 1., nn.a); reflectedLight.directSpecular *= mix(.35, 1., W.x + wet);`);
+      sh.fragmentShader = f;
+    };
+    m.customProgramCacheKey = () => `world-ground-${low}`;
+    return m;
+  }
+}
+
+/** The pond surface: ripples, sky mirror, bank reflection, tint by depth. */
+export function buildWater(ctx: Ctx, ground: (x: number, z: number) => number): THREE.Mesh {
+  const seg = 84, R = [0, 0.2, 0.4, 0.55, 0.7, 0.82, 0.9, 0.95, 1, 1.05, 1.1, 1.15], pos: number[] = [], dep: number[] = [], idx: number[] = [];
+  for (const p of R) for (let i = 0; i <= seg; i++) {
+    const a = (i / seg) * Math.PI * 2, k = p * (1 + 0.07 * Math.sin(a * 3 + 1) + 0.045 * Math.sin(a * 5 + 2.2)), x = POND.x + Math.cos(a) * POND.rx * k, z = POND.z + Math.sin(a) * POND.rz * k;
+    pos.push(x, WATER_Y, z); dep.push(p > 1.14 ? -0.05 : WATER_Y - ground(x, z)); // the land drops away again to the north, so the film ends here
+  }
+  for (let j = 0; j + 1 < R.length; j++) for (let i = 0; i < seg; i++) { const a = j * (seg + 1) + i, b = a + 1, c = a + seg + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aDepth', new THREE.Float32BufferAttribute(dep, 1));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx); g.computeBoundingSphere();
+  const m = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 0.07, transparent: true, depthWrite: false });
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uTime: ctx.uniforms.uTime, uWind: ctx.uniforms.uWind });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aDepth; varying float vDepth; varying vec3 vWp;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvDepth = aDepth; vWp = position;');
+    let f = sh.fragmentShader;
+    f = f.replace('#include <common>', `#include <common>\nvarying float vDepth; varying vec3 vWp; uniform float uTime; uniform vec2 uWind;\n${NOISE_GLSL}
+      float wv(vec2 p, float t){ return gNoise(p*1.3 + uWind*t*.5)*.55 + gNoise(p.yx*3.1 - vec2(t*.32, t*.21))*.26 + gNoise(p*7.3 + vec2(t*.5, -t*.4))*.10; }
+      float ring(vec2 p, float t){ float c = floor(t/7.), a = fract(t/7.)*7.; vec2 o = vec2(${POND.x.toFixed(1)}, ${POND.z.toFixed(1)}) + (vec2(gHash(vec2(c, 3.)), gHash(vec2(c, 8.))) - .5)*vec2(9., 6.5); float d = length(p - o) - a*.55; return sin(d*16.)*exp(-d*d*9.)*exp(-a*.75)*.10; }`);
+    f = f.replace('#include <map_fragment>', `
+      float dpt = max(vDepth, 0.) ; float murk = 1. - exp(-dpt*4.2);
+      vec3 body = mix(vec3(.150, .135, .062), vec3(.018, .036, .020), murk); diffuseColor.rgb = body;`);
+    f = f.replace('#include <normal_fragment_maps>', `
+      { vec2 p = vWp.xz; float t = uTime, e = .05; float h = wv(p, t) + ring(p, t) + ring(p + 1.3, t + 3.1), hx = wv(p + vec2(e, 0.), t) + ring(p + vec2(e, 0.), t) + ring(p + 1.3 + vec2(e, 0.), t + 3.1), hz = wv(p + vec2(0., e), t) + ring(p + vec2(0., e), t) + ring(p + 1.3 + vec2(0., e), t + 3.1);
+        float calm = .055*smoothstep(0., .25, vDepth + .08); normal = normalize((viewMatrix*vec4(normalize(vec3((h - hx)/e*calm, 1., (h - hz)/e*calm)), 0.)).xyz); }`);
+    f = f.replace('#include <aomap_fragment>', `
+      vec3 V = normalize(vViewPosition); vec3 R = (vec4(reflect(-V, normal), 0.)*viewMatrix).xyz; float nv = saturate(dot(normal, V)); float fr = .02 + .98*pow(1. - nv, 5.);
+      // the far bank and its trees, mirrored
+      float az = atan(R.z, R.x); float line = .16 + .16*gNoise(vec2(az*7., 3.)) + .10*gNoise(vec2(az*23., 9.)); float bank = smoothstep(line + .05, line - .05, R.y);
+      vec3 bankC = mix(vec3(.060, .078, .026), vec3(.022, .034, .012), gNoise(vec2(az*40., R.y*30.)));
+      #ifdef USE_ENVMAP
+        reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, bankC*fr*1.6, bank*.85);
+      #else
+        reflectedLight.indirectSpecular = mix(mix(vec3(.70, .76, .78), vec3(.24, .42, .72), saturate(R.y*1.5)), bankC*1.6, bank*.85)*fr;
+      #endif`);
+    f = f.replace('#include <opaque_fragment>', `
+      { float cover = mix(.30, .97, murk); float a = mix(cover, 1., fr)*smoothstep(-.004, .035, vDepth); diffuseColor.a = a; }
+      #include <opaque_fragment>`);
+    sh.fragmentShader = f;
+  };
+  m.customProgramCacheKey = () => 'world-water';
+  const mesh = new THREE.Mesh(g, m); mesh.name = 'pond'; mesh.receiveShadow = true; mesh.renderOrder = 1; mesh.matrixAutoUpdate = false;
+  return mesh;
+}
