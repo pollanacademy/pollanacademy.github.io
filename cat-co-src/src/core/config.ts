@@ -34,7 +34,7 @@ export const TOOL_SHAPE: Record<ToolId, { reach: number; depth: number; walk: nu
   mower: { reach: 1.45, depth: 0.6, walk: 3.3 },
   pro: { reach: 1.6, depth: 0.75, walk: 3.7 },
 };
-/** Reward for finishing an area (95% mown). */
-export const CLEAR_AT = 0.95;
+/** An area counts as finished, and is shown as 100%, once this much is mown. Hunting the last tufts is no fun. */
+export const CLEAR_AT = 0.93;
 export const CLEAR_BONUS: Record<AreaId, number> = { garden: 150, orchard: 600, pond: 1800, estate: 5000 };
 export const PLAYER = { eye: 1.66, radius: 0.32, walk: 3.6 };

@@ -33,6 +33,8 @@ export class CutMask {
   private left: number[] = AREAS.map(() => 0);
   private frac = new Float32Array(MASK_W * MASK_H); // sub-byte cutting progress
   private regrowing = new Map<number, number>();
+  /** Areas whose grass may be cut, in AREAS order. Stops the bar reaching over a fence. */
+  readonly allowed: boolean[] = AREAS.map(() => true);
 
   constructor() {
     for (let j = 0; j < MASK_H; j++) for (let i = 0; i < MASK_W; i++) {
@@ -89,7 +91,7 @@ export class CutMask {
     const drop = 255 * rate * dt;
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const k = j * MASK_W + i, ai = this.areaIdx[k];
-      if (!ai) continue;
+      if (!ai || !this.allowed[ai - 1]) continue;
       const px = WORLD.x0 + (i + 0.5) * CELL - ax, pz = WORLD.z0 + (j + 0.5) * CELL - az;
       const f = px * fx + pz * fz, r = px * rx + pz * rz;
       // closest approach of the moving bar centre, in bar space

@@ -121,6 +121,7 @@ export interface GameState {
   bag: number; bagValue: number; capacity: number;
   levels: Record<UpgradeId, number>;
   unlocked: Record<AreaId, boolean>;
+  /** 0..1, already scaled so 1 means finished. */
   progress: Record<AreaId, number>;
   cleared: Record<AreaId, boolean>;
   /** Area the player stands in, or null in the yard. */
