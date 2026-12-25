@@ -73,7 +73,8 @@ export class Sun {
     }
     this.place(this.near, c);
     this.farAge += dt;
-    const x = Math.max(-14, Math.min(10, cam.position.x)), z = Math.max(4, Math.min(34, cam.position.z));
+    const town = cam.position.z < -26; // the far map follows the player into town
+    const x = town ? Math.max(-40, Math.min(40, cam.position.x)) : Math.max(-14, Math.min(10, cam.position.x)), z = town ? Math.max(-128, Math.min(-74, cam.position.z - 14)) : Math.max(4, Math.min(34, cam.position.z));
     if (Math.hypot(x - this.farAt.x, z - this.farAt.z) > 5 || this.farAge > 4) {
       this.farAt.set(x, 0.5, z); this.farAge = 0;
       this.place(this.far, this.farAt);

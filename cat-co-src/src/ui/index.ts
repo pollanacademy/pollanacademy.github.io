@@ -162,6 +162,7 @@ export class Ui implements UiModule {
       h('div', { class: 'pause-body' },
         h('button', { class: 'btn', type: 'button', 'data-first': true, onclick: () => this.api.resume() }, t.resume),
         h('button', { class: 'btn quiet', type: 'button', onclick: () => this.openSettings('pause') }, t.settings),
+        h('div', { class: 'travel', role: 'group', 'aria-label': t.travel }, h('span', { class: 'travel-h' }, t.travel), ...(['garden', 'town', 'beach'] as const).map(id => h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.travel(id) }, t.travelTo[id]))),
         h('a', { class: 'btn quiet', href: HOME }, t.site),
         h('p', { class: 'fine' }, t.pauseNote)));
   }
@@ -338,10 +339,12 @@ export class Ui implements UiModule {
       else el.bagNote.replaceChildren(`${t.bagWorth} ${num(lang, worth)} ${t.coins}`);
     }
 
+    const place = this.api.place();
+    if (this.changed('place', place)) { el.hud.classList.toggle('in-town', !!place); document.body.classList.toggle('in-town', !!place); this.last.delete('here'); }
     const here = s.here, pct = here ? Math.min(100, Math.floor(s.progress[here] * 100)) : -1;
     if (this.changed('here', here)) {
-      el.areaName.textContent = here ? t.areas[here] : t.yard;
-      el.areaSub.textContent = here ? '' : t.yardSub;
+      el.areaName.textContent = here ? t.areas[here] : place ? t.places[place][0] : t.yard;
+      el.areaSub.textContent = here ? '' : place ? t.places[place][1] : t.yardSub;
       el.area.classList.toggle('yard', !here);
       replay(el.area, 'swap');
     }

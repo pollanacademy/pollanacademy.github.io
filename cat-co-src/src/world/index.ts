@@ -4,6 +4,7 @@ import type { AreaId } from '../core/layout.ts';
 import { Bakery } from './bake.ts';
 import { Kit } from './kit.ts';
 import { Plants } from './plants.ts';
+import { Town } from '../town/index.ts';
 import { bindBakery, builtMaterial, glassMaterial, makeShared, plantMaterial } from './materials.ts';
 import { Terrain, buildWater } from './terrain.ts';
 import { cottage } from './cottage.ts';
@@ -35,9 +36,10 @@ export class World implements WorldModule {
   private tier = -1;
   private bound?: Bakery;
   private job = 0;
+  private town: Town; private townJob = 0;
 
   constructor(ctx: Ctx) {
-    this.ctx = ctx; this.plant = plantMaterial(ctx); this.root.name = 'world';
+    this.ctx = ctx; this.town = new Town(ctx); this.plant = plantMaterial(ctx); this.root.name = 'world';
     ctx.renderer.domElement.addEventListener('webglcontextrestored', () => { void this.bakery?.bake(); });
   }
 
@@ -48,7 +50,8 @@ export class World implements WorldModule {
     const b = new Bakery(this.ctx.renderer, texSize(q));
     await b.bake(p => progress(p * 0.4));
     this.bakery = this.bound = b; bindBakery(this.shared, b);
-    await this.assemble(q, p => progress(0.4 + p * 0.6));
+    await this.assemble(q, p => progress(0.4 + p * 0.25));
+    await this.town.build(this.built, this.tier, p => progress(0.65 + p * 0.35));
     progress(1);
   }
 
@@ -85,6 +88,9 @@ export class World implements WorldModule {
   }
 
   update(dt: number) {
+    this.town.update();
+    // the wood hides the gardens from town
+    const near = this.ctx.camera.position.z > -58; if (this.root.children[0]) for (const o of this.root.children[0].children) if (/^(solid|plants)-(yard|orchard|pond|estate)$|^(pond|gate|glass)$/.test(o.name)) o.visible = near;
     for (const g of this.gates) {
       const o = this.open.get(g.id); if (o === undefined || o >= 1) continue;
       const n = Math.min(1, o + dt / 2.2); this.open.set(g.id, n); g.set(n);
@@ -101,7 +107,7 @@ export class World implements WorldModule {
       const b = this.bakery = new Bakery(this.ctx.renderer, texSize(q));
       void b.bake().then(() => { if (this.bakery !== b) { b.dispose(); return; } bindBakery(this.shared, b); this.bound?.dispose(); this.bound = b; });
     }
-    if (tier(q) !== this.tier) void this.assemble(q, () => {});
+    if (tier(q) !== this.tier) { void this.assemble(q, () => {}); const t = new Town(this.ctx), n = ++this.townJob; void t.build(this.built, tier(q), () => {}).then(() => { if (n !== this.townJob) { t.dispose(); return; } this.town.dispose(); this.town = t; }); }
   }
 }
 function disposeGroup(o: THREE.Object3D) { o.traverse(c => { if (c instanceof THREE.Mesh) { c.geometry.dispose(); if (c.name === 'terrain' || c.name === 'pond') (c.material as THREE.Material).dispose(); } }); }

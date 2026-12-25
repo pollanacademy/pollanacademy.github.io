@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { AREAS, pondDist, TREES, YARD } from '../core/layout.ts';
+import { cleared } from '../core/town.ts';
 import { heightAt } from '../core/ground.ts';
 import { rng, vnoise } from '../core/noise.ts';
 import type { Quality } from '../core/types.ts';
@@ -16,7 +17,7 @@ const BED: [Kind, number, number, number][] = [
   ['lavender', -4.85, -10.6, 1.0], ['lavender', -4.2, -10.75, 0.9], ['lavender', -3.6, -10.6, 0.85],
   ['lavender', -0.35, -10.6, 0.9], ['lavender', 0.3, -10.75, 1.0], ['hydrangeaPink', 1.35, -10.95, 0.92],
   ['hydrangeaBlue', 2.7, -10.9, 0.84], ['rose', 4.3, -10.95, 0.9],
-  ['rose', 6.0, -11.6, 1.05], ['shrub', 7.6, -12.3, 1.0], ['hydrangeaPink', 8.3, -10.9, 1.0], ['laurel', 10.2, -12.0, 1.1], ['lavender', 7.1, -10.6, 0.95],
+  ['rose', 6.0, -11.6, 1.05], ['shrub', 5.9, -13.4, 0.8], ['hydrangeaPink', 6.75, -10.95, 0.9], ['laurel', 11.0, -12.0, 1.0], ['lavender', 5.3, -10.6, 0.95],
   ['shrub', -10.6, -12.0, 1.05], ['rose', -9.9, -10.9, 0.9], ['laurel', -12.4, -12.6, 1.0],
   // yard
   ['laurel', -11.35, 19.3, 0.80], ['hydrangeaPink', -5.3, 19.35, 0.80], ['box', -4.2, 19.4, 0.95], ['lavender', -3.35, 19.45, 0.85], ['box', -2.55, 19.4, 0.8],
@@ -51,7 +52,7 @@ function wild(): Plant[] {
   }
   // cottage garden behind and beside the house
   for (let x = -16; x < 14; x += 1.9) out.push({ k: x % 3 < 1 ? 'shrub' : 'thicket', x: x + R(), z: -21.6 - R() * 1.6, s: 0.85 + R() * 0.4, rot: R() * 6 });
-  return out;
+  return out.filter(p => !cleared(p.x, p.z, 0.5));
 }
 
 function shape(k: Kind, seed: number): THREE.BufferGeometry {

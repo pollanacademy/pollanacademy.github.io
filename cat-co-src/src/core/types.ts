@@ -1,3 +1,4 @@
+import type { PlaceId, TravelId } from './town.ts';
 import type * as THREE from 'three';
 import type { CutMask } from './cutmask.ts';
 import type { AreaId } from './layout.ts';
@@ -93,7 +94,7 @@ export interface AudioModule {
   unlock(): void;
   setVolume(master: number, music: number): void;
   play(s: Sfx, strength?: number): void;
-  footstep(surface: 'grass' | 'gravel' | 'mown'): void;
+  footstep(surface: Surface): void;
   setTool(id: ToolId): void;
   update(dt: number, s: ToolState): void;
   setPaused(p: boolean): void;
@@ -141,6 +142,7 @@ export type Prompt =
   | { kind: 'regrow'; area: AreaId; /** value after regrowing, against now, e.g. 1.35 */ gain: number } | null;
 
 /** What the interface may ask of the game. Implemented in src/core/game.ts. */
+export type Surface = 'grass' | 'gravel' | 'mown' | 'stone' | 'sand' | 'wood';
 export interface GameApi {
   readonly state: Readonly<GameState>;
   readonly settings: Readonly<Settings>;
@@ -150,6 +152,10 @@ export interface GameApi {
   resume(): void;
   interact(): void;
   resetSave(): void;
+  /** Part of town the player stands in, or null at home in the gardens. */
+  place(): PlaceId | null;
+  /** Put the player at a known spot and carry on playing. Call from a click. */
+  travel(to: TravelId): void;
   readonly hasSave: boolean;
   readonly isTouch: boolean;
 }

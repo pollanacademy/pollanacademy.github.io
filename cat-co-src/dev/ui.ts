@@ -78,7 +78,7 @@ const api: GameApi = {
     else if (p?.kind === 'gate') { if (!p.canAfford) ui.denied('money'); else { state.money -= p.price; state.unlocked[area] = true; kind = null; ui.unlockedArea(area); } }
     else if (p?.kind === 'regrow') { state.progress.garden = 0; state.cleared.garden = false; kind = null; }
   },
-  resetSave() { log.push('reset'); state = { ...fresh(), money: 0, bag: 0, bagValue: 0, levels: { speed: 0, width: 0, storage: 0, efficiency: 0 }, totalEarned: 0, totalCut: 0 }; },
+  place: () => null, travel() {}, resetSave() { log.push('reset'); state = { ...fresh(), money: 0, bag: 0, bagValue: 0, levels: { speed: 0, width: 0, storage: 0, efficiency: 0 }, totalEarned: 0, totalCut: 0 }; },
 };
 input.setSensitivity(settings.sensitivity);
 input.onRelease = () => { log.push('release'); ui.show('pause'); };

@@ -9,12 +9,14 @@ import * as THREE from 'three';
 export const L = {
   wood: 0, paint: 1, brick: 2, plaster: 3, rubble: 4, stone: 5, tile: 6, metal: 7, bark: 8, clip: 9, plain: 10, leafy: 11,
   gravel: 12, dirt: 13, turf: 14, thatch: 15,
+  asphalt: 16, flags: 17, setts: 18, sand: 19, deco: 20, louvre: 21,
 } as const;
-export const LAYERS = 16;
+export const LAYERS = 22;
 /** Metres covered by one repeat, [u, v]. */
 export const TILE: [number, number][] = [
   [2, 0.5], [2, 0.5], [2.025, 1.8], [3, 3], [1.75, 1.75], [1.5, 1.5], [0.7, 0.7], [1, 1], [1.2, 0.8], [0.8, 0.8], [0.6, 0.6], [1.2, 1.2],
   [1.5, 1.5], [2.2, 2.2], [1.1, 1.1], [1.6, 1.6],
+  [2.6, 2.6], [2.4, 2.4], [1.32, 1.32], [2.4, 2.4], [0.8, 0.8], [0.6, 0.5],
 ];
 
 const HEAD = /* glsl */ `
@@ -170,6 +172,37 @@ const SURF: string[] = [
   float z = C.x*.4, id = .8 + .2*C.y; if (B.x*.72 > z){ z = B.x*.72; id = B.y*.9; } if (A.x > z){ z = A.x; id = A.y*.8; }
   float n = fb(uv*vec2(5.) + an*0., vec2(5.)); vec3 g = mix(vec3(.55,.66,.42), vec3(.95,.98,.72), id*1.2); c = mix(g, vec3(1.,.82,.50), smoothstep(.72, .85, id))*(.13 + .95*z)*(.70 + .6*n);
   a = z*.65 + n*.35; h = z*.014 + n*.010; r = .88; k = .2 + .8*z;`,
+  /* asphalt: worn, with pale stone showing */ `
+  vec2 d; vec4 q = vor(uv*130., vec2(130.), .9, d); float n = fb(uv*vec2(4.), vec2(4.)), m = fb(uv*vec2(13.) + 3., vec2(13.)), f = vn(uv*vec2(420.), vec2(420.));
+  float id = hs(q.zw + 3.), st = smoothstep(.46, .22, q.x)*step(.30, id); vec2 ci; float ed = edge(uv*vec2(3.) + .5*vec2(fb3(uv*6., vec2(6.)), fb3(uv*6. + 3., vec2(6.))), vec2(3.), .95, ci); float cr = smoothstep(.009, .0, ed)*smoothstep(.50, .60, m);
+  c = mix(vec3(.060,.060,.064), mix(vec3(.13,.125,.12), vec3(.25,.235,.21), id), st*.75)*(.72 + .55*n)*(.86 + .28*f); c *= 1. - .6*cr;
+  h = st*.0022 + n*.004 - cr*.006; r = .90 - .12*smoothstep(.55, .75, n); k = (.55 + .45*st)*(1. - .5*cr); a = 1.;`,
+  /* flags: sawn granite paving in running bond, neutral so it takes a tint */ `
+  float row = floor(uv.y*6.), fy = fract(uv.y*6.), x = uv.x*4. + mod(row, 2.)*.5, co = floor(x), fx = fract(x); vec2 id = vec2(mod(co, 4.), row), rd = hs2(id + 5.);
+  float ex = min(fx, 1. - fx)*.6, ey = min(fy, 1. - fy)*.4; float wob = (fb3(uv*vec2(30.), vec2(30.)) - .5)*.006; float e = min(ex, ey) - .005 + wob; float m = smoothstep(.0, .006, e);
+  float n = fb(uv*vec2(10.) + rd*3., vec2(10.)), f = vn(uv*vec2(300.), vec2(300.)), g = vn(uv*vec2(150.) + 7., vec2(150.));
+  vec3 s = mix(vec3(.50,.47,.42), vec3(.66,.62,.55), rd.x)*(.80 + .24*n + .14*(f - .5)); s = mix(s, s*vec3(.80,.77,.74), step(.80, rd.y)); s *= 1. - .30*smoothstep(.80, .90, g);
+  s *= 1. - .22*smoothstep(.52, .75, fb(uv*vec2(5.) + 9., vec2(5.)));
+  c = mix(vec3(.165,.145,.115)*(.7 + .6*f), s, m); a = m; h = m*(.006 + rd.x*.0016 + n*.0014) + (1. - m)*f*.001 + (rd.y - .5)*.006*(fx - .5)*m; r = mix(.96, .74 + .12*n, m); k = mix(.42, 1., m);`,
+  /* setts: hand-cut granite cubes */ `
+  vec2 p = uv*vec2(12.) + .22*vec2(fb3(uv*4., vec2(4.)) - .5, fb3(uv*4. + 2., vec2(4.)) - .5); p.x += mod(floor(p.y), 2.)*.5; vec2 id = mod(floor(p), vec2(12.)), q = fract(p) - .5, rd = hs2(id + 2.);
+  float n = fb3(uv*vec2(60.), vec2(60.)); vec2 b = abs(q) - vec2(.40 - .05*rd.x, .40 - .04*rd.y); float d0 = length(max(b, 0.)) + min(max(b.x, b.y), 0.) - .05; d0 += (n - .5)*.05; float m = smoothstep(.02, -.03, d0), dome = smoothstep(.0, -.34, d0);
+  vec3 s = mix(vec3(.42,.39,.35), vec3(.60,.55,.48), rd.x); s = mix(s, vec3(.36,.30,.26), step(.82, rd.y)); s *= .72 + .34*n + .16*dome; c = mix(vec3(.13,.115,.090)*(.7 + .6*n), s, m); a = m;
+  h = m*(.006 + .007*dome + rd.y*.004 + n*.002) + (1. - m)*n*.002; r = mix(.97, .70 + .15*n, m); k = mix(.30, 1., m);`,
+  /* sand: dry, blown into faint ripples, with shell grit */ `
+  float w = fb3(uv*vec2(3.), vec2(3.)), rp = .5 + .5*sin(6.28318*(uv.y*11. + 1.6*w + .6*sin(6.28318*uv.x*2.))); float n = fb(uv*vec2(7.) + 2., vec2(7.)), f = vn(uv*vec2(460.), vec2(460.)), g = vn(uv*vec2(230.) + 5., vec2(230.));
+  vec2 d; vec4 q = vor(uv*38., vec2(38.), .9, d); float sh = step(.955, hs(q.zw))*smoothstep(.16, .08, q.x);
+  c = mix(vec3(.55,.42,.265), vec3(.73,.60,.41), n*.55 + rp*.25 + f*.2)*(.86 + .22*g); c = mix(c, vec3(.82,.76,.66), sh); c = mix(c, vec3(.20,.15,.10), step(.985, vn(uv*vec2(170.), vec2(170.)))*.5);
+  a = .4*n + .4*rp; h = rp*.0055*(.4 + n) + n*.018 + f*.0007 + sh*.004; r = .94; k = .72 + .28*rp;`,
+  /* deco: patterned cement tiles; the motif takes the tint, the ground stays cream */ `
+  vec2 t = uv*4., id = floor(t), p = (fract(t) - .5)*2.; vec2 rd = hs2(mod(id, vec2(4.)) + 4.); float n = fb(uv*vec2(12.), vec2(12.)), f = vn(uv*vec2(260.), vec2(260.));
+  float an = atan(p.y, p.x), l = length(p); vec2 q = abs(p); float petal = smoothstep(.03, -.03, l - (.34 + .24*cos(an*4.)*.9 + .10*cos(an*8.))); float ringA = smoothstep(.05, .02, abs(l - .72)); float cor = length(q - 1.);
+  float arc = smoothstep(.02, -.02, cor - .42)*smoothstep(-.02, .02, cor - .30) + smoothstep(.02, -.02, cor - .18); float eye = smoothstep(.02, -.02, l - .12); float mo = clamp(petal + ringA + arc, 0., 1.)*(1. - eye);
+  float ed = max(q.x, q.y); float m = smoothstep(.985, .955, ed); c = mix(vec3(.74,.68,.56), vec3(.84), mo)*(.84 + .2*n)*(.95 + .1*f)*(.94 + .1*rd.x); a = mo*m; c = mix(vec3(.30,.26,.21), c, m);
+  h = m*.0022 + n*.0005; r = mix(.95, .46 + .2*n, m); k = mix(.6, 1., m);`,
+  /* louvre: painted slats, ten to half a metre */ `
+  float y = uv.y*10., fy = fract(y), n = vn(uv*vec2(6.,60.), vec2(6.,60.)), w = fb(uv*vec2(4.), vec2(4.)); float lip = smoothstep(.0, .10, fy), gap = smoothstep(.80, .95, fy);
+  h = (1. - fy)*.013*lip - gap*.006; c = vec3(.86)*(.88 + .10*n)*(.92 + .12*w); c *= mix(1., .16, gap)*mix(.70, 1., lip)*(1. - .22*fy); a = 1.; r = .55 + .2*w; k = mix(1., .22, gap);`,
 ];
 
 export class Bakery {

@@ -1,0 +1,58 @@
+import { SOLID } from './solid.ts';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Collision } from '../src/core/collide.ts';
+import { floorAt } from '../src/core/ground.ts';
+import { ITEMS, BUILDINGS, SEA_Y, TRAVEL, laneDist, placeAt, type PlaceId } from '../src/core/town.ts';
+
+// Walk everywhere a player can walk, in half-metre strides, starting from the gravel yard with all gates shut.
+const G = 0.5, X0 = -90, Z0 = -225, W = 360, H = 580, col = new Collision(SOLID);
+const cell = (x: number, z: number) => Math.round((z - Z0) / G) * W + Math.round((x - X0) / G);
+const at = new Map<number, { x: number; z: number }>(), back = new Map<number, number[]>();
+const floor = new Map<number, number>();
+{
+  const first = { x: 0, z: 13.5 }, todo = [cell(first.x, first.z)]; at.set(todo[0], first);
+  while (todo.length) {
+    const c = todo.pop()!, a = at.get(c)!;
+    for (let i = 0; i < 8; i++) {
+      const p = { x: a.x, z: a.z }, dx = Math.cos((i * Math.PI) / 4) * 0.1, dz = Math.sin((i * Math.PI) / 4) * 0.1;
+      for (let s = 0; s < 5; s++) { p.x += dx; p.z += dz; col.resolve(p, 0.32); }
+      const d = cell(p.x, p.z); if (d === c) continue;
+      if (!back.has(d)) back.set(d, []); back.get(d)!.push(c);
+      if (!at.has(d)) { at.set(d, p); if (Math.abs(p.x) < 80 && p.z < 60 && p.z > -210) todo.push(d); }
+    }
+  }
+}
+for (const [c, p] of at) floor.set(c, floorAt(p.x, p.z));
+const spots = [...at.values()];
+
+test('the lane leads to every part of town', () => {
+  const seen = new Map<PlaceId, number>(); for (const p of spots) { const k = placeAt(p.x, p.z); if (k) seen.set(k, (seen.get(k) ?? 0) + 1); }
+  console.log('square metres on foot', Object.fromEntries([...seen].map(([k, n]) => [k, Math.round(n * G * G)])));
+  for (const k of ['lane', 'gateGreen', 'plaza', 'lanternStreet', 'courtyard', 'market', 'seafront', 'beach', 'pier', 'palmRoad'] as PlaceId[]) assert.ok((seen.get(k) ?? 0) > 60, `${k}: ${seen.get(k)}`);
+});
+test('nobody leaves the gardens, the lane or the town, or wades out too far', () => {
+  for (const p of spots) {
+    if (p.z > -10.4) assert.ok(p.x > -46 && p.x < 42 && p.z < 56, `garden ${p.x},${p.z}`);
+    else if (p.z > -56) assert.ok(laneDist(p.x, p.z) < 3.9, `lane ${p.x},${p.z}`);
+    else assert.ok(Math.abs(p.x) < 73.4 && p.z > -205.4, `town ${p.x},${p.z}`);
+    assert.ok(floor.get(cell(p.x, p.z))! > SEA_Y - 0.95, `deep water ${p.x},${p.z}`);
+  }
+});
+test('nobody gets stuck: every spot has a way home', () => {
+  const home = cell(0, 13.5), seen = new Set([home]), todo = [home];
+  while (todo.length) for (const c of back.get(todo.pop()!) ?? []) if (!seen.has(c)) { seen.add(c); todo.push(c); }
+  const stuck = [...at].filter(([c]) => !seen.has(c)).map(([, p]) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`);
+  assert.equal(stuck.length, 0, stuck.slice(0, 20).join(' '));
+});
+test('no sudden drops underfoot', () => {
+  let worst = 0, where = ''; for (const [d, from] of back) for (const c of from) { const h = Math.abs(floor.get(d)! - floor.get(c)!); if (h > worst) { worst = h; where = JSON.stringify([at.get(c), at.get(d)]); } }
+  console.log('largest height change in one stride:', worst.toFixed(2), where); assert.ok(worst < 0.5, where);
+});
+test('travel puts the player on free ground', () => {
+  for (const t of Object.values(TRAVEL)) { const p = { x: t.x, z: t.z }; col.resolve(p, 0.32); assert.ok(Math.hypot(p.x - t.x, p.z - t.z) < 0.01, JSON.stringify(t)); assert.ok(at.has(cell(t.x, t.z)), JSON.stringify(t)); }
+});
+test('every shop front can be walked up to', () => {
+  for (const b of BUILDINGS) { const s = b.face === 's' ? 1 : -1; let ok = false; for (let x = -b.w / 2 + 1; x < b.w / 2 - 1; x += 0.5) for (let z = 0.4; z < 3; z += 0.5) ok ||= at.has(cell(b.x + x, b.z + s * z)); assert.ok(ok, b.id); }
+  for (const i of ITEMS) if (i.kind === 'bench') { let ok = false; for (let a = 0; a < 6.28; a += 0.4) ok ||= at.has(cell(i.x + Math.cos(a) * 1.3, i.z + Math.sin(a) * 1.3)); assert.ok(ok, `bench ${i.x},${i.z}`); }
+});

@@ -5,7 +5,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 // SINGLE=1 build -> dist/index.html with everything inlined, for sharing one file.
 const single = process.env.SINGLE === '1';
 if (single) process.env.VITE_HOME = 'https://pollanacademy.github.io/';
-const about = 'A relaxing first-person 3D grass-cutting game in Vietnamese and English. The player mows overgrown gardens around a cottage, sells the grass, upgrades a trimmer and mowers, and opens new areas. Warm late-afternoon light, long grass, trees and a pond. A cosy simulator like a lawn mowing or yard cleaning game.';
+const about = 'A relaxing first-person 3D game in Vietnamese and English. The player mows overgrown gardens around a cottage, sells the grass, upgrades a trimmer and mowers, and opens new areas, then walks down the lane to Bến Nắng, a sunny tropical seaside town with a plaza, a lantern street, a market, a beach and a pier to explore. A cosy open world simulator.';
 const standalone = {
   name: 'standalone-head',
   transformIndexHtml: (html: string) => html

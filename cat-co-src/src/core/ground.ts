@@ -1,9 +1,22 @@
 import { fbm, vnoise } from './noise.ts';
+import { LANE, deckAt, seaCut, townGround, townWeight } from './town.ts';
 import { COTTAGE, STATIONS, WATER_Y, YARD, pondDist } from './layout.ts';
 
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const rectDist = (x: number, z: number, x0: number, z0: number, x1: number, z1: number) =>
   Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
+
+/** The lane is worn a little into the land. */
+function laneLevel(x: number, z: number, h: number): number {
+  let d = 1e9;
+  for (let i = 0; i + 1 < LANE.length; i++) {
+    const [ax, az] = LANE[i], vx = LANE[i + 1][0] - ax, vz = LANE[i + 1][1] - az, q = Math.min(1, Math.max(0, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
+    d = Math.min(d, Math.hypot(x - ax - vx * q, z - az - vz * q));
+  }
+  return h - 0.07 * (1 - ss(0.6, 1.8, d)) * ss(-28, -34, z);
+}
+/** What the feet rest on: the ground, or a pavement, stair or pier above it. */
+export function floorAt(x: number, z: number): number { const h = heightAt(x, z); return z < -56 ? Math.max(h, deckAt(x, z)) : h; }
 
 /** Ground height at any point, inside the playable world or beyond it. */
 export function heightAt(x: number, z: number): number {
@@ -17,7 +30,13 @@ export function heightAt(x: number, z: number): number {
   h *= ss(0, 14, d);
   // hills beyond the property, so the horizon is never flat
   const out = rectDist(x, z, -52, -26, 48, 62);
-  h += ss(0, 70, out) * (3 + 9 * fbm(x * 0.012 + 40, z * 0.012, 3));
+  const t = z < -28 ? townWeight(x, z) : 0;
+  h += ss(0, 70, out) * (3 + 9 * fbm(x * 0.012 + 40, z * 0.012, 3)) * (1 - t);
+  if (z < -28) {
+    if (t > 0) h = h * (1 - t) + townGround(x, z, h) * t;
+    if (z < -90) h = seaCut(x, z, h) * (1 - t) + h * t;
+    if (z > -58) h = laneLevel(x, z, h);
+  }
   // pond bowl
   const p = pondDist(x, z);
   if (p < 1.6) {

@@ -59,6 +59,10 @@ export class Kit {
   private col = new Uint8Array(4 << 12); private srf = new Uint8Array(4 << 12); private hgt = new Float32Array(1 << 12);
   private idx = new Uint32Array(3 << 12);
   n = 0; ni = 0;
+  /** Thin slats and bars without rounded edges: nobody can see them, and a house has thousands. */
+  lean = false;
+  /** The same thing for far away: same random numbers and colours, a third of the triangles. */
+  far = false;
   m = new THREE.Matrix4(); private stack: THREE.Matrix4[] = [];
   private e = this.m.elements;
   layer: number = L.wood; private c: V3 = [1, 1, 1]; metal = 0; rough = 1; glow = 0; weather = 4; ao = 1; vary = 0.09;
@@ -127,7 +131,7 @@ export class Kit {
     this.fresh();
     const H = [w / 2, h / 2, d / 2];
     const gi = o.g ? 'xyz'.indexOf(o.g) : (w >= h && w >= d ? 0 : h >= d ? 1 : 2);
-    const b = Math.min(o.b ?? 0.006, H[0] * 0.45, H[1] * 0.45, H[2] * 0.45), bev = b > 0.0015 && this.detail > 0.6;
+    const b = Math.min(o.b ?? 0.006, H[0] * 0.45, H[1] * 0.45, H[2] * 0.45), bev = b > 0.0015 && this.detail > 0.6 && !this.far && !(this.lean && w + h + d - Math.max(w, h, d) - Math.min(w, h, d) < 0.11);
     const ju = o.uv === 'local' ? 0 : this.rnd() * 7, jv = o.uv === 'local' ? 0 : this.rnd() * 7;
     let rot = false; let R: THREE.Matrix4 | null = null;
     if (o.r) { rot = true; R = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(o.r[0], o.r[1], o.r[2], 'YXZ')); }
@@ -173,7 +177,7 @@ export class Kit {
   }
 
   tube(pts: V3[], rad: number | ((t: number) => number), seg = 8, caps = false, straight = false): this {
-    this.fresh(); seg = Math.max(4, Math.round(seg * Math.min(1, 0.4 + 0.6 * this.detail)));
+    this.fresh(); seg = Math.max(4, Math.round(seg * Math.min(1, 0.4 + 0.6 * this.detail) * (this.far ? 0.6 : 1)));
     const R = typeof rad === 'number' ? () => rad : rad, np = pts.length;
     let T = norm(sub(pts[1], pts[0])); let X = norm(cross(Math.abs(T[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], T)), Y = cross(T, X);
     let along = this.rnd() * 5; const v0 = this.rnd() * 5; const start = this.n; this.room((seg + 1) * np + 2 * seg + 2, 6 * seg * np + 6 * seg);
@@ -207,7 +211,7 @@ export class Kit {
 
   /** Profile [r, y] turned about Y, bottom to top on the outside. Corners sharper than ~35 deg stay sharp. */
   lathe(prof: [number, number][], seg = 20, x = 0, y = 0, z = 0, sx = 1, sz = 1): this {
-    this.fresh(); seg = Math.max(6, Math.round(seg * Math.min(1, 0.35 + 0.65 * this.detail)));
+    this.fresh(); seg = Math.max(6, Math.round(seg * Math.min(1, 0.35 + 0.65 * this.detail) * (this.far ? 0.6 : 1)));
     const sn = prof.slice(1).map((p, i) => { const dx = p[0] - prof[i][0], dy = p[1] - prof[i][1], l = Math.hypot(dx, dy) || 1; return [dy / l, -dx / l]; });
     let along = this.rnd() * 5; const u0 = this.rnd() * 5;
     for (let i = 0; i + 1 < prof.length; i++) {
@@ -229,6 +233,7 @@ export class Kit {
   sheet(nu: number, nv: number, f: (u: number, v: number) => V3, o: { uv?: (u: number, v: number) => [number, number]; two?: boolean; flip?: boolean; thick?: number; plan?: boolean } = {}): this {
     this.fresh();
     if (this.detail < 0.6) { nu = Math.max(1, Math.ceil(nu * 0.6)); nv = Math.max(1, Math.ceil(nv * 0.6)); }
+    if (this.far) { nu = Math.ceil(nu / 2); nv = Math.ceil(nv / 2); }
     const P: V3[] = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) P.push(f(i / nu, j / nv));
     const w = nu + 1, g = (i: number, j: number) => P[Math.min(nv, Math.max(0, j)) * w + Math.min(nu, Math.max(0, i))];
     const N: V3[] = [];

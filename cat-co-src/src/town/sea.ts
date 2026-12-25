@@ -1,0 +1,94 @@
+/** The bay: shallow turquoise over sand, foam on the shore, limestone islands in the haze. */
+import * as THREE from 'three';
+import { SEA_Y } from '../core/town.ts';
+import { heightAt } from '../core/ground.ts';
+import { NOISE_GLSL } from '../core/noise.ts';
+import type { Ctx } from '../core/types.ts';
+
+
+import { fbm, rng } from '../core/noise.ts';
+
+function line(a: number, fine: number, b: number, step: number, k: number): number[] {
+  const o = [a]; let v = a, s = step; const dir = Math.sign(b - a);
+  while ((b - v) * dir > 0) { if ((v - fine) * dir > 0) s *= k; v += s * dir; o.push(v); }
+  return o;
+}
+export function buildSea(ctx: Ctx, low: boolean): THREE.Mesh {
+  const st = low ? 3 : 1.6, right = line(0, 90, 620, low ? 5 : 3, 1.18), X = [...right.slice(1).reverse().map(v => -v), ...right], Z = line(-158, -196, -860, st, 1.16);
+  const w = X.length, h = Z.length, pos = new Float32Array(w * h * 3), dep = new Float32Array(w * h), idx: number[] = [];
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * w + i; pos[k * 3] = X[i]; pos[k * 3 + 1] = SEA_Y; pos[k * 3 + 2] = Z[j]; dep[k] = Z[j] < -330 ? 9 : SEA_Y - heightAt(X[i], Z[j]); }
+  for (let j = 0; j + 1 < h; j++) for (let i = 0; i + 1 < w; i++) {
+    const a = j * w + i, b = a + 1, c = a + w, d = c + 1; if (Math.max(dep[a], dep[b], dep[c], dep[d]) < -0.5) continue;
+    idx.push(a, b, c, b, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aDepth', new THREE.BufferAttribute(dep, 1));
+  g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(pos, (_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx); g.computeBoundingSphere();
+  const m = new THREE.MeshStandardMaterial({ color: 0, roughness: 0.09, transparent: true, depthWrite: false });
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uTime: ctx.uniforms.uTime });
+    const rep = (s: string, a: string, b: string) => { if (!s.includes(a)) throw new Error('sea shader: ' + a); return s.replace(a, b); };
+    sh.vertexShader = rep(sh.vertexShader, '#include <common>', '#include <common>\nattribute float aDepth; varying float vDepth; varying vec3 vWp; uniform float uTime;');
+    // a slow swell that lifts the waterline up the sand and draws it back
+    sh.vertexShader = rep(sh.vertexShader, '#include <begin_vertex>', `#include <begin_vertex>
+      float lift = .055*sin(uTime*.62 + position.x*.045) + .03*sin(uTime*.93 + position.x*.11 + 1.7); lift *= exp(-max(aDepth, 0.)*.35);
+      float far = smoothstep(2., 6., aDepth); lift += far*(.10*sin(position.z*.21 + uTime*.8 + position.x*.05) + .07*sin(position.x*.17 - uTime*.6));
+      transformed.y += lift; vDepth = aDepth + lift; vWp = transformed;`);
+    let f = sh.fragmentShader;
+    f = rep(f, '#include <common>', `#include <common>\nvarying float vDepth; varying vec3 vWp; uniform float uTime;\n${NOISE_GLSL}
+      float wv(vec2 p, float t){ return gNoise(p*vec2(.35, .8) + vec2(t*.10, t*.42))*1.0 + gNoise(p*vec2(1.1, 1.9) + vec2(-t*.35, t*.55))*.42 + gNoise(p*3.7 + vec2(t*.6, -t*.5))*.16; }`);
+    f = rep(f, '#include <map_fragment>', `
+      vec2 P = vWp.xz; float dist = length(vViewPosition), dp = max(vDepth, 0.);
+      // light on the sand under shallow water
+      float ca = pow(1. - abs(gNoise(P*1.5 + uTime*.35) - gNoise(P*1.5 - uTime*.3 + 7.)), 9.)*smoothstep(1.6, .1, dp)*smoothstep(60., 15., dist);
+      vec3 shal = vec3(.115, .43, .40), mid = vec3(.022, .235, .275), deep = vec3(.008, .085, .150);
+      float patchy = gNoise(P*.035 + 4.)*.6 + gNoise(P*.09)*.4;
+      vec3 body = mix(shal, mid, smoothstep(.25, 2.4, dp + patchy*.9 - .4)); body = mix(body, deep, smoothstep(2.4, 8.5, dp + patchy*2. - 1.));
+      body += ca*vec3(.16, .20, .13);
+      // foam: the lip of the swash, one or two broken lines behind it, lace between
+      float lace = gNoise(P*3.1 + vec2(0., uTime*.25))*.6 + gNoise(P*8.3 - uTime*.2)*.4, warp = gNoise(vec2(P.x*.16, uTime*.05))*1.6 + gNoise(vec2(P.x*.7, 3.))*.4;
+      float ph = dp*3.1 + uTime*.34 + warp; float roll = fract(ph); float crest = smoothstep(.0, .06, roll)*smoothstep(.42, .06, roll)*smoothstep(1.35, .30, dp);
+      float foam = smoothstep(.13, .0, dp - .05*lace)*smoothstep(-.01, .02, vDepth)*.9 + crest*smoothstep(.40, .66, lace + crest*.25)*.9; foam = clamp(foam, 0., 1.);
+      diffuseColor.rgb = mix(body, vec3(.86, .88, .86), foam);`);
+    f = rep(f, '#include <roughnessmap_fragment>', 'float roughnessFactor = mix(.10 + .16*smoothstep(40., 260., dist), .9, foam);');
+    f = rep(f, '#include <normal_fragment_maps>', `
+      { float t = uTime, e = .12 + dist*.0025, amp = .20*smoothstep(0., .8, dp + .06)*mix(1., .28, smoothstep(20., 260., dist)); float h = wv(P, t), hx = wv(P + vec2(e, 0.), t), hz = wv(P + vec2(0., e), t);
+        normal = normalize((viewMatrix*vec4(normalize(vec3((h - hx)/e*amp, 1., (h - hz)/e*amp)), 0.)).xyz); }`);
+    f = rep(f, '#include <opaque_fragment>', `
+      { float nv = saturate(dot(normal, normalize(vViewPosition))), fr = .02 + .98*pow(1. - nv, 5.); float murk = 1. - exp(-dp*1.35);
+        diffuseColor.a = max(mix(mix(.22, .97, murk), 1., fr), foam*.95)*smoothstep(-.012, .03, vDepth); }
+      #include <opaque_fragment>`);
+    sh.fragmentShader = f;
+  };
+  m.customProgramCacheKey = () => 'town-sea';
+  const mesh = new THREE.Mesh(g, m); mesh.name = 'sea'; mesh.receiveShadow = !low; mesh.renderOrder = 1; mesh.matrixAutoUpdate = false;
+  return mesh;
+}
+
+/** Limestone stacks hung with jungle, far enough out to be half lost in the air. */
+export function islands(low: boolean): THREE.Mesh {
+  const R = rng(19), pos: number[] = [], col: number[] = [], idx: number[] = [], nu = low ? 44 : 110, nv = low ? 18 : 46;
+  // x, z, radius, height
+  const at: [number, number, number, number][] = [[-60, -345, 26, 46], [-96, -366, 34, 64], [-132, -350, 24, 34], [10, -470, 44, 62], [78, -392, 28, 56], [106, -404, 26, 38], [168, -372, 36, 50], [-205, -420, 50, 78], [-34, -500, 34, 38], [250, -440, 48, 70], [46, -330, 8, 17], [57, -336, 6, 9], [128, -520, 60, 54]];
+  const seed: number[] = at.map(() => R() * 60);
+  at.forEach(([x, z, r, h], n) => {
+    const s = seed[n], start = pos.length / 3, P: THREE.Vector3[] = [];
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+      const a = (i / nu) * 6.28319 - 1.5708, t = j / nv, c = Math.cos(a), q = Math.sin(a), y = Math.pow(t, 0.92);
+      const towers = 0.80 + 0.42 * fbm(c * 1.3 + s, q * 1.3 + s * 2, 3) + 0.16 * fbm(c * 5 + s, q * 5 + y * 1.6, 3), crown = Math.pow(Math.max(0, 1 - Math.pow(y, 3.2)), 0.55), foot = 1 - 0.16 * Math.exp(-Math.pow((y - 0.035) / 0.025, 2)) + 0.10 * (1 - y);
+      const top = 0.72 + 0.5 * fbm(c * crown * 1.7 + s * 3, q * crown * 1.7 + s, 3), rr = r * 0.66 * towers * crown * foot;
+      P.push(new THREE.Vector3(x + c * rr, SEA_Y - 1.2 + h * y * (1 + (top - 1) * y), z + q * rr * 0.86));
+    }
+    const nor = (i: number, j: number) => { const w = nu + 1, l = P[j * w + (i - 1 + nu) % nu], e = P[j * w + (i + 1) % nu], d = P[Math.max(0, j - 1) * w + i], u = P[Math.min(nv, j + 1) * w + i]; return e.clone().sub(l).cross(u.clone().sub(d)).normalize().negate(); };
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+      const p = P[j * (nu + 1) + i], m = nor(i % nu, j), a = i % nu, ny = Math.abs(m.y), hy = (p.y - SEA_Y) / h, wild = fbm(p.x * 0.10 + s, p.y * 0.13 + p.z * 0.07, 3);
+      const green = Math.min(1, Math.max(0, (ny * 1.5 + wild * 1.5 + hy * 0.34 - 1.12) * 5)) * (hy > 0.09 ? 1 : 0), bump = green * r * 0.085 * (0.4 + 1.5 * fbm(a * 0.75 + s, p.y * 0.42, 2)), out = new THREE.Vector3(p.x - x, 0, p.z - z).normalize();
+      const streak = 0.72 + 0.42 * fbm(a * (110 / nu) * 0.55 + s, p.y * 0.035, 3) - 0.22 * (hy < 0.03 ? 1 : 0), leaf = 0.55 + 0.9 * fbm(a * 0.9 + s * 2, p.y * 0.5, 2);
+      pos.push(p.x + out.x * bump, p.y + bump * 0.8, p.z + out.z * bump);
+      const rock = [0.60 * streak, 0.545 * streak, 0.44 * streak], tree = [0.085 * leaf, 0.155 * leaf, 0.040 * leaf]; for (let c = 0; c < 3; c++) col.push(rock[c] + (tree[c] - rock[c]) * green);
+      if (i < nu && j < nv) { const b = start + j * (nu + 1) + i; idx.push(b, b + nu + 1, b + 1, b + 1, b + nu + 1, b + nu + 2); }
+    }
+  });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); m.name = 'islands'; m.matrixAutoUpdate = false; return m;
+}

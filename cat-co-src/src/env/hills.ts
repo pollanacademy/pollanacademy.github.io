@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cleared, seaCut, shoreZ, townWeight } from '../core/town.ts';
 import { heightAt } from '../core/ground.ts';
 import { fbm, NOISE_GLSL, rng } from '../core/noise.ts';
 import { T } from './atlas.ts';
@@ -12,7 +13,11 @@ export function hillHeight(x: number, z: number): number {
   const r = Math.hypot(x - CX, z - CZ), a = Math.atan2(z - CZ, x - CX);
   const base = heightAt(x, z), roll = fbm(x * 0.0065 + 20, z * 0.0065 + 7, 4);
   const ridge = ss(170, 330, r) * 16 * fbm(a * 2.2 + 30, 2.5, 3) + ss(300, 540, r) * 58 * (0.25 + fbm(Math.cos(a) * 2.4 + 9, Math.sin(a) * 2.4 + 4, 4));
-  return base - 0.5 * (1 - ss(125, 170, r)) + ss(130, 300, r) * (roll - 0.42) * 22 + ridge;
+  const wild = base - 0.5 * (1 - ss(125, 170, r)) + ss(130, 300, r) * (roll - 0.42) * 22 + ridge;
+  if (z > -28) return wild;
+  const t = townWeight(x, z), low = base - 1.6; // stays under the town and its beach
+  const h = seaCut(x, z, wild);
+  return shoreZ(x) - z > 0 ? Math.min(h, low) : h * (1 - t) + low * t;
 }
 
 export function makeHills(leafMat: THREE.Material): THREE.Group {
@@ -46,6 +51,7 @@ export function makeHills(leafMat: THREE.Material): THREE.Group {
   for (let i = 0; i < 950; i++) {
     const a = R() * 6.283, r = 128 + 300 * R() ** 1.2, x = CX + Math.cos(a) * r, z = CZ + Math.sin(a) * r;
     if (fbm(x * 0.014 + 3, z * 0.014, 2) < 0.46) continue;
+    if (z < -28 && (cleared(x, z, 6) || shoreZ(x) - z > -30)) { R(); R(); R(); R(); continue; }
     const s = 9 + R() * 8, y = hillHeight(x, z) + s * 0.32, v = 0.62 + R() * 0.3;
     // facing the property is enough: nobody ever sees their backs
     const nx = -Math.cos(a), nz = -Math.sin(a);

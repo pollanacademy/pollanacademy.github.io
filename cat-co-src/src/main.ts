@@ -1,6 +1,7 @@
 import './ui/styles.css';
 import { Game } from './core/game.ts';
 import { World, COLLIDERS } from './world/index.ts';
+import { townColliders } from './core/town.ts';
 import { Environment, BUSH_COLLIDERS } from './env/index.ts';
 import { Grass } from './grass/index.ts';
 import { Tools } from './tools/index.ts';
@@ -19,7 +20,7 @@ try {
   const c = game.ctx;
   await game.start(
     { world: new World(c), env: new Environment(c), grass: new Grass(c), tools: new Tools(c), fx: new Fx(c), audio: new GameAudio(), input: new Input(canvas, $('touch')) },
-    ui, [...COLLIDERS, ...BUSH_COLLIDERS.map(b => ({ t: 'c' as const, ...b }))],
+    ui, [...COLLIDERS, ...BUSH_COLLIDERS.map(b => ({ t: 'c' as const, ...b })), ...townColliders()],
   );
   if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __game: game });
 } catch (e) {

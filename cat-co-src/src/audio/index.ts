@@ -1,8 +1,9 @@
 import type { ToolId } from '../core/config.ts';
 import { pondDist, POND } from '../core/layout.ts';
-import type { AudioModule, Sfx, ToolState } from '../core/types.ts';
+import { shoreZ } from '../core/town.ts';
+import type { AudioModule, Sfx, Surface, ToolState } from '../core/types.ts';
 import { Birds } from './birds.ts';
-import { ENGINES, engineLoop, feltNote, pinkLoop, pluckNote, room, shredLoop, step, waterLoop, type Pcm } from './dsp.ts';
+import { ENGINES, engineLoop, feltNote, pinkLoop, pluckNote, room, shredLoop, step, waterLoop, wavesLoop, type Pcm } from './dsp.ts';
 import { Kit } from './kit.ts';
 import { Music } from './music.ts';
 import { playSfx } from './sfx.ts';
@@ -23,7 +24,7 @@ export class GameAudio implements AudioModule {
   private vol = 0.8; private mus = 0.5; private paused = false; private broken = false; private pauseTimer = 0;
   private tool: ToolId = 'trimmer'; private eng?: Engine;
   private shred?: { g: GainNode; lp: BiquadFilterNode; src: AudioBufferSourceNode };
-  private wind?: { low: GainNode; leaf: GainNode; lf: BiquadFilterNode; hf: BiquadFilterNode }; private water?: GainNode; private birds?: Birds; private music?: Music;
+  private wind?: { low: GainNode; leaf: GainNode; lf: BiquadFilterNode; hf: BiquadFilterNode }; private water?: GainNode; private waves?: { g: GainNode; lp: BiquadFilterNode }; private birds?: Birds; private music?: Music;
   private rate = 0; private level = 0; private load = 0; private idleFor = 1e9; private cough = 0; private startAt = -9; private wasOn = false;
   private gust = 0.4; private gustTo = 0.5; private gustNext = 0; private tick = 0; private clock = 0; private foot = 0; private pos = { x: 0, z: 14 }; private beeAt = 18; private dogAt = 45; private bump = 0;
 
@@ -33,10 +34,10 @@ export class GameAudio implements AudioModule {
     add('pink', () => pinkLoop(7, 3)); add('room', room);
     TOOLS.forEach((t, i) => { add(t + 'S', () => engineLoop(ENGINES[t], false, 11 + i)); add(t + 'H', () => engineLoop(ENGINES[t], true, 21 + i)); });
     add('shred', shredLoop);
-    for (const s of ['grass', 'gravel', 'mown'] as const) for (let i = 0; i < 4; i++) add(`step${s}${i}`, () => step(s, i + 1));
+    for (const s of ['grass', 'gravel', 'mown', 'stone', 'sand', 'wood'] as const) for (let i = 0; i < 4; i++) add(`step${s}${i}`, () => step(s, i + 1));
     for (const m of [62, 74, 50, 38, 68, 56, 80, 44]) add('p' + m, () => feltNote(m));
     for (const m of [62, 50, 72]) add('g' + m, () => pluckNote(m));
-    add('water', waterLoop);
+    add('water', waterLoop); add('waves', wavesLoop);
     if (typeof window !== 'undefined') setTimeout(this.pump, 60);
   }
   private pump = () => { const j = this.jobs.shift(); if (!j) return; try { j(); } catch (e) { console.warn('audio', e); } setTimeout(this.pump, 12); };
@@ -71,6 +72,7 @@ export class GameAudio implements AudioModule {
       k.loop(b, lf, 0.8); k.loop(b, hf, 1.13); this.wind = { low, leaf, lf, hf };
     } else if (key === 'shred') { const g = k.gain(0, k.machine), lp = k.filter('lowpass', 3000, 0.4, g); this.shred = { g, lp, src: k.loop(b, lp) }; }
     else if (key === 'water') { this.water = k.gain(0, k.amb); k.loop(b, this.water); }
+    else if (key === 'waves') { const g = k.gain(0, k.amb), lp = k.filter('lowpass', 6000, 0.3, g); this.waves = { g, lp }; k.loop(b, lp); }
     else if (key === 'p38') this.music = new Music(k);
     if (key === this.tool + 'H') this.mount();
   }
@@ -99,9 +101,9 @@ export class GameAudio implements AudioModule {
     else { if (ac) void ac.resume().catch(() => {}); g.linearRampToValueAtTime(this.vol ** 1.6 * 1.25, now + 0.22); }
   }
   play(s: Sfx, strength = 1) { const k = this.kit; if (!k || this.paused && this.ac?.state !== 'running') return; try { playSfx(k, s, Math.min(1.5, Math.max(0.1, strength))); } catch { /* a missed sound must never stop the game */ } }
-  footstep(surface: 'grass' | 'gravel' | 'mown') {
+  footstep(surface: Surface) {
     const k = this.kit; if (!k) return; this.foot ^= 1;
-    k.shot(k.get(`step${surface}${Math.random() * 4 | 0}`), k.ac.currentTime + 0.005, k.pan(this.foot ? 0.14 : -0.14, k.sfx), { grass: 0.34, gravel: 0.42, mown: 0.34 }[surface] * (0.75 + 0.4 * Math.random()), 0.9 + 0.2 * Math.random());
+    k.shot(k.get(`step${surface}${Math.random() * 4 | 0}`), k.ac.currentTime + 0.005, k.pan(this.foot ? 0.14 : -0.14, k.sfx), { grass: 0.34, gravel: 0.42, mown: 0.34, stone: 0.3, sand: 0.3, wood: 0.42 }[surface] * (0.75 + 0.4 * Math.random()), 0.9 + 0.2 * Math.random());
   }
   /** Optional: where the listener stands, for the pond and the beehives. */
   setPosition(x: number, z: number) { this.pos.x = x; this.pos.z = z; }
@@ -139,6 +141,7 @@ export class GameAudio implements AudioModule {
     this.gust += (this.gustTo - this.gust) * Math.min(1, dt * 0.55);
     if (this.wind) { const g = this.gust, f = 0.5 + 0.5 * Math.sin(this.clock * 1.7) * Math.sin(this.clock * 0.61); to(this.wind.low.gain, 0.055 + 0.20 * g, 0.4); to(this.wind.lf.frequency, 240 + 330 * g, 0.5); to(this.wind.leaf.gain, 0.022 + 0.13 * g * (0.65 + 0.35 * f), 0.3); to(this.wind.hf.frequency, 2700 + 1500 * g, 0.5); }
     if (this.water) { const d = pondDist(this.pos.x, this.pos.z), m = Math.max(0, d - 1) * Math.min(POND.rx, POND.rz); to(this.water.gain, 0.30 * Math.exp(-m / 5.5), 0.3); }
+    if (this.waves) { const m = Math.max(0, this.pos.z - shoreZ(this.pos.x)); to(this.waves.g.gain, m > 130 ? 0 : 0.55 * Math.exp(-m / 26), 0.3); to(this.waves.lp.frequency, 900 + 6500 * Math.exp(-m / 22), 0.3); }
     try {
       this.birds?.update(now, this.gust);
       if (this.mus > 0.01) this.music?.update(now);

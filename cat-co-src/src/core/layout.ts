@@ -3,6 +3,7 @@
  * Rendering modules read positions from here; gameplay reads colliders and areas from here.
  * North = -Z. The player starts in the yard looking north over the garden to the cottage.
  */
+import { LANE, LANE_HALF } from './town.ts';
 export type AreaId = 'garden' | 'orchard' | 'pond' | 'estate';
 
 export interface Rect { x0: number; z0: number; x1: number; z1: number }
@@ -112,6 +113,8 @@ export const WATER_Y = -0.32;
 /** Bare trodden paths, as polylines with a half-width. No grass grows on them. */
 export const PATHS: { half: number; pts: [number, number][] }[] = [
   { half: 0.7, pts: [[0, 10.4], [0.5, 6], [-0.4, 1.5], [-1.5, -4], [-2, -11]] },
+  // the lane to town 
+  { half: LANE_HALF, pts: LANE },
 ];
 
 /** Normalised pond distance: < 1 is water. A little noise-free wobble keeps the edge natural. */

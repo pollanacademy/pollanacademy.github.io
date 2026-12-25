@@ -4,6 +4,7 @@ import { Collision, type Collider } from './collide.ts';
 import { CutMask } from './cutmask.ts';
 import * as eco from './economy.ts';
 import { heightAt } from './ground.ts';
+import { TRAVEL, allowedSpot, deckAt, placeAt, type TravelId } from './town.ts';
 import { AREAS, AREA_BY_ID, STATIONS, YARD, areaAt, inRect, pathDist, type AreaId } from './layout.ts';
 import { Player } from './player.ts';
 import { QUALITY, guessQuality } from './quality.ts';
@@ -86,7 +87,9 @@ export class Game implements GameApi {
     this.col = new Collision(extra);
     this.player = new Player(this.col);
     this.player.onStep = () => {
-      const p = this.player.pos, inGrass = areaAt(p.x, p.z) && pathDist(p.x, p.z) > 0;
+      const p = this.player.pos, town = this.place();
+      if (town && town !== 'lane') return parts.audio.footstep(town === 'pier' ? 'wood' : deckAt(p.x, p.z) > heightAt(p.x, p.z) - 0.02 || Math.abs(p.x) < 2.8 ? 'stone' : town === 'beach' ? 'sand' : town === 'gateGreen' ? 'mown' : 'stone');
+      const inGrass = areaAt(p.x, p.z) && pathDist(p.x, p.z) > 0;
       parts.audio.footstep(!inGrass ? 'gravel' : this.ctx.mask.heightFrac(p.x, p.z) < 0.2 ? 'mown' : 'grass');
     };
     const steps: [GameModule, number][] = [[parts.world, 0.3], [parts.env, 0.35], [parts.grass, 0.2], [parts.tools, 0.1], [parts.fx, 0.05]];
@@ -124,7 +127,7 @@ export class Game implements GameApi {
     const d = this.saved, s = this.state, m = this.ctx.mask;
     if (d) {
       if (!m.deserialize(d.mask)) for (const a of AREAS) s.cleared[a.id] = false;
-      if (isFinite(d.pos[0]) && isFinite(d.pos[1])) this.player.place(d.pos[0], d.pos[1], d.pos[2]);
+      if (isFinite(d.pos[0]) && isFinite(d.pos[1]) && allowedSpot(d.pos[0], d.pos[1])) { const p = { x: d.pos[0], z: d.pos[1] }; this.col.resolve(p, 0.32); this.player.place(p.x, p.z, d.pos[2]); }
     }
     for (const [i, a] of AREAS.entries()) {
       m.allowed[i] = s.unlocked[a.id];
@@ -134,7 +137,7 @@ export class Game implements GameApi {
   }
 
   private save() {
-    if (!this.player || (this.state.totalCut === 0 && !this.hasSave)) return;
+    if (!this.player || (this.state.totalCut === 0 && !this.hasSave && !this.place())) return;
     const p = this.player.pos;
     const d: eco.SaveData = { v: 1, s: this.state, mask: this.ctx.mask.serialize(), pos: [p.x, p.z, this.player.yaw] };
     store.set(SAVE, JSON.stringify(d));
@@ -188,6 +191,13 @@ export class Game implements GameApi {
     if (screen === 'pause') this.parts.audio.setPaused(true);
     this.save();
   }
+  place() { return this.player ? placeAt(this.player.pos.x, this.player.pos.z) : null; }
+  /** No machine in town: past the first bend of the lane it is left behind. */
+  private get handsFree() { return !!this.player && this.player.pos.z < -15; }
+  travel(to: TravelId) {
+    const t = TRAVEL[to]; this.player.place(t.x, t.z, t.yaw); if (to !== 'garden') this.player.pitch = 0;
+    this.bar.on = false; this.save(); this.resume();
+  }
   resetSave() {
     store.del(SAVE);
     this.save = () => {}; // the reload below must not write the old game back
@@ -229,8 +239,9 @@ export class Game implements GameApi {
     const { ctx, player, state: s, tool, parts } = this;
     const i = parts.input.read();
     player.look(i.lookX, this.settings.invertY ? -i.lookY : i.lookY);
-    const full = eco.isFull(s);
-    tool.running = i.cut && !full; tool.blocked = i.cut && full;
+    const full = eco.isFull(s), free = this.handsFree;
+    tool.running = i.cut && !full && !free; tool.blocked = i.cut && full && !free;
+    player.free = free;
     player.move(dt, i.moveX, i.moveY, i.sprint, tool.running, tool.load, s);
     player.settle(dt, tool.running && player.speed > 0.5);
     this.idle = player.speed < 0.2 && !tool.running ? this.idle + dt : 0;
@@ -298,7 +309,7 @@ export class Game implements GameApi {
     ctx.camera.updateMatrixWorld(true);
     ctx.mask.tick(dt);
     parts.tools.setState(this.tool);
-    this.showTool(!title);
+    this.showTool(!title && !this.handsFree);
     parts.world.update(dt); parts.grass.update(dt); parts.tools.update(dt); parts.fx.update(dt); parts.env.update(dt);
     parts.audio.setPosition(this.player.pos.x, this.player.pos.z); parts.audio.update(dt, this.tool);
     ui.update(dt, playing ? this.prompt : null);

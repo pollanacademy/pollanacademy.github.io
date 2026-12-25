@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { AREAS, COTTAGE, TREES, YARD, type TreeKind } from '../core/layout.ts';
+import { cleared, TOWN_TREES } from '../core/town.ts';
 import { heightAt } from '../core/ground.ts';
 import { fbm, rng, vnoise } from '../core/noise.ts';
 import type { Ctx, Quality } from '../core/types.ts';
@@ -66,14 +67,14 @@ export class Trees {
     const geos = this.models.map(m => [lod(m.leaves, 1), lod(m.leaves, 0.72), lod(m.leaves, 0.4)]);
     const coarse = this.models.map(m => { const c = lod(m.bark, 1); c.computeBoundingSphere(); c.setDrawRange(0, m.bark.userData.coarse as number); return c; });
     const seen: Partial<Record<TreeKind, number>> = {};
-    for (const t of TREES) {
+    for (const t of [...TREES, ...TOWN_TREES]) {
       const opts = MODELS.map((m, i) => i).filter(i => MODELS[i][0] === t.kind);
       const n = seen[t.kind] = (seen[t.kind] ?? -1) + 1;
       // the estate oak is grown at its own size; the rest alternate
       const mi = t.kind === 'oak' ? (t.height > 12 ? 1 : 0) : opts[n % opts.length], m = this.models[mi], s = t.height / m.height;
       const leaves = new THREE.Mesh(geos[mi][0], leafMat), bark = new THREE.Mesh(m.bark, mats[BARK[t.kind]]);
       for (const o of [leaves, bark]) {
-        o.position.set(t.x, heightAt(t.x, t.z) - 0.02, t.z); o.rotation.y = t.seed * 2.4; o.scale.setScalar(s);
+        o.position.set(t.x, heightAt(t.x, t.z) - 0.02 + (t.z < -76 ? 0.12 : 0), t.z); o.rotation.y = t.seed * 2.4; o.scale.setScalar(s);
         o.castShadow = o.receiveShadow = true; o.updateMatrixWorld(); o.matrixAutoUpdate = false;
         this.group.add(o);
       }
@@ -96,9 +97,11 @@ export class Trees {
       const grove = fbm(x * 0.03 + 9, z * 0.03, 2), w = R();
       const mi = grove > 0.56 ? (w < 0.7 ? 2 : 1) : grove < 0.42 ? (w < 0.65 ? 0 : 5) : w < 0.4 ? 1 : w < 0.7 ? 3 : w < 0.9 ? 0 : 4;
       const [m, f] = pick[mid ? mi : mi === 5 ? 0 : mi === 4 ? 2 : mi === 3 ? 1 : mi], s = f * k * (0.78 + R() * 0.5), sect = Math.floor((Math.atan2(z - cz, x - cx) / 6.2832 + 0.5) * SECT) % SECT;
+      const tone = 0.80 + R() * 0.34, warm = R() ** 3, turn = R() * 6.28, sx = s * (0.9 + R() * 0.25), sz = s * (0.9 + R() * 0.25);
+      if (cleared(x, z, 2)) return;
       const key = `${m}|${mid}|${sect}`; let b = bins.get(key); if (!b) bins.set(key, b = { m, mid, at: [], col: [] });
-      b.at.push(new THREE.Matrix4().compose(new THREE.Vector3(x, heightAt(x, z) - 0.15, z), q.setFromAxisAngle(up, R() * 6.28), new THREE.Vector3(s * (0.9 + R() * 0.25), s, s * (0.9 + R() * 0.25))));
-      const v = 0.80 + R() * 0.34, warm = R() ** 3;
+      b.at.push(new THREE.Matrix4().compose(new THREE.Vector3(x, heightAt(x, z) - 0.15, z), q.setFromAxisAngle(up, turn), new THREE.Vector3(sx, s, sz)));
+      const v = tone;
       b.col.push(new THREE.Color(v * (1 + warm * 0.32), v * (1 + warm * 0.05), v * (0.95 - warm * 0.2)));
     };
     for (const [cell, d0, d1, dens] of [[7.5, 6, 40, 0.52], [12.5, 40, 125, 0.60]] as const) {

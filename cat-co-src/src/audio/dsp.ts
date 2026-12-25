@@ -1,4 +1,5 @@
 /** Offline synthesis of the raw material: engine loops, grain textures, notes, room. Pure arrays, no AudioContext needed. */
+import type { Surface } from '../core/types.ts';
 import { rng } from '../core/noise.ts';
 
 export interface Pcm { sr: number; ch: Float32Array[] }
@@ -101,13 +102,30 @@ export function waterLoop(seed = 9): Pcm {
     return b;
   }), 0.08) };
 }
+/** Small waves on sand: three swells of different length, each a rush up the beach and a hiss back. */
+export function wavesLoop(seed = 17): Pcm {
+  const sr = 24000, n = sr * 19, R = rng(seed), at = [[0, 5.6, 1], [6.3, 5.0, 0.72], [12.2, 6.1, 0.9]];
+  return { sr, ch: norm([0, 1].map(side => {
+    const b = new Float32Array(n), lo = reso(sr, 240, 0.5), mid = reso(sr, 760, 0.45), hi = reso(sr, 3600, 0.4);
+    for (let i = 0; i < n; i++) {
+      const t = i / sr; let body = 0.10, wash = 0.05;
+      for (const [s, len, a] of at) { let u = t - s - side * 0.22; if (u < -1) u += 19; if (u > 0 && u < len) { const q = u / len; body += a * Math.sin(Math.PI * Math.min(1, q * 1.7)) ** 2; wash += a * (1 - Math.exp(-Math.max(0, q - 0.12) * 14)) * Math.exp(-Math.max(0, q - 0.22) * 4.2) * Math.min(1, (1 - q) * 6); } }
+      const w = R() * 2 - 1; b[i] = lo(w) * body * 1.5 + mid(w) * (body * 0.9 + wash * 0.6) + hi(w) * wash * 1.5;
+    }
+    for (let i = 0; i < 2400; i++) { const k = i / 2400; b[i] *= k; b[n - 1 - i] *= k; }
+    return b;
+  }), 0.08) };
+}
 /** One footfall: heel then toe. */
-export function step(surface: 'grass' | 'gravel' | 'mown', seed: number): Pcm {
+export function step(surface: Surface, seed: number): Pcm {
   const sr = 32000, n = sr * 0.34 | 0, b = new Float32Array(n), R = rng(seed * 31 + surface.length * 7);
   const thud = (at: number, f: number, d: number, a: number) => { let ph = 0; for (let i = 0; i < d * 6 * sr && at + i < n; i++) { const t = i / sr; ph += TAU * f * (1 + 0.8 * Math.exp(-t * 60)) / sr; b[at + i] += Math.sin(ph) * a * Math.min(1, i / 90) * Math.exp(-t / d); } };
   const g = (t0: number, t1: number, k: number, f0: number, f1: number, dec: number, a: number) => { for (let i = 0; i < k; i++) { const at = (t0 + (t1 - t0) * R()) * sr | 0; if (at < n - dec * 7 * sr) grain(b, at, sr, f0 * (f1 / f0) ** R(), 1.2, dec * (0.5 + R()), a * (0.25 + R() ** 2), R); } };
   if (surface === 'gravel') { thud(0, 88, 0.022, 0.55); g(0, 0.05, 26, 900, 5200, 0.0042, 3.4); g(0.075, 0.18, 34, 1100, 6200, 0.0036, 2.6); }
   else if (surface === 'mown') { thud(0, 74, 0.030, 0.8); g(0, 0.07, 16, 420, 2200, 0.010, 0.9); g(0.08, 0.16, 14, 700, 3200, 0.008, 0.6); }
+  else if (surface === 'stone') { thud(0, 150, 0.010, 0.8); g(0, 0.012, 9, 1300, 3600, 0.0030, 2.0); thud(0.085, 190, 0.007, 0.3); g(0.08, 0.105, 7, 1700, 4400, 0.0026, 1.1); }
+  else if (surface === 'wood') { thud(0, 128, 0.030, 1.0); thud(0.004, 310, 0.014, 0.35); g(0, 0.01, 6, 700, 2000, 0.0045, 1.0); thud(0.095, 165, 0.020, 0.4); }
+  else if (surface === 'sand') { thud(0, 62, 0.026, 0.45); g(0, 0.13, 60, 1500, 5200, 0.0060, 0.55); g(0.08, 0.22, 54, 1900, 6200, 0.0050, 0.42); }
   else { thud(0, 70, 0.028, 0.5); g(0, 0.12, 34, 700, 3800, 0.012, 1.1); g(0.09, 0.24, 40, 1100, 5200, 0.010, 0.9); }
   for (let i = 0; i < 700; i++) b[n - 1 - i] *= i / 700;
   return { sr, ch: norm([b], 0.09, 0.8) };

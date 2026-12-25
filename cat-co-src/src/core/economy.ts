@@ -81,6 +81,6 @@ export function parseSave(raw: string | null): SaveData | null {
     for (const a of AREAS) { s.unlocked[a.id] = a.price === 0 || d.s.unlocked?.[a.id] === true; s.cleared[a.id] = d.s.cleared?.[a.id] === true; s.rounds[a.id] = Math.floor(num(d.s.rounds?.[a.id], 0, 0, LUSH_MAX)); }
     s.totalEarned = num(d.s.totalEarned, 0, 0, 1e12); s.totalCut = num(d.s.totalCut, 0, 0, 1e12);
     const p = Array.isArray(d.pos) ? d.pos : [];
-    return { v: 1, s, mask: d.mask, pos: [num(p[0], NaN, -46, 42), num(p[1], NaN, -10, 56), num(p[2], 0, -1e4, 1e4)] };
+    return { v: 1, s, mask: d.mask, pos: [num(p[0], NaN, -73, 73), num(p[1], NaN, -205, 56), num(p[2], 0, -1e4, 1e4)] };
   } catch { return null; }
 }

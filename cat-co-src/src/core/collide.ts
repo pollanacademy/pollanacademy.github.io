@@ -1,3 +1,4 @@
+import { LANE_GAP } from './town.ts';
 import { AREAS, TREES, YARD, pondDist, type AreaId, type Rect } from './layout.ts';
 
 export type Collider = { t: 'c'; x: number; z: number; r: number } | { t: 'b'; x: number; z: number; hx: number; hz: number; rot: number };
@@ -26,6 +27,8 @@ function fenceBoxes(): Collider[] {
       const mid = g.axis === 'x' ? g.x : g.z, lo = mid - g.width / 2, hi = mid + g.width / 2;
       parts = parts.flatMap(([a, b]): [number, number][] => (hi <= a || lo >= b ? [[a, b]] : [[a, lo], [hi, b]])).filter(([a, b]) => b - a > 0.01);
     }
+    // the way out to town
+    if (s.axis === 'x' && s.c === LANE_GAP.z && s.a <= LANE_GAP.x && s.b >= LANE_GAP.x) parts = parts.flatMap(([a, b]): [number, number][] => (b < LANE_GAP.x || a > LANE_GAP.x ? [[a, b]] : [[a, LANE_GAP.x - LANE_GAP.w / 2], [LANE_GAP.x + LANE_GAP.w / 2, b]]));
     for (const [a, b] of parts) {
       const m = (a + b) / 2, h = (b - a) / 2;
       out.push(s.axis === 'x' ? { t: 'b', x: m, z: s.c, hx: h, hz: POST, rot: 0 } : { t: 'b', x: s.c, z: m, hx: POST, hz: h, rot: 0 });
@@ -34,11 +37,19 @@ function fenceBoxes(): Collider[] {
   return out;
 }
 
+const cell = (i: number, j: number) => (i + 500) * 1000 + j + 500, NONE: Collider[] = [];
+
 export class Collision {
-  private solid: Collider[];
+  /** Solid things filed by 4 m squares, so a whole town costs no more per step than one garden. */
+  private near = new Map<number, Collider[]>();
   private gates = new Map<AreaId, Collider>();
   constructor(extra: Collider[]) {
-    this.solid = [...fenceBoxes(), ...TREES.map((t): Collider => ({ t: 'c', x: t.x, z: t.z, r: t.trunk * 1.15 })), ...extra];
+    const solid: Collider[] = [...fenceBoxes(), ...TREES.map((t): Collider => ({ t: 'c', x: t.x, z: t.z, r: t.trunk * 1.15 })), ...extra];
+    for (const c of solid) {
+      const e = 0.6, co = c.t === 'b' ? Math.abs(Math.cos(c.rot)) : 0, si = c.t === 'b' ? Math.abs(Math.sin(c.rot)) : 0;
+      const ex = (c.t === 'c' ? c.r : c.hx * co + c.hz * si) + e, ez = (c.t === 'c' ? c.r : c.hx * si + c.hz * co) + e;
+      for (let j = Math.floor((c.z - ez) / 4); j <= Math.floor((c.z + ez) / 4); j++) for (let i = Math.floor((c.x - ex) / 4); i <= Math.floor((c.x + ex) / 4); i++) { const k = cell(i, j), l = this.near.get(k); if (l) l.push(c); else this.near.set(k, [c]); }
+    }
     for (const a of AREAS) if (a.gate) {
       const g = a.gate, h = g.width / 2;
       this.gates.set(a.id, { t: 'b', x: g.x, z: g.z, hx: g.axis === 'x' ? h : POST, hz: g.axis === 'x' ? POST : h, rot: 0 });
@@ -50,7 +61,7 @@ export class Collision {
   resolve(p: { x: number; z: number }, r: number) {
     for (let pass = 0; pass < 3; pass++) {
       let hit = false;
-      for (const c of this.solid) if (push(c, p, r)) hit = true;
+      for (const c of this.near.get(cell(Math.floor(p.x / 4), Math.floor(p.z / 4))) ?? NONE) if (push(c, p, r)) hit = true;
       for (const c of this.gates.values()) if (push(c, p, r)) hit = true;
       if (pondDist(p.x, p.z) < 1.06) {
         const e = 0.05, d = pondDist(p.x, p.z);

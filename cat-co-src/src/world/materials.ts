@@ -83,7 +83,11 @@ export function plantMaterial(ctx: Ctx): THREE.MeshStandardMaterial {
       attribute vec4 aCol; attribute float aSway; varying vec4 vCol; uniform float uTime; uniform vec2 uWind;`);
     sh.vertexShader = patch(sh.vertexShader, '#include <begin_vertex>', `#include <begin_vertex>
       vCol = vec4(aCol.rgb*aCol.rgb, aCol.a);
-      { vec3 wp = (modelMatrix*vec4(position, 1.)).xyz; float ph = dot(wp.xz, vec2(.35, .27));
+      { vec3 wp = position;
+        #ifdef USE_INSTANCING
+          wp = (instanceMatrix*vec4(position, 1.)).xyz;
+        #endif
+        wp = (modelMatrix*vec4(wp, 1.)).xyz; float ph = dot(wp.xz, vec2(.35, .27));
         float g = .55 + .45*sin(uTime*.7 + ph*1.3); float q = sin(uTime*2.3 + ph*4.) + .5*sin(uTime*5.1 + wp.x*7. + wp.z*5.);
         vec2 mv = uWind*(g*.55 + q*.22)*aSway; transformed.xz += mv; transformed.y -= dot(mv, mv)*.6; }`);
     let f = sh.fragmentShader;

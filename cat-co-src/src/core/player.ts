@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { PLAYER, STATS, TOOL_SHAPE } from './config.ts';
 import type { Collision } from './collide.ts';
-import { heightAt } from './ground.ts';
+import { floorAt } from './ground.ts';
 import { SPAWN } from './layout.ts';
 import type { GameState } from './types.ts';
 
@@ -18,11 +18,13 @@ export class Player {
   /** The same along the way the player faces; negative when backing up. */
   forward = 0;
   private vx = 0; private vz = 0; private bob = 0; private amp = 0; private y = 0;
+  /** Hands free, on the lane or in town: the run is a real run. */
+  free = false;
   onStep?: () => void;
   private col: Collision;
-  constructor(col: Collision) { this.col = col; this.y = heightAt(this.pos.x, this.pos.z); }
+  constructor(col: Collision) { this.col = col; this.y = floorAt(this.pos.x, this.pos.z); }
 
-  place(x: number, z: number, yaw: number) { this.pos.set(x, 0, z); this.yaw = yaw; this.vx = this.vz = 0; this.pitch = WORK_PITCH; this.y = heightAt(x, z); }
+  place(x: number, z: number, yaw: number) { this.pos.set(x, 0, z); this.yaw = yaw; this.vx = this.vz = 0; this.pitch = WORK_PITCH; this.y = floorAt(x, z); }
   look(dx: number, dy: number) {
     this.yaw -= dx;
     this.pitch = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, this.pitch - dy));
@@ -42,7 +44,7 @@ export class Player {
     const len = Math.hypot(mx, my);
     if (len > 1) { mx /= len; my /= len; }
     const shape = TOOL_SHAPE[s.tool];
-    let max: number = cutting ? shape.walk : PLAYER.walk * (sprint ? 1.55 : 1);
+    let max: number = cutting ? shape.walk : PLAYER.walk * (sprint ? (this.free ? 2.1 : 1.55) : 1);
     // Walk no faster than the blade can clear what is under it, so thick grass resists and nothing is left ragged.
     if (cutting && load > 0.02) max = Math.min(max, Math.max(0.75, (shape.depth * STATS.speed[s.levels.speed]) / load));
     const sn = Math.sin(this.yaw), cs = Math.cos(this.yaw);
@@ -64,7 +66,7 @@ export class Player {
     this.bob += this.speed * dt * 2.3;
     if (Math.floor(this.bob / Math.PI) !== before && this.speed > 0.4) this.onStep?.();
     this.amp += (Math.min(1, this.speed / 3) - this.amp) * (1 - Math.exp(-dt * 6));
-    this.y += (heightAt(this.pos.x, this.pos.z) - this.y) * (1 - Math.exp(-dt * 14));
+    this.y += (floorAt(this.pos.x, this.pos.z) - this.y) * (1 - Math.exp(-dt * 14));
     this.pos.y = this.y;
   }
   applyTo(cam: THREE.PerspectiveCamera, calm: boolean) {

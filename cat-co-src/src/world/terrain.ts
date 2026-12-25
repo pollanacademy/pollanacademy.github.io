@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Ctx } from '../core/types.ts';
 import { heightAt } from '../core/ground.ts';
+import { SEA_Y } from '../core/town.ts';
 import { COTTAGE, PATHS, POND, WATER_Y, YARD, pondDist } from '../core/layout.ts';
 import { NOISE_GLSL } from '../core/noise.ts';
 import { L, LAYERS } from './bake.ts';
@@ -10,10 +11,13 @@ const PLAY = { x0: -50, z0: -24, x1: 46, z1: 60 };
 /** How far the ground mesh runs past the play area; the environment's hills take over from there. */
 const REACH = 135;
 
-function axis(a: number, b: number, step: number, reach: number): number[] {
+/** Cell edges: `step` inside the gardens, growing to `far` beyond them, never wider than `mid` until `keep`. */
+function axis(a: number, b: number, step: number, reach: number, lowEnd = -reach + a, keepLo = 0, keepHi = 0, mid0 = 2.4): number[] {
   const n = Math.round((b - a) / step), mid = Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n), lo: number[] = [], hi: number[] = [];
-  let d = 0, s = step;
-  while (d < reach) { s = Math.min(9, s * 1.16); d += s; lo.unshift(a - d); hi.push(b + d); }
+  let v = a, s = step;
+  while (v > lowEnd) { s = Math.min(v > keepLo ? mid0 : 9, s * 1.16); v -= s; lo.unshift(v); }
+  v = b; s = step;
+  while (v < b + reach) { s = Math.min(v < keepHi ? mid0 : 9, s * 1.16); v += s; hi.push(v); }
   return [...lo, ...mid, ...hi];
 }
 
@@ -37,7 +41,7 @@ export class Terrain {
   }
 
   build(ctx: Ctx, s: Shared): THREE.Mesh {
-    const X = axis(PLAY.x0, PLAY.x1, this.step, REACH), Z = axis(PLAY.z0, PLAY.z1, this.step, REACH), w = X.length, h = Z.length;
+    const m0 = this.low ? 3 : 1.6, X = axis(PLAY.x0, PLAY.x1, this.step, REACH, PLAY.x0 - REACH, -90, 90, m0), Z = axis(PLAY.z0, PLAY.z1, this.step, REACH, -300, -196, 0, m0), w = X.length, h = Z.length;
     const pos = new Float32Array(w * h * 3), nor = new Float32Array(w * h * 3), pond = new Float32Array(w * h);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const k = j * w + i, x = X[i], z = Z[j];
@@ -100,10 +104,11 @@ export class Terrain {
         float pd = pathD(P); float wPath = smoothstep(.30, -.10, pd + (nz - .5)*.38)*step(P.y, 10.2);
         // the path runs out over the gravel as a dusty track
         float bare = inProp*(1. - grow)*(1. - yd);
+        float wS = P.y < -118. ? smoothstep(-.18, -.62, vWp.y + (nz - .5)*.5) : 0., green = smoothstep(.8, -.8, rectD(P, vec4(-74., -141., 74., -56.)) + (n1 - .5)*1.6)*(1. - wS);
         float mud = smoothstep(1.34, 1.08, vPond + (nz - .5)*.16);
         float wG = yd, wD = max(max(wPath, mud), bare*(.45 + .5*n2))*(1. - yd*.9);
         float rest = max(0., 1. - wG - wD);
-        float cutw = grow*(1. - tall); float lawn = max(cutw, home*(1. - wD));
+        float cutw = grow*(1. - tall); float lawn = max(max(cutw, home*(1. - wD)), green*(1. - wD)); rest *= 1. - wS; wD *= 1. - wS;
         float wT = rest*lawn, wM = rest*(1. - lawn);
         // worn edges: weeds and grit creep over the yard rim
         wM += yd*smoothstep(.62, .80, n1*.5 + n2*.3 + .42*smoothstep(-1.6, -.1, rectD(P, vec4(-12., 9.6, 12., 20.))))*.9;
@@ -126,16 +131,18 @@ export class Terrain {
         vec3 cG = aG.rgb*mix(vec3(1.02, 1., .97), vec3(1.05, .97, .86), n0)*(.80 + .36*n0)*mix(1., .74, smoothstep(.45, .8, n1*.7 + n0*.3));
         cM = mix(cM, grassTint(P*.3)*(.55 + .85*aM.r)*(.85 + .3*n1), smoothstep(6., 40., outD));
         diffuseColor.rgb = cG*W.x + cD*W.y + cT*W.z + cM*W.w;
+        vec4 aS = vec4(0.), nS = vec4(.5,.5,.9,1.); float damp = 0.;
+        if (wS > .004) { layer(${L.sand}, P, dPx, dPy, aS, nS); damp = smoothstep(${f1(SEA_Y + 0.42)}, ${f1(SEA_Y + 0.10)}, vWp.y + (n0 - .5)*.22); vec3 cS = aS.rgb*(.84 + .26*n0)*(.92 + .14*n1); cS = mix(cS, cS*vec3(.46, .42, .38), damp); diffuseColor.rgb = mix(diffuseColor.rgb, cS, wS); }
         float hd = rectD(P, vec4(${f1(COTTAGE.x - COTTAGE.w / 2)}, ${f1(COTTAGE.z - COTTAGE.d / 2)}, ${f1(COTTAGE.x + COTTAGE.w / 2)}, ${f1(COTTAGE.z + COTTAGE.d / 2)}));
         float gAo = mix(.35, 1., smoothstep(-.1, .9, hd))*mix(1., .55, under);
-        vec4 nn = nG*W.x + nD*W.y + nT*W.z + nM*W.w;
+        vec4 nn = mix(nG*W.x + nD*W.y + nT*W.z + nM*W.w, mix(nS, vec4(.5, .5, .30, 1.), damp*.85), wS);
         float wet = mud*smoothstep(1.30, 1.02, vPond);`);
       f = f.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(nn.b, .28, wet*.8);');
       f = f.replace('#include <normal_fragment_maps>', `
         { vec2 t = (nn.xy*2. - 1.)*mix(1., .35, smoothstep(12., 60., dist)); t += (vec2(gNoise(P*2.1 + .4) - gNoise(P*2.1 - .4), gNoise(P*2.1 + vec2(-.4,.4)) - gNoise(P*2.1 + vec2(.4,-.4))))*.35*W.w;
           normal = normalize((viewMatrix*vec4(normalize(vWn + vec3(t.x, 0., t.y)), 0.)).xyz); }`);
       f = f.replace('#include <aomap_fragment>', `
-        float gc = mix(.5, 1., nn.a)*gAo; reflectedLight.indirectDiffuse *= gc; reflectedLight.indirectSpecular *= gc*mix(.5, 1., W.x + wet); reflectedLight.directDiffuse *= mix(.62, 1., nn.a); reflectedLight.directSpecular *= mix(.35, 1., W.x + wet);`);
+        float gc = mix(.5, 1., nn.a)*gAo; reflectedLight.indirectDiffuse *= gc; reflectedLight.indirectSpecular *= gc*mix(.5, 1., W.x + wet); reflectedLight.directDiffuse *= mix(.62, 1., nn.a); reflectedLight.directSpecular *= mix(.35, 1., min(1., W.x + wet + damp*wS));`);
       sh.fragmentShader = f;
     };
     m.customProgramCacheKey = () => `world-ground-${low}`;

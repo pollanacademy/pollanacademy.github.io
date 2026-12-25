@@ -105,7 +105,7 @@ export function tiledSlope(k: Kit, O: V3, U: V3, V: V3, W: number, len: number, 
   const cols = (o.colors ?? CLAY).map(hex), rows = Math.ceil(len / ex), rnd = k.rnd, L3 = ex * 1.5;
   // battens and felt: anything seen between tiles is dark
   k.mat(L.plain, 0x2a211b, { weather: 0, vary: 0 });
-  const nu = Math.max(1, Math.round(W / 0.4)), nv = Math.max(1, Math.round(len / 0.4));
+  const felt = o.keep ? 0.4 : 1.6, nu = Math.max(1, Math.round(W / felt)), nv = Math.max(1, Math.round(len / felt));
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
     const u0 = (W * i) / nu, u1 = (W * (i + 1)) / nu, v0 = (len * j) / nv, v1 = (len * (j + 1)) / nv; if (o.keep && ![P(u0, v0, 0), P(u1, v0, 0), P(u0, v1, 0), P(u1, v1, 0)].some(o.keep)) continue;
     k.quad(k.v(...P(u0, v0, -0.004), ...N, 0, 0), k.v(...P(u1, v0, -0.004), ...N, 1, 0), k.v(...P(u1, v1, -0.004), ...N, 1, 1), k.v(...P(u0, v1, -0.004), ...N, 0, 1));
@@ -119,6 +119,7 @@ export function tiledSlope(k: Kit, O: V3, U: V3, V: V3, W: number, len: number, 
       const a = rnd(), kC = cols[Math.floor(rnd() * cols.length)], q = 0.86 + 0.26 * a; k.setTint([kC[0] * q, kC[1] * q, kC[2] * q]);
       const dv = -0.03 + (rnd() - 0.5) * 0.014, tw = (rnd() - 0.5) * 0.007, lift = 0.030 + rnd() * 0.007, v0 = v + dv, v1 = Math.min(len + 0.02, v + L3), cam = 0.007, th = 0.017, up = 0.007, ju = rnd() * 9, jv = rnd() * 9;
       const nl: V3 = [N[0] - U[0] * 0.16, N[1] - U[1] * 0.16, N[2] - U[2] * 0.16], nr: V3 = [N[0] + U[0] * 0.16, N[1] + U[1] * 0.16, N[2] + U[2] * 0.16];
+      if (k.far) { k.quad(k.v(...P(u0, v0 - tw, lift + tw), ...nl, ju, jv), k.v(...P(u1, v0 + tw, lift - tw), ...nr, ju + w, jv), k.v(...P(u1, v1, up), ...nr, ju + w, jv + L3, 0.6), k.v(...P(u0, v1, up), ...nl, ju, jv + L3, 0.6)); continue; }
       const A = k.v(...P(u0, v0 - tw, lift + tw), ...nl, ju, jv), B = k.v(...P(um, v0, lift + cam), ...N, ju + w / 2, jv), C = k.v(...P(u1, v0 + tw, lift - tw), ...nr, ju + w, jv);
       const D = k.v(...P(u0, v1, up), ...nl, ju, jv + L3, 0.6), E = k.v(...P(um, v1, up + cam), ...N, ju + w / 2, jv + L3, 0.6), F = k.v(...P(u1, v1, up), ...nr, ju + w, jv + L3, 0.6);
       k.quad(A, B, E, D); k.quad(B, C, F, E);

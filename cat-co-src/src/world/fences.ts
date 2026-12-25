@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { AREAS, AREA_BY_ID, COTTAGE, type AreaId } from '../core/layout.ts';
+import { LANE_GAP } from '../core/town.ts';
 import { rng } from '../core/noise.ts';
 import { Kit, type V3 } from './kit.ts';
 import { L } from './bake.ts';
@@ -32,7 +33,17 @@ export function picketFence(k: Kit, a: P2, b: P2, h = 0.92, ends = true) {
     }
   });
 }
-function rusticFence(k: Kit, a: P2, b: P2, r: () => number) {
+/** White timber arch with climbing roses where the lane to town leaves the garden. */
+function laneArch(k: Kit, pl: Plants, r: () => number) {
+  const { x, z, w } = LANE_GAP, h = 2.15, R = w / 2 + 0.06, y = k.ground(x, z);
+  k.push(x, y, z); k.mat(L.paint, WHITE, { weather: 4, vary: 0.03 });
+  for (const q of [-0.34, 0.34]) { for (const s of [-1, 1]) k.box(0.075, h + 0.25, 0.075, s * R, h / 2 - 0.1, q, { b: 0.008 }); for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI, b = ((i + 1.03) / 12) * Math.PI; k.beam([Math.cos(a) * R, h + Math.sin(a) * R * 0.62, q], [Math.cos(b) * R, h + Math.sin(b) * R * 0.62, q], 0.07, 0.07, { b: 0.006 }); } }
+  for (let i = 0; i <= 12; i++) { const a = (i / 12) * Math.PI; k.beam([Math.cos(a) * (R + 0.05), h + Math.sin(a) * (R * 0.62 + 0.05), -0.42], [Math.cos(a) * (R + 0.05), h + Math.sin(a) * (R * 0.62 + 0.05), 0.42], 0.045, 0.03, { b: 0 }); }
+  for (const s of [-1, 1]) for (let i = 1; i < 9; i++) k.box(0.03, 0.03, 0.68, s * R, i * 0.24, 0, { b: 0 }); k.pop();
+  const at = () => { const t = r(), side = r() < 0.5 ? -1 : 1, q = (r() - 0.5) * 0.84, o = 0.05 + r() * 0.12; if (t < 0.52) return { p: [x + side * (R + o), y + 0.15 + (t / 0.52) * h, z + q] as V3, n: [side, 0.2, (r() - 0.5) * 0.8] as V3 }; const a = r() * Math.PI; return { p: [x + Math.cos(a) * (R + o), y + h + Math.sin(a) * (R * 0.62 + o), z + q] as V3, n: [Math.cos(a), Math.sin(a) + 0.2, (r() - 0.5) * 0.6] as V3 }; };
+  pl.climber(950, 120, at, [GREEN.deep, GREEN.mid, 0x4a6b2c], [0xe9a7b4, 0xf4d9d6, 0xd9798f], 0.07);
+}
+export function rusticFence(k: Kit, a: P2, b: P2, r: () => number) {
   bays(a, b, 2.35, (p, q, _i, last) => {
     const post = (c: P2) => { const y = k.ground(c[0], c[1]), t = (r() - 0.5) * 0.05, h = 1.18 + r() * 0.08; k.mat(L.bark, 0xcdbda6, { weather: 6, vary: 0.12 }).tube([[c[0], y - 0.3, c[1]], [c[0] + t * 0.4, y + 0.5, c[1]], [c[0] + t, y + h, c[1] - t]], u => 0.072 - 0.01 * u, 9, false); k.mat(L.wood, 0xc9b28f, { weather: 5 }).cyl([c[0] + t, y + h - 0.01, c[1] - t], [c[0] + t, y + h + 0.012, c[1] - t], 0.062, 0.05, 9); };
     post(p); if (last) post(q);
@@ -49,7 +60,7 @@ function wireFence(k: Kit, a: P2, b: P2, r: () => number) {
   });
 }
 /** Rubble wall with rough coping that follows the ground. */
-function stoneWall(k: Kit, a: P2, b: P2, h: number, th = 0.4, cope = true) {
+export function stoneWall(k: Kit, a: P2, b: P2, h: number, th = 0.4, cope = true) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round(l / 0.7)), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, r = k.rnd, rows = 3;
   k.mat(L.rubble, 0xffffff, { weather: 7, vary: 0.02 });
   for (const s of [1, -1]) {
@@ -59,7 +70,7 @@ function stoneWall(k: Kit, a: P2, b: P2, h: number, th = 0.4, cope = true) {
   }
   if (cope) { let t = 0; while (t < l - 0.08) { const w = Math.min(l - t, 0.3 + r() * 0.26), m = t + w / 2, x = a[0] + ux * m, z = a[1] + uz * m; k.mat(L.stone, [STONE, 0xd9ccb2, 0xcfc4ae][Math.floor(r() * 3)], { weather: 7, vary: 0.1 }).box(w - 0.012, 0.1 + r() * 0.035, th + 0.1 + r() * 0.03, x, k.ground(x, z) + h + 0.045, z, { r: [(r() - 0.5) * 0.05, -Math.atan2(uz, ux), (r() - 0.5) * 0.05], b: 0.022, top: [0.97, 0.9] }); t += w; } }
 }
-function pier(k: Kit, x: number, z: number, h: number, w = 0.56, ball = true) {
+export function pier(k: Kit, x: number, z: number, h: number, w = 0.56, ball = true) {
   const y = k.ground(x, z); k.push(x, y, z); k.mat(L.rubble, 0xffffff, { weather: 7, vary: 0.02 }).box(w, h + 0.3, w, 0, h / 2 - 0.15, 0, { uv: 'local', b: 0.02, g: 'x' });
   k.mat(L.stone, STONE, { weather: 6 }); k.box(w + 0.12, 0.2, w + 0.12, 0, 0.08, 0, { b: 0.02 }); k.box(w + 0.09, 0.07, w + 0.09, 0, h - 0.02, 0, { b: 0.02 }); k.box(w + 0.2, 0.09, w + 0.2, 0, h + 0.055, 0, { b: 0.02 }); k.box(w + 0.1, 0.12, w + 0.1, 0, h + 0.155, 0, { top: [0.5, 0.5], b: 0.012 });
   if (ball) k.lathe([[0.001, 0], [0.12, 0], [0.09, 0.05], ...Array.from({ length: 13 }, (_, i): P2 => { const t = -1.17 + (i / 12) * 2.74; return [Math.max(0.001, 0.18 * Math.cos(t)), 0.27 + 0.18 * Math.sin(t)]; })], 24, 0, h + 0.2, 0); k.pop();
@@ -78,7 +89,8 @@ export function fences(p: Parts) {
   const go = AREA_BY_ID.orchard.gate!, gp = AREA_BY_ID.pond.gate!, ge = AREA_BY_ID.estate.gate!;
   // garden and yard: white pickets
   for (const [x, gt] of [[-12, gp], [12, go]] as const) { picketFence(home, [x, -10], [x, 10], 0.92, false); picketFence(yard, [x, 10], [x, gt.z - gt.width / 2 - 0.09], 0.92, false); picketFence(yard, [x, gt.z + gt.width / 2 + 0.09], [x, 19.7], 0.92, false); }
-  picketFence(home, [-12, -10], [COTTAGE.x - 0.62, -10], 0.86); picketFence(home, [COTTAGE.x + 0.62, -10], [12, -10], 0.86);
+  picketFence(home, [-12, -10], [COTTAGE.x - 0.62, -10], 0.86); picketFence(home, [COTTAGE.x + 0.62, -10], [LANE_GAP.x - LANE_GAP.w / 2 - 0.09, -10], 0.86, false); picketFence(home, [LANE_GAP.x + LANE_GAP.w / 2 + 0.09, -10], [12, -10], 0.86);
+  laneArch(home, p.plants.home, r);
   // cottage wicket, shut
   home.push(COTTAGE.x, g(COTTAGE.x, -10) + 0.07, -10); home.mat(L.paint, 0x8fa88f, { weather: 3, vary: 0.04 }); for (let i = 0; i < 8; i++) { const x = -0.48 + i * 0.137, h = 0.78 + 0.16 * Math.cos(x * 2.6); home.push(x, 0, 0.02); home.poly([[-0.04, 0], [0.04, 0], [0.04, h - 0.03], [0, h], [-0.04, h - 0.03]], 0.02, { b: 0.003, g: 'y' }); home.pop(); } for (const y of [0.16, 0.62]) home.box(1.06, 0.07, 0.03, 0, y, -0.005); home.beam([-0.48, 0.18, -0.005], [0.48, 0.6, -0.005], 0.026, 0.06); home.mat(L.metal, 0x23221f, { metal: 0.5 }).box(0.1, 0.03, 0.03, 0.5, 0.66, 0.03); home.pop();
   // orchard, pond, estate
@@ -99,7 +111,7 @@ export function fences(p: Parts) {
   for (let x = -11.8; x < 11.8;) { const l = 0.32 + r() * 0.26, c = x + l / 2; if (Math.abs(c) > 1.05) home.mat(L.stone, [STONE, 0xd9ccb2, 0xcabfa9][Math.floor(r() * 3)], { weather: 7, vary: 0.1 }).box(l - 0.018, 0.17, 0.15, c, g(c, 10) + 0.025 + (r() - 0.5) * 0.012, 10 + (r() - 0.5) * 0.02, { r: [(r() - 0.5) * 0.06, (r() - 0.5) * 0.05, (r() - 0.5) * 0.05], b: 0.022 }); x += l; }
   // weeds and flowers at the foot of the fences, on both sides
   const cols = [GREEN.mid, GREEN.fresh, GREEN.olive, 0x8a9a4a];
-  const line = (pl: Plants, a: P2, b: P2, gap: number, off: number) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let t = 0.2; t < l; t += gap * (0.6 + r() * 0.8)) { const c = lerp(a, b, t / l), o = (r() - 0.5) * off; const nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, x = c[0] + nx * o, z = c[1] + nz * o; if (AREAS.some(q => q.gate && Math.hypot(q.gate.x - x, q.gate.z - z) < 2) || (z > 19 && z < 20 && Math.abs(x - 8.4) < 2.4)) continue; pl.tuft(x, z, 0.16 + r() * 0.2, 9, cols, { spread: 0.09 }); if (r() < 0.12) pl.daisies(x, z, 0.8); } };
+  const line = (pl: Plants, a: P2, b: P2, gap: number, off: number) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let t = 0.2; t < l; t += gap * (0.6 + r() * 0.8)) { const c = lerp(a, b, t / l), o = (r() - 0.5) * off; const nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, x = c[0] + nx * o, z = c[1] + nz * o; if (AREAS.some(q => q.gate && Math.hypot(q.gate.x - x, q.gate.z - z) < 2) || (z > 19 && z < 20 && Math.abs(x - 8.4) < 2.4) || (z < -9 && Math.abs(x - LANE_GAP.x) < 1.3)) continue; pl.tuft(x, z, 0.16 + r() * 0.2, 9, cols, { spread: 0.09 }); if (r() < 0.12) pl.daisies(x, z, 0.8); } };
   line(p.plants.home, [-12, -10], [-12, 10], 0.34, 0.3); line(p.plants.home, [12, -10], [12, 10], 0.34, 0.3); line(p.plants.home, [-12, -10], [12, -10], 0.3, 0.3);
   line(p.plants.yard, [-11.9, 10], [-11.9, 19.8], 0.3, 0.4); line(p.plants.yard, [11.9, 10], [11.9, 19.8], 0.3, 0.4); line(p.plants.yard, [-11.8, 19.65], [11.8, 19.65], 0.26, 0.2);
   line(p.plants.estate, [-28, 20.4], [28, 20.4], 0.5, 0.2);

@@ -1,4 +1,5 @@
 import { POND, WATER_Y, YARD, pondDist, STATIONS } from '../core/layout.ts';
+import { hillHeight } from '../env/hills.ts';
 import { heightAt } from '../core/ground.ts';
 import { fbm } from '../core/noise.ts';
 import type { V3 } from './kit.ts';
@@ -48,10 +49,10 @@ export function yardDressing(p: Parts) {
 /** A village church, a barn and a farmhouse in the distance. Never reached, so kept light. */
 export function scenery(p: Parts, _g: G) {
   const k = p.solid.far;
-  // church on the rise to the north-east, seen over the cottage roof line
-  const place = (x: number, z: number, ry: number, f: () => void) => { k.push(x, heightAt(x, z) - 0.4, z, ry); f(); k.pop(); };
+  // church on the hill east of the town, seen over the cottage roof line and down the market street
+  const place = (x: number, z: number, ry: number, f: () => void) => { k.push(x, Math.max(heightAt(x, z), hillHeight(x, z)) - 0.4, z, ry); f(); k.pop(); };
   const roof = (w: number, d: number, y: number, h: number, col: number) => { k.mat(L.tile, col, { weather: 3 }); for (const q of [-1, 1]) k.sheet(4, 2, (u, v) => [(-w / 2 - 0.3 + u * (w + 0.6)) * q, y + h - v * (h + 0.3), q * v * (d / 2 + 0.35)], { two: true }); };
-  place(74, -128, -0.45, () => {
+  place(118, -92, -1.15, () => {
     k.mat(L.rubble, 0xf4ead6, { weather: 3 }); k.box(17, 6.4, 8, 6, 3.2, 0, { uv: 'local', b: 0 }); k.box(7, 5, 6, 17.5, 2.5, 0, { uv: 'local', b: 0 }); for (const x of [-2.5, 14.5]) for (const q of [1]) { k.push(x, 6.4, 0, x < 0 ? -Math.PI / 2 : Math.PI / 2); k.poly([[-4, 0], [4, 0], [0, 4.6]], 0.3, { b: 0 }); k.pop(); void q; } roof(17.2, 8, 6.4, 4.7, 0x6f675e); k.push(17.5, 0, 0); roof(7.2, 6, 5, 3.6, 0x6f675e); k.pop();
     k.mat(L.rubble, 0xf4ead6, { weather: 2 }).box(5.2, 14.5, 5.2, -4.6, 7.25, 0, { uv: 'local', b: 0 }); k.mat(L.stone, 0xe9dec8, { weather: 1 }).box(5.7, 0.4, 5.7, -4.6, 14.4, 0); for (const a of [-1, 1]) for (const b of [-1, 1]) { k.box(0.8, 9, 0.8, -4.6 + a * 2.6, 4.5, b * 2.6, { b: 0, top: [0.7, 0.7] }); k.box(0.55, 1.9, 0.55, -4.6 + a * 2.4, 15.3, b * 2.4, { b: 0, top: [0.1, 0.1] }); }
     k.mat(L.tile, 0x77736b, { weather: 1 }).lathe([[2.6, 14.5], [1.75, 17], [0.02, 28.5]], 8, -4.6); k.mat(L.metal, 0xd9b34a, { metal: 0.7, weather: 0 }).cyl([-4.6, 28, 0], [-4.6, 30.2, 0], 0.07); k.box(0.9, 0.12, 0.12, -4.6, 29.5, 0); k.mat(L.plain, 0x23231f, { weather: 0 }); for (const [x, z, a] of [[-4.6, 2.62, 0], [-4.6, -2.62, Math.PI], [-7.22, 0, -Math.PI / 2]] as const) { k.push(x, 11.8, z, a); k.poly([[-0.75, -1.2], [0.75, -1.2], [0.75, 0.4], [0, 1.5], [-0.75, 0.4]], 0.06, { b: 0, back: false }); k.pop(); } for (let i = 0; i < 4; i++) { k.push(0.5 + i * 3.7, 3.6, 4.02); k.poly([[-0.55, -1.5], [0.55, -1.5], [0.55, 0.8], [0, 1.7], [-0.55, 0.8]], 0.05, { b: 0, back: false }); k.pop(); }
