@@ -17,12 +17,12 @@ test('looks: old ones load, whole ones come back whole, damaged ones are repaire
 test('the racks hold every choice once, with names, colours and sensible prices', () => {
   for (const r of W.RACKS) {
     assert.deepEqual(r.items.map(x => x.id).sort(), [...CHOICES[r.slot]].sort(), r.slot); assert.equal(r.items[0].id, DEFAULT_LOOK[r.slot]); assert.equal(r.items[0].price, 0);
-    for (const x of r.items) { assert.ok(x.vi && x.en); assert.ok(x.price === 0 || x.price >= 450 && (x.price <= 12000 || x.id === 'aodai'), x.id); if (x.id !== 'none') assert.ok(x.colours.length); for (const l of [x.colours, x.trims ?? []]) { assert.equal(new Set(l.map(q => q.hex)).size, l.length, x.id); for (const q of l) assert.ok(q.vi && q.en && q.hex >= 0 && q.hex <= 0xffffff); } }
+    for (const x of r.items) { assert.ok(x.vi && x.en); assert.ok(x.price === 0 || x.price >= 100 && x.price <= 4000, x.id); if (x.id !== 'none') assert.ok(x.colours.length); for (const l of [x.colours, x.trims ?? []]) { assert.equal(new Set(l.map(q => q.hex)).size, l.length, x.id); for (const q of l) assert.ok(q.vi && q.en && q.hex >= 0 && q.hex <= 0xffffff); } }
   }
   for (const k of ['skin', 'hairColor', 'topColor', 'bottomColor', 'shoeColor'] as const) { const r = W.RACKS.find(q => q.tint === k); assert.ok((r ? r.items[0].colours : W.SKINS).some(q => q.hex === DEFAULT_LOOK[k]), k); }
 });
 test('buying: enough money, once, only what there is', () => {
-  const s = rich(1349); assert.equal(W.buy(s, 'top', 'polo'), 'money'); assert.equal(s.money, 1349); s.money = 1350; assert.equal(W.buy(s, 'top', 'polo'), 'ok'); assert.equal(s.money, 0); assert.deepEqual(s.wardrobe.owned, ['top:polo']);
+  const s = rich(699); assert.equal(W.buy(s, 'top', 'polo'), 'money'); assert.equal(s.money, 699); s.money = 700; assert.equal(W.buy(s, 'top', 'polo'), 'ok'); assert.equal(s.money, 0); assert.deepEqual(s.wardrobe.owned, ['top:polo']);
   s.money = 1e5; for (const id of ['polo', 'tee']) assert.equal(W.buy(s, 'top', id), 'owned'); for (const id of ['crown', 'toString', '']) assert.equal(W.buy(s, 'top', id), 'missing'); assert.equal(s.money, 1e5); assert.equal(s.wardrobe.look.top, 'tee', 'buying does not change clothes');
 });
 test('wearing: only what is owned, only in its colours', () => {

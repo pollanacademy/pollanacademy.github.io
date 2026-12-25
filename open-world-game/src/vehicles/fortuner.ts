@@ -2,7 +2,7 @@
 import { Kit, type V3 } from '../world/kit.ts';
 import { lerp } from './body.ts';
 import { mirror, steering, unit } from './carparts.ts';
-import { alloy, badge, bench, chair, comb, console, dash, drawn, flat, handle, lining, liners, pad, shell, sweep, tyre, wipers } from './everyday.ts';
+import { alloy, badge, bench, chair, comb, console, dash, drawn, flat, handle, liners, lining, pad, scuttle, shell, sweep, tyre, wipers } from './everyday.ts';
 import { CELLS, fortunerLettering } from './fortunerbadge.ts';
 import { ARCH, carve, fortunerSkin, FZ, gaps, GRILLE, R, RZ } from './fortunerbody.ts';
 import { BLACK, GLOSS, on, STEEL, Z } from './paint.ts';
@@ -14,6 +14,7 @@ export const FORTUNER = { wheels: [[-.775, R, FZ], [.775, R, FZ], [-.775, R, RZ]
 
 function cabin(k: Kit, s: Skin, roof: (x: number, z: number) => number) {
   const low = k.detail < .6, X = -.375;
+  scuttle(k, [-1.05, 1.225], .66, roof);
   dash(k, [[-1.05, 1.225], [-.90, 1.232], [-.74, 1.225], [-.67, 1.195], [-.65, 1.13], [-.665, 1.05], [-.655, .96], [-.68, .86], [-.76, .74], [-.86, .56]], .71, .76, { x: X, w: .23, h: .05, at: 2.6 });
   STEEL(k, .3, 0xa9adb1); for (const m of [-1, 1]) k.tube([[m * .150, 1.17, -.628], [m * .158, 1.06, -.630], [m * .142, .93, -.640], [m * .125, .84, -.665]], .007, 5); on(k, Z.plain, 0x4a3022, .4).box(.42, .055, .02, .48, 1.055, -.650, { b: .005 }); STEEL(k, .35, 0x9ea2a6).box(.42, .006, .022, .48, 1.022, -.650, { b: 0 });
   BLACK(k, .3).box(.262, .165, .03, 0, 1.105, -.632, { b: .008, r: [-.12, 0, 0] }); k.push(X, 1.130, -.655, 0, -.16); k.box(.34, .13, .02, 0, 0, -.006, { b: .005 }); k.pop();
@@ -26,7 +27,7 @@ function cabin(k: Kit, s: Skin, roof: (x: number, z: number) => number) {
   const hide = 0x232122; for (const x of [X, -X]) chair(k, [x, FORTUNER.seat[1], FORTUNER.seat[2] - .02], hide, 0x6b4a34); bench(k, .82, .68, .66, hide, .98);
   on(k, Z.plain, hide, .7); if (!low) for (const x of [-.31, .31]) { pad(k, x, [[.86, 1.36, .24, .01, 0], [.88, 1.38, .25, .05, .01], [.86, 1.60, .25, .055, .02], [.87, 1.76, .24, .05, .01], [.87, 1.78, .22, .01, 0]], 12, 8); pad(k, x, [[.90, 1.78, .22, .01, 0], [.94, 1.79, .24, .04, .01], [1.18, 1.85, .235, .045, .02], [1.38, 1.90, .21, .035, .01], [1.40, 1.905, .19, .01, 0]], 12, 8); }
   lining(k, s, [.25, .96], [.60, 1.28], ['side', 'cup2', 'gap', 'hole', 'lip']); lining(k, s, [1.06, 2.12], [.88, 1.33], ['side', 'cup2', 'gap', 'hole', 'lip', 'dlo', 'tl', 'dark', 'led']);
-  BLACK(k, .85); for (const m of [-1, 1]) { k.beam([m * .79, .50, .215], [m * .735, 1.28, .215], .10, .06, { b: .005 }).beam([m * .705, 1.27, .205], [m * .572, 1.69, .255], .04, .08, { b: .005 }).beam([m * .660, 1.38, 1.27], [m * .562, 1.68, 1.02], .03, .10, { b: .005 }).beam([m * .625, 1.35, 2.06], [m * .505, 1.64, 1.92], .03, .12, { b: .005 }); }
+  BLACK(k, .85); for (const m of [-1, 1]) { k.beam([m * .79, .50, .215], [m * .735, 1.28, .215], .10, .06, { b: .005 }).beam([m * .690, 1.27, .205], [m * .552, 1.68, .255], .04, .08, { b: .005 }).beam([m * .660, 1.38, 1.27], [m * .562, 1.68, 1.02], .03, .10, { b: .005 }).beam([m * .625, 1.35, 2.06], [m * .505, 1.64, 1.92], .03, .12, { b: .005 }); }
   on(k, Z.plain, 0x1a1b1e, .95).sheet(4, 2, (u, v) => [lerp(-.70, .70, u), lerp(.47, 1.335, v), 2.20 + v * .06], { flip: true });
 }
 /** Six pairs of polished spokes. */

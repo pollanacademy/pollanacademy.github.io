@@ -1,0 +1,25 @@
+// A parcel delivered on a bicycle in the real page, and no helmet, taxi or engine on it: node tests/cycle.mjs <base url> <outDir> [quality] [vehicle id] [w] [h] [touch]
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/')('playwright');
+const [base, out, q = 'low', id = 'vario160', w = '960', h = '540', touch = ''] = process.argv.slice(2);
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const c = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: !!touch, isMobile: !!touch });
+await c.addInitScript(q => localStorage.setItem('bennang-settings-v1', JSON.stringify({ quality: q, volume: 0 })), q);
+const p = await c.newPage(), errs = []; p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/ReadPixels|KHR_parallel/.test(m.text())) errs.push(m.text().slice(0, 300)); }); p.on('pageerror', e => errs.push(e.stack?.slice(0, 500)));
+const t0 = Date.now(), check = (n, ok, x = '') => { console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ok ? 'PASS' : 'FAIL', n, x); if (!ok) process.exitCode = 1; };
+const on = (f, a) => p.evaluate(f, a), until = (f, ms = 15000) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false), wait = ms => p.waitForTimeout(ms);
+const shot = async n => { await on(() => new Promise(r => { const e = __game.parts.env; e.render = d => { e.__draw(d); e.render = () => {}; r(); }; })); await p.screenshot({ path: `${out}/cycle-${id}-${touch ? w + '-' : ''}${n}.png`, timeout: 60000 }); };
+await p.goto(base + '?debug&lang=vi', { waitUntil: 'commit' }); await p.waitForFunction(() => window.__game?.ui?.screen === 'title', null, { timeout: 100000 });
+await on(() => { const e = __game.parts.env; e.__draw = e.render.bind(e); e.render = () => {}; }); await p.locator('#ui .title button').first().click({ force: true }); await wait(300);
+await on(id => { const g = __game; const t = g.state.town, was = { runs: t.runs, fares: t.fares, fish: t.fish }; g.state.money = 2e7; Object.assign(t, { runs: 1e4, fares: 1e4, fish: { crab: 1e4 } }); g.buyVehicle(id, Object.values(g.state.garage.owned).find(v => v.id === id)?.paint ?? ''); Object.assign(t, was); if (!g.state.garage.owned.some(v => v.id === id)) g.state.garage.owned.push({ id, paint: 'x' }); g.state.garage.out = { id, x: 0, z: -73.6, yaw: -Math.PI / 2 }; g.ride.sync(g.state.garage); g.player.place(0, -75, 0); g.ride.enter(0, -75); }, id);
+check('on the bicycle', await until(() => __game.ride.riding)); await on(() => { __game.jobs.take(); });
+const money = await on(() => __game.state.money), at = await on(() => { const g = __game, d = g.ride.drive; return [d.x, d.z]; });
+await on(() => { const g = __game; g.player.yaw = g.ride.drive.yaw - 0.9; g.player.pitch = -0.1; }); const feet = () => on(() => __game.ride.seat().seat.feet.flat());
+const f0 = await feet(); await wait(400); check('standing: the pedals rest', JSON.stringify(await feet()) === JSON.stringify(f0)); await p.keyboard.down('w'); await wait(1800); const f1 = await feet(); check('pushing: they turn', JSON.stringify(f1) !== JSON.stringify(f0)); await shot('1pushing'); await wait(350); await shot('2pushing');
+check('it moves with the parcel', await on(([x, z]) => { const g = __game, d = g.ride.drive; return d.v > 1 && !!g.jobs.carry && Math.hypot(d.x - x, d.z - z) > 1; }, at)); check('no helmet', await on(() => __game.motion.helmet === false));
+await p.keyboard.up('w'); check('no taxi customer while on it', await on(() => __game.fares.phase === 'none'));
+await on(() => { const g = __game; g.ride.drive.v = 0; g.leaveVehicle(); }); check('gets off with the parcel', await until(() => !__game.ride.busy && !!__game.jobs.carry)); await wait(300); await shot('3parcel');
+const row = await on(() => { const g = __game; for (let x = -80; x < 90; x += 0.5) for (let z = -140; z < -20; z += 0.5) if (g.jobs.atDoor(x, z)) return [x + 0.8, z + 1.2]; return null; });
+await on(([x, z]) => __game.player.place(x, z, 0), row); check('the door asks for it', await until(() => document.body.dataset.prompt === 'door', 5000)); await p.keyboard.press('e'); check('delivered and paid', await until(() => !__game.jobs.carry, 4000) && await on(m => __game.state.money > m, money));
+await wait(6000); check('still no taxi customer', await on(() => __game.fares.phase === 'none'));
+console.log('console problems:', errs.length); for (const e of errs.slice(0, 6)) console.log('  ', e); if (errs.length) process.exitCode = 1; await b.close();

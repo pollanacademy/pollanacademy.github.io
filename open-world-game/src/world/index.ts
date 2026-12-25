@@ -57,6 +57,8 @@ export class World implements WorldModule {
     this.play = new Play(this.ctx, this.built);
     progress(1);
   }
+  /** For the windows of homes: see Town.outlook. */
+  outlook(x: number, y: number, z: number) { return this.town.outlook(x, y, z); }
   setTown(v: TownScene | null) { this.play?.set(v); }
 
   private async assemble(q: Quality, progress: (p: number) => void) {

@@ -3,8 +3,8 @@ import type { TownSave } from './jobs.ts';
 
 export type Job = 'parcel' | 'taxi' | 'fish';
 export const JOBS: readonly Job[] = ['parcel', 'taxi', 'fish'], TOP = 50;
-/** Level n takes `pace * (n - 1)^2` jobs: the second comes at once, the fiftieth after some 16 to 40 hours of that job alone. */
-const PACE: Record<Job, number> = { parcel: 1.2, taxi: 1, fish: 2.5 };
+/** Level n takes `pace * (n - 1)^2` jobs: the second comes at once, the fiftieth after some 50 to 120 hours of that job alone. */
+const PACE: Record<Job, number> = { parcel: 3.6, taxi: 3, fish: 7.5 };
 /** Jobs done until this level is reached. */
 export const needFor = (job: Job, level: number) => Math.ceil(PACE[job] * (level - 1) ** 2);
 export function levelFor(job: Job, done: number): number { let n = Math.min(TOP, 1 + Math.floor(Math.sqrt(Math.max(0, done) / PACE[job]))); while (n < TOP && done >= needFor(job, n + 1)) n++; while (n > 1 && done < needFor(job, n)) n--; return n; }

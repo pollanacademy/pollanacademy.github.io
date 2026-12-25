@@ -147,6 +147,21 @@ export class Town {
     } else for (const q of this.tops) q.near.visible = q.near.castShadow = w === 'near' && q.near.count > 0;
   };
 
+  /** The seafront once more, for the windows of a home whose room stands elsewhere: the same meshes in their own places, at the detail they need from x, y, z. Borrowed: leaves its parent when this town goes. */
+  outlook(x: number, y: number, z: number): THREE.Group {
+    const g = new THREE.Group(), eye = new THREE.Vector3(x, y, z), t = this.tier; g.name = 'outlook'; this.lent.push(g);
+    const put = (m: THREE.Mesh, order = 0) => { m.matrixAutoUpdate = false; m.receiveShadow = true; m.renderOrder = order; g.add(m); return m; };
+    for (const p of this.parts) {
+      const s = p.s, d = p.box.distanceToPoint(eye); if (!s || p.box.min.z > z - 0.5 && p.mesh.name !== 'house-far' || d > 90 || !/^(town-front(-plants)?|town-ground|palm-trunks|house-far)$/.test(p.mesh.name)) continue;
+      if (p.mesh.name === 'house-far' && (d < 0.5 || d > 45 || p.box.min.z > z || p.box.max.z < z - 12)) continue;
+      const n = p.leaf ? share(s, 0.6) : upTo(s, Math.max(0.02, d * SEE[t])); if (!n) continue; put(new THREE.Mesh(s.geo, p.mesh.material)).onBeforeRender = () => { s.geo.drawRange.count = n; };
+    }
+    for (const c of this.group.children) if (c instanceof THREE.Mesh && (c.name === 'sea' || c.name === 'islands')) put(new THREE.Mesh(c.geometry, c.material), c.renderOrder);
+    this.tops.forEach((q, i) => { const l = i % 3, list = this.crowns.filter(c => c.v === (i - l) / 3 && l === (c.at.distanceTo(eye) < 34 ? 1 : 2) && c.at.z < z && c.at.distanceTo(eye) < 90); if (!list.length) return; const m = new THREE.InstancedMesh(q.main.geometry, this.plant, list.length); list.forEach((c, j) => m.setMatrixAt(j, c.m)); m.computeBoundingSphere(); put(m); });
+    return g;
+  }
+  private lent: THREE.Group[] = [];
+
   /** Hide what is too far to matter. From inside the gardens the wood hides the whole town. */
   update() {
     const c = this.ctx.camera.position, away = c.z > -12; this.group.visible = !away; if (away) return;
@@ -156,5 +171,5 @@ export class Town {
     const near = [9, 20, 34][t], mid = [22, 40, 64][t]; for (const p of this.crowns) { const d = p.at.distanceTo(c); p.l = d < near ? 0 : d < mid ? 1 : 2; }
     this.pass('main');
   }
-  dispose() { PASSES.delete(this.pass); this.lawn?.dispose(); this.lawn = undefined; this.group.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (o.name === 'signs' || o.name === 'mural') { (o.material as THREE.MeshStandardMaterial).map?.dispose(); (o.material as THREE.Material).dispose(); } if (o.name === 'sea' || o.name === 'fountain' || o.name === 'islands') (o.material as THREE.Material).dispose(); } }); this.group.removeFromParent(); this.group.clear(); this.parts = []; this.crowns = []; this.tops = []; }
+  dispose() { for (const g of this.lent) g.removeFromParent(); PASSES.delete(this.pass); this.lawn?.dispose(); this.lawn = undefined; this.group.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (o.name === 'signs' || o.name === 'mural') { (o.material as THREE.MeshStandardMaterial).map?.dispose(); (o.material as THREE.Material).dispose(); } if (o.name === 'sea' || o.name === 'fountain' || o.name === 'islands') (o.material as THREE.Material).dispose(); } }); this.group.removeFromParent(); this.group.clear(); this.parts = []; this.crowns = []; this.tops = []; }
 }

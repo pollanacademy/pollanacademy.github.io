@@ -1,5 +1,6 @@
 /** Where the townspeople leave their motorbikes. Data only, so that the game, the paths and the tests all see the same ones. */
 import type { Collider } from '../core/collide.ts';
+import { FARE } from './scenes.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 
 export interface Parked { id: VehicleId; /** number in the list of its paints */ paint: number; x: number; z: number; yaw: number; /** a little more or less on its stand than the next one */ lean: number }
@@ -16,6 +17,8 @@ const ROWS: [x: number, z: number, n: number, yaw: number][] = [
   [-9.84, -125.86, 2, 0], [51.45, -126.05, 2, 0], [-37.6, -138.05, 4, 0], [-20.4, -138.05, 4, 0], [20, -138.05, 4, 0], [43.8, -138.05, 4, 0],
   // villas
   [15.3, -65.05, 3, 0], [-22.9, -65.05, 2, 0.1],
+  // the xe ôm by the gate, its driver on the saddle: see scenes.ts
+  [FARE.x, FARE.z, 1, FARE.yaw],
 ];
 /** What people here ride, by how often one sees it. */
 const RIDDEN: VehicleId[] = ['wavealpha110', 'vision110', 'vario160', 'wavealpha110', 'exciter155', 'sirius', 'vision110', 'vario160'];

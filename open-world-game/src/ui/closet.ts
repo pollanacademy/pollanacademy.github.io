@@ -3,7 +3,7 @@ import { BUILDS, coloursFor, itemOf, owns, RACKS, SKINS, tryOn, worn, type Item,
 import type { Look } from '../people/types.ts';
 import { h, replay, svg } from './dom.ts';
 import { ICON } from './icons.ts';
-import { num } from './strings.ts';
+import { num, vnd, vndShort } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
 
 type Tab = Slot | 'body';
@@ -28,7 +28,7 @@ export class Closet {
     this.bar = h('div', { class: 'seg closet-tabs', role: 'radiogroup', 'aria-label': x.kinds }, ...RACKS.filter(r => r.slot !== 'hair').map(r => tab(r.slot, r[lang])), tab('hair', RACKS.find(r => r.slot === 'hair')![lang]), tab('body', x.body));
     this.main = h('button', { class: 'buy lot-main', type: 'button', onclick: () => this.act() }); this.body = h('div', { class: 'lot-body closet-body' }, this.bar, this.cards, this.colours);
     this.el = h('section', { class: 'screen lot closet', hidden: true }, this.stage, h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'closet-h' },
-      h('header', {}, h('h2', { id: 'closet-h' }, x.title), h('span', { class: 'shop-purse' }, svg(ICON.coin, 'ico coin'), this.purse), h('button', { class: 'x', type: 'button', 'aria-label': t.close, onclick: () => api.resume() }, svg(ICON.close))),
+      h('header', {}, h('h2', { id: 'closet-h' }, x.title), h('span', { class: 'shop-purse' }, this.purse), h('button', { class: 'x', type: 'button', 'aria-label': t.close, onclick: () => api.resume() }, svg(ICON.close))),
       this.body, h('footer', {}, this.note, h('div', { class: 'lot-go' }, this.main))));
   }
 
@@ -53,7 +53,7 @@ export class Closet {
     this.refresh(true);
   }
   private card(name: string, note: string | number, on: boolean, pick: () => void, cls = ''): HTMLElement {
-    return h('label', { class: `lot-car ${cls}` }, h('input', { type: 'radio', name: 'closet-item', checked: on, onchange: pick }), h('span', { class: 'lot-card' }, h('span', {}, h('b', {}, name), note === '' ? null : h('span', { class: `lot-tagline${typeof note === 'string' ? ' mine' : ''}` }, ...(typeof note === 'number' ? [svg(ICON.coin, 'ico coin'), num(this.lang, note)] : [note])))));
+    return h('label', { class: `lot-car ${cls}` }, h('input', { type: 'radio', name: 'closet-item', checked: on, onchange: pick }), h('span', { class: 'lot-card' }, h('span', {}, h('b', {}, name), note === '' ? null : h('span', { class: `lot-tagline${typeof note === 'string' ? ' mine' : ''}` }, ...(typeof note === 'number' ? [vndShort(this.lang, note)] : [note])))));
   }
   private row(label: string, list: Swatch[], at: number, pick: (hex: number) => void): HTMLElement {
     const name = h('b', {}, list.find(c => c.hex === at)?.[this.lang] ?? '');
@@ -73,10 +73,10 @@ export class Closet {
 
   refresh(force = false): void {
     const s = this.api.state, { lang, t } = this, x = t.closet, want = this.wanted, money = Math.floor(s.money), key = `${money}|${want?.slot}${want?.item.id}|${this.told}`; if (!force && key === this.key) return; this.key = key;
-    this.purse.textContent = num(lang, money); const can = !want || s.money >= want.item.price;
+    this.purse.textContent = vnd(lang, money); const can = !want || s.money >= want.item.price;
     this.main.className = `buy lot-main${can ? ' can' : ''}`; this.main.setAttribute('aria-disabled', String(!can));
-    this.main.replaceChildren(...(want ? [x.buy, svg(ICON.coin, 'ico coin'), num(lang, want.item.price)] : [t.resume]));
-    this.note.textContent = want ? can ? x.trying(want.item[lang]) : `${t.missing(num(lang, Math.max(1, Math.ceil(want.item.price - s.money))))}. ${x.earn}` : this.told || x.hint; this.note.classList.toggle('warn', !can);
+    this.main.replaceChildren(...(want ? [x.buy, h('span', { class: 'sum' }, vnd(lang, want.item.price))] : [t.resume]));
+    this.note.textContent = want ? can ? x.trying(want.item[lang]) : `${t.missing(vnd(lang, Math.max(1, Math.ceil(want.item.price - s.money))))}. ${x.earn}` : this.told || x.hint; this.note.classList.toggle('warn', !can);
   }
   private act(): void {
     const want = this.wanted; if (!want) return this.api.resume(); const l = this.look, r = RACKS.find(q => q.slot === want.slot)!;

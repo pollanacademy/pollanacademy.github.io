@@ -1,3 +1,4 @@
+import type { Feat } from './feats.ts';
 import type { Paid } from './fares.ts';
 import type { Job } from './levels.ts';
 import type { BookSave } from './book.ts';
@@ -200,7 +201,8 @@ export type Prompt =
   | { kind: 'parcel' } | { kind: 'door'; to: number; pay: number; tip: number } | { kind: 'fish'; phase: FishPhase }
   | { kind: 'sell' } | { kind: 'shop' }
   | { kind: 'home'; id: string; price: number; owned: boolean } | { kind: 'leaveHome' } | { kind: 'decorate' } | { kind: 'closet' } | { kind: 'buyHome'; id: string; price: number; /** the level it takes, when the player is not there yet */ need: number; /** the player's own */ level: number; canAfford: boolean; /** pressed once, waiting for the second press */ sure: boolean }
-  | { kind: 'sit' } | { kind: 'rise' }
+  | { kind: 'sit'; /** on one's own furniture */ home?: boolean } | { kind: 'rise' }
+  | { kind: 'pet'; who: 'cat' | 'dog' }
   | { kind: 'dealer' } | { kind: 'garage' } | { kind: 'ride'; id: VehicleId }
   | { kind: 'gate'; area: AreaId; price: number; canAfford: boolean }
   | { kind: 'regrow'; area: AreaId; /** value after regrowing, against now, e.g. 1.35 */ gain: number } | null;
@@ -254,6 +256,8 @@ export interface GameApi {
   /** Collect one reward or spend stamps; the keys are in core/book.ts. */
   claim(key: string): Gift | null;
   stamp(key: string): boolean;
+  /** Go by the title of this achievement, or by none. */
+  goBy(feat: string | null): boolean;
   showLook(look: Look | null, turn: number): void;
   buyItem(slot: Slot, id: string): boolean;
   wearItem(slot: Slot, id: string, colour?: number, trim?: number): boolean;
@@ -282,6 +286,8 @@ export interface UiModule {
   delivered(to: number, pay: number, tip: number): void;
   /** A job went up a level; `level` is the player's own now. */
   levelUp(job: Job, to: number, level: number): void;
+  /** The bicycle everybody has, and where it is. */
+  firstRide(where: 'square' | 'yard' | 'garage'): void;
   /** Motorbike taxi: somebody calls, was brought there, or was left on the way. */
   taxi(e: 'calls' | 'lost' | (Paid & { by: number })): void;
   caught(c: Catch): void;
@@ -289,7 +295,7 @@ export interface UiModule {
   missed(why: 'soon' | 'late'): void;
   foundStar(count: number, pay: number): void;
   /** A mission is finished and its reward waits in the notebook. */
-  missionDone(m: Mission, week: boolean): void;
+  missionDone(m: Mission, week: boolean): void; featDone(q: Feat): void;
   denied(reason: 'money' | 'max'): void;
   fatal(message: string): void;
 }

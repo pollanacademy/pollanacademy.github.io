@@ -8,8 +8,8 @@ import type { Motion } from '../people/types.ts';
 import { BUILD } from './catalog.ts';
 import { Drive, type Pedals } from './drive.ts';
 import { paintOf as findPaint, sizeOf, VEHICLES, type GarageState, type Size } from './garage.ts';
-import { Model, release, shape, type Shape } from './model.ts';
-import type { VehicleId } from './types.ts';
+import { Model, release, shape, tread, type Shape } from './model.ts';
+import type { Seat, VehicleId } from './types.ts';
 
 export interface Spot { x: number; z: number; yaw: number; /** height of the platform it stands on */ y?: number }
 export type RideEvent = 'open' | 'shut' | 'start' | 'stop' | 'stand' | 'seated' | 'left';
@@ -142,14 +142,21 @@ export class Ride {
   private draw(dt: number) {
     this.lights(dt);
     const m = this.model!, d = this.drive!, b = BUILD[this.id!]!, bike = d.spec.kind === 'bike'; m.root.position.set(d.x, d.y, d.z); m.root.rotation.y = d.yaw;
-    m.tilt.rotation.set(d.pitch, 0, d.roll + (bike ? this.lean : 0), 'YXZ'); if (!this.riding && bike) d.steer = this.lean / LEAN * 0.35; m.stand(this.leg()); m.pose(d.steer, d.rolled, b.ratio, d.v);
+    m.tilt.rotation.set(d.pitch, 0, d.roll + (bike ? this.lean : 0), 'YXZ'); if (!this.riding && bike) d.steer = this.lean / LEAN * 0.35; m.stand(this.leg()); const c = this.pedals(); if (c && this.riding && d.wantGas > 0 && !d.braking && d.rolled > 0) this.crank += d.rolled / (b.radius[1] * c.gear); m.pose(d.steer, d.rolled, b.ratio, d.v, c && this.crank);
+  }
+  /** How far the cranks of a bicycle have turned: with the road while the legs push, not while it coasts or stands. */
+  private crank = 0; private tread?: Seat; private treads?: Seat;
+  private pedals() { return this.id ? this.shapes.get(this.id)?.built.crank : undefined; }
+  /** The rider's seat, with the feet on the pedals of a bicycle. */
+  private feet(): Seat {
+    const s = BUILD[this.id!]!.seat, c = this.pedals(); if (!c) return s; if (this.treads !== s) { this.treads = s; this.tread = undefined; } return this.tread = tread(s, c, this.crank, this.tread);
   }
   /** The side stand folds once the bike is upright, and is down before it leans over again. */
   private leg() { return this.state === 'on' ? 1 - span(this.t, 0.78, 1) : this.state === 'ride' ? 0 : this.state === 'off' ? span(1 - this.t, 0.02, 0.32) : 1; }
   /** What the rider's body should be doing. */
   seat(): Motion['seat'] {
     const s = this.model && this.id ? this.shapes.get(this.id)!.built.steer : undefined, d = this.drive; if (!d || !this.id || this.state === 'foot' || this.state === 'walk') return null; const b = BUILD[this.id]!;
-    if (s) { this.at = s.at; this.axis = s.axis; } return { kind: d.spec.kind, seat: b.seat, t: this.t0(), steer: d.steer * b.ratio, axisAt: this.at, axis: this.axis, speed: d.v };
+    if (s) { this.at = s.at; this.axis = s.axis; } return { kind: d.spec.kind, seat: this.feet(), t: this.t0(), steer: d.steer * b.ratio, axisAt: this.at, axis: this.axis, speed: d.v };
   }
   private t0() { return this.state === 'ride' ? 1 : this.t; }
   setQuality() { this.rich = this.ctx.quality.id !== 'low'; }

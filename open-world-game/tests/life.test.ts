@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Collision, type Collider } from '../src/core/collide.ts';
 import { BUILDINGS, townColliders } from '../src/core/town.ts';
 import { STOPS } from '../src/core/fares.ts';
+import { Game } from '../src/core/game.ts';
 import { STARS, door } from '../src/core/jobs.ts';
 import { BONES, bones, poseOf, type Act } from '../src/life/beast.ts';
 import { PARKED, parkedColliders } from '../src/life/parking.ts';
@@ -10,6 +11,7 @@ import { HOMES, Pets } from '../src/life/pets.ts';
 import { Matrix4 } from 'three';
 import { PLACES as PLACES_TO_SIT } from '../src/core/bench.ts';
 import { floorAt } from '../src/core/ground.ts';
+import { BOARD, EXTRAS, extraColliders, TABLES, TRIPS } from '../src/life/scenes.ts';
 import { CHAIRS, CROSSINGS, LANES, Paths, onRoad } from '../src/life/paths.ts';
 import { Crowd, PLACES, SLIM, placeAt, type Watcher } from '../src/life/crowd.ts';
 import { townLook } from '../src/life/looks.ts';
@@ -182,5 +184,49 @@ test('cats and dogs get out of the way of whoever rides at them, and the sleeper
 test('whatever they do, their feet are on the ground and nothing sticks into it', () => {
   const out = Array.from({ length: BONES }, () => new Matrix4()), at = new Matrix4(); for (const kind of ['cat', 'dog'] as const) for (const act of ['stand', 'sit', 'lie', 'stretch', 'groom', 'walk', 'run'] as Act[]) for (let f = 0; f < 1; f += 0.05) {
     const speed = act === 'walk' ? 0.8 : act === 'run' ? 5 : 0, low = bones(kind, poseOf(kind, act), { phase: f, speed, time: f * 9, look: 0, bend: 0, wag: 0, blink: 0 }, at, out, 0); assert.ok(low > -0.01 && low < (act === 'run' ? 0.12 : 0.02), `${kind} ${act} ${low}`); for (const m of out) for (const e of m.elements) assert.ok(Number.isFinite(e));
+  }
+});
+test('eight on the road: unhurried, never into one another, everybody gets on, and they wait for the player', () => {
+  const ids: VehicleId[] = ['wavealpha110', 'vision110', 'vario160', 'sirius', 'exciter155', 'wavealpha110', 'vision110', 'huracan'];
+  for (const seed of [11, 4, 23]) {
+    const w = new Crowd(col(), 26, ids, seed), km = ids.map(() => 0); w.populate(26, 8); let gap = 9, top = 0; const T = w.traffic, still = ids.map(() => 0);
+    const apart = () => { let d = 9; for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const p = w.solids[26 + a * 4 + i], q = w.solids[26 + b * 4 + j]; if (p.x < 9e4 && q.x < 9e4) d = Math.min(d, Math.hypot(p.x - q.x, p.z - q.z) - p.r - q.r); } return d; };
+    for (let t = 0; t < 400; t += DT) { w.update(DT, away()); gap = Math.min(gap, apart()); T.forEach((m, i) => { km[i] += m.rolled; top = Math.max(top, m.v); still[i] = m.v < 0.1 ? still[i] + DT : 0; assert.ok(still[i] < 30, `${i} stands`); }); }
+    assert.ok(gap > 0.05, `gap ${gap}`); assert.ok(top < 8.2, `top ${top}`); assert.ok(Math.min(...km) > 900, km.join());
+    // somebody steps into the lane well ahead of one and stays: it stops short of them, and those behind it stop too
+    const m = T[0], at = { x: 0, z: 0, yaw: 0 }; LANES[m.lane].at((m.s + 22) % LANES[m.lane].length, 0, at); const pl = { x: at.x, z: at.z, y: 0, vx: 0, vz: 0 }; let hit = 0; for (let t = 0; t < 40; t += DT) { w.update(DT, pl); hit = Math.max(hit, struck(w, pl.x, pl.z, 0.3).d); gap = Math.min(gap, apart()); } assert.ok(hit === 0, `player ${hit}`); assert.ok(gap > 0.05, `gap ${gap}`);
+  }
+});
+test('petting: only within reach, it stays and enjoys it, and still jumps clear of a scooter', () => {
+  const c = col(); for (const h of HOMES.keys()) {
+    const P = new Pets(c), p = P.all[h]; for (let i = 0; i < 60; i++) P.step(DT, away(), null, []); assert.equal(P.near(p.x + 3, p.z), null); const lies = p.act === 'lie' || p.act === 'sleep', a = p.yaw + 0.6, d = lies ? 0.75 : 1, pl = { x: p.x - Math.sin(a) * d, z: p.z - Math.cos(a) * d, y: p.y, vx: 0, vz: 0 }; P.step(DT, pl, null, []); assert.equal(P.near(pl.x, pl.z), p, `${h} ${p.act}`); P.pet(p, pl.x, pl.z); assert.equal(P.near(pl.x, pl.z), null);
+    let joy = 0; for (let i = 0; i < 90; i++) { P.step(DT, pl, null, []); joy = Math.max(joy, p.joy); const far = Math.hypot(p.x - pl.x, p.z - pl.z); assert.ok(far > 0.4 && far < 1.05, `${h} ${far}`); } assert.ok(joy > 0.9, `${h} ${joy}`); for (let i = 0; i < 120; i++) P.step(DT, pl, null, []); assert.ok(p.joy < 0.1);
+    if (p.home.sleeper) { for (let i = 0; i < 30 * 40; i++) P.step(DT, away(), null, []); assert.equal(p.act, 'sleep'); }
+    if (P.near(p.x, p.z) !== p) continue; P.pet(p, p.x, p.z); const on = { x: p.x + 14, z: p.z, yaw: Math.PI / 2, v: 8, r: 0.4 }; let near = 9; for (let i = 0; i < 90; i++) { on.x -= 8 * DT; P.step(DT, { x: on.x, z: on.z, y: p.y, vx: -8, vz: 0 }, on, []); near = Math.min(near, Math.hypot(Math.max(0, Math.abs(p.x - on.x) - 0.9), Math.max(0, Math.abs(p.z - on.z) - 0.33))); } assert.ok(near > 0.02, `${h} run over while petted`);
+  }
+});
+test('the offer to pet comes after everything else, and not with a passenger, on a vehicle or with a screen open', () => {
+  const cat = { kind: 'cat' as const, x: 0, z: 0 }, make = (o: object = {}) => ({ player: { pos: { x: 0.5, y: 0, z: -90 }, yaw: 0, body: 0, air: null }, state: {}, ride: { busy: false, near: () => false }, bench: { at: null, near: () => null }, home: null, handsFree: true, fares: { phase: 'none' }, life: { petNear: () => cat, pet: () => cat }, motion: { emote: null }, ui: { screen: 'play' }, parts: {}, jobs: { phase: 'off', carry: null, cast: () => false, nearPost: () => false }, prompt: { kind: 'pet', who: 'cat' }, ...o });
+  const G = Game.prototype as unknown as { findPrompt(): { kind: string } | null; interact(): void }, ask = (o?: object) => G.findPrompt.call(make(o))?.kind ?? null, jobs = make().jobs;
+  assert.equal(ask(), 'pet'); assert.equal(ask({ jobs: { ...jobs, nearPost: () => true } }), 'parcel'); assert.equal(ask({ bench: { at: null, near: () => ({}) } }), 'sit'); assert.equal(ask({ jobs: { ...jobs, cast: () => true } }), 'fish'); assert.equal(ask({ ride: { busy: true } }), null); for (const phase of ['boards', 'rides', 'leaves']) assert.equal(ask({ fares: { phase } }), null);
+  const use = (o?: object) => { const g = make(o); G.interact.call(g); return g.motion.emote; }; assert.equal(use(), 'pet'); assert.equal(use({ ui: { screen: 'book' } }), null); assert.equal(use({ life: { pet: () => null } }), null); assert.equal(use({ ride: { busy: true, exit() {} } }), null);
+});
+test('street scenes: everybody has room, nobody walks into them, and the vendor keeps going round', () => {
+  const c = new Collision([...townColliders(), ...parkedColliders()]), all = extraColliders(EXTRAS.length); assert.equal(PARKED.filter(p => Math.hypot(p.x - 7.2, p.z + 78.6) < 0.3).length, 1);
+  EXTRAS.forEach((e, i) => { if (e.does !== 'rest' && e.does !== 'eat' && e.does !== 'sip') assert.equal(inside(c, all[i].x, all[i].z, all[i].r), 0, `${e.does} ${e.x}`); assert.equal(inside(c, e.x, e.z, e.does === 'rest' ? 0 : 0.2) < (e.does === 'rest' ? 1 : 0.01), true, `${e.does} ${e.x}`); for (const s of STOPS) assert.ok(Math.hypot(s.x - e.x, s.z - e.z) > 1); });
+  assert.ok(Math.hypot(BOARD.x - TABLES[0].x, BOARD.z - TABLES[0].z) > 5);
+  c.loose.push(...all); const w = new Crowd(c, 22, TRIPS.map(t => t.id), 11, true); w.populate(22, TRIPS.length); c.loose.push(...w.solids); const v = w.people[0]; let far = 0, been = new Set<number>(), still = 0, most = 0, deep = 0, x = v.x, z = v.z;
+  for (let t = 0; t < 600; t += DT) { w.update(DT, away()); far += Math.hypot(v.x - x, v.z - z); x = v.x; z = v.z; if (v.mode === 'stay') been.add(v.stop); assert.ok(v.mode !== 'sit' && !v.emote); still = v.mx * v.mx + v.mz * v.mz < 0.01 ? still + DT : 0; most = Math.max(most, still); if (t > 30) for (const p of w.people) for (const e of all) deep = Math.max(deep, e.r + p.r - Math.hypot(p.x - e.x, p.z - e.z)); }
+  console.log('vendor', far.toFixed(0), 'm', been.size, 'stops, longest stand', most.toFixed(0), 's, into a scene', deep.toFixed(2)); assert.ok(far > 200 && been.size > 6 && most < 60, `${far} ${been.size} ${most}`); assert.ok(deep < 0.05, `${deep}`);
+});
+test('the cyclo is slow, keeps to the edge, holds nobody up for long, and touches nobody', () => {
+  assert.ok(TRIPS.every(t => (t.child ? !!t.behind : true) && !(t.behind && t.load)));
+  for (const seed of [11, 4, 23]) {
+    const w = new Crowd(col(), 22, TRIPS.map(t => t.id), seed), n = TRIPS.length, km = TRIPS.map(() => 0); w.populate(22, n); const T = w.traffic, k = T.findIndex(m => m.cyclo); let gap = 9, past = 0, was = T.map(() => 0), out = 9;
+    for (let t = 0; t < 600; t += DT) {
+      w.update(DT, away()); T.forEach((m, i) => { km[i] += m.rolled; if (m.lane === T[k].lane && i !== k) { const L = LANES[m.lane].length, d = ((m.s - T[k].s) % L + L) % L; if (was[i] > L - 20 && d < 20) past++; was[i] = d; } });
+      const c = T[k]; out = Math.min(out, onRoad(c.x, c.z)); for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const p = w.solids[22 + a * 4 + i], q = w.solids[22 + b * 4 + j]; if (p.x < 9e4 && q.x < 9e4) gap = Math.min(gap, Math.hypot(p.x - q.x, p.z - q.z) - p.r - q.r); }
+    }
+    console.log('cyclo', km.map(v => v.toFixed(0)).join(), 'past', past, 'gap', gap.toFixed(2), 'edge', out.toFixed(2)); assert.ok(gap > 0.05, `gap ${gap}`); assert.ok(past > 3 && km[k] > 700 && km[k] < 1600 && out > 0.5); km.forEach((v, i) => assert.ok(i === k || v > 1500, km.join()));
   }
 });

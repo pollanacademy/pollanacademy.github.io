@@ -1,7 +1,8 @@
 /** The inside of a home, built from its row in home.ts: plaster over a painted dado, cement tiles, a boarded ceiling, arched windows with shutters. */
 import * as THREE from 'three';
 import { rng } from '../core/noise.ts';
-import { BUILDINGS, KERB } from '../core/town.ts';
+import { heightAt } from '../core/ground.ts';
+import { BUILDINGS, KERB, SEA_Y } from '../core/town.ts';
 import { house } from '../town/house.ts';
 import { Signs } from '../town/signs.ts';
 import { silkLantern } from '../town/bits.ts';
@@ -109,7 +110,7 @@ function sink(k: Kit, f: { x: number; z: number; w: number; d: number; yaw: numb
   k.mat(L.metal, 0xc9cecc, { metal: 0.85, weather: 0, rough: 0.7 }); const bz = 0.02; for (const [a, b, c, e, q] of [[sw, 0.17, sx, bz - sd / 2, 0], [sw, 0.17, sx, bz + sd / 2, Math.PI], [sd, 0.17, sx - sw / 2, bz, Math.PI / 2], [sd, 0.17, sx + sw / 2, bz, -Math.PI / 2]] as const) { k.push(c, y - 0.09, e, q); k.box(a, b, 0.006, 0, 0, 0, { b: 0 }); k.pop(); } k.box(sw, 0.006, sd, sx, y - 0.172, bz, { b: 0 }); k.mat(L.metal, 0x4a4f4e, { metal: 0.7, weather: 0 }).lathe([[0.001, 0], [0.035, 0], [0.035, 0.004], [0.001, 0.005]], 14, sx, y - 0.168, bz);
   k.mat(L.metal, 0xd5d9d6, { metal: 0.9, weather: 0, rough: 0.5 }).lathe([[0.03, 0], [0.028, 0.012], [0.014, 0.02], [0.013, 0.05]], 14, sx, y, -D + 0.08).tube([[sx, y + 0.02, -D + 0.08], [sx, y + 0.24, -D + 0.08], [sx, y + 0.3, -D + 0.12], [sx, y + 0.3, -D + 0.2], [sx, y + 0.25, -D + 0.23]], 0.011, 10); k.box(0.07, 0.012, 0.016, sx + 0.05, y + 0.075, -D + 0.08, { b: 0.004 });
   // doors under it, painted like the shutters
-  k.mat(L.plain, h.look.paint, { weather: 0, vary: 0.04, rough: 0.55 }); const n = 3, dw = (w - 0.06) / n; for (let i = 0; i < n; i++) { const x = -W + 0.03 + (i + 0.5) * dw; k.box(dw - 0.012, y - 0.2, 0.022, x, 0.43, D - 0.05, { b: 0.006, g: 'y' }); for (const s of [-1, 1]) k.box(0.05, y - 0.2, 0.012, x + s * (dw / 2 - 0.032), 0.43, D - 0.037, { b: 0.005 }); for (const s of [-1, 1]) k.box(dw - 0.1, 0.05, 0.012, x, 0.43 + s * ((y - 0.2) / 2 - 0.026), D - 0.037, { b: 0.005 }); k.lean = true; for (let t = 0.14; t < y - 0.22; t += 0.042) k.box(dw - 0.115, 0.007, 0.026, x, t, D - 0.04, { r: [0.7, 0, 0], b: 0 }); k.lean = false; }
+  k.mat(L.plain, h.look.paint, { weather: 0, vary: 0.04, rough: 0.55 }); const n = Math.round(w / 0.5), dw = (w - 0.06) / n; for (let i = 0; i < n; i++) { const x = -W + 0.03 + (i + 0.5) * dw; k.box(dw - 0.012, y - 0.2, 0.022, x, 0.43, D - 0.05, { b: 0.006, g: 'y' }); for (const s of [-1, 1]) k.box(0.05, y - 0.2, 0.012, x + s * (dw / 2 - 0.032), 0.43, D - 0.037, { b: 0.005 }); for (const s of [-1, 1]) k.box(dw - 0.1, 0.05, 0.012, x, 0.43 + s * ((y - 0.2) / 2 - 0.026), D - 0.037, { b: 0.005 }); k.lean = true; for (let t = 0.14; t < y - 0.22; t += 0.042) k.box(dw - 0.115, 0.007, 0.026, x, t, D - 0.04, { r: [0.7, 0, 0], b: 0 }); k.lean = false; }
   k.mat(L.plain, BRASS, { metal: 0.85, weather: 0 }); for (let i = 0; i < n; i++) k.rock(0.011, 0.011, 0.011, -W + 0.03 + (i + (i % 2 ? 0.12 : 0.88)) * dw, 0.62, D - 0.018, { det: 1, rough: 0, sq: 0 });
   // glazed tiles behind, a dish rack, a bottle, a chopping board
   const r = rng(5), t = 0.1; for (let j = 0; j < 6; j++) for (let i = 0; i < Math.round(w / t); i++) { k.mat(L.plain, j === 5 ? h.look.paint : r() < 0.5 ? 0xf4f0e4 : 0xe9e8dc, { weather: 0, vary: 0.02, rough: 0.28 }); k.box(t - 0.003, t - 0.003, 0.01, -W + (i + 0.5) * t, y + 0.055 + j * t, -D + 0.006, { b: 0.003 }); }
@@ -126,7 +127,13 @@ function pendant(k: Kit, h: Home) {
 }
 /** What is seen from the windows: the neighbours across the street, the real ones. */
 function street(k: Kit, h: Home, tier: number) {
-  const b = BUILDINGS.find(q => q.id === h.building)!, no = new Kit(() => 0, 0.4, 1), sg = new Signs(4096), s = b.face === 's' ? 1 : -1; k.far = k.lean = true; k.push(-b.x, -h.floor - KERB, -b.z);
+  const b = BUILDINGS.find(q => q.id === h.building)!, no = new Kit(() => 0, 0.4, 1), sg = new Signs(4096), s = b.face === 's' ? 1 : -1; k.far = k.lean = true; k.push(-b.x, -h.floor - KERB, -b.z - (s < 0 ? h.d : 0));
+  if (b.zone === 'front') { // the town hangs outside (Homes.look), all but its sand
+    const X = 34, Z = 14, x0 = b.x - 85, w = 170, z0 = -143.5, d = 32, q = k.n; k.mat(L.sand, 0xffffff, { weather: 0, vary: 0 });
+    for (let j = 0; j <= Z; j++) for (let i = 0; i <= X; i++) { const x = x0 + (w * i) / X, z = z0 - (d * j) / Z, y = heightAt(x, z), wet = Math.min(1, Math.max(0, (y - SEA_Y - 0.08) / 0.3)); k.v(x, y, z, 0, 1, 0, x, z, 0.62 + 0.38 * wet); }
+    for (let j = 0; j < Z; j++) for (let i = 0; i < X; i++) { const a = q + j * (X + 1) + i; k.quad(a, a + X + 1, a + X + 2, a + 1); }
+    k.pop(); return;
+  }
   for (const o of BUILDINGS) { const dz = (o.z - b.z) * s; if (dz < 3 || dz > 26 || Math.abs(o.x - b.x) > (tier ? 15 : 10)) continue; house({ k, f: no, gl: no, pl: new Plants(() => 0, 0.01, 1), sg }, o); }
   k.mat(L.setts, 0xcfc4b0, { weather: 0 }); k.push(b.x, KERB, b.z + s * 4); k.quad(k.v(-22, 0, 4 * s, 0, 1, 0, 0, 0), k.v(22, 0, 4 * s, 0, 1, 0, 44, 0), k.v(22, 0, -4 * s, 0, 1, 0, 44, 8), k.v(-22, 0, -4 * s, 0, 1, 0, 0, 8)); k.pop();
   if (b.zone === 'west') for (let i = 0; i < 5; i++) { const x = b.x - 6 + i * 3.1, z = b.z + 2.6 + (i % 2) * 2; silkLantern(k, x, 4.9 + (i % 3) * 0.25, z, 0.24, [0xd9402f, 0xf0b63a, 0xe0723a, 0x3f9a78, 0xd0496a][i], 0.5, 6.4); }

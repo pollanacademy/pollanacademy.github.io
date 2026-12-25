@@ -1,5 +1,5 @@
 /** Which vehicle sounds like what. */
-import { VEHICLES } from '../vehicles/garage.ts';
+import { groupOf, VEHICLES } from '../vehicles/garage.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import type { MotorId } from './motor.ts';
 
@@ -42,7 +42,7 @@ const VOICES: Record<string, Voice> = {
 };
 export const VOICED = Object.keys(VOICES);
 /** Anything new sounds like an ordinary one of its kind until it gets a voice. */
-export const voiceOf = (id: VehicleId): Voice => Object.hasOwn(VOICES, id) ? VOICES[id] : VEHICLES[id]?.kind === 'car' ? car : bike;
+export const voiceOf = (id: VehicleId): Voice => Object.hasOwn(VOICES, id) ? VOICES[id] : !VEHICLES[id] ? bike : groupOf(id) === 'bicycle' ? VOICES.bicycle : VEHICLES[id].kind === 'car' ? car : bike;
 /** Clicks of the hub in a minute of cranks, for each m/s: 28 inch wheel, 18 teeth. */
 export const HUB = 120 * 18 / 2.1;
 

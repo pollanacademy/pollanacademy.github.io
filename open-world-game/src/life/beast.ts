@@ -98,7 +98,7 @@ export const POSES: Record<Kind, Record<Act, Pose>> = {
   dog: {
     stand: pose({ up: 0.95, curl: 0.62 }), walk: pose({ y: 0.97, neck: -0.16, up: 0.9, curl: 0.6 }), run: pose({ y: 0.95, neck: -0.42, up: 0.25, curl: 0.12, ears: -0.6 }),
     sit: pose({ y: 0.36, pitch: 0.8, spine: -0.15, chest: 0, neck: -0.24, up: -0.78, curl: 0.3, wrap: 0.34, front: [0, 0, 0, 0], back: [0.03, 0, -0.1, 1.0] }),
-    lie: pose({ y: 0.32, pitch: 0.05, neck: 0.1, up: -0.72, curl: 0.24, wrap: 0.35, front: [0, 0.004, -0.2, 0.1], back: [0.045, 0, -0.08, 1.0] }), sleep: pose({ y: 1, roll: 1.53, spine: -0.1, chest: -0.12, neck: -0.45, head: -0.5, up: -0.7, curl: 0.12, lids: 1, feet: [[-0.08, 0.06, -0.1, -0.7], [-0.012, 0.1, -0.03, -0.9], [-0.08, 0.05, -0.02, -0.25], [-0.012, 0.08, -0.09, -0.1]] }),
+    lie: pose({ y: 0.32, pitch: 0.05, neck: 0.1, up: -0.72, curl: 0.24, wrap: 0.35, front: [0, 0.004, -0.29, 0.1], back: [0.045, 0, -0.08, 1.0] }), sleep: pose({ y: 1, roll: 1.53, spine: -0.1, chest: -0.12, neck: -0.45, head: -0.5, up: -0.7, curl: 0.12, lids: 1, feet: [[-0.08, 0.06, -0.1, -0.7], [-0.012, 0.1, -0.03, -0.9], [-0.08, 0.05, -0.02, -0.25], [-0.012, 0.08, -0.09, -0.1]] }),
     stretch: pose({ y: 1, pitch: -0.36, spine: -0.2, chest: 0.1, neck: 0.5, head: 0.12, up: 1.1, curl: 0.5, lids: 0.6, front: [0.006, 0, -0.27, 0.05], back: [0, 0, 0.03, 0] }), groom: pose({ y: 0.36, pitch: 0.86, spine: -0.16, chest: 0.02, up: -0.78, curl: 0.3, wrap: 0.34, back: [0.03, 0, -0.1, 1.0] }),
   },
 };
@@ -136,7 +136,8 @@ export function bones(kind: Kind, p: Pose, s: Stir, world: THREE.Matrix4, out: T
     foot.set(side * (rest.x + F[0] - 0.007 * S * go), rest.y + F[1] + lift * (run ? 0.055 : front ? 0.035 : 0.026) * S, hub.z + (rest.z - R0.z) + F[2] + z); let drop = foot.y - rest.y;
     q1.setFromAxisAngle(X, turn); heel.copy(R2).sub(off.set(side * rest.x, rest.y, rest.z)).applyQuaternion(q1).add(foot);
     const A = a1.copy(R1).sub(R0).length(), C = a2.copy(R2).sub(R1).length(); d1.copy(heel).sub(hub); let L = d1.length(); d1.divideScalar(L); const most = (A + C) * 0.995; if (L > most) { drop -= heel.y; heel.copy(hub).addScaledVector(d1, most); drop += heel.y; L = most; } low = Math.min(low, drop);
-    const ca = clamp((A * A + L * L - C * C) / (2 * A * L), -1, 1); way.set(0, 0, front ? 1 : -1); way.addScaledVector(d1, -way.dot(d1)).normalize(); if (!front && F[0] > 0) way.x += side * F[0] * 8 / S, way.normalize(); knee.copy(hub).addScaledVector(d1, A * ca).addScaledVector(way, A * Math.sqrt(1 - ca * ca));
+    const ca = clamp((A * A + L * L - C * C) / (2 * A * L), -1, 1); way.set(0, 0, front ? 1 : -1); way.addScaledVector(d1, -way.dot(d1)).normalize(); if (!front && F[0] > 0) way.x += side * F[0] * 8 / S, way.normalize(); const bow = A * Math.sqrt(1 - ca * ca), floor = 0.035 * S; knee.copy(hub).addScaledVector(d1, A * ca).addScaledVector(way, bow);
+    for (let n = 0; n < 8 && front && knee.y < floor && Math.abs(p.roll) < 0.5; n++) { way.y += 0.4; way.x += side * 0.12; way.addScaledVector(d1, -way.dot(d1)).normalize(); knee.copy(hub).addScaledVector(d1, A * ca).addScaledVector(way, bow); } // somebody lying down keeps the elbows above the ground
     pos[i].copy(hub); rot[i].setFromUnitVectors(d2.copy(R1).sub(R0).normalize(), off.copy(knee).sub(hub).normalize()); pos[i + 1].copy(knee); rot[i + 1].setFromUnitVectors(d2.copy(R2).sub(R1).normalize(), off.copy(heel).sub(knee).normalize()); pos[i + 2].copy(heel); rot[i + 2].copy(q1);
   }
   lay.identity(); if (Math.abs(p.roll) > 0.001) { const h = b.hips[1], r = Math.sin(Math.min(Math.PI / 2, Math.abs(p.roll))); lay.makeRotationZ(p.roll).multiply(base.makeTranslation(0, -h * r, 0)); lay.premultiply(base.makeTranslation(0, r * 0.045 * S, 0)); }

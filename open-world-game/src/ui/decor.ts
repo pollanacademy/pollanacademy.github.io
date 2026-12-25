@@ -2,7 +2,7 @@ import type { GameApi } from '../core/types.ts';
 import { KINDS, PIECES, ROOM_MAX, countOf, furnishing, homeOf, pieceOf, stored, type Kind, type Piece } from '../home/home.ts';
 import { h, replay, svg } from './dom.ts';
 import { ICON } from './icons.ts';
-import { num } from './strings.ts';
+import { num, vnd, vndShort } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
 
 /** Furnishing a home: the list of furniture at the side, and the room itself in the free part of the window, where pieces are dragged. */
@@ -23,7 +23,7 @@ export class Decorate {
     for (const p of PIECES) { const input = h('input', { type: 'radio', name: 'decor-item', value: p.id, onchange: () => { this.id = p.id; this.told = ''; this.refresh(); } }), note = h('span', { class: 'lot-tagline' }), art = h('span', { class: 'decor-art' }); this.cards[p.id] = { input, note, art, label: h('label', { class: 'lot-car' }, input, h('span', { class: 'lot-card' }, art, h('span', {}, h('b', {}, p[lang]), note))) }; }
     this.list.setAttribute('aria-label', x.title); this.main = h('button', { class: 'buy lot-main', type: 'button', onclick: () => this.act() }); this.body = h('div', { class: 'lot-body' }, seg, this.list);
     this.el = h('section', { class: 'screen lot decor', hidden: true }, this.stage, h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'decor-h' },
-      h('header', {}, h('h2', { id: 'decor-h' }, x.title), h('span', { class: 'shop-purse' }, svg(ICON.coin, 'ico coin'), this.purse), h('button', { class: 'x', type: 'button', 'aria-label': t.close, onclick: () => api.resume() }, svg(ICON.close))),
+      h('header', {}, h('h2', { id: 'decor-h' }, x.title), h('span', { class: 'shop-purse' }, this.purse), h('button', { class: 'x', type: 'button', 'aria-label': t.close, onclick: () => api.resume() }, svg(ICON.close))),
       this.body, h('footer', {}, this.note, h('div', { class: 'lot-go' }, this.main))));
   }
   /** One finger moves a piece or turns the room, two bring it closer, and so does the wheel. */
@@ -43,11 +43,11 @@ export class Decorate {
 
   refresh(force = false): void {
     const { api, t, lang } = this, x = t.decor, d = api.decor, s = api.state, sel = d?.selected ?? null, money = Math.floor(s.money), key = `${money}|${this.id}|${this.told}|${sel?.id}${sel?.x}${sel?.z}|${d?.fit}|${d?.turns}|${JSON.stringify(s.home.store)}|${s.home.pieces.length}`; if (!force && key === this.key) return; this.key = key;
-    this.purse.textContent = num(lang, money);
-    for (const p of PIECES) if (p.kind === this.kind) { const c = this.cards[p.id], n = stored(s.home, p.id), all = countOf(s.home, p.id); c.note.classList.toggle('mine', n > 0); c.note.replaceChildren(...(n ? [x.inStore(n)] : [svg(ICON.coin, 'ico coin'), num(lang, p.price), all ? h('span', { class: 'decor-own' }, x.have(all)) : ''])); }
+    this.purse.textContent = vnd(lang, money);
+    for (const p of PIECES) if (p.kind === this.kind) { const c = this.cards[p.id], n = stored(s.home, p.id), all = countOf(s.home, p.id); c.note.classList.toggle('mine', n > 0); c.note.replaceChildren(...(n ? [x.inStore(n)] : [vndShort(lang, p.price), all ? h('span', { class: 'decor-own' }, x.have(all)) : ''])); }
     this.hint.hidden = !!sel; this.hint.textContent = s.home.pieces.some(q => q.home === api.indoors()) ? x.hint : x.empty; this.bar.hidden = !sel; if (sel) { this.held.textContent = pieceOf(sel.id)![lang]; for (const b of this.spin) b.hidden = !d!.turns; }
-    const p = this.piece, own = stored(s.home, p.id), can = own > 0 || s.money >= p.price; this.main.className = `buy lot-main${can ? ' can' : ''}`; this.main.setAttribute('aria-disabled', String(!can)); this.main.replaceChildren(...(own ? [x.put] : [x.buy, svg(ICON.coin, 'ico coin'), num(lang, p.price)]));
-    const bad = d && d.fit !== 'ok' ? x.no[d.fit] : ''; this.note.textContent = bad || this.told || (can ? x.about[p.on] : `${t.missing(num(lang, Math.max(1, Math.ceil(p.price - s.money))))}. ${t.lot.earn}`); this.note.classList.toggle('warn', !!bad || !can);
+    const p = this.piece, own = stored(s.home, p.id), can = own > 0 || s.money >= p.price; this.main.className = `buy lot-main${can ? ' can' : ''}`; this.main.setAttribute('aria-disabled', String(!can)); this.main.replaceChildren(...(own ? [x.put] : [x.buy, h('span', { class: 'sum' }, vnd(lang, p.price))]));
+    const bad = d && d.fit !== 'ok' ? x.no[d.fit] : ''; this.note.textContent = bad || this.told || (can ? x.about[p.on] : `${t.missing(vnd(lang, Math.max(1, Math.ceil(p.price - s.money))))}. ${t.lot.earn}`); this.note.classList.toggle('warn', !!bad || !can);
   }
   private act(): void {
     if (performance.now() - this.fresh < 450) return; const { api, lang } = this, x = this.t.decor, d = api.decor, p = this.piece, home = api.indoors(); if (!d || !home) return; const got = stored(api.state.home, p.id) > 0;

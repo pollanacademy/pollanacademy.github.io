@@ -10,36 +10,36 @@ export interface Rack { slot: Slot; vi: string; en: string; /** the field of the
 /** `owned` holds what was bought, as 'slot:id', and colours had for stamps, as 'slot:id:colour'; free things are never listed. */
 export interface WardrobeState { owned: string[]; look: Required<Look> }
 
-const c = (vi: string, en: string, hex: number): Swatch => ({ vi, en, hex }), i = (id: string, vi: string, en: string, price: number, colours: Swatch[], trims?: Swatch[]): Item => ({ id, vi, en, price: price * 3, colours, trims });
+const c = (vi: string, en: string, hex: number): Swatch => ({ vi, en, hex }), i = (id: string, vi: string, en: string, price: number, colours: Swatch[], trims?: Swatch[]): Item => ({ id, vi, en, price, colours, trims });
 const CREAM = c('Trắng kem', 'Cream', 0xe9e4d8), WHITE = c('Trắng', 'White', 0xf1efe9), INK = c('Đen than', 'Charcoal', 0x2b2d31), NAVY = c('Xanh đậm', 'Navy', 0x2c3a52), SEA = c('Xanh biển', 'Sea blue', 0x3d6f8f), SKY = c('Xanh trời', 'Sky blue', 0xa9c6d6), MOSS = c('Xanh rêu', 'Moss', 0x5b6b4a), LEAF = c('Xanh lá', 'Leaf green', 0x4f8a62), BRICK = c('Đỏ gạch', 'Brick red', 0xb8483a), SUN = c('Vàng nắng', 'Sun yellow', 0xe0a33a), ROSE = c('Hồng đất', 'Dusty rose', 0xc98a94), PLUM = c('Tím mận', 'Plum', 0x6f4a68), SAND = c('Vàng cát', 'Sand', 0xc3a67c), TAN = c('Nâu da bò', 'Tan leather', 0x9a6238), BROWN = c('Nâu gỗ', 'Wood brown', 0x5f4030), GOLD = c('Vàng ánh kim', 'Gold', 0xd9a441), JADE = c('Xanh ngọc', 'Jade', 0x2f7f78), TEAK = c('Đồi mồi', 'Tortoiseshell', 0x5a3a24);
 export const HAIR_COLOURS: Swatch[] = [c('Đen', 'Black', 0x1d1613), c('Đen tuyền', 'Jet black', 0x120f0e), c('Nâu đen', 'Dark brown', 0x2b1d15), c('Nâu hạt dẻ', 'Chestnut', 0x4a2c1a), c('Nâu mật ong', 'Honey brown', 0x7a4d28), c('Muối tiêu', 'Salt and pepper', 0x8d8983)];
 export const SKINS: Swatch[] = [c('Sáng', 'Light', 0xe8bd98), c('Sáng ấm', 'Light warm', 0xdcab82), c('Mật ong', 'Honey', 0xd9a47c), c('Rám nắng', 'Sun-tanned', 0xc98f66), c('Bánh mật', 'Bronze', 0xb67c55), c('Nâu', 'Brown', 0x8f5d3f)];
 export const BUILDS: { id: Look['build']; vi: string; en: string }[] = [{ id: 'a', vi: 'Dáng vai rộng', en: 'Broad shoulders' }, { id: 'b', vi: 'Dáng mảnh', en: 'Slender' }];
 
 /**
- * Prices follow what the town pays, about 120 to 180 coins a minute (see vehicles/garage.ts): a cap is two minutes, an ao dai over half an hour, a little less than the scooter.
+ * Prices as in a shop here, in units of 500 ₫: a cap 200.000, a polo shirt 350.000, leather boots 1,6 million, an ao dai 1,5. The starting clothes are free.
  * The first item of each rack is what the player starts in.
  */
 export const RACKS: Rack[] = [
   { slot: 'hair', vi: 'Kiểu tóc', en: 'Hair', tint: 'hairColor', items: [
     i('short', 'Tóc ngắn', 'Short crop', 0, HAIR_COLOURS), i('bob', 'Tóc bob', 'Bob', 0, HAIR_COLOURS), i('long', 'Tóc dài', 'Long', 0, HAIR_COLOURS), i('curly', 'Tóc xoăn', 'Curly', 0, HAIR_COLOURS),
-    i('bun', 'Búi tóc', 'Bun', 150, HAIR_COLOURS), i('ponytail', 'Đuôi ngựa thấp', 'Low ponytail', 150, HAIR_COLOURS), i('curtain', 'Mái rẽ giữa', 'Curtain fringe', 300, HAIR_COLOURS), i('braid', 'Tóc tết', 'Braid', 300, HAIR_COLOURS),
+    i('bun', 'Búi tóc', 'Bun', 300, HAIR_COLOURS), i('ponytail', 'Đuôi ngựa thấp', 'Low ponytail', 300, HAIR_COLOURS), i('curtain', 'Mái rẽ giữa', 'Curtain fringe', 500, HAIR_COLOURS), i('braid', 'Tóc tết', 'Braid', 500, HAIR_COLOURS),
   ] },
   { slot: 'top', vi: 'Áo', en: 'Tops', tint: 'topColor', items: [
     i('tee', 'Áo thun', 'T-shirt', 0, [CREAM, INK, BRICK, SEA, SUN, LEAF, ROSE, SKY]), i('shirt', 'Áo sơ mi', 'Shirt', 0, [WHITE, SKY, NAVY, SAND, ROSE, MOSS]),
-    i('polo', 'Áo polo', 'Polo shirt', 450, [NAVY, WHITE, JADE, BRICK, SUN, INK], [CREAM, NAVY, GOLD]), i('hoodie', 'Áo hoodie', 'Hoodie', 800, [MOSS, INK, SAND, PLUM, SEA, CREAM]),
+    i('polo', 'Áo polo', 'Polo shirt', 700, [NAVY, WHITE, JADE, BRICK, SUN, INK], [CREAM, NAVY, GOLD]), i('hoodie', 'Áo hoodie', 'Hoodie', 1000, [MOSS, INK, SAND, PLUM, SEA, CREAM]),
     i('linen', 'Sơ mi linen xắn tay', 'Linen shirt, sleeves rolled', 1200, [c('Trắng ngà', 'Ivory', 0xece3cf), c('Xanh xô thơm', 'Sage', 0xb3c0a8), c('Xanh sương', 'Mist blue', 0x9fb4c0), c('Đất nung', 'Terracotta', 0xb9714f)]),
-    i('jersey', 'Áo bóng đá', 'Football jersey', 1600, [BRICK, SEA, SUN, LEAF, WHITE, PLUM], [WHITE, INK, SUN, NAVY]),
-    i('aodai', 'Áo dài', 'Áo dài', 5200, [c('Trắng ngà', 'Ivory', 0xf1ebdf), c('Đỏ son', 'Lacquer red', 0xb02a34), c('Xanh thiên thanh', 'Celeste', 0x9fc4d4), JADE, c('Hồng sen', 'Lotus pink', 0xe0a9b6), c('Tím Huế', 'Huế violet', 0x6c4a8c)], [GOLD, c('Trắng ngà', 'Ivory', 0xf0ead8), c('Hồng sen', 'Lotus pink', 0xd9788f), JADE]),
+    i('jersey', 'Áo bóng đá', 'Football jersey', 900, [BRICK, SEA, SUN, LEAF, WHITE, PLUM], [WHITE, INK, SUN, NAVY]),
+    i('aodai', 'Áo dài', 'Áo dài', 3000, [c('Trắng ngà', 'Ivory', 0xf1ebdf), c('Đỏ son', 'Lacquer red', 0xb02a34), c('Xanh thiên thanh', 'Celeste', 0x9fc4d4), JADE, c('Hồng sen', 'Lotus pink', 0xe0a9b6), c('Tím Huế', 'Huế violet', 0x6c4a8c)], [GOLD, c('Trắng ngà', 'Ivory', 0xf0ead8), c('Hồng sen', 'Lotus pink', 0xd9788f), JADE]),
   ] },
   { slot: 'bottom', vi: 'Quần và váy', en: 'Trousers and skirts', tint: 'bottomColor', items: [
     i('jeans', 'Quần jean', 'Jeans', 0, [c('Chàm xám', 'Grey indigo', 0x42464e), c('Chàm đậm', 'Dark indigo', 0x2b313d), c('Xanh bạc', 'Faded blue', 0x66717e), c('Đen', 'Black', 0x26282c)]), i('shorts', 'Quần short', 'Shorts', 0, [SAND, NAVY, MOSS, INK, BRICK]),
-    i('skirt', 'Chân váy', 'Skirt', 250, [NAVY, ROSE, SAND, MOSS, BRICK, CREAM]), i('chinos', 'Quần kaki', 'Chinos', 500, [SAND, NAVY, MOSS, BROWN, INK]), i('wide', 'Quần linen ống rộng', 'Wide linen trousers', 900, [c('Trắng ngà', 'Ivory', 0xf0ebe0), c('Cát nhạt', 'Pale sand', 0xd2bf9f), INK, MOSS, c('Đất nung', 'Terracotta', 0xa8644a)]),
+    i('skirt', 'Chân váy', 'Skirt', 600, [NAVY, ROSE, SAND, MOSS, BRICK, CREAM]), i('chinos', 'Quần kaki', 'Chinos', 900, [SAND, NAVY, MOSS, BROWN, INK]), i('wide', 'Quần linen ống rộng', 'Wide linen trousers', 1100, [c('Trắng ngà', 'Ivory', 0xf0ebe0), c('Cát nhạt', 'Pale sand', 0xd2bf9f), INK, MOSS, c('Đất nung', 'Terracotta', 0xa8644a)]),
   ] },
-  { slot: 'shoes', vi: 'Giày dép', en: 'Shoes', tint: 'shoeColor', items: [i('sneakers', 'Giày thể thao', 'Sneakers', 0, [WHITE, INK, BRICK, SEA, SUN]), i('sandals', 'Xăng đan', 'Sandals', 0, [BROWN, INK, TAN, CREAM]), i('boots', 'Giày bốt da', 'Leather boots', 2800, [TAN, BROWN, INK, c('Da lộn cát', 'Sand suede', 0xb89467)])] },
-  { slot: 'hat', vi: 'Mũ nón', en: 'Hats', tint: 'hatColor', items: [i('none', 'Không đội', 'No hat', 0, []), i('nonla', 'Nón lá', 'Nón lá', 200, [c('Lá tự nhiên', 'Palm leaf', 0xd8c08c)]), i('cap', 'Mũ lưỡi trai', 'Cap', 300, [NAVY, BRICK, CREAM, INK, MOSS, SUN]), i('bucket', 'Mũ tai bèo', 'Bucket hat', 450, [SAND, MOSS, INK, CREAM, SEA])] },
-  { slot: 'glasses', vi: 'Kính', en: 'Glasses', tint: 'glassesColor', items: [i('none', 'Không đeo', 'No glasses', 0, []), i('round', 'Kính gọng tròn', 'Round glasses', 350, [GOLD, c('Đen', 'Black', 0x1b1a1a), TEAK]), i('square', 'Kính gọng vuông', 'Square glasses', 350, [c('Đen', 'Black', 0x1b1a1a), TEAK, NAVY]), i('sun', 'Kính mát', 'Sunglasses', 1500, [c('Đen', 'Black', 0x1b1a1a), TEAK, CREAM])] },
-  { slot: 'bag', vi: 'Ba lô', en: 'Bags', tint: 'bagColor', items: [i('none', 'Không đeo', 'No bag', 0, []), i('backpack', 'Ba lô nhỏ', 'Small backpack', 1800, [MOSS, NAVY, TAN, INK, SUN])] },
+  { slot: 'shoes', vi: 'Giày dép', en: 'Shoes', tint: 'shoeColor', items: [i('sneakers', 'Giày thể thao', 'Sneakers', 0, [WHITE, INK, BRICK, SEA, SUN]), i('sandals', 'Xăng đan', 'Sandals', 0, [BROWN, INK, TAN, CREAM]), i('boots', 'Giày bốt da', 'Leather boots', 3200, [TAN, BROWN, INK, c('Da lộn cát', 'Sand suede', 0xb89467)])] },
+  { slot: 'hat', vi: 'Mũ nón', en: 'Hats', tint: 'hatColor', items: [i('none', 'Không đội', 'No hat', 0, []), i('nonla', 'Nón lá', 'Nón lá', 120, [c('Lá tự nhiên', 'Palm leaf', 0xd8c08c)]), i('cap', 'Mũ lưỡi trai', 'Cap', 400, [NAVY, BRICK, CREAM, INK, MOSS, SUN]), i('bucket', 'Mũ tai bèo', 'Bucket hat', 440, [SAND, MOSS, INK, CREAM, SEA])] },
+  { slot: 'glasses', vi: 'Kính', en: 'Glasses', tint: 'glassesColor', items: [i('none', 'Không đeo', 'No glasses', 0, []), i('round', 'Kính gọng tròn', 'Round glasses', 700, [GOLD, c('Đen', 'Black', 0x1b1a1a), TEAK]), i('square', 'Kính gọng vuông', 'Square glasses', 700, [c('Đen', 'Black', 0x1b1a1a), TEAK, NAVY]), i('sun', 'Kính mát', 'Sunglasses', 1800, [c('Đen', 'Black', 0x1b1a1a), TEAK, CREAM])] },
+  { slot: 'bag', vi: 'Ba lô', en: 'Bags', tint: 'bagColor', items: [i('none', 'Không đeo', 'No bag', 0, []), i('backpack', 'Ba lô nhỏ', 'Small backpack', 1300, [MOSS, NAVY, TAN, INK, SUN])] },
 ];
 const RACK = Object.fromEntries(RACKS.map(r => [r.slot, r])) as Record<Slot, Rack>;
 

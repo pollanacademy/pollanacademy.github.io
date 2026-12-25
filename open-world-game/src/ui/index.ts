@@ -1,5 +1,6 @@
 import type { Paid } from '../core/fares.ts';
 import { waiting } from '../core/book.ts';
+import { titleNow, type Feat } from '../core/feats.ts';
 import { goalOf, type Mission } from '../core/missions.ts';
 import type { Job } from '../core/levels.ts';
 import type { Emote } from '../people/types.ts';
@@ -21,11 +22,12 @@ import { Closet } from './closet.ts';
 import { Decorate } from './decor.ts';
 import { kmh, Lot } from './lot.ts';
 import { Shop } from './shop.ts';
-import { STRINGS, num, saveSiteLang, siteLang } from './strings.ts';
+import { STRINGS, num, vnd, goalText, saveSiteLang, siteLang } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
 
 type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor' | 'book';
-const EMOTES: Emote[] = ['wave', 'bow', 'cheer', 'dance', 'think', 'phone'];
+type Gesture = Exclude<Emote, 'pet' | 'exercise' | 'sip' | 'move'>;
+const EMOTES: Gesture[] = ['wave', 'bow', 'cheer', 'dance', 'think', 'phone'];
 /** A panel at the side with something live beside it. */
 const isLot = (s: UiScreen): s is 'dealer' | 'garage' | 'closet' | 'decor' => s === 'dealer' || s === 'garage' || s === 'closet' || s === 'decor';
 type HintId = 'move' | 'look' | 'cut' | 'sprint' | 'jump' | 'view' | 'stop' | 'emote' | 'closet' | 'book';
@@ -106,13 +108,13 @@ export class Ui implements UiModule {
     const guideDone = h('p', { class: 'guide-done' }, t.stepDone);
     const guide = h('div', { class: 'guide', hidden: true }, h('h2', {}, t.steps), h('ol', {}, ...steps), guideDone);
 
-    const todoHead = h('h2', {}, t.todo), todoSub = h('p', { class: 'todo-sub' });
+    const todoHead = h('h2', {}, t.todo), todoSub = h('p', { class: 'todo-sub' }), rank = h('p', { class: 'todo-rank', hidden: true });
     const todoRows = [0, 1, 2].map(() => { const go = h('span', { class: 'go-arrow', html: ICON.up }), label = h('b'), far = h('span', { class: 'far' }), li = h('li', {}, go, label, far); return { li, go, label, far }; });
-    const todo = h('div', { class: 'guide todo', hidden: true }, todoHead, todoSub, h('ul', {}, ...todoRows.map(r => r.li)));
+    const todo = h('div', { class: 'guide todo', hidden: true }, todoHead, todoSub, rank, h('ul', {}, ...todoRows.map(r => r.li)));
 
     const money = h('span', { class: 'n' });
     const floats = h('div', { class: 'floats', 'aria-hidden': 'true' });
-    const purse = h('div', { class: 'patch purse', role: 'group', 'aria-label': t.money }, svg(ICON.coin, 'ico coin'), money);
+    const purse = h('div', { class: 'patch purse', role: 'group', 'aria-label': t.money }, money);
     const pause = h('button', { class: 'patch hud-pause', type: 'button', 'aria-label': t.pause, onclick: () => dispatchEvent(new CustomEvent('catco:pause')) }, svg(ICON.pause));
 
     const bagN = h('span', { class: 'bag-n' }), bagCap = h('span', { class: 'bag-cap' }), bagNote = h('span', { class: 'bag-note' });
@@ -157,7 +159,7 @@ export class Ui implements UiModule {
 
     const banner = h('div', { class: 'banner', hidden: true });
     const live = h('div', { class: 'sr', role: 'status', 'aria-live': 'polite' });
-    return { hud, todo, todoHead, todoSub, todoRows, area, areaName, areaPct, areaBar, areaSub, bar, guide, steps, guideDone, money, purse, floats, bag, bagN, bagCap, bagNote, bagBar, sack, prompt, pTitle, pSub, pPrice, hints, look, banner, live, drive, kph, gear, leaveTxt, wheel, emotes, book, bookN };
+    return { hud, todo, todoHead, todoSub, rank, todoRows, area, areaName, areaPct, areaBar, areaSub, bar, guide, steps, guideDone, money, purse, floats, bag, bagN, bagCap, bagNote, bagBar, sack, prompt, pTitle, pSub, pPrice, hints, look, banner, live, drive, kph, gear, leaveTxt, wheel, emotes, book, bookN };
   }
 
   private wordmark(tag: 'h1' | 'div'): HTMLElement {
@@ -172,7 +174,7 @@ export class Ui implements UiModule {
         h('div', { class: 'go' },
           h('button', { class: 'btn big', type: 'button', id: 'go-town', 'data-first': true, onclick: () => api.enter('town') }, t.goTown),
           GARDEN && h('button', { class: 'btn big quiet', type: 'button', id: 'go-garden', onclick: () => api.enter('garden') }, t.goGarden)),
-        api.hasSave && h('p', { class: 'saved' }, t.saved(num(this.lang, Math.floor(api.state.money)), api.state.town.stars.length, STARS.length)),
+        api.hasSave && h('p', { class: 'saved' }, t.saved(vnd(this.lang, Math.floor(api.state.money)), api.state.town.stars.length, STARS.length)),
         h('div', { class: 'title-links' },
           h('button', { class: 'link', type: 'button', id: 'title-settings', onclick: () => this.openSettings('title') }, t.settings),
           this.langSwitch('title'),
@@ -201,7 +203,7 @@ export class Ui implements UiModule {
         h('p', { class: 'fine' }, t.pauseNote)));
   }
   private shopScreen(): HTMLElement {
-    const purse = h('span', { class: 'shop-purse' }, svg(ICON.coin, 'ico coin'), h('b'));
+    const purse = h('span', { class: 'shop-purse' }, h('b'));
     return this.dialog('shop', 'shop-h', this.t.shop, () => this.api.resume(), this.t.close, purse, this.shop.body);
   }
   private settingsScreen(): HTMLElement {
@@ -330,7 +332,7 @@ export class Ui implements UiModule {
   /** The row of gestures. On a keyboard the numbers work at any time; the row only says which is which. */
   private tray(on = this.el.emotes.hidden): void { this.el.emotes.hidden = !on; this.trayLeft = on ? 9 : 0; }
   private trayLeft = 0; private bookIn = 0;
-  private emote(id: Emote): void { this.api.emote(id); this.tray(false); }
+  private emote(id: Gesture): void { this.api.emote(id); this.tray(false); }
   private used(id: HintId): void {
     if (this.hintsUsed.has(id)) return;
     this.hintsUsed.add(id);
@@ -371,7 +373,7 @@ export class Ui implements UiModule {
     if (this.moneyShown < 0 || reducedMotion() || Math.abs(target - this.moneyShown) < 1) this.moneyShown = target;
     else this.moneyShown += (target - this.moneyShown) * (1 - Math.exp(-dt * 7));
     const shown = Math.round(this.moneyShown);
-    if (this.changed('money', shown)) el.money.textContent = num(lang, shown);
+    if (this.changed('money', shown)) el.money.textContent = vnd(lang, shown);
 
     const cap = s.capacity, bag = Math.min(cap, Math.floor(s.bag + 1e-6)), f = cap > 0 ? Math.min(1, s.bag / cap) : 0;
     const level = f >= 0.995 ? 'full' : f >= 0.85 ? 'near' : 'ok';
@@ -409,7 +411,7 @@ export class Ui implements UiModule {
 
   private paintPurse(): void {
     const v = Math.floor(this.api.state.money);
-    if (this.changed('purse', v)) this.modals.shop.querySelector('.shop-purse b')!.textContent = num(this.lang, v);
+    if (this.changed('purse', v)) this.modals.shop.querySelector('.shop-purse b')!.textContent = vnd(this.lang, v);
   }
 
   /** A house by its sign, or by number when it is somebody's home. */
@@ -419,8 +421,9 @@ export class Ui implements UiModule {
     if (this.changed('todo', !!v)) el.todo.hidden = !v;
     if (!v) return;
     if (this.changed('todoH', v.fare ? 1000 + v.fare.to : v.carry?.to ?? -1)) { el.todoHead.textContent = v.fare ? t.taxi.to(this.house(v.fare.to)) : v.carry ? t.deliverTo(this.house(v.carry.to)) : t.todo; replay(el.todo, 'swap'); }
-    const w = v.fare ?? v.carry, sub = w ? t.payTip(num(lang, w.pay), num(lang, w.tip)) : t.levels.you(v.level);
+    const w = v.fare ?? v.carry, sub = w ? t.payTip(vnd(lang, w.pay), vnd(lang, w.tip)) : t.levels.you(v.level);
     if (this.changed('todoS', sub)) { el.todoSub.textContent = sub; el.todoSub.hidden = !sub; }
+    const me = w ? null : titleNow(this.api.state); if (this.changed('rank', me)) { el.rank.textContent = me ? t.book.titles[me] : ''; el.rank.hidden = !me; }
     el.todoRows.forEach((r, i) => {
       const w = v.rows[i], id = w?.id ?? '', near = !!w && (w.id !== 'stars' || w.dist < 25);
       if (this.changed(`tl${i}`, `${id}${v.stars}`)) { r.li.hidden = !w; if (w) r.label.textContent = t.todoRow[w.id] + (w.id === 'stars' ? ` ${v.stars}/${STARS.length}` : ''); r.li.classList.toggle('main', i === 0); }
@@ -458,16 +461,17 @@ export class Ui implements UiModule {
       sub = off ? t.sellEmptySub : t.sellSub(num(lang, bag));
       if (!off) price = worth;
     } else if (p.kind === 'ride') { title = t.ride[VEHICLES[p.id].kind]; sub = VEHICLES[p.id].name; }
-    else if (p.kind === 'sit' || p.kind === 'rise') { title = t.bench[p.kind]; sub = t.bench[p.kind === 'sit' ? 'sitSub' : 'riseSub']; }
+    else if (p.kind === 'sit' || p.kind === 'rise') { title = t.bench[p.kind]; sub = t.bench[p.kind === 'rise' ? 'riseSub' : p.home ? 'sitHome' : 'sitSub']; }
+    else if (p.kind === 'pet') { title = t.pet[p.who]; sub = t.pet.sub; }
     else if (p.kind === 'dealer') { title = t.openDealer; sub = t.openDealerSub; } else if (p.kind === 'garage') { title = t.openGarage; sub = t.openGarageSub; }
     else if (p.kind === 'shop') { title = t.openShop; sub = t.openShopSub; }
     else if (p.kind === 'home') { title = p.owned ? t.goHome : t.seeHome; sub = homeOf(p.id)![lang]; if (!p.owned) price = p.price; }
     else if (p.kind === 'leaveHome') { title = t.leaveHome; sub = t.leaveHomeSub; } else if (p.kind === 'closet') { title = t.closet.title; sub = t.closetSub; } else if (p.kind === 'decorate') { title = t.decorate; sub = t.decorateSub; }
-    else if (p.kind === 'buyHome') { off = !p.canAfford; price = p.price; title = p.sure ? t.buyHomeSure : t.buyHome; sub = p.need ? t.levels.need(p.need, p.level) : off ? t.missing(num(lang, Math.max(1, Math.ceil(p.price - s.money)))) : p.sure ? t.buyHomeSureSub : homeOf(p.id)![lang]; }
+    else if (p.kind === 'buyHome') { off = !p.canAfford; price = p.price; title = p.sure ? t.buyHomeSure : t.buyHome; sub = p.need ? t.levels.need(p.need, p.level) : off ? t.missing(vnd(lang, Math.max(1, Math.ceil(p.price - s.money)))) : p.sure ? t.buyHomeSureSub : homeOf(p.id)![lang]; }
     else if (p.kind === 'gate') {
       off = !p.canAfford; price = p.price;
       title = t.gate(t.areas[p.area]);
-      sub = p.canAfford ? t.gateYes : t.missing(num(lang, Math.max(1, Math.ceil(p.price - s.money))));
+      sub = p.canAfford ? t.gateYes : t.missing(vnd(lang, Math.max(1, Math.ceil(p.price - s.money))));
     } else if (p.kind === 'parcel') { title = t.parcel; sub = t.parcelSub; }
     else if (p.kind === 'door') { title = t.handOver; sub = this.house(p.to); price = p.pay + p.tip; }
     else if (p.kind === 'fish') [title, sub] = p.phase === 'bite' ? [t.bite, t.biteSub] : p.phase === 'wait' ? [t.waiting, t.waitingSub] : [t.cast, t.castSub];
@@ -477,7 +481,7 @@ export class Ui implements UiModule {
     el.prompt.classList.toggle('off', off); el.prompt.classList.toggle('bite', p.kind === 'fish' && p.phase === 'bite'); el.prompt.classList.toggle('calm', p.kind === 'fish' && p.phase === 'wait');
     el.prompt.classList.toggle('nokey', p.kind === 'sell' && off);
     el.prompt.setAttribute('aria-disabled', String(off));
-    if (price >= 0) el.pPrice.replaceChildren(p.kind === 'sell' || p.kind === 'door' ? '+' : '', svg(ICON.coin, 'ico coin'), num(lang, price));
+    if (price >= 0) el.pPrice.replaceChildren(p.kind === 'sell' || p.kind === 'door' ? '+' : '', vnd(lang, price));
     else el.pPrice.replaceChildren();
     if (was !== p.kind) { replay(el.prompt, 'in'); el.live.textContent = `${title}. ${sub}`; }
   }
@@ -534,7 +538,7 @@ export class Ui implements UiModule {
     if (el.hidden) return;
     this.bannerAt = performance.now(); this.bannerTill = this.bannerAt + (b.kind === 'info' ? 1800 : b.kind === 'catch' ? 2600 : 3200);
     el.dataset.kind = b.kind;
-    el.replaceChildren(h('strong', {}, b.title), h('span', {}, b.sub, b.coins !== undefined && h('b', {}, ' +', svg(ICON.coin, 'ico coin'), num(this.lang, b.coins))));
+    el.replaceChildren(h('strong', {}, b.title), h('span', {}, b.sub, b.coins !== undefined && h('b', {}, ' +', vnd(this.lang, b.coins))));
     replay(el, 'in');
     this.el.live.textContent = `${b.title}. ${b.sub}${b.coins !== undefined ? ` ${num(this.lang, b.coins)} ${this.t.coins}` : ''}`;
   }
@@ -547,21 +551,23 @@ export class Ui implements UiModule {
   }
 
   sold(units: number, money: number): void {
-    const f = h('span', {}, '+', num(this.lang, Math.round(money)));
+    const f = h('span', {}, '+', vnd(this.lang, Math.round(money)));
     this.el.floats.append(f);
     setTimeout(() => f.remove(), 1700);
     replay(this.el.purse, 'glint');
     if (this.banners[0]?.kind === 'full') this.bannerTill = 0;
-    this.el.live.textContent = this.t.soldMsg(num(this.lang, Math.round(units)), num(this.lang, Math.round(money)));
+    this.el.live.textContent = this.t.soldMsg(num(this.lang, Math.round(units)), vnd(this.lang, Math.round(money)));
   }
-  private gain(n: number): void { const f = h('span', {}, '+', num(this.lang, n)); this.el.floats.append(f); setTimeout(() => f.remove(), 1700); replay(this.el.purse, 'glint'); }
+  private gain(n: number): void { const f = h('span', {}, '+', vnd(this.lang, n)); this.el.floats.append(f); setTimeout(() => f.remove(), 1700); replay(this.el.purse, 'glint'); }
   /** Town news replaces older town news at once: nobody wants a queue of fish. */
   private news(b: Banner): void { this.banners.length = 0; this.say(b); }
   delivered(to: number, pay: number, tip: number): void { this.gain(pay); this.news({ kind: 'catch', title: this.t.delivered(this.house(to)), sub: tip ? this.t.deliveredTip : this.t.deliveredSub, coins: pay }); }
   /** After the news of the job itself. */
+  firstRide(where: 'square' | 'yard' | 'garage'): void { const x = this.t.first; this.say({ kind: 'unlock', title: x.title, sub: x[where] }); }
   levelUp(job: Job, to: number, level: number): void { const x = this.t.levels; this.say({ kind: 'unlock', title: x.up(x.jobs[job], to), sub: x.sub(level) }); }
   /** After the news of the job itself. */
-  missionDone(m: Mission, week: boolean): void { const x = this.t.book; this.bookIn = 0; this.say({ kind: 'unlock', title: week ? x.doneWeek : x.done, sub: x.doneSub(x.task[m.id](num(this.lang, goalOf(m, week)))), book: true }); }
+  missionDone(m: Mission, week: boolean): void { const x = this.t.book; this.bookIn = 0; this.say({ kind: 'unlock', title: week ? x.doneWeek : x.done, sub: x.doneSub(x.task[m.id](goalText(this.lang, m.id, goalOf(m, week)))), book: true }); }
+  featDone(q: Feat): void { const x = this.t.book; this.bookIn = 0; const n = q.of === 'walk' || q.of === 'ride' ? q.at / 1000 : q.of === 'rest' ? q.at / 60 : q.at; this.say({ kind: 'unlock', title: x.featDone, sub: x.doneSub(x.feat[q.of](num(this.lang, n))), book: true }); }
   taxi(e: 'calls' | 'lost' | (Paid & { by: number })): void {
     const x = this.t.taxi; if (typeof e === 'string') return this.news({ kind: 'info', title: x[e], sub: x[e === 'calls' ? 'callsSub' : 'lostSub'] }); this.gain(e.pay);
     this.news({ kind: 'catch', title: x.off(this.house(e.by)), sub: `${'★'.repeat(e.stars)}${'☆'.repeat(5 - e.stars)}  ${x.level(e.level)}`, coins: e.pay });

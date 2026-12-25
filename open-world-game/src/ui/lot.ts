@@ -5,7 +5,7 @@ import { canBuy, needOf, canRepaint, GROUPS, groupOf, onSale, ownedOf, paintOf, 
 import type { VehicleId } from '../vehicles/types.ts';
 import { h, reducedMotion, replay, svg } from './dom.ts';
 import { ICON } from './icons.ts';
-import { num } from './strings.ts';
+import { num, vnd, vndShort } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
 
 const css = (c: number) => '#' + c.toString(16).padStart(6, '0');
@@ -44,7 +44,7 @@ export class Lot {
     this.foot = h('footer', {}, this.note, h('div', { class: 'lot-go' }, shop ? null : this.side, this.main));
     this.el = h('section', { class: `screen lot ${kind}`, hidden: true }, this.stage,
       h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': `${kind}-h` },
-        h('header', {}, h('h2', { id: `${kind}-h` }, shop ? x.dealer : x.garage), h('span', { class: 'shop-purse' }, svg(ICON.coin, 'ico coin'), this.purse), h('button', { class: 'x', type: 'button', 'aria-label': t.close, onclick: () => api.resume() }, svg(ICON.close))),
+        h('header', {}, h('h2', { id: `${kind}-h` }, shop ? x.dealer : x.garage), h('span', { class: 'shop-purse' }, this.purse), h('button', { class: 'x', type: 'button', 'aria-label': t.close, onclick: () => api.resume() }, svg(ICON.close))),
         this.body, this.empty, this.foot));
   }
 
@@ -87,13 +87,13 @@ export class Lot {
 
   refresh(): void {
     const { api, t, lang } = this, s = api.state, x = t.lot, g = s.garage, level = playerLevel(s.town), key = `${Math.floor(s.money)}|${level}|${JSON.stringify(g.owned)}|${g.out?.id}|${this.id}|${this.paint}|${this.told}`;
-    if (key === this.key) return; this.key = key; this.purse.textContent = num(lang, Math.floor(s.money));
-    for (const id of this.ids) { const c = this.cars[id], own = !!ownedOf(g, id), out = g.out?.id === id; c.note.classList.toggle('mine', own); c.note.replaceChildren(...(own ? [out ? x.isOut : this.kind === 'garage' ? x.stored : x.mine] : [svg(ICON.coin, 'ico coin'), num(lang, VEHICLES[id].price), ...(needOf(id) > level ? [h('i', { class: 'need' }, t.levels.short(needOf(id)))] : [])])); }
+    if (key === this.key) return; this.key = key; this.purse.textContent = vnd(lang, Math.floor(s.money));
+    for (const id of this.ids) { const c = this.cars[id], own = !!ownedOf(g, id), out = g.out?.id === id; c.note.classList.toggle('mine', own); c.note.replaceChildren(...(own ? [out ? x.isOut : this.kind === 'garage' ? x.stored : x.mine] : [vndShort(lang, VEHICLES[id].price), ...(needOf(id) > level ? [h('i', { class: 'need' }, t.levels.short(needOf(id)))] : [])])); }
     if (!this.body.hidden) { this.paintName.textContent = paintOf(this.id, this.paint)![lang]; if (this.kind === 'dealer') this.dealer(); else this.garage(); }
   }
-  private price(b: HTMLButtonElement, label: string, n: number, can: boolean): void { b.className = `buy ${b === this.main ? 'lot-main' : 'lot-side'}${can ? ' can' : ''}`; b.setAttribute('aria-disabled', String(!can)); b.replaceChildren(label, svg(ICON.coin, 'ico coin'), num(this.lang, n)); }
+  private price(b: HTMLButtonElement, label: string, n: number, can: boolean): void { b.className = `buy ${b === this.main ? 'lot-main' : 'lot-side'}${can ? ' can' : ''}`; b.setAttribute('aria-disabled', String(!can)); b.replaceChildren(label, h('span', { class: 'sum' }, vnd(this.lang, n))); }
   private plain(b: HTMLButtonElement, label: string, can = true): void { b.className = `buy ${b === this.main ? 'lot-main' : 'lot-side'}${can ? ' can' : ''}`; b.setAttribute('aria-disabled', String(!can)); b.replaceChildren(label); }
-  private lack(n: number): string { return `${this.t.missing(num(this.lang, Math.max(1, Math.ceil(n - this.api.state.money))))}. ${this.t.lot.earn}`; }
+  private lack(n: number): string { return `${this.t.missing(vnd(this.lang, Math.max(1, Math.ceil(n - this.api.state.money))))}. ${this.t.lot.earn}`; }
   private say(text: string, warn = false): void { this.note.textContent = text; this.note.classList.toggle('warn', warn); }
   private dealer(): void {
     const s = this.api.state, x = this.t.lot, v = VEHICLES[this.id], own = this.owned, isOut = s.garage.out?.id === this.id;

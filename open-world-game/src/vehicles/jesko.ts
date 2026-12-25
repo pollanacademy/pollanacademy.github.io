@@ -82,7 +82,7 @@ export function jesko(detail: number): Built {
   }
   on(k, Z.turn, 0xd9731a, .3); for (const m of [-1, 1]) { const q = s.find('side', -.905, .425, ['side', 'band']); if (q) k.box(.006, .020, .058, m * (q.p[0] + .001), .425, -.905, { b: .002 }); }
   // --- tail
-  BLACK(k, .8); s.put(k, 'tailhole', { to: back(-.14) }).wall(k, 'tailhole', back(-.14), { bevel }); on(k, Z.plain, 0x1c0506, .12); s.put(k, 'taillamp', { to: back(-.020) }).wall(k, 'taillamp', back(-.020), { bevel }); on(k, Z.tail, 0xc8140f, .2); s.put(k, 'glow', { to: back(-.006) }); if (!low) s.wall(k, 'glow', back(-.020), { bevel: 0, out: true });
+  BLACK(k, .8); s.put(k, 'tailhole', { to: back(-.14) }).wall(k, 'tailhole', back(-.14), { bevel }); on(k, Z.plain, 0x1c0506, .12); s.put(k, 'taillamp', { to: back(-.020) }).wall(k, 'taillamp', back(-.020), { bevel }); on(k, Z.tail, 0x5c0606, .3); s.put(k, 'glow', { to: back(-.006) }); if (!low) s.wall(k, 'glow', back(-.020), { bevel: 0, out: true });
   on(k, Z.tail, 0x8a1410, .25); for (const m of [-1, 1]) k.box(.135, .022, .006, m * .462, .392, 2.088, { b: .003, r: [0, m * .26, 0] }); on(k, Z.reverse, 0xb9bec2, .2).box(.05, .022, .006, 0, .285, 2.128, { b: .003 });
   // two curved shelves in the opening, the wide pipe in the middle, plate, diffuser with six outward-leaning fins
   const hole = (x: number) => 2.165 - x * x * .30; BLACK(k, .4); for (const [y, w, d] of [[.468, .70, .045], [.408, .72, .03]]) k.sheet(low ? 10 : 18, low ? 4 : 6, (u, v) => { const x = (u * 2 - 1) * w, a = v * Math.PI * 2; return [x, y + .05 * (x / w) ** 2 + Math.sin(a) * .011, hole(x) - .035 - d + Math.cos(a) * d]; }, { flip: true });
@@ -90,8 +90,8 @@ export function jesko(detail: number): Built {
     STEEL(k, .2, 0xb9bdc1).sheet(low ? 16 : 30, R.length - 1, (u, v) => { const [r, h] = R[Math.round(v * (R.length - 1))]; return q(u * Math.PI * 2, r, h); }, { flip: true }); BLACK(k, 1).box(.23, .004, .07, 0, -.085, 0, { b: 0 }); STEEL(k, .3, 0x9a9ea2).box(.010, .08, .060, 0, -.04, 0, { b: 0 }); } k.pop();
   BLACK(k, .4).box(.52, .125, .02, 0, .372, 2.160, { b: .004, r: [-.10, 0, 0] });
   BLACK(k, .42).sheet(low ? 10 : 14, low ? 3 : 4, (u, v) => { const x = (u * 2 - 1) * lerp(.68, .64, v); return [x, lerp(.285, .125, v ** .7), 2.12 - x * x * .22 - v * .42]; }, { two: true });
-  // diffuser blades: [foot, lean, toe-in, height of the foot]; the outer pair is a broad curved panel that almost touches the road
-  for (const m of [-1, 1]) for (const [x, f, t, h] of [[.150, .012, .02, .125], [.440, .035, .07, .105], [.672, .085, .150, .075]]) k.sheet(low ? 3 : 8, low ? 2 : 5, (u, v) => { const top = v * v * f; return [m * (x - f + top + (f * v - top) * .4 - t * (1 - u) ** 1.6), lerp(.325, lerp(h + .075, h, u ** .7), v), lerp(1.70, 2.085 + .075 * v - x * x * .08, u)]; }, { two: true, thick: .012 });
+  on(k, Z.plain, 0x2c2e33, .4); // diffuser blades: [foot, lean, toe-in, height of the foot]; the outer pair is a broad curved panel that almost touches the road
+  for (const m of [-1, 1]) for (const [x, f, t, h] of [[.150, .012, .03, .115], [.440, .035, .12, .095], [.678, .090, .240, .070]]) k.sheet(low ? 3 : 8, low ? 2 : 5, (u, v) => { const top = v * v * f; return [m * (x - f + top + (f * v - top) * .4 - t * (1 - u) ** .85), lerp(.335, lerp(h + .045, h, u), v), lerp(1.62, 2.080 + .085 * v - x * x * .08, u)]; }, { two: true, thick: .012 });
   wing(k); BLACK(k, .35); for (const m of [-1, 1]) { const E = [[.74, .330], [1.10, .262], [1.42, .205], [1.80, .150], [2.05, .118]]; k.sheet(low ? 8 : 20, 1, (u, v) => { const [z, x] = along(E, u * 3.999), y = s!.find('top', z, x + .004, ['top', 'band', 'lid', 'gap'])?.p[1] ?? .8; return [m * (x + .010 - v * .004), y - .004 + v * .030 * Math.sin(Math.PI * Math.min(1, u * 1.1)) ** .5, z]; }, { two: true, thick: .010 }); }
   on(glass, Z.plain); s.put(glass, ['screen', 'rear', 'engine', 'lamp']); cabin(k); engine(k);
   arches(k, [[FZ, FR, AF], [RZ, RR, AR]], .915); BLACK(k, .95); k.box(1.74, .03, 1.80, 0, .15, 0, { b: 0 }); k.box(1.1, .03, 3.7, 0, .14, -.05, { b: 0 });
@@ -101,7 +101,7 @@ export function jesko(detail: number): Built {
     const d = K(), g = K(), at: V3 = [sign * .90, .5, -.78], side = sign > 0 ? 'r' as const : 'l' as const; for (const q of [d, g]) q.push(-at[0], -at[1], -at[2]); d.aoFn = (_x, y) => ao(0, y + at[1]);
     paint(d); s!.put(d, 'door', { side }); GLOSS(d); s!.put(d, 'seal', { side }); on(g, Z.plain); s!.put(g, 'doorglass', { side });
     on(d, Z.plain, 0x17181a, .85); if (low) d.sheet(6, 4, (u, v) => { const z = lerp(-.70, .34, u), y = lerp(.30, .74, v), q = s!.find('side', z, y, ['door', 'side', 'gap', 'band']); return [sign * Math.min(.80, (q?.p[0] ?? .86) - .05), y, z]; }, { two: true }); else { s!.put(d, 'door', { side, flip: true, to: inn(.05) }); s!.wall(d, 'door', inn(.05), { side, bevel: 0, out: true }); }
-    BLACK(d, .4); mirror(d, sign, [0, .078, .17], 1.5, false, .82); d.tube([[sign * .835, .765, -.60], [sign * .885, .800, -.565], [sign * .955, .872, -.475]], .013, low ? 5 : 9);
+    BLACK(d, .4); mirror(d, sign, [0, .078, .17], 1.5, false, .82); BLACK(d, .9); d.tube([[sign * .835, .765, -.60], [sign * .885, .800, -.565], [sign * .955, .872, -.475]], .013, low ? 5 : 9);
     for (const q of [d, g]) q.pop(); return { kit: d, glass: g, at, sign, swing: { axis: unit([-1, sign * .10, 0]), turn: 1.40, out: .34 } };
   });
   const st = K(); steering(st, .8, .172); const w = [K(), K()]; wheel(w[0], { r: FR, w: .265, rim: .262, spokes: 5, kind: 'five' }); wheel(w[1], { r: RR, w: .325, rim: .274, spokes: 5, kind: 'five' });

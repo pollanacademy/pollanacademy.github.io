@@ -5,6 +5,7 @@ import { newTown } from '../src/core/jobs.ts';
 import { needFor } from '../src/core/levels.ts';
 import { newState, parseSave } from '../src/core/economy.ts';
 import { floorAt } from '../src/core/ground.ts';
+import { Bench } from '../src/core/bench.ts';
 import { allowedSpot, townColliders } from '../src/core/town.ts';
 import * as H from '../src/home/home.ts';
 
@@ -14,8 +15,8 @@ const put = (s: H.HomeState, id: string, x: number, z: number, yaw = 0) => { s.s
 
 test('homes and furniture: ids are unique, prices in range, both languages', () => {
   assert.equal(new Set(H.HOMES.map(h => h.id)).size, H.HOMES.length); assert.equal(new Set(H.PIECES.map(p => p.id)).size, H.PIECES.length); assert.ok(H.PIECES.length >= 16);
-  for (const p of H.PIECES) { assert.ok(p.price >= 300 && p.price <= 1e5, p.id); assert.ok(p.vi && p.en); assert.ok(p.on !== 'wall' || p.y! + p.h / 2 < flat.h, p.id); }
-  assert.ok(H.PIECES.filter(p => p.price >= 4000 && p.price <= 15000).length >= 6 && H.PIECES.filter(p => p.price >= 40000).length >= 3);
+  for (const p of H.PIECES) { assert.ok(p.price >= 300 && p.price <= 200000, p.id); assert.ok(p.vi && p.en); assert.ok(p.on !== 'wall' || p.y! + p.h / 2 < flat.h, p.id); }
+  assert.ok(H.PIECES.filter(p => p.price < 2000).length >= 4 && H.PIECES.filter(p => p.price >= 9000 && p.price <= 40000).length >= 6 && H.PIECES.filter(p => p.price >= 50000).length >= 3);
   for (const h of H.HOMES) assert.ok(h.price >= 60000 && h.need >= 8 && h.vi && h.en);
 });
 test('a home is paid for once', () => {
@@ -45,9 +46,33 @@ test('pictures hang on the nearest wall, facing the room, not over windows or ta
   const s = rich().home; assert.equal(put(s, 'poster', 2.5, -2.9), 'ok'); const t = s.pieces[0]; assert.ok(Math.abs(t.x - (flat.w / 2 - 0.0225)) < 1e-3); assert.ok(Math.abs(t.yaw - Math.PI / 2) < 1e-9);
   assert.equal(put(s, 'poster', 1.3, -0.1), 'taken'); assert.equal(put(s, 'sofa', 2.2, -2.9, Math.PI / 2), 'ok'); assert.equal(put(s, 'wardrobe', -2.4, -3, -Math.PI / 2), 'ok'); assert.equal(put(s, 'poster', -2.6, -3), 'taken');
 });
-test('every piece finds a free spot in the empty flat', () => { for (const p of H.PIECES) { const s = rich().home, q = H.freeSpot(s, flat, p.id, { x: 0, z: -3, yaw: 0 }); assert.ok(q, p.id); assert.equal(H.fits(s, flat, p.id, q), 'ok'); assert.deepEqual(H.settle(flat, p.id, q), q, p.id); } });
+test('every piece finds a free spot in every empty home', () => { for (const h of H.HOMES) for (const p of H.PIECES) { const s = rich().home; if (!H.lives(s, h.id)) s.owned.push(h.id); const q = H.freeSpot(s, h, p.id, { x: 0, z: -3, yaw: 0 }); assert.ok(q, p.id); assert.equal(H.fits(s, h, p.id, q), 'ok'); assert.deepEqual(H.settle(h, p.id, q), q, p.id); } });
+test('what is built into a home stands in it, and openings leave each other room', () => {
+  for (const h of H.HOMES) {
+    for (const f of h.fixed) { assert.ok(Math.abs(f.x) + f.w / 2 <= h.w / 2 + 0.01 && f.z + f.d / 2 <= 0.01 && f.z - f.d / 2 >= -h.d - 0.01, h.id); if (f.top) assert.ok(Math.abs(f.top[0]) <= f.w / 2 && Math.abs(f.top[1]) <= f.w / 2); assert.ok(H.doorways(h).every(d => !H.clash(d, f)), h.id); }
+    for (const o of h.openings) { assert.ok(Math.abs(o.a) + o.w / 2 < H.WALLS(h)[o.wall].len / 2 && o.y + o.h + (o.kind === 'open' || o.kind === 'louvre' ? 0.3 : 0) < h.h, `${h.id} ${o.wall}${o.a}`); for (const q of h.openings) if (q !== o && q.wall === o.wall) assert.ok(Math.abs(o.a - q.a) > (o.w + q.w) / 2 + 0.2, `${h.id} ${o.wall}`); }
+  }
+});
+test('sofas, chairs and beds have seats that face the right way', () => {
+  const s = rich().home, o = H.roomAt(flat), all = (id: string, x: number, z: number, yaw: number) => { s.pieces = []; assert.equal(put(s, id, x, z, yaw), 'ok', id); return H.perches(s, flat).map(p => ({ ...p, x: p.x - o.x, z: p.z - o.z, from: p.from.map(f => ({ x: f.x - o.x, z: f.z - o.z })) })); };
+  const [l, m, r] = all('sofa', 0, -3, 0); assert.ok(l.x < m.x && m.x < r.x && m.yaw === 0 && m.from[0].z < -3.7 && Math.abs(m.from[0].x) < 1e-9);
+  const t = all('sofa', 2.2, -3, Math.PI / 2); assert.equal(t.length, 3); assert.ok(t[1].from[0].x < 1.5 && Math.abs(t[1].from[0].z + 3) < 1e-9);
+  const b = all('bed', 0, -3, 0); assert.equal(b.length, 2); for (const p of b) { const x = p.from[0].x; assert.ok(Math.sign(x) === Math.sign(p.x) && Math.abs(x) > 1.1 && Math.sign(-Math.sin(p.yaw)) === Math.sign(x)); }
+  assert.equal(all('chair', 0, -3, 0)[0].from.length, 3); assert.equal(all('lamp', 0, -3, 0).length, 0);
+});
+test('sitting down at home: only what one looks at, and back out where it is narrow', () => {
+  const s = rich().home; put(s, 'sofa', 0, -3); const q = H.perches(s, flat)[1], b = new Bench(), seat = { hip: [0, 0.5, 0], hands: [[0, 0, 0], [0, 0, 0]], feet: [[0, 0, 0], [0, 0, 0]], lean: 0, door: [0, 0, 0] } as never;
+  b.places = [{ ...q, own: { seat, stand: q.from[0], back: true } }]; const who = { x: q.from[0].x + 0.4, z: q.from[0].z, yaw: 1 }, at = { ...who };
+  assert.ok(b.near(who.x, who.z, undefined, Math.PI)); assert.equal(b.near(who.x, who.z, undefined, 0), null); assert.equal(b.near(who.x + 1.2, who.z - 0.5, undefined, Math.PI), null);
+  b.sit(b.places[0], who.x, who.z, who.yaw); for (let i = 0; i < 180; i++) b.update(1 / 60, who); assert.ok(b.t === 1 && b.seated && Math.hypot(who.x - q.from[0].x, who.z - q.from[0].z) < 1e-9);
+  b.leave(); assert.ok(!b.seated); let n = 0; while (b.update(1 / 60, who)) { b.leave(); assert.ok(++n < 200); } assert.ok(Math.hypot(who.x - at.x, who.z - at.z) < 1e-9 && !b.at);
+});
+test('only what stands in the way of a picture is taken aside', () => {
+  const s = rich().home; put(s, 'fan', 0, -3); put(s, 'rug', 0, -3); put(s, 'lamp', 1.6, -3); put(s, 'snake', 0, -5.6); put(s, 'poster', 0.5, -6.8);
+  assert.deepEqual(H.between(s, flat, { x: 0, z: -1.9 }, { x: 0, z: -5 }).map(t => t.id), ['fan']); assert.equal(H.between(s, flat, { x: 0, z: -3.5 }, { x: 2, z: -5.5 }).length, 0);
+});
 test('a save comes back the same, and an old one is still good', () => {
-  const s = newState(); s.money = 1e5; s.town = skilled(); H.buyHome(s, flat.id); for (const id of ['bed', 'lamp', 'lamp']) H.buyPiece(s, id); assert.equal(H.place(s.home, flat.id, 'bed', { x: -1.8, z: -3, yaw: 0 }), 'ok'); assert.equal(H.place(s.home, flat.id, 'lamp', { x: 0.3, z: -3, yaw: 0 }), 'ok');
+  const s = newState(); s.money = 1e6; s.town = skilled(); assert.equal(H.buyHome(s, flat.id), 'ok'); for (const id of ['bed', 'lamp', 'lamp']) H.buyPiece(s, id); assert.equal(H.place(s.home, flat.id, 'bed', { x: -1.8, z: -3, yaw: 0 }), 'ok'); assert.equal(H.place(s.home, flat.id, 'lamp', { x: 0.3, z: -3, yaw: 0 }), 'ok');
   const pack = (v: unknown) => JSON.stringify({ v: 1, s: v, mask: '', pos: [0, -90, 0] }); assert.deepEqual(parseSave(pack(s))!.s.home, s.home);
   const { home: _, ...old } = s; const d = parseSave(pack(old))!; assert.equal(d.s.money, s.money); assert.deepEqual(d.s.home, H.newHomes());
 });
