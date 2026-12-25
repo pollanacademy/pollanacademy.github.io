@@ -77,7 +77,7 @@ export function top(s: Shape, look: Look, d: number): Pack {
   /** Level rays up to the chest, then a fan up to the neckline. */
   const ray = (q: number, a: number): Ray => { if (q <= FY) return around(q, -0.018)(a); const t = q - FY, p = rim(a, t > 1 ? 2 - t : 1), n = unit([p[0], p[1] - FY, p[2] + 0.018]), k = Math.min(1, t); return [0, FY, -0.018, ...unit([mix(Math.sin(a), n[0], k), n[1] * k, mix(Math.cos(a), n[2], k)])]; };
   const cols = tier(d, 42, 26, 16), body = [...steps(hem, 1.0, tier(d, 7, 4, 3)), ...steps(1.03, FY, tier(d, 9, 5, 4)), ...steps(FY + 0.1, FY + 1, tier(d, 12, 7, 5))];
-  const gv = [0, 0, 0], seam = (x: number, y: number, z: number) => gown ? clamp(0.5 + ((Math.abs(x) - 0.055) * 0.885 + (y - 1.45) * 0.466) * 10) : clamp(0.5 + (toArm(s.sho, Math.abs(x), y, z, gv)[0] - 0.026) * 10);
+  const gv = [0, 0, 0], armhole = (x: number, y: number, z: number) => { toArm(s.sho, Math.abs(x), y, z, gv); return gv[0] - 0.026 - 3 * Math.max(0, Math.hypot(gv[1], gv[2]) - 0.078); }, seam = (x: number, y: number, z: number) => gown ? clamp(0.5 + ((Math.abs(x) - 0.055) * 0.885 + (y - 1.45) * 0.466) * 10) : clamp(0.5 + armhole(x, y, z) * 10);
   cloth(out, { solo, all, ray, far: 0.36, v: body, cols, zone: Z.top, weigh: W, hem: hood || gown ? undefined : 0, len: q => q <= FY ? q - hem : 1, brush: (x, y, z, _a, _b, _c, p) => { p.more = seam(x, y, z); } });
   if (gown) { panels(out, s, solo, { slit, end: A ? 0.44 : 0.30, d, brush: seam }); standCollar(out, rim, all, W, d, neckOf(s), 0.041, 0.006); }
   else if (linen) standCollar(out, rim, all, W, d, null, 0.027, 0.16);
@@ -135,7 +135,7 @@ function panels(out: Pack, s: Shape, f: Field, o: { slit: number; end: number; d
   const { slit, end, d } = o, R = tier(d, 20, 11, 7), M = tier(d, 25, 13, 8), base = lower(s, 0.10);
   for (const back of [0, 1]) {
     const weigh: Weigh = (x, y, z, b) => { base(x, y, z, b); const q = clamp((KNEE_Y - y) / 0.06 + 1, 0, 2); if (q > 0) for (const h of [0, 1] as const) { const i = b.j.indexOf(side(h, S.thigh)); if (i >= 0) { const w = b.w[i]; b.w[i] = w * Math.max(0, 1 - q); b.add(side(h, S.knee), w * (1 - Math.abs(q - 1))); b.add(side(h, S.shin), w * Math.max(0, q - 1)); } } };
-    out.add(sheet(R, M, false, (i, j, uv) => { const t = i / (R - 1), y = mix(slit, end, t), lim = mix(1.565, 1.04, ss(0, 0.4, t)), q = j / (M - 1) * 2 - 1, a = q * lim + (back ? Math.PI : 0), r = hit(f, 0, y, -0.012, Math.sin(a), 0, Math.cos(a), 0.4); uv[0] = Math.sin(a) * r; uv[1] = y - end + 0.0001; return [Math.sin(a) * r, y - 0.012 * ss(0.7, 1, t) * (1 - q * q), -0.012 + Math.cos(a) * r]; }, [0, 0.7, -0.012]),
+    out.add(sheet(R, M, false, (i, j, uv) => { const t = i / (R - 1), y = mix(slit + 0.014, end, t), lim = mix(1.565, 1.04, ss(0, 0.4, t)), q = j / (M - 1) * 2 - 1, a = q * lim + (back ? Math.PI : 0), r = hit(f, 0, y, -0.012, Math.sin(a), 0, Math.cos(a), 0.4); uv[0] = Math.sin(a) * r; uv[1] = y - end + 0.0001; return [Math.sin(a) * r, y - 0.012 * ss(0.7, 1, t) * (1 - q * q), -0.012 + Math.cos(a) * r]; }, [0, 0.7, -0.012]),
       { zone: Z.top, field: f, eps: 0.004, weigh, brush: (x, y, z, _a, _b, _c, p) => { p.ao = 1; p.more = o.brush(x, y, z); } });
   }
 }

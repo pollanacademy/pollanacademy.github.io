@@ -53,7 +53,7 @@ export function gt3(detail: number): Built {
   // --- lamps: round from the front though they lie back with the wing. Worked out in the disc you see from ahead, pushed out along its normal
   { const q = (u: number, v: number) => s!.find('front', LAMP[0] + u, LAMP[1] + v, 'lamp', [-2.1, -1.3])!.p, c = q(0, 0), a = q(.1, 0), b = q(-.1, 0), d = q(0, .1), e = q(0, -.1), gx = (a[2] - b[2]) / .2, gy = (d[2] - e[2]) / .2, z0 = c[2], ax = (a[2] + b[2] - 2 * z0) / .02, ay = (d[2] + e[2] - 2 * z0) / .02, N = unit([gx, gy, -1]);
     BLACK(k, .4); s.put(k, 'lamp', { to: lampIn(.05) }).wall(k, 'lamp', lampIn(.05), { bevel });
-    const quad = (u: number, v: number) => z0 + gx * u + gy * v + ax * u * u + ay * v * v, off = Array.from({ length: 24 }, (_, i) => { const t = (i / 24) * Math.PI * 2, u = Math.cos(t) * .111, v = Math.sin(t) * .111; return (s!.find('front', LAMP[0] + u, LAMP[1] + v, 'lamp', [-2.1, -1.3])?.p[2] ?? quad(u, v)) - quad(u, v); });
+    const quad = (u: number, v: number) => z0 + gx * u + gy * v + ax * u * u + ay * v * v, off = Array.from({ length: 24 }, (_, i) => { const t = (i / 24) * Math.PI * 2, u = Math.cos(t) * .111, v = Math.sin(t) * .111; return (s!.find('front', LAMP[0] + u, LAMP[1] + v, 'lamp', [-2.1, -1.3])?.p[2] ?? quad(u, v)) - quad(u, v); }).map(q => Math.min(q, .016));
     // where the disc meets the wing it takes the wing's own shape
     const edge = (u: number, v: number) => { const t = ((Math.atan2(v, u) / Math.PI / 2 + 1) % 1) * 24, i = Math.floor(t); return lerp(off[i % 24], off[(i + 1) % 24], t - i) * Math.min(1, Math.hypot(u, v) / .111) ** 4; };
     const pt = (m: number, u: number, v: number, h: number): V3 => [m * (c[0] + u + N[0] * h), c[1] + v + N[1] * h, quad(u, v) + edge(u, v) + N[2] * h];
