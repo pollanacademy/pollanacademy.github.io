@@ -144,6 +144,7 @@ window.POLLAN_EN = {
   "play.gardenD": "Grow crops, raise animals and unlock new words from A1 to C2",
   "play.aqua": "Pollan aquarium",
   "play.aquaD": "Your class tank: look after the sea creatures together",
+  "play.lansauD": "Seven questions a day (in Vietnamese): the rarer your answer, the higher your score",
 
   "admissions.eyebrow": "Admissions",
   "admissions.title": "How to enrol",

@@ -649,7 +649,7 @@ button { font: inherit; }
 
 .games { margin-top: clamp(3.5rem, 3rem + 3vw, 5.5rem); scroll-margin-top: calc(var(--header-h) + 1.5rem); }
 .games-title { margin-bottom: 1.5rem; font-size: var(--fs-h3); }
-.games-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.games-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
 .play-card {
   display: flex; align-items: center; gap: 1.25rem; min-height: 120px; padding: 1.5rem 1.75rem;
   border: 1px solid var(--line); border-radius: var(--r); background: var(--surface);
@@ -663,7 +663,16 @@ button { font: inherit; }
 .play-card small { display: block; margin-top: .25rem; color: var(--muted); font-size: .9375rem; line-height: 1.45; }
 .play-card .arrow { flex: none; color: var(--leaf); font-size: 1.25rem; transition: transform var(--dur-ui) var(--ease); }
 .play-card:hover .arrow { transform: translateX(4px); }
-@media (max-width: 700px) { .games-links { grid-template-columns: 1fr; } .play-card { padding: 1.25rem; gap: 1rem; } .play-card .game-ico { width: 52px; height: 52px; padding: 13px; } }
+/* Three cards: icon above the words side by side; on narrower screens one per row, never two and an orphan */
+@media (min-width: 900px) {
+  .play-card { flex-wrap: wrap; align-content: flex-start; justify-content: space-between; padding: 1.5rem; }
+  .play-card > span:not(.arrow) { order: 1; flex-basis: 100%; }
+}
+@media (max-width: 899px) { .games-links { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .play-card { padding: 1.25rem; gap: 1rem; } .play-card .game-ico { width: 52px; height: 52px; padding: 13px; } }
+
+/* Christmas parcels with the icon on top: the ribbon stops at the icon, so it never runs through the words */
+@media (min-width: 900px) { :root[data-fest="christmas"] .play-card { background-position: 47px 0, 0 0; background-size: 18px 48px, auto; } }
 
 /* Fee gate states: blurred dummy amounts until main.js unlocks real ones */
 .fee-lock { display: inline-block; width: 6.5em; height: .8em; border-radius: 999px; background: var(--fee-bar, var(--sage)); vertical-align: middle; }
