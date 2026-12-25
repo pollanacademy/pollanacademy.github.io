@@ -2,11 +2,13 @@ import { AIRBLADE, airblade } from './airblade.ts';
 import { WEDGE, wedge } from './car.ts';
 import { GT3, gt3 } from './gt3.ts';
 import { FERRARI, ferrari } from './ferrari.ts';
+import { JESKO, jesko } from './jesko.ts';
 import { EXCITER, exciter } from './exciter.ts';
 import { VARIO, vario } from './scooter.ts';
 import { SIRIUS, sirius } from './sirius.ts';
 import { JANUS, janus } from './janus.ts';
 import { SH, sh } from './sh.ts';
+import { VIOS, vios } from './vios.ts';
 import { VISION, vision } from './vision.ts';
 import { WAVE, wave } from './wave.ts';
 import type { Build, VehicleId } from './types.ts';
@@ -14,6 +16,8 @@ export const BUILD: Partial<Record<VehicleId, Build>> = {
   huracan: { make: wedge, wheels: WEDGE.wheels, radius: [WEDGE.radius[0], WEDGE.radius[1]], ratio: 5, seat: { hip: [-0.36, 0.36, 0.1], hands: [[-0.2, 0.68, -0.42], [-0.52, 0.68, -0.42]], feet: [[-0.28, 0.25, -0.92], [-0.45, 0.25, -0.92]], lean: -0.42, door: [-1.5, 0, 0] } },
   gt3: { make: gt3, wheels: GT3.wheels, radius: GT3.radius, ratio: 5, seat: { hip: [-0.36, 0.40, 0.14], hands: [[-0.2, 0.755, -0.285], [-0.52, 0.755, -0.285]], feet: [[-0.28, 0.25, -0.76], [-0.45, 0.25, -0.76]], lean: -0.36, door: [-1.45, 0, 0.1] } },
   ferrari488: { make: ferrari, wheels: FERRARI.wheels, radius: FERRARI.radius, ratio: 5, seat: { hip: [-0.36, 0.37, 0.02], hands: [[-0.2, 0.715, -0.48], [-0.52, 0.715, -0.48]], feet: [[-0.28, 0.25, -0.97], [-0.45, 0.25, -0.97]], lean: -0.4, door: [-1.5, 0, -0.05] } },
+  jesko: { make: jesko, wheels: JESKO.wheels, radius: JESKO.radius, ratio: 5, seat: { hip: [-0.34, 0.34, 0.10], hands: [[-0.18, 0.68, -0.42], [-0.50, 0.68, -0.42]], feet: [[-0.26, 0.25, -0.90], [-0.43, 0.25, -0.90]], lean: -0.44, door: [-1.5, 0, 0] } },
+  vios: { make: vios, wheels: VIOS.wheels, radius: VIOS.radius, ratio: 5, seat: { hip: [-0.36, 0.59, 0.1], hands: [[-0.2, 0.83, -0.39], [-0.52, 0.83, -0.39]], feet: [[-0.26, 0.29, -0.76], [-0.45, 0.29, -0.74]], lean: -0.28, door: [-1.4, 0, 0.05] } },
   wavealpha110: { make: wave, ...WAVE },
   sirius: { make: sirius, ...SIRIUS },
   janus: { make: janus, ...JANUS },
@@ -25,6 +29,6 @@ export const BUILD: Partial<Record<VehicleId, Build>> = {
 };
 
 /** Still being modelled: they load, but the shop does not have them yet. */
-const DRAFT: readonly VehicleId[] = ['janus', 'airblade160', 'sh160i'];
+const DRAFT: readonly VehicleId[] = ['janus', 'jesko'];
 /** What the shop has. */
 export const READY: Partial<Record<VehicleId, Build>> = Object.fromEntries(Object.entries(BUILD).filter(([id]) => !DRAFT.includes(id as VehicleId)));

@@ -4,8 +4,12 @@
  * &here=garden|orchard|pond|estate|none &p=0..1 &open=orchard,pond &cleared=garden &prompt=sell|shop|gate|regrow &area= &save &cut= &earned=
  * &all puts every vehicle of the price list on sale, drawn from the ones that are ready
  * &own=vario160:do,huracan:mars &out=huracan &drive=<km/h> (screen=dealer|garage, prompt=dealer|garage|ride)
+ * &book=<0..1> fills the notebook that far, with &stamps= and &page=today|fish|vehicles|clothes (screen=book)
  * &event=sold|full|unlock|clear|money|max|two &fatal=webgl|other &auto &dbg &sim (walking near things is simulated by keys 1-5)
  */
+import { Book, claim, newBook, stamp } from '../src/core/book.ts';
+import { FISH } from '../src/core/jobs.ts';
+import { goalOf } from '../src/core/missions.ts';
 import { newHomes } from '../src/home/home.ts';
 import * as W from '../src/people/wardrobe.ts';
 import { newWardrobe } from '../src/people/wardrobe.ts';
@@ -54,10 +58,14 @@ const fresh = (): GameState => ({
   unlocked: rec(id => id === 'garden' || list('open').includes(id)), cleared: rec(id => list('cleared').includes(id)),
   progress: rec(id => list('cleared').includes(id) ? 0.97 : id === here ? Number(q.get('p') ?? 0) : list('open').includes(id) ? 0.35 : 0),
   rounds: rec(() => 0), here, tool: toolForWidth(lv[1]), totalEarned: Number(q.get('earned') ?? 0), totalCut: Number(q.get('cut') ?? 0), town: { runs: 0, fish: {}, stars: [], fares: 0, happy: 0 },
-  wardrobe: newWardrobe(),
+  wardrobe: newWardrobe(), book: newBook(),
   home: newHomes(), garage: { owned: list('own').filter(Boolean).map(o => { const [id, paint] = o.split(':'); return { id: id as VehicleId, paint }; }), out: q.has('out') ? { id: q.get('out') as VehicleId, x: 0, z: 0, yaw: 0 } : null },
 });
 let state = fresh();
+if (q.has('book')) {
+  const k = Number(q.get('book')), s = state; FISH.slice(0, Math.round(k * FISH.length)).forEach((f, i) => { s.town.fish[f.id] = Math.ceil(400 / (i + 1) ** 1.7); s.book.best[f.id] = f.kg[1] * 0.9; }); s.book.stamps = Number(q.get('stamps') ?? 34); s.town.runs = s.town.fares = Math.round(k * 200);
+  s.wardrobe.owned = W.RACKS.flatMap(r => r.items.filter(i => i.price).map(i => `${r.slot}:${i.id}`)).filter((_, i) => (i * 0.618) % 1 < k); const b = new Book(() => s, () => 20815); b.open(); const m = s.book.missions; b.add(m.day[0].id, goalOf(m.day[0])); b.add(m.day[1].id, goalOf(m.day[1]) * 0.6); b.add(m.week!.id, goalOf(m.week!, true) * 0.35); m.streak = Math.round(k * 7); if (q.has('due')) m.due = { coins: 260, stamps: 2 };
+}
 const settings: Settings = { quality: 'auto', volume: 0.8, music: 0.5, sensitivity: 1, autoCut: q.has('auto'), invertY: false, lang: 'vi', fov: 70, view: 'third' };
 const area = (q.get('area') ?? 'orchard') as AreaId;
 const gate = (): Prompt => ({ kind: 'gate', area, price: AREA_BY_ID[area].price, canAfford: state.money >= AREA_BY_ID[area].price });
@@ -85,6 +93,7 @@ const api: GameApi = {
   setSetting(k, v) { settings[k] = v; if (k === 'sensitivity') input.setSensitivity(v as number); if (k === 'autoCut') input.setAutoCut(v as boolean); log.push(`set ${k}=${v}`); },
   resume() { log.push('resume'); go('play'); },
   openCloset() { log.push('closet'); go('closet'); }, showLook(look, turn) { log.push(look ? `look ${turn.toFixed(2)}` : 'look off'); }, emote(id) { log.push(`emote ${id}`); },
+  openBook() { log.push('book'); go('book'); }, claim: key => claim(state, key), stamp: key => stamp(state, key) === 'ok',
   buyItem(slot, id) { const d = W.buy(state, slot, id); if (d === 'money') ui.denied('money'); log.push(`item ${id} ${d}`); return d === 'ok'; }, wearItem: (slot, id, c, t) => W.wear(state.wardrobe, slot, id, c, t) === 'ok', setBody: (b, k) => W.body(state.wardrobe, b, k) === 'ok',
   interact() {
     log.push('interact');
@@ -122,7 +131,7 @@ addEventListener('keydown', e => { const k = { Digit1: 'sell', Digit2: 'shop', D
 const screen = (q.get('screen') ?? 'title') as UiScreen;
 if (q.has('from')) ui.show(q.get('from') as UiScreen);
 ui.setLoading(Number(q.get('load') ?? 0.62));
-go(screen);
+go(screen); if (q.has('page')) (document.querySelector(`.book-tabs input[value="${q.get('page')}"]`) as HTMLElement).click();
 requestAnimationFrame(frame);
 setTimeout(() => {
   const ev = q.get('event');

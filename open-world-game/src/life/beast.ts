@@ -20,7 +20,7 @@ const CAT = ((): Build => {
     let d = ell(x, u, f, 0, 0.004, 0, 0.0445, 0.0385, 0.044); d = smin(d, ball(x, u, f, 0.0215, -0.0115, 0.015, 0.0255), 0.018); d = smin(d, rod(x, u, f, 0, 0.012, 0.03, 0, -0.005, 0.0465, 0.012, 0.008), 0.012);
     d = smin(d, ell(x, u, f, 0.0085, -0.0165, 0.0385, 0.0125, 0.0098, 0.0125), 0.006); d = smin(d, ball(x, u, f, 0, -0.026, 0.034, 0.0088), 0.008); return smax(d, -(ball(x, u, f, eye[0], eye[1], eye[2], r) - 0.0006), 0.004);
   });
-  return { ...b, size: 1, eye, eyeR: r, ear: { at: [0.0255, 0.026, -0.002], out: 0.5, back: 0.1, w: 0.0225, h: 0.046, fold: 0 }, tris: 3600, cell: 0.0062, body: [
+  return { ...b, size: 1, eye, eyeR: r, ear: { at: [0.0255, 0.026, -0.002], out: 0.5, back: 0.1, w: 0.0225, h: 0.046, fold: 0 }, tris: 3600, cell: 0.0072, body: [
     [B.hips, egg([0, 0.228, 0.135], [0.049, 0.058, 0.078])], [B.spine, egg([0, 0.222, 0.03], [0.052, 0.061, 0.11])], [B.chest, egg([0, 0.218, -0.08], [0.048, 0.067, 0.088])],
     [B.neck, seg([0, 0.24, -0.125], [0, 0.285, -0.19], 0.047, 0.04)], [B.head, head], ...tail(b, [0.0155, 0.0135, 0.0125, 0.0115, 0.009]),
     [B.front, seg([0.03, 0.232, -0.1], b.elb, 0.032, 0.0205)], [B.front + 1, seg(b.elb, b.wri, 0.0192, 0.0138)], [B.front + 2, seg([0.036, 0.024, -0.106], b.toe, 0.0135, 0.0142)],
@@ -34,7 +34,7 @@ const DOG = ((): Build => {
     let d = ell(x, u, f, 0, 0.004, 0, 0.06, 0.053, 0.066); d = smin(d, ball(x, u, f, 0.028, -0.018, 0.012, 0.037), 0.03); d = smin(d, rod(x, u, f, 0, -0.014, 0.045, 0, -0.0225, 0.115, 0.033, 0.0215), 0.024); d = smin(d, rod(x, u, f, 0, -0.042, 0.03, 0, -0.042, 0.102, 0.02, 0.013), 0.01);
     d = smin(d, ball(x, u, f, 0.024, 0.024, 0.043, 0.014), 0.016); d = smin(d, ell(x, u, f, 0, -0.0125, 0.136, 0.0145, 0.0115, 0.011), 0.005); return smax(d, -(ball(x, u, f, eye[0], eye[1], eye[2], r) - 0.0008), 0.006);
   });
-  return { ...b, size: 1.8, eye, eyeR: r, ear: { at: [0.037, 0.036, -0.01], out: 0.45, back: 0.1, w: 0.033, h: 0.08, fold: 1.6 }, tris: 4200, cell: 0.0105, body: [
+  return { ...b, size: 1.8, eye, eyeR: r, ear: { at: [0.037, 0.036, -0.01], out: 0.45, back: 0.1, w: 0.033, h: 0.08, fold: 1.6 }, tris: 4200, cell: 0.0122, body: [
     [B.hips, egg([0, 0.425, 0.215], [0.072, 0.086, 0.11])], [B.spine, egg([0, 0.428, 0.04], [0.07, 0.082, 0.17])], [B.chest, egg([0, 0.4, -0.13], [0.078, 0.122, 0.135])],
     [B.neck, seg([0, 0.44, -0.2], [0, 0.588, -0.312], 0.074, 0.054)], [B.head, head], ...tail(b, [0.025, 0.026, 0.026, 0.022, 0.013]),
     [B.front, seg([0.052, 0.41, -0.175], b.elb, 0.054, 0.032)], [B.front + 1, seg(b.elb, b.wri, 0.029, 0.0185)], [B.front + 2, seg([0.062, 0.05, -0.162], b.toe, 0.0205, 0.0235)],
@@ -121,7 +121,8 @@ export function bones(kind: Kind, p: Pose, s: Stir, world: THREE.Matrix4, out: T
   pos[0].set(0, b.hips[1] * p.y + hop * go, b.hips[2]); rot[0].setFromAxisAngle(X, p.pitch + flex * 0.8); if (s.bend) rot[0].premultiply(q1.setFromAxisAngle(Y, -s.bend * 0.3));
   const link = (i: number, up: number, pitch: number, yaw: number) => { pos[i].copy(a1.copy(at[i]).sub(at[up]).applyQuaternion(rot[up])).add(pos[up]); rot[i].copy(rot[up]).multiply(q1.setFromAxisAngle(Y, yaw)).multiply(q2.setFromAxisAngle(X, pitch)); };
   link(1, 0, p.spine - flex, s.bend * 0.3); link(2, 1, p.chest - flex * 0.7, s.bend * 0.3); const sum = p.pitch + p.spine + p.chest;
-  link(3, 2, p.neck + flex * 0.4, s.look * 0.42); link(4, 3, p.head - sum - p.neck + (run ? 0 : 0.03 * Math.sin(w * 2) * go) + 0.008 * Math.sin(s.time * 1.1 + from), s.look * 0.58);
+  // the head turns about the upright, or somebody who sits would only tilt it
+  const face = (i: number, yaw: number) => { rot[i].premultiply(q1.setFromAxisAngle(Y, yaw)); }; link(3, 2, p.neck + flex * 0.4, 0); face(3, s.look * 0.42); link(4, 3, p.head - sum - p.neck + (run ? 0 : 0.03 * Math.sin(w * 2) * go) + 0.008 * Math.sin(s.time * 1.1 + from), 0); face(4, s.look * 0.58);
   link(5, 4, p.ears, 0); link(6, 4, p.ears, 0); link(7, 4, 0, 0); rot[7].multiply(q1.setFromAxisAngle(X, -1.5 * Math.max(p.lids, s.blink)));
   // tail: lift is measured against the horizon, so that it lies on the ground when the rump does
   const sway = s.wag * 0.5 * Math.sin(s.time * 13) + (1 - s.wag) * (0.05 + 0.07 * go) * Math.sin(s.time * 1.3 + from);
@@ -152,13 +153,16 @@ const TOE = { cat: [CAT.toe, CAT.ped].map(p => new THREE.Vector3(...p)), dog: [D
 
 /** `mark`: 0 one colour paling below, 1 tabby, 2 patches of all three, 3 white below and dark above. */
 export interface Coat { kind: Kind; mark: 0 | 1 | 2 | 3; base: number; dark: number; light: number; eye: number; nose: number }
+const ready = new Map<Kind, Mesh>();
+/** Sculpt one kind ahead of time, so that the page can draw a breath before the next; the next `Herd` uses it. */
+export function prepare(kind: Kind, detail: number) { if (!ready.has(kind)) ready.set(kind, sculpt(kind, detail)); }
 /** All of them in one draw. `mats` holds 24 matrices for each, in the order of `coats`. */
 export class Herd {
   readonly mesh: THREE.SkinnedMesh; readonly mats: THREE.Matrix4[]; readonly triangles: number;
   constructor(coats: readonly Coat[], detail: number) {
-    const shape = new Map<Kind, Mesh>(), all = coats.map(c => { let m = shape.get(c.kind); if (!m) shape.set(c.kind, m = sculpt(c.kind, detail)); return m; }), n = all.reduce((s, m) => s + m.pos.length / 3, 0), P = new Float32Array(n * 3), N = new Int8Array(n * 4), A = new Uint8Array(n * 4), J = new Uint8Array(n * 4), W = new Uint8Array(n * 4), I: number[] = []; let v = 0;
+    for (const c of coats) prepare(c.kind, detail); const all = coats.map(c => ready.get(c.kind)!), n = all.reduce((s, m) => s + m.pos.length / 3, 0), P = new Float32Array(n * 3), N = new Int8Array(n * 4), A = new Uint8Array(n * 4), J = new Uint8Array(n * 4), W = new Uint8Array(n * 4), I: number[] = []; let v = 0;
     all.forEach((m, a) => { const c = m.pos.length / 3; P.set(m.pos, v * 3); for (let i = 0; i < c; i++) { for (let k = 0; k < 3; k++) N[(v + i) * 4 + k] = Math.round(m.nor[i * 3 + k] * 127); A.set([m.surf[i * 4], a, m.surf[i * 4 + 2], m.surf[i * 4 + 3]], (v + i) * 4); let left = 255; for (let k = 3; k >= 0; k--) { const w = k ? Math.round(m.w[i * 4 + k] * 255) : left; left -= w; W[(v + i) * 4 + k] = w; J[(v + i) * 4 + k] = m.skin[i * 4 + k] + a * BONES; } } for (const i of m.idx) I.push(v + i); v += c; });
-    const g = new THREE.BufferGeometry(), set = (name: string, d: THREE.TypedArray, size: number, norm = false) => g.setAttribute(name, new THREE.BufferAttribute(d, size, norm)); set('position', P, 3); set('normal', N, 4, true); set('aSurf', A, 4); set('skinIndex', J, 4); set('skinWeight', W, 4, true); g.setIndex(I); this.triangles = I.length / 3;
+    ready.clear(); const g = new THREE.BufferGeometry(), set = (name: string, d: THREE.TypedArray, size: number, norm = false) => g.setAttribute(name, new THREE.BufferAttribute(d, size, norm)); set('position', P, 3); set('normal', N, 4, true); set('aSurf', A, 4); set('skinIndex', J, 4); set('skinWeight', W, 4, true); g.setIndex(I); this.triangles = I.length / 3;
     const list = Array.from({ length: coats.length * BONES }, () => { const o = new THREE.Bone(); o.matrixAutoUpdate = o.matrixWorldAutoUpdate = false; return o; }); this.mats = list.map(o => o.matrixWorld);
     this.mesh = new THREE.SkinnedMesh(g, fur(coats, detail > 0.6)); this.mesh.bindMode = THREE.DetachedBindMode; this.mesh.bind(new THREE.Skeleton(list, list.map(() => new THREE.Matrix4())), new THREE.Matrix4()); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.name = 'cats and dogs';
   }

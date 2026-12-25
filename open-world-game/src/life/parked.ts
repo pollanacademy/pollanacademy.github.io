@@ -1,5 +1,6 @@
 /** The parked motorbikes on screen: all in one draw, each with its own paint, finer the nearer it is; lettering and the dark under the tyres are one draw each. */
 import * as THREE from 'three';
+import { simplify } from '../people/sculpt.ts';
 import { floorAt } from '../core/ground.ts';
 import type { QualityId } from '../core/types.ts';
 import { BUILD } from '../vehicles/catalog.ts';
@@ -10,9 +11,11 @@ import type { VehicleId } from '../vehicles/types.ts';
 import { PARKED } from './parking.ts';
 
 /** How many are drawn fine, how many fairly fine and up to how far off, how far the plain ones reach, how far shadows and lettering do. */
-interface Plan { fine: number; near: number; fair: number; mid: number; far: number; shade: number; text: number; /** size of the sheet of lettering */ sheet: number; /** how close points may be before they are made one, for fairly fine and plain */ cells: [number, number] }
-const HIGH: Plan = { fine: 5, near: 15, fair: 10, mid: 34, far: 120, shade: 34, text: 17, sheet: 2048, cells: [0.027, 0.06] };
-const PLAN: Record<QualityId, Plan> = { low: { fine: 0, near: 0, fair: 3, mid: 14, far: 55, shade: 0, text: 7, sheet: 1024, cells: [0.045, 0.08] }, medium: { fine: 2, near: 8, fair: 5, mid: 22, far: 80, shade: 18, text: 12, sheet: 1536, cells: [0.035, 0.075] }, high: HIGH, ultra: HIGH };
+interface Plan { fine: number; near: number; fair: number; mid: number; far: number; shade: number; text: number; /** size of the sheet of lettering */ sheet: number; /** triangles of a fairly fine one, and how close points of a plain one may be before they are made one */ lean: number; cell: number }
+const HIGH: Plan = { fine: 5, near: 15, fair: 10, mid: 34, far: 120, shade: 34, text: 17, sheet: 2048, lean: 6000, cell: 0.06 };
+const PLAN: Record<QualityId, Plan> = { low: { fine: 0, near: 0, fair: 4, mid: 12, far: 45, shade: 0, text: 7, sheet: 1024, lean: 3300, cell: 0.1 }, medium: { fine: 1, near: 8, fair: 4, mid: 18, far: 80, shade: 18, text: 12, sheet: 1536, lean: 4400, cell: 0.08 }, high: HIGH, ultra: HIGH };
+/** The plain ones have holes and shards that show nearer than this. */
+const CLOSE = 10;
 const LEAN = 0.13, STEER = 0.35, UP = new THREE.Vector3(0, 1, 0);
 
 type Geo = THREE.BufferGeometry;
@@ -31,13 +34,13 @@ function join(parts: { g: Geo; m: THREE.Matrix4 }[], names: string[]): Geo {
   let base = 0; for (const { g } of parts) { const I = g.index!.array; for (let i = 0; i < I.length; i++) ix.push(I[i] + base); base += g.attributes.position.count; }
   out.setIndex(ix); return out;
 }
-/** The same thing with points closer together than `cell` made one: enough for a bike across the street. Points of another colour or facing another way keep their own shade. */
+/** The same thing with points closer together than `cell` made one: enough for a bike down the street. Points of another colour or facing another way keep their own shade. */
 export function coarse(g: Geo, cell: number): Geo {
-  const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.aCol, S = g.attributes.aSurf, n = P.count, spot = new Map<number, number>(), kind = new Map<string, number>(), where = new Int32Array(n), to = new Int32Array(n), sum: number[] = [], own: { s: number; v: number; n: number; d: [number, number, number] }[] = [];
+  const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.aCol, S = g.attributes.aSurf, n = P.count, spot = new Map<number, number>(), kind = new Map<number, number>(), where = new Int32Array(n), to = new Int32Array(n), sum: number[] = [], own: { s: number; v: number; n: number; d: [number, number, number] }[] = [];
   for (let i = 0; i < n; i++) {
     const k = (Math.round(P.getX(i) / cell) + 60) * 40000 + (Math.round(P.getY(i) / cell) + 20) * 200 + Math.round(P.getZ(i) / cell) + 100; let s = spot.get(k); if (s === undefined) { s = sum.length / 4; spot.set(k, s); sum.push(0, 0, 0, 0); }
     sum[s * 4] += P.getX(i); sum[s * 4 + 1] += P.getY(i); sum[s * 4 + 2] += P.getZ(i); sum[s * 4 + 3]++; where[i] = s;
-    const x = N.getX(i), y = N.getY(i), z = N.getZ(i), ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z), face = ax > ay && ax > az ? (x > 0 ? 0 : 1) : ay > az ? (y > 0 ? 2 : 3) : z > 0 ? 4 : 5, q = C.array, o = i * C.itemSize, key = `${s},${face},${S.array[i * S.itemSize]},${q[o] >> 5},${q[o + 1] >> 5},${q[o + 2] >> 5}`;
+    const x = N.getX(i), y = N.getY(i), z = N.getZ(i), ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z), face = ax > ay && ax > az ? (x > 0 ? 0 : 1) : ay > az ? (y > 0 ? 2 : 3) : z > 0 ? 4 : 5, q = C.array, o = i * C.itemSize, key = ((((s * 6 + face) * 256 + S.array[i * S.itemSize]) * 8 + (q[o] >> 5)) * 8 + (q[o + 1] >> 5)) * 8 + (q[o + 2] >> 5);
     let e = kind.get(key); if (e === undefined) { e = own.length; kind.set(key, e); own.push({ s, v: i, n: 0, d: [0, 0, 0] }); } const w = own[e]; w.n++; w.d[0] += x; w.d[1] += y; w.d[2] += z; to[i] = e;
   }
   const out = new THREE.BufferGeometry(), I = g.index!.array, ix: number[] = [], had = new Set<number>(), M = spot.size;
@@ -46,6 +49,25 @@ export function coarse(g: Geo, cell: number): Geo {
   const list = [...used.keys()].map(e => own[e]);
   for (const name of KEEP) { const a = g.attributes[name] as THREE.BufferAttribute, q = new THREE.BufferAttribute(new (a.array.constructor as { new(n: number): THREE.TypedArray })(list.length * a.itemSize), a.itemSize, a.normalized); list.forEach((e, i) => { if (name === 'position') { const s = e.s * 4, c = sum[s + 3]; q.setXYZ(i, sum[s] / c, sum[s + 1] / c, sum[s + 2] / c); } else if (name === 'normal') { const l = Math.hypot(...e.d) || 1; q.setXYZ(i, e.d[0] / l, e.d[1] / l, e.d[2] / l); } else for (let c = 0; c < a.itemSize; c++) q.array[i * a.itemSize + c] = a.array[e.v * a.itemSize + c]; }); out.setAttribute(name, q); }
   out.setIndex(ix); return out;
+}
+/** The same thing with about `target` triangles and its edges kept: enough for a bike some steps away. */
+export function leaner(g: Geo, target: number): Geo {
+  const P = g.attributes.position, C = g.attributes.aCol, S = g.attributes.aSurf, cs = C.itemSize, ss = S.itemSize, I = g.index!.array, FAR = 16, stuff = new Map<number, number>(), like: number[] = [], weld = new Map<number, number>(), to: number[] = [], pos: number[] = [], idx: number[] = [], shade = new Map<number, [number, number]>(), spot = (x: number, y: number, z: number) => (Math.round(x * 25) + 60) * 40000 + (Math.round(y * 25) + 20) * 200 + Math.round(z * 25) + 100;
+  for (let i = 0; i < P.count; i++) { // each material is a thing of its own; set far apart, they come out again still told apart
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), m = (((S.array[i * ss] * 16 + (S.array[i * ss + 2] >> 4)) * 32 + (C.array[i * cs] >> 3)) * 32 + (C.array[i * cs + 1] >> 3)) * 32 + (C.array[i * cs + 2] >> 3); let k = stuff.get(m); if (k === undefined) { k = like.length; stuff.set(m, k); like.push(i); }
+    const w = ((k * 2048 + Math.round(x * 500) + 1024) * 2048 + Math.round(y * 500) + 512) * 4096 + Math.round(z * 500) + 2048; let v = weld.get(w); if (v === undefined) { v = pos.length / 3; weld.set(w, v); pos.push(x + k * FAR, y, z); } to.push(v); const a = shade.get(spot(x, y, z)); if (a) { a[0] += C.array[i * cs + 3]; a[1]++; } else shade.set(spot(x, y, z), [C.array[i * cs + 3], 1]);
+  }
+  for (let i = 0; i < I.length; i += 3) { const a = to[I[i]], b = to[I[i + 1]], c = to[I[i + 2]]; if (a !== b && b !== c && a !== c) idx.push(a, b, c); }
+  const m = simplify({ pos, idx }, target), n = m.idx.length / 3, face = new Float32Array(n * 3), at: number[][] = Array.from({ length: m.pos.length / 3 }, () => []), p = m.pos;
+  for (let f = 0; f < n; f++) { const [a, b, c] = [m.idx[f * 3] * 3, m.idx[f * 3 + 1] * 3, m.idx[f * 3 + 2] * 3], ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2]; face.set([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], f * 3); for (let i = 0; i < 3; i++) at[m.idx[f * 3 + i]].push(f); }
+  const out: { v: number; n: [number, number, number] }[] = [], had = new Map<number, number>(), ix: number[] = [];
+  for (let f = 0; f < n; f++) for (let i = 0; i < 3; i++) { // round over soft bends, sharp at edges
+    const v = m.idx[f * 3 + i], x = face[f * 3], y = face[f * 3 + 1], z = face[f * 3 + 2], l = Math.hypot(x, y, z), q: [number, number, number] = [0, 0, 0]; for (const o of at[v]) { const a = face[o * 3], b = face[o * 3 + 1], c = face[o * 3 + 2]; if (a * x + b * y + c * z >= 0.6 * l * Math.hypot(a, b, c)) { q[0] += a; q[1] += b; q[2] += c; } }
+    const L = Math.hypot(...q) || 1; for (let c = 0; c < 3; c++) q[c] /= L; const key = ((v * 32 + Math.round(q[0] * 12) + 12) * 32 + Math.round(q[1] * 12) + 12) * 32 + Math.round(q[2] * 12) + 12; let k = had.get(key); if (k === undefined) { k = out.length; had.set(key, k); out.push({ v, n: q }); } ix.push(k);
+  }
+  const g2 = new THREE.BufferGeometry(), make = (name: string) => { const a = g.attributes[name] as THREE.BufferAttribute, q = new THREE.BufferAttribute(new (a.array.constructor as { new(n: number): THREE.TypedArray })(out.length * a.itemSize), a.itemSize, a.normalized); g2.setAttribute(name, q); return q; }, [op, on, oc, os] = KEEP.map(make);
+  out.forEach((o, i) => { const k = Math.round(p[o.v * 3] / FAR), x = p[o.v * 3] - k * FAR, y = p[o.v * 3 + 1], z = p[o.v * 3 + 2], e = like[k], a = shade.get(spot(x, y, z)); op.setXYZ(i, x, y, z); on.setXYZ(i, o.n[0], o.n[1], o.n[2]); for (let c = 0; c < cs; c++) oc.array[i * cs + c] = C.array[e * cs + c]; if (a) oc.array[i * cs + 3] = a[0] / a[1]; for (let c = 0; c < ss; c++) os.array[i * ss + c] = S.array[e * ss + c]; });
+  g2.setIndex(ix); return g2;
 }
 const count = (g: Geo) => ({ v: g.attributes.position.count, i: g.index!.count });
 /** The parts of a bike that stands on its side stand with the bar turned. */
@@ -64,7 +86,7 @@ export class Rack {
 
   /** Take in one kind. When all are in, `finish`. The shape is only read, not kept. */
   take(id: VehicleId, s: Shape) {
-    const { parts, bar, one } = standing(id, s), a = join(parts, KEEP), [fair, plain] = this.plan.cells.map(c => coarse(a, c)), text: (Geo | null)[] = [], v = VEHICLES[id];
+    const { parts, bar, one } = standing(id, s), a = join(parts, KEEP), fair = leaner(a, this.plan.lean), plain = coarse(a, this.plan.cell), text: (Geo | null)[] = [], v = VEHICLES[id];
     for (const paint of new Set(this.mine(id).map(p => p.paint % v.paints.length))) {
       const list: { g: Geo; m: THREE.Matrix4 }[] = [], body = new THREE.Color(v.paints[paint].body), pale = 0.2126 * body.r + 0.7152 * body.g + 0.0722 * body.b > 0.45;
       s.decals.forEach((d, i) => {
@@ -73,7 +95,7 @@ export class Rack {
       });
       text[paint] = list.length ? join(list, ['position', 'normal', 'uv']) : null; for (const q of list) q.g.dispose();
     }
-    this.made.set(id, { lod: [a, fair, plain], text });
+    if (!this.plan.fine) a.dispose(); this.made.set(id, { lod: this.plan.fine ? [a, fair, plain] : [fair, fair, plain], text });
   }
   private mine(id: VehicleId) { return PARKED.filter(p => p.id === id); }
   /** All the lettering drawn on one sheet; `texts` hold the number of their picture in `u`. */
@@ -84,7 +106,7 @@ export class Rack {
     const t = new THREE.CanvasTexture(all); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
   }
   finish() {
-    const all = [...this.made.values()], geos = all.flatMap(m => m.lod), texts = all.flatMap(m => m.text.filter(t => t !== null && t !== undefined)) as Geo[], sum = (l: Geo[], k: 'v' | 'i') => l.reduce((s, g) => s + count(g)[k], 0), tint = new Float32Array(PARKED.length * 2 * 4), c = new THREE.Color(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
+    const all = [...this.made.values()], geos = [...new Set(all.flatMap(m => m.lod))], texts = all.flatMap(m => m.text.filter(t => t !== null && t !== undefined)) as Geo[], sum = (l: Geo[], k: 'v' | 'i') => l.reduce((s, g) => s + count(g)[k], 0), tint = new Float32Array(PARKED.length * 2 * 4), c = new THREE.Color(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
     this.tints = new THREE.DataTexture(tint, PARKED.length, 2, THREE.RGBAFormat, THREE.FloatType); this.tints.needsUpdate = true;
     const mat = vehicleMaterial(this.rich); mat.look.lamps.value.set(0, 0, 0); this.tinted(mat);
     const B = this.bikes = new THREE.BatchedMesh(PARKED.length, sum(geos, 'v'), sum(geos, 'i'), mat); B.name = 'parked bikes'; B.castShadow = this.plan.shade > 0; B.receiveShadow = true; const at = new Map(geos.map(g => [g, B.addGeometry(g)]));
@@ -117,7 +139,7 @@ export class Rack {
     const B = this.bikes, T = this.text, p = this.plan; if (!B) return; let any = false;
     for (const o of this.out) { o.d = seen(o.p.x, o.p.z); if (o.d > p.far) o.d = -1; B.setVisibleAt(o.bike, o.d >= 0); if (o.d >= 0) any = true; if (T && o.text >= 0) T.setVisibleAt(o.text, o.d >= 0 && o.d < p.text); }
     B.visible = any; this.out.sort((a, b) => (a.d < 0 ? 1e9 : a.d) - (b.d < 0 ? 1e9 : b.d));
-    this.out.forEach((o, i) => { if (o.d < 0) return; const stay = o.now === 0 ? 1.1 : 1, keep = o.now === 1 ? 1.08 : 1, l = i < p.fine && o.d < p.near * stay ? 0 : i < p.fine + p.fair && o.d < p.mid * keep ? 1 : 2; if (l !== o.now) { o.now = l; B.setGeometryIdAt(o.bike, o.lod[l]); } });
+    this.out.forEach((o, i) => { if (o.d < 0) return; const stay = o.now === 0 ? 1.1 : 1, keep = o.now === 1 ? 1.08 : 1, l = i < p.fine && o.d < p.near * stay ? 0 : o.d < p.mid * keep && (i < p.fine + p.fair || o.d < CLOSE * keep) ? 1 : 2; if (l !== o.now) { o.now = l; B.setGeometryIdAt(o.bike, o.lod[l]); } });
     if (T) T.visible = this.out[0]?.d >= 0 && this.out[0].d < p.text;
   }
   setQuality(q: QualityId) { this.plan = PLAN[q]; if (this.bikes) this.bikes.castShadow = this.plan.shade > 0; }

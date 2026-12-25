@@ -77,7 +77,7 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
     ...listed('janus'), kind: 'bike', power: 9.5, seats: 2,
     drive: { kind: 'bike', wheelbase: 1.26, top: 25, reverse: 1.6, accel: 3, brake: 7, grip: 8.2, steerMax: 0.68, body: [[-0.64, 0.28], [0, 0.32], [0.62, 0.28]], mass: 99 },
     paints: [
-      p('xam', 'Xám đen', 'Grey and silver', 0x55555b, 0xa9b1b8, 200), p('hong', 'Trắng đen hồng', 'White, black and pink', 0xecebea, 0x1d1e21, 220), p('ngoc', 'Ngọc đen hồng', 'Teal, black and pink', 0x58adb0, 0x1d1e21, 240),
+      p('xam', 'Xám đen', 'Grey and silver', 0x55555b, 0x99a2aa, 200), p('hong', 'Trắng đen hồng', 'White, black and pink', 0xecebea, 0x1d1e21, 220), p('ngoc', 'Ngọc đen hồng', 'Teal, black and pink', 0x58adb0, 0x1d1e21, 240),
       p('do', 'Đỏ đen', 'Red and black', 0xa81019, 0x1d1e21, 200), p('xanh', 'Xanh đen', 'Blue and black', 0x23366f, 0x1d1e21, 200), p('den', 'Đen nhám', 'Matte black', 0x222326, 0x34363a, 260),
     ],
   },
@@ -121,6 +121,14 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
       p('xam', 'Xám đen thể thao', 'Sport grey and black', 0x4d555c, 0x26282b, 720), p('xanh', 'Xanh đen thể thao', 'Sport blue and black', 0x1f3f7a, 0x26282b, 720), p('kem', 'Trắng ngà đen', 'Ivory and black', 0xdedbcd, 0x26282b, 620),
     ],
   },
+  vios: {
+    ...listed('vios'), kind: 'car', power: 106, seats: 5,
+    drive: { kind: 'car', wheelbase: 2.55, top: 40, reverse: 7, accel: 3.6, brake: 8.6, grip: 8.6, steerMax: 0.6, body: [[-1.45, 0.76], [-0.5, 0.88], [0.45, 0.88], [1.5, 0.78]], mass: 1110 },
+    paints: [
+      p('trang', 'Trắng ngọc trai', 'Pearl white', 0xf1f2f1, 0x17181a, 600), p('bac', 'Bạc', 'Silver', 0xb8bcbf, 0x17181a, 500), p('vang', 'Nâu vàng', 'Golden beige', 0xb49f7f, 0x17181a, 500),
+      p('do', 'Đỏ', 'Red', 0xa5121c, 0x17181a, 500), p('den', 'Đen', 'Black', 0x121315, 0x17181a, 500),
+    ],
+  },
   huracan: {
     ...listed('huracan'), kind: 'car', power: 640, seats: 2,
     drive: { kind: 'car', wheelbase: 2.62, top: 50, reverse: 8, accel: 9, brake: 12, grip: 12.5, steerMax: 0.56, body: [[-1.42, 0.86], [-0.5, 0.97], [0.45, 0.98], [1.32, 0.92]], mass: 1422 },
@@ -144,6 +152,14 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
     paints: [
       p('corsa', 'Đỏ Rosso Corsa', 'Rosso Corsa red', 0xd40000, 0x17181a, 5000), p('modena', 'Vàng Giallo Modena', 'Giallo Modena yellow', 0xf6c700, 0x17181a, 5000), p('blucorsa', 'Xanh dương Blu Corsa', 'Blu Corsa blue', 0x0c3f9c, 0x17181a, 5000),
       p('avus', 'Trắng Bianco Avus', 'Bianco Avus white', 0xf2f2ef, 0x17181a, 4200), p('silverstone', 'Xám Grigio Silverstone', 'Grigio Silverstone grey', 0x56595c, 0x17181a, 4200), p('nero', 'Đen Nero', 'Nero black', 0x0d0d0e, 0x3a3c40, 4200),
+    ],
+  },
+  jesko: {
+    ...listed('jesko'), kind: 'car', power: 1600, seats: 2,
+    drive: { kind: 'car', wheelbase: 2.7, top: 58, reverse: 8, accel: 10.4, brake: 13.2, grip: 13.8, steerMax: 0.54, body: [[-1.45, 0.87], [-0.5, 0.95], [0.4, 0.95], [1.35, 0.96]], mass: 1420 },
+    paints: [
+      p('cam', 'Cam ánh ngọc', 'Pearl orange', 0xe8520c, 0x121315, 12000), p('crystal', 'Trắng Crystal White', 'Crystal White', 0xeeeff0, 0x121315, 12000), p('moon', 'Bạc Moon Silver ánh kim', 'Moon Silver Metallic', 0xb4b8bb, 0x121315, 12000),
+      p('battle', 'Xám Battle Grey', 'Battle Grey', 0x55595d, 0x121315, 12000), p('knc', 'Carbon trần KNC', 'KNC bare carbon', 0x25262a, 0x1a1b1d, 20000),
     ],
   },
 };

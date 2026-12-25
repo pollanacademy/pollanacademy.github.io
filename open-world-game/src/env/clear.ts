@@ -1,5 +1,5 @@
 /** Leaves give way to the camera: 0 gone, 1 whole. In third person nothing green may hang round the lens or stand between it and the player's chest. */
-export const CLEAR_VERT = /* glsl */ `
+export const CLEAR_FN = /* glsl */ `
 float clearOf(vec3 w, vec3 feet){
   if (feet.y < -20.) return 1.; // nobody is there: a set picture
   vec3 a = w - cameraPosition, ab = feet + vec3(0., 1.25, 0.) - cameraPosition; float l = length(ab), d = length(a);

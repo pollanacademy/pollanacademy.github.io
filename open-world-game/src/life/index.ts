@@ -9,7 +9,7 @@ import { BUILD } from '../vehicles/catalog.ts';
 import { VEHICLES } from '../vehicles/garage.ts';
 import { Model, release, shape, type Shape } from '../vehicles/model.ts';
 import type { Seat, VehicleId } from '../vehicles/types.ts';
-import { Herd } from './beast.ts';
+import { Herd, prepare } from './beast.ts';
 import { Crowd, type Mover, type Person, type Ridden, type Watcher } from './crowd.ts';
 import { Feet } from './feet.ts';
 import { townLook } from './looks.ts';
@@ -19,7 +19,7 @@ import { HOMES, Pets } from './pets.ts';
 /** People and vehicles out, how far off they are still drawn, where the finer figures (none at 0) and the shadows end, and how fine each of them is. One kind loads sooner, so only `high` has both. */
 interface Plan { people: number; cars: number; far: number; near: number; shade: number; fine: number; plain: number; ride: number; /** of cats and dogs */ pet: number }
 const HIGH: Plan = { people: 26, cars: 5, far: 120, near: 13, shade: 34, fine: 0.65, plain: 0.25, ride: 0.45, pet: 1 };
-const PLAN: Record<QualityId, Plan> = { low: { people: 6, cars: 1, far: 55, near: 0, shade: 0, fine: 0.25, plain: 0.25, ride: 0.2, pet: 0.25 }, medium: { people: 14, cars: 3, far: 80, near: 0, shade: 18, fine: 0.5, plain: 0.5, ride: 0.3, pet: 0.5 }, high: HIGH, ultra: HIGH };
+const PLAN: Record<QualityId, Plan> = { low: { people: 6, cars: 1, far: 55, near: 0, shade: 0, fine: 0.25, plain: 0.25, ride: 0.2, pet: 0.2 }, medium: { people: 14, cars: 3, far: 80, near: 0, shade: 18, fine: 0.5, plain: 0.5, ride: 0.3, pet: 0.5 }, high: HIGH, ultra: HIGH };
 /** What is on the road, in the order it is sent out: `medium` sees the first three. Everyday bikes; a supercar only as the last on `high`. */
 const TRAFFIC: VehicleId[] = ['wavealpha110', 'vision110', 'vario160', 'wavealpha110', 'huracan'];
 const BRAKE = { brake: 1 }, COAST = { brake: 0 };
@@ -62,7 +62,7 @@ export class Life {
   private onRoad: Mover[] = [];
   /** Vehicles out on the road now; the same array every time. */
   get traffic(): readonly Mover[] { const w = this.crowd, l = this.onRoad; l.length = 0; if (w) for (let i = 0; i < w.moving; i++) l.push(w.traffic[i]); return l; }
-  crowd?: Crowd; pets?: Pets; private ctx: Ctx; private col: Collision; private plan: Plan; private folk: Figure[] = []; private cars: Car[] = []; private shapes = new Map<VehicleId, Shape>(); private beat = 0; private rich = true; private feet = new Feet(HIGH.people + HOMES.length); private herd?: Herd; private rack?: Rack; private racked = 0;
+  crowd?: Crowd; pets?: Pets; private ctx: Ctx; private col: Collision; private plan: Plan; private folk: Figure[] = []; private cars: Car[] = []; private shapes = new Map<VehicleId, Shape>(); private beat = 0; private rich = true; private feet = new Feet(HIGH.people + HOMES.length); private herd?: Herd; private half = false; private rack?: Rack; private racked = 0;
   private cam = new THREE.Vector3(); private view = new THREE.Frustum(); private mat = new THREE.Matrix4(); private ball = new THREE.Sphere(); private houses: Float32Array;
   constructor(ctx: Ctx, col: Collision) {
     this.ctx = ctx; this.col = col; this.plan = PLAN[ctx.quality.id]; this.root.name = 'life';
@@ -80,6 +80,7 @@ export class Life {
     const w = this.crowd!, p = this.plan;
     if (this.cars.length < w.moving) { const m = w.traffic[this.cars.length], b = BUILD[m.id]!; let s = this.shapes.get(m.id); if (!s) { this.shapes.set(m.id, s = shape(b.make(p.ride))); return true; } this.cars.push(this.vehicle(m, s)); return true; }
     const r = this.rack; if (r && this.racked < r.ids.length) { const id = r.ids[this.racked++], own = this.shapes.get(id), s = own ?? shape(BUILD[id]!.make(p.ride)); r.take(id, s); if (!own) release(s); if (this.racked === r.ids.length) r.finish(); return true; }
+    if (!this.herd && !this.half) { this.half = true; prepare('cat', p.pet); return true; }
     if (!this.herd) { this.herd = new Herd(HOMES, p.pet); this.root.add(this.herd.mesh); return true; }
     for (let i = 0; i < w.moving; i++) if (this.cars[i].rider.make(p)) return true; for (let i = 0; i < w.count; i++) if (this.folk[i].make(p)) return true; return false;
   }

@@ -1,4 +1,4 @@
-import { CLEAR_FRAG, CLEAR_VERT } from '../env/clear.ts';
+import { CLEAR_FRAG, CLEAR_FN } from '../env/clear.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../core/types.ts';
 import { NOISE_GLSL } from '../core/noise.ts';
@@ -130,7 +130,7 @@ export function plantMaterial(ctx: Ctx): THREE.MeshStandardMaterial {
     Object.assign(sh.uniforms, { uTime: u.uTime, uWind: u.uWind, uSunDir: u.uSunDir, uSunColor: u.uSunColor, uPlayer: u.uPlayer });
     sh.vertexShader = patch(sh.vertexShader, '#include <common>', `#include <common>
       attribute vec4 aCol; attribute float aSway; varying vec4 vCol; varying float vClear; uniform vec3 uPlayer; uniform float uTime; uniform vec2 uWind;
-      ${CLEAR_VERT}`);
+      ${CLEAR_FN}`);
     sh.vertexShader = patch(sh.vertexShader, '#include <begin_vertex>', `#include <begin_vertex>
       vCol = vec4(aCol.rgb*aCol.rgb, aCol.a);
       { vec3 wp = position;

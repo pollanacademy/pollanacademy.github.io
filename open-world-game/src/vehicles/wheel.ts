@@ -1,8 +1,9 @@
 /** Wheels, drawn with the axle along X and the outer face toward +X. */
 import type { Kit, V3 } from '../world/kit.ts';
 import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
+import type { P2 } from './skin.ts';
 
-export interface WheelSpec { r: number; w: number; rim: number; spokes: number; kind: 'sport' | 'star' | 'race' | 'scooter' }
+export interface WheelSpec { r: number; w: number; rim: number; spokes: number; kind: 'sport' | 'star' | 'race' | 'five' | 'scooter' }
 export function wheel(k: Kit, s: WheelSpec) {
   const { r, w, rim } = s, h = w / 2;
   k.push(0, 0, 0, 0, 0, -Math.PI / 2); // lathe axis Y -> +X
@@ -11,7 +12,7 @@ export function wheel(k: Kit, s: WheelSpec) {
     : [[rim - 0.004, -h * 0.86], [rim + 0.012, -h * 0.98], [r * 0.9, -h], [r * 0.965, -h * 0.94], [r * 0.99, -h * 0.84], [r, -h * 0.66], [r, h * 0.66], [r * 0.99, h * 0.84], [r * 0.965, h * 0.94], [r * 0.93, h * 0.99], [r * 0.88, h], [rim + 0.012, h * 0.97], [rim - 0.004, h * 0.86]], 56);
   // tread grooves
   on(k, Z.plain, 0x0c0c0d, 1); if (k.detail > .6) for (const y of round ? [-0.2, 0.2] : [-0.42, 0, 0.42]) k.lathe([[r + 0.0008, y * h - 0.004], [r + 0.0008, y * h + 0.004]], 44);
-  if (!round) { (s.kind === 'race' ? centreLock : forged)(k, s, h); k.pop(); return; }
+  if (!round) { (s.kind === 'race' || s.kind === 'five' ? centreLock : forged)(k, s, h); k.pop(); return; }
   // rim: lip, barrel, hub
   const lip = h * 0.62;
   on(k, Z.accent, 0xffffff, 0.24, 0.75).lathe([[rim - 0.03, -lip], [rim, -lip], [rim, -lip + 0.008], [rim - 0.022, -lip * 0.5], [rim - 0.026, lip * 0.5], [rim, lip - 0.008], [rim, lip], [rim - 0.014, lip + 0.001], [rim - 0.026, lip - 0.018], [rim - 0.034, lip * 0.4], [rim - 0.034, -lip]], 44);
@@ -59,7 +60,7 @@ function forged(k: Kit, s: WheelSpec, h: number) {
     strip(-1.35, -0.038, -1, -0.007); strip(-1, -0.007, -0.5, 0.001); strip(-0.5, 0.001, 0.5, 0.001); strip(0.5, 0.001, 1, -0.007); strip(1, -0.007, 1.35, -0.038);
   }
 }
-/** Black forged rim held by one big nut: ten slim spokes that leave the hub in pairs and reach the rim evenly spread. Drawn with the axle along Y. */
+/** Black rim held by one big nut: ten slim spokes that leave the hub in pairs and reach the rim evenly spread, or five thick hollow ones ('five'). Drawn with the axle along Y. */
 function centreLock(k: Kit, s: WheelSpec, h: number) {
   const low = k.detail < .6, { rim: R } = s, lip = h * .92, P = Math.PI, hub = lip - .062, metal = (r = .34) => on(k, Z.accent, 0xffffff, r, .55);
   metal().lathe(low ? [[R + .005, lip], [R - .004, lip + .007], [R - .013, lip - .004]] : [[R - .004, lip - .004], [R + .005, lip + .002], [R + .003, lip + .007], [R - .006, lip + .007], [R - .012, lip + .001], [R - .015, lip - .012]], low ? 32 : 60);
@@ -69,6 +70,7 @@ function centreLock(k: Kit, s: WheelSpec, h: number) {
   metal().lathe([[R * .30, hub - .05], [R * .285, hub - .010], [R * .26, hub - .002], [.052, hub], [.050, hub + .008]], low ? 20 : 40);
   on(k, Z.plain, 0x2a2c30, .38, .6).lathe([[.050, hub + .004], [.049, hub + .020], [.045, hub + .024], [.036, hub + .024], [.034, hub + .018], [.0005, hub + .018]], low ? 14 : 36);
   if (!low) { on(k, Z.plain, 0x0d0e10, .6); for (let i = 0; i < 10; i++) { const a = (i / 10) * P * 2; k.push(Math.sin(a) * .0405, hub + .0245, Math.cos(a) * .0405, a); k.box(.012, .002, .005, 0, 0, 0, { b: 0 }); k.pop(); } on(k, Z.plain, 0xd8dbde, .4, .4); for (const x of [-.011, 0, .011]) k.box(.008, .001, .011, x, hub + .0186, 0, { b: 0 }); }
+  if (s.kind === 'five') { hollow(k, s, face, metal); return; }
   metal(); const D = P / 180, key: [number, number, number][] = low ? [[.20, 10, .11], [.45, 14, .062], [.97, 18, .075]] : [[.20, 9, .12], [.30, 11.5, .085], [.42, 13.6, .066], [.62, 16, .056], [.84, 17.6, .058], [.93, 18, .068], [.985, 18.2, .095]];
   for (let i = 0; i < s.spokes; i++) for (const q of [-1, 1]) {
     const a0 = (i / s.spokes) * P * 2, mid = key.map(([r, a]): [number, number] => [r * R * Math.sin(a0 + q * a * D), r * R * Math.cos(a0 + q * a * D)]);
@@ -76,6 +78,14 @@ function centreLock(k: Kit, s: WheelSpec, h: number) {
     const strip = (a: number, ya: number, b: number, yb: number) => tape(k, key.length - 1, (u, v) => p(v, a + (b - a) * u, ya + (yb - ya) * u));
     if (low) { strip(-1.15, -.034, -.8, 0); strip(-.8, 0, .8, 0); strip(.8, 0, 1.15, -.034); continue; }
     strip(-1.3, -.036, -1, -.006); strip(-1, -.006, -.55, 0); strip(-.55, 0, .55, 0); strip(.55, 0, 1, -.006); strip(1, -.006, 1.3, -.036);
+  }
+}
+/** Five straight carbon tubes: a flat front with slanted shoulders, spreading into the hub and the rim. */
+function hollow(k: Kit, s: WheelSpec, face: (r: number) => number, metal: (r?: number) => Kit) {
+  const low = k.detail < .6, { rim: R } = s, key: P2[] = low ? [[.17, .28], [.40, .20], [.80, .19], [.985, .34]] : [[.17, .34], [.24, .26], [.34, .215], [.50, .19], [.70, .18], [.84, .195], [.92, .235], [.985, .36]];
+  metal(.3); for (let i = 0; i < s.spokes; i++) {
+    const a = (i / s.spokes) * Math.PI * 2, p = (v: number, side: number, y: number): V3 => { const [r, w] = key[Math.round(v * (key.length - 1))], q = side * w * R * .5; return [r * R * Math.sin(a) + q * Math.cos(a), face(r * R) + y, r * R * Math.cos(a) - q * Math.sin(a)]; };
+    for (const [x0, y0, x1, y1] of low ? [[-1, -.045, -.62, 0], [-.62, 0, .62, 0], [.62, 0, 1, -.045]] : [[-1.02, -.060, -1, -.022], [-1, -.022, -.60, -.002], [-.60, -.002, 0, .004], [0, .004, .60, -.002], [.60, -.002, 1, -.022], [1, -.022, 1.02, -.060]]) tape(k, key.length - 1, (u, v) => p(v, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u));
   }
 }
 /** A strip whose cross-section must keep its number of steps at any detail. */

@@ -1,4 +1,6 @@
 import type { Paid } from '../core/fares.ts';
+import { waiting } from '../core/book.ts';
+import { goalOf, type Mission } from '../core/missions.ts';
 import type { Job } from '../core/levels.ts';
 import type { Emote } from '../people/types.ts';
 import { FISH, STARS, type Catch } from '../core/jobs.ts';
@@ -14,6 +16,7 @@ import { focusables, h, reducedMotion, replay, svg } from './dom.ts';
 import { ICON, SACK } from './icons.ts';
 import { Loading } from './loading/index.ts';
 import { WAVE } from './loading/wave.ts';
+import { BookScreen } from './book.ts';
 import { Closet } from './closet.ts';
 import { Decorate } from './decor.ts';
 import { kmh, Lot } from './lot.ts';
@@ -21,11 +24,11 @@ import { Shop } from './shop.ts';
 import { STRINGS, num, saveSiteLang, siteLang } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
 
-type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor';
+type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor' | 'book';
 const EMOTES: Emote[] = ['wave', 'bow', 'cheer', 'dance', 'think', 'phone'];
 /** A panel at the side with something live beside it. */
 const isLot = (s: UiScreen): s is 'dealer' | 'garage' | 'closet' | 'decor' => s === 'dealer' || s === 'garage' || s === 'closet' || s === 'decor';
-type HintId = 'move' | 'look' | 'cut' | 'sprint' | 'jump' | 'view' | 'stop' | 'emote' | 'closet';
+type HintId = 'move' | 'look' | 'cut' | 'sprint' | 'jump' | 'view' | 'stop' | 'emote' | 'closet' | 'book';
 interface Banner { kind: 'unlock' | 'clear' | 'full' | 'info' | 'catch'; title: string; sub: string; coins?: number }
 const HINT_KEY = 'bennang-hints';
 const QUALITIES: Settings['quality'][] = ['auto', 'low', 'medium', 'high', 'ultra'];
@@ -38,7 +41,7 @@ export class Ui implements UiModule {
   private from: 'title' | 'pause' = 'title';
   private t!: Strings;
   private lang!: Lang;
-  private shop!: Shop;
+  private shop!: Shop; private book!: BookScreen;
   private lots!: { dealer: Lot; garage: Lot; closet: Closet; decor: Decorate };
   private el!: ReturnType<Ui['hud']>;
   private modals = {} as Record<Modal, HTMLElement>;
@@ -82,10 +85,10 @@ export class Ui implements UiModule {
     document.title = this.t.docTitle;
     this.last.clear();
     this.moneyShown = -1;
-    this.shop = new Shop(this.api, this.t, this.lang);
+    this.shop = new Shop(this.api, this.t, this.lang); this.book = new BookScreen(this.api, this.t, this.lang);
     this.lots = { dealer: new Lot(this.api, this.t, this.lang, 'dealer'), garage: new Lot(this.api, this.t, this.lang, 'garage'), closet: new Closet(this.api, this.t, this.lang), decor: new Decorate(this.api, this.t, this.lang) };
     this.el = this.hud();
-    this.modals = { dealer: this.lots.dealer.el, garage: this.lots.garage.el, closet: this.lots.closet.el, decor: this.lots.decor.el, title: this.titleScreen(), pause: this.pauseScreen(), shop: this.shopScreen(), settings: this.settingsScreen() };
+    this.modals = { dealer: this.lots.dealer.el, garage: this.lots.garage.el, closet: this.lots.closet.el, decor: this.lots.decor.el, book: this.book.el, title: this.titleScreen(), pause: this.pauseScreen(), shop: this.shopScreen(), settings: this.settingsScreen() };
     this.root.replaceChildren(this.el.hud, ...Object.values(this.modals), this.el.banner, this.el.live);
     this.paintBanner();
   }
@@ -134,9 +137,11 @@ export class Ui implements UiModule {
       hint('view', [k('V')], t.hint.view),
       hint('emote', [k('G')], t.hint.emote),
       hint('closet', [k('C')], t.hint.closet),
+      hint('book', [k('B')], t.hint.book),
       hint('stop', [k('Esc')], t.hint.stop));
     const emotes = h('div', { class: 'emotes', role: 'group', 'aria-label': t.hint.emote, hidden: true }, ...EMOTES.map((id, i) => h('button', { type: 'button', tabindex: -1, onclick: () => this.emote(id) }, h('kbd', {}, String(i + 1)), h('span', {}, t.emotes[id]))));
     const smile = h('button', { class: 'patch hud-pause hud-smile', type: 'button', 'aria-label': t.hint.emote, onclick: () => this.tray() }, svg(ICON.smile));
+    const bookN = h('i', { class: 'book-dot' }), book = h('button', { class: 'patch hud-pause hud-book', type: 'button', 'aria-label': t.book.open(0), onclick: () => this.api.openBook() }, svg(ICON.book), h('kbd', {}, 'B'), bookN);
     const tMove = h('span', { class: 'th th-move', 'data-hint': 'move' }, t.touchMove), tLook = h('span', { class: 'th th-look', 'data-hint': 'look' }, t.touchLook);
 
     const kph = h('b'), gear = h('span', { class: 'gear' }), leaveTxt = h('span');
@@ -146,12 +151,12 @@ export class Ui implements UiModule {
     const wheel = h('ul', { class: 'hints wheel' }, ...([[['W'], 'gas'], [['S'], 'brake'], [['A', 'D'], 'steer'], [['Space'], 'hand'], [['H'], 'horn'], [['V'], 'view']] as const).map(([ks, id]) => h('li', {}, h('span', { class: 'ks' }, ...ks.map(k)), h('span', {}, t.driveHint[id]))));
     const hud = h('div', { class: 'hud', hidden: true },
       h('div', { class: 'hud-tl' }, area, guide, todo),
-      h('div', { class: 'hud-tr' }, h('div', { class: 'hud-row' }, purse, smile, pause), floats),
+      h('div', { class: 'hud-tr' }, h('div', { class: 'hud-row' }, purse, book, smile, pause), floats),
       bag, drive, h('span', { class: 'dot', 'aria-hidden': 'true' }), prompt, hints, wheel, tMove, tLook, emotes);
 
     const banner = h('div', { class: 'banner', hidden: true });
     const live = h('div', { class: 'sr', role: 'status', 'aria-live': 'polite' });
-    return { hud, todo, todoHead, todoSub, todoRows, area, areaName, areaPct, areaBar, areaSub, bar, guide, steps, guideDone, money, purse, floats, bag, bagN, bagCap, bagNote, bagBar, sack, prompt, pTitle, pSub, pPrice, hints, look, banner, live, drive, kph, gear, leaveTxt, wheel, emotes };
+    return { hud, todo, todoHead, todoSub, todoRows, area, areaName, areaPct, areaBar, areaSub, bar, guide, steps, guideDone, money, purse, floats, bag, bagN, bagCap, bagNote, bagBar, sack, prompt, pTitle, pSub, pPrice, hints, look, banner, live, drive, kph, gear, leaveTxt, wheel, emotes, book, bookN };
   }
 
   private wordmark(tag: 'h1' | 'div'): HTMLElement {
@@ -188,6 +193,7 @@ export class Ui implements UiModule {
       h('div', { class: 'pause-body' },
         h('button', { class: 'btn', type: 'button', 'data-first': true, onclick: () => this.api.resume() }, t.resume),
         h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.openCloset() }, t.closet.title),
+        h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.openBook() }, t.book.title),
         h('button', { class: 'btn quiet', type: 'button', onclick: () => this.openSettings('pause') }, t.settings),
         h('div', { class: 'travel', role: 'group', 'aria-label': t.travel }, h('span', { class: 'travel-h' }, t.travel), ...([...(GARDEN ? ['garden' as const] : []), 'town', 'showroom', 'beach', 'pier'] as const).map(id => h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.travel(id) }, t.travelTo[id]))),
         h('a', { class: 'btn quiet', href: HOME }, t.site),
@@ -259,9 +265,9 @@ export class Ui implements UiModule {
     hud.inert = screen !== 'play';
     if (screen === 'play') { (document.activeElement as HTMLElement | null)?.blur?.(); return; }
     if (screen === 'loading') return;
-    if (isLot(screen)) this.lots[screen].open();
+    if (isLot(screen)) this.lots[screen].open(); else if (screen === 'book') this.book.open();
     const m = this.modals[screen];
-    const first = isLot(screen) ? this.lots[screen].first : m.querySelector<HTMLElement>('[data-first]') ?? m.querySelector<HTMLElement>('.buy') ?? focusables(m)[0];
+    const first = isLot(screen) ? this.lots[screen].first : screen === 'book' ? this.book.first : m.querySelector<HTMLElement>('[data-first]') ?? m.querySelector<HTMLElement>('.buy') ?? focusables(m)[0];
     first?.focus({ preventScroll: true });
     m.querySelectorAll('.sheet > div').forEach(d => { d.scrollTop = 0; });
   }
@@ -294,19 +300,19 @@ export class Ui implements UiModule {
       else if (e.code === 'KeyV') this.used('view');
       else if (e.code.startsWith('Shift')) this.used('sprint');
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.code === 'KeyG') { this.used('emote'); this.tray(); } else if (e.code === 'KeyC') { this.used('closet'); this.api.openCloset(); }
+      if (e.code === 'KeyG') { this.used('emote'); this.tray(); } else if (e.code === 'KeyC') { this.used('closet'); this.api.openCloset(); } else if (e.code === 'KeyB') { this.used('book'); this.api.openBook(); }
       else if (/^(Digit|Numpad)[1-6]$/.test(e.code)) this.emote(EMOTES[+e.code.slice(-1) - 1]);
       return;
     }
     if (e.repeat || this.dead) return;
     // The key that opened this screen must not also close it.
     const fresh = performance.now() - this.shownAt < 250;
-    if (e.code === 'Escape' || (e.code === 'KeyE' && (this.cur === 'shop' || isLot(this.cur))) || (e.code === 'KeyC' && this.cur === 'closet')) {
+    if (e.code === 'Escape' || (e.code === 'KeyE' && (this.cur === 'shop' || this.cur === 'book' || isLot(this.cur))) || (e.code === 'KeyB' && this.cur === 'book') || (e.code === 'KeyC' && this.cur === 'closet')) {
       // This press belongs to the menu. Without this the game would see it too and pause or reopen the shop.
       e.preventDefault(); e.stopImmediatePropagation();
       if (fresh) return;
       if (this.cur === 'settings') this.closeSettings();
-      else if (this.cur === 'pause' || this.cur === 'shop' || isLot(this.cur)) this.api.resume();
+      else if (this.cur === 'pause' || this.cur === 'shop' || this.cur === 'book' || isLot(this.cur)) this.api.resume();
       return;
     }
     if (this.cur === 'loading') return;
@@ -314,14 +320,14 @@ export class Ui implements UiModule {
     if (e.key === 'Tab' && list.length) {
       const n = list.length, to = at < 0 ? (e.shiftKey ? n - 1 : 0) : e.shiftKey && at === 0 ? n - 1 : !e.shiftKey && at === n - 1 ? 0 : -1;
       if (to >= 0) { e.preventDefault(); list[to].focus(); }
-    } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !(document.activeElement instanceof HTMLInputElement && document.activeElement.type === 'radio')) {
+    } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !document.activeElement?.matches('.decor-stage') && !(document.activeElement instanceof HTMLInputElement && document.activeElement.type === 'radio')) {
       e.preventDefault();
       list[(at + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus();
     }
   }
   /** The row of gestures. On a keyboard the numbers work at any time; the row only says which is which. */
   private tray(on = this.el.emotes.hidden): void { this.el.emotes.hidden = !on; this.trayLeft = on ? 9 : 0; }
-  private trayLeft = 0;
+  private trayLeft = 0; private bookIn = 0;
   private emote(id: Emote): void { this.api.emote(id); this.tray(false); }
   private used(id: HintId): void {
     if (this.hintsUsed.has(id)) return;
@@ -355,7 +361,7 @@ export class Ui implements UiModule {
     if (this.changed('touch', this.touch)) this.root.classList.toggle('is-touch', this.touch);
     this.tickBanner(dt); if (this.trayLeft > 0 && (this.trayLeft -= dt) <= 0) this.tray(false);
     if (this.cur === 'shop') { this.shop.refresh(); this.paintPurse(); }
-    if (isLot(this.cur)) this.lots[this.cur].update(dt);
+    if (isLot(this.cur)) this.lots[this.cur].update(dt); else if (this.cur === 'book') this.book.update();
     if (el.hud.hidden) return;
 
     // money counts toward its real value
@@ -392,6 +398,7 @@ export class Ui implements UiModule {
       el.areaBar.style.transform = `scaleX(${pct / 100})`;
       el.bar.setAttribute('aria-valuenow', String(pct));
     }
+    if ((this.bookIn -= dt) <= 0) { this.bookIn = 0.4; const n = waiting(s).length; if (this.changed('book', n)) { el.bookN.textContent = n ? String(n) : ''; el.bookN.hidden = !n; el.book.classList.toggle('ready', n > 0); el.book.setAttribute('aria-label', t.book.open(n)); } }
     this.paintTown(); this.paintDrive(drive, dt);
     this.paintPrompt(prompt);
     this.paintHints(dt);
@@ -480,12 +487,12 @@ export class Ui implements UiModule {
     if (!GARDEN || this.api.settings.autoCut || (s.here && s.totalCut > 5)) this.used('cut');
     if (this.touch && s.totalCut > 0) { this.used('move'); this.used('look'); }
     // Sprint and pause are only shown for the first minute, then everything steps aside.
-    if (this.hintTime > 60) for (const id of ['sprint', 'jump', 'view', 'emote', 'closet', 'stop', 'look', 'move'] as HintId[]) this.used(id);
+    if (this.hintTime > 60) for (const id of ['sprint', 'jump', 'view', 'emote', 'closet', 'book', 'stop', 'look', 'move'] as HintId[]) this.used(id);
     const drag = document.body.dataset.look === 'drag';
     if (this.changed('drag', drag)) el.look.textContent = drag ? t.keys.drag : t.keys.mouse;
     if (this.changed('hints', [...this.hintsUsed].join())) {
       for (const n of el.hud.querySelectorAll<HTMLElement>('[data-hint]')) n.classList.toggle('used', this.hintsUsed.has(n.dataset.hint as HintId));
-      el.hints.classList.toggle('gone', this.hintsUsed.size >= 9);
+      el.hints.classList.toggle('gone', this.hintsUsed.size >= 10);
     }
   }
 
@@ -546,13 +553,15 @@ export class Ui implements UiModule {
   delivered(to: number, pay: number, tip: number): void { this.gain(pay); this.news({ kind: 'catch', title: this.t.delivered(this.house(to)), sub: tip ? this.t.deliveredTip : this.t.deliveredSub, coins: pay }); }
   /** After the news of the job itself. */
   levelUp(job: Job, to: number, level: number): void { const x = this.t.levels; this.say({ kind: 'unlock', title: x.up(x.jobs[job], to), sub: x.sub(level) }); }
+  /** After the news of the job itself. */
+  missionDone(m: Mission, week: boolean): void { const x = this.t.book; this.bookIn = 0; this.say({ kind: 'unlock', title: week ? x.doneWeek : x.done, sub: x.doneSub(x.task[m.id](num(this.lang, goalOf(m, week)))) }); }
   taxi(e: 'calls' | 'lost' | (Paid & { by: number })): void {
     const x = this.t.taxi; if (typeof e === 'string') return this.news({ kind: 'info', title: x[e], sub: x[e === 'calls' ? 'callsSub' : 'lostSub'] }); this.gain(e.pay);
     this.news({ kind: 'catch', title: x.off(this.house(e.by)), sub: `${'★'.repeat(e.stars)}${'☆'.repeat(5 - e.stars)}  ${x.level(e.level)}`, coins: e.pay });
   }
   caught(c: Catch): void {
     const { t, lang } = this, seen = Object.keys(this.api.state.town.fish).length; this.gain(c.pay);
-    this.news({ kind: 'catch', title: c.id === 'sandal' ? t.fish.sandal : t.caught(t.fish[c.id], num(lang, c.kg)), sub: c.id === 'sandal' ? t.junk : c.first ? t.newFish(seen, FISH.length) : t.again, coins: c.pay });
+    this.news({ kind: 'catch', title: c.id === 'sandal' ? t.fish.sandal : t.caught(t.fish[c.id], num(lang, c.kg)), sub: c.id === 'sandal' ? t.junk : c.first ? t.newFish(seen, FISH.length) : FISH.some(f => f.id === c.id && f.tier === 4) ? t.legend : c.record ? t.record : t.again, coins: c.pay });
   }
   missed(why: 'soon' | 'late'): void { this.news({ kind: 'info', title: why === 'soon' ? this.t.soon : this.t.late, sub: why === 'soon' ? this.t.soonSub : this.t.lateSub }); }
   foundStar(n: number, pay: number): void { this.gain(pay); this.news({ kind: 'catch', title: this.t.star(n, STARS.length), sub: n === STARS.length ? this.t.starAll : this.t.starSub, coins: pay }); }
