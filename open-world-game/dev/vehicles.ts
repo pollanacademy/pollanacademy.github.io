@@ -12,7 +12,7 @@ import type { VehicleId } from '../src/vehicles/types.ts';
 patchChunks();
 const { ctx } = stage({ ground: false, light: false }), { scene, camera, renderer: r } = ctx, q = ctx.quality;
 r.toneMapping = THREE.CustomToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
-const sky = new Sky(), sun = new Sun(scene), post = new Post(r, q); scene.background = null; scene.add(sky.mesh, new THREE.HemisphereLight(new THREE.Color(0.8, 0.88, 1), new THREE.Color(0.46, 0.45, 0.26), 0.35));
+const sky = new Sky(), sun = new Sun(scene, r), post = new Post(r, q); scene.background = null; scene.add(sky.mesh, new THREE.HemisphereLight(new THREE.Color(0.8, 0.88, 1), new THREE.Color(0.46, 0.45, 0.26), 0.35));
 sky.bake(r, scene, q); scene.environmentIntensity = 0.9; sun.setQuality(q); ctx.uniforms.uSunDir.value.copy(SUN_DIR); ctx.uniforms.uSunColor.value.copy(SUN_COLOR).multiplyScalar(SUN_INTENSITY);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6b6a66, roughness: 0.95 })); floor.receiveShadow = true; scene.add(floor);
 let cur: Model | null = null;
