@@ -13,17 +13,17 @@ export const STATS = {
   /** Full cutting width in metres. */
   width: [0.75, 0.95, 1.15, 1.35, 1.6, 1.9, 2.25, 2.7],
   /** Bag size in units. */
-  storage: [150, 260, 420, 700, 1100, 1800, 2900, 4800],
+  storage: [150, 230, 340, 500, 740, 1100, 1650, 2500],
   /** Money multiplier: cleaner clippings sell for more. */
-  efficiency: [1, 1.2, 1.45, 1.75, 2.1, 2.5, 3, 3.6],
+  efficiency: [1, 1.15, 1.3, 1.5, 1.7, 1.95, 2.25, 2.6],
 } as const satisfies Record<UpgradeId, readonly number[]>;
 
 /** Price of going from level i to i+1. */
 export const PRICES: Record<UpgradeId, number[]> = {
-  speed: [60, 160, 420, 1000, 2300, 5200, 11000],
-  width: [90, 240, 600, 1400, 3200, 7000, 15000],
-  storage: [50, 140, 380, 900, 2100, 4800, 10000],
-  efficiency: [120, 320, 800, 1900, 4300, 9500, 20000],
+  speed: [60, 180, 500, 1400, 3800, 9000, 18000],
+  width: [90, 280, 750, 2000, 5200, 12000, 24000],
+  storage: [50, 160, 450, 1200, 3200, 7500, 15000],
+  efficiency: [120, 380, 1000, 2700, 7000, 16000, 32000],
 };
 
 /** The machine in the player's hands follows the width upgrade. */

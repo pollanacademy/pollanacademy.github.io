@@ -14,7 +14,7 @@ test('cut, sell, buy, unlock', () => {
   assert.equal(eco.buy(s, 'speed'), 'ok');
   assert.equal(s.money, 40);
   assert.equal(eco.unlock(s, 'orchard'), false);
-  s.money = 500; assert.equal(eco.unlock(s, 'orchard'), true); assert.equal(s.money, 0);
+  s.money = 700; assert.equal(eco.unlock(s, 'orchard'), true); assert.equal(s.money, 0);
   assert.equal(eco.unlock(s, 'orchard'), false);
   s.levels.width = 7; assert.equal(eco.buy(s, 'width'), 'max');
   assert.equal(eco.clearBonus(s, 'garden'), 150); assert.equal(eco.clearBonus(s, 'garden'), 0);

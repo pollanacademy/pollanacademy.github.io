@@ -22,7 +22,8 @@ function flood(from: number) {
 }
 let t = 0, trips = 0;
 const log = (e: string) => console.log(`${String(Math.floor(t / 60)).padStart(3)}:${String(Math.floor(t % 60)).padStart(2, '0')}  ${e.padEnd(34)} money ${s.money}  lv ${UPGRADE_IDS.map(i => s.levels[i]).join('/')}  ${AREAS.map(a => a.id + ' ' + Math.round(100 * m.progress(a.id)) + '%').join(' ')}`);
-let load = 0;
+let load = 0, wasted = 0, stuck = false; // time the bot spends in small circles, which a person would not
+const trail: number[] = [];
 function step(tx: number, tz: number, cut: boolean) {
   const want = Math.atan2(-(tx - pl.pos.x), -(tz - pl.pos.z));
   let d = want - pl.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -32,11 +33,19 @@ function step(tx: number, tz: number, cut: boolean) {
   const b = { x: 0, z: 0 }; pl.bar(s, b); load = 0;
   if (cut) { const r = m.cut(b0.x, b0.z, b.x, b.z, pl.yaw, STATS.width[s.levels.width] / 2, TOOL_SHAPE[s.tool].depth, STATS.speed[s.levels.speed], DT, s.capacity - s.bag); eco.collect(s, r.byArea); load = r.load; }
   t += DT;
+  trail.push(pl.pos.x, pl.pos.z); if (trail.length > 160) trail.splice(0, 2);
+  stuck = load < 0.02 && trail.length >= 160 && Math.hypot(pl.pos.x - trail[0], pl.pos.z - trail[1]) < 1.5;
+  if (stuck) wasted += DT;
 }
 function go(x: number, z: number, cut: boolean, near = 0.8, maxT = 60, stop = () => false) {
   flood(idx(x, z)); const end = t + maxT;
   while (Math.hypot(pl.pos.x - x, pl.pos.z - z) > near && t < end && !stop()) {
     if (cut && eco.isFull(s)) return;
+    if (stuck) { // turn round and walk off a little, as a person would
+      stuck = false; trail.length = 0; const a = pl.yaw + 2.2;
+      for (let i = 0; i < 24; i++) step(pl.pos.x - Math.sin(a) * 3, pl.pos.z - Math.cos(a) * 3, cut);
+      if (cut) return;
+    }
     let k = idx(pl.pos.x, pl.pos.z), best = k;
     for (let n = 0; n < 3; n++) for (const d of [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1]) if (dist[k + d] >= 0 && (dist[best] < 0 || dist[k + d] < dist[best])) best = k = k + d;
     if (dist[best] <= 1) step(x, z, cut); else step(cx(best), cz(best), cut);
@@ -58,7 +67,7 @@ while (t < 2 * 3600) {
   for (const a of AREAS) if (m.progress(a.id) >= CLEAR_AT && !s.cleared[a.id]) { eco.clearBonus(s, a.id); log(`CLEARED ${a.id}`); }
   if (AREAS.every(a => s.cleared[a.id])) break;
   let k = eco.isFull(s) ? -1 : nextTarget();
-  if (k < 0 && !eco.isFull(s) && retry++ < 40) { bad.clear(); k = nextTarget(); }
+  if (k < 0 && !eco.isFull(s) && retry++ < 400) { bad.clear(); k = nextTarget(); }
   if (k >= 0) { bad.set(k, (bad.get(k) ?? 0) + 1); go(cx(k), cz(k), true, 0.35, 8, () => m.heightFrac(cx(k), cz(k)) < 0.15); if (!eco.isFull(s)) continue; }
   if (s.bag < 0.5 && k < 0) { log('nothing left to do'); break; }
   go(STATIONS.sell.at.x, STATIONS.sell.at.z, false); eco.sell(s); trips++;
@@ -75,3 +84,4 @@ while (t < 2 * 3600) {
   if (n && s.money >= n.price) { go(n.gate!.x, n.gate!.z, false, 2.4); eco.unlock(s, n.id); col.openGate(n.id); m.allowed[AREAS.indexOf(n)] = true; remap(); bad.clear(); log(`UNLOCK ${n.id}`); }
 }
 log(`END after ${trips} trips`);
+console.log(`about ${((t - wasted) / 60).toFixed(0)} minutes of real play, ${(wasted / 60).toFixed(0)} spent stuck`);
