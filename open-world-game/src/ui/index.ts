@@ -26,7 +26,7 @@ import { STRINGS, num, saveSiteLang, siteLang } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
 
 type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor' | 'book';
-const EMOTES: Emote[] = ['wave', 'bow', 'cheer', 'dance', 'think', 'phone'];
+const EMOTES: Exclude<Emote, 'pet' | 'exercise' | 'sip' | 'move'>[] = ['wave', 'bow', 'cheer', 'dance', 'think', 'phone'];
 /** A panel at the side with something live beside it. */
 const isLot = (s: UiScreen): s is 'dealer' | 'garage' | 'closet' | 'decor' => s === 'dealer' || s === 'garage' || s === 'closet' || s === 'decor';
 type HintId = 'move' | 'look' | 'cut' | 'sprint' | 'jump' | 'view' | 'stop' | 'emote' | 'closet' | 'book';

@@ -14,9 +14,9 @@ test('looks: old ones load, whole ones come back whole, damaged ones are repaire
   for (const k of COLOURS) for (const bad of [-1, 0x1000000, 1.5, Infinity, '0', null]) assert.equal(parseLook({ ...OLD, [k]: bad })[k], DEFAULT_LOOK[k]);
   assert.deepEqual(parseLook(Object.create(OLD)), DEFAULT_LOOK); assert.equal(parseLook({ ...OLD, top: 'aodai' }).bottom, 'wide'); const a = parseLook(null); a.skin = 1; assert.notEqual(DEFAULT_LOOK.skin, 1);
 });
-test('the racks hold every choice once, with names, colours and sensible prices', () => {
+test('the racks hold only known choices, each once, with names, colours and sensible prices', () => {
   for (const r of W.RACKS) {
-    assert.deepEqual(r.items.map(x => x.id).sort(), [...CHOICES[r.slot]].sort(), r.slot); assert.equal(r.items[0].id, DEFAULT_LOOK[r.slot]); assert.equal(r.items[0].price, 0);
+    const ids = r.items.map(x => x.id); assert.equal(new Set(ids).size, ids.length, r.slot); for (const id of ids) assert.ok((CHOICES[r.slot] as readonly string[]).includes(id), id); /* townspeople may wear more than the shop sells */ assert.equal(r.items[0].id, DEFAULT_LOOK[r.slot]); assert.equal(r.items[0].price, 0);
     for (const x of r.items) { assert.ok(x.vi && x.en); assert.ok(x.price === 0 || x.price >= 450 && (x.price <= 12000 || x.id === 'aodai'), x.id); if (x.id !== 'none') assert.ok(x.colours.length); for (const l of [x.colours, x.trims ?? []]) { assert.equal(new Set(l.map(q => q.hex)).size, l.length, x.id); for (const q of l) assert.ok(q.vi && q.en && q.hex >= 0 && q.hex <= 0xffffff); } }
   }
   for (const k of ['skin', 'hairColor', 'topColor', 'bottomColor', 'shoeColor'] as const) { const r = W.RACKS.find(q => q.tint === k); assert.ok((r ? r.items[0].colours : W.SKINS).some(q => q.hex === DEFAULT_LOOK[k]), k); }

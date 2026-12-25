@@ -75,7 +75,7 @@ export const PIECES: readonly Piece[] = [
   p('clock', 'Đồng hồ quả lắc', 'Grandfather clock', 'decor', 42000, 0.52, 0.32, 2.08),
   p('piano', 'Đàn piano', 'Upright piano', 'living', 68000, 1.48, 0.62, 1.22),
   p('pearl', 'Tủ khảm xà cừ', 'Pearl-inlay cabinet', 'living', 95000, 1.5, 0.44, 0.98),
-  p('poster', 'Tranh giấy hoa sen', 'Lotus print', 'decor', 300, 0.5, 0.045, 0.7, { on: 'wall', y: 1.62 }),
+  p('poster', 'Tranh giấy bông sen', 'Lotus print', 'decor', 300, 0.5, 0.045, 0.7, { on: 'wall', y: 1.62 }),
   p('altar', 'Bàn thờ treo tường', 'Family altar shelf', 'decor', 1900, 0.88, 0.4, 0.66, { on: 'wall', y: 1.86 }),
   p('lacquer', 'Tranh sơn mài', 'Lacquer painting', 'decor', 1800, 1.2, 0.05, 0.62, { on: 'wall', y: 1.72 }),
 ];

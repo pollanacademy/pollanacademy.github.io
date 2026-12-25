@@ -300,6 +300,7 @@ body[data-prompt]:not([data-prompt=""]) .is-touch .th { opacity: 0; }
   .lot-body { padding: .8em 1em .5em; gap: .75em; } .lot .lot-cars { flex: none; min-height: 0; align-content: stretch; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); margin: -4px -1em; padding: 4px 1em; scrollbar-width: none; touch-action: pan-x pan-y; } .lot-card { padding: .45em .8em; gap: .5em; height: 100%; } .lot-card .kind { display: none; } .lot-card b { font-size: 1em; }
   .lot footer { padding: .6em 1em calc(.8em + var(--sb)); }
   .decor:not(.veil) .sheet { height: auto; } .decor-items { flex: none !important; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 8.4em; margin: -4px -1em; padding: 4px 1em; scrollbar-width: none; touch-action: pan-x; } .decor-art { height: 4.6em; } .decor .lot-note { min-height: 1.4em; } .decor-bar { gap: .4em; padding-left: .8em; font-size: .95em; }
+  .is-touch .drive { top: calc(var(--edge) + var(--st) + 148px); }
   .title .ld-mark { font-size: min(13.6vw, 118px); }
   .title-in { left: 22px; } .title { background: linear-gradient(0deg, rgb(10 28 17 / .88), rgb(10 28 17 / .5) 45%, transparent 72%); }
 }

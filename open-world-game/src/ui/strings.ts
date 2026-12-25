@@ -21,7 +21,7 @@ const vi = {
   travel: 'Đi nhanh đến', travelTo: { garden: 'Vườn nhà', town: 'Thị trấn', beach: 'Bãi biển', pier: 'Cầu tàu', showroom: 'Showroom xe' } as Record<TravelId, string>,
   places: {
     lane: ['Đường làng', 'Lối đi giữa vườn và thị trấn'], gateGreen: ['Cổng thị trấn', 'Bến Nắng'], plaza: ['Quảng trường', 'Đài phun nước và cây cổ thụ'], lanternStreet: ['Phố Đèn Lồng', 'Hoa, đèn lồng và quán trà'],
-    courtyard: ['Sân giếng cổ', 'Góc yên tĩnh sau phố'], market: ['Chợ Bến', 'Trái cây, rau và cá tươi'], seafront: ['Đường biển', 'Quán ăn nhìn ra vịnh'], beach: ['Bãi biển', 'Cát mịn và thuyền thúng'], pier: ['Cầu tàu', 'Ngắm vịnh từ chòi lá'], palmRoad: ['Đường Hàng Dừa', 'Vòng quanh thị trấn'], showroom: ['Showroom Bến Nắng', 'Xe máy, ô tô và xưởng xe'],
+    courtyard: ['Sân giếng cổ', 'Góc yên tĩnh sau phố'], market: ['Chợ Bến', 'Trái cây, rau và cá tươi'], seafront: ['Đường biển', 'Quán ăn nhìn ra vịnh'], beach: ['Bãi biển', 'Cát mịn và thuyền thúng'], pier: ['Cầu tàu', 'Ngắm vịnh từ chòi lá'], palmRoad: ['Đường Hàng Dừa', 'Vòng quanh thị trấn'], showroom: ['Showroom Bến Nắng', 'Xe máy, xe hơi và xưởng xe'],
   } as Record<PlaceId, [string, string]>,
   todo: 'Việc ở thị trấn', todoRow: { parcel: 'Nhận gói hàng', fish: 'Câu cá ở cầu tàu', door: 'Giao gói hàng', stars: 'Sao biển vàng', fare: 'Đón khách xe ôm', drop: 'Đưa khách tới nơi' },
   taxi: { calls: 'Có khách gọi xe ôm!', callsSub: 'Chạy tới chỗ khách vẫy tay rồi dừng sát lề.', lost: 'Khách đã xuống xe', lostSub: 'Đừng xuống xe khi đang chở khách nhé.', to: (n: string) => `Đưa khách tới ${n}`, off: (n: string) => `Đã đưa khách tới ${n}`, level: (n: number) => `Tài xế cấp ${n}` },
@@ -66,7 +66,7 @@ const vi = {
   step2: 'Bán cỏ', step2How: 'Quay lại sân sỏi, đến quầy thu mua.',
   step3: 'Nâng cấp máy', step3How: 'Vào cửa hàng ở góc kia của sân.',
   lot: {
-    dealer: 'Showroom Bến Nắng', garage: 'Xưởng xe', vehicles: 'Chọn xe', kinds: 'Loại xe', kind: { bike: 'Xe máy', car: 'Ô tô', sport: 'Siêu xe', bicycle: 'Xe đạp' }, legs: 'Sức đôi chân', colour: 'Màu sơn', speed: 'Tốc độ tối đa', power: 'Công suất', hp: (n: string) => `${n} mã lực`, left: 'Xoay sang trái', right: 'Xoay sang phải', drag: 'Kéo để xoay xe',
+    dealer: 'Showroom Bến Nắng', garage: 'Xưởng xe', vehicles: 'Chọn xe', kinds: 'Loại xe', kind: { bike: 'Xe máy', car: 'Xe hơi', sport: 'Siêu xe', bicycle: 'Xe đạp' }, legs: 'Sức đôi chân', colour: 'Màu sơn', speed: 'Tốc độ tối đa', power: 'Công suất', hp: (n: string) => `${n} mã lực`, left: 'Xoay sang trái', right: 'Xoay sang phải', drag: 'Kéo để xoay xe',
     buy: 'Mua xe', anyColour: 'Chọn màu bạn thích, màu nào cũng cùng một giá.', earn: 'Cứ giao hàng hay câu cá thêm, xe vẫn đợi bạn ở đây.', mine: 'Xe của bạn', already: 'Xe này là của bạn rồi. Muốn đổi màu thì sang xưởng bên cạnh nhé.', bought: (n: string) => `Chúc mừng! ${n} là của bạn rồi.`,
     isOut: 'Đang ở ngoài', stored: 'Trong xưởng', waiting: 'Xe đang đợi bạn ở bên ngoài.', ready: 'Xe đã sẵn sàng lên đường.', swap: 'Chiếc đang ở ngoài sẽ được cất vào xưởng.', takeOut: 'Lấy xe ra sân', store: 'Cất xe vào xưởng', storedNow: 'Đã cất xe vào xưởng.',
     repaint: 'Sơn lại', try: 'Màu này chỉ là xem thử. Bấm sơn lại nếu bạn thích.', painted: 'Đã sơn xong, màu mới đẹp lắm!', none: 'Bạn chưa có chiếc xe nào. Ghé quầy bên cạnh xem xe trước nhé.',
@@ -75,7 +75,7 @@ const vi = {
     about: { floor: 'Đặt trên sàn, xoay được tám hướng.', rug: 'Trải trên sàn, đồ khác đặt lên trên được.', wall: 'Treo lên tường, trừ chỗ cửa.', counter: 'Đặt trên mặt bếp, cạnh bồn rửa.' }, no: { out: 'Ra ngoài phòng mất rồi.', door: 'Chừa lối ra vào nhé.', taken: 'Chỗ này đã có đồ.' } },
   yourHome: 'Nhà của bạn', forSale: 'Đang bán', goHome: 'Vào nhà', seeHome: 'Xem nhà đang bán', leaveHome: 'Ra ngoài', leaveHomeSub: 'Xuống phố', decorate: 'Trang trí nhà', decorateSub: 'Mua đồ, sắp xếp, cất đồ',
   buyHome: 'Mua căn nhà này', buyHomeSure: 'Mua thật nhé?', buyHomeSureSub: 'Bấm lần nữa để mua',
-  openDealer: 'Xem xe', openDealerSub: 'Xe máy và ô tô đang bán', openGarage: 'Vào xưởng xe', openGarageSub: 'Lấy xe, cất xe hoặc sơn màu mới', ride: { bike: 'Lên xe', car: 'Vào xe' }, leave: { bike: 'Xuống xe', car: 'Ra khỏi xe' }, reverse: 'Lùi', speedNow: 'Tốc độ',
+  openDealer: 'Xem xe', openDealerSub: 'Xe máy và xe hơi đang bán', openGarage: 'Vào xưởng xe', openGarageSub: 'Lấy xe, cất xe hoặc sơn màu mới', ride: { bike: 'Lên xe', car: 'Vào xe' }, leave: { bike: 'Xuống xe', car: 'Ra khỏi xe' }, reverse: 'Lùi', speedNow: 'Tốc độ',
   driveHint: { gas: 'Tăng ga', brake: 'Phanh, lùi', steer: 'Lái', hand: 'Phanh tay', horn: 'Bấm còi', view: 'Đổi góc máy' },
   viewMode: 'Góc máy', viewModes: { third: 'Sau lưng', first: 'Qua mắt mình' },
   shop: 'Cửa hàng dụng cụ', shopAreas: 'Các khu vườn', level: (a: number, b: number) => `Mức ${a}/${b}`,
