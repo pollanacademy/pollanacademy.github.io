@@ -8,6 +8,11 @@ import type { GameState } from './types.ts';
 const PITCH_MAX = 1.35;
 /** Looking down this much shows the machine and the grass going under it. */
 const WORK_PITCH = -0.29;
+/** On foot with free hands, m/s, m/s2 and rad/s: a stroll up to `BRISK` of the stick, a brisk walk at the end of it, and the run. The way one goes turns at `TURN` slowly and `SWING` at full speed. */
+const GAIT = { stroll: 1.45, jog: 2.0, sprint: 5.2 }, BRISK = 0.62, GAIN = 9, PUSH = 5.5, STOP = 11, TURN = 10, SWING = 4.4;
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), smooth = (t: number) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+/** Speed for how far the stick is pushed; no step anywhere. */
+export const paceOf = (push: number) => push < 0.05 ? 0 : push < BRISK ? GAIT.stroll * (0.25 + 0.75 * (push - 0.05) / (BRISK - 0.05)) : GAIT.stroll + (GAIT.jog - GAIT.stroll) * ((push - BRISK) / (1 - BRISK)) ** 1.15;
 
 export class Player {
   readonly pos = new THREE.Vector3(SPAWN.x, 0, SPAWN.z);
@@ -24,6 +29,7 @@ export class Player {
   body = SPAWN.yaw;
   /** Upward speed while off the ground, else null. */
   air: number | null = null;
+  /** The body looks where the player looks (first person, fishing), so it sidesteps instead of turning. */ private facing = false; private gain = 0; private swing = 0;
   onLand?: (speed: number) => void;
   onStep?: () => void;
   private col: Collision;
@@ -35,8 +41,9 @@ export class Player {
   ride(y: number, yaw: number) { this.y = this.pos.y = y; this.body = yaw; this.vx = this.vz = this.speed = this.forward = 0; this.air = null; }
   /** Turn the body the way it walks. `face` keeps it turned to where the player looks. */
   turnBody(dt: number, face: boolean) {
-    const go = Math.hypot(this.vx, this.vz) > 0.35; if (!go && !face) return;
-    const d = (face ? this.yaw : Math.atan2(-this.vx, -this.vz)) - this.body; this.body += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * 11));
+    this.facing = face; const go = Math.hypot(this.vx, this.vz) > 0.2; if (!go && !face) { this.swing = 0; return; }
+    // gathers and loses its turning speed, so it neither snaps nor overshoots
+    const d = wrap((face ? this.yaw : Math.atan2(-this.vx, -this.vz)) - this.body), want = Math.sign(d) * Math.min(12, Math.abs(d) * 13); this.swing += (want - this.swing) * (1 - Math.exp(-dt * 24)); let a = this.swing * dt; if (Math.abs(a) > Math.abs(d)) a = d; this.body += a;
   }
   /** Speed along the body and to its right. */
   get along() { return -this.vx * Math.sin(this.body) - this.vz * Math.cos(this.body); }
@@ -56,6 +63,13 @@ export class Player {
     const r = TOOL_SHAPE[s.tool].reach;
     out.x = this.pos.x - Math.sin(this.yaw) * r; out.z = this.pos.z - Math.cos(this.yaw) * r;
   }
+  /** Seen from behind: speed is gained and lost with weight, the way one goes swings round, and to go back one stops first. */
+  private steer(dt: number, dx: number, dz: number, push: number, sprint: boolean) {
+    let v = Math.hypot(this.vx, this.vz), h = v > 0.15 ? Math.atan2(-this.vx, -this.vz) : this.body, want = push < 0.05 ? 0 : sprint ? GAIT.sprint * Math.max(0.55, push) : paceOf(push);
+    if (want > 0) { const d = wrap(Math.atan2(-dx, -dz) - h), off = Math.abs(d), rate = TURN + (SWING - TURN) * smooth(v / GAIT.sprint); if (off > 2.1 && v > 1.3) want = 0; else { h += Math.sign(d) * Math.min(off, rate * dt * Math.min(1, 0.35 + off * 1.6)); want *= 1 - 0.55 * smooth((off - 0.5) / 1.6); } }
+    const dv = want - v, top = dv > 0 ? (v < GAIT.jog ? GAIN : PUSH) : STOP, a = Math.sign(dv) * Math.min(top, Math.abs(dv) * 9); this.gain += (a - this.gain) * (1 - Math.exp(-dt * 22)); if (this.gain * dv < 0) this.gain = 0;
+    const s = this.gain * dt; v = Math.abs(s) > Math.abs(dv) ? want : v + s; if (want === 0 && v < 0.06) v = 0; this.vx = -Math.sin(h) * v; this.vz = -Math.cos(h) * v;
+  }
   move(dt: number, mx: number, my: number, sprint: boolean, cutting: boolean, load: number, s: GameState) {
     const len = Math.hypot(mx, my);
     if (len > 1) { mx /= len; my /= len; }
@@ -66,8 +80,8 @@ export class Player {
     const sn = Math.sin(this.yaw), cs = Math.cos(this.yaw);
     const back = my < 0 ? 0.75 : 1;
     const tx = (mx * cs - my * back * sn) * max, tz = (-mx * sn - my * back * cs) * max;
-    const k = 1 - Math.exp(-dt * (len > 0.01 ? 9 : 12));
-    this.vx += (tx - this.vx) * k; this.vz += (tz - this.vz) * k;
+    if (this.free && !cutting && !this.facing) this.steer(dt, mx * cs - my * sn, -mx * sn - my * cs, Math.min(1, len), sprint);
+    else { const k = 1 - Math.exp(-dt * (len > 0.01 ? 9 : 12)); this.vx += (tx - this.vx) * k; this.vz += (tz - this.vz) * k; }
     const ox = this.pos.x, oz = this.pos.z;
     const n = Math.max(1, Math.ceil((Math.hypot(this.vx, this.vz) * dt) / 0.15));
     for (let i = 0; i < n; i++) {
@@ -79,7 +93,7 @@ export class Player {
     this.forward = dt > 0 ? -(dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / dt : 0;
     if (dt > 0 && this.speed < Math.hypot(this.vx, this.vz) * 0.98) { this.vx = dx / dt; this.vz = dz / dt; } // slide, don't store speed into walls
     const before = Math.floor(this.bob / Math.PI);
-    this.bob += this.speed * dt * 2.3;
+    this.bob += this.speed * dt * Math.PI / (0.35 + 0.26 * this.speed); // once per step, as long as the feet take them
     if (Math.floor(this.bob / Math.PI) !== before && this.speed > 0.4 && this.air === null) this.onStep?.();
     this.amp += (Math.min(1, this.speed / 3) - this.amp) * (1 - Math.exp(-dt * 6));
     const floor = floorAt(this.pos.x, this.pos.z);

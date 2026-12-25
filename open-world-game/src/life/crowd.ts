@@ -191,14 +191,14 @@ export class Crowd {
       if (s.kind === 'talk') { const g = this.groups[s.group]; if (g < 2 && p.clock > 8) p.t = Math.min(p.t, 9); if (p.clock > 6 && p.t > 0) eyes = 0.45 * Math.sin(p.clock * 0.7 + p.i * 2); } else eyes = Math.sin(p.clock * 0.55 + p.i) * (s.kind === 'view' ? 0.55 : 0.35);
       if (p.t <= 0) { this.leave(p); return; }
       // make room for somebody walking right at them
-      if (near < 1.7 && this.pv > 0.5) { const c = (pl.vx * -dx + pl.vz * -dz); if (c > 0) { const q = pl.vx * dz - pl.vz * dx > 0 ? 1 : -1, v = 1.15 / this.pv; p.wx = pl.vz * -q * v; p.wz = pl.vx * q * v; p.quick = true; } }
+      if (near < 1.7 && this.pv > 0.5) { const c = (pl.vx * -dx + pl.vz * -dz); if (c > 0) { const q = pl.vx * dz - pl.vz * dx > 0 ? 1 : -1, v = (this.long ? 1.15 : 0.7) / this.pv; p.wx = pl.vz * -q * v; p.wz = pl.vx * q * v; p.quick = true; } }
     } else if (p.mode === 'idle') { eyes = Math.sin(p.clock * 0.6 + p.i) * 0.7; p.t += dt; if (p.t > 4) { const n = P.reach(p.x, p.z); if (n < 0) { if (++p.tries > 2 && this.view(p.x, p.z) !== 2) { let n = 0; for (let k = 0; k < 20; k++) { n = Math.floor(this.R() * P.n); if (p.home < 0 || placeAt(P.x[n], P.z[n]) === p.home) break; } this.shift(p, n); } else this.set(p, p.to); } else if (this.go(p, n)) this.leg(p, -1, n); return; }
     } else if (p.mode === 'wait') {
       face = Math.atan2(-p.ex, -p.ez); eyes = Math.sin(p.clock * 1.5) * 0.85; p.t += dt; if (this.clear(p.over, p.t)) { p.mode = 'walk'; p.cross = p.over; p.best = p.len; p.jam = 0; }
       for (let i = 0; i < this.count; i++) { const q = this.people[i], ax = p.x - q.x, az = p.z - q.z, d = Math.hypot(ax, az); if (q !== p && d < 0.7 && d > 0.01) { p.wx += (ax / d) * (0.7 - d) * 1.5; p.wz += (az / d) * (0.7 - d) * 1.5; } }
     } else { this.walk(p, dt); if (p.mode !== 'walk') return; face = p.vx * p.vx + p.vz * p.vz > 0.04 ? Math.atan2(-p.vx, -p.vz) : p.yaw; }
-    // out of the way of anything fast, whatever they were doing
-    p.keep -= dt; if (this.pv > 3.6 && near < 700 && p.seat === 0) {
+    // out of the way of a vehicle, whatever they were doing. Nobody minds a person who runs
+    p.keep -= dt; if (this.long > 0 && this.pv > 3.6 && near < 700 && p.seat === 0) {
       const t = clamp((pl.vx * -dx + pl.vz * -dz) / (this.pv * this.pv), 0, 1.9), cx = -dx - pl.vx * t, cz = -dz - pl.vz * t, need = this.wide + p.r;
       if (t > 0.01 && t < 1.9 && cx * cx + cz * cz < (need + 1) ** 2) {
         if (p.keep <= 0) { p.side = this.side(p, need); p.keep = 0.3; } const nx = (pl.vz / this.pv) * p.side, nz = (-pl.vx / this.pv) * p.side, v = t < 0.9 ? 4.8 : 3.4, on = nx * cx + nz * cz < need + 0.2 ? 0 : 0.5; p.wx = nx * v + (pl.vx / this.pv) * on; p.wz = nz * v + (pl.vz / this.pv) * on; p.quick = true; face = Math.atan2(-p.wx, -p.wz);
@@ -236,7 +236,7 @@ export class Crowd {
     for (let i = -1; i < this.count; i++) {
       const q = i < 0 ? null : this.people[i]; if (q === p) continue; const o = q ?? this.pl, ox = o.x - p.x, oz = o.z - p.z, d2 = ox * ox + oz * oz; if (d2 > 14) continue;
       const d = Math.sqrt(d2) || 1e-3, front = (ox * dx + oz * dz) / d, wide = q ? 0.78 : 0.62 + this.wide; if (d < wide) { const k = (wide - d) * 1.6; sx -= (ox / d) * k; sz -= (oz / d) * k; }
-      if (front < 0.1) continue; const rx = wx - o.vx, rz = wz - o.vz, r2 = rx * rx + rz * rz, t = (ox * rx + oz * rz) / (r2 || 1); if (t <= 0 || t > 3.2) continue;
+      if (front < 0.1) continue; const rx = wx - o.vx, rz = wz - o.vz, r2 = rx * rx + rz * rz, t = (ox * rx + oz * rz) / (r2 || 1); if (t <= 0 || t > (!q && !this.long && this.pv > 2.5 ? 0.7 : 3.2)) continue;
       const cx = ox - rx * t, cz = oz - rz * t, c = Math.hypot(cx, cz); if (c > wide) continue;
       // pass on the side they are not on; straight on, everybody keeps right
       const across = cx * -dz + cz * dx, s = across > 0.08 ? -1 : 1, k = (1 - c / wide) * (1 - t / 3.4) * 1.5; sx += -dz * s * k; sz += dx * s * k; if (d < 1.3 && front > 0.75) slow = Math.min(slow, 0.35 + 0.5 * d);

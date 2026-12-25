@@ -17,7 +17,7 @@ import type { Homes, Host } from '../home/index.ts';
 import { Ride, detailFor } from '../vehicles/ride.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import type { Emote, Look, Motion } from '../people/types.ts';
-import { QUALITY, guessQuality } from './quality.ts';
+import { QUALITY, guessQuality, safeQuality } from './quality.ts';
 import { Bench } from './bench.ts';
 import { Passenger, type Under } from '../life/passenger.ts';
 import { BUILD } from '../vehicles/catalog.ts';
@@ -26,7 +26,7 @@ import { body as setBody, buy as buyItem, wear as wearItem, type Slot } from '..
 import type { AudioModule, Ctx, EnvironmentModule, FxModule, DriveHud, GameApi, GameModule, GameState, InputModule, LoadStep, Prompt, Quality, QualityId, TrafficSound, TownCard, TownScene, Settings, ToolState, ToolsModule, UiModule, VehicleShow, WorldModule } from './types.ts';
 
 // The town keeps its own save. The first time, it picks up what was earned while the two games were one, and leaves that save alone.
-const SAVE = 'bennang-save-v1', PREFS = 'bennang-settings-v1', OLD_SAVE = 'catco-save-v1', OLD_PREFS = 'catco-settings-v1';
+const SAVE = 'bennang-save-v1', PREFS = 'bennang-settings-v1', OLD_SAVE = 'catco-save-v1', OLD_PREFS = 'catco-settings-v1', OPEN = 'pollan-world-open';
 const store = {
   get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* private mode or full: play on without saving */ } },
@@ -67,6 +67,8 @@ function loadSettings(): Settings {
   } catch { /* defaults */ }
   if (s.view !== 'first') s.view = 'third';
   if (s.quality !== 'auto' && !QUALITY[s.quality]) s.quality = 'auto';
+  const safe = safeQuality(s.quality, matchMedia('(pointer: coarse)').matches, store.get(OPEN) === '1');
+  if (safe !== s.quality) { s.quality = safe; store.set(PREFS, JSON.stringify(s)); }
   // language is shared with the rest of the Pollan site
   const q = new URLSearchParams(location.search).get('lang');
   s.lang = (q === 'en' || q === 'vi' ? q : store.get('pollan-lang')) === 'en' ? 'en' : 'vi';
@@ -95,23 +97,32 @@ export class Game implements GameApi {
   private prompt: Prompt = null;
   private saveIn = 10; private fullTold = false; private idle = 0; private progIn = 0;
   private calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private auto: QualityId;
+  private auto: QualityId; private strong = false;
   private perf = { t: 0, n: 0, bad: 0, wait: 4 };
   private last = 0; private titleT = 0; private readied: Ride['id'] = null;
 
+  /** A good phone has pixels to spare on every level: what holds it up is the number of things drawn. */
+  private level(id: QualityId) { return this.strong ? { ...QUALITY[id], pixelRatio: id === 'low' ? 2 : 1.75 } : QUALITY[id]; }
+  /** Set while the page is in front, gone when it is left in the ordinary way: still there at the next start, it was cut off. */
+  private watchOpen() { const mark = () => (document.hidden ? store.del(OPEN) : store.set(OPEN, '1')); mark(); document.addEventListener('visibilitychange', mark); addEventListener('pageshow', mark); addEventListener('pagehide', () => store.del(OPEN)); }
+
   constructor(canvas: HTMLCanvasElement) {
+    this.watchOpen();
     // 'low' draws straight to the screen, where phones smooth edges almost for free. The rest do it in post.
     const low = (this.settings.quality === 'auto' ? guessQuality(probe()) : this.settings.quality) === 'low';
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: low, powerPreference: 'high-performance', stencil: false });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: low || this.isTouch, powerPreference: 'high-performance', stencil: false });
+    // Safari rewrites the index list of every draw that has flat values, unless told that they come from the first corner. All ours are alike on every corner.
+    const pv = renderer.getContext().getExtension('WEBGL_provoking_vertex') as { FIRST_VERTEX_CONVENTION_WEBGL: number; provokingVertexWEBGL(mode: number): void } | null;
+    pv?.provokingVertexWEBGL(pv.FIRST_VERTEX_CONVENTION_WEBGL);
     renderer.shadowMap.enabled = true;
-    this.auto = guessQuality(renderer.getContext());
+    this.auto = guessQuality(renderer.getContext()); this.strong = this.isTouch && this.auto !== 'low';
     const camera = new THREE.PerspectiveCamera(this.settings.fov, innerWidth / innerHeight, 0.05, 900);
     const scene = new THREE.Scene();
     scene.add(camera);
     const V = (v: THREE.Vector3) => ({ value: v });
     this.ctx = {
       renderer, scene, camera, mask: new CutMask(),
-      quality: QUALITY[this.settings.quality === 'auto' ? this.auto : this.settings.quality],
+      quality: this.level(this.settings.quality === 'auto' ? this.auto : this.settings.quality),
       uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector2(0.4, 0.2) }, uSunDir: V(new THREE.Vector3(0, 1, 0)), uSunColor: { value: new THREE.Color(3, 2.8, 2.4) }, uPlayer: V(new THREE.Vector3()), uBlade: V(new THREE.Vector3()) },
     };
     this.saved = eco.parseSave(store.get(SAVE) ?? store.get(OLD_SAVE));
@@ -270,6 +281,7 @@ export class Game implements GameApi {
     return true;
   }
   setSetting<K extends keyof Settings>(key: K, value: Settings[K]) {
+    if (key === 'quality') value = safeQuality(value as Settings['quality'], this.isTouch, false) as Settings[K];
     this.settings[key] = value;
     store.set(PREFS, JSON.stringify(this.settings));
     if (key === 'lang') store.set('pollan-lang', String(value));
@@ -304,7 +316,7 @@ export class Game implements GameApi {
   }
   private setQuality(id: QualityId) {
     if (this.ctx.quality.id === id) return;
-    const q = (this.ctx.quality = QUALITY[id]);
+    const q = (this.ctx.quality = this.level(id));
     for (const m of [this.parts.world, this.parts.env, ...(GARDEN ? [this.parts.grass, this.parts.tools] : []), this.parts.fx]) m.setQuality?.(q);
     if (this.started) this.embody(); this.life?.setQuality(q);
     this.perf = { t: 0, n: 0, bad: 0, wait: 3 };
@@ -595,7 +607,8 @@ export class Game implements GameApi {
     if (i > 0) { this.auto = order[i - 1]; this.setQuality(this.auto); return; }
     // already on the lowest setting: draw fewer pixels instead
     const q = this.ctx.quality;
-    if (q.pixelRatio > 0.65) { this.ctx.quality = { ...q, pixelRatio: q.pixelRatio * 0.8 }; this.parts.env.setQuality?.(this.ctx.quality); this.perf.wait = 2; }
+    if (q.pixelRatio * 0.8 > (this.strong ? 1.5 : 0.52)) { // a good phone is not held up by the number of pixels: a blurred picture would win nothing
+      this.ctx.quality = { ...q, pixelRatio: q.pixelRatio * 0.8 }; this.parts.env.setQuality?.(this.ctx.quality); this.perf.wait = 2; }
   }
 
   private resize = () => {

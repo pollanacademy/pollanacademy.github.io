@@ -1,3 +1,4 @@
+import { choices } from '../core/quality.ts';
 import type { Paid } from '../core/fares.ts';
 import { waiting } from '../core/book.ts';
 import { goalOf, type Mission } from '../core/missions.ts';
@@ -31,7 +32,7 @@ const isLot = (s: UiScreen): s is 'dealer' | 'garage' | 'closet' | 'decor' => s 
 type HintId = 'move' | 'look' | 'cut' | 'sprint' | 'jump' | 'view' | 'stop' | 'emote' | 'closet' | 'book';
 interface Banner { kind: 'unlock' | 'clear' | 'full' | 'info' | 'catch'; title: string; sub: string; coins?: number; /** says that something waits in the notebook */ book?: boolean }
 const HINT_KEY = 'bennang-hints';
-const QUALITIES: Settings['quality'][] = ['auto', 'low', 'medium', 'high', 'ultra'];
+const QUALITIES: Settings['quality'][] = ['auto', ...choices(matchMedia('(pointer: coarse)').matches)];
 
 /** The Pollan home page. The one-file copy lives elsewhere, so it needs the full address. */
 const HOME: string = import.meta.env.VITE_HOME ?? '../';

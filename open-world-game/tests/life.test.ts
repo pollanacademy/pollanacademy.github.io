@@ -184,3 +184,16 @@ test('whatever they do, their feet are on the ground and nothing sticks into it'
     const speed = act === 'walk' ? 0.8 : act === 'run' ? 5 : 0, low = bones(kind, poseOf(kind, act), { phase: f, speed, time: f * 9, look: 0, bend: 0, wag: 0, blink: 0 }, at, out, 0); assert.ok(low > -0.01 && low < (act === 'run' ? 0.12 : 0.02), `${kind} ${act} ${low}`); for (const m of out) for (const e of m.elements) assert.ok(Number.isFinite(e));
   }
 });
+
+test('somebody who runs through town frightens nobody: only vehicles make people jump', () => {
+  const top = (v: number, on: boolean) => {
+    const w = make(26, 0, 5), P = w.paths, pl: Watcher = { x: P.x[0], z: P.z[0], y: 0, vx: 0, vz: 0 }; let node = 0, stop = 3, fast = 0;
+    for (let i = 0; i < 30 * 240; i++) {
+      let dx = P.x[node] - pl.x, dz = P.z[node] - pl.z, d = Math.hypot(dx, dz); if (d < 0.4) { const n = P.step(node, stop); if (n >= P.n) stop = (stop + 7) % P.stops.length; else node = n; dx = P.x[node] - pl.x; dz = P.z[node] - pl.z; d = Math.hypot(dx, dz) || 1; }
+      pl.vx = (dx / d) * v; pl.vz = (dz / d) * v; pl.x += pl.vx * DT; pl.z += pl.vz * DT; pl.y = floorAt(pl.x, pl.z); w.update(DT, pl, on ? { x: pl.x, z: pl.z, yaw: Math.atan2(-pl.vx, -pl.vz), v } as never : null);
+      if (i > 60) for (let k = 0; k < w.count; k++) { const p = w.people[k]; if (p.seat === 0 && Math.hypot(p.x - pl.x, p.z - pl.z) < 9) fast = Math.max(fast, Math.hypot(p.vx, p.vz)); }
+    }
+    return fast;
+  };
+  const run = top(5.2, false), ride = top(5.2, true); assert.ok(run < 2.3, `a runner: somebody went ${run.toFixed(1)} m/s`); assert.ok(ride > 3, `a scooter: ${ride.toFixed(1)} m/s`);
+});
