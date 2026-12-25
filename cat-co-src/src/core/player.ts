@@ -15,6 +15,8 @@ export class Player {
   private sinceLook = 9;
   /** Metres per second actually travelled. */
   speed = 0;
+  /** The same along the way the player faces; negative when backing up. */
+  forward = 0;
   private vx = 0; private vz = 0; private bob = 0; private amp = 0; private y = 0;
   onStep?: () => void;
   private col: Collision;
@@ -56,6 +58,7 @@ export class Player {
     }
     const dx = this.pos.x - ox, dz = this.pos.z - oz;
     this.speed = dt > 0 ? Math.hypot(dx, dz) / dt : 0;
+    this.forward = dt > 0 ? -(dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / dt : 0;
     if (dt > 0 && this.speed < Math.hypot(this.vx, this.vz) * 0.98) { this.vx = dx / dt; this.vz = dz / dt; } // slide, don't store speed into walls
     const before = Math.floor(this.bob / Math.PI);
     this.bob += this.speed * dt * 2.3;

@@ -52,7 +52,7 @@ export class Game implements GameApi {
   private ui!: UiModule;
   private col!: Collision;
   private saved: eco.SaveData | null = null;
-  private tool: ToolState = { running: false, load: 0, speed: 0, lookDX: 0, lookDY: 0, fill: 0, blocked: false };
+  private tool: ToolState = { running: false, load: 0, speed: 0, forward: 0, lookDX: 0, lookDY: 0, fill: 0, blocked: false };
   private bar = { x: 0, z: 0, yaw: 0, on: false };
   private prompt: Prompt = null;
   private saveIn = 10; private fullTold = false; private idle = 0; private progIn = 0;
@@ -253,7 +253,7 @@ export class Game implements GameApi {
     }
     this.bar = { x: b.x, z: b.z, yaw: player.yaw, on: tool.running };
     tool.load += (load - tool.load) * (1 - Math.exp(-dt * 10));
-    tool.speed = player.speed; tool.lookDX = i.lookX; tool.lookDY = i.lookY; tool.fill = s.bag / s.capacity;
+    tool.speed = player.speed; tool.forward = player.forward; tool.lookDX = i.lookX; tool.lookDY = i.lookY; tool.fill = s.bag / s.capacity;
     const u = ctx.uniforms;
     u.uPlayer.value.copy(player.pos);
     u.uBlade.value.set(b.x, b.z, u.uBlade.value.z + ((tool.running ? 1 : 0) - u.uBlade.value.z) * (1 - Math.exp(-dt * 8)));
@@ -291,7 +291,7 @@ export class Game implements GameApi {
     ctx.uniforms.uTime.value += dt;
     const playing = ui.screen === 'play';
     if (playing) { this.step(dt); this.watchSpeed(raw); }
-    else { this.tool.running = this.tool.blocked = false; this.tool.load = this.tool.speed = this.tool.lookDX = this.tool.lookDY = 0; this.bar.on = false; ctx.uniforms.uBlade.value.z = 0; }
+    else { this.tool.running = this.tool.blocked = false; this.tool.load = this.tool.speed = this.tool.forward = this.tool.lookDX = this.tool.lookDY = 0; this.bar.on = false; ctx.uniforms.uBlade.value.z = 0; }
     const title = ui.screen === 'title' || (ui.screen === 'settings' && !this.started);
     if (playing) this.started = true;
     if (title) this.titleCamera(dt); else this.player.applyTo(ctx.camera, this.calm);
@@ -300,7 +300,7 @@ export class Game implements GameApi {
     parts.tools.setState(this.tool);
     this.showTool(!title);
     parts.world.update(dt); parts.grass.update(dt); parts.tools.update(dt); parts.fx.update(dt); parts.env.update(dt);
-    parts.audio.update(dt, this.tool);
+    parts.audio.setPosition(this.player.pos.x, this.player.pos.z); parts.audio.update(dt, this.tool);
     ui.update(dt, playing ? this.prompt : null);
     parts.env.render(dt);
   };

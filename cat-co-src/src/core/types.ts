@@ -65,6 +65,8 @@ export interface ToolState {
   load: number;
   /** Player speed in m/s, and sideways/forward parts in view space. */
   speed: number;
+  /** Metres per second along the way the player faces. Negative when backing up. */
+  forward: number;
   /** Camera turn this frame in radians, for sway. */
   lookDX: number; lookDY: number;
   /** 0..1 bag fill. */
@@ -95,6 +97,8 @@ export interface AudioModule {
   setTool(id: ToolId): void;
   update(dt: number, s: ToolState): void;
   setPaused(p: boolean): void;
+  /** Where the player stands, for sounds that belong to a place. */
+  setPosition(x: number, z: number): void;
 }
 
 /** src/input/index.ts -> class Input */
