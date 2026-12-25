@@ -1,3 +1,6 @@
+import type { HomeState } from '../home/home.ts';
+import type { Emote, Look } from '../people/types.ts';
+import type { Slot, WardrobeState } from '../people/wardrobe.ts';
 import type { PlaceId, TravelId } from './town.ts';
 import type { Catch, FishPhase, TownSave } from './jobs.ts';
 import type * as THREE from 'three';
@@ -57,6 +60,8 @@ export interface WorldModule extends GameModule {
 }
 /** src/env/index.ts -> class Environment. Owns sun, sky, fog, trees, bushes and the final render. */
 export interface EnvironmentModule extends GameModule {
+  /** Shadows and exposure for one room, or null for the open air. */
+  indoors?(room: { x: number; z: number; half: number; exposure: number } | null): void;
   /** Draws the frame, post-processing included. */
   render(dt: number): void;
   /** Prepare every material before the first frame needs it. */
@@ -160,6 +165,10 @@ export interface GameState {
   here: AreaId | null;
   tool: ToolId;
   totalEarned: number; totalCut: number;
+  /** Homes owned and what stands in them. */
+  home: HomeState;
+  /** Clothes owned, and the look the player has now. */
+  wardrobe: WardrobeState;
   town: TownSave;
   garage: GarageState;
 }
@@ -181,6 +190,8 @@ export interface TownCard {
 export type Prompt =
   | { kind: 'parcel' } | { kind: 'door'; to: number; pay: number; tip: number } | { kind: 'fish'; phase: FishPhase }
   | { kind: 'sell' } | { kind: 'shop' }
+  | { kind: 'home'; id: string; price: number; owned: boolean } | { kind: 'leaveHome' } | { kind: 'decorate' } | { kind: 'buyHome'; id: string; price: number; canAfford: boolean; /** pressed once, waiting for the second press */ sure: boolean }
+  | { kind: 'sit' } | { kind: 'rise' }
   | { kind: 'dealer' } | { kind: 'garage' } | { kind: 'ride'; id: VehicleId }
   | { kind: 'gate'; area: AreaId; price: number; canAfford: boolean }
   | { kind: 'regrow'; area: AreaId; /** value after regrowing, against now, e.g. 1.35 */ gain: number } | null;
@@ -203,6 +214,8 @@ export interface GameApi {
   resetSave(): void;
   /** Part of town the player stands in, or null at home in the gardens. */
   place(): PlaceId | null;
+  /** The home the player is inside of (src/home), or null. */
+  indoors(): string | null;
   /** Put the player at a known spot and carry on playing. Call from a click. */
   travel(to: TravelId): void;
   /** From the title: pick up where the player was if they are already there. */
@@ -219,10 +232,17 @@ export interface GameApi {
   showVehicle(v: VehicleShow | null): void;
   /** Get off or out. Called by the button on the speed readout. */
   leaveVehicle(): void;
+  /** The wardrobe: opens on foot only. `showLook` tries something on in front of the mirror; null puts the real clothes back. True if it was bought or changed. */
+  openCloset(): void;
+  showLook(look: Look | null, turn: number): void;
+  buyItem(slot: Slot, id: string): boolean;
+  wearItem(slot: Slot, id: string, colour?: number, trim?: number): boolean;
+  setBody(build: Look['build'], skin: number): boolean;
+  emote(id: Emote): void;
   readonly hasSave: boolean;
   readonly isTouch: boolean;
 }
-export type UiScreen = 'loading' | 'title' | 'play' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage';
+export type UiScreen = 'loading' | 'title' | 'play' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet';
 /** src/ui/index.ts -> class Ui */
 /** What the game is busy with while it starts. */
 export type LoadStep = 'town' | 'trees' | 'light' | 'ready';

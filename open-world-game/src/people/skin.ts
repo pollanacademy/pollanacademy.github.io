@@ -152,8 +152,8 @@ vec3 paint(vec3 F, inout float R, inout vec3 E){
     float fib = n3(vec3(cos(a)*9., sin(a)*9., r*500.)), fi = n3(vec3(cos(a)*24., sin(a)*24., 2.));
     iris *= .55 + .75*fib + .35*fi; iris = mix(iris, iris*1.9 + vec3(.03, .015, .0), smoothstep(.0050, .0026, r)*.55); iris *= mix(1., .18, smoothstep(.0061, .0077, r)); iris = mix(iris, vec3(.004), smoothstep(.0031 + w, .0031 - w, r)); iris *= 1.25 - 60.*e.y;
     vec3 wht = mix(vec3(.66, .625, .595), vec3(.60, .40, .36), smoothstep(.008, .0145, abs(e.x))*.7);
-    c = mix(wht, iris, smoothstep(.0076 + w, .0076 - w, r)); c *= mix(.52, 1., smoothstep(.0068, .0016, e.y))*mix(.75, 1., smoothstep(-.0062, -.003, e.y)); R = .07;
-    vec2 s = e - vec2(-.0023, .0028); E = vec3(.9, .92, .95)*smoothstep(.00130 + w, .00095 - w*.3, length(s)) + vec3(.10, .11, .13)*smoothstep(.0011, .0003, length(e - vec2(.0021, -.0024)));
+    c = mix(wht, iris, smoothstep(.0076 + w, .0076 - w, r)); c *= mix(.52, 1., smoothstep(.0068, .0016, e.y))*mix(.75, 1., smoothstep(-.0062, -.003, e.y)); float far = smoothstep(.0008, .0030, w), glint = min(1., .0000014/(w*w)); c *= mix(1., mix(.62, 1., smoothstep(.0076, .0060, r)), far); R = mix(.07, .5, far);
+    vec2 s = e - vec2(-.0023, .0028); E = vec3(.9, .92, .95)*glint*smoothstep(.00130 + w, .00095 - w*.3, length(s)) + vec3(.10, .11, .13)*smoothstep(.0011, .0003, length(e - vec2(.0021, -.0024)))*glint;
   } else if (vZ == ${Z.lash}) { c = uPal[3]*.35; R = .8; }
   else if (vZ == ${Z.hair}) {
     float s = n3(vec3(vQ.x*80., vQ.y*7., vS.z*40.)), t = n3(vec3(vQ.x*240., vQ.y*13., vS.z*60. + 9.)), k = mix(s, t, .45); k = mix(k, .5, smoothstep(.003, .016, fwidth(vQ.x)));
@@ -171,8 +171,8 @@ vec3 paint(vec3 F, inout float R, inout vec3 E){
       if (TOP(5.)) { // stripes in the knit, bright sides and cuffs, a number
         c *= .93 + .10*smoothstep(-.12, .12, sin(P.x*105.)); vec3 t = uPal[${Z.trim}]; float a = fwidth(P.z) + 1e-5, sl = step(.7, vS.z); c = mix(c, t, (1. - sl)*smoothstep(a, -a, abs(P.z + .014) - .017)*step(.1, abs(P.x))*smoothstep(1.275, 1.262, P.y)); c = mix(c, t, sl*step(vQ.y, .5)*smoothstep(a, -a, abs(vQ.y - .030) - .0075));
         vec2 q = P.z > 0. ? vec2(-P.x - .062, P.y - 1.300)/.052 : vec2(P.x, P.y - 1.205)/.185; float n = ten(q), w = fwidth(q.y) + 1e-4; if (abs(q.x) < 1. && abs(q.y) < 1. && vS.z < .6) c = mix(c, t, smoothstep(w, -w, n)); }
-      if (TOP(6.)) { R = .60; float sh = n3(vec3(P.x*8., P.y*3., P.z*8.)); c *= .93 + .14*sh; if (vS.z < .5) { float side = P.z > 0. ? 1. : -1., x = P.x*side, low = smoothstep(.84, .40, P.y + x*1.1), hi = smoothstep(.075, .02, length(vec2(x + .070, (P.y - 1.29)*.75)))*step(0., P.z); vec3 t = uPal[${Z.trim}];
-        float m = max(low*.62, hi*.95), k = m > .02 ? blossom(vec2(P.x + 3., P.y), m) : 0., w1 = line(x + .030 - .040*sin(P.y*8.5) - (P.y - .5)*.05, .0011)*smoothstep(.93, .80, P.y + step(P.z, 0.)*.20), w2 = line(x - .020 - .034*sin(P.y*11. + 1.) + (P.y - .5)*.12, .0009)*smoothstep(.80, .66, P.y); k = max(k, .8*max(w1, w2)); c = mix(c, t*(.85 + .3*n3(P*900.)), k*.92); } }
+      if (TOP(6.)) { R = .60; float sh = n3(vec3(P.x*8., P.y*3., P.z*8.)); c *= .93 + .14*sh; if (vS.z < .5) { float side = P.z > 0. ? 1. : -1., x = P.x*side; vec2 o = (floor(vec2(P.x + 3., P.y)*22.) + .5)/22. - vec2(3., 0.); o.x *= side; float low = smoothstep(.84, .40, o.y + o.x*1.1)*smoothstep(.168, .118, abs(o.x)), hi = smoothstep(.085, .02, length(vec2(o.x + .070, (o.y - 1.29)*.75)))*step(0., P.z); vec3 t = uPal[${Z.trim}];
+        float m = max(low*.62, hi*.95), k = m > .08 ? blossom(vec2(P.x + 3., P.y), m) : 0., w1 = line(x + .030 - .040*sin(P.y*8.5) - (P.y - .5)*.05, .0011)*smoothstep(.93, .80, P.y + step(P.z, 0.)*.20), w2 = line(x - .020 - .034*sin(P.y*11. + 1.) + (P.y - .5)*.12, .0009)*smoothstep(.80, .66, P.y); k = max(k, .8*max(w1, w2)); c = mix(c, t*(.85 + .3*n3(P*900.)), k*.92); } }
       c *= 1. - .22*vS.y; }
   } else if (vZ == ${Z.bottom}) {
     R = .86; float se = P.z + .004;

@@ -1,3 +1,4 @@
+import { CLEAR_FRAG, CLEAR_VERT } from '../env/clear.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../core/types.ts';
 import { NOISE_GLSL } from '../core/noise.ts';
@@ -128,19 +129,20 @@ export function plantMaterial(ctx: Ctx): THREE.MeshStandardMaterial {
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { uTime: u.uTime, uWind: u.uWind, uSunDir: u.uSunDir, uSunColor: u.uSunColor, uPlayer: u.uPlayer });
     sh.vertexShader = patch(sh.vertexShader, '#include <common>', `#include <common>
-      attribute vec4 aCol; attribute float aSway; varying vec4 vCol; uniform float uTime; uniform vec2 uWind;`);
+      attribute vec4 aCol; attribute float aSway; varying vec4 vCol; varying float vClear; uniform vec3 uPlayer; uniform float uTime; uniform vec2 uWind;
+      ${CLEAR_VERT}`);
     sh.vertexShader = patch(sh.vertexShader, '#include <begin_vertex>', `#include <begin_vertex>
       vCol = vec4(aCol.rgb*aCol.rgb, aCol.a);
       { vec3 wp = position;
         #ifdef USE_INSTANCING
           wp = (instanceMatrix*vec4(position, 1.)).xyz;
         #endif
-        wp = (modelMatrix*vec4(wp, 1.)).xyz; float ph = dot(wp.xz, vec2(.35, .27));
+        wp = (modelMatrix*vec4(wp, 1.)).xyz; vClear = clearOf(wp, uPlayer); float ph = dot(wp.xz, vec2(.35, .27));
         float g = .55 + .45*sin(uTime*.7 + ph*1.3); float q = sin(uTime*2.3 + ph*4.) + .5*sin(uTime*5.1 + wp.x*7. + wp.z*5.);
         vec2 mv = uWind*(g*.55 + q*.22)*aSway; transformed.xz += mv; transformed.y -= dot(mv, mv)*.6; }`);
     let f = sh.fragmentShader;
-    f = patch(f, '#include <common>', '#include <common>\nvarying vec4 vCol; uniform vec3 uSunDir, uSunColor;');
-    f = patch(f, '#include <map_fragment>', 'diffuseColor.rgb = vCol.rgb;');
+    f = patch(f, '#include <common>', '#include <common>\nvarying vec4 vCol; varying float vClear; uniform vec3 uSunDir, uSunColor;');
+    f = patch(f, '#include <map_fragment>', CLEAR_FRAG + ' diffuseColor.rgb = vCol.rgb;');
     f = patch(f, '#include <emissivemap_fragment>', `
       { vec3 sv = normalize((viewMatrix*vec4(uSunDir, 0.)).xyz); float bk = max(0., -dot(normal, sv)); float fw = pow(max(0., dot(normalize(vViewPosition), -sv)), 3.);
         totalEmissiveRadiance += vCol.rgb*vec3(1.1, 1.15, .6)*uSunColor*(bk*(.10 + .22*fw))*vCol.a; }`);

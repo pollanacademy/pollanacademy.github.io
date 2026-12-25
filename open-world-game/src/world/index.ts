@@ -29,9 +29,9 @@ export class World implements WorldModule {
   private ctx: Ctx;
   private shared = makeShared();
   private bakery?: Bakery;
-  private built = builtMaterial(this.shared);
-  private plant: THREE.MeshStandardMaterial;
-  private glass = glassMaterial();
+  readonly built = builtMaterial(this.shared);
+  readonly plant: THREE.MeshStandardMaterial;
+  readonly glass = glassMaterial();
   private root = new THREE.Group();
   private gates: Gate[] = [];
   private open = new Map<AreaId, number>();

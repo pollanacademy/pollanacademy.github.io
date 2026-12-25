@@ -1,7 +1,8 @@
 import { LANE_GAP } from './town.ts';
 import { AREAS, TREES, YARD, pondDist, type AreaId, type Rect } from './layout.ts';
 
-export type Collider = { t: 'c'; x: number; z: number; r: number } | { t: 'b'; x: number; z: number; hx: number; hz: number; rot: number };
+/** `top`: height of something one can look over, like a railing. Without it, nobody sees past. */
+export type Collider = ({ t: 'c'; x: number; z: number; r: number } | { t: 'b'; x: number; z: number; hx: number; hz: number; rot: number }) & { top?: number };
 
 const POST = 0.1; // half thickness of a fence
 
@@ -57,9 +58,10 @@ export class Collision {
       this.gates.set(a.id, { t: 'b', x: g.x, z: g.z, hx: g.axis === 'x' ? h : POST, hz: g.axis === 'x' ? POST : h, rot: 0 });
     }
   }
-  /** True where a view from (x, z) would be inside something as big as a house or a wall. Posts, pots and benches do not count. */
-  blocks(x: number, z: number, r: number): boolean {
+  /** True where a view from (x, z), at height y, would be inside something as big as a house or a wall. Posts, pots and benches do not count. */
+  blocks(x: number, z: number, r: number, y = 0): boolean {
     for (const c of this.near.get(cell(Math.floor(x / 4), Math.floor(z / 4))) ?? NONE) {
+      if (c.top !== undefined && y > c.top) continue;
       if (c.t === 'c' ? c.r < 1.6 : Math.max(c.hx, c.hz) < 1.5) continue;
       this.probe.x = x; this.probe.z = z; if (push(c, this.probe, r)) return true;
     }

@@ -17,6 +17,7 @@ console.info('init ms', performance.now() - t0);
 if (q.has('open')) for (const a of ['orchard', 'pond', 'estate'] as const) world.openGate(a, true);
 const env = q.has('env') ? new (await mods['../src/env/index.ts']()).Environment(ctx) : null, grass = q.has('grass') ? new (await mods['../src/grass/index.ts']()).Grass(ctx) : null;
 await env?.init(); await grass?.init();
+const feet = q.get('feet')?.split(',').map(Number); // &feet=x,y,z stands the player there, for third-person views
 let shown = false, held = false, wait: (() => void) | null = null;
 // lets a script take many views from one page load
 const view = (c: number[], fov = 65) => new Promise<string>(done => {
@@ -24,7 +25,7 @@ const view = (c: number[], fov = 65) => new Promise<string>(done => {
   wait = () => { held = true; if (!env) { const i = ctx.renderer.info.render; console.warn('VIEW', i.calls, i.triangles); } done(ctx.renderer.domElement.toDataURL('image/png')); };
 });
 Object.assign(window, { __world: world, __view: view, __hold: () => { held = true; } });
-run(dt => { if (held) return; ctx.uniforms.uPlayer.value.copy(ctx.camera.position); world.update(dt); grass?.update(dt); env?.update(dt); }, dt => {
+run(dt => { if (held) return; { const u = ctx.uniforms.uPlayer.value; if (feet) u.set(feet[0], feet[1], feet[2]); else u.copy(ctx.camera.position).y -= 1.66; } world.update(dt); grass?.update(dt); env?.update(dt); }, dt => {
   if (held) return;
   if (env?.render) env.render(dt); else ctx.renderer.render(ctx.scene, ctx.camera);
   if (wait) { const w = wait; wait = null; w(); }

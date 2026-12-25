@@ -9,6 +9,8 @@ export class View {
   back = 1;
   /** How far the camera really is from its pivot. Close up, the body would fill the picture. */
   dist = 0;
+  /** Height the camera stays under inside a room. */
+  ceil = Infinity;
   private col: Collision; private look = 9; private wide = 0; private lift = 0; private y = NaN;
   constructor(col: Collision) { this.col = col; }
   /** After a jump to another place. */
@@ -17,9 +19,9 @@ export class View {
   /** Everything ends here: a pivot, a direction and a wanted distance. Walls shorten it at once, and it eases out again. */
   private put(cam: THREE.PerspectiveCamera, x: number, y: number, z: number, yaw: number, pitch: number, want: number, side: number, dt: number) {
     const sn = Math.sin(yaw), cs = Math.cos(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), { col } = this;
-    while (side > 0.02 && col.blocks(x + cs * side * 1.3, z - sn * side * 1.3, 0.2)) side *= 0.5;
+    while (side > 0.02 && col.blocks(x + cs * side * 1.3, z - sn * side * 1.3, 0.2, y)) side *= 0.5;
     const px = x + cs * side, pz = z - sn * side; let free = 0;
-    for (; free < want; free += 0.12) { const s = free + 0.12, h = y - sp * s; if (h < 9 && col.blocks(px + sn * cp * s, pz + cs * cp * s, 0.24)) break; }
+    for (; free < want; free += 0.12) { const s = free + 0.12, h = y - sp * s; if (h > this.ceil || (h < 9 && col.blocks(px + sn * cp * s, pz + cs * cp * s, 0.24, h))) break; }
     free = Math.min(free, want); this.dist = this.dist > free ? free : this.dist + (free - this.dist) * (1 - Math.exp(-dt * 5));
     const d = this.dist, cx = px + sn * cp * d, cz = pz + cs * cp * d, low = floorAt(cx, cz) + 0.28, raw = y - sp * d;
     const up = Math.max(0, low - raw); this.lift = up > this.lift ? up : this.lift + (up - this.lift) * (1 - Math.exp(-dt * 6));

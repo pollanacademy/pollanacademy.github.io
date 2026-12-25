@@ -23,7 +23,7 @@ import { PASSES, type Pass } from '../env/sun.ts';
 
 const ZONES: Zone[] = ['green', 'plaza', 'west', 'east', 'front'];
 /** How small a thing may look before it is left out, per metre of distance; the smallest thing that throws a shadow close by, and across town; how leaves thin out from `a` to `b` metres. One entry per tier. */
-const SEE = [0.0055, 0.0044, 0.0024], NEAR = [0.12, 0.08, 0.04], FAR = [1, 0.6, 0.4], THIN = [{ a: 6, b: 34, to: 0.35 }, { a: 9, b: 50, to: 0.32 }, { a: 12, b: 58, to: 0.28 }];
+const SEE = [0.0072, 0.0052, 0.0024], NEAR = [0.15, 0.1, 0.04], FAR = [1, 0.6, 0.4], THIN = [{ a: 6, b: 34, to: 0.35 }, { a: 9, b: 50, to: 0.32 }, { a: 12, b: 58, to: 0.28 }];
 /** Shown between `from` and `near` metres away. `s`: its pieces by size; `leaf`: thinned with distance instead. `cast`: 0 no shadow, 1 only close by, 2 only across town, 3 both. */
 interface Part { mesh: THREE.Mesh; near: number; from: number; cast: number; s?: Slice; leaf: boolean; box: THREE.Box3; d: number; n: number }
 /** Ground height, worked out once for each half metre: the kits ask for it at every vertex. */

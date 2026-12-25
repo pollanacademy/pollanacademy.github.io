@@ -200,8 +200,10 @@ function wrapArt(k: Kit) {
 }
 /** Large open alpha in outline, millimetres, in reading direction. */
 const BIG = [[[30, 6], [78, 0], [108, 13], [140, 11], [129, 33], [155, 31], [164, 9], [251, 13], [242, 29], [188, 53]], [[10, 59], [20, 31], [67, 20], [90, 26], [80, 42], [125, 49]]];
-function letters(g: CanvasRenderingContext2D, size: number, pale = false) {
-  g.clearRect(0, 0, size, size); const ink = pale ? '#17181b' : '#f2f4f6', gold = pale ? '#c4842a' : '#e2b04c', edge = pale ? '#8c9096' : '#7d5312', deep = '#141210', M = 1000;
+/** The matte black carries white graphics with a blue edge, all others gold ones. */
+const NIGHT = 0x26272a;
+function letters(g: CanvasRenderingContext2D, size: number, pale = false, body = 0) {
+  g.clearRect(0, 0, size, size); const night = body === NIGHT, ink = pale ? '#17181b' : '#f2f4f6', gold = night ? '#eef1f5' : pale ? '#c4842a' : '#e2b04c', edge = night ? '#2f6fd0' : pale ? '#8c9096' : '#7d5312', deep = night ? '#1d4c9c' : '#141210', M = 1000;
   for (const right of [false, true]) {
     const c = right ? ART.r : ART.l, X = (z: number) => (z - AT[0]) * M, Y = (y: number) => (AT[1] - y) * M;
     g.save(); g.beginPath(); g.rect(c[0] * size, c[1] * size, (c[2] - c[0]) * size, (c[3] - c[1]) * size); g.clip(); g.translate((right ? c[2] : c[0]) * size, c[1] * size); { const k = ((c[2] - c[0]) * size) / ((AT[2] - AT[0]) * M), ky = ((c[3] - c[1]) * size) / ((AT[1] - AT[3]) * M); g.scale(right ? -k : k, ky); }
@@ -238,7 +240,7 @@ export function wave(detail: number): Built {
   badge(D, TAG.leaf, (u, v) => on2(LEG, lerp(.2, 1.9, u), lerp(2.0, 3.35, v) - .5 * u, -1), 5, 4);
   badge(D, TAG.rear, (u, v) => { const p = RED.at(2, 4); return [(u - .5) * .075, p[1] - .024 - v * .014, p[2] - .002 + v * .003]; }, 1, 1);
   const w = [K(6), K(7)]; wire(w[0], RF, .034, .2245, .083, .05); wire(w[1], RR, .039, .2265, .075, .058);
-  return { body: k, glass, stand: sideStand(K(10), [-.1, .195, .1], -.245, .02, [-.12, -.16, 1]), steer: { kit: st, at: HEAD, axis: UPA }, wheel: w, decals: [{ kit: D, draw: letters }] };
+  return { body: k, glass, stand: sideStand(K(10), [-.1, .195, .1], -.245, .02, [-.12, -.16, 1]), steer: { kit: st, at: HEAD, axis: UPA }, wheel: w, decals: [{ kit: D, each: true, draw: letters }] };
 }
 
 function bodywork(k: Kit, fine: boolean) {
@@ -272,44 +274,64 @@ function bodywork(k: Kit, fine: boolean) {
   BLACK(k, .45).tube(curve([[0, .84, -.26], [0, .7, -.225], [0, .565, -.12], [0, .5, .0], [0, .5, .15], [0, .58, .36]], k), .024, 12);
 }
 
-const METAL = (k: Kit) => on(k, Z.plain, 0x5f6367, .36, .7), CASE = (k: Kit) => on(k, Z.plain, 0x4b4e52, .4, .65);
-function engine(k: Kit, fine: boolean) {
-  // crankcase, then the cylinder lying forward with its fins and head
-  CASE(k); pod(k, round([[.18, .33], [.15, .37], [.06, .385], [-.04, .365], [-.06, .3], [-.05, .225], [0, .2], [.12, .195], [.19, .22]], fine ? 2 : 1), -.06, .06, .012);
-  METAL(k); if (fine) for (let i = 0; i < 7; i++) { const z = -.062 - i * .0125; k.box(.125 - (i % 2) * .004, .112, .0045, 0, .315 + i * .001, z, { b: .001 }); } k.box(.088, .084, .1, 0, .317, -.1, { b: .01 }); k.box(.12, .115, .07, 0, .325, -.185, { b: .016 }); k.box(.098, .075, .03, 0, .33, -.23, { b: .012 });
+// --- engine of a small lying single, in pieces that other bikes can use; `metal` chooses the surface
+type Surface = (k: Kit) => Kit;
+const METAL: Surface = k => on(k, Z.plain, 0x5f6367, .36, .7), CASE = (k: Kit) => on(k, Z.plain, 0x4b4e52, .4, .65);
+/** Cylinder lying forward with its fins and head. */
+export function barrel(k: Kit, fine: boolean, metal: Surface) {
+  metal(k); if (fine) for (let i = 0; i < 7; i++) { const z = -.062 - i * .0125; k.box(.125 - (i % 2) * .004, .112, .0045, 0, .315 + i * .001, z, { b: .001 }); } k.box(.088, .084, .1, 0, .317, -.1, { b: .01 }); k.box(.12, .115, .07, 0, .325, -.185, { b: .016 }); k.box(.098, .075, .03, 0, .33, -.23, { b: .012 });
   BLACK(k, .5); k.cyl([-.07, .335, -.185], [.07, .335, -.185], .034, .034, 16); STEEL(k, .35); for (const x of [-.045, .045]) for (const y of [.285, .365]) k.cyl([x, y, -.244], [x, y, -.25], .006, .0055, 6);
-  // throttle body, inlet and air pipe behind the window
-  METAL(k); k.tube(curve([[0, .37, -.185], [.004, .42, -.19], [.008, .452, -.165], [.012, .46, -.13]], k), .019, 12); k.box(.085, .05, .055, .01, .465, -.18, { b: .009 }); k.cyl([.05, .468, -.2], [.074, .468, -.2], .016, .015, 14); STEEL(k, .3); k.cyl([.074, .468, -.2], [.078, .468, -.2], .007, .007, 6); BLACK(k, .5); k.tube(curve([[.012, .462, -.14], [.01, .47, -.08], [0, .46, -.01], [0, .45, .08]], k), .026, 12); k.tube(curve([[.045, .49, -.17], [.055, .53, -.19], [.03, .6, -.21]], k), .0045, 6);
-  // right side: broad cover, domed clutch lid with its rays
-  METAL(k); pod(k, round([[.162, .285], [.15, .33], [.118, .358], [.05, .368], [-.01, .364], [-.045, .337], [-.058, .295], [-.05, .245], [-.018, .213], [.045, .203], [.105, .212], [.148, .238]], fine ? 3 : 1), .05, .092, .014);
+}
+/** Throttle body, inlet and air pipe behind the window. */
+export function intake(k: Kit, metal: Surface) {
+  metal(k); k.tube(curve([[0, .37, -.185], [.004, .42, -.19], [.008, .452, -.165], [.012, .46, -.13]], k), .019, 12); k.box(.085, .05, .055, .01, .465, -.18, { b: .009 }); k.cyl([.05, .468, -.2], [.074, .468, -.2], .016, .015, 14); STEEL(k, .3); k.cyl([.074, .468, -.2], [.078, .468, -.2], .007, .007, 6); BLACK(k, .5); k.tube(curve([[.012, .462, -.14], [.01, .47, -.08], [0, .46, -.01], [0, .45, .08]], k), .026, 12); k.tube(curve([[.045, .49, -.17], [.055, .53, -.19], [.03, .6, -.21]], k), .0045, 6);
+}
+/** Right side: broad cover, domed clutch lid with its rays, bolts. */
+export function clutch(k: Kit, fine: boolean, metal: Surface) {
+  metal(k); pod(k, round([[.162, .285], [.15, .33], [.118, .358], [.05, .368], [-.01, .364], [-.045, .337], [-.058, .295], [-.05, .245], [-.018, .213], [.045, .203], [.105, .212], [.148, .238]], fine ? 3 : 1), .05, .092, .014);
   turned(k, .293, .008, [[.077, .088], [.077, .096], [.073, .101], [.06, .1035], [.043, .105], [.041, .1085], [.036, .112], [.02, .114], [.0001, .1145]], 28);
   if (fine) { for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + .5; k.cyl([.1035, .293 + Math.cos(a) * .043, .008 + Math.sin(a) * .043], [.099, .293 + Math.cos(a) * .073, .008 + Math.sin(a) * .073], .0028, .002, 5); } for (const s of [-.02, 0, .02]) k.box(.0015, .004, .01, .1145, .293, .008 + s * .8, { b: 0 }); }
   STEEL(k, .35, 0xa9adb2); if (fine) for (const [z, y] of [[.155, .285], [.118, .352], [.02, .366], [-.047, .33], [-.052, .25], [-.012, .217], [.06, .207], [.135, .23], [.09, .292]] as const) bolt(k, [.09, y, z], [1, 0, 0], .0062, .006);
+}
+/** Foot rests of the rider at [z, y] on their bar under the engine, which lies at the height `bar`. */
+export function pegs(k: Kit, fine: boolean, z = .07, y = .262, bar = .184) {
+  BLACK(k, .45); pair(k, () => { k.tube(curve([[.066, bar + .002, .2], [.066, bar, .1], [.066, bar, -.06], [.064, bar + .006, -.13], [.05, bar + .031, -.17]], k), .0115, 10, true); k.tube(curve([[.066, bar - .008, z + .018], [.12, bar - .012, z + .022], [.155, bar + .006, z + .02], [.172, y - .027, z + .008], [.178, y, z + .002]], k), .0115, 10); });
+  pair(k, () => { RUBBER(k).cyl([.178, y, z], [.262, y, z], .0205, .0205, 16); if (fine) for (let i = 0; i < 6; i++) k.cyl([.186 + i * .0125, y, z], [.192 + i * .0125, y, z], .0225, .0225, 14); BLACK(k, .4).cyl([.262, y, z], [.266, y, z], .022, .019, 16); });
+}
+/** Kick starter: hub low on the right cover, arm back and up, tread folded along the bike. */
+export function kicker(k: Kit, arm: Surface = q => BLACK(q, .4)) {
+  STEEL(k, .4, 0x8b8f94).cyl([.09, .245, .15], [.118, .245, .15], .0155, .014, 16); arm(k); sweep(k, [[.112, .245, .15], [.117, .248, .19], [.121, .268, .213], [.126, .32, .235], [.132, .372, .259]], [.0095, .0085, .008, .0075, .0085], [.0105, .0105, .0095, .0085, .009], [0, .5, -1], 10); RUBBER(k).cyl([.14, .377, .262], [.143, .397, .192], .0095, .0095, 12); STEEL(k, .35); bolt(k, [.118, .245, .15], [1, 0, 0], .0075, .004);
+}
+function engine(k: Kit, fine: boolean) {
+  // crankcase
+  CASE(k); pod(k, round([[.18, .33], [.15, .37], [.06, .385], [-.04, .365], [-.06, .3], [-.05, .225], [0, .2], [.12, .195], [.19, .22]], fine ? 2 : 1), -.06, .06, .012);
+  barrel(k, fine, METAL); intake(k, METAL); clutch(k, fine, METAL); pegs(k, fine); kicker(k);
   // left side: generator cover with its light triangular line, sprocket cover
   CASE(k); pod(k, round([[.075, .335], [.045, .372], [-.005, .378], [-.045, .352], [-.066, .3], [-.052, .245], [-.015, .222], [.035, .226], [.068, .262]], fine ? 3 : 1), -.05, -.102, .016); STEEL(k, .35, 0xb5b9be); k.tube([[-.1035, .355, -.02], [-.1035, .36, .035], [-.1035, .345, .045], [-.1035, .245, .012], [-.1035, .243, .002], [-.1035, .322, -.048], [-.1035, .342, -.042], [-.1035, .355, -.02]], .0024, 5); CASE(k); turned(k, .3, .004, [[.036, .1], [.034, .1055], [.0001, .107]], 24, -1);
   BLACK(k, .42); pod(k, round([[.2, .24], [.205, .33], [.17, .372], [.09, .375], [.07, .32], [.07, .25], [.1, .225], [.16, .22]], fine ? 2 : 1), -.05, -.092, .012); STEEL(k, .35); if (fine) for (const [z, y] of [[-.02, .368], [.055, .35], [-.05, .27], [.02, .232]] as const) bolt(k, [-.1, y, z], [-1, 0, 0], .006, .006); bolt(k, [-.09, .35, .12], [-1, 0, 0], .006, .006);
   // exhaust: out under the head, round to the right, into the silencer
   STEEL(k, .22, 0xc3c6ca).tube(curve([[.0, .272, -.19], [.012, .225, -.165], [.045, .18, -.1], [.082, .156, -.02], [.098, .152, .06], [.106, .155, .16], [.128, .178, .23], [.148, .213, .285]], k), t => (t < .12 ? .016 : .0145), 14); k.cyl([0, .29, -.19], [0, .262, -.19], .026, .024, 16);
-  // foot rests on their bar under the engine
-  BLACK(k, .45); pair(k, () => { k.tube(curve([[.066, .186, .2], [.066, .184, .1], [.066, .184, -.06], [.064, .19, -.13], [.05, .215, -.17]], k), .0115, 10, true); k.tube(curve([[.066, .176, .088], [.12, .172, .092], [.155, .19, .09], [.172, .235, .078], [.178, .262, .072]], k), .0115, 10); });
-  pair(k, () => { RUBBER(k).cyl([.178, .262, .07], [.262, .262, .07], .0205, .0205, 16); if (fine) for (let i = 0; i < 6; i++) k.cyl([.186 + i * .0125, .262, .07], [.192 + i * .0125, .262, .07], .0225, .0225, 14); BLACK(k, .4).cyl([.262, .262, .07], [.266, .262, .07], .022, .019, 16); });
   // brake pedal on the right, rocking gear pedal on the left
   STEEL(k, .32, 0xaeb2b7); sweep(k, [[.118, .238, .115], [.138, .246, .06], [.17, .262, .005], [.2, .272, -.035]], [.0075, .0075, .0075, .0075], [.004, .004, .004, .004], [0, 1, 0], 8); BLACK(k, .5).box(.06, .011, .032, .214, .2765, -.047, { b: .003 });
   STEEL(k, .3, 0xb9bdc2).tube(curve([[-.13, .258, -.098], [-.138, .244, -.07], [-.142, .235, -.01], [-.142, .236, .06], [-.142, .262, .12], [-.138, .292, .165]], k), .0062, 8); k.cyl([-.09, .238, .075], [-.148, .238, .075], .011, .011, 12); RUBBER(k).cyl([-.128, .262, -.1], [-.186, .262, -.1], .0115, .0115, 12); k.cyl([-.132, .296, .168], [-.188, .296, .168], .011, .011, 12);
-  // kick starter: hub low on the cover, arm back and up, tread folded along the bike
-  STEEL(k, .4, 0x8b8f94).cyl([.09, .245, .15], [.118, .245, .15], .0155, .014, 16); BLACK(k, .4); sweep(k, [[.112, .245, .15], [.117, .248, .19], [.121, .268, .213], [.126, .32, .235], [.132, .372, .259]], [.0095, .0085, .008, .0075, .0085], [.0105, .0105, .0095, .0085, .009], [0, .5, -1], 10); RUBBER(k).cyl([.14, .377, .262], [.143, .397, .192], .0095, .0095, 12); STEEL(k, .35); bolt(k, [.118, .245, .15], [1, 0, 0], .0075, .004);
   // battery box and cables in the shadow under the cover
   DARK(k); k.box(.13, .1, .13, 0, .42, .3, { b: .012 }); k.box(.12, .08, .1, 0, .42, .15, { b: .01 }); BLACK(k, .5).cyl([-.1, .3, .208], [.1, .3, .208], .03, .03, 20); STEEL(k, .35, 0xb5b9be); for (const s of [1, -1]) k.cyl([s * .1, .3, .208], [s * .106, .3, .208], .0135, .0125, 6);
 }
 
 /** Middle of the silencer from its mouth to its end: [z, y, x, half width, half height]. */
 const PIPE = [[.268, .212, .148, .021, .021], [.315, .229, .152, .027, .029], [.39, .256, .156, .034, .039], [.5, .294, .158, .039, .045], [.63, .3365, .158, .041, .047], [.74, .371, .157, .04, .0465], [.798, .3885, .156, .037, .0435]];
-function silencer(k: Kit, fine: boolean) {
+/** Silencer along `PIPE` with its closed end; gives the tools to lay a shield on it. */
+export function muffler(k: Kit, fine: boolean, PIPE: number[][]) {
   const path = new Net([PIPE.map(p => S(p[0], p[1], p[2]))]), dir = unit(sub(path.at(0, 6), path.at(0, 1))), up = unit(cross(dir, [1, 0, 0])), n = PIPE.length - 1;
   const spot = (t: number, a: number, off = 0): V3 => { const i = Math.min(n - 1, Math.floor(t)), f = t - i, c = path.at(0, t); return add([c[0] + pw(Math.cos(a), .75) * (lerp(PIPE[i][3], PIPE[i + 1][3], f) + off), c[1], c[2]], up, pw(Math.sin(a), .75) * (lerp(PIPE[i][4], PIPE[i + 1][4], f) + off)); }, D = Math.PI / 180;
   SATIN(k).sheet(fine ? 24 : 16, fine ? 14 : 12, (u, v) => spot(v * n, u * Math.PI * 2)); { const e = path.at(0, n); k.sheet(20, 4, (u, v) => { const q = spot(n, -u * Math.PI * 2), r = [1, .93, .6, .4, .001][Math.round(v * 4)], o = [0, .008, .01, .002, .002][Math.round(v * 4)]; return add(mix3(e, q, r), dir, o); }); STEEL(k, .35, 0x8b8e92).cyl(add(e, dir, -.01), add(e, dir, .016), .0135, .0135, 16); DARK(k).cyl(add(e, dir, .0162), add(e, dir, .0166), .0115, .0115, 14); }
-  // the shield: two bright bands with a dark one sunk between them, cut to a point in front
+  /** Sheet over the silencer from angle a0 to a1 (degrees, 0 outward) and from t0 to t1 along it, `off` above it, cut to a point in front. */
   const shell = (a0: number, a1: number, t0: number, t1: number, off: number, cut = 0) => k.sheet(whole(k, fine ? 10 : 5), whole(k, fine ? 18 : 6), (u, v) => { const e = Math.min(1, Math.min(u, 1 - u) * 9), z0 = t0 + cut * Math.abs(u - .5) * 2; return spot(lerp(z0, t1, v), lerp(a0, a1, u) * D, lerp(off - .004, off, Math.sqrt(e))); });
+  return { spot, shell };
+}
+function silencer(k: Kit, fine: boolean) {
+  const { spot, shell } = muffler(k, fine, PIPE), D = Math.PI / 180;
+  // the shield: two bright bands with a dark one sunk between them
   STEEL(k, .1, 0xe2e4e7); shell(-72, 78, .75, 5.96, .0065, .35); SATIN(k); shell(-13, 5, 2.35, 5.72, .0078, .5); shell(6, 22, 1.45, 2.2, .0078, -.2);
   for (const t of [3.0, 4.72]) { const p = spot(t, 6 * D, .006); STEEL(k, .15, 0xdadde1).cyl(p, add(p, [1, .05, 0], .005), .0125, .0115, 18); STEEL(k, .4, 0x8d9196).cyl(add(p, [1, .05, 0], .005), add(p, [1, .05, 0], .008), .006, .0055, 6); }
 }

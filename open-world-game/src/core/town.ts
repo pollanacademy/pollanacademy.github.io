@@ -17,6 +17,8 @@ import { GARDEN } from './config.ts';
 import type { Size } from '../vehicles/garage.ts';
 
 export const SEA_Y = -1.9;
+/** East of here lie no land and no town, only the rooms of homes, each with its floor at height 0 (src/home). */
+export const INDOORS = 500;
 /** Height of pavements and squares above the road. */
 export const KERB = 0.14;
 export const TOWN: Rect = { x0: -74, z0: -186, x1: 74, z1: -52 };
@@ -76,15 +78,16 @@ export function deckAt(x: number, z: number): number {
   if (z <= PROM.z0 && z > PROM.z0 - STAIR_RUN - 0.6) for (const s of STAIRS) if (Math.abs(x - s) < STAIR_W / 2) {
     const n = 7, t = Math.min(n, Math.floor((PROM.z0 - z) / (STAIR_RUN / n)) + 1); return KERB - t * 0.158;
   }
-  if (x > PROM.x0 && x < PROM.x1 && z >= PROM.z0 && z < PROM.z1) return KERB;
+  const E = 0.1; // kerbstones stand out this far
+  if (x > PROM.x0 && x < PROM.x1 && z >= PROM.z0 && z < PROM.z1 + E) return KERB;
   if (x >= BLOCK.x1 && x < 63 && Math.abs(z - SHOWROOM.z) < SHOWROOM.gate / 2 + 0.3) return KERB * (63 - x); // the drive slopes down to the road
-  if (x > BLOCK.x0 && x < BLOCK.x1 && z > BLOCK.z0 && z < BLOCK.z1) {
+  if (x > BLOCK.x0 - E && x < BLOCK.x1 + E && z > BLOCK.z0 - E && z < BLOCK.z1 + E) {
     const d = Math.hypot(x - BANDSTAND.x, z - BANDSTAND.z);
     return d < BANDSTAND.r ? KERB + 0.45 : d < BANDSTAND.r + 0.45 ? KERB + 0.22 : KERB;
   }
   // walks on the green side of palm road and along the entry street
-  if (z > -68.8 && z < -66.6 && Math.abs(x) < 69 && Math.abs(x) > 2.8) return KERB;
-  if (z >= -66.6 && z < -57.6 && Math.abs(x) > 2.8 && Math.abs(x) < 5) return KERB;
+  const a = Math.abs(x); if (z > -68.8 - E && z < -66.6 + E && a < 69 + E && a > 2.8 - E) return KERB;
+  if (z >= -66.6 && z < -57.6 && a > 2.8 - E && a < 5 + E) return KERB;
   return -1e9;
 }
 export const BANDSTAND = { x: 11.6, z: -97.6, r: 2.9 };
@@ -226,7 +229,7 @@ const put = (kind: Thing, x: number, z: number, rot = 0, zone: Zone = 'plaza', c
 }
 { // promenade, sea road and beach
   for (let i = 0; i < 9; i++) put('lamp', -64 + i * 16, -137.4, 0, 'front');
-  for (let i = 0; i < 8; i++) put('bench', -56 + i * 16, -142.4, Math.PI, 'front');
+  for (let i = 0; i < 8; i++) put('bench', -56 + i * 16, -141.8, Math.PI, 'front');
   for (const x of [-34, -30, -26.6]) { put('table', x, -128.4, x, 'front', 0x35566f); put('chairs', x, -128.4, x, 'front'); }
   for (const x of [35.6, 39.6, 43.6]) { put('table', x, -128.5, x, 'front', 0xe3d6b4); put('chairs', x, -128.5, x, 'front'); put('umbrella', x, -128.5, 0, 'front', 0xf0e4c8); }
   put('cart', -8, -139.2, 0.2, 'front', 0xe0b23f); put('cart', 24, -139.4, -0.2, 'front', 0x3f8f86); put('scooter', -52, -128.6, 1.4, 'front', 0xe2d8c2); put('scooter', -50.2, -139.5, 1.95, 'front', 0xc9503a); put('scooter', -51, -128.6, 1.45, 'front', 0x33566f);
@@ -268,6 +271,8 @@ export const BEDS: { x: number; z: number; hx: number; hz: number; zone: Zone }[
 ];
 
 const box = (x: number, z: number, hx: number, hz: number, rot = 0): Collider => ({ t: 'b', x, z, hx, hz, rot });
+const RAIL = 1.3; // the camera clears a railing or a parapet from here up
+const low = (c: Collider, top = RAIL): Collider => ({ ...c, top });
 /** Everything solid in the town, plus the lane fences and the edge of the walkable area. */
 export function townColliders(): Collider[] {
   const o: Collider[] = [];
@@ -279,7 +284,7 @@ export function townColliders(): Collider[] {
   for (const i of ITEMS) if (i.r > 0) o.push(i.hx ? box(i.x, i.z, i.hx, i.hz!, i.rot) : { t: 'c', x: i.x, z: i.z, r: i.r });
   for (const p of PALMS) o.push({ t: 'c', x: p.x, z: p.z, r: 0.2 });
   for (const t of TOWN_TREES) o.push({ t: 'c', x: t.x, z: t.z, r: t.trunk * 1.15 });
-  for (const b of BEDS) o.push(box(b.x, b.z, b.hx, b.hz));
+  for (const b of BEDS) o.push(low(box(b.x, b.z, b.hx, b.hz), 1.1));
   for (const s of STALLS) o.push(box(s.x, s.z, 1.45, 0.75));
   o.push(box(POST.x, POST.z, 1.2, 0.7, POST.rot), { t: 'c', x: POST.x + Math.cos(POST.rot) * 1.6 - Math.sin(POST.rot) * 0.15, z: POST.z - Math.sin(POST.rot) * 1.6 - Math.cos(POST.rot) * 0.15, r: 0.5 });
   for (let i = 0; i < 6; i++) for (const z of [MARKET.z0 + 0.2, MARKET.z1 - 0.2]) o.push(box(MARKET.x0 + 0.4 + (i * (MARKET.x1 - MARKET.x0 - 0.8)) / 5, z, 0.16, 0.16));
@@ -294,12 +299,12 @@ export function townColliders(): Collider[] {
   for (const w of WALLS) o.push(box((w[0] + w[2]) / 2, (w[1] + w[3]) / 2, Math.max(0.16, Math.abs(w[2] - w[0]) / 2), Math.max(0.16, Math.abs(w[3] - w[1]) / 2)));
   // sea wall, open at the stairs and the pier
   const gaps = [...STAIRS.map(x => [x - STAIR_W / 2, x + STAIR_W / 2]), [PIER.x - PIER.w / 2, PIER.x + PIER.w / 2]].sort((a, b) => a[0] - b[0]);
-  let x0 = PROM.x0; for (const [a, b] of [...gaps, [PROM.x1, PROM.x1]]) { if (a > x0) o.push(box((x0 + a) / 2, PROM.z0, (a - x0) / 2, 0.16)); x0 = b; }
-  for (const s of STAIRS) for (const q of [-1, 1]) o.push(box(s + q * (STAIR_W / 2 + 0.12), PROM.z0 - STAIR_RUN / 2, 0.12, STAIR_RUN / 2));
+  let x0 = PROM.x0; for (const [a, b] of [...gaps, [PROM.x1, PROM.x1]]) { if (a > x0) o.push(low(box((x0 + a) / 2, PROM.z0, (a - x0) / 2, 0.16))); x0 = b; }
+  for (const s of STAIRS) for (const q of [-1, 1]) o.push(low(box(s + q * (STAIR_W / 2 + 0.12), PROM.z0 - STAIR_RUN / 2, 0.12, STAIR_RUN / 2)));
   const P = PIER, H = P.head; for (const q of [-1, 1]) {
-    o.push(box(P.x + q * (P.w / 2 + 0.06), (P.z0 + P.z1) / 2, 0.08, (P.z0 - P.z1) / 2), box(P.x + q * (H.w / 2), (H.z0 + H.z1) / 2, 0.08, (H.z0 - H.z1) / 2), box(P.x + (q * (P.w + H.w)) / 4, H.z0, (H.w - P.w) / 4, 0.08));
+    for (const c of [box(P.x + q * (P.w / 2 + 0.06), (P.z0 + P.z1) / 2, 0.08, (P.z0 - P.z1) / 2), box(P.x + q * (H.w / 2), (H.z0 + H.z1) / 2, 0.08, (H.z0 - H.z1) / 2), box(P.x + (q * (P.w + H.w)) / 4, H.z0, (H.w - P.w) / 4, 0.08)]) o.push(low(c, P.y + 1.2));
   }
-  o.push(box(P.x, H.z1, H.w / 2, 0.08));
+  o.push(low(box(P.x, H.z1, H.w / 2, 0.08), P.y + 1.2));
   // edges
   for (const [ax, az, bx, bz] of EDGES) { const l = Math.hypot(bx - ax, bz - az); o.push(box((ax + bx) / 2, (az + bz) / 2, l / 2, 0.2, -Math.atan2(bz - az, bx - ax))); }
   return o;

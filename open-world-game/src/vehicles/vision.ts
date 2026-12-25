@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Kit, type V3 } from '../world/kit.ts';
 import { lerp, mix3, Net } from './body.ts';
 import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
-import { add, badge, bolt, type Box, curve, DARK, draw, lay, line, lip, low, MATT, PAINT, pair, panel, polar, poly, pw, rotor, SATIN, side, sideStand, spoke, sub, tyre, unit, wing, word } from './parts.ts';
+import { add, badge, bolt, type Box, curve, DARK, draw, lay, line, lip, low, MATT, PAINT, pair, panel, polar, poly, pw, rotor, SATIN, seen, side, sideStand, spoke, sub, tyre, unit, wing, word } from './parts.ts';
 import type { Built, Seat } from './types.ts';
 
 const RF = 0.275, RR = 0.259, FZ = -0.6385, RZ = 0.6385, RAKE = (26.5 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, 0.9, -0.261];
@@ -112,18 +112,6 @@ const NECK = net([
   [[-.226, 1.08, .2], [-.205, 1.063, .208], [-.198, 1.025, .207], [-.225, .982, .185], [-.29, .938, .07], [-.305, .89, .064]],
 ], { middle: true, flip: true, rs: 4, cs: 4 });
 
-/** Row and column of the spot of a panel that shows at a, b when looked at along one axis: from the front (x, y), or from the side (z, y). */
-function seen(n: Net, A = 0): (x: number, y: number) => [number, number] {
-  const G: [number, number, V3][] = []; for (let i = 0; i <= n.R * 3; i++) for (let j = 0; j <= n.C * 3; j++) G.push([i / 3, j / 3, n.at(i / 3, j / 3)]);
-  return (x, y) => {
-    let r = 0, c = 0, best = 1e9; for (const [i, j, p] of G) { const d = (p[A] - x) ** 2 + (p[1] - y) ** 2; if (d < best) { best = d; r = i; c = j; } }
-    for (let it = 0; it < 7; it++) {
-      const h = 1e-3, p = n.at(r, c), dr = r + h > n.R ? -h : h, dc = c + h > n.C ? -h : h, a = n.at(r + dr, c), b = n.at(r, c + dc), ax = (a[A] - p[A]) / dr, ay = (a[1] - p[1]) / dr, bx = (b[A] - p[A]) / dc, by = (b[1] - p[1]) / dc, D = ax * by - ay * bx, ex = x - p[A], ey = y - p[1]; if (Math.abs(D) < 1e-9) break;
-      r = Math.min(n.R, Math.max(0, r + 0.9 * (ex * by - ey * bx) / D)); c = Math.min(n.C, Math.max(0, c + 0.9 * (ax * ey - ay * ex) / D));
-    }
-    return [r, c];
-  };
-}
 const onApron = seen(APRON), onCover = seen(COVER), onFlank = seen(FLANK, 2), onShield = seen(SHIELD, 2);
 /** Inner and outer edge of a leaf lamp as seen from the front, top to bottom. */
 const LAMP_IN = new Net([[[.163, .888, 0], [.137, .869, 0], [.113, .833, 0], [.095, .783, 0], [.07, .736, 0], [.048, .692, 0]]]), LAMP_OUT = new Net([[[.163, .888, 0], [.176, .843, 0], [.179, .797, 0], [.146, .75, 0], [.102, .705, 0], [.05, .687, 0]]]);
@@ -166,7 +154,9 @@ function wrap(k: Kit) {
     k.sheet(14, 8, (u, v) => { const q = spot(u, v), p = add(a.net.at(...q), a.net.normal(...q), .0012); return right ? p : [-p[0], p[1], p[2]]; }, { flip: !right, uv: (u, v) => { const p = a.net.at(...spot(u, v)), x = (p[2] - o[0]) / (o[2] - o[0]); return [lerp(c[0], c[2], right ? 1 - x : x), lerp(c[1], c[3], (o[3] - p[1]) / (o[3] - o[1]))]; } });
   }
 }
-function letters(g: CanvasRenderingContext2D, size: number, pale = false) {
+/** Only the silver, black and grey ones are the sports version. */
+const sporty = (c: number) => { const q = [c >> 16, (c >> 8) & 255, c & 255], hi = Math.max(...q); return hi - Math.min(...q) < 20 && hi < 210; };
+function letters(g: CanvasRenderingContext2D, size: number, pale: boolean, body: number) {
   g.clearRect(0, 0, size, size); const red = '#b3121f', white = pale ? '#2a2c30' : '#e9ecef', grey = pale ? '#5a6167' : '#8b9196';
   for (const right of [false, true]) for (const [id, a] of Object.entries(CELL)) {
     const c = right ? a.r : a.l, o = a.at, k = ((c[2] - c[0]) * size) / (o[2] - o[0]), ky = ((c[3] - c[1]) * size) / (o[3] - o[1]);
@@ -178,7 +168,7 @@ function letters(g: CanvasRenderingContext2D, size: number, pale = false) {
       text(.405, .7, .582, .7425, l => { g.strokeStyle = pale ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.35)'; word(g, 'VISION', .8, -21.2, 22, l / 6.1, 6.4, .35); g.strokeStyle = pale ? red : '#dfe2e5'; word(g, 'VISION', 0, -22, 22, l / 6.1, 5.8, .35); });
     } else {
       q([[-.346, .691], [-.505, .657], [-.475, .637], [-.361, .661]], grey); q([[-.361, .656], [-.475, .63], [-.472, .626], [-.361, .651]], red);
-      text(-.468, .674, -.36, .699, l => { g.strokeStyle = white; word(g, 'SPORT', 0, -14, 14, l / 5.9, 2.2, .3); });
+      if (sporty(body)) text(-.468, .674, -.36, .699, l => { g.strokeStyle = white; word(g, 'SPORT', 0, -14, 14, l / 5.9, 2.2, .3); });
     }
     g.restore();
   }
@@ -241,7 +231,7 @@ export function vision(detail: number): Built {
   badge(D, TAG.fan, (u, v) => [.1345, .297 + .057 * (1 - 2 * v), .31 + .057 * (1 - 2 * u)], 1, 1);
   E.pushM(inv); badge(E, TAG.dial, (u, v) => dial(u, v, .003), 6, 5); E.pop();
   const w = [K(26), K(27)]; wheel(w[0], RF, .08, 5, false); wheel(w[1], RR, .092, 3, true);
-  return { body: k, glass, stand: sideStand(K(30), [-.105, .2, .12], -.235, .09, [-.22, -.1, 1]), steer: { kit: st, at: HEAD, axis: UPA }, wheel: w, decals: [{ kit: D, draw: letters }, { kit: E, steer: true, draw: letters }] };
+  return { body: k, glass, stand: sideStand(K(30), [-.105, .2, .12], -.235, .09, [-.22, -.1, 1]), steer: { kit: st, at: HEAD, axis: UPA }, wheel: w, decals: [{ kit: D, each: true, draw: letters }, { kit: E, steer: true, draw: letters }] };
 }
 
 /** A round spot inside the leaf lamp: middle and radii in its own two directions. */

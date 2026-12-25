@@ -13,9 +13,9 @@ export interface Built {
   /** Front wheel, rear wheel, axle along X, outer face toward +X. */
   wheel: Kit[];
   /** Badges and lettering: quads laid on the body (Net.patch with `uv`), one picture for all of them. `steer` true if they turn with the bar. */
-  decals?: { kit: Kit; steer?: boolean; draw: (g: CanvasRenderingContext2D, size: number, /** body paint is pale, so the lettering must be dark */ pale: boolean) => void }[];
+  decals?: { kit: Kit; steer?: boolean; /** the picture differs from one paint to the next, not only between pale and dark ones */ each?: boolean; draw: (g: CanvasRenderingContext2D, size: number, /** body paint is pale, so the lettering must be dark */ pale: boolean, /** body paint */ body: number) => void }[];
 }
 /** Where a person sits, in vehicle space. Hands are given in the space of the steering part's parent (vehicle space, straight ahead) and turn with it. */
 export interface Seat { hip: V3; hands: [V3, V3]; feet: [V3, V3]; /** forward lean of the back, radians; negative leans back */ lean: number; /** where one stands before getting on */ door: V3; }
 export interface Build { make: (detail: number) => Built; wheels: V3[]; radius: [number, number]; /** turns of the bar per turn of the front wheels */ ratio: number; seat: Seat }
-export type VehicleId = 'wavealpha110' | 'vario160' | 'vision110' | 'huracan' | 'gt3';
+export type VehicleId = 'wavealpha110' | 'vario160' | 'vision110' | 'exciter155' | 'huracan' | 'gt3' | 'ferrari488';

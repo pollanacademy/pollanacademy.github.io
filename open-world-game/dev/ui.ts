@@ -6,6 +6,9 @@
  * &own=vario160:do,huracan:mars &out=huracan &drive=<km/h> (screen=dealer|garage, prompt=dealer|garage|ride)
  * &event=sold|full|unlock|clear|money|max|two &fatal=webgl|other &auto &dbg &sim (walking near things is simulated by keys 1-5)
  */
+import { newHomes } from '../src/home/home.ts';
+import * as W from '../src/people/wardrobe.ts';
+import { newWardrobe } from '../src/people/wardrobe.ts';
 import { AREAS, AREA_BY_ID } from '../src/core/layout.ts';
 import type { AreaId } from '../src/core/layout.ts';
 import { CLEAR_BONUS, MAX_LEVEL, PRICES, STATS, UPGRADE_IDS, toolForWidth } from '../src/core/config.ts';
@@ -51,7 +54,8 @@ const fresh = (): GameState => ({
   unlocked: rec(id => id === 'garden' || list('open').includes(id)), cleared: rec(id => list('cleared').includes(id)),
   progress: rec(id => list('cleared').includes(id) ? 0.97 : id === here ? Number(q.get('p') ?? 0) : list('open').includes(id) ? 0.35 : 0),
   rounds: rec(() => 0), here, tool: toolForWidth(lv[1]), totalEarned: Number(q.get('earned') ?? 0), totalCut: Number(q.get('cut') ?? 0), town: { runs: 0, fish: {}, stars: [] },
-  garage: { owned: list('own').filter(Boolean).map(o => { const [id, paint] = o.split(':'); return { id: id as VehicleId, paint }; }), out: q.has('out') ? { id: q.get('out') as VehicleId, x: 0, z: 0, yaw: 0 } : null },
+  wardrobe: newWardrobe(),
+  home: newHomes(), garage: { owned: list('own').filter(Boolean).map(o => { const [id, paint] = o.split(':'); return { id: id as VehicleId, paint }; }), out: q.has('out') ? { id: q.get('out') as VehicleId, x: 0, z: 0, yaw: 0 } : null },
 });
 let state = fresh();
 const settings: Settings = { quality: 'auto', volume: 0.8, music: 0.5, sensitivity: 1, autoCut: q.has('auto'), invertY: false, lang: 'vi', fov: 70, view: 'third' };
@@ -80,6 +84,8 @@ const api: GameApi = {
   takeOutVehicle: id => (log.push(`out ${id}`), G.takeOut(state.garage, id, { x: 0, z: 0, yaw: 0 })), storeVehicle: () => (log.push('store'), !!G.store(state.garage)), showVehicle(v) { show = v; }, leaveVehicle() { log.push('leave'); },
   setSetting(k, v) { settings[k] = v; if (k === 'sensitivity') input.setSensitivity(v as number); if (k === 'autoCut') input.setAutoCut(v as boolean); log.push(`set ${k}=${v}`); },
   resume() { log.push('resume'); go('play'); },
+  openCloset() { log.push('closet'); go('closet'); }, showLook(look, turn) { log.push(look ? `look ${turn.toFixed(2)}` : 'look off'); }, emote(id) { log.push(`emote ${id}`); },
+  buyItem(slot, id) { const d = W.buy(state, slot, id); if (d === 'money') ui.denied('money'); log.push(`item ${id} ${d}`); return d === 'ok'; }, wearItem: (slot, id, c, t) => W.wear(state.wardrobe, slot, id, c, t) === 'ok', setBody: (b, k) => W.body(state.wardrobe, b, k) === 'ok',
   interact() {
     log.push('interact');
     const p = prompt();
@@ -88,7 +94,7 @@ const api: GameApi = {
     else if (p?.kind === 'gate') { if (!p.canAfford) ui.denied('money'); else { state.money -= p.price; state.unlocked[area] = true; kind = null; ui.unlockedArea(area); } }
     else if (p?.kind === 'regrow') { state.progress.garden = 0; state.cleared.garden = false; kind = null; }
   },
-  place: () => (q.has('town') || q.has('drive') ? 'palmRoad' : null), town: () => null, enter() { log.push('enter'); go('play'); }, travel() {}, resetSave() { log.push('reset'); state = { ...fresh(), money: 0, bag: 0, bagValue: 0, levels: { speed: 0, width: 0, storage: 0, efficiency: 0 }, totalEarned: 0, totalCut: 0 }; },
+  indoors: () => null, place: () => (q.has('town') || q.has('drive') ? 'palmRoad' : null), town: () => null, enter() { log.push('enter'); go('play'); }, travel() {}, resetSave() { log.push('reset'); state = { ...fresh(), money: 0, bag: 0, bagValue: 0, levels: { speed: 0, width: 0, storage: 0, efficiency: 0 }, totalEarned: 0, totalCut: 0 }; },
 };
 input.setSensitivity(settings.sensitivity);
 input.onRelease = () => { log.push('release'); ui.show('pause'); };

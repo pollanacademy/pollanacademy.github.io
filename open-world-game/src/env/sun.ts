@@ -22,6 +22,7 @@ export class Sun {
   private farAt = new THREE.Vector3(1e9, 0, 0);
   private farAge = 0;
   private cascades = true;
+  private room: { x: number; z: number; half: number } | null = null; private size = 2048;
 
   constructor(scene: THREE.Scene) {
     this.near.name = 'sun'; this.far.name = 'sun-far-cascade';
@@ -45,10 +46,16 @@ export class Sun {
     this.far.shadow.autoUpdate = false;
     this.near.shadow.autoUpdate = this.cascades;
     if (this.cascades) {
-      set(this.near, 15, q.shadowMap, -0.0004, 0.018, q.shadowMap >= 4096 ? 3 : 1.8);
-      set(this.far, 72, q.shadowMap, -0.0009, 0.09, 1.1);
-    } else set(this.near, 26, Math.max(512, q.shadowMap), -0.001, 0.05, 1.3);
-    this.farAt.x = 1e9;
+      set(this.near, 15, q.shadowMap, -0.00005, 0.022, q.shadowMap >= 4096 ? 3 : 1.8);
+      set(this.far, 72, q.shadowMap, -0.0004, 0.09, 1.1);
+    } else set(this.near, 26, Math.max(512, q.shadowMap), -0.0002, 0.055, 1.3);
+    this.farAt.x = 1e9; this.size = Math.max(512, q.shadowMap); if (this.room) this.indoors(this.room);
+  }
+  /** Inside a room one sharp map stays on it, fine enough for the slats of a shutter. Null outside again. */
+  indoors(room: { x: number; z: number; half: number } | null) {
+    const half = room?.half ?? (this.cascades ? 15 : 26), c = this.near.shadow.camera, s = this.near.shadow; this.room = room; this.farAt.x = 1e9; this.farAge = 9;
+    c.left = c.bottom = -half; c.right = c.top = half; c.updateProjectionMatrix();
+    s.normalBias = room ? 0.008 : this.cascades ? 0.018 : 0.05; s.bias = room ? -0.0003 : this.cascades ? -0.0004 : -0.001; s.radius = room ? 1.6 : !this.cascades ? 1.3 : this.size >= 4096 ? 3 : 1.8;
   }
 
   /** Centre a light's box on a point, snapped to whole shadow texels so edges never crawl. */
@@ -63,6 +70,7 @@ export class Sun {
   }
 
   update(dt: number, cam: THREE.Camera) {
+    if (this.room) { this.farAge += dt; if (this.cascades || this.farAge > 0.12) { this.farAge = 0; this.place(this.near, this.farAt.set(this.room.x, 1.2, this.room.z)); this.near.shadow.needsUpdate = true; this.farAt.x = 1e9; } return; }
     cam.getWorldDirection(this.fwd); this.fwd.y = 0;
     const c = this.fwd.normalize().multiplyScalar(this.cascades ? 8.5 : 15).add(cam.position);
     c.y = 0.5;

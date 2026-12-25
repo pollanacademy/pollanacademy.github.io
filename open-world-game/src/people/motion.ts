@@ -14,7 +14,7 @@ const PARENT = new Int8Array(COUNT);
   const P = PARENT; P[J.hips] = -1; P[J.spine] = J.hips; P[J.waist] = J.spine; P[J.chest] = J.waist; P[J.neck] = J.chest; P[J.head] = J.neck; for (const j of [J.eyeR, J.eyeL, J.lidR, J.lidL, J.lowR, J.lowL, J.hairA]) P[j] = J.head; P[J.hairB] = J.hairA;
   for (const s of [0, 1] as const) { const p = (k: number, of: number) => { P[side(s, k)] = of < MID ? of : side(s, of - MID); }, k = (n: number) => n + MID; p(S.clav, J.chest); p(S.sho, k(S.clav)); p(S.arm, k(S.clav)); p(S.elb, k(S.arm)); p(S.fore, k(S.arm)); p(S.twist, k(S.fore)); p(S.hand, k(S.fore)); for (let f = 0; f < 5; f++) for (let b = 0; b < 3; b++) p(S.finger + f * 3 + b, b ? k(S.finger + f * 3 + b - 1) : k(S.hand)); p(S.hip, J.hips); p(S.thigh, J.hips); p(S.knee, k(S.thigh)); p(S.shin, k(S.thigh)); p(S.foot, k(S.shin)); p(S.toe, k(S.foot)); }
 }
-const RELAX = [0.36, 0.40, 0.20, 0.24, 0.16, 0.10], FIST = [1.12, 1.38, 0.85, 0.62, 0.55, 0.55]; // fingers, then thumb
+const RELAX = [0.24, 0.24, 0.10, 0.10, 0.10, 0.08], FIST = [1.12, 1.38, 0.85, 0.62, 0.55, 0.55], CLOSE = [-0.125, -0.035, 0.050, 0.150]; // fingers, then thumb; how fingers lean together at rest
 class Spring { x = 0; v = 0; k: number; c: number; constructor(k: number, c: number) { this.k = k; this.c = c; } to(target: number, dt: number) { const n = dt > 0.02 ? 2 : 1, h = dt / n; for (let i = 0; i < n; i++) { this.v += ((target - this.x) * this.k - this.v * this.c) * h; this.x += this.v * h; } return this.x; } }
 /** A foot on the ground stays where it is while the body passes over it. */
 class Foot { x = 0; z = 0; y = 0; yaw = 0; pitch = 0; toe = 0; /** 0..1 through a step, -1 planted */ s = -1; fx = 0; fz = 0; fyaw = 0; readonly pos = V(); readonly rot = Q(); readonly knee = V(); }
@@ -191,7 +191,7 @@ export class Mover {
       const g = mix(w, 0, this.stand); this.put(n, mix(mix(D[0] + sg * 0.09, nx, s1), R[near][0], g), mix(0.07 * Math.sin(Math.PI * s1), R[near][1], g) + 0.10 * Math.sin(Math.PI * g), mix(mix(D[2], nz, s1) - 0.05 * this.stand, R[near][2], g), 0.10 * sit * (1 - g), -sg * 0.12 * (1 - g));
       const up = Math.sin(Math.PI * clamp(L)), top = Math.max(H[1] + 0.10, 0.72), fx = mix(D[0] - sg * 0.09, inX - sg * 0.13, s0), ex = H[0] - sg * 0.27; const lx = mix(fx, ex, ss(0.30, 0.72, L)), ly = top * up ** 0.62, lz = mix(mix(D[2], H[2] + 0.02, s0), H[2] + 0.02, L) + 0.56 * up ** 0.8;
       this.put(f, mix(lx, R[far][0], v), mix(ly + 0.05 * Math.sin(Math.PI * s0) * (1 - L), R[far][1], v) + 0.08 * Math.sin(Math.PI * v), mix(lz, R[far][2], v), 0.9 * up, sg * mix(0.9 * up, 0.05, v));
-      f.knee.set(-sg * mix(0.25, 0.22, v) + sg * 1.0 * up, 0.10 + 0.15 * v, -1 + 0.35 * up); n.knee.set(sg * mix(0.10, 0.22, w), 0.15 * w, -1);
+      f.knee.set(-sg * (mix(0.25, 0.22, v) + 0.45 * up), 0.10 + 0.15 * v - 0.6 * up, -1 + 0.45 * up); n.knee.set(sg * mix(0.10, 0.22, w), 0.15 * w, -1);
       this.wheelHands(dt, o, near ? k(0.16, 0.34) : k(0.06, 0.24), near ? k(0.06, 0.24) : k(0.16, 0.34));
     } else {
       const a = k(0.02, 0.24), inn = k(0.30, 0.66), down = k(0.26, 0.62), bow = Math.sin(Math.PI * k(0.16, 0.80)), sit = k(0.66, 0.92), rec = k(0.50, 0.72), edge = H[0] + sg * 0.62, R = this.rests; // pedals further off than a bent leg reaches come nearer
@@ -240,14 +240,14 @@ export class Mover {
     q0.setFromEuler(e0.set(0, Math.atan2(2 * (this.qHead.w * this.qHead.y + this.qHead.x * this.qHead.z), 1 - 2 * (this.qHead.y ** 2 + this.qHead.x ** 2)), 0)); R[J.hairA].slerpQuaternions(this.qHead, q0, 0.45).multiply(q1.setFromEuler(e0.set(bounce * 0.5, lag * 0.5, 0))); R[J.hairB].slerpQuaternions(this.qHead, q0, 0.7).multiply(q1.setFromEuler(e0.set(bounce, lag, 0))); this.link(J.hairA); this.link(J.hairB);
     for (let s = 0 as 0 | 1; s < 2; s = (s + 1) as 0 | 1) {
       const a = this.arms[s], sg = s ? -1 : 1, clav = side(s, S.clav), A = side(s, S.arm); let w = m.seat ? this.hold[s] : 0, part = 1;
-      if (m.seat && w < 1) this.reach(s, 0.12, 0.28, 0.45, 0.3);
+      if (m.seat && w < 1) { const q = ss(0, 0.18, m.seat.t); this.reach(s, mix(s ? 0.05 : 0, 0.12, q), mix(0.13, 0.28, q), mix(0.29, 0.45, q), mix(0.35, 0.3, q)); }
       if (!m.seat && this.box > 0.003) { w = this.box; v0.set(sg * 0.198, -0.165, -0.335 + 0.045).applyQuaternion(this.qChest).add(P[J.chest]); this.grip[s].copy(v0); this.palm(s, v1.set(-sg * 0.10, -0.12, -1).applyQuaternion(this.qChest), v2.set(-sg * 0.25, 1, -0.1).applyQuaternion(this.qChest), this.gripQ[s]); a.curl = mix(a.curl, 0.16, w); }
       if (!m.seat && s === 0 && this.pole > 0.003 && this.box < 0.5) { w = this.pole; this.grip[0].set(0.245, -0.155, -0.27).applyQuaternion(this.qChest).add(P[J.chest]); this.palm(0, v1.set(-0.12, -0.35, -0.9).applyQuaternion(this.qChest), v2.set(-0.12, 0.86, -0.50).applyQuaternion(this.qChest), this.gripQ[0]); a.curl = mix(a.curl, 1, w); }
       const act = this.act, e = this.em; if (act && e > 0.002) { if (this.hands(act, this.since, s, a)) { // from wherever the hand is to the gesture
         v0.applyQuaternion(this.qChest).add(P[J.chest]); this.palm(s, v1.applyQuaternion(this.qChest), v2.applyQuaternion(this.qChest), q2); if (w > 0.003) { this.grip[s].lerp(v0, e); this.gripQ[s].slerp(q2, e); w = Math.max(w, e); } else { this.grip[s].copy(v0); this.gripQ[s].slerpQuaternions(a.hand, q2, e); w = 1; part = e; } } else this.pole3.set(0, 0, 0); } else this.pole3.set(0, 0, 0);
       // the shoulder follows a raised or reaching arm a little
       if (w > 0.5) { v0.copy(this.grip[s]).sub(P[J.chest]).normalize(); if (part < 1) v0.lerp(a.u, 1 - part); } else v0.copy(a.u); q0.copy(this.qChest).invert(); v0.applyQuaternion(q0); const fwd = clamp(-v0.z, -0.4, 1), rise = clamp(v0.y + 0.55, 0, 1);
-      R[clav].copy(this.qChest).multiply(q1.setFromEuler(e0.set(0, sg * fwd * 0.20, sg * (rise * 0.22 - 0.03)))); this.link(clav); this.link(A);
+      R[clav].copy(this.qChest).multiply(q1.setFromEuler(e0.set(0, sg * fwd * 0.20, sg * (rise * 0.33 - 0.14)))); this.link(clav); this.link(A);
       if (w > 0.003) { // elbow by the two-bone rule, down and out
         const U = v0.copy(this.grip[s]).sub(P[A]); if (part < 1) U.lerp(v1.copy(a.u).multiplyScalar(A1).addScaledVector(a.w, A2), 1 - part); const d = clamp(U.length(), 0.12, A1 + A2 - 0.002), pole = v1.set(sg * (m.seat ? 0.55 : 0.42), -1, m.seat ? 0.25 : 0.55).lerp(this.pole3, this.pole3.lengthSq() > 0 ? e : 0).applyQuaternion(this.qChest); if (part < 1) pole.normalize().lerp(a.u, 1 - part); U.normalize(); pole.addScaledVector(U, -pole.dot(U)).normalize();
         const c = clamp((A1 * A1 + d * d - A2 * A2) / (2 * A1 * d), -1, 1), sn = Math.sqrt(1 - c * c), u = v2.copy(U).multiplyScalar(c).addScaledVector(pole, sn), wv = v3.copy(U).multiplyScalar(d).addScaledVector(u, -A1).normalize(), f = v4.copy(wv).addScaledVector(u, -wv.dot(u)); if (f.lengthSq() < 1e-6) f.copy(pole).negate(); f.normalize();
@@ -268,10 +268,10 @@ export class Mover {
   }
   private link(j: number) { const p = PARENT[j]; this.pos[j].copy(this.step[j]).applyQuaternion(this.rot[p]).add(this.pos[p]); }
   private fingers(s: 0 | 1, curl: number) {
-    const sg = s ? -1 : 1, ax = v1, idle = Math.sin(this.time * 0.8 + s * 2) * 0.02;
+    const sg = s ? -1 : 1, ax = v1, near = clamp(curl / 0.25) * ss(0.7, 0.32, curl), idle = Math.sin(this.time * 0.8 + s * 2) * 0.02;
     for (let f = 0; f < 5; f++) for (let b = 0; b < 3; b++) {
-      const j = side(s, S.finger + f * 3 + b), thumb = f === 4, relax = thumb ? RELAX[3 + b] : RELAX[b] * (0.8 + f * 0.13), fist = thumb ? FIST[3 + b] : FIST[b], x = curl < 0.28 ? relax * curl / 0.28 : mix(relax, fist, (curl - 0.28) / 0.72);
-      if (thumb) ax.copy(this.uR[s]).multiplyScalar(-0.75).addScaledVector(this.fR, 0.6).normalize(); else ax.copy(this.fR); this.rot[j].copy(this.rot[PARENT[j]]).multiply(q0.setFromAxisAngle(ax, sg * (x + idle))); if (!b && !thumb) this.rot[j].multiply(q0.setFromAxisAngle(ax.crossVectors(this.uR[s], this.fR), -FINGERS[f].fan * 0.95)); this.pos[j].copy(this.step[j]).applyQuaternion(this.rot[PARENT[j]]).add(this.pos[PARENT[j]]);
+      const j = side(s, S.finger + f * 3 + b), thumb = f === 4, relax = thumb ? RELAX[3 + b] : RELAX[b] * (0.85 + f * 0.12), fist = thumb ? FIST[3 + b] : FIST[b], x = curl < 0.28 ? relax * curl / 0.28 : mix(relax, fist, (curl - 0.28) / 0.72);
+      if (thumb) ax.copy(this.uR[s]).multiplyScalar(-0.75).addScaledVector(this.fR, 0.6).normalize(); else ax.copy(this.fR); this.rot[j].copy(this.rot[PARENT[j]]).multiply(q0.setFromAxisAngle(ax, sg * (x + idle))); if (!b) this.rot[j].multiply(q0.setFromAxisAngle(ax.crossVectors(this.uR[s], this.fR), -FINGERS[f].fan * 0.95 * (thumb ? 0.72 * near : 1) + (thumb ? 0 : CLOSE[f] * near))); this.pos[j].copy(this.step[j]).applyQuaternion(this.rot[PARENT[j]]).add(this.pos[PARENT[j]]);
     }
   }
   private face(dt: number) {

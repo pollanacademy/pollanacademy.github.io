@@ -83,7 +83,8 @@ export function headField(s: Shape, open: Neck = 0): Field {
   return (x, y, z) => {
     let d = f(x, y - CHIN, z - HEAD_F); if (y > CHIN + 0.09) return d; const ax = Math.abs(x);
     let n = neck(x, y, z);
-    n += 0.022 * ss(0.004, -0.024, y - mix(open > 1 ? 1.503 : 1.452, open > 1 ? 1.454 : open ? 1.345 : 1.411, ss(-0.06, 0.03, z))); // tucked under the collar
+    const cut = open > 1 ? Math.min(1.503, mix(1.503, 1.452, ss(-0.06, 0.045, z)) + 0.020 * ss(0.016, 0.040, ax)) : mix(1.452, open ? 1.345 : 1.411, ss(-0.06, 0.03, z));
+    n += 0.022 * ss(0.004, -0.024, y - cut); // tucked under the collar
     n += 0.004 * bell(ax, 0.011) * bell(y - 1.425, 0.012) * (z > 0 ? 1 : 0);
     return smin(d, n, 0.015);
   };
@@ -97,7 +98,7 @@ const cache = new Map<string, Pack>();
 export function head(s: Shape, detail: number, open: Neck): Pack {
   const key = s.build + detail + open, old = cache.get(key); if (old) return old;
   const f = headField(s, open), c = tier(detail, 1.1, 1.5, 2.4), b = s.build === 'a' ? 0 : 1;
-  const X = lines(-0.1, 0.1, x => (Math.abs(x) < 0.049 ? 0.0020 : 0.0026) * c), Y = lines(open === 1 ? 1.335 : 1.39, 1.735, y => { const q = y - CHIN; return (q > 0.102 && q < 0.128 ? 0.0016 : q > 0.034 && q < 0.09 ? 0.0021 : q > 0 && q < 0.15 ? 0.0032 : 0.0065) * c; }), Zl = lines(-0.115, 0.125, z => (z > 0.066 ? 0.0023 : z > -0.04 && z < 0.005 ? 0.0028 : 0.0055) * c);
+  const X = lines(-0.1, 0.1, x => (Math.abs(x) < 0.049 ? 0.0020 : 0.0026) * c), Y = lines(open === 1 ? 1.335 : open ? 1.446 : 1.39, 1.735, y => { const q = y - CHIN; return (q > 0.102 && q < 0.128 ? 0.0016 : q > 0.034 && q < 0.09 ? 0.0021 : q > 0 && q < 0.15 ? 0.0032 : 0.0065) * c; }), Zl = lines(-0.115, 0.125, z => (z > 0.066 ? 0.0023 : z > -0.04 && z < 0.005 ? 0.0028 : 0.0055) * c);
   let raw = nets(f, X, Y, Zl);
   raw = simplify(raw, tier(detail, 5000, 1700, 420), (x, y, z) => { const q = y - CHIN, h = hairline(x, q, z - HEAD_F); if (h > 0.9 && Math.abs(x) < 0.07) return 0.05; if (y < 1.45) return 0.25; const e = Math.hypot(Math.abs(x) - EX, q - EY); if (Math.abs(x) > 0.062 && q > 0.07 && q < 0.145) return 2.6; return z > 0.04 ? (e < 0.021 ? 7 : Math.hypot(x, q - 0.047) < 0.027 || Math.hypot(x, q - 0.076) < 0.02 ? 4 : 1.4) : 0.6; });
   settle(raw, f, 0.0006);
@@ -121,7 +122,7 @@ export function head(s: Shape, detail: number, open: Neck): Pack {
   const N = tier(detail, 9, 6, 4), M = tier(detail, 18, 11, 7);
   // the ball bulges a little where the iris is
   p.add(sheet(N, M, true, (i, j): V3 => { const t = i / (N - 1) * 1.45, a = j / M * Math.PI * 2, r = RE + 0.0008 * bell(t, 0.48); return [EX + Math.sin(t) * Math.cos(a) * r, CHIN + EY + Math.sin(t) * Math.sin(a) * r, HEAD_F + EZ + Math.cos(t) * r]; }),
-    { zone: Z.eye, twin: true, weigh: (x, _y, _z, w) => w.add(x > 0 ? J.eyeR : J.eyeL, 1), brush: (x, y, z, _a, _b, _c, q) => { q.ao = 0.75; void x; void y; void z; } });
+    { zone: Z.eye, twin: true, weigh: (x, _y, _z, w) => w.add(x > 0 ? J.eyeR : J.eyeL, 1), brush: (x, y, z, _a, _b, _c, q) => { q.ao = 0.62; void x; void y; void z; } });
   const K = tier(detail, 17, 9, 5), long = b ? 0.0050 : 0.0034;
   p.add(sheet(3, K, false, (i, j): V3 => {
     const u = mix(0.05, 0.95, j / (K - 1)), t = i / 2, l = long * (0.35 + 0.65 * ss(0, 0.75, u)) * ss(0, 0.12, u) * (j % 2 && i === 2 ? 0.72 : 1), x = mix(-HALF, HALF, u), y = lidUp(b, u) + 0.0002, r = RL + 0.0002, z = Math.sqrt(Math.max(1e-6, r * r - x * x - y * y)), n = Math.hypot(x, z);

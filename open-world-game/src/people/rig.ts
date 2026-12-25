@@ -34,13 +34,13 @@ export const fromArm = (sho: number, t: number, q: number, o: number): V3 => [sh
 export function shapeOf(build: Build): Shape {
   const old = made[build]; if (old) return old;
   const A = build === 'a', sho = A ? 0.163 : 0.147, k = A ? 1 : 0.85;
-  const R = curve([[0, 0.052], [0.05, 0.0535], [0.12, 0.0475], [0.2, 0.043], [0.26, 0.0385], [0.285, 0.0385], [0.32, 0.041], [0.37, 0.0385], [0.44, 0.0315], [0.5, 0.0265], [0.535, 0.0255], [0.6, 0.028]].map(([a, b]) => [a, b * (a > 0.48 ? mix(1, k, 0.75) : k)] as [number, number]));
+  const R = curve([[0, 0.0470], [0.05, 0.0495], [0.12, 0.0465], [0.2, 0.043], [0.26, 0.0385], [0.285, 0.0385], [0.32, 0.041], [0.37, 0.0385], [0.44, 0.0315], [0.5, 0.0265], [0.535, 0.0255], [0.6, 0.028]].map(([a, b]) => [a, b * (a > 0.48 ? mix(1, k, 0.75) : k)] as [number, number]));
   const flat = curve([[0, 1], [0.25, 1], [0.34, 1.05], [0.45, 1.12], [0.52, 1.24], [0.6, 1.3]]);
   const v = [0, 0, 0];
   const arm = (x: number, y: number, z: number) => {
     toArm(sho, Math.abs(x), y, z, v); const t = v[0], q = v[1], o = v[2]; if (t < 0) return Math.sqrt(t * t + q * q + o * o) - R(0);
     const e = flat(t), p = Math.sqrt((q / e) ** 2 + (o * e) ** 2) || 1e-6, ca = q / e / p, sa = o * e / p;
-    return p - R(t) - k * (0.007 * Math.max(0, sa) * bell(t - 0.05, 0.05) + 0.005 * Math.max(0, ca) * bell(t - 0.17, 0.06) + 0.004 * Math.max(0, -ca) * bell(t - 0.13, 0.07) + 0.0045 * Math.max(0, -ca) ** 3 * bell(t - 0.283, 0.018) + 0.004 * Math.max(0, ca) * bell(t - 0.33, 0.045));
+    return p - R(t) - k * (0.004 * Math.max(0, sa) * bell(t - 0.08, 0.05) + 0.005 * Math.max(0, ca) * bell(t - 0.17, 0.06) + 0.004 * Math.max(0, -ca) * bell(t - 0.13, 0.07) + 0.0045 * Math.max(0, -ca) ** 3 * bell(t - 0.283, 0.018) + 0.004 * Math.max(0, ca) * bell(t - 0.33, 0.045));
   };
   const lx = curve([[0.1, 0.031], [0.14, 0.031], [0.2, 0.0365], [0.3, 0.0465], [0.37, 0.0505], [0.44, 0.0475], [0.495, 0.0505], [0.55, 0.054], [0.62, 0.062], [0.7, 0.0705], [0.79, 0.079], [0.9, 0.083]]);
   const lf = curve([[0.1, 0.034], [0.14, 0.033], [0.2, 0.037], [0.3, 0.042], [0.38, 0.045], [0.44, 0.047], [0.495, 0.0545], [0.55, 0.055], [0.62, 0.063], [0.7, 0.072], [0.79, 0.078], [0.9, 0.08]]);
@@ -99,7 +99,7 @@ export function upper(s: Shape, loose = 0): Weigh {
   const v = [0, 0, 0], below = lower(s, loose);
   return (x, y, z, b) => {
     const h = x >= 0 ? 0 : 1, ax = Math.abs(x); toArm(s.sho, ax, y, z, v); const t = v[0];
-    const w = Math.max(ss(0, 1, (s.torso(x, y, z) - s.arm(x, y, z)) / 0.12 + 0.5) * ss(-0.05, 0.03, t), ss(0.18, 0.26, t) * ss(0, 0.05, v[2] + 0.08));
+    const w = Math.max(ss(0, 1, (s.torso(x, y, z) - s.arm(x, y, z)) / 0.12 + 0.5) * ss(-0.085, 0.035, t), ss(0.18, 0.26, t) * ss(0, 0.05, v[2] + 0.08));
     const up = 1 - w, c = Math.max(0, 1 - 2 * w), half = 1 - Math.abs(2 * w - 1), full = Math.max(0, 2 * w - 1);
     if (up > 0 && c > 0) { const cl = 0.85 * ss(0.045, 0.14, ax) * ss(1.27, 1.39, y); b.add(side(h, S.clav), c * cl); let i = 0; while (i < 2 && y > AT[i + 1]) i++; const nk = ss(1.435, 1.485, y) * ss(0.1, 0.05, ax), m = c * (1 - cl); if (y < AT[0] + 0.02) below(x, y, z, b); else chain(b, SPINE, i + ss(AT[i], AT[i + 1], y), m * (1 - nk)); b.add(J.neck, m * nk); }
     b.add(side(h, S.sho), half); if (full <= 0) return;

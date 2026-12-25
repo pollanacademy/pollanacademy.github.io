@@ -31,7 +31,7 @@ function borrow(l: Look, d: number): Suit {
   const key = keyOf(l, d); let s = suits.get(key);
   if (!s) {
     const sh = shapeOf(l.build), of = (name: string, by: string, f: () => Pack) => { const k = [name, by, l.build, d].join(); let p = made.get(k); if (!p) made.set(k, p = f()); return p; }, on = <T extends string>(x: T | undefined) => (x === 'none' ? undefined : x) as Exclude<T, 'none'> | undefined, H = on(l.hat), G = on(l.glasses);
-    const parts = [head(sh, d, NECK[l.top]), of('hands', '', () => hands(sh, d)), of('top', l.top + (l.bottom === 'skirt'), () => top(sh, l, d)), of('bottom', l.bottom + l.top, () => bottom(sh, l, d)), of('legs', l.bottom + l.shoes, () => legs(sh, l, d)), of('shoes', l.shoes, () => shoes(sh, l, d))], hairs = [of('hair', l.hair + (H ?? ''), () => hair(sh, l, d))], one = d < 0.35;
+    const parts = [head(sh, d, NECK[l.top]), of('hands', '', () => hands(sh, d)), of('top', l.top + (l.bottom === 'skirt'), () => top(sh, l, d)), of('bottom', l.bottom + l.top, () => bottom(sh, l, d)), of('legs', l.bottom + l.shoes, () => legs(sh, l, d)), of('shoes', l.shoes, () => shoes(sh, l, d))], hairs = [of('hair', l.hair + (H ?? '') + (l.top === 'hoodie'), () => hair(sh, l, d))], one = d < 0.35;
     if (G) parts.push(of('glasses', G, () => glasses(G, d, sh))); if (on(l.bag)) parts.push(of('bag', l.top, () => backpack(sh, surface.get(l.build + l.top)!, d))); if (H) hairs.push(of('hat', H, () => hat(H, d)));
     s = { body: Pack.join(one ? [...parts, ...hairs] : parts), hair: one ? null : Pack.join(hairs), users: 0 }; suits.set(key, s);
   }
@@ -69,7 +69,7 @@ export class Human {
     const car = m.seat?.kind === 'car' && m.seat.t > 0.3, off = (car || m.helmet && this.detail < 0.35 ? 1 : 0) | (car ? 2 : 0); if (off !== this.off) { this.off = off; if ((this.look.hat ?? 'none') !== 'none' || (this.look.bag ?? 'none') !== 'none') this.setLook(this.look); }
     this.root.updateWorldMatrix(true, false); this.mover.gaze = this.gaze; this.mover.update(dt, m, this.root.matrixWorld);
     this.parcelAt.position.copy(this.mover.parcel.pos); this.parcelAt.quaternion.copy(this.mover.parcel.rot); this.rodAt.position.copy(this.mover.rod.pos); this.rodAt.quaternion.copy(this.mover.rod.rot);
-    if (m.helmet) { const l = this.look, loose = LOOSE[l.hair] && this.detail >= 0.35, k = loose ? [this.detail, l.build, l.hair].join() : '' + this.detail; if (k !== this.under) { let g = hats.get(k); if (!g) { g = Pack.join([helmet(this.detail), tucked(this.detail), ...(loose ? [hair(shapeOf(l.build), l, this.detail, true)] : [])]); hats.set(k, g); } if (this.hat) this.hat.geometry = g; else this.hat = this.skinned(g); this.under = k; } }
+    if (m.helmet) { const l = this.look, loose = LOOSE[l.hair] && this.detail >= 0.35, k = loose ? [this.detail, l.build, l.hair, l.top === 'hoodie'].join() : '' + this.detail; if (k !== this.under) { let g = hats.get(k); if (!g) { g = Pack.join([helmet(this.detail), tucked(this.detail), ...(loose ? [hair(shapeOf(l.build), l, this.detail, true)] : [])]); hats.set(k, g); } if (this.hat) this.hat.geometry = g; else this.hat = this.skinned(g); this.under = k; } }
     const call = this.mover.phone > 0.3; if (call && !this.gadget) { const k = 'phone' + this.look.build; let g = hats.get(k); if (!g) hats.set(k, g = Pack.join([phone(shapeOf(this.look.build))])); this.gadget = this.skinned(g); } if (this.gadget) this.gadget.visible = call;
     if (this.hat) this.hat.visible = m.helmet; this.hair.visible = !m.helmet && this.detail >= 0.35;
   }

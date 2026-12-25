@@ -81,6 +81,9 @@ export class Environment implements EnvironmentModule {
     progress(1);
   }
 
+  private outside = 0;
+  indoors(room: { x: number; z: number; half: number; exposure: number } | null) { this.outside ||= this.exposure; this.exposure = room?.exposure ?? this.outside; this.sun.indoors(room); }
+
   private applyQuality(q: Quality) {
     foliageUniforms.uKeep.value = q.foliage;
     this.sun.setQuality(q); this.trees.setQuality(q); this.bushes.setQuality(q); this.drift?.setQuality(q);

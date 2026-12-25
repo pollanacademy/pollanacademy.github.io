@@ -80,6 +80,19 @@ export function side(S: (a: number, b: number, x?: number) => V3) {
   return { net, rc, bar, pod };
 }
 
+/** Row and column of the spot of a panel that shows at a, b when looked at along one axis: from the front (x, y), or from the side (z, y). */
+export function seen(n: Net, A = 0): (x: number, y: number) => [number, number] {
+  const G: [number, number, V3][] = []; for (let i = 0; i <= n.R * 3; i++) for (let j = 0; j <= n.C * 3; j++) G.push([i / 3, j / 3, n.at(i / 3, j / 3)]);
+  return (x, y) => {
+    let r = 0, c = 0, best = 1e9; for (const [i, j, p] of G) { const d = (p[A] - x) ** 2 + (p[1] - y) ** 2; if (d < best) { best = d; r = i; c = j; } }
+    for (let it = 0; it < 7; it++) {
+      const h = 1e-3, p = n.at(r, c), dr = r + h > n.R ? -h : h, dc = c + h > n.C ? -h : h, a = n.at(r + dr, c), b = n.at(r, c + dc), ax = (a[A] - p[A]) / dr, ay = (a[1] - p[1]) / dr, bx = (b[A] - p[A]) / dc, by = (b[1] - p[1]) / dc, D = ax * by - ay * bx, ex = x - p[A], ey = y - p[1]; if (Math.abs(D) < 1e-9) break;
+      r = Math.min(n.R, Math.max(0, r + 0.9 * (ex * by - ey * bx) / D)); c = Math.min(n.C, Math.max(0, c + 0.9 * (ax * ey - ay * ex) / D));
+    }
+    return [r, c];
+  };
+}
+
 // --- wheels and stand
 /** Tyre `r` to the crown and `h` half wide, on a rim of radius `f`; axle along X. `alloy` chooses the rim's surface. */
 export function tyre(k: Kit, r: number, f: number, h: number, alloy: () => Kit, /** how far the rim reaches in from its edge */ deep = .028) {
@@ -127,7 +140,8 @@ export const GLYPH: Record<string, number[][][]> = {
   H: [[[0, 0], [0, 1]], [[1, 0], [1, 1]], [[0, .5], [1, .5]]], N: [[[0, 1], [0, 0], [1, 1], [1, 0]]], D: [[[0, 0], [.7, 0], [1, .25], [1, .75], [.7, 1], [0, 1], [0, 0]]],
 };
 Object.assign(GLYPH, { S: [[[1, 0], [.16, 0], [0, .16], [0, .36], [.16, .5], [.84, .5], [1, .64], [1, .84], [.84, 1], [0, 1]]], P: [[[0, 1], [0, 0], [.84, 0], [1, .15], [1, .4], [.84, .55], [.1, .55]]], T: [[[0, 0], [1, 0]], [[.5, 0], [.5, 1]]], W: [[[0, 0], [.24, 1], [.5, .2], [.76, 1], [1, 0]]], E: [[[1, 0], [0, 0], [0, 1], [1, 1]], [[0, .5], [.86, .5]]] });
-GLYPH[0] = GLYPH.O;
+Object.assign(GLYPH, { Y: [[[0, 0], [.5, .52], [1, 0]], [[.5, .52], [.5, 1]]], M: [[[0, 1], [0, 0], [.5, .62], [1, 0], [1, 1]]], C: [[[1, 0], [.16, 0], [0, .16], [0, .84], [.16, 1], [1, 1]]], X: [[[0, 0], [1, 1]], [[1, 0], [0, 1]]], B: [[[0, .5], [.86, .5], [1, .38], [1, .12], [.84, 0], [0, 0], [0, 1], [.84, 1], [1, .86], [1, .62], [.86, .5]]], L: [[[0, 0], [0, 1], [1, 1]]], U: [[[0, 0], [0, .84], [.16, 1], [.84, 1], [1, .84], [1, 0]]], G: [[[1, 0], [.16, 0], [0, .16], [0, .84], [.16, 1], [1, 1], [1, .5], [.5, .5]]], K: [[[0, 0], [0, 1]], [[1, 0], [0, .58]], [[.32, .4], [1, 1]]], '-': [[[.1, .5], [.9, .5]]] });
+GLYPH[5] = GLYPH.S; GLYPH[0] = GLYPH.O;
 /** Lettering drawn with a pen, so it looks the same whatever fonts the phone has. */
 export function word(g: CanvasRenderingContext2D, t: string, x: number, y: number, h: number, w: number, pen: number, slant = 0, serif = 0) {
   g.save(); g.transform(1, 0, -slant, 1, x + slant * h, y); g.lineWidth = pen; g.lineJoin = 'miter'; g.miterLimit = 3; g.lineCap = 'butt'; let q = 0;

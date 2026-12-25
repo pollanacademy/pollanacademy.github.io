@@ -37,7 +37,7 @@ const armRay = (s: Shape) => (t: number, a: number): Ray => { const c = fromArm(
 
 /** Bare arm from inside the sleeve to the wrist. */
 function bareArm(out: Pack, s: Shape, from: number, d: number) {
-  const v = [0, 0, 0], solo: Field = (x, y, z) => { toArm(s.sho, Math.abs(x), y, z, v); return s.arm(x, y, z) + 0.0016 * ss(UPPER + FORE - 0.022, UPPER + FORE - 0.012, v[0]); }, rows = [from, // the hand lies over its end
+  const v = [0, 0, 0], solo: Field = (x, y, z) => { toArm(s.sho, Math.abs(x), y, z, v); return s.arm(x, y, z) - 0.0009 * ss(0.44, 0.495, v[0]) + 0.0027 * ss(0.500, 0.531, v[0]); }, rows = [from, // the hand lies over its end
      ...steps(from + 0.02, UPPER - 0.06, tier(d, 5, 3, 2)), ...steps(UPPER - 0.04, UPPER + 0.05, tier(d, 7, 4, 3)), ...steps(UPPER + 0.08, UPPER + FORE - 0.021, tier(d, 6, 4, 3)), UPPER + FORE - 0.003].filter((q, i, l) => q >= from && (!i || q > l[i - 1] + 0.004));
   cloth(out, { solo, all: solo, ray: armRay(s), far: 0.12, v: rows.filter((q, i) => rows.indexOf(q) === i).sort((a, b) => a - b), cols: tier(d, 18, 9, 7), zone: Z.skin, weigh: upper(s), twin: true, brush: (x, y, z, _a, _b, _c, p) => { toArm(s.sho, x, y, z, v); p.ao = 0.95 - 0.6 * ss(from + 0.05, from, v[0]); p.tint = 0.3 * bell(v[0] - UPPER, 0.025) * (v[1] < 0 ? 1 : 0.2) + 0.12 * ss(0.4, 0.5, v[0]); p.more = 0; } });
 }
@@ -87,13 +87,14 @@ export function top(s: Shape, look: Look, d: number): Pack {
   } else shirtCollar(out, rim, all, W, d, polo ? Z.rib : Z.top);
   const rows = tee ? steps(-0.045, end, tier(d, 11, 6, 4)) : [...steps(-0.045, 0.2, tier(d, 10, 5, 4)), ...steps(0.225, 0.345, tier(d, 8, 4, 3)), ...(hood || gown ? steps(0.37, end, tier(d, 9, 4, 2)) : [])], M = tier(d, 18, 11, 7);
   cloth(out, { solo: sleeve, all, sunk: near ? 0.22 : 0.45, ray: armRay(s), far: 0.16, v: rows, cols: M, zone: Z.top, weigh: W, twin: true, hem: hood || polo ? undefined : 1, thick: 0.0035, len: q => shirt ? 1 : end - q + 0.0001, brush: (x, y, z, _a, _b, _c, p) => { p.more = seam(x, y, z); } });
+  const over = (a: number, t: number) => { const c = fromArm(s.sho, t, 0, 0), sa = Math.sin(a); return hit(sleeve, c[0], c[1], c[2], sa * 0.74314, sa * 0.66913, Math.cos(a), 0.16); };
   const band = (t0: number, t1: number, r: (a: number, t: number) => number, zone: number, th: number) => {
     const R = [[t0, -0.004], [t0 + 0.002, th * 0.8], [mix(t0, t1, 0.5), th], [t1 - 0.002, th * 0.8], [t1, 0], [t1 - 0.02, -0.006]];
     out.add(sheet(6, M, true, (i, j, uv) => { const a = j % M / M * TAU, [t, e] = R[i], q = r(a, t) + e; uv[0] = j / M * 0.22; uv[1] = 1; return fromArm(s.sho, t, Math.cos(a) * q, Math.sin(a) * q); }), { zone, weigh: W, twin: true, brush: (_x, _y, _z, _a, _b, _c, p, i) => { const k = Math.floor(i / (M + 1)); p.ao = [0.5, 0.85, 1, 0.9, 0.55, 0.2][k]; p.tint = polo && k > 1 ? 0.9 : 0; p.more = 1; } });
   };
-  if (polo) band(end - 0.020, end + 0.002, (_a, t) => s.armR(t) + sr(t) + 0.0012, Z.rib, 0.0018);
+  if (polo) band(end - 0.020, end + 0.002, (a, t) => over(a, t) + 0.0012, Z.rib, 0.0018);
   if (shirt) { // rolled up
-    band(0.318, 0.362, (a, t) => s.armR(t) + 0.0145 + 0.0015 * Math.sin(a * 3 + 1), Z.top, 0.0035);
+    band(0.318, 0.362, (a, t) => Math.max(s.armR(t) + 0.0135, over(a, Math.min(t, 0.342)) + 0.001) + 0.0015 * Math.sin(a * 3 + 1), Z.top, 0.0035);
   }
   if (near && (shirt || polo)) {
     for (let i = 0; i < (polo ? 2 : 6); i++) { const y = polo ? 1.352 - i * 0.042 : 1.325 - i * 0.085, z = -0.018 + hit(all, 0, y, -0.018, 0, 0, 1, 0.3), n = tier(d, 10, 6, 6); out.add(sheet(3, n, true, (r, j): V3 => { const a = j / n * TAU, q = [0.0055, 0.0045, 0][r]; return [Math.cos(a) * q, y + Math.sin(a) * q, z + [0.0002, 0.0022, 0.0016][r]]; }), { zone: Z.button, weigh: W }); }
@@ -127,8 +128,8 @@ function shirtCollar(out: Pack, rim: (a: number, r: number) => V3, all: Field, W
 }
 /** A collar that stands up: close round the `neck`, or on its own. `gap` is how far it is open in front. */
 function standCollar(out: Pack, rim: (a: number, r: number) => V3, all: Field, W: Weigh, d: number, neck: Field | null, tall: number, gap: number) {
-  const N = tier(d, 38, 19, 12), T = tier(d, 6, 5, 4), rows = tier<[number, number][]>(d, [[0.0008, 0.01], [0.0034, 0.12], [0.0034, 0.90], [0.0018, 1], [0, 0.97], [-0.0008, 0.2]], [[0.0008, 0.01], [0.0034, 0.15], [0.0034, 0.94], [0.0010, 1], [-0.0008, 0.3]], [[0.001, 0], [0.0034, 0.94], [0.0010, 1], [-0.0008, 0.3]]);
-  out.add(sheet(N, T, false, (i, j, uv) => { const a = mix(gap, TAU - gap, i / (N - 1)), p = rim(a, 1), ou = unit([p[0], 0, p[2] + 0.022]), f = Math.max(0, Math.cos(a)) ** 8, [o, h] = rows[j], n = unit([p[0], p[1] - 1.27, p[2] + 0.018]), t = hit(all, 0, 1.27, -0.018, n[0], n[1], n[2], 0.36), y0 = 1.27 + n[1] * t, r0 = Math.hypot(n[0] * t, n[2] * t + 0.004), y1 = Math.max(y0, p[1]) + tall * (1 - 0.25 * f), y = mix(y0, y1, h), inn = mix(r0, neck ? hit(neck, 0, y1, -0.022, ou[0], 0, ou[2], 0.12) + 0.0022 : r0 - 0.001, h ** 0.7); uv[0] = a * 0.07; uv[1] = 1; return [ou[0] * (o + inn), y, -0.022 + ou[2] * (o + inn)]; }, [0, 1.45, -0.02]), { zone: Z.top, weigh: neck ? (x, y, z, b) => { W(x, y, z, b); const k = 0.6 * ss(1.43, 1.49, y); for (let i = 0; i < b.w.length; i++) b.w[i] *= 1 - k; b.add(J.neck, k); } : W, brush: (_x, _y, _z, _a, _b, _c, p, i) => { p.ao = [0.25, 0.92, 1, 0.95, 0.6, 0.35][Math.round(i % T / (T - 1) * 5)]; p.more = 1; } });
+  const N = tier(d, 38, 19, 12), T = tier(d, 6, 5, 4), rows = tier<[number, number][]>(d, [[-0.0030, -0.22], [0.0034, 0.08], [0.0034, 0.90], [0.0018, 1], [0, 0.97], [-0.0008, 0.2]], [[-0.0030, -0.22], [0.0034, 0.10], [0.0034, 0.94], [0.0010, 1], [-0.0008, 0.3]], [[-0.003, -0.22], [0.0034, 0.94], [0.0010, 1], [-0.0008, 0.3]]);
+  out.add(sheet(N, T, false, (i, j, uv) => { const a = mix(gap, TAU - gap, i / (N - 1)), p = rim(a, 1), ou = unit([p[0], 0, p[2] + 0.022]), f = Math.max(0, Math.cos(a)) ** 8, [o, h] = rows[j], n = unit([p[0], p[1] - 1.27, p[2] + 0.018]), t = hit(all, 0, 1.27, -0.018, n[0], n[1], n[2], 0.36), y0 = 1.27 + n[1] * t, r0 = Math.hypot(n[0] * t, n[2] * t + 0.004), y1 = Math.max(y0, p[1]) + tall * (1 - 0.25 * f), y = mix(y0, y1, h), inn = mix(r0, neck ? hit(neck, 0, y1, -0.022, ou[0], 0, ou[2], 0.12) + 0.0022 : r0 - 0.001, Math.max(0, h) ** 0.7); uv[0] = a * 0.07; uv[1] = 1; return [ou[0] * (o + inn), y, -0.022 + ou[2] * (o + inn)]; }, [0, 1.45, -0.02]), { zone: Z.top, weigh: neck ? (x, y, z, b) => { W(x, y, z, b); const k = 0.6 * ss(1.43, 1.49, y); for (let i = 0; i < b.w.length; i++) b.w[i] *= 1 - k; b.add(J.neck, k); } : W, brush: (_x, _y, _z, _a, _b, _c, p, i) => { p.ao = [0.25, 0.92, 1, 0.95, 0.6, 0.35][Math.round(i % T / (T - 1) * 5)]; p.more = 1; } });
 }
 /** The long front and back of an ao dai, open at the sides from `slit` down. They follow the legs as the trousers do, softer in the middle. */
 function panels(out: Pack, s: Shape, f: Field, o: { slit: number; end: number; d: number; brush: (x: number, y: number, z: number) => number }) {
@@ -144,7 +145,7 @@ function panels(out: Pack, s: Shape, f: Field, o: { slit: number; end: number; d
 const HEM: Record<Look['top'], [number, number]> = { tee: [0.862, 0.90], polo: [0.862, 0.892], jersey: [0.848, 0.880], shirt: [0.85, 0.85], linen: [0.825, 0.84], hoodie: [0.848, 0.863], aodai: [0.945, 0.975] };
 const hemOf = (l: Look) => HEM[l.top][l.build === 'a' ? 0 : 1], LONG = (l: Look) => l.bottom !== 'shorts' && l.bottom !== 'skirt';
 export function bottom(s: Shape, look: Look, d: number): Pack {
-  const out = new Pack(), A = s.build === 'a', kind = look.bottom, jean = kind === 'jeans', wide = kind === 'wide', long = LONG(look), L = lower(s), over = hemOf(look), tuck = (y: number) => 0.030 * ss(over - 0.034, over + 0.004, y);
+  const out = new Pack(), A = s.build === 'a', kind = look.bottom, jean = kind === 'jeans', wide = kind === 'wide', long = LONG(look), L = lower(s), over = hemOf(look), tuck = (y: number) => 0.030 * ss(over - 0.034, over + 0.004, y) + (look.top === 'aodai' ? 0.014 * ss(0.62, 0.84, y) : 0);
   if (kind === 'skirt') {
     const w = curve([[0.5, 0.232], [0.65, 0.216], [0.8, 0.198], [0.9, 0.183], [0.98, 0.158], [1.04, 0.128]]), dp = curve([[0.5, 0.178], [0.65, 0.163], [0.8, 0.148], [0.9, 0.134], [0.98, 0.114], [1.04, 0.096]]), k = A ? 1.02 : 1;
     const f: Field = (x, y, z) => { const a = x / w(y) / k, b = (z + 0.012) / dp(y) / k, r = Math.sqrt(a * a + b * b), an = Math.atan2(x, z + 0.012), g = ss(0.98, 0.52, y); return (r - 1) * (r < 1e-4 ? w(y) : Math.sqrt(x * x + (z + 0.012) ** 2) / r) - g * 0.0125 * (Math.sin(an * 11 + Math.sin(y * 5) * 0.5) + 0.4 * Math.sin(an * 5 + 2)) - 0.002 * ridge(x * 8, y * 9, z * 8) + tuck(y); };
@@ -157,7 +158,7 @@ export function bottom(s: Shape, look: Look, d: number): Pack {
   const legs: Field = (x, y, z) => {
     const [cx, cz] = s.legAt(Math.max(y, 0.1)), dx = Math.abs(x) - cx - 0.002, dz = z - cz, k = slim + (1 - slim) * ss(0.65, 0.85, y), a = dx / (wide && dx < 0 ? Math.min(lx(y), 0.078) : lx(y)) / k, b = dz / (dz > 0 ? lf(y) : lb(y)) / k, r = Math.sqrt(a * a + b * b);
     const kn = bell(y - KNEE_Y, 0.06), an = jean ? ss(0.27, 0.08, y) : long && !wide ? 0.6 * ss(0.24, 0.08, y) : 0, fl = wide ? ss(0.75, 0.15, y) * Math.sin(Math.atan2(dx, dz) * 7 + y * 2) : 0, cr = bell(y - 0.80, 0.07), hem = ss(end, end + (long ? 0.03 : 0.05), y);
-    return Math.max(0.0035 - Math.abs(x) - 0.06 * ss(0.735, 0.80, y), 0.04 * ss(over - 0.01, over + 0.05, y) + (r < 1e-4 ? -0.05 : (r - 1) * Math.sqrt(dx * dx + dz * dz) / r) - 0.006 * fl - hem * (0.0075 * kn * (wide ? 0.6 : 1) * (dz < 0 ? 1.2 : 0.55) * ridge(dx * 9 + 1, y * 24 + dx * 13, dz * 6) + 0.0095 * an * ridge(dx * 7 + 2, y * 27 + dz * 11 + dx * 9, dz * 7) + 0.008 * cr * ridge(Math.abs(dx) * 8, y * 14 - dx * 24, dz * 8 + 3) + (jean ? 0.0026 : 0.005) * ridge(dx * 9 + 5, y * 7, dz * 9)));
+    return Math.max(0.0035 - Math.abs(x) - 0.06 * ss(0.735, 0.80, y), 0.04 * ss(over - 0.01, over + 0.05, y) + (r < 1e-4 ? -0.05 : (r - 1) * Math.sqrt(dx * dx + dz * dz) / r) - 0.006 * fl - hem * (0.0075 * kn * (wide ? 0.6 : 1) * (dz < 0 ? 1.2 : 0.55) * ridge(dx * 9 + 1, y * 24 + dx * 13, dz * 6) + 0.0095 * an * ridge(dx * 7 + 2, y * 27 + dz * 11 + dx * 9, dz * 7) + (jean ? 0.008 : 0.0035) * cr * ridge(Math.abs(dx) * 8, y * 14 - dx * 24, dz * 8 + 3) + (jean ? 0.0026 : 0.005) * ridge(dx * 9 + 5, y * 7, dz * 9)));
   };
   const seat: Field = (x, y, z) => smax(smin(s.torso(x, Math.min(y, 1.02), z) - 0.0065, ell(x, y, z, 0, 0.90, -0.012, 0.17, 0.115, 0.108), 0.03), 0.79 - y, 0.05), all: Field = (x, y, z) => smin(seat(x, y, z), legs(x, y, z), 0.035) + tuck(y);
   const wear: Brush = (x, y, z, _a, _b, _c, p) => { p.more = 1; if (!jean) return; const [cx, cz] = s.legAt(Math.max(y, 0.1)), dx = Math.abs(x) - cx; p.tint = z > cz ? 0.75 * bell(dx, 0.045) * (bell(y - 0.68, 0.12) + 0.8 * bell(y - KNEE_Y, 0.06)) : 0.5 * bell(y - 0.86, 0.06) * bell(dx, 0.05); };

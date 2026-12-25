@@ -1,5 +1,5 @@
 import { fbm, vnoise } from './noise.ts';
-import { LANE, deckAt, seaCut, townGround, townWeight } from './town.ts';
+import { INDOORS, LANE, deckAt, seaCut, townGround, townWeight } from './town.ts';
 import { COTTAGE, STATIONS, WATER_Y, YARD, pondDist } from './layout.ts';
 
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -20,6 +20,7 @@ export function floorAt(x: number, z: number): number { const h = heightAt(x, z)
 
 /** Ground height at any point, inside the playable world or beyond it. */
 export function heightAt(x: number, z: number): number {
+  if (x > INDOORS) return 0;
   let h = (fbm(x * 0.035 + 3, z * 0.035 + 8, 3) - 0.5) * 2.4 + (vnoise(x * 0.22, z * 0.22) - 0.5) * 0.16;
   // level ground around the yard and the cottage
   const d = Math.min(

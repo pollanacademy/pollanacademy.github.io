@@ -18,6 +18,7 @@ export const ICON = {
   bicycle: line('<circle cx="5.6" cy="15.6" r="3.9"/><circle cx="18.4" cy="15.6" r="3.9"/><path d="M5.6 15.6 9 9.4h6.4l-3.9 6.2H5.6M11.5 15.6 8.3 7.4M6.8 7.4h3M18.4 15.6 15 6.4h2.6"/>'),
   garage: line('<path d="M4 20V9.5L12 5l8 4.5V20M7.5 20v-7.5h9V20M7.5 15h9M7.5 17.5h9"/>'),
   exit: line('<path d="M13 4.5H6.5v15H13M10.5 12H20M16.5 8.5 20 12l-3.5 3.5"/>'),
+  smile: line('<circle cx="12" cy="12" r="8.5"/><path d="M8.4 14c1.8 2.6 5.4 2.6 7.2 0M9 9.4v.3M15 9.4v.3"/>'),
   turn: line('<path d="M5 9.5a7.5 7.5 0 1 1-.6 4.6M4.6 4.8v4.9h4.9"/>'),
   arrow: line('<path d="M5 12h13M13 7l5 5-5 5"/>'),
 };

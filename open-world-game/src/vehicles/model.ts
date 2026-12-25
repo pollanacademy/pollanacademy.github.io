@@ -8,24 +8,26 @@ import type { Built } from './types.ts';
 export function geometry(k: Kit): THREE.BufferGeometry { const g = k.build(); g.deleteAttribute('aH'); g.deleteAttribute('uv'); return g; }
 type Draw = NonNullable<Built['decals']>[number]['draw'];
 /** Finished pieces of one model. Make it once: every `Model` built from it uses the same buffers and the same pictures. */
-export interface Shape { body: THREE.BufferGeometry; glass: THREE.BufferGeometry; steer?: THREE.BufferGeometry; stand?: THREE.BufferGeometry; doors: [THREE.BufferGeometry, THREE.BufferGeometry][]; wheel: THREE.BufferGeometry[]; decals: { g: THREE.BufferGeometry; steer: boolean; draw: Draw }[]; built: Omit<Built, 'body' | 'glass' | 'wheel'> }
+export interface Shape { body: THREE.BufferGeometry; glass: THREE.BufferGeometry; steer?: THREE.BufferGeometry; stand?: THREE.BufferGeometry; doors: [THREE.BufferGeometry, THREE.BufferGeometry][]; wheel: THREE.BufferGeometry[]; decals: { g: THREE.BufferGeometry; steer: boolean; each: boolean; draw: Draw }[]; built: Omit<Built, 'body' | 'glass' | 'wheel'> }
 export function shape(b: Built): Shape {
-  return { body: geometry(b.body), glass: geometry(b.glass), steer: b.steer && geometry(b.steer.kit), stand: b.stand && geometry(b.stand.kit), doors: (b.doors ?? []).map(d => [geometry(d.kit), geometry(d.glass)]), wheel: b.wheel.map(geometry), decals: (BADGES ? b.decals ?? [] : []).map(d => { const g = d.kit.build(); for (const a of ['aH', 'aCol', 'aSurf']) g.deleteAttribute(a); return { g, steer: !!d.steer, draw: d.draw }; }), built: { steer: b.steer, stand: b.stand, doors: b.doors, decals: b.decals } };
+  return { body: geometry(b.body), glass: geometry(b.glass), steer: b.steer && geometry(b.steer.kit), stand: b.stand && geometry(b.stand.kit), doors: (b.doors ?? []).map(d => [geometry(d.kit), geometry(d.glass)]), wheel: b.wheel.map(geometry), decals: (BADGES ? b.decals ?? [] : []).map(d => { const g = d.kit.build(); for (const a of ['aH', 'aCol', 'aSurf']) g.deleteAttribute(a); return { g, steer: !!d.steer, each: !!d.each, draw: d.draw }; }), built: { steer: b.steer, stand: b.stand, doors: b.doors, decals: b.decals } };
 }
 /** Give back the buffers, once no `Model` uses them any more. */
 export function release(s: Shape) { for (const g of [s.body, s.glass, s.steer, s.stand, ...s.doors.flat(), ...s.wheel, ...s.decals.map(d => d.g)]) g?.dispose(); }
-/** Badge pictures, one per drawing and kind of paint, kept as long as any model shows them. */
+/** Badge pictures, one per drawing and kind of paint (or per paint, where they differ), kept as long as any model shows them. */
 interface Art { mat: THREE.Material; tex: THREE.Texture; users: number }
-const art: [Map<Draw, Art>, Map<Draw, Art>] = [new Map(), new Map()];
-function picture(draw: Draw, size: number, pale: boolean) {
-  const all = art[+pale]; let a = all.get(draw);
+const art = new Map<Draw, Map<number, Art>>();
+/** What a picture is kept under: the paint itself, or only whether it is pale. */
+const sortOf = (each: boolean, pale: boolean, body: number) => (each ? body : pale ? -1 : -2);
+function picture(draw: Draw, size: number, pale: boolean, body: number, sort: number) {
+  let all = art.get(draw); if (!all) art.set(draw, all = new Map()); let a = all.get(sort);
   if (!a) {
-    const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d')!, size, pale);
-    const tex = new THREE.CanvasTexture(c); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; all.set(draw, a = { tex, mat: decalMaterial(tex), users: 0 });
+    const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d')!, size, pale, body);
+    const tex = new THREE.CanvasTexture(c); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; all.set(sort, a = { tex, mat: decalMaterial(tex), users: 0 });
   }
   a.users++; return a.mat;
 }
-function drop(draw: Draw, pale: boolean) { const a = art[+pale].get(draw); if (a && --a.users <= 0) { a.mat.dispose(); a.tex.dispose(); art[+pale].delete(draw); } }
+function drop(draw: Draw, sort: number) { const all = art.get(draw), a = all?.get(sort); if (a && --a.users <= 0) { a.mat.dispose(); a.tex.dispose(); all!.delete(sort); if (!all!.size) art.delete(draw); } }
 /** Light enough that lettering on it has to be dark. */
 const isPale = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.45;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -46,19 +48,19 @@ export class Model {
   readonly mat: VehicleMaterial; readonly glass: THREE.MeshStandardMaterial;
   private wheels: { hold: THREE.Group; spin: THREE.Object3D; front: boolean; r: number }[] = [];
   private bar?: THREE.Group; private col = new THREE.Quaternion(); private turnQ = new THREE.Quaternion();
-  private badges: { m: THREE.Mesh; draw: Draw; size: number }[] = []; private pale = false;
+  private badges: { m: THREE.Mesh; draw: Draw; size: number; each: boolean; sort: number }[] = [];
   private leg?: THREE.Group; private legAxis = new THREE.Vector3(); private legFold = 0; private shade = new THREE.LOD(); private dark: ReturnType<typeof patches>;
   readonly doors: { g: THREE.Group; sign: number }[] = []; private roll = 0;
   /** `at` are the wheel centres, front ones first; two wheels make a bike. */
   constructor(s: Shape, at: [number, number, number][], radius: readonly number[], rich: boolean) {
-    this.mat = vehicleMaterial(rich); this.glass = tintedGlass(rich); this.pale = isPale(this.mat.look.paint.value); this.root.add(this.tilt);
+    this.mat = vehicleMaterial(rich); this.glass = tintedGlass(rich); const hue = this.mat.look.paint.value, pale = isPale(hue), body = hue.getHex(); this.root.add(this.tilt);
     const add = (p: THREE.Object3D, g: THREE.BufferGeometry, glass = false) => { const m = new THREE.Mesh(g, glass ? this.glass : this.mat); m.castShadow = !glass; m.receiveShadow = !glass; if (glass) m.renderOrder = 3; p.add(m); return m; };
     add(this.tilt, s.body); if (s.glass.index!.count) add(this.tilt, s.glass, true);
     if (s.steer && s.built.steer) { this.bar = new THREE.Group(); this.bar.position.set(...s.built.steer.at); this.col.setFromUnitVectors(UP, new THREE.Vector3(...s.built.steer.axis)); this.bar.quaternion.copy(this.col); add(this.bar, s.steer); this.tilt.add(this.bar); }
     if (s.stand && s.built.stand) { const o = s.built.stand; this.leg = new THREE.Group(); this.leg.position.set(...o.at); this.legAxis.set(...o.axis).normalize(); this.legFold = o.fold; add(this.leg, s.stand); this.tilt.add(this.leg); this.stand(0); }
     this.dark = patches(at); this.shade.addLevel(this.dark, 0).addLevel(new THREE.Object3D(), PATCH.far); this.root.add(this.shade);
     s.doors.forEach(([d, g], i) => { const o = s.built.doors![i], G = new THREE.Group(); G.position.set(...o.at); add(G, d); add(G, g, true); this.tilt.add(G); this.doors.push({ g: G, sign: o.sign }); });
-    for (const d of s.decals) { if (!d.g.index!.count) continue; const size = rich ? 1024 : 512, m = new THREE.Mesh(d.g, picture(d.draw, size, this.pale)); m.receiveShadow = true; m.renderOrder = 1; (d.steer && this.bar ? this.bar : this.tilt).add(m); this.badges.push({ m, draw: d.draw, size }); }
+    for (const d of s.decals) { if (!d.g.index!.count) continue; const size = rich ? 1024 : 512, sort = sortOf(d.each, pale, body), m = new THREE.Mesh(d.g, picture(d.draw, size, pale, body, sort)); m.receiveShadow = true; m.renderOrder = 1; (d.steer && this.bar ? this.bar : this.tilt).add(m); this.badges.push({ m, draw: d.draw, size, each: d.each, sort }); }
     const bike = at.length === 2;
     at.forEach((p, i) => {
       const front = i < at.length / 2, hold = new THREE.Group(), spin = new THREE.Group(), m = add(spin, s.wheel[front ? 0 : 1]); if (!bike && p[0] < 0) m.rotation.y = Math.PI;
@@ -79,13 +81,13 @@ export class Model {
   door(i: number, open: number) { const d = this.doors[i]; if (d) d.g.rotation.y = d.sign * open; }
   /** Colours of the body and its trim. Lettering changes over to its dark or light picture by itself. */
   paint(body: number, accent: number) {
-    this.mat.look.paint.value.set(body); this.mat.look.accent.value.set(accent); const p = isPale(this.mat.look.paint.value); if (p === this.pale) return;
-    for (const b of this.badges) { b.m.material = picture(b.draw, b.size, p); drop(b.draw, this.pale); } this.pale = p;
+    this.mat.look.paint.value.set(body); this.mat.look.accent.value.set(accent); const p = isPale(this.mat.look.paint.value);
+    for (const b of this.badges) { const sort = sortOf(b.each, p, body); if (sort === b.sort) continue; b.m.material = picture(b.draw, b.size, p, body, sort); drop(b.draw, b.sort); b.sort = sort; }
   }
   /** Light the lamps, each 0..1; what is left out stays as it was. Tail lamps brighten by themselves when braking. */
   lamps(o: { head?: number; brake?: number; reverse?: number; left?: number; right?: number }) {
     const { lamps: { value: v }, signal: { value: q } } = this.mat.look; if (o.head !== undefined) v.x = o.head; if (o.brake !== undefined) v.y = 0.35 + 0.65 * o.brake;
     if (o.left !== undefined) q.x = o.left; if (o.right !== undefined) q.y = o.right; if (o.reverse !== undefined) q.z = o.reverse;
   }
-  dispose() { this.dark.geometry.dispose(); this.dark.material.dispose(); this.mat.dispose(); this.glass.dispose(); for (const b of this.badges) drop(b.draw, this.pale); this.badges = []; this.root.removeFromParent(); }
+  dispose() { this.dark.geometry.dispose(); this.dark.material.dispose(); this.mat.dispose(); this.glass.dispose(); for (const b of this.badges) drop(b.draw, b.sort); this.badges = []; this.root.removeFromParent(); }
 }

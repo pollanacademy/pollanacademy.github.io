@@ -77,6 +77,14 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
       p('bac', 'Bạc đen nhám', 'Matte silver and black', 0xb9bab7, 0x2a2c2f, 260), p('den', 'Đen', 'Black', 0x15161a, 0x2a2c2f, 200), p('xam', 'Xám đen', 'Grey and black', 0x5c6064, 0x2a2c2f, 260),
     ],
   },
+  exciter155: {
+    ...listed('exciter155'), kind: 'bike', power: 18, seats: 2,
+    drive: { kind: 'bike', wheelbase: 1.29, top: 33, reverse: 1.6, accel: 4.1, brake: 7.8, grip: 9, steerMax: 0.6, body: [[-0.66, 0.28], [0, 0.32], [0.64, 0.28]], mass: 121 },
+    paints: [
+      p('gp', 'Xanh GP', 'GP blue', 0x1d1fa8, 0x1d1fa8, 320), p('mint', 'Xám xanh mint', 'Grey and mint', 0x9a9bb0, 0x20304a, 280), p('den', 'Đen đỏ', 'Black and red', 0x17181a, 0x2a2c2f, 240),
+      p('do', 'Đỏ đen', 'Red and black', 0xb0141d, 0x1a1b1e, 260), p('trang', 'Trắng đồng', 'White and bronze', 0xe9e8e3, 0x8a5a34, 300), p('vang', 'Đen vàng đồng', 'Black and gold', 0x1b1a18, 0x8a6a2c, 340),
+    ],
+  },
   huracan: {
     ...listed('huracan'), kind: 'car', power: 640, seats: 2,
     drive: { kind: 'car', wheelbase: 2.62, top: 50, reverse: 8, accel: 9, brake: 12, grip: 12.5, steerMax: 0.56, body: [[-1.42, 0.86], [-0.5, 0.97], [0.45, 0.98], [1.32, 0.92]], mass: 1422 },
@@ -92,6 +100,14 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
     paints: [
       p('shark', 'Xanh Shark Blue', 'Shark Blue', 0x1779c9, 0x17181a, 4800), p('python', 'Xanh lá Python Green', 'Python Green', 0x2f9a35, 0x17181a, 4800), p('guards', 'Đỏ Guards Red', 'Guards Red', 0xc4161c, 0x8d7a62, 4000), p('gentian', 'Xanh Gentian Blue ánh kim', 'Gentian Blue Metallic', 0x18335f, 0x8d7a62, 4200),
       p('lugano', 'Xanh Lugano Blue', 'Lugano Blue', 0x2f5f86, 0x17181a, 4200), p('gtsilver', 'Bạc GT Silver ánh kim', 'GT Silver Metallic', 0xb1b4b5, 0x17181a, 3400), p('trang', 'Trắng', 'White', 0xeff0ee, 0x8d7a62, 3400), p('den', 'Đen', 'Black', 0x0c0d0e, 0x3a3c40, 3400),
+    ],
+  },
+  ferrari488: {
+    ...listed('ferrari488'), kind: 'car', power: 670, seats: 2,
+    drive: { kind: 'car', wheelbase: 2.65, top: 51, reverse: 8, accel: 9.2, brake: 12.4, grip: 12.7, steerMax: 0.56, body: [[-1.44, 0.86], [-0.5, 0.95], [0.4, 0.95], [1.26, 0.94]], mass: 1475 },
+    paints: [
+      p('corsa', 'Đỏ Rosso Corsa', 'Rosso Corsa red', 0xd40000, 0x17181a, 5000), p('modena', 'Vàng Giallo Modena', 'Giallo Modena yellow', 0xf6c700, 0x17181a, 5000), p('blucorsa', 'Xanh dương Blu Corsa', 'Blu Corsa blue', 0x0c3f9c, 0x17181a, 5000),
+      p('avus', 'Trắng Bianco Avus', 'Bianco Avus white', 0xf2f2ef, 0x17181a, 4200), p('silverstone', 'Xám Grigio Silverstone', 'Grigio Silverstone grey', 0x56595c, 0x17181a, 4200), p('nero', 'Đen Nero', 'Nero black', 0x0d0d0e, 0x3a3c40, 4200),
     ],
   },
 };

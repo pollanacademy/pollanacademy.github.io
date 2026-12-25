@@ -3,6 +3,7 @@
  * Geometry layout (see CardBuilder): `position` is the card's centre, `aOff` the corner offset, so a
  * card can shrink, grow or flutter in the vertex shader.
  */
+import { CLEAR_FRAG, CLEAR_VERT } from './clear.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../core/types.ts';
 import { AMB_GROUND, AMB_SKY, v3 } from './atmosphere.ts';
@@ -44,22 +45,23 @@ export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: b
   const m = new THREE.MeshLambertMaterial({ map: atlas.map, side: THREE.DoubleSide, alphaTest: 0.5, vertexColors: true });
   m.alphaToCoverage = o.a2c;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, shared, { uTime: ctx.uniforms.uTime, uWind: ctx.uniforms.uWind, uNorm: { value: atlas.normal }, uLod: { value: o.lod } });
+    Object.assign(s.uniforms, shared, { uPlayer: ctx.uniforms.uPlayer, uTime: ctx.uniforms.uTime, uWind: ctx.uniforms.uWind, uNorm: { value: atlas.normal }, uLod: { value: o.lod } });
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\nvarying float vThin;\n${VERT_PARS}`)
+      .replace('#include <common>', `#include <common>\nvarying float vThin, vClear; uniform vec3 uPlayer;\n${CLEAR_VERT}\n${VERT_PARS}`)
       .replace('#include <project_vertex>', `
         #ifdef USE_INSTANCING
           vec4 wp = cardWorld(modelMatrix * instanceMatrix, false);
         #else
           vec4 wp = cardWorld(modelMatrix, false);
         #endif
-        vThin = aData.w;
+        vThin = aData.w; vClear = clearOf(wp.xyz, uPlayer);
         vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = wp;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vThin; uniform sampler2D uNorm; vec3 leafThin; float leafAo;')
+      .replace('#include <common>', '#include <common>\nvarying float vThin, vClear; uniform sampler2D uNorm; vec3 leafThin; float leafAo;')
       // keep coverage when minified: distant leaves must not dissolve
       .replace('#include <map_fragment>', `
+        ${CLEAR_FRAG}
         vec4 tx = texture2D(map, vMapUv);
         vec2 mdx = dFdx(vMapUv) * ${atlas.size.toFixed(1)}, mdy = dFdy(vMapUv) * ${atlas.size.toFixed(1)};
         float mip = max(0., .5 * log2(max(dot(mdx, mdx), dot(mdy, mdy))));

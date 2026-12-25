@@ -1,3 +1,4 @@
+import type { Emote } from '../people/types.ts';
 import { FISH, STARS, type Catch } from '../core/jobs.ts';
 import { BUILDINGS } from '../core/town.ts';
 import './styles.css';
@@ -5,19 +6,23 @@ import { GARDEN, UPGRADE_IDS } from '../core/config.ts';
 import { AREAS } from '../core/layout.ts';
 import type { AreaId } from '../core/layout.ts';
 import { VEHICLES } from '../vehicles/garage.ts';
+import { homeOf } from '../home/home.ts';
 import type { DriveHud, GameApi, LoadStep, Prompt, Settings, UiModule, UiScreen } from '../core/types.ts';
 import { focusables, h, reducedMotion, replay, svg } from './dom.ts';
 import { ICON, SACK } from './icons.ts';
 import { Loading } from './loading/index.ts';
 import { WAVE } from './loading/wave.ts';
+import { Closet } from './closet.ts';
 import { kmh, Lot } from './lot.ts';
 import { Shop } from './shop.ts';
 import { STRINGS, num, saveSiteLang, siteLang } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
 
-type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage';
-const isLot = (s: UiScreen): s is 'dealer' | 'garage' => s === 'dealer' || s === 'garage';
-type HintId = 'move' | 'look' | 'cut' | 'sprint' | 'jump' | 'view' | 'stop';
+type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet';
+const EMOTES: Emote[] = ['wave', 'bow', 'cheer', 'dance', 'think', 'phone'];
+/** A panel at the side with something live beside it. */
+const isLot = (s: UiScreen): s is 'dealer' | 'garage' | 'closet' => s === 'dealer' || s === 'garage' || s === 'closet';
+type HintId = 'move' | 'look' | 'cut' | 'sprint' | 'jump' | 'view' | 'stop' | 'emote' | 'closet';
 interface Banner { kind: 'unlock' | 'clear' | 'full' | 'info' | 'catch'; title: string; sub: string; coins?: number }
 const HINT_KEY = 'bennang-hints';
 const QUALITIES: Settings['quality'][] = ['auto', 'low', 'medium', 'high', 'ultra'];
@@ -31,7 +36,7 @@ export class Ui implements UiModule {
   private t!: Strings;
   private lang!: Lang;
   private shop!: Shop;
-  private lots!: Record<'dealer' | 'garage', Lot>;
+  private lots!: Record<'dealer' | 'garage' | 'closet', Lot | Closet>;
   private el!: ReturnType<Ui['hud']>;
   private modals = {} as Record<Modal, HTMLElement>;
   private last = new Map<string, unknown>();
@@ -75,9 +80,9 @@ export class Ui implements UiModule {
     this.last.clear();
     this.moneyShown = -1;
     this.shop = new Shop(this.api, this.t, this.lang);
-    this.lots = { dealer: new Lot(this.api, this.t, this.lang, 'dealer'), garage: new Lot(this.api, this.t, this.lang, 'garage') };
+    this.lots = { dealer: new Lot(this.api, this.t, this.lang, 'dealer'), garage: new Lot(this.api, this.t, this.lang, 'garage'), closet: new Closet(this.api, this.t, this.lang) };
     this.el = this.hud();
-    this.modals = { dealer: this.lots.dealer.el, garage: this.lots.garage.el, title: this.titleScreen(), pause: this.pauseScreen(), shop: this.shopScreen(), settings: this.settingsScreen() };
+    this.modals = { dealer: this.lots.dealer.el, garage: this.lots.garage.el, closet: this.lots.closet.el, title: this.titleScreen(), pause: this.pauseScreen(), shop: this.shopScreen(), settings: this.settingsScreen() };
     this.root.replaceChildren(this.el.hud, ...Object.values(this.modals), this.el.banner, this.el.live);
     this.paintBanner();
   }
@@ -124,7 +129,11 @@ export class Ui implements UiModule {
       hint('sprint', [k('Shift')], t.hint.sprint),
       hint('jump', [k('Space')], t.hint.jump),
       hint('view', [k('V')], t.hint.view),
+      hint('emote', [k('G')], t.hint.emote),
+      hint('closet', [k('C')], t.hint.closet),
       hint('stop', [k('Esc')], t.hint.stop));
+    const emotes = h('div', { class: 'emotes', role: 'group', 'aria-label': t.hint.emote, hidden: true }, ...EMOTES.map((id, i) => h('button', { type: 'button', tabindex: -1, onclick: () => this.emote(id) }, h('kbd', {}, String(i + 1)), h('span', {}, t.emotes[id]))));
+    const smile = h('button', { class: 'patch hud-pause hud-smile', type: 'button', 'aria-label': t.hint.emote, onclick: () => this.tray() }, svg(ICON.smile));
     const tMove = h('span', { class: 'th th-move', 'data-hint': 'move' }, t.touchMove), tLook = h('span', { class: 'th th-look', 'data-hint': 'look' }, t.touchLook);
 
     const kph = h('b'), gear = h('span', { class: 'gear' }), leaveTxt = h('span');
@@ -134,12 +143,12 @@ export class Ui implements UiModule {
     const wheel = h('ul', { class: 'hints wheel' }, ...([[['W'], 'gas'], [['S'], 'brake'], [['A', 'D'], 'steer'], [['Space'], 'hand'], [['H'], 'horn'], [['V'], 'view']] as const).map(([ks, id]) => h('li', {}, h('span', { class: 'ks' }, ...ks.map(k)), h('span', {}, t.driveHint[id]))));
     const hud = h('div', { class: 'hud', hidden: true },
       h('div', { class: 'hud-tl' }, area, guide, todo),
-      h('div', { class: 'hud-tr' }, h('div', { class: 'hud-row' }, purse, pause), floats),
-      bag, drive, h('span', { class: 'dot', 'aria-hidden': 'true' }), prompt, hints, wheel, tMove, tLook);
+      h('div', { class: 'hud-tr' }, h('div', { class: 'hud-row' }, purse, smile, pause), floats),
+      bag, drive, h('span', { class: 'dot', 'aria-hidden': 'true' }), prompt, hints, wheel, tMove, tLook, emotes);
 
     const banner = h('div', { class: 'banner', hidden: true });
     const live = h('div', { class: 'sr', role: 'status', 'aria-live': 'polite' });
-    return { hud, todo, todoHead, todoSub, todoRows, area, areaName, areaPct, areaBar, areaSub, bar, guide, steps, guideDone, money, purse, floats, bag, bagN, bagCap, bagNote, bagBar, sack, prompt, pTitle, pSub, pPrice, hints, look, banner, live, drive, kph, gear, leaveTxt, wheel };
+    return { hud, todo, todoHead, todoSub, todoRows, area, areaName, areaPct, areaBar, areaSub, bar, guide, steps, guideDone, money, purse, floats, bag, bagN, bagCap, bagNote, bagBar, sack, prompt, pTitle, pSub, pPrice, hints, look, banner, live, drive, kph, gear, leaveTxt, wheel, emotes };
   }
 
   private wordmark(tag: 'h1' | 'div'): HTMLElement {
@@ -175,6 +184,7 @@ export class Ui implements UiModule {
     return this.dialog('pause', 'pause-h', t.pause, null, '', null,
       h('div', { class: 'pause-body' },
         h('button', { class: 'btn', type: 'button', 'data-first': true, onclick: () => this.api.resume() }, t.resume),
+        h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.openCloset() }, t.closet.title),
         h('button', { class: 'btn quiet', type: 'button', onclick: () => this.openSettings('pause') }, t.settings),
         h('div', { class: 'travel', role: 'group', 'aria-label': t.travel }, h('span', { class: 'travel-h' }, t.travel), ...([...(GARDEN ? ['garden' as const] : []), 'town', 'showroom', 'beach', 'pier'] as const).map(id => h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.travel(id) }, t.travelTo[id]))),
         h('a', { class: 'btn quiet', href: HOME }, t.site),
@@ -238,7 +248,8 @@ export class Ui implements UiModule {
     if (was === 'loading' && screen !== 'loading') { this.modals.title.hidden = false; this.loading.leave(this.modals.title); }
     if (screen === 'settings') { if (was === 'title' || was === 'pause') this.from = was; this.swap('settings', this.settingsScreen()); }
     if (screen === 'shop') { this.shop.refresh(); this.paintPurse(); }
-    if (isLot(was) && was !== screen) this.api.showVehicle(null);
+    if (isLot(was) && was !== screen) { if (was === 'closet') this.api.showLook(null, 0); else this.api.showVehicle(null); }
+    if (screen !== 'play') this.tray(false);
     for (const [k, m] of Object.entries(this.modals)) m.hidden = k !== screen;
     const hud = this.el.hud;
     hud.hidden = screen === 'loading' || screen === 'title' || isLot(screen) || (screen === 'settings' && this.from === 'title');
@@ -279,12 +290,15 @@ export class Ui implements UiModule {
       else if (e.code === 'Space') this.used(this.api.state.here ? 'cut' : 'jump');
       else if (e.code === 'KeyV') this.used('view');
       else if (e.code.startsWith('Shift')) this.used('sprint');
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code === 'KeyG') { this.used('emote'); this.tray(); } else if (e.code === 'KeyC') { this.used('closet'); this.api.openCloset(); }
+      else if (/^(Digit|Numpad)[1-6]$/.test(e.code)) this.emote(EMOTES[+e.code.slice(-1) - 1]);
       return;
     }
     if (e.repeat || this.dead) return;
     // The key that opened this screen must not also close it.
     const fresh = performance.now() - this.shownAt < 250;
-    if (e.code === 'Escape' || (e.code === 'KeyE' && (this.cur === 'shop' || isLot(this.cur)))) {
+    if (e.code === 'Escape' || (e.code === 'KeyE' && (this.cur === 'shop' || isLot(this.cur))) || (e.code === 'KeyC' && this.cur === 'closet')) {
       // This press belongs to the menu. Without this the game would see it too and pause or reopen the shop.
       e.preventDefault(); e.stopImmediatePropagation();
       if (fresh) return;
@@ -302,6 +316,10 @@ export class Ui implements UiModule {
       list[(at + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus();
     }
   }
+  /** The row of gestures. On a keyboard the numbers work at any time; the row only says which is which. */
+  private tray(on = this.el.emotes.hidden): void { this.el.emotes.hidden = !on; this.trayLeft = on ? 9 : 0; }
+  private trayLeft = 0;
+  private emote(id: Emote): void { this.api.emote(id); this.tray(false); }
   private used(id: HintId): void {
     if (this.hintsUsed.has(id)) return;
     this.hintsUsed.add(id);
@@ -332,7 +350,7 @@ export class Ui implements UiModule {
     if (this.api.settings.lang !== this.lang) this.relang();
     const s = this.api.state, { el, t, lang } = this;
     if (this.changed('touch', this.touch)) this.root.classList.toggle('is-touch', this.touch);
-    this.tickBanner(dt);
+    this.tickBanner(dt); if (this.trayLeft > 0 && (this.trayLeft -= dt) <= 0) this.tray(false);
     if (this.cur === 'shop') { this.shop.refresh(); this.paintPurse(); }
     if (isLot(this.cur)) this.lots[this.cur].update(dt);
     if (el.hud.hidden) return;
@@ -357,12 +375,12 @@ export class Ui implements UiModule {
       else el.bagNote.replaceChildren(`${t.bagWorth} ${num(lang, worth)} ${t.coins}`);
     }
 
-    const place = this.api.place();
-    if (this.changed('place', place)) { el.hud.classList.toggle('in-town', !!place); document.body.classList.toggle('in-town', !!place); this.last.delete('here'); }
+    const place = this.api.place(), room = this.api.indoors(), mine = !!room && s.home.owned.includes(room);
+    if (this.changed('place', room ? room + mine : place)) { el.hud.classList.toggle('in-town', !!(place || room)); document.body.classList.toggle('in-town', !!(place || room)); this.last.delete('here'); }
     const here = s.here, pct = here ? Math.min(100, Math.floor(s.progress[here] * 100)) : -1;
     if (this.changed('here', here)) {
-      el.areaName.textContent = here ? t.areas[here] : place ? t.places[place][0] : t.yard;
-      el.areaSub.textContent = here ? '' : place ? t.places[place][1] : t.yardSub;
+      el.areaName.textContent = room ? homeOf(room)![lang] : here ? t.areas[here] : place ? t.places[place][0] : t.yard;
+      el.areaSub.textContent = room ? (mine ? t.yourHome : t.forSale) : here ? '' : place ? t.places[place][1] : t.yardSub;
       el.area.classList.toggle('yard', !here);
       replay(el.area, 'swap');
     }
@@ -414,7 +432,7 @@ export class Ui implements UiModule {
   private paintPrompt(p: Prompt): void {
     const s = this.api.state, { el, t, lang } = this;
     const bag = Math.floor(s.bag), worth = Math.floor(s.bagValue);
-    const key = !p ? '' : p.kind === 'gate' ? `g${p.area}${p.price}${p.canAfford}${Math.floor(s.money)}` : p.kind === 'regrow' ? `r${p.area}` : p.kind === 'sell' ? `s${bag}/${worth}` : p.kind === 'fish' ? `f${p.phase}` : p.kind === 'door' ? `d${p.to}/${p.tip}` : p.kind === 'ride' ? `v${p.id}` : p.kind;
+    const key = !p ? '' : p.kind === 'gate' ? `g${p.area}${p.price}${p.canAfford}${Math.floor(s.money)}` : p.kind === 'regrow' ? `r${p.area}` : p.kind === 'sell' ? `s${bag}/${worth}` : p.kind === 'fish' ? `f${p.phase}` : p.kind === 'door' ? `d${p.to}/${p.tip}` : p.kind === 'ride' ? `v${p.id}` : p.kind === 'home' ? `h${p.id}${p.owned}` : p.kind === 'buyHome' ? `b${p.id}${p.canAfford}${p.sure}${Math.floor(s.money)}` : p.kind;
     if (!this.changed('prompt', key)) return;
     const was = el.prompt.dataset.kind ?? '';
     document.body.dataset.prompt = p ? (p.kind === 'sell' && bag <= 0 ? 'idle' : p.kind) : '';
@@ -428,8 +446,12 @@ export class Ui implements UiModule {
       sub = off ? t.sellEmptySub : t.sellSub(num(lang, bag));
       if (!off) price = worth;
     } else if (p.kind === 'ride') { title = t.ride[VEHICLES[p.id].kind]; sub = VEHICLES[p.id].name; }
+    else if (p.kind === 'sit' || p.kind === 'rise') { title = t.bench[p.kind]; sub = t.bench[p.kind === 'sit' ? 'sitSub' : 'riseSub']; }
     else if (p.kind === 'dealer') { title = t.openDealer; sub = t.openDealerSub; } else if (p.kind === 'garage') { title = t.openGarage; sub = t.openGarageSub; }
     else if (p.kind === 'shop') { title = t.openShop; sub = t.openShopSub; }
+    else if (p.kind === 'home') { title = p.owned ? t.goHome : t.seeHome; sub = homeOf(p.id)![lang]; if (!p.owned) price = p.price; }
+    else if (p.kind === 'leaveHome') { title = t.leaveHome; sub = t.leaveHomeSub; } else if (p.kind === 'decorate') { title = t.decorate; sub = t.decorateSub; }
+    else if (p.kind === 'buyHome') { off = !p.canAfford; price = p.price; title = p.sure ? t.buyHomeSure : t.buyHome; sub = off ? t.missing(num(lang, Math.max(1, Math.ceil(p.price - s.money)))) : p.sure ? t.buyHomeSureSub : homeOf(p.id)![lang]; }
     else if (p.kind === 'gate') {
       off = !p.canAfford; price = p.price;
       title = t.gate(t.areas[p.area]);
@@ -455,12 +477,12 @@ export class Ui implements UiModule {
     if (!GARDEN || this.api.settings.autoCut || (s.here && s.totalCut > 5)) this.used('cut');
     if (this.touch && s.totalCut > 0) { this.used('move'); this.used('look'); }
     // Sprint and pause are only shown for the first minute, then everything steps aside.
-    if (this.hintTime > 60) for (const id of ['sprint', 'jump', 'view', 'stop', 'look', 'move'] as HintId[]) this.used(id);
+    if (this.hintTime > 60) for (const id of ['sprint', 'jump', 'view', 'emote', 'closet', 'stop', 'look', 'move'] as HintId[]) this.used(id);
     const drag = document.body.dataset.look === 'drag';
     if (this.changed('drag', drag)) el.look.textContent = drag ? t.keys.drag : t.keys.mouse;
     if (this.changed('hints', [...this.hintsUsed].join())) {
       for (const n of el.hud.querySelectorAll<HTMLElement>('[data-hint]')) n.classList.toggle('used', this.hintsUsed.has(n.dataset.hint as HintId));
-      el.hints.classList.toggle('gone', this.hintsUsed.size >= 7);
+      el.hints.classList.toggle('gone', this.hintsUsed.size >= 9);
     }
   }
 

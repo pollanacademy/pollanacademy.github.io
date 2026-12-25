@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Collision, type Collider } from '../src/core/collide.ts';
 import { townColliders } from '../src/core/town.ts';
+import { PLACES as PLACES_TO_SIT } from '../src/core/bench.ts';
 import { floorAt } from '../src/core/ground.ts';
 import { CROSSINGS, LANES, Paths, onRoad } from '../src/life/paths.ts';
 import { Crowd, PLACES, SLIM, placeAt, type Watcher } from '../src/life/crowd.ts';
@@ -108,13 +109,32 @@ test('a scooter or a car driven straight at people, up to 14 m/s: most jump clea
 });
 test('people stay around the player, always some at the plaza, the market and the seafront, and nobody comes or goes in sight', () => {
   for (const [n, least] of [[6, 2], [14, 6], [26, 12]]) {
-    const w = make(n, 3, 21), pl: Watcher = { x: 0, z: -72, y: 0, vx: 0, vz: 0 }; let yaw = 0, sum = 0, ticks = 0, moved = 0, lost = 0; const seenFrom = (x: number, z: number) => { const dx = x - pl.x, dz = z - pl.z, d = Math.hypot(dx, dz), ahead = -Math.sin(yaw) * dx - Math.cos(yaw) * dz; return d > 80 ? 1 : ahead > d * 0.6 ? (d > 45 ? 1 : 2) : ahead > 0.25 * d ? 0.5 : 0; }; w.view = seenFrom;
+    const w = make(n, 3, 21), pl: Watcher = { x: 0, z: -72, y: 0, vx: 0, vz: 0 }; let yaw = 0, sum = 0, ticks = 0, moved = 0, lost = 0; const alone = [0, 0, 0]; const seenFrom = (x: number, z: number) => { const dx = x - pl.x, dz = z - pl.z, d = Math.hypot(dx, dz), ahead = -Math.sin(yaw) * dx - Math.cos(yaw) * dz; return d > 80 ? 1 : ahead > d * 0.6 ? (d > 45 ? 1 : 2) : ahead > 0.25 * d ? 0.5 : 0; }; w.view = seenFrom;
     const route = [[0, -72], [0, -104], [-20, -104], [-20, -126], [20, -126], [20, -112], [24, -84], [58, -84], [58, -68], [0, -68]]; w.update(DT, pl);
     for (let i = 1; i < route.length; i++) { const [ax, az] = route[i - 1], [bx, bz] = route[i], l = Math.hypot(bx - ax, bz - az); yaw = Math.atan2(ax - bx, az - bz); pl.vx = ((bx - ax) / l) * 2.4; pl.vz = ((bz - az) / l) * 2.4;
-      for (let s = 0; s < l; s += 2.4 * DT) { pl.x = ax + ((bx - ax) * s) / l; pl.z = az + ((bz - az) * s) / l; const was = w.people.map(p => [p.x, p.z]); w.update(DT, pl); w.people.forEach((p, k) => { if (Math.hypot(p.x - was[k][0], p.z - was[k][1]) > 0.6) { moved++; if (seenFrom(p.x, p.z) === 2 || seenFrom(was[k][0], was[k][1]) === 2) lost++; } }); sum += w.people.filter(p => Math.hypot(p.x - pl.x, p.z - pl.z) < 52).length; ticks++; } }
-    const at = PLACES.map((_, k) => w.people.filter(p => placeAt(p.x, p.z) === k).length); console.log(n, 'people:', { near: +(sum / ticks).toFixed(1), moved, lost, places: at.join(' ') }); assert.equal(lost, 0); assert.ok(sum / ticks > least, `${sum / ticks}`); assert.ok(moved > 0); for (const k of at) assert.ok(k > 0);
+      for (let s = 0; s < l; s += 2.4 * DT) { pl.x = ax + ((bx - ax) * s) / l; pl.z = az + ((bz - az) * s) / l; const was = w.people.map(p => [p.x, p.z]); w.update(DT, pl); w.people.forEach((p, k) => { if (Math.hypot(p.x - was[k][0], p.z - was[k][1]) > 0.6) { moved++; if (seenFrom(p.x, p.z) === 2 || seenFrom(was[k][0], was[k][1]) === 2) lost++; } }); sum += w.people.filter(p => Math.hypot(p.x - pl.x, p.z - pl.z) < 52).length; ticks++; PLACES.forEach((q, k) => { if (!w.people.some(p => p.x > q[0] - 8 && p.x < q[1] + 8 && p.z > q[2] - 8 && p.z < q[3] + 8)) alone[k]++; }); } }
+    const at = PLACES.map((_, k) => w.people.filter(p => placeAt(p.x, p.z) === k).length), none = alone.map(a => +(a / ticks).toFixed(3)); console.log(n, 'people:', { near: +(sum / ticks).toFixed(1), moved, lost, places: at.join(' '), none: none.join(' ') }); assert.equal(lost, 0); assert.ok(sum / ticks > least, `${sum / ticks}`); assert.ok(moved > 0); for (const k of none) assert.ok(k < 0.02, `a place was empty: ${none}`);
     // set down somewhere else: people are there at once
     for (const [x, z] of [[62, -90], [-37, -90], [-10, -150]]) { pl.x = x; pl.z = z; pl.vx = pl.vz = 0; w.update(DT, pl); const k = w.people.filter(p => Math.hypot(p.x - x, p.z - z) < 52).length; assert.ok(k > n * 0.4, `${k} at ${x} ${z}`); for (const p of w.people) for (const q of w.people) assert.ok(p === q || Math.hypot(p.x - q.x, p.z - q.z) > SLIM * 1.8); }
+  }
+});
+test('the player sits: nobody takes that place, whoever was on the way turns away, and taken places are known', () => {
+  let turned = 0, off = 0; for (let seed = 1; seed < 16; seed++) {
+    const w = make(26, 0, seed), pl = away(), S = w.paths.stops; for (let t = 0; t < 20; t += DT) w.update(DT, pl); for (const q of PLACES_TO_SIT) assert.equal(w.seatTaken(q.x, q.z), w.people.some(p => p.stop >= 0 && S[p.stop].seat && Math.hypot(S[p.stop].seat!.x - q.x, S[p.stop].seat!.z - q.z) < 0.01 && (p.mode === 'sit' || Math.hypot(p.x - q.x, p.z - q.z) < 4)));
+    const goes = w.people.filter(p => p.stop >= 0 && S[p.stop].seat), p = goes.find(p => p.mode === 'walk'), q = goes.find(p => p.mode === 'sit' && p.seat === 1);
+    for (const who of [p, q]) { if (!who) continue; const s = who.stop, seat = S[s].seat; if (!seat) continue; const at = { x: S[s].x, z: S[s].z, y: floorAt(S[s].x, S[s].z), vx: 0, vz: 0 }; w.update(DT, at); if (who.stop !== s) continue; const was = { x: who.x, z: who.z }; if (who === p) turned++; else off++; for (let t = 0; t < 90; t += DT) { w.update(DT, at, null, { x: seat.x, z: seat.z }); if (t < 0.1 && who === p) { assert.notEqual(who.stop, s); assert.ok(Math.hypot(who.x - was.x, who.z - was.z) < 0.3); } if (t > 4) for (const o of w.people) { assert.notEqual(o.stop, s); assert.ok(Math.hypot(o.x - (at.x + seat.x) / 2, o.z - (at.z + seat.z) / 2) > 0.5); } } w.update(DT, at); }
+  }
+  console.log({ turned, off }); assert.ok(turned > 2 && off > 2);
+});
+test('a gesture of the player: those who see it look over, one or two answer, and life goes on', () => {
+  for (const [emote, back] of [['wave', 'wave'], ['bow', 'bow'], ['dance', 'cheer'], ['cheer', null], ['phone', null]] as const) {
+    let tries = 0, answered = 0, looked = 0, saw = 0; for (let seed = 1; seed < 13; seed++) {
+      const w = make(26, 0, seed), pl = away(); for (let t = 0; t < 15; t += DT) w.update(DT, pl); const a = w.people.find(p => p.mode === 'stay' && p.t > 3)!; pl.x = a.x - Math.sin(a.yaw) * 3; pl.z = a.z - Math.cos(a.yaw) * 3; pl.y = a.y; w.update(DT, pl); w.update(DT, pl);
+      const to = (p: { x: number; z: number; yaw: number; look: number }) => { const e = Math.atan2(p.x - pl.x, p.z - pl.z) - p.yaw - p.look; return Math.abs(Math.atan2(Math.sin(e), Math.cos(e))); }, near = w.people.filter(p => Math.hypot(p.x - pl.x, p.z - pl.z) < 8 && p.cross < 0 && to(p) < 1.2); tries++; w.greet(emote); const did = new Set<number>(), eyes = new Set<number>(), max = new Map<number, number>();
+      for (let t = 0; t < 12; t += DT) { w.update(DT, pl); for (const p of w.people) { if (p.emote) { did.add(p.i); assert.equal(p.emote, back); max.set(p.i, (max.get(p.i) ?? 0) + DT); assert.ok(p.seat === 1 || Math.hypot(p.mx, p.mz) < 0.14, `gestures while walking ${Math.hypot(p.mx, p.mz)}`); assert.ok(to(p) < 1.3); } if (t > 1 && t < 2.2 && to(p) < 0.35) eyes.add(p.i); } }
+      assert.ok(did.size <= 2); for (const v of max.values()) assert.ok(v > 2.2 && v < 3, `${v}`); assert.ok(w.people.every(p => !p.emote && !p.reply)); if (did.size) answered++; if (back) { looked += near.filter(p => eyes.has(p.i)).length; saw += near.length; }
+    }
+    console.log(emote, { tries, answered, looked: `${looked} of ${saw}` }); if (back) { assert.ok(answered >= tries - 2); assert.ok(looked >= saw * 0.8); } else assert.equal(answered, 0);
   }
 });
 test('nobody is dressed as the player starts out', () => {

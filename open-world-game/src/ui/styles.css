@@ -185,7 +185,7 @@ body[data-prompt]:not([data-prompt=""]) .is-touch .th { opacity: 0; }
 .todo .far { font-weight: 700; font-variant-numeric: tabular-nums; } .todo .go-arrow { flex: none; width: 1.5em; height: 1.5em; padding: .22em; border-radius: 50%; background: var(--leaf); color: #fff; }
 .todo .go-arrow svg { display: block; width: 100%; height: 100%; } .todo li:not(.main) .go-arrow { background: #8b8465; } .todo li.faint .go-arrow { visibility: hidden; }
 .is-touch .guide.todo { width: 13.5em; } .is-touch .guide.todo h2 { display: block; } .is-touch .guide.todo li:not(.main) { display: none; } .is-touch .guide.todo li.main { display: flex; }
-.prompt[data-kind="fish"] { top: 80%; } .is-touch .prompt[data-kind="fish"] { top: auto; }
+.prompt:is([data-kind="fish"], [data-kind="decorate"], [data-kind="buyHome"], [data-kind="leaveHome"]) { top: 80%; } .is-touch .prompt:is([data-kind="fish"], [data-kind="decorate"], [data-kind="buyHome"], [data-kind="leaveHome"]) { top: auto; }
 @media (orientation: portrait) { .is-touch .prompt[data-kind="fish"] { top: 34%; bottom: auto; } }
 .go { display: flex; flex-wrap: wrap; gap: .7em; } .go .btn { margin: 0; } .go .btn.quiet { background: var(--paper); color: var(--deep); }
 .prompt.bite { background: #fff2c4; box-shadow: 0 0 0 4px var(--brass); animation: cc-pop .28s ease-in-out infinite; } .prompt.calm .p-key { opacity: .35; }
@@ -250,6 +250,13 @@ body[data-prompt]:not([data-prompt=""]) .is-touch .th { opacity: 0; }
 .kph { display: flex; align-items: baseline; gap: .35em; min-width: 6.4em; } .kph b { font: 800 2.3em/1 var(--disp); font-variant-numeric: tabular-nums; min-width: 1.75em; text-align: right; } .kph small { color: #c9d8c4; font-size: .85em; } .gear { font-weight: 700; color: #ffdc94; }
 .drive button { position: relative; z-index: 1; display: flex; align-items: center; gap: .5em; min-height: 44px; padding: 0 .8em; border: 0; border-radius: .4em; background: rgb(243 235 216 / .13); font-weight: 700; } .drive button:hover { background: rgb(243 235 216 / .24); }
 .driving .dot, .driving .hints:not(.wheel), .is-touch .driving .th { display: none; } .hints.wheel { opacity: 0; } .hints.wheel.on { opacity: 1; }
+.emotes { position: absolute; left: 50%; bottom: calc(var(--edge) + var(--sb)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: .45em; max-width: min(46em, calc(100vw - 2 * var(--edge))); pointer-events: auto; z-index: 3; } .emotes[hidden] { display: none; }
+.emotes button { display: flex; align-items: center; gap: .5em; min-height: 44px; padding: .3em .85em; border: 0; border-radius: .5em; background: var(--paper); color: var(--ink); font: 700 .95em/1.2 inherit; font-family: inherit; box-shadow: 0 2px 8px rgb(10 20 8 / .35); } .emotes button:hover { background: var(--paper2); }
+.is-touch .emotes { bottom: calc(150px + var(--sb)); } .is-touch .emotes kbd { display: none; } .driving .hud-smile { display: none; }
+@media (max-height: 430px) { .is-touch .emotes { bottom: auto; top: calc(64px + var(--st)); } }
+.closet-tabs { overflow-x: auto; scrollbar-width: none; } .closet-tabs label { flex: 0 0 auto; }
+.closet-items { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; } .closet-items .lot-card { min-height: 3.3em; padding: .4em .8em; } .closet-items .lot-card b { font-size: 1em; }
+.closet-colours { display: grid; gap: .5em; } .closet .lot-note { min-height: 1.5em; } .closet .lot-body { overflow: auto; overscroll-behavior: contain; }
 .is-touch .drive { left: auto; right: calc(var(--edge) + var(--sr)); top: calc(var(--edge) + var(--st) + 52px); bottom: auto; gap: .7em; padding: .35em .5em .6em .8em; } .is-touch .drive kbd { display: none; } .is-touch .kph { min-width: 5.4em; } .is-touch .kph b { font-size: 1.8em; }
 .is-touch .driving .guide { display: none; }
 
