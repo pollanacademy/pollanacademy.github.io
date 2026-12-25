@@ -266,6 +266,10 @@ body[data-prompt]:not([data-prompt=""]) .is-touch .th { opacity: 0; }
 @keyframes cc-nudge { 25% { translate: 0 -5px; } 60% { translate: 0 2px; } }
 @keyframes cc-pop { 40% { scale: 1.14; } }
 @keyframes cc-shake { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
+/* small phone held sideways: no room for the map beside the upgrades, so it goes under them */
+@media (max-height: 480px) and (max-width: 620px) and (orientation: landscape) {
+  .shop-body { grid-template-columns: minmax(0, 1fr); }
+}
 @media (prefers-reduced-motion: reduce) {
   .cc *, .cc *::before, .cc *::after, .tc * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .floats span { animation: none !important; }

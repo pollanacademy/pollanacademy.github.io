@@ -28,11 +28,12 @@ export const PRICES: Record<UpgradeId, number[]> = {
 
 /** The machine in the player's hands follows the width upgrade. */
 export function toolForWidth(level: number): ToolId { return level < 2 ? 'trimmer' : level < 5 ? 'mower' : 'pro'; }
-/** Where the cutting bar sits: `reach` metres ahead of the player, `depth` metres deep. */
+/** Where the cutting bar sits: `reach` metres ahead of the player, far enough that the
+ * cut is in view, and `depth` metres deep. */
 export const TOOL_SHAPE: Record<ToolId, { reach: number; depth: number; walk: number }> = {
-  trimmer: { reach: 1.25, depth: 0.55, walk: 3.0 },
-  mower: { reach: 1.45, depth: 0.6, walk: 3.3 },
-  pro: { reach: 1.6, depth: 0.75, walk: 3.7 },
+  trimmer: { reach: 1.85, depth: 0.55, walk: 3.0 },
+  mower: { reach: 1.9, depth: 0.6, walk: 3.3 },
+  pro: { reach: 2.05, depth: 0.75, walk: 3.7 },
 };
 /** An area counts as finished, and is shown as 100%, once this much is mown. Hunting the last tufts is no fun. */
 export const CLEAR_AT = 0.93;

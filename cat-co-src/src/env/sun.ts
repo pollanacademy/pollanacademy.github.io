@@ -37,6 +37,7 @@ export class Sun {
     this.near.castShadow = q.shadowMap > 0;
     this.far.castShadow = this.far.visible = this.cascades;
     this.far.shadow.autoUpdate = false;
+    this.near.shadow.autoUpdate = this.cascades;
     if (this.cascades) {
       set(this.near, 15, q.shadowMap, -0.0004, 0.018, q.shadowMap >= 4096 ? 3 : 1.8);
       set(this.far, 72, q.shadowMap, -0.0009, 0.09, 1.1);
@@ -59,8 +60,18 @@ export class Sun {
     cam.getWorldDirection(this.fwd); this.fwd.y = 0;
     const c = this.fwd.normalize().multiplyScalar(this.cascades ? 8.5 : 15).add(cam.position);
     c.y = 0.5;
+    if (!this.cascades) {
+      // Weak devices: one map, redrawn a few times a second instead of every frame.
+      this.farAge += dt;
+      const d = Math.hypot(c.x - this.farAt.x, c.z - this.farAt.z);
+      if (d > 6 || (this.farAge > 0.3 && d > 1) || this.farAge > 1.5) {
+        this.farAt.copy(c); this.farAge = 0;
+        this.place(this.near, c);
+        this.near.shadow.needsUpdate = true;
+      }
+      return;
+    }
     this.place(this.near, c);
-    if (!this.cascades) return;
     this.farAge += dt;
     const x = Math.max(-14, Math.min(10, cam.position.x)), z = Math.max(4, Math.min(34, cam.position.z));
     if (Math.hypot(x - this.farAt.x, z - this.farAt.z) > 5 || this.farAge > 4) {

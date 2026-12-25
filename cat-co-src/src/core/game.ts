@@ -21,6 +21,13 @@ export interface Parts {
   audio: AudioModule; input: InputModule;
 }
 
+/** A throwaway context, only to ask which graphics chip this is before the real one is made. */
+function probe(): WebGL2RenderingContext {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  if (!gl) throw new Error('WebGL 2 is not available');
+  return gl;
+}
+
 function loadSettings(): Settings {
   const s: Settings = { quality: 'auto', volume: 0.8, music: 0.45, sensitivity: 1, autoCut: matchMedia('(pointer: coarse)').matches, invertY: false, lang: 'vi', fov: 68 };
   try {
@@ -55,7 +62,9 @@ export class Game implements GameApi {
   private last = 0; private titleT = 0;
 
   constructor(canvas: HTMLCanvasElement) {
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+    // 'low' draws straight to the screen, where phones smooth edges almost for free. The rest do it in post.
+    const low = (this.settings.quality === 'auto' ? guessQuality(probe()) : this.settings.quality) === 'low';
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: low, powerPreference: 'high-performance', stencil: false });
     renderer.shadowMap.enabled = true;
     this.auto = guessQuality(renderer.getContext());
     const camera = new THREE.PerspectiveCamera(this.settings.fov, innerWidth / innerHeight, 0.05, 900);
@@ -223,6 +232,7 @@ export class Game implements GameApi {
     const full = eco.isFull(s);
     tool.running = i.cut && !full; tool.blocked = i.cut && full;
     player.move(dt, i.moveX, i.moveY, i.sprint, tool.running, tool.load, s);
+    player.settle(dt, tool.running && player.speed > 0.5);
     this.idle = player.speed < 0.2 && !tool.running ? this.idle + dt : 0;
 
     // sweep the bar from where it was last frame, in short steps so turning leaves no gaps
@@ -310,7 +320,10 @@ export class Game implements GameApi {
     if (p.bad < 2) return;
     p.bad = 0;
     const order: QualityId[] = ['low', 'medium', 'high', 'ultra'], i = order.indexOf(this.auto);
-    if (i > 0) { this.auto = order[i - 1]; this.setQuality(this.auto); }
+    if (i > 0) { this.auto = order[i - 1]; this.setQuality(this.auto); return; }
+    // already on the lowest setting: draw fewer pixels instead
+    const q = this.ctx.quality;
+    if (q.pixelRatio > 0.65) { this.ctx.quality = { ...q, pixelRatio: q.pixelRatio * 0.8 }; this.parts.env.setQuality?.(this.ctx.quality); this.perf.wait = 2; }
   }
 
   private resize = () => {

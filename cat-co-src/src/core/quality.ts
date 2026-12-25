@@ -1,7 +1,7 @@
 import type { Quality, QualityId } from './types.ts';
 
 export const QUALITY: Record<QualityId, Quality> = {
-  low: { id: 'low', pixelRatio: 1, grassDensity: 0.3, grassDistance: 26, shadowMap: 1024, ao: false, bloom: false, antialias: 'none', foliage: 0.45, particles: 0.4, textureSize: 512 },
+  low: { id: 'low', pixelRatio: 1, grassDensity: 0.24, grassDistance: 22, shadowMap: 1024, ao: false, bloom: false, antialias: 'none', foliage: 0.45, particles: 0.4, textureSize: 512 },
   medium: { id: 'medium', pixelRatio: 1.25, grassDensity: 0.5, grassDistance: 38, shadowMap: 1536, ao: false, bloom: true, antialias: 'smaa', foliage: 0.7, particles: 0.7, textureSize: 1024 },
   high: { id: 'high', pixelRatio: 1.5, grassDensity: 0.8, grassDistance: 55, shadowMap: 2048, ao: true, bloom: true, antialias: 'smaa', foliage: 1, particles: 1, textureSize: 1024 },
   ultra: { id: 'ultra', pixelRatio: 2, grassDensity: 1, grassDistance: 75, shadowMap: 4096, ao: true, bloom: true, antialias: 'smaa', foliage: 1, particles: 1, textureSize: 2048 },

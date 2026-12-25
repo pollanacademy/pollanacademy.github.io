@@ -1,3 +1,4 @@
+import { SOLID } from './solid.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as eco from '../src/core/economy.ts';
@@ -26,7 +27,7 @@ test('damaged saves are repaired or refused', () => {
   assert.equal(d.s.unlocked.garden, true); assert.equal(d.s.unlocked.pond, true); assert.equal(d.s.unlocked.orchard, false);
 });
 test('fences hold, gates open, nobody leaves the property', () => {
-  const c = new Collision([]);
+  const c = new Collision(SOLID);
   const walk = (x: number, z: number, dx: number, dz: number, n = 400) => { const p = { x, z }; for (let i = 0; i < n; i++) { p.x += dx * 0.05; p.z += dz * 0.05; c.resolve(p, 0.32); } return p; };
   assert.ok(walk(8, 13, 1, 0).x < 12, 'locked gate holds');
   c.openGate('orchard');

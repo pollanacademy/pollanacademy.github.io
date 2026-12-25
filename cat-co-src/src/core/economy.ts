@@ -27,6 +27,7 @@ export function collect(s: GameState, byArea: Partial<Record<AreaId, number>>) {
     s.bag += u; s.totalCut += u;
     s.bagValue += u * AREA_BY_ID[id as AreaId].value * mult;
   }
+  if (isFull(s)) { s.bag = s.capacity; s.bagValue = Math.round(s.bagValue); }
 }
 export const isFull = (s: GameState) => s.capacity - s.bag < 0.05;
 export function sell(s: GameState): { units: number; money: number } | null {

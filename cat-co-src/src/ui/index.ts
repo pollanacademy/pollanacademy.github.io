@@ -48,7 +48,7 @@ export class Ui implements UiModule {
     this.hintsUsed = new Set(Array.isArray(used) ? used : []);
     this.build();
     this.show('loading');
-    addEventListener('keydown', e => this.onKey(e));
+    addEventListener('keydown', e => this.onKey(e), true);
     addEventListener('mousemove', e => { if (this.cur === 'play' && Math.abs(e.movementX) > 2) this.used('look'); });
     addEventListener('pointerdown', e => { if (this.cur === 'play' && e.button === 0 && e.pointerType === 'mouse') this.used('cut'); });
   }
@@ -261,6 +261,8 @@ export class Ui implements UiModule {
     // The key that opened this screen must not also close it.
     const fresh = performance.now() - this.shownAt < 250;
     if (e.code === 'Escape' || (e.code === 'KeyE' && this.cur === 'shop')) {
+      // This press belongs to the menu. Without this the game would see it too and pause or reopen the shop.
+      e.preventDefault(); e.stopImmediatePropagation();
       if (fresh) return;
       if (this.cur === 'settings') this.closeSettings();
       else if (this.cur === 'pause' || this.cur === 'shop') this.api.resume();

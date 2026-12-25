@@ -6,10 +6,13 @@ import { SPAWN } from './layout.ts';
 import type { GameState } from './types.ts';
 
 const PITCH_MAX = 1.35;
+/** Looking down this much shows the machine and the grass going under it. */
+const WORK_PITCH = -0.29;
 
 export class Player {
   readonly pos = new THREE.Vector3(SPAWN.x, 0, SPAWN.z);
-  yaw = SPAWN.yaw; pitch = -0.08;
+  yaw = SPAWN.yaw; pitch = WORK_PITCH;
+  private sinceLook = 9;
   /** Metres per second actually travelled. */
   speed = 0;
   private vx = 0; private vz = 0; private bob = 0; private amp = 0; private y = 0;
@@ -17,10 +20,16 @@ export class Player {
   private col: Collision;
   constructor(col: Collision) { this.col = col; this.y = heightAt(this.pos.x, this.pos.z); }
 
-  place(x: number, z: number, yaw: number) { this.pos.set(x, 0, z); this.yaw = yaw; this.vx = this.vz = 0; this.y = heightAt(x, z); }
+  place(x: number, z: number, yaw: number) { this.pos.set(x, 0, z); this.yaw = yaw; this.vx = this.vz = 0; this.pitch = WORK_PITCH; this.y = heightAt(x, z); }
   look(dx: number, dy: number) {
     this.yaw -= dx;
     this.pitch = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, this.pitch - dy));
+    if (Math.abs(dy) > 0.0004) this.sinceLook = 0;
+  }
+  /** While mowing and not looking around, ease the view back down to the work. */
+  settle(dt: number, mowing: boolean) {
+    this.sinceLook += dt;
+    if (mowing && this.sinceLook > 2 && this.pitch > WORK_PITCH) this.pitch += (WORK_PITCH - this.pitch) * (1 - Math.exp(-dt * 1.6));
   }
   /** Centre of the cutting bar. */
   bar(s: GameState, out: { x: number; z: number }) {

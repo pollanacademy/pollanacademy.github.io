@@ -20,7 +20,7 @@ const BED: [Kind, number, number, number][] = [
   ['shrub', -10.6, -12.0, 1.05], ['rose', -9.9, -10.9, 0.9], ['laurel', -12.4, -12.6, 1.0],
   // yard
   ['laurel', -11.35, 19.3, 0.80], ['hydrangeaPink', -5.3, 19.35, 0.80], ['box', -4.2, 19.4, 0.95], ['lavender', -3.35, 19.45, 0.85], ['box', -2.55, 19.4, 0.8],
-  ['box', 3.35, 19.4, 0.8], ['lavender', 4.05, 19.45, 0.85], ['hydrangeaBlue', 5.05, 19.35, 0.78], ['laurel', 11.35, 19.3, 0.78],
+  ['box', 3.35, 19.4, 0.8], ['lavender', 4.05, 19.45, 0.85], ['hydrangeaBlue', 5.05, 19.35, 0.78],
   ['rose', -11.4, 16.0, 0.72], ['lavender', -11.5, 17.0, 0.9], ['lavender', 11.5, 16.0, 0.9], ['rose', 11.4, 17.1, 0.72],
   // hard against the garden fences
   ['lavender', -11.68, 8.4, 0.72], ['lavender', -11.68, 7.7, 0.66], ['lavender', 11.68, 6.2, 0.70], ['lavender', 11.68, 5.5, 0.64], ['lavender', 11.68, -3.1, 0.66],

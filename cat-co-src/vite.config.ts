@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: single ? [viteSingleFile()] : [],
   build: {
     outDir: single ? 'dist' : '../cat-co',
-    emptyOutDir: true,
+    emptyOutDir: false,
     target: 'es2022',
     chunkSizeWarningLimit: 4000,
     assetsInlineLimit: single ? 1e9 : 4096,

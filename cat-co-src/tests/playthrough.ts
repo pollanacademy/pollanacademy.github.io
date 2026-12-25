@@ -1,4 +1,5 @@
 /** A bot plays the real rules from a fresh start: `node tests/playthrough.ts`. Shows pacing and proves no dead ends. */
+import { SOLID } from './solid.ts';
 import { CLEAR_AT, STATS, TOOL_SHAPE, UPGRADE_IDS } from '../src/core/config.ts';
 import { Collision } from '../src/core/collide.ts';
 import { CutMask } from '../src/core/cutmask.ts';
@@ -6,7 +7,7 @@ import * as eco from '../src/core/economy.ts';
 import { AREAS, STATIONS, WORLD, areaAt } from '../src/core/layout.ts';
 import { Player } from '../src/core/player.ts';
 
-const m = new CutMask(), s = eco.newState(), col = new Collision([]), pl = new Player(col), DT = 1 / 20;
+const m = new CutMask(), s = eco.newState(), col = new Collision(SOLID), pl = new Player(col), DT = 1 / 20;
 AREAS.forEach((a, i) => (m.allowed[i] = a.price === 0));
 const G = 0.5, W = Math.round((WORLD.x1 - WORLD.x0) / G), H = Math.round((WORLD.z1 - WORLD.z0) / G);
 let free = new Uint8Array(W * H);

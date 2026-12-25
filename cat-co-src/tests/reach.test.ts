@@ -1,3 +1,4 @@
+import { SOLID } from './solid.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { STATS, TOOL_SHAPE } from '../src/core/config.ts';
@@ -6,7 +7,7 @@ import { CELL, CutMask, MASK_W } from '../src/core/cutmask.ts';
 import { AREAS, WORLD } from '../src/core/layout.ts';
 
 test('every area can be mown well past the finish line with the first tool', () => {
-  const m = new CutMask(), col = new Collision([]), { reach } = TOOL_SHAPE.trimmer, half = STATS.width[0] / 2;
+  const m = new CutMask(), col = new Collision(SOLID), { reach } = TOOL_SHAPE.trimmer, half = STATS.width[0] / 2;
   for (const a of AREAS) if (a.gate) col.openGate(a.id);
   let worst = 1;
   for (const a of AREAS) {
