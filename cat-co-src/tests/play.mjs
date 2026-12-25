@@ -31,7 +31,7 @@ let s = await st(); check('mowing fills the bag', s.bag > 1, JSON.stringify(s));
 await G(() => { const g = __game; for (let i = 0; i < 300 && g.state.capacity - g.state.bag > .1; i++) { const x = -5 + (i % 20) * .6, z = 7 - Math.floor(i / 20) * 1.2, r = g.ctx.mask.cut(x, z, x + .5, z, 0, .5, .6, 50, 1, g.state.capacity - g.state.bag); for (const k in r.byArea) { g.state.bag += r.byArea[k]; g.state.bagValue += r.byArea[k]; } } });
 await p.waitForTimeout(700); await shot('4full');
 await G(() => __game.player.place(-8.4, 15.4, Math.PI)); await p.waitForTimeout(900); await shot('5sell');
-await p.keyboard.press('e'); await p.waitForTimeout(900); s = await st(); check('E sells the bag', s.money >= 140 && s.bag === 0, JSON.stringify(s));
+await p.keyboard.press('e'); await p.waitForTimeout(900); s = await st(); check('E sells the bag', s.money >= s.cap - 1 && s.bag === 0, JSON.stringify(s));
 await G(() => __game.player.place(8.4, 15.4, Math.PI)); await p.waitForTimeout(900); await shot('6shopfront');
 await p.keyboard.press('e'); await p.waitForTimeout(700); await shot('7shop');
 await p.getByRole('button', { name: /Nâng cấp Tốc độ/ }).click(); await p.waitForTimeout(300); s = await st(); check('buying an upgrade', s.lv === '1000', JSON.stringify(s));

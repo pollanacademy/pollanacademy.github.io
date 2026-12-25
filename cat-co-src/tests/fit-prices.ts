@@ -9,7 +9,7 @@ const UNITS: Record<string, number> = { garden: 2520, orchard: 5130, pond: 4800,
 const TRIP: Record<string, number> = { garden: 22, orchard: 34, pond: 34, estate: 36 };
 const HUMAN = 0.62, total = MAX_LEVEL * 4;
 const minutes = (k: number) => 0.9 + 19 * (k / total) ** 0.85; // wait before upgrade number k
-const gateAt: Record<number, string> = { 10: 'orchard', 30: 'pond', 54: 'estate' };
+const gateAt: Record<number, string> = { 10: 'orchard', 30: 'pond', 42: 'estate' };
 const lv = { speed: 0, width: 0, storage: 0, efficiency: 0 }, open = ['garden'];
 const rounds: Record<string, number> = { garden: 0, orchard: 0, pond: 0, estate: 0 };
 let done = 0, cur = 'garden';
