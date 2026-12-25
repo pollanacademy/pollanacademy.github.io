@@ -54,7 +54,7 @@ export class Terrain {
       nor[k * 3] = -dx / l; nor[k * 3 + 1] = 1 / l; nor[k * 3 + 2] = -dz / l;
     }
     const at = { position: new THREE.BufferAttribute(pos, 3), normal: new THREE.BufferAttribute(nor, 3), aPond: new THREE.BufferAttribute(pond, 1) }, mat = this.material(ctx, s), out = new THREE.Group(); out.name = 'land';
-    const cuts = (A: number[]) => { const o = [0]; A.forEach((v, i) => { if (i === A.length - 1 || v - A[o[o.length - 1]] > 64) o.push(i); }); return o; }, CX = cuts(X), CZ = cuts(Z);
+    const cuts = (A: number[]) => { const o = [0]; A.forEach((v, i) => { if (i === A.length - 1 || v - A[o[o.length - 1]] > (this.low ? 130 : 64)) o.push(i); }); return o; }, CX = cuts(X), CZ = cuts(Z);
     const piece = (i0: number, i1: number, j0: number, j1: number, st: number, name: string) => {
       const I = [], J = []; for (let i = i0; i < i1; i += st) I.push(i); I.push(i1); for (let j = j0; j < j1; j += st) J.push(j); J.push(j1);
       const idx = new Uint32Array((I.length - 1) * (J.length - 1) * 6), box = new THREE.Box3(), v = new THREE.Vector3(); let q = 0;

@@ -118,7 +118,7 @@ test('people stay around the player, always some at the plaza, the market and th
   }
 });
 test('nobody is dressed as the player starts out', () => {
-  for (let i = 0; i < 400; i++) { const l = townLook(i), c = l.topColor; assert.ok(!(l.hair === DEFAULT_LOOK.hair && l.top === DEFAULT_LOOK.top)); assert.ok(Math.min(c >> 16, (c >> 8) & 255, c & 255) < 200, 'no white tops'); }
+  for (let i = 0; i < 400; i++) { const l = townLook(i), c = l.topColor; assert.notEqual(l.top, DEFAULT_LOOK.top); assert.ok(Math.min(c >> 16, (c >> 8) & 255, c & 255) < 200, 'no white tops'); }
 });
 test('same seed, same day; a different seed, another; numbers out can change at any time', () => {
   const run = (seed: number) => { const w = make(20, 3, seed), pl = away(); for (let t = 0; t < 60; t += DT) w.update(DT, pl); return w.people.map(p => p.x.toFixed(6) + p.z.toFixed(6)).join() + w.traffic.map(m => m.s.toFixed(6)); };

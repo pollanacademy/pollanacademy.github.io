@@ -264,7 +264,7 @@ function bodywork(k: Kit, fine: boolean) {
   const house = (v: number): V3 => { const c = v * 7.6 + 6.4; return LEG.at(.02, Math.min(14, c)); };
   DARK(k).sheet(14, 10, (u, v) => { const s = u * 2 - 1, e = house(v), t = Math.pow(Math.abs(s), 2.4), y = lerp(.7, .3, v); return [e[0] * s * .995, lerp(y, e[1], t), lerp(lerp(-.345, -.235, v), e[2] + .004, t)]; });
   MATT(k); { const f = new Net([[S(-.405, .55), S(-.372, .47), S(-.342, .4), S(-.316, .33), S(-.299, .262), S(-.288, .19)]]); k.sheet(10, 10, (u, v) => { const s = u * 2 - 1, p = f.at(0, v * 5), a = Math.abs(s); return [s * lerp(.088, .055, v * v), p[1], p[2] - .022 * Math.pow(a, 5)]; }, { two: true, thick: .003 }); }
-  DARK(k).sheet(10, 2, (u, v) => { const s = u * 2 - 1, a = INNER.at(.05, Math.abs(s) * 2.9), q = Math.sign(s) || 1; return mix3([a[0] * q, a[1] - .004, a[2]], [s * .138, .845 + .03 * (1 - Math.abs(s)), -.365], v); }, { two: true });
+  DARK(k).sheet(10, 2, (u, v) => { const s = u * 2 - 1, a = INNER.at(.05, Math.abs(s) * 2.9), q = Math.sign(s) || 1; return mix3([a[0] * q, a[1] - .004, a[2]], [s * .124, .83 + .03 * (1 - Math.abs(s)), -.345], v); }, { two: true });
   // key switch on the right, bag hook in the middle
   { const p = INNER.at(.75, 2.25), n = INNER.normal(.75, 2.25), up = unit(sub(INNER.at(.2, 2.25), p)), o: [number, number][] = Array.from({ length: fine ? 20 : 8 }, (_, i) => { const a = ((i + .5) / (fine ? 20 : 8)) * Math.PI * 2; return [Math.cos(a) * .0135, Math.sin(a) * .0135 + Math.sign(Math.sin(a) + 1e-9) * .018]; }); k.pushM(new THREE.Matrix4().makeBasis(new THREE.Vector3(...unit(cross(up, n))), new THREE.Vector3(...up), new THREE.Vector3(...n)).setPosition(...add(p, n, .001))); GLOSS(k).poly(o.map(([x, y]) => [x * 1.28, y * 1.13]), .004, { b: .001 }); STEEL(k, .3, 0xaeb2b7).poly(o, .008, { b: .0012 }); BLACK(k, .3).cyl([0, .012, .003], [0, .012, .0062], .0095, .009, 14); DARK(k).box(.0024, .011, .0012, 0, .012, .0064, { b: 0 }); if (fine) GLOSS(k).cyl([0, -.017, .003], [0, -.017, .006], .006, .0056, 6); k.pop(); }
   { const h = INNER.at(0, 2.4); BLACK(k, .4); k.box(.034, .03, .01, 0, h[1], h[2] + .003, { b: .003 }); k.tube(curve([[0, h[1] + .004, h[2] + .006], [0, h[1] - .004, h[2] + .022], [0, h[1] + .012, h[2] + .03], [0, h[1] + .02, h[2] + .028]], k), .004, 8, true); }
@@ -272,7 +272,7 @@ function bodywork(k: Kit, fine: boolean) {
   BLACK(k, .45).tube(curve([[0, .84, -.26], [0, .7, -.225], [0, .565, -.12], [0, .5, .0], [0, .5, .15], [0, .58, .36]], k), .024, 12);
 }
 
-const METAL = (k: Kit) => on(k, Z.plain, 0x868a8e, .38, .7), CASE = (k: Kit) => on(k, Z.plain, 0x63666a, .42, .65);
+const METAL = (k: Kit) => on(k, Z.plain, 0x5f6367, .36, .7), CASE = (k: Kit) => on(k, Z.plain, 0x4b4e52, .4, .65);
 function engine(k: Kit, fine: boolean) {
   // crankcase, then the cylinder lying forward with its fins and head
   CASE(k); pod(k, round([[.18, .33], [.15, .37], [.06, .385], [-.04, .365], [-.06, .3], [-.05, .225], [0, .2], [.12, .195], [.19, .22]], fine ? 2 : 1), -.06, .06, .012);

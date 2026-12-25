@@ -80,7 +80,7 @@ export function fountainWater(ctx: Ctx, tier: number): THREE.Mesh {
       float rip(vec2 p){ float r = length(p), t = uTime; return .5*sin(r*21. - t*7.)*exp(-abs(r - 1.62)*1.7) + gNoise(p*4.5 + t*.7)*.9 + gNoise(p*10. - t*1.1)*.45; }`)
       .replace('#include <map_fragment>', `float an = atan(vL.x, vL.z), wfoam = 0.; float strand = gNoise(vec2(an*13., vFall*2.2 - uTime*3.4))*.6 + gNoise(vec2(an*41., vFall*5. - uTime*5.6))*.4;
       if (vFall > 0.) diffuseColor = vec4(vec3(.62, .72, .72), smoothstep(.50, .78, strand)*.62*smoothstep(1.03, .8, vFall));
-      else { float r = length(vL.xz); wfoam = vL.y < 1. ? smoothstep(.16, .02, abs(r - 1.62))*smoothstep(.42, .7, gNoise(vL.xz*17. + uTime*2.)) : 0.; diffuseColor = vec4(mix(mix(vec3(.030, .115, .105), vec3(.085, .185, .150), gNoise(vL.xz*1.3)), vec3(.75), wfoam*.6), mix(.90, 1., wfoam)); }`)
+      else { float r = length(vL.xz); wfoam = vL.y < 1. ? smoothstep(.20, .0, abs(r - 1.62 + .10*(gNoise(vL.xz*6. + uTime) - .5)))*smoothstep(.40, .86, gNoise(vL.xz*mat2(.8, .6, -.6, .8)*23. + uTime*2.)*.55 + gNoise(vL.zx*49. - uTime*3.)*.45) : 0.; diffuseColor = vec4(mix(mix(vec3(.030, .115, .105), vec3(.085, .185, .150), gNoise(vL.xz*1.3)), vec3(.75), wfoam*.6), mix(.90, 1., wfoam)); }`)
       .replace('#include <normal_fragment_maps>', `if (vFall <= 0.) { vec2 p = vL.xz; float e = .02, h = rip(p); normal = normalize((viewMatrix*vec4(normalize(vec3((h - rip(p + vec2(e, 0.)))*1.1, 1., (h - rip(p + vec2(0., e)))*1.1)), 0.)).xyz); }`);
   };
   m.customProgramCacheKey = () => 'town-fountain';

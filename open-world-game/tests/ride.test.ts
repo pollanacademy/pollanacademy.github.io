@@ -56,3 +56,11 @@ test('the showroom: whatever is picked stands on the platform of its size', asyn
     const again = ride.pose({ id, paint: '', turn: 1 })!; assert.equal(again.model, d.model, 'built once'); assert.ok(Math.abs(d.model.root.rotation.y - yaw - 1) < 1e-9); ride.pose(null); assert.ok(Math.abs(d.model.root.rotation.y - yaw) < 1e-9); assert.equal(scene.children.length, 2);
   }
 });
+
+test('models are made when needed, and the ones out of use are let go', async () => {
+  const col = new Collision(townColliders()), ride = new Ride({ quality: { id: 'low' }, scene: new THREE.Scene() } as never, col), kept = () => (ride as unknown as { shapes: Map<string, unknown> }).shapes;
+  await ride.init(['vario160']); assert.deepEqual([...kept().keys()], ['vario160']);
+  ride.show(SHOWROOM.display, ['vario160', 'huracan']); const g = newGarage(); g.owned.push({ id: 'gt3', paint: '' }); g.out = { id: 'gt3', x: 66, z: -100, yaw: 0 }; ride.sync(g); assert.equal(ride.model !== null, true, 'one that was not made ahead can still be taken out');
+  for (let n = 0; n < 2; n++) for (const id of Object.keys(BUILD) as VehicleId[]) { ride.pose({ id, paint: '', turn: 0 }); assert.ok(kept().size <= 6 && kept().has(id) && kept().has('gt3')); }
+  const c = col.loose.find(q => q.t === 'b' && q.x === 66)!; assert.ok(c.t === 'b' && c.hz > 2.2 && c.hz < 2.4 && c.hx > 0.9, 'its box has its own size');
+});

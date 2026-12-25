@@ -171,8 +171,8 @@ vec3 paint(vec3 F, inout float R, inout vec3 E){
       if (TOP(5.)) { // stripes in the knit, bright sides and cuffs, a number
         c *= .93 + .10*smoothstep(-.12, .12, sin(P.x*105.)); vec3 t = uPal[${Z.trim}]; float a = fwidth(P.z) + 1e-5, sl = step(.7, vS.z); c = mix(c, t, (1. - sl)*smoothstep(a, -a, abs(P.z + .014) - .017)*step(.1, abs(P.x))*smoothstep(1.275, 1.262, P.y)); c = mix(c, t, sl*step(vQ.y, .5)*smoothstep(a, -a, abs(vQ.y - .030) - .0075));
         vec2 q = P.z > 0. ? vec2(-P.x - .062, P.y - 1.300)/.052 : vec2(P.x, P.y - 1.205)/.185; float n = ten(q), w = fwidth(q.y) + 1e-4; if (abs(q.x) < 1. && abs(q.y) < 1. && vS.z < .6) c = mix(c, t, smoothstep(w, -w, n)); }
-      if (TOP(6.)) { R = .50; float sh = n3(vec3(P.x*8., P.y*3., P.z*8.)); c *= .93 + .14*sh; if (vS.z < .5) { float side = P.z > 0. ? 1. : -1., x = P.x*side, low = smoothstep(.84, .40, P.y + x*1.1), hi = smoothstep(.075, .02, length(vec2(x + .070, (P.y - 1.29)*.75)))*step(0., P.z); vec3 t = uPal[${Z.trim}];
-        float m = max(low*.62, hi*.95), k = m > .02 ? blossom(vec2(P.x + 3., P.y), m) : 0., w1 = line(x + .030 - .040*sin(P.y*8.5) - (P.y - .5)*.05, .0011)*smoothstep(.93, .80, P.y), w2 = line(x - .020 - .034*sin(P.y*11. + 1.) + (P.y - .5)*.12, .0009)*smoothstep(.80, .66, P.y); k = max(k, .8*max(w1, w2)); c = mix(c, t*(.85 + .3*n3(P*900.)), k*.92); } }
+      if (TOP(6.)) { R = .60; float sh = n3(vec3(P.x*8., P.y*3., P.z*8.)); c *= .93 + .14*sh; if (vS.z < .5) { float side = P.z > 0. ? 1. : -1., x = P.x*side, low = smoothstep(.84, .40, P.y + x*1.1), hi = smoothstep(.075, .02, length(vec2(x + .070, (P.y - 1.29)*.75)))*step(0., P.z); vec3 t = uPal[${Z.trim}];
+        float m = max(low*.62, hi*.95), k = m > .02 ? blossom(vec2(P.x + 3., P.y), m) : 0., w1 = line(x + .030 - .040*sin(P.y*8.5) - (P.y - .5)*.05, .0011)*smoothstep(.93, .80, P.y + step(P.z, 0.)*.20), w2 = line(x - .020 - .034*sin(P.y*11. + 1.) + (P.y - .5)*.12, .0009)*smoothstep(.80, .66, P.y); k = max(k, .8*max(w1, w2)); c = mix(c, t*(.85 + .3*n3(P*900.)), k*.92); } }
       c *= 1. - .22*vS.y; }
   } else if (vZ == ${Z.bottom}) {
     R = .86; float se = P.z + .004;

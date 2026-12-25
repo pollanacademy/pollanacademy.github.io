@@ -12,10 +12,10 @@ import type { Seat, VehicleId } from '../vehicles/types.ts';
 import { Crowd, EDGE, type Mover, type Person, type Ridden, type Watcher } from './crowd.ts';
 import { townLook } from './looks.ts';
 
-/** People and vehicles out, how far off they are still drawn, where the finer figures and the shadows end, and how fine each of them is. */
+/** People and vehicles out, how far off they are still drawn, where the finer figures (none at 0) and the shadows end, and how fine each of them is. One kind loads sooner, so only `high` has both. */
 interface Plan { people: number; cars: number; far: number; near: number; shade: number; fine: number; plain: number; ride: number }
 const HIGH: Plan = { people: 26, cars: 5, far: 120, near: 13, shade: 34, fine: 0.65, plain: 0.25, ride: 0.45 };
-const PLAN: Record<QualityId, Plan> = { low: { people: 6, cars: 1, far: 55, near: 0, shade: 0, fine: 0.25, plain: 0.25, ride: 0.2 }, medium: { people: 14, cars: 3, far: 80, near: 9, shade: 18, fine: 0.5, plain: 0.25, ride: 0.3 }, high: HIGH, ultra: HIGH };
+const PLAN: Record<QualityId, Plan> = { low: { people: 6, cars: 1, far: 55, near: 0, shade: 0, fine: 0.25, plain: 0.25, ride: 0.2 }, medium: { people: 14, cars: 3, far: 80, near: 0, shade: 18, fine: 0.5, plain: 0.5, ride: 0.3 }, high: HIGH, ultra: HIGH };
 /** One car among the scooters, as in any small town. */
 const TRAFFIC: VehicleId[] = ['vario160', 'huracan', 'vario160', 'vario160', 'vario160'];
 /** On a bench, `t` from standing right before it to seated: the hips go back and down, the feet stay, the hands come to the thighs. Drawn as a rider whose seat moves, seen from the middle of the seat. */
@@ -38,7 +38,7 @@ class Figure {
   make(p: Plan): boolean {
     if (!this.plain) { this.plain = this.born(p.plain); return true; } if (p.near > 0 && !this.fine) { this.fine = this.born(p.fine); return true; } return false;
   }
-  private born(detail: number) { const h = new Human(townLook(this.look), detail); h.root.visible = false; h.root.name = 'townsperson'; h.root.scale.setScalar(this.tall); if (this.motion.helmet) h.update(0, this.motion); this.home.add(h.root); return h; }
+  private born(detail: number) { const h = new Human(townLook(this.look, this.motion.helmet), detail); h.root.visible = false; h.root.name = 'townsperson'; h.root.scale.setScalar(this.tall); if (this.motion.helmet) h.update(0, this.motion); this.home.add(h.root); return h; }
   hide() { if (this.now) { this.now.root.visible = false; this.now = undefined; } }
   /** Which of the two is on show from here; null while there is none yet. */
   show(p: Plan, d: number): THREE.Object3D | null {
@@ -93,7 +93,7 @@ export class Life {
   }
   private person(p: Person, f: Figure, dt: number) {
     const sit = p.mode === 'sit' && p.seat > EDGE, d = this.seen(p.x, p.z, 0.9, 0.7); if (d < 0) { f.hide(); return; }
-    const m = f.motion, sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), k = 1 / f.tall; m.speed = (-sn * p.vx - cs * p.vz) * k; m.side = (cs * p.vx - sn * p.vz) * k; m.seat = sit ? f.place : null; if (sit) settle(f.place.seat, (p.seat - EDGE) / (1 - EDGE), f.tall);
+    const m = f.motion, sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), k = 1 / f.tall; m.speed = (-sn * p.mx - cs * p.mz) * k; m.side = (cs * p.mx - sn * p.mz) * k; m.seat = sit ? f.place : null; if (sit) settle(f.place.seat, (p.seat - EDGE) / (1 - EDGE), f.tall);
     const inView = this.inView, r = f.show(this.plan, d); if (!r) return; const b = sit ? this.crowd!.paths.stops[p.stop].seat! : null; r.position.set(b ? b.x : p.x, p.y, b ? b.z : p.z); r.rotation.y = b ? b.yaw : p.yaw; f.pose(dt, d, inView, this.beat, p.look);
   }
   private car(c: Car, dt: number, out: boolean) {

@@ -131,7 +131,7 @@ export class Game implements GameApi {
       done += w; ui.setLoading(done, name);
       await new Promise(r => setTimeout(r)); // let the bar repaint
     }
-    await this.ride.init(); this.ride.show(SHOWROOM.display, ['vario160', 'huracan']);
+    await this.ride.init([...new Set<VehicleId>(['vario160', 'huracan', ...(this.state.garage.out ? [this.state.garage.out.id] : [])])]); this.ride.show(SHOWROOM.display, ['vario160', 'huracan']);
     this.embody();
     if (parts.life) { this.life = parts.life(this.ctx, this.col); this.life.onHorn = (x, z) => { const c = this.ctx.camera.position, m = this.life!.traffic.find(t => t.x === x && t.z === z); parts.audio.honk(m?.id ?? 'vario160', ...this.toView(x - c.x, z - c.z)); }; await this.life.init(p => ui.setLoading(done + (1 - done) * 0.97 * p, 'light')); this.col.loose.push(...this.life.solids); }
     this.restore();

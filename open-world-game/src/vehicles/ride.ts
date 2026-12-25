@@ -8,11 +8,13 @@ import type { Motion } from '../people/types.ts';
 import { BUILD } from './catalog.ts';
 import { Drive, type Pedals } from './drive.ts';
 import { sizeOf, VEHICLES, type GarageState, type Size } from './garage.ts';
-import { Model, shape, type Shape } from './model.ts';
+import { Model, release, shape, type Shape } from './model.ts';
 import type { VehicleId } from './types.ts';
 
 export interface Spot { x: number; z: number; yaw: number; /** height of the platform it stands on */ y?: number }
 export type RideEvent = 'open' | 'shut' | 'start' | 'stop' | 'stand' | 'seated' | 'left';
+/** Shaped vehicles kept in memory. */
+const KEEP = 6;
 const LEAN = 0.13, ease = (t: number) => t * t * (3 - 2 * t), span = (t: number, a: number, b: number) => ease(Math.min(1, Math.max(0, (t - a) / (b - a))));
 const paintOf = (id: VehicleId, paint: string) => VEHICLES[id].paints.find(p => p.id === paint) ?? VEHICLES[id].paints[0];
 export const detailFor = (q: Quality) => (q.id === 'low' ? 0.45 : q.id === 'medium' ? 0.75 : 1);
@@ -29,14 +31,21 @@ export class Ride {
   private ctx: Ctx; private col: Collision; private rich = true; private axis: [number, number, number] = [0, 1, 0]; private at: [number, number, number] = [0, 0, 0];
   constructor(ctx: Ctx, col: Collision) { this.ctx = ctx; this.col = col; }
 
-  /** Shape every model once. Copies share it. */
-  async init(progress: (p: number) => void = () => {}) {
-    this.rich = this.ctx.quality.id !== 'low'; const ids = Object.keys(BUILD) as VehicleId[], d = detailFor(this.ctx.quality);
-    for (const [i, id] of ids.entries()) { this.shapes.set(id, shape(BUILD[id]!.make(d))); progress((i + 1) / ids.length); await new Promise(r => setTimeout(r)); }
+  /** Shape these ahead of time, with a pause for the page after each. All others are shaped when they are first shown or taken out; copies share it. */
+  async init(ids: VehicleId[] = [], progress: (p: number) => void = () => {}) {
+    this.rich = this.ctx.quality.id !== 'low';
+    for (const [i, id] of ids.entries()) { if (BUILD[id]) this.shapeOf(id); progress((i + 1) / ids.length); await new Promise(r => setTimeout(r)); }
   }
-  private shapeOf(id: VehicleId) { let s = this.shapes.get(id); if (!s) this.shapes.set(id, s = shape(BUILD[id]!.make(detailFor(this.ctx.quality)))); return s; }
+  private shapeOf(id: VehicleId) {
+    let s = this.shapes.get(id); if (s) this.shapes.delete(id); else s = shape(BUILD[id]!.make(detailFor(this.ctx.quality))); this.shapes.set(id, s); // the last one used is last
+    return s;
+  }
+  /** Forget the ones looked at longest ago, so that leafing through the whole shop does not fill the memory. */
+  private trim() { for (const [id, s] of this.shapes) { if (this.shapes.size <= KEEP) return; if (id !== this.id && !Object.values(this.displays).some(d => d.id === id)) { release(s); this.shapes.delete(id); } } }
   build(id: VehicleId, paint: string): Model { const b = BUILD[id]!, m = new Model(this.shapeOf(id), b.wheels, b.radius, this.rich), p = paintOf(id, paint); m.paint(p.body, p.accent); return m; }
-  private box(id: VehicleId, s: Spot): Collider { const car = VEHICLES[id].kind === 'car'; return { t: 'b', x: s.x, z: s.z, hx: car ? 0.95 : 0.3, hz: car ? 2.2 : 0.92, rot: s.yaw }; }
+  private box(id: VehicleId, s: Spot): Collider { const b = this.half(id); return { t: 'b', x: s.x, z: s.z, hx: b.x, hz: b.z, rot: s.yaw }; }
+  /** Half its width and length on the ground. */
+  private half(id: VehicleId) { const v = VEHICLES[id], b = v.drive.body; return v.kind === 'car' ? { x: Math.max(...b.map(q => q[1])), z: Math.max(...b.map(q => Math.abs(q[0]) + q[1])) } : { x: 0.3, z: 0.92 }; }
 
   /** The platforms of the showroom, and what stands on them until something else is picked. */
   show(stands: Record<Size, Spot>, ids: VehicleId[]) {
@@ -45,7 +54,7 @@ export class Ride {
   private exhibit(id: VehicleId) {
     const k = sizeOf(id), was = this.displays[k]; if (was?.id === id) return was;
     const m = this.build(id, ''), b = new THREE.Box3().setFromObject(m.root); this.stand(m, id, this.stands![k]); was?.model.dispose(); // the new one first, so that the shaders stay in use
-    return this.displays[k] = { id, model: m, yaw: m.root.rotation.y, reach: Math.max(-b.min.z, b.max.z), top: b.max.y };
+    const d = this.displays[k] = { id, model: m, yaw: m.root.rotation.y, reach: Math.max(-b.min.z, b.max.z), top: b.max.y }; this.trim(); return d;
   }
   /** Put one on its platform, in a colour and turned by hand; it stays there until another is picked. Gives how far it reaches from the middle and how high. Null puts colours and turns back. */
   pose(v: { id: VehicleId; paint: string; turn: number } | null) {
@@ -69,7 +78,7 @@ export class Ride {
   /** Bring the world in line with what is owned: call after loading, buying, painting, taking out or putting away. */
   sync(g: GarageState) {
     const o = g.out; if (o && !g.owned.some(v => v.id === o.id)) return;
-    if (!o || o.id !== this.id) { this.clear(); if (!o || !this.shapes.has(o.id)) return; this.id = o.id; this.model = this.build(o.id, g.owned.find(v => v.id === o.id)!.paint); this.drive = new Drive(VEHICLES[o.id].drive, this.walls, floorAt); this.ctx.scene.add(this.model.root); this.lean = VEHICLES[o.id].kind === 'bike' ? LEAN : 0; }
+    if (!o || o.id !== this.id) { this.clear(); if (!o || !BUILD[o.id]) return; this.id = o.id; this.model = this.build(o.id, g.owned.find(v => v.id === o.id)!.paint); this.drive = new Drive(VEHICLES[o.id].drive, this.walls, floorAt); this.ctx.scene.add(this.model.root); this.lean = VEHICLES[o.id].kind === 'bike' ? LEAN : 0; }
     else { const p = paintOf(o.id, g.owned.find(v => v.id === o.id)!.paint); this.model!.paint(p.body, p.accent); }
     if (this.state === 'foot') { this.unsolid(this.solid); this.solid = null; this.drive!.place(o.x, o.z, o.yaw); this.draw(0); this.park(); }
   }
@@ -80,8 +89,8 @@ export class Ride {
   /** Where one stands to get on, in the world. */
   private door(mirror = 1) { const d = this.drive!, s = BUILD[this.id!]!.seat.door, sn = Math.sin(d.yaw), cs = Math.cos(d.yaw), x = s[0] * mirror; return { x: d.x + cs * x + sn * s[2], z: d.z - sn * x + cs * s[2] }; }
   near(x: number, z: number): boolean {
-    const d = this.drive; if (!d || this.state !== 'foot') return false; const sn = Math.sin(d.yaw), cs = Math.cos(d.yaw), dx = x - d.x, dz = z - d.z, car = d.spec.kind === 'car';
-    return Math.abs(dx * cs - dz * sn) < (car ? 2.2 : 1.8) && Math.abs(dx * sn + dz * cs) < (car ? 2.7 : 1.8);
+    const d = this.drive; if (!d || this.state !== 'foot') return false; const sn = Math.sin(d.yaw), cs = Math.cos(d.yaw), dx = x - d.x, dz = z - d.z, b = this.half(this.id!), car = d.spec.kind === 'car';
+    return Math.abs(dx * cs - dz * sn) < (car ? b.x + 1.25 : 1.8) && Math.abs(dx * sn + dz * cs) < (car ? b.z + 0.45 : 1.8);
   }
   get busy() { return this.state !== 'foot'; }
   get riding() { return this.state === 'ride'; }
