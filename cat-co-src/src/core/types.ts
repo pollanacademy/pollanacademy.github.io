@@ -124,6 +124,8 @@ export interface GameState {
   /** 0..1, already scaled so 1 means finished. */
   progress: Record<AreaId, number>;
   cleared: Record<AreaId, boolean>;
+  /** How many times each area has been grown back. Makes its grass worth more. */
+  rounds: Record<AreaId, number>;
   /** Area the player stands in, or null in the yard. */
   here: AreaId | null;
   tool: ToolId;
@@ -132,7 +134,7 @@ export interface GameState {
 export type Prompt =
   | { kind: 'sell' } | { kind: 'shop' }
   | { kind: 'gate'; area: AreaId; price: number; canAfford: boolean }
-  | { kind: 'regrow'; area: AreaId } | null;
+  | { kind: 'regrow'; area: AreaId; /** value after regrowing, against now, e.g. 1.35 */ gain: number } | null;
 
 /** What the interface may ask of the game. Implemented in src/core/game.ts. */
 export interface GameApi {

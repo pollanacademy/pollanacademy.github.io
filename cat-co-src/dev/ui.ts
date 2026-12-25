@@ -44,14 +44,14 @@ const fresh = (): GameState => ({
   levels: { speed: lv[0], width: lv[1], storage: lv[2], efficiency: lv[3] },
   unlocked: rec(id => id === 'garden' || list('open').includes(id)), cleared: rec(id => list('cleared').includes(id)),
   progress: rec(id => list('cleared').includes(id) ? 0.97 : id === here ? Number(q.get('p') ?? 0) : list('open').includes(id) ? 0.35 : 0),
-  here, tool: toolForWidth(lv[1]), totalEarned: Number(q.get('earned') ?? 0), totalCut: Number(q.get('cut') ?? 0),
+  rounds: rec(() => 0), here, tool: toolForWidth(lv[1]), totalEarned: Number(q.get('earned') ?? 0), totalCut: Number(q.get('cut') ?? 0),
 });
 let state = fresh();
 const settings: Settings = { quality: 'auto', volume: 0.8, music: 0.5, sensitivity: 1, autoCut: q.has('auto'), invertY: false, lang: 'vi', fov: 70 };
 const area = (q.get('area') ?? 'orchard') as AreaId;
 const gate = (): Prompt => ({ kind: 'gate', area, price: AREA_BY_ID[area].price, canAfford: state.money >= AREA_BY_ID[area].price });
 let kind = q.get('prompt');
-const prompt = (): Prompt => kind === 'gate' ? gate() : kind === 'regrow' ? { kind, area: 'garden' } : kind === 'sell' || kind === 'shop' ? { kind } : null;
+const prompt = (): Prompt => kind === 'gate' ? gate() : kind === 'regrow' ? { kind, area: 'garden', gain: 1.35 } : kind === 'sell' || kind === 'shop' ? { kind } : null;
 
 const input = new Input(canvas, document.getElementById('touch')!);
 input.setAutoCut(settings.autoCut);

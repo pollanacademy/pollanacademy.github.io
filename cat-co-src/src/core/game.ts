@@ -211,7 +211,7 @@ export class Game implements GameApi {
       this.ctx.mask.allowed[AREAS.findIndex(a => a.id === p.area)] = true;
       audio.play('gate'); fx.burst('unlock', g.x, heightAt(g.x, g.z) + 1, g.z);
       this.ui.unlockedArea(p.area);
-    } else { this.ctx.mask.regrow(p.area, 7); audio.play('clear', 0.4); }
+    } else if (eco.regrow(s, p.area)) { this.ctx.mask.regrow(p.area, 7); audio.play('clear', 0.4); }
     this.save();
   }
 
@@ -221,7 +221,7 @@ export class Game implements GameApi {
     if (near(STATIONS.sell.at, STATIONS.sell.radius)) return { kind: 'sell' };
     if (near(STATIONS.shop.at, STATIONS.shop.radius)) return { kind: 'shop' };
     for (const a of AREAS) if (a.gate && !s.unlocked[a.id] && inRect(YARD, x, z) && near(a.gate, 2.6)) return { kind: 'gate', area: a.id, price: a.price, canAfford: s.money >= a.price };
-    if (s.here && s.progress[s.here] >= 1 && this.idle > 1.2 && !this.ctx.mask.isRegrowing(s.here)) return { kind: 'regrow', area: s.here };
+    if (s.here && s.progress[s.here] >= 1 && this.idle > 1.2 && !this.ctx.mask.isRegrowing(s.here)) return { kind: 'regrow', area: s.here, gain: eco.regrowGain(s, s.here) };
     return null;
   }
 
@@ -263,7 +263,7 @@ export class Game implements GameApi {
     if ((this.progIn -= dt) <= 0) {
       this.progIn = 0.25;
       for (const a of AREAS) s.progress[a.id] = Math.min(1, ctx.mask.progress(a.id) / CLEAR_AT);
-      if (s.here && s.progress[s.here] >= 1 && !s.cleared[s.here]) this.clear(s.here);
+      if (s.here && s.progress[s.here] >= 1 && !s.cleared[s.here] && !ctx.mask.isRegrowing(s.here)) this.clear(s.here);
     }
     this.prompt = this.findPrompt();
     if (i.interact) this.interact();

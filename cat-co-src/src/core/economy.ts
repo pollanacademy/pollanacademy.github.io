@@ -1,4 +1,4 @@
-import { CLEAR_BONUS, MAX_LEVEL, PRICES, STATS, UPGRADE_IDS, toolForWidth, type UpgradeId } from './config.ts';
+import { CLEAR_BONUS, MAX_LEVEL, PRICES, LUSH_MAX, STATS, UPGRADE_IDS, lushValue, toolForWidth, type UpgradeId } from './config.ts';
 import { AREAS, AREA_BY_ID, type AreaId } from './layout.ts';
 import type { GameState } from './types.ts';
 
@@ -7,7 +7,7 @@ export function newState(): GameState {
   return {
     money: 0, bag: 0, bagValue: 0, capacity: STATS.storage[0],
     levels: { speed: 0, width: 0, storage: 0, efficiency: 0 },
-    unlocked: { ...per(false), garden: true }, progress: per(0), cleared: per(false),
+    unlocked: { ...per(false), garden: true }, progress: per(0), cleared: per(false), rounds: per(0),
     here: null, tool: 'trimmer', totalEarned: 0, totalCut: 0,
   };
 }
@@ -25,7 +25,7 @@ export function collect(s: GameState, byArea: Partial<Record<AreaId, number>>) {
   for (const id in byArea) {
     const u = byArea[id as AreaId]!;
     s.bag += u; s.totalCut += u;
-    s.bagValue += u * AREA_BY_ID[id as AreaId].value * mult;
+    s.bagValue += u * AREA_BY_ID[id as AreaId].value * mult * lushValue(s.rounds[id as AreaId]);
   }
   if (isFull(s)) { s.bag = s.capacity; s.bagValue = Math.round(s.bagValue); }
 }
@@ -52,9 +52,18 @@ export function unlock(s: GameState, id: AreaId): boolean {
 export function clearBonus(s: GameState, id: AreaId): number {
   if (s.cleared[id]) return 0;
   s.cleared[id] = true;
-  s.money += CLEAR_BONUS[id]; s.totalEarned += CLEAR_BONUS[id];
-  return CLEAR_BONUS[id];
+  const b = Math.round(CLEAR_BONUS[id] * lushValue(s.rounds[id]));
+  s.money += b; s.totalEarned += b;
+  return b;
 }
+
+/** A finished area may grow back. The next clearing pays its bonus again. */
+export function regrow(s: GameState, id: AreaId): boolean {
+  if (!s.cleared[id]) return false;
+  s.cleared[id] = false; s.rounds[id] = Math.min(LUSH_MAX, s.rounds[id] + 1); s.progress[id] = 0;
+  return true;
+}
+export const regrowGain = (s: GameState, id: AreaId) => lushValue(s.rounds[id] + 1) / lushValue(s.rounds[id]);
 
 export interface SaveData { v: 1; s: GameState; mask: string; pos: [number, number, number] }
 const num = (v: unknown, d: number, lo: number, hi: number) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
@@ -69,7 +78,7 @@ export function parseSave(raw: string | null): SaveData | null {
     for (const id of UPGRADE_IDS) s.levels[id] = Math.floor(num(d.s.levels?.[id], 0, 0, MAX_LEVEL));
     refresh(s);
     s.bag = num(d.s.bag, 0, 0, s.capacity); s.bagValue = num(d.s.bagValue, 0, 0, 1e9);
-    for (const a of AREAS) { s.unlocked[a.id] = a.price === 0 || d.s.unlocked?.[a.id] === true; s.cleared[a.id] = d.s.cleared?.[a.id] === true; }
+    for (const a of AREAS) { s.unlocked[a.id] = a.price === 0 || d.s.unlocked?.[a.id] === true; s.cleared[a.id] = d.s.cleared?.[a.id] === true; s.rounds[a.id] = Math.floor(num(d.s.rounds?.[a.id], 0, 0, LUSH_MAX)); }
     s.totalEarned = num(d.s.totalEarned, 0, 0, 1e12); s.totalCut = num(d.s.totalCut, 0, 0, 1e12);
     const p = Array.isArray(d.pos) ? d.pos : [];
     return { v: 1, s, mask: d.mask, pos: [num(p[0], NaN, -46, 42), num(p[1], NaN, -10, 56), num(p[2], 0, -1e4, 1e4)] };

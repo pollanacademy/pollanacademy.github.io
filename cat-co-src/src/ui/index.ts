@@ -15,6 +15,9 @@ interface Banner { kind: 'unlock' | 'clear' | 'full' | 'info'; title: string; su
 const HINT_KEY = 'catco-hints';
 const QUALITIES: Settings['quality'][] = ['auto', 'low', 'medium', 'high', 'ultra'];
 
+/** The Pollan home page. The one-file copy lives elsewhere, so it needs the full address. */
+const HOME: string = import.meta.env.VITE_HOME ?? '../';
+
 export class Ui implements UiModule {
   private cur: UiScreen = 'loading';
   private from: 'title' | 'pause' = 'title';
@@ -141,7 +144,7 @@ export class Ui implements UiModule {
         h('div', { class: 'title-links' },
           h('button', { class: 'link', type: 'button', id: 'title-settings', onclick: () => this.openSettings('title') }, t.settings),
           this.langSwitch('title'),
-          h('a', { class: 'link', href: '../' }, svg(ICON.back), t.site))));
+          h('a', { class: 'link', href: HOME }, svg(ICON.back), t.site))));
   }
   private langSwitch(where: string): HTMLElement {
     const b = (l: Lang, name: string) => h('button', { type: 'button', id: `lang-${where}-${l}`, lang: l, 'aria-pressed': String(this.lang === l), onclick: () => this.setLang(l) }, name);
@@ -159,7 +162,7 @@ export class Ui implements UiModule {
       h('div', { class: 'pause-body' },
         h('button', { class: 'btn', type: 'button', 'data-first': true, onclick: () => this.api.resume() }, t.resume),
         h('button', { class: 'btn quiet', type: 'button', onclick: () => this.openSettings('pause') }, t.settings),
-        h('a', { class: 'btn quiet', href: '../' }, t.site),
+        h('a', { class: 'btn quiet', href: HOME }, t.site),
         h('p', { class: 'fine' }, t.pauseNote)));
   }
   private shopScreen(): HTMLElement {
@@ -378,7 +381,7 @@ export class Ui implements UiModule {
       off = !p.canAfford; price = p.price;
       title = t.gate(t.areas[p.area]);
       sub = p.canAfford ? t.gateYes : t.missing(num(lang, Math.max(1, Math.ceil(p.price - s.money))));
-    } else { title = t.regrow(t.areas[p.area]); sub = t.regrowSub; }
+    } else { title = t.regrow(t.areas[p.area]); sub = p.gain > 1.005 ? t.regrowMore(String(Math.round((p.gain - 1) * 100))) : t.regrowSub; }
     el.pTitle.textContent = title;
     el.pSub.textContent = sub;
     el.prompt.classList.toggle('off', off);
@@ -476,7 +479,7 @@ export class Ui implements UiModule {
     document.exitPointerLock?.();
     const box = h('div', { class: 'fatal-in', role: 'alert' }, h('h1', {}, gl ? t.fatalGl : t.fatal),
       h('ul', {}, ...(gl ? t.fatalGlTips : t.fatalTips).map(x => h('li', {}, x))),
-      h('div', { class: 'fatal-row' }, h('button', { class: 'btn', type: 'button', onclick: () => location.reload() }, t.reload), h('a', { class: 'link', href: '../' }, svg(ICON.back), t.site)),
+      h('div', { class: 'fatal-row' }, h('button', { class: 'btn', type: 'button', onclick: () => location.reload() }, t.reload), h('a', { class: 'link', href: HOME }, svg(ICON.back), t.site)),
       h('details', {}, h('summary', {}, t.detail), h('code', {}, message)));
     this.root.replaceChildren(h('section', { class: 'screen fatal' }, box));
     box.querySelector('button')!.focus();

@@ -7,7 +7,7 @@ import * as eco from '../src/core/economy.ts';
 import { AREAS, STATIONS, WORLD, areaAt } from '../src/core/layout.ts';
 import { Player } from '../src/core/player.ts';
 
-const m = new CutMask(), s = eco.newState(), col = new Collision(SOLID), pl = new Player(col), DT = 1 / 20;
+const m = new CutMask(), s = eco.newState(), col = new Collision(SOLID), pl = new Player(col), DT = 1 / 15;
 AREAS.forEach((a, i) => (m.allowed[i] = a.price === 0));
 const G = 0.5, W = Math.round((WORLD.x1 - WORLD.x0) / G), H = Math.round((WORLD.z1 - WORLD.z0) / G);
 let free = new Uint8Array(W * H);
@@ -18,6 +18,7 @@ remap();
 const dist = new Int32Array(W * H);
 function flood(from: number) {
   dist.fill(-1); dist[from] = 0; const q = [from];
+  if (!free[from]) for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const n = from + j * W + i; if (free[n] && dist[n] < 0) { dist[n] = 1; q.push(n); } }
   for (let h = 0; h < q.length; h++) { const k = q[h]; for (const d of [1, -1, W, -W]) { const n = k + d; if (n >= 0 && n < W * H && free[n] && dist[n] < 0) { dist[n] = dist[k] + 1; q.push(n); } } }
 }
 let t = 0, trips = 0;
@@ -63,9 +64,16 @@ function nextTarget() {
 }
 const next = () => AREAS.find(a => !s.unlocked[a.id]);
 let retry = 0;
-while (t < 2 * 3600) {
-  for (const a of AREAS) if (m.progress(a.id) >= CLEAR_AT && !s.cleared[a.id]) { eco.clearBonus(s, a.id); log(`CLEARED ${a.id}`); }
-  if (AREAS.every(a => s.cleared[a.id])) break;
+let told = false;
+const once = new Set<string>();
+while (t < 6 * 3600) {
+  for (const a of AREAS) if (m.progress(a.id) >= CLEAR_AT && !s.cleared[a.id]) { eco.clearBonus(s, a.id); once.add(a.id); log(`CLEARED ${a.id} (time ${s.rounds[a.id] + 1})`); }
+  if (once.size === 4 && UPGRADE_IDS.every(i => eco.priceOf(s, i) === null)) break;
+  if (AREAS.every(a => !s.unlocked[a.id] || s.cleared[a.id]) && s.bag < 0.5) { // everything open is finished: grow the best one back
+    const a = [...AREAS].filter(a => s.unlocked[a.id]).sort((a, b) => b.value * (1 + s.rounds[b.id] * 0) - a.value)[0];
+    eco.regrow(s, a.id); m.regrow(a.id, 0.1); for (let i = 0; i < 40; i++) m.tick(0.06); t += 9; bad.clear(); retry = 0;
+  }
+  if (once.size === 4 && !told) { told = true; log('ALL FOUR AREAS FINISHED'); }
   let k = eco.isFull(s) ? -1 : nextTarget();
   if (k < 0 && !eco.isFull(s) && retry++ < 400) { bad.clear(); k = nextTarget(); }
   if (k >= 0) { bad.set(k, (bad.get(k) ?? 0) + 1); go(cx(k), cz(k), true, 0.35, 8, () => m.heightFrac(cx(k), cz(k)) < 0.15); if (!eco.isFull(s)) continue; }

@@ -41,8 +41,8 @@ export class Player {
     if (len > 1) { mx /= len; my /= len; }
     const shape = TOOL_SHAPE[s.tool];
     let max: number = cutting ? shape.walk : PLAYER.walk * (sprint ? 1.55 : 1);
-    // thick grass holds the machine back until its engine is upgraded
-    if (cutting) max *= 1 - 0.5 * load * (1 - s.levels.speed / (STATS.speed.length + 1));
+    // Walk no faster than the blade can clear what is under it, so thick grass resists and nothing is left ragged.
+    if (cutting && load > 0.02) max = Math.min(max, Math.max(0.75, (shape.depth * STATS.speed[s.levels.speed]) / load));
     const sn = Math.sin(this.yaw), cs = Math.cos(this.yaw);
     const back = my < 0 ? 0.75 : 1;
     const tx = (mx * cs - my * back * sn) * max, tz = (-mx * sn - my * back * cs) * max;

@@ -25,9 +25,9 @@ export const WORLD: Rect = { x0: -46, z0: -20, x1: 42, z1: 56 };
 
 export const AREAS: AreaDef[] = [
   { id: 'garden', rect: { x0: -12, z0: -10, x1: 12, z1: 10 }, price: 0, value: 1, height: 0.62 },
-  { id: 'orchard', rect: { x0: 12, z0: -10, x1: 42, z1: 20 }, price: 700, value: 1.8, height: 0.72, gate: { x: 12, z: 13, axis: 'z', width: 3.2 } },
-  { id: 'pond', rect: { x0: -46, z0: -10, x1: -12, z1: 20 }, price: 2800, value: 3.2, height: 0.85, gate: { x: -12, z: 13, axis: 'z', width: 3.2 } },
-  { id: 'estate', rect: { x0: -28, z0: 20, x1: 28, z1: 56 }, price: 9000, value: 4.5, height: 1.0, gate: { x: 0, z: 20, axis: 'x', width: 3.6 } },
+  { id: 'orchard', rect: { x0: 12, z0: -10, x1: 42, z1: 20 }, price: 680, value: 1.8, height: 0.72, gate: { x: 12, z: 13, axis: 'z', width: 3.2 } },
+  { id: 'pond', rect: { x0: -46, z0: -10, x1: -12, z1: 20 }, price: 6100, value: 3.2, height: 0.85, gate: { x: -12, z: 13, axis: 'z', width: 3.2 } },
+  { id: 'estate', rect: { x0: -28, z0: 20, x1: 28, z1: 56 }, price: 79000, value: 4.5, height: 1.0, gate: { x: 0, z: 20, axis: 'x', width: 3.6 } },
 ];
 export const AREA_BY_ID = Object.fromEntries(AREAS.map(a => [a.id, a])) as Record<AreaId, AreaDef>;
 
