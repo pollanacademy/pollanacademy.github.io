@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Collision } from '../src/core/collide.ts';
-import { byRoad, Fares, LEVELS, levelOf, STOPS } from '../src/core/fares.ts';
+import { byRoad, Fares, STOPS } from '../src/core/fares.ts';
 import { floorAt } from '../src/core/ground.ts';
 import { newTown } from '../src/core/jobs.ts';
+import { HIGHEST, JOBS, jobLevel, levelFor, needFor, playerLevel, TOP } from '../src/core/levels.ts';
 import { KERB, ROADS, townColliders } from '../src/core/town.ts';
 import { newState, parseSave } from '../src/core/economy.ts';
 
@@ -25,7 +26,7 @@ test('a hundred rides: called, picked up, brought there, paid and rated', () => 
     const v = f.goal; go(); assert.equal(f.goal, v); f.tick(0.1, b); assert.equal(f.phase, 'boards'); assert.ok(f.hold); f.seated(); assert.equal(f.phase, 'rides');
     go(); assert.equal(f.tick(0.1, b), 'off'); const p = f.paid!; coins += p.pay; assert.ok(p.pay >= g.pay && p.pay <= g.pay + g.tip && p.stars >= 1 && p.stars <= 5); f.gone(); assert.equal(f.phase, 'none');
   }
-  assert.equal(s.fares, 100); assert.equal(levelOf(100), 7); assert.ok(coins / sec > 0.8 && coins / sec < 4, `${(coins / sec).toFixed(2)} coins a second`); console.log(`taxi: ${Math.round(coins / 100)} coins a ride, ${Math.round((coins / sec) * 60)} a minute`);
+  assert.equal(s.fares, 100); assert.equal(jobLevel(s, 'taxi'), 11); assert.ok(coins / sec > 0.8 && coins / sec < 4, `${(coins / sec).toFixed(2)} coins a second`); console.log(`taxi: ${Math.round(coins / 100)} coins a ride, ${Math.round((coins / sec) * 60)} a minute`);
 });
 
 test('a rough or slow ride earns less, and getting off loses the fare', () => {
@@ -33,10 +34,14 @@ test('a rough or slow ride earns less, and getting off loses the fare', () => {
   till('calls'); Object.assign(b, kerbside(f.goal!), { v: 0 }); f.tick(0.1, b); f.seated(); const full = f.tipNow; b.hit = 6; f.tick(0.1, b); b.hit = 0; assert.ok(f.tipNow < full * 0.85); f.fare!.left = 0; assert.equal(f.tipNow, 0);
   assert.equal(f.tick(0.1, null), 'lost'); assert.equal(f.phase, 'none'); assert.equal(f.save.fares, 0); assert.equal(f.drop(), false);
   till('calls'); for (let i = 0; i < 300; i++) assert.notEqual(f.tick(0.1, null), 'lost'); assert.equal(f.phase, 'none'); // somebody who only waited gives up quietly
-  assert.equal(levelOf(0), 1); assert.equal(levelOf(1e6), LEVELS.length);
 });
 
 test('rides and stars are kept, and nonsense in a save is not believed', () => {
   const back = (town: object) => parseSave(JSON.stringify({ v: 1, mask: '', pos: [0, 0, 0], ...JSON.parse(JSON.stringify({ s: { ...newState(), town: { ...newTown(), ...town } } })) }))?.s.town;
   const t = back({ fares: 12, happy: 51 }); if (t) { assert.equal(t.fares, 12); assert.equal(t.happy, 51); assert.equal(back({ fares: 2, happy: 900 })!.happy, 10); assert.equal(back({ fares: -4 })!.fares, 0); } else assert.fail('the save was not read');
+});
+
+test('levels: one step at a time, to fifty in each job', () => {
+  for (const j of JOBS) { assert.equal(levelFor(j, 0), 1); assert.equal(levelFor(j, 1e9), TOP); for (let n = 2; n <= TOP; n++) { assert.equal(levelFor(j, needFor(j, n)), n, `${j} ${n}`); assert.equal(levelFor(j, needFor(j, n) - 1), n - 1, `${j} below ${n}`); } }
+  const s = newTown(); assert.equal(playerLevel(s), 1); s.runs = s.fares = 1e6; s.fish = { crab: 1e6 }; assert.equal(playerLevel(s), HIGHEST); assert.equal(HIGHEST, 148);
 });

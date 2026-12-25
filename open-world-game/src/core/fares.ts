@@ -1,5 +1,6 @@
 /** Motorbike taxi: somebody calls from the pavement, gets on behind, and is taken across town. Rules only, no drawing. */
 import type { TownSave } from './jobs.ts';
+import { bonus, jobLevel } from './levels.ts';
 import { BUILDINGS } from './town.ts';
 
 /** Where people wait and get off: on the pavement, an arm's length from the kerb. `yaw` faces the road. */
@@ -21,10 +22,6 @@ function ring(x: number, z: number) {
 }
 /** Metres to ride from one place to another, the shorter way round the ring. */
 export function byRoad(a: { x: number; z: number }, b: { x: number; z: number }) { const d = Math.abs(ring(a.x, a.z) - ring(b.x, b.z)); return Math.min(d, AROUND - d); }
-
-/** Rides needed for each step up. Every step adds 6 % to the pay. */
-export const LEVELS = [0, 3, 8, 16, 30, 50, 80, 120, 180, 260, 400, 600] as const;
-export const levelOf = (rides: number) => { let n = 0; while (n + 1 < LEVELS.length && rides >= LEVELS[n + 1]) n++; return n + 1; };
 
 export interface Bike { x: number; z: number; v: number; /** hardest knock this step, m/s */ hit: number }
 export interface Fare { from: number; to: number; /** picks the clothes */ who: number; pay: number; tip: number; par: number; left: number; /** 1 a smooth ride, down to 0 */ calm: number }
@@ -49,8 +46,8 @@ export class Fares {
     const pick = (ok: (s: Stop) => boolean) => { const all = STOPS.map((_, i) => i).filter(i => i !== this.last && ok(STOPS[i])); return all.length ? all[Math.min(all.length - 1, Math.floor(this.rnd() * all.length))] : -1; };
     const from = pick(s => { const d = byRoad(b, s); return d > 24 && d < 80 && Math.hypot(s.x - b.x, s.z - b.z) > 22; }); if (from < 0) return;
     // the first rides are short, later ones may go right across town
-    const lv = levelOf(this.save.fares), far = 90 + lv * 22, to = pick(s => { const d = byRoad(STOPS[from], s); return d > 55 && d < far; }); if (to < 0) return;
-    const m = byRoad(STOPS[from], STOPS[to]), pay = Math.round((14 + m * 0.36) * (1 + 0.06 * (lv - 1))), par = Math.round(12 + m / 4.2);
+    const lv = jobLevel(this.save, 'taxi'), far = 90 + lv * 8, to = pick(s => { const d = byRoad(STOPS[from], s); return d > 55 && d < far; }); if (to < 0) return;
+    const m = byRoad(STOPS[from], STOPS[to]), pay = Math.round((14 + m * 0.36) * bonus(lv)), par = Math.round(12 + m / 4.2);
     this.fare = { from, to, who: 40 + Math.floor(this.rnd() * 16), pay, tip: Math.round(pay * 0.5), par, left: par, calm: 1 }; this.phase = 'calls'; this.away = 0;
   }
   private stop(rest = REST) { this.phase = 'none'; this.fare = null; this.rest = rest; }
@@ -71,8 +68,8 @@ export class Fares {
     return null;
   }
   private pay(f: Fare): FareEvent {
-    const tip = this.tipNow, was = levelOf(this.save.fares), stars = Math.max(1, Math.min(5, Math.round(1 + 2 * Math.min(1, (f.left / f.par) * 2) + 2 * f.calm)));
-    this.save.fares++; this.save.happy += stars; const level = levelOf(this.save.fares); this.paid = { to: f.to, pay: f.pay + tip, tip, stars, level, up: level > was }; this.last = f.to; return 'off';
+    const tip = this.tipNow, was = jobLevel(this.save, 'taxi'), stars = Math.max(1, Math.min(5, Math.round(1 + 2 * Math.min(1, (f.left / f.par) * 2) + 2 * f.calm)));
+    this.save.fares++; this.save.happy += stars; const level = jobLevel(this.save, 'taxi'); this.paid = { to: f.to, pay: f.pay + tip, tip, stars, level, up: level > was }; this.last = f.to; return 'off';
   }
   /** Drawing says: seated behind the rider now. */
   seated() { if (this.phase === 'boards') this.phase = 'rides'; }

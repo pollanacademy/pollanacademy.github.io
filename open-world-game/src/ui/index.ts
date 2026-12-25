@@ -1,4 +1,5 @@
 import type { Paid } from '../core/fares.ts';
+import type { Job } from '../core/levels.ts';
 import type { Emote } from '../people/types.ts';
 import { FISH, STARS, type Catch } from '../core/jobs.ts';
 import { BUILDINGS } from '../core/town.ts';
@@ -14,15 +15,16 @@ import { ICON, SACK } from './icons.ts';
 import { Loading } from './loading/index.ts';
 import { WAVE } from './loading/wave.ts';
 import { Closet } from './closet.ts';
+import { Decorate } from './decor.ts';
 import { kmh, Lot } from './lot.ts';
 import { Shop } from './shop.ts';
 import { STRINGS, num, saveSiteLang, siteLang } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
 
-type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet';
+type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor';
 const EMOTES: Emote[] = ['wave', 'bow', 'cheer', 'dance', 'think', 'phone'];
 /** A panel at the side with something live beside it. */
-const isLot = (s: UiScreen): s is 'dealer' | 'garage' | 'closet' => s === 'dealer' || s === 'garage' || s === 'closet';
+const isLot = (s: UiScreen): s is 'dealer' | 'garage' | 'closet' | 'decor' => s === 'dealer' || s === 'garage' || s === 'closet' || s === 'decor';
 type HintId = 'move' | 'look' | 'cut' | 'sprint' | 'jump' | 'view' | 'stop' | 'emote' | 'closet';
 interface Banner { kind: 'unlock' | 'clear' | 'full' | 'info' | 'catch'; title: string; sub: string; coins?: number }
 const HINT_KEY = 'bennang-hints';
@@ -37,7 +39,7 @@ export class Ui implements UiModule {
   private t!: Strings;
   private lang!: Lang;
   private shop!: Shop;
-  private lots!: Record<'dealer' | 'garage' | 'closet', Lot | Closet>;
+  private lots!: { dealer: Lot; garage: Lot; closet: Closet; decor: Decorate };
   private el!: ReturnType<Ui['hud']>;
   private modals = {} as Record<Modal, HTMLElement>;
   private last = new Map<string, unknown>();
@@ -81,9 +83,9 @@ export class Ui implements UiModule {
     this.last.clear();
     this.moneyShown = -1;
     this.shop = new Shop(this.api, this.t, this.lang);
-    this.lots = { dealer: new Lot(this.api, this.t, this.lang, 'dealer'), garage: new Lot(this.api, this.t, this.lang, 'garage'), closet: new Closet(this.api, this.t, this.lang) };
+    this.lots = { dealer: new Lot(this.api, this.t, this.lang, 'dealer'), garage: new Lot(this.api, this.t, this.lang, 'garage'), closet: new Closet(this.api, this.t, this.lang), decor: new Decorate(this.api, this.t, this.lang) };
     this.el = this.hud();
-    this.modals = { dealer: this.lots.dealer.el, garage: this.lots.garage.el, closet: this.lots.closet.el, title: this.titleScreen(), pause: this.pauseScreen(), shop: this.shopScreen(), settings: this.settingsScreen() };
+    this.modals = { dealer: this.lots.dealer.el, garage: this.lots.garage.el, closet: this.lots.closet.el, decor: this.lots.decor.el, title: this.titleScreen(), pause: this.pauseScreen(), shop: this.shopScreen(), settings: this.settingsScreen() };
     this.root.replaceChildren(this.el.hud, ...Object.values(this.modals), this.el.banner, this.el.live);
     this.paintBanner();
   }
@@ -249,7 +251,7 @@ export class Ui implements UiModule {
     if (was === 'loading' && screen !== 'loading') { this.modals.title.hidden = false; this.loading.leave(this.modals.title); }
     if (screen === 'settings') { if (was === 'title' || was === 'pause') this.from = was; this.swap('settings', this.settingsScreen()); }
     if (screen === 'shop') { this.shop.refresh(); this.paintPurse(); }
-    if (isLot(was) && was !== screen) { if (was === 'closet') this.api.showLook(null, 0); else this.api.showVehicle(null); }
+    if (isLot(was) && was !== screen) { if (was === 'closet') this.api.showLook(null, 0); else if (was === 'decor') this.lots.decor.close(); else this.api.showVehicle(null); }
     if (screen !== 'play') this.tray(false);
     for (const [k, m] of Object.entries(this.modals)) m.hidden = k !== screen;
     const hud = this.el.hud;
@@ -408,7 +410,7 @@ export class Ui implements UiModule {
     if (this.changed('todo', !!v)) el.todo.hidden = !v;
     if (!v) return;
     if (this.changed('todoH', v.fare ? 1000 + v.fare.to : v.carry?.to ?? -1)) { el.todoHead.textContent = v.fare ? t.taxi.to(this.house(v.fare.to)) : v.carry ? t.deliverTo(this.house(v.carry.to)) : t.todo; replay(el.todo, 'swap'); }
-    const w = v.fare ?? v.carry, sub = w ? t.payTip(num(lang, w.pay), num(lang, w.tip)) : '';
+    const w = v.fare ?? v.carry, sub = w ? t.payTip(num(lang, w.pay), num(lang, w.tip)) : t.levels.you(v.level);
     if (this.changed('todoS', sub)) { el.todoSub.textContent = sub; el.todoSub.hidden = !sub; }
     el.todoRows.forEach((r, i) => {
       const w = v.rows[i], id = w?.id ?? '', near = !!w && (w.id !== 'stars' || w.dist < 25);
@@ -451,8 +453,8 @@ export class Ui implements UiModule {
     else if (p.kind === 'dealer') { title = t.openDealer; sub = t.openDealerSub; } else if (p.kind === 'garage') { title = t.openGarage; sub = t.openGarageSub; }
     else if (p.kind === 'shop') { title = t.openShop; sub = t.openShopSub; }
     else if (p.kind === 'home') { title = p.owned ? t.goHome : t.seeHome; sub = homeOf(p.id)![lang]; if (!p.owned) price = p.price; }
-    else if (p.kind === 'leaveHome') { title = t.leaveHome; sub = t.leaveHomeSub; } else if (p.kind === 'decorate') { title = t.decorate; sub = t.decorateSub; }
-    else if (p.kind === 'buyHome') { off = !p.canAfford; price = p.price; title = p.sure ? t.buyHomeSure : t.buyHome; sub = off ? t.missing(num(lang, Math.max(1, Math.ceil(p.price - s.money)))) : p.sure ? t.buyHomeSureSub : homeOf(p.id)![lang]; }
+    else if (p.kind === 'leaveHome') { title = t.leaveHome; sub = t.leaveHomeSub; } else if (p.kind === 'closet') { title = t.closet.title; sub = t.closetSub; } else if (p.kind === 'decorate') { title = t.decorate; sub = t.decorateSub; }
+    else if (p.kind === 'buyHome') { off = !p.canAfford; price = p.price; title = p.sure ? t.buyHomeSure : t.buyHome; sub = p.need ? t.levels.need(p.need, p.level) : off ? t.missing(num(lang, Math.max(1, Math.ceil(p.price - s.money)))) : p.sure ? t.buyHomeSureSub : homeOf(p.id)![lang]; }
     else if (p.kind === 'gate') {
       off = !p.canAfford; price = p.price;
       title = t.gate(t.areas[p.area]);
@@ -542,9 +544,11 @@ export class Ui implements UiModule {
   /** Town news replaces older town news at once: nobody wants a queue of fish. */
   private news(b: Banner): void { this.banners.length = 0; this.bannerLeft = 0; this.say(b); }
   delivered(to: number, pay: number, tip: number): void { this.gain(pay); this.news({ kind: 'catch', title: this.t.delivered(this.house(to)), sub: tip ? this.t.deliveredTip : this.t.deliveredSub, coins: pay }); }
+  /** After the news of the job itself. */
+  levelUp(job: Job, to: number, level: number): void { const x = this.t.levels; this.say({ kind: 'unlock', title: x.up(x.jobs[job], to), sub: x.sub(level) }); }
   taxi(e: 'calls' | 'lost' | (Paid & { by: number })): void {
     const x = this.t.taxi; if (typeof e === 'string') return this.news({ kind: 'info', title: x[e], sub: x[e === 'calls' ? 'callsSub' : 'lostSub'] }); this.gain(e.pay);
-    this.news({ kind: 'catch', title: x.off(this.house(e.by)), sub: `${'★'.repeat(e.stars)}${'☆'.repeat(5 - e.stars)}  ${e.up ? x.up(e.level) : x.level(e.level)}`, coins: e.pay });
+    this.news({ kind: 'catch', title: x.off(this.house(e.by)), sub: `${'★'.repeat(e.stars)}${'☆'.repeat(5 - e.stars)}  ${x.level(e.level)}`, coins: e.pay });
   }
   caught(c: Catch): void {
     const { t, lang } = this, seen = Object.keys(this.api.state.town.fish).length; this.gain(c.pay);

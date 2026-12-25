@@ -13,6 +13,7 @@ import { Human } from './people/human.ts';
 import { Life } from './life/index.ts';
 import { Homes } from './home/index.ts';
 import { homeColliders } from './home/home.ts';
+import { parkedColliders } from './life/parking.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 const canvas = $('view') as HTMLCanvasElement;
@@ -24,7 +25,7 @@ try {
   const c = game.ctx, world = new World(c);
   await game.start(
     { world, env: new Environment(c), grass: new Grass(c), tools: new Tools(c), fx: new Fx(c), audio: new GameAudio(), input: new Input(canvas, $('touch')), human: (d, look) => new Human(look, d), life: (ctx, col) => new Life(ctx, col), home: h => new Homes(h, world) },
-    ui, [...COLLIDERS, ...BUSH_COLLIDERS.map(b => ({ t: 'c' as const, ...b })), ...townColliders(), ...homeColliders()],
+    ui, [...COLLIDERS, ...BUSH_COLLIDERS.map(b => ({ t: 'c' as const, ...b })), ...townColliders(), ...homeColliders(), ...parkedColliders()],
   );
   if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __game: game });
 } catch (e) {

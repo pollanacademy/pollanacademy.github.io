@@ -1,5 +1,7 @@
 /** Homes that can be bought, and the furniture in them. Pure rules, no graphics. */
 import type { Collider } from '../core/collide.ts';
+import { playerLevel } from '../core/levels.ts';
+import type { TownSave } from '../core/jobs.ts';
 import { ARCADE, BUILDINGS, INDOORS } from '../core/town.ts';
 
 /**
@@ -11,7 +13,7 @@ export interface Opening { wall: Wall; a: number; y: number; w: number; h: numbe
 export interface Rect { x: number; z: number; w: number; d: number; yaw: number }
 export interface Look { wall: number; dado: number; line: number; tile: number; border: number; wood: number; paint: number }
 export interface Home {
-  id: string; vi: string; en: string; price: number; building: string;
+  id: string; vi: string; en: string; price: number; /** player's level it takes */ need: number; building: string;
   w: number; d: number; h: number; /** height of the floor above the pavement outside */ floor: number;
   openings: Opening[]; /** built in, cannot be moved: the sink */ fixed: (Rect & { h: number; /** free stretch of the top, along it, 0 in the middle */ top?: [number, number] })[]; look: Look;
 }
@@ -24,16 +26,16 @@ export function onWall(h: Home, wall: Wall, a: number, out = 0) { const q = WALL
 
 /**
  * To add a home: a row here, naming a building of the town. Everything else follows: its street door, its room, what is seen from its windows, its walls and its save.
- * The town pays 123 to 183 coins a minute (see vehicles/garage.ts), so the first home takes 41 to 61 minutes.
+ * This is a game for months (see vehicles/garage.ts): at an hour a day the first home takes about a week, and furnishing it well a few more.
  */
 export const HOMES: readonly Home[] = [
   {
-    id: 'lantern', vi: 'Căn hộ Phố Đèn Lồng', en: 'Lantern Street flat', price: 7500, building: 'homeW1', w: 5.4, d: 6.8, h: 3.15, floor: 3.6,
+    id: 'lantern', vi: 'Căn hộ Phố Đèn Lồng', en: 'Lantern Street flat', price: 60000, need: 8, building: 'homeW1', w: 5.4, d: 6.8, h: 3.15, floor: 3.6,
     openings: [
       { wall: 's', a: 1.32, y: 0.5, w: 1.2, h: 2.0, kind: 'open' }, { wall: 's', a: -1.32, y: 0.5, w: 1.2, h: 2.0, kind: 'louvre' },
       { wall: 'n', a: 1.75, y: 0, w: 0.95, h: 2.15, kind: 'front' }, { wall: 'e', a: -1.95, y: 0, w: 0.8, h: 2.05, kind: 'inner' }, { wall: 'n', a: -1.95, y: 1.62, w: 1.2, h: 0.6, kind: 'vent' },
     ],
-    fixed: [{ x: -1.95, z: -6.51, w: 1.5, d: 0.58, yaw: Math.PI, h: 0.88, top: [0.04, 0.74] }],
+    fixed: [{ x: -1.95, z: -6.51, w: 1.5, d: 0.58, yaw: Math.PI, h: 0.88, top: [0.07, 0.72] }],
     look: { wall: 0xfdf6e6, dado: 0x9cc4b6, line: 0x3f7a62, tile: 0x4a8078, border: 0xb48f74, wood: 0xb98863, paint: 0x4a7f62 },
   },
 ];
@@ -41,8 +43,8 @@ export const homeOf = (id: string): Home | undefined => HOMES.find(h => h.id ===
 export const frontOf = (h: Home) => h.openings.find(o => o.kind === 'front')!;
 /** Middle of the room's south wall in the world. */
 export const roomAt = (h: Home) => ({ x: INDOORS + 100 + HOMES.indexOf(h) * 40, z: 100 });
-/** Where to stand in the street to go in, and how the player stands there after coming out. Under an arcade that is at the back of the covered walk. */
-export function streetDoor(h: Home) { const b = BUILDINGS.find(q => q.id === h.building)!, s = b.face === 's' ? 1 : -1; return { x: b.x, z: b.z + s * (b.style === 'arcade' ? 0.75 - ARCADE : 0.75), r: 1.15, yaw: s > 0 ? Math.PI : 0 }; }
+/** Where to stand in the street to go in, and how the player stands there after coming out. Under an arcade that is at the back of the covered walk, turned a little to look past its pillar. */
+export function streetDoor(h: Home) { const b = BUILDINGS.find(q => q.id === h.building)!, s = b.face === 's' ? 1 : -1; return { x: b.x, z: b.z + s * (b.style === 'arcade' ? 0.75 - ARCADE : 0.75), r: 1.15, yaw: (s > 0 ? Math.PI : 0) - (b.style === 'arcade' ? 0.55 : 0) }; }
 /** Just inside the door, looking into the room. In the room's own measure. */
 export function entry(h: Home) { const f = frontOf(h), p = onWall(h, f.wall, f.a, 0.75); return { ...p, r: 1.05 }; }
 
@@ -53,26 +55,29 @@ export type Kind = (typeof KINDS)[number];
 export interface Piece { id: string; vi: string; en: string; price: number; kind: Kind; w: number; d: number; h: number; on: 'floor' | 'rug' | 'wall' | 'counter'; y?: number; round?: boolean; legs?: boolean; tuck?: boolean }
 const p = (id: string, vi: string, en: string, kind: Kind, price: number, w: number, d: number, h: number, o: Partial<Piece> = {}): Piece => ({ id, vi, en, kind, price, w, d, h, on: 'floor', ...o });
 export const PIECES: readonly Piece[] = [
-  p('bed', 'Giường trải chiếu', 'Bed with a sedge mat', 'living', 1800, 1.66, 2.08, 1.02),
-  p('nightstand', 'Tủ đầu giường', 'Bedside table', 'living', 290, 0.46, 0.4, 0.54),
-  p('wardrobe', 'Tủ quần áo', 'Wardrobe', 'living', 1500, 1.24, 0.58, 2.02),
-  p('sofa', 'Ghế dài gỗ có nệm', 'Wooden sofa', 'living', 2200, 1.88, 0.9, 0.86),
-  p('coffee', 'Bàn trà', 'Tea table', 'living', 380, 0.92, 0.52, 0.4),
-  p('shelf', 'Kệ sách', 'Bookshelf', 'living', 720, 0.92, 0.32, 1.82),
-  p('tv', 'Tivi và kệ', 'TV and stand', 'living', 2400, 1.46, 0.42, 1.12),
-  p('table', 'Bàn ăn', 'Dining table', 'kitchen', 650, 1.24, 0.76, 0.75, { legs: true }),
-  p('chair', 'Ghế gỗ', 'Wooden chair', 'kitchen', 180, 0.44, 0.48, 0.88, { tuck: true }),
-  p('stove', 'Bếp gas', 'Gas stove', 'kitchen', 1200, 0.92, 0.58, 0.96),
-  p('cooker', 'Nồi cơm điện', 'Rice cooker', 'kitchen', 160, 0.36, 0.34, 0.24, { on: 'counter' }),
-  p('fridge', 'Tủ lạnh', 'Fridge', 'kitchen', 2500, 0.62, 0.66, 1.74),
-  p('rug', 'Thảm dệt', 'Woven rug', 'decor', 320, 2.0, 1.4, 0.02, { on: 'rug' }),
-  p('lamp', 'Đèn cây', 'Floor lamp', 'decor', 260, 0.42, 0.42, 1.56, { round: true }),
-  p('fan', 'Quạt đứng', 'Standing fan', 'decor', 340, 0.46, 0.46, 1.22, { round: true }),
-  p('monstera', 'Trầu bà lá xẻ', 'Monstera', 'decor', 240, 0.68, 0.68, 0.95, { round: true }),
-  p('snake', 'Lưỡi hổ', 'Snake plant', 'decor', 120, 0.34, 0.34, 0.86, { round: true }),
-  p('poster', 'Tranh giấy hoa sen', 'Lotus print', 'decor', 60, 0.5, 0.045, 0.7, { on: 'wall', y: 1.62 }),
-  p('altar', 'Bàn thờ treo tường', 'Family altar shelf', 'decor', 480, 0.88, 0.4, 0.66, { on: 'wall', y: 1.86 }),
-  p('lacquer', 'Tranh sơn mài', 'Lacquer painting', 'decor', 450, 1.2, 0.05, 0.62, { on: 'wall', y: 1.72 }),
+  p('bed', 'Giường trải chiếu', 'Sedge-mat bed', 'living', 7200, 1.66, 2.08, 1.02),
+  p('nightstand', 'Tủ đầu giường', 'Bedside table', 'living', 1200, 0.46, 0.4, 0.54),
+  p('wardrobe', 'Tủ quần áo', 'Wardrobe', 'living', 6000, 1.24, 0.58, 2.02),
+  p('sofa', 'Ghế dài gỗ có nệm', 'Wooden sofa', 'living', 8800, 1.88, 0.9, 0.86),
+  p('coffee', 'Bàn trà', 'Tea table', 'living', 1500, 0.92, 0.52, 0.4),
+  p('shelf', 'Kệ sách', 'Bookshelf', 'living', 2900, 0.92, 0.32, 1.82),
+  p('tv', 'Tivi và kệ', 'TV and stand', 'living', 14000, 1.46, 0.42, 1.12),
+  p('table', 'Bàn ăn', 'Dining table', 'kitchen', 2600, 1.24, 0.76, 0.75, { legs: true }),
+  p('chair', 'Ghế gỗ', 'Wooden chair', 'kitchen', 700, 0.44, 0.48, 0.88, { tuck: true }),
+  p('stove', 'Bếp gas', 'Gas stove', 'kitchen', 4800, 0.92, 0.58, 0.96),
+  p('cooker', 'Nồi cơm điện', 'Rice cooker', 'kitchen', 650, 0.36, 0.34, 0.24, { on: 'counter' }),
+  p('fridge', 'Tủ lạnh', 'Fridge', 'kitchen', 10000, 0.62, 0.66, 1.74),
+  p('rug', 'Thảm dệt', 'Woven rug', 'decor', 1300, 2.0, 1.4, 0.02, { on: 'rug' }),
+  p('lamp', 'Đèn cây', 'Floor lamp', 'decor', 1050, 0.42, 0.42, 1.56, { round: true }),
+  p('fan', 'Quạt đứng', 'Standing fan', 'decor', 1400, 0.46, 0.46, 1.22, { round: true }),
+  p('monstera', 'Trầu bà lá xẻ', 'Monstera', 'decor', 950, 0.68, 0.68, 0.95, { round: true }),
+  p('snake', 'Lưỡi hổ', 'Snake plant', 'decor', 480, 0.34, 0.34, 0.86, { round: true }),
+  p('clock', 'Đồng hồ quả lắc', 'Grandfather clock', 'decor', 42000, 0.52, 0.32, 2.08),
+  p('piano', 'Đàn piano', 'Upright piano', 'living', 68000, 1.48, 0.62, 1.22),
+  p('pearl', 'Tủ khảm xà cừ', 'Pearl-inlay cabinet', 'living', 95000, 1.5, 0.44, 0.98),
+  p('poster', 'Tranh giấy hoa sen', 'Lotus print', 'decor', 300, 0.5, 0.045, 0.7, { on: 'wall', y: 1.62 }),
+  p('altar', 'Bàn thờ treo tường', 'Family altar shelf', 'decor', 1900, 0.88, 0.4, 0.66, { on: 'wall', y: 1.86 }),
+  p('lacquer', 'Tranh sơn mài', 'Lacquer painting', 'decor', 1800, 1.2, 0.05, 0.62, { on: 'wall', y: 1.72 }),
 ];
 export const pieceOf = (id: string): Piece | undefined => PIECES.find(q => q.id === id);
 
@@ -80,8 +85,8 @@ export const pieceOf = (id: string): Piece | undefined => PIECES.find(q => q.id 
 export interface Placed { id: string; x: number; z: number; yaw: number; home: string }
 /** `store` counts what is owned but not standing anywhere. */
 export interface HomeState { owned: string[]; store: Record<string, number>; pieces: Placed[] }
-export interface Resident { money: number; home: HomeState }
-export type Deal = 'ok' | 'money' | 'owned' | 'missing' | 'full';
+export interface Resident { money: number; home: HomeState; town: TownSave }
+export type Deal = 'ok' | 'level' | 'money' | 'owned' | 'missing' | 'full';
 /** Why a piece cannot stand there: through a wall, in front of a door, into something else, or over a window. */
 export type Fit = 'ok' | 'out' | 'door' | 'taken';
 /** Steps of the grid and of a turn. */
@@ -91,15 +96,15 @@ export const ROOM_MAX = 60;
 
 export const newHomes = (): HomeState => ({ owned: [], store: {}, pieces: [] });
 export const lives = (s: HomeState, id: string) => s.owned.includes(id);
-export function canBuyHome(s: Resident, id: string): Deal { const h = homeOf(id); return !h ? 'missing' : lives(s.home, id) ? 'owned' : s.money < h.price ? 'money' : 'ok'; }
+export function canBuyHome(s: Resident, id: string): Deal { const h = homeOf(id); return !h ? 'missing' : lives(s.home, id) ? 'owned' : playerLevel(s.town) < h.need ? 'level' : s.money < h.price ? 'money' : 'ok'; }
 export function buyHome(s: Resident, id: string): Deal { const r = canBuyHome(s, id); if (r === 'ok') { s.money -= homeOf(id)!.price; s.home.owned.push(id); } return r; }
 export const stored = (s: HomeState, id: string) => (Object.hasOwn(s.store, id) ? s.store[id] : 0);
 export const furnishing = (s: HomeState, home: string) => s.pieces.filter(q => q.home === home);
 /** Everything of a kind the player has, in store and standing. */
 export const countOf = (s: HomeState, id: string) => stored(s, id) + s.pieces.filter(q => q.id === id).length;
-export function canBuyPiece(s: Resident, id: string): Deal { const q = pieceOf(id); return !q ? 'missing' : countOf(s.home, id) >= 99 ? 'full' : s.money < q.price ? 'money' : 'ok'; }
+export function canBuyPiece(s: Omit<Resident, 'town'>, id: string): Deal { const q = pieceOf(id); return !q ? 'missing' : countOf(s.home, id) >= 99 ? 'full' : s.money < q.price ? 'money' : 'ok'; }
 /** A new piece goes to the store first. */
-export function buyPiece(s: Resident, id: string): Deal { const r = canBuyPiece(s, id); if (r === 'ok') { s.money -= pieceOf(id)!.price; s.home.store[id] = stored(s.home, id) + 1; } return r; }
+export function buyPiece(s: Omit<Resident, 'town'>, id: string): Deal { const r = canBuyPiece(s, id); if (r === 'ok') { s.money -= pieceOf(id)!.price; s.home.store[id] = stored(s.home, id) + 1; } return r; }
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), snap = (v: number, g: number) => Math.round(v / g) * g, tidy = (v: number) => Math.round(v * 1e4) / 1e4;
 const corners = (r: Rect): [number, number][] => { const c = Math.cos(r.yaw), s = Math.sin(r.yaw); return ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([u, v]) => [r.x + ((u * r.w) / 2) * c + ((v * r.d) / 2) * s, r.z - ((u * r.w) / 2) * s + ((v * r.d) / 2) * c]); };

@@ -7,9 +7,9 @@ import type { FishId } from '../core/jobs.ts';
 export type Lang = 'vi' | 'en';
 
 const vi = {
-  title: 'Bến Nắng',
-  tagline: 'Thị trấn nhỏ bên biển. Giao hàng, câu cá, tìm sao biển, hay chỉ dạo chơi.',
-  docTitle: 'Bến Nắng | Pollan Academy',
+  title: 'Pollan World',
+  tagline: 'Bến Nắng, thị trấn nhỏ bên biển. Giao hàng, câu cá, tìm sao biển, hay chỉ dạo chơi.',
+  docTitle: 'Pollan World | Pollan Academy',
   loading: 'Đang dựng thị trấn',
   goTown: 'Vào thị trấn', goGarden: 'Về vườn cắt cỏ',
   saved: (money: string, stars: number, all: number) => `${money} xu, đã tìm được ${stars}/${all} sao biển`,
@@ -23,7 +23,8 @@ const vi = {
     courtyard: ['Sân giếng cổ', 'Góc yên tĩnh sau phố'], market: ['Chợ Bến', 'Trái cây, rau và cá tươi'], seafront: ['Đường biển', 'Quán ăn nhìn ra vịnh'], beach: ['Bãi biển', 'Cát mịn và thuyền thúng'], pier: ['Cầu tàu', 'Ngắm vịnh từ chòi lá'], palmRoad: ['Đường Hàng Dừa', 'Vòng quanh thị trấn'], showroom: ['Showroom Bến Nắng', 'Xe máy, ô tô và xưởng xe'],
   } as Record<PlaceId, [string, string]>,
   todo: 'Việc ở thị trấn', todoRow: { parcel: 'Nhận gói hàng', fish: 'Câu cá ở cầu tàu', door: 'Giao gói hàng', stars: 'Sao biển vàng', fare: 'Đón khách xe ôm', drop: 'Đưa khách tới nơi' },
-  taxi: { calls: 'Có khách gọi xe ôm!', callsSub: 'Chạy tới chỗ khách vẫy tay rồi dừng sát lề.', lost: 'Khách đã xuống xe', lostSub: 'Đừng xuống xe khi đang chở khách nhé.', to: (n: string) => `Đưa khách tới ${n}`, off: (n: string) => `Đã đưa khách tới ${n}`, level: (n: number) => `Tài xế cấp ${n}`, up: (n: number) => `Lên cấp ${n}! Tiền công cao hơn.` },
+  taxi: { calls: 'Có khách gọi xe ôm!', callsSub: 'Chạy tới chỗ khách vẫy tay rồi dừng sát lề.', lost: 'Khách đã xuống xe', lostSub: 'Đừng xuống xe khi đang chở khách nhé.', to: (n: string) => `Đưa khách tới ${n}`, off: (n: string) => `Đã đưa khách tới ${n}`, level: (n: number) => `Tài xế cấp ${n}` },
+  levels: { jobs: { parcel: 'Giao hàng', taxi: 'Xe ôm', fish: 'Câu cá' }, up: (job: string, n: number) => `${job} lên cấp ${n}!`, sub: (n: number) => `Tiền công cao hơn 2%. Bạn đang ở cấp ${n}.`, you: (n: number) => `Bạn đang ở cấp ${n}`, need: (n: number, at: number) => `Cần cấp ${n}, bạn đang cấp ${at}. Giao hàng, chở khách và câu cá để lên cấp.`, short: (n: number) => `Cấp ${n}` },
   deliverTo: (n: string) => `Giao tới ${n}`, payTip: (p: string, t: string) => `${p} xu, thưởng nhanh ${t}`, homeNo: (n: number) => `nhà số ${n}`,
   parcel: 'Nhận một gói hàng', parcelSub: 'Giao tận cửa để lấy tiền công, càng nhanh càng được thưởng',
   handOver: 'Giao gói hàng', cast: 'Quăng câu', castSub: 'Đợi phao chìm rồi kéo thật nhanh', waiting: 'Đang đợi cá cắn câu', waitingSub: 'Khoan kéo, nhìn chiếc phao', bite: 'Cá cắn câu, kéo lên!', biteSub: 'Nhanh tay kẻo cá thoát',
@@ -57,6 +58,8 @@ const vi = {
     isOut: 'Đang ở ngoài', stored: 'Trong xưởng', waiting: 'Xe đang đợi bạn ở bên ngoài.', ready: 'Xe đã sẵn sàng lên đường.', swap: 'Chiếc đang ở ngoài sẽ được cất vào xưởng.', takeOut: 'Lấy xe ra sân', store: 'Cất xe vào xưởng', storedNow: 'Đã cất xe vào xưởng.',
     repaint: 'Sơn lại', try: 'Màu này chỉ là xem thử. Bấm sơn lại nếu bạn thích.', painted: 'Đã sơn xong, màu mới đẹp lắm!', none: 'Bạn chưa có chiếc xe nào. Ghé quầy bên cạnh xem xe trước nhé.',
   },
+  closetSub: 'Thay đồ trước tủ', decor: { title: 'Trang trí nhà', kinds: 'Loại đồ', kind: { living: 'Phòng ngủ, khách', kitchen: 'Bếp', decor: 'Trang trí' }, stage: 'Căn phòng nhìn từ trên. Phím mũi tên để dời, R để xoay, Delete để cất.', hint: 'Chạm món đồ để dời, kéo nền để xoay phòng', empty: 'Phòng còn trống. Chọn món đầu tiên nhé!', left: 'Xoay trái', right: 'Xoay phải', store: 'Cất vào kho', stored: (n: string) => `Đã cất: ${n}. Lúc nào đặt lại cũng được.`, inStore: (n: number) => `Trong kho: ${n}`, have: (n: number) => `Có ${n}`, buy: 'Mua', put: 'Đặt vào phòng', placed: 'Đã đặt vào phòng. Kéo tới chỗ bạn thích.', bought: (n: string) => `Đã mua: ${n}. Kéo tới chỗ bạn thích.`, noRoom: 'Phòng hết chỗ cho món này, nên nó nằm trong kho.', full: 'Phòng đã đầy, nên món này nằm trong kho.',
+    about: { floor: 'Đặt trên sàn, xoay được tám hướng.', rug: 'Trải trên sàn, đồ khác đặt lên trên được.', wall: 'Treo lên tường, trừ chỗ cửa.', counter: 'Đặt trên mặt bếp, cạnh bồn rửa.' }, no: { out: 'Ra ngoài phòng mất rồi.', door: 'Chừa lối ra vào nhé.', taken: 'Chỗ này đã có đồ.' } },
   yourHome: 'Nhà của bạn', forSale: 'Đang bán', goHome: 'Vào nhà', seeHome: 'Xem nhà đang bán', leaveHome: 'Ra ngoài', leaveHomeSub: 'Xuống phố', decorate: 'Trang trí nhà', decorateSub: 'Mua đồ, sắp xếp, cất đồ',
   buyHome: 'Mua căn nhà này', buyHomeSure: 'Mua thật nhé?', buyHomeSureSub: 'Bấm lần nữa để mua',
   openDealer: 'Xem xe', openDealerSub: 'Xe máy và ô tô đang bán', openGarage: 'Vào xưởng xe', openGarageSub: 'Lấy xe, cất xe hoặc sơn màu mới', ride: { bike: 'Lên xe', car: 'Vào xe' }, leave: { bike: 'Xuống xe', car: 'Ra khỏi xe' }, reverse: 'Lùi', speedNow: 'Tốc độ',
@@ -92,9 +95,9 @@ const vi = {
 export type Strings = typeof vi;
 
 const en: Strings = {
-  title: 'Bến Nắng',
-  tagline: 'A small town by the sea. Deliver parcels, go fishing, find starfish, or just wander.',
-  docTitle: 'Bến Nắng | Pollan Academy',
+  title: 'Pollan World',
+  tagline: 'Bến Nắng, a small town by the sea. Deliver parcels, go fishing, find starfish, or just wander.',
+  docTitle: 'Pollan World | Pollan Academy',
   loading: 'Building the town',
   goTown: 'Go to town', goGarden: 'Mow the garden',
   saved: (money, stars, all) => `${money} coins, ${stars} of ${all} starfish found`,
@@ -108,7 +111,8 @@ const en: Strings = {
     courtyard: ['Old Well Courtyard', 'A quiet corner behind the street'], market: ['Market', 'Fruit, vegetables and fresh fish'], seafront: ['Seafront', 'Cafés facing the bay'], beach: ['Beach', 'Soft sand and basket boats'], pier: ['Pier', 'The bay from the thatched shelter'], palmRoad: ['Coconut Road', 'All the way round town'], showroom: ['Bến Nắng Showroom', 'Scooters, cars and a garage'],
   },
   todo: 'Things to do in town', todoRow: { parcel: 'Pick up a parcel', fish: 'Fish from the pier', door: 'Deliver the parcel', stars: 'Golden starfish', fare: 'Pick up a passenger', drop: 'Take them there' },
-  taxi: { calls: 'Someone needs a ride!', callsSub: 'Ride to whoever is waving and stop at the kerb.', lost: 'Your passenger got off', lostSub: 'Stay on the bike until you arrive.', to: n => `Take them to ${n}`, off: n => `Dropped off at ${n}`, level: n => `Driver level ${n}`, up: n => `Level ${n}! Better pay from now on.` },
+  taxi: { calls: 'Someone needs a ride!', callsSub: 'Ride to whoever is waving and stop at the kerb.', lost: 'Your passenger got off', lostSub: 'Stay on the bike until you arrive.', to: n => `Take them to ${n}`, off: n => `Dropped off at ${n}`, level: n => `Driver level ${n}` },
+  levels: { jobs: { parcel: 'Delivery', taxi: 'Taxi', fish: 'Fishing' }, up: (job, n) => `${job} is now level ${n}!`, sub: n => `It pays 2% more. You are level ${n}.`, you: n => `You are level ${n}`, need: (n, at) => `Takes level ${n}, you are level ${at}. Deliver, drive passengers and fish to level up.`, short: n => `Level ${n}` },
   deliverTo: n => `Deliver to ${n}`, payTip: (p, t) => `${p} coins, speed bonus ${t}`, homeNo: n => `house no. ${n}`,
   parcel: 'Take a parcel', parcelSub: 'Bring it to the door for your pay. Quicker means a bonus.',
   handOver: 'Hand over the parcel', cast: 'Cast the line', castSub: 'Wait for the float to dip, then pull fast', waiting: 'Waiting for a bite', waitingSub: 'Don’t pull yet. Watch the float.', bite: 'A bite! Pull!', biteSub: 'Quick, before it gets away',
@@ -142,6 +146,8 @@ const en: Strings = {
     isOut: 'Outside', stored: 'In the garage', waiting: 'It is waiting for you outside.', ready: 'Ready for the road.', swap: 'The one outside will go back into the garage.', takeOut: 'Bring it out', store: 'Put it away', storedNow: 'Put away safely.',
     repaint: 'Repaint', try: 'This is only a preview. Repaint it if you like the colour.', painted: 'All done. The new colour looks great!', none: 'You don’t own a vehicle yet. Have a look at the showroom next door first.',
   },
+  closetSub: 'Change your clothes', decor: { title: 'Decorate', kinds: 'Kind of furniture', kind: { living: 'Living, sleeping', kitchen: 'Kitchen', decor: 'Decor' }, stage: 'The room from above. Arrow keys move, R turns, Delete stores.', hint: 'Tap a piece to move it, drag the floor to turn the room', empty: 'The room is still empty. Pick the first piece!', left: 'Turn left', right: 'Turn right', store: 'Put in store', stored: n => `Stored: ${n}. Put it back whenever you like.`, inStore: n => `In store: ${n}`, have: n => `Have ${n}`, buy: 'Buy', put: 'Put in the room', placed: 'It is in the room. Drag it where you like it.', bought: n => `Bought: ${n}. Drag it where you like it.`, noRoom: 'There is no room for this one, so it is in the store.', full: 'The room is full, so this one is in the store.',
+    about: { floor: 'Stands on the floor and turns eight ways.', rug: 'Lies on the floor; other things can stand on it.', wall: 'Hangs on a wall, clear of doors and windows.', counter: 'Stands on the counter beside the sink.' }, no: { out: 'That is outside the room.', door: 'Keep the doorway clear.', taken: 'Something is already there.' } },
   yourHome: 'Your home', forSale: 'For sale', goHome: 'Go in', seeHome: 'See this home for sale', leaveHome: 'Go out', leaveHomeSub: 'Down to the street', decorate: 'Decorate', decorateSub: 'Buy, arrange and store furniture',
   buyHome: 'Buy this home', buyHomeSure: 'Really buy it?', buyHomeSureSub: 'Press once more to buy',
   openDealer: 'Look at vehicles', openDealerSub: 'Scooters and cars for sale', openGarage: 'Open the garage', openGarageSub: 'Bring one out, put it away or repaint it', ride: { bike: 'Get on', car: 'Get in' }, leave: { bike: 'Get off', car: 'Get out' }, reverse: 'Reverse', speedNow: 'Speed',

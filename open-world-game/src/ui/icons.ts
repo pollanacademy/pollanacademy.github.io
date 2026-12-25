@@ -21,6 +21,7 @@ export const ICON = {
   smile: line('<circle cx="12" cy="12" r="8.5"/><path d="M8.4 14c1.8 2.6 5.4 2.6 7.2 0M9 9.4v.3M15 9.4v.3"/>'),
   turn: line('<path d="M5 9.5a7.5 7.5 0 1 1-.6 4.6M4.6 4.8v4.9h4.9"/>'),
   arrow: line('<path d="M5 12h13M13 7l5 5-5 5"/>'),
+  store: line('<path d="M4 9.5h16V19.5H4ZM4 9.5 6.5 5h11L20 9.5M9.5 13h5M12 5v4.5"/>'),
 };
 
 /** Grass sack for the HUD. The grass inside is clipped by CSS (--f, 0..1). */

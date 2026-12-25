@@ -187,13 +187,13 @@ export const STALLS: { x: number; z: number; goods: 'fruit' | 'veg' | 'fish' | '
 ];
 
 export type Thing =
-  | 'lamp' | 'bench' | 'planter' | 'table' | 'cart' | 'scooter' | 'bicycle' | 'thung' | 'boat' | 'signpost' | 'bin' | 'umbrella' | 'lounger' | 'bollard' | 'pots' | 'bed' | 'board' | 'chairs' | 'well';
+  | 'lamp' | 'bench' | 'planter' | 'table' | 'cart' | 'bicycle' | 'thung' | 'boat' | 'signpost' | 'bin' | 'umbrella' | 'lounger' | 'bollard' | 'pots' | 'bed' | 'board' | 'chairs' | 'well';
 /** Street furniture. `r` is how much room it takes; 0 = walk through. `hx`,`hz` make it a box. */
 export interface Item { kind: Thing; x: number; z: number; rot: number; r: number; hx?: number; hz?: number; c?: number; zone: Zone }
 const I: Item[] = [];
 const put = (kind: Thing, x: number, z: number, rot = 0, zone: Zone = 'plaza', c?: number) => {
   const R: Record<Thing, [number, number?, number?]> = {
-    lamp: [0.18], bench: [0.8, 0.95, 0.34], planter: [0.55], table: [0.42], cart: [1, 1.05, 0.6], scooter: [0.6, 0.95, 0.32], bicycle: [0.4, 0.85, 0.22], thung: [1.05], boat: [2, 3.4, 1.05], signpost: [0.12],
+    lamp: [0.18], bench: [0.8, 0.95, 0.34], planter: [0.55], table: [0.42], cart: [1, 1.05, 0.6], bicycle: [0.4, 0.85, 0.22], thung: [1.05], boat: [2, 3.4, 1.05], signpost: [0.12],
     bin: [0.28], umbrella: [0.06], lounger: [0.6, 0.95, 0.36], bollard: [0.14], pots: [0.4], bed: [0], board: [0.3, 0.32, 0.22], chairs: [0], well: [1],
   };
   const [r, hx, hz] = R[kind]; I.push({ kind, x, z, rot, r, hx, hz, zone, c });
@@ -213,12 +213,11 @@ const put = (kind: Thing, x: number, z: number, rot = 0, zone: Zone = 'plaza', c
 { // lantern street
   for (const x of [-22.6, -34.6, -46.4, -58.6]) { put('lamp', x, -94.2, 0, 'west'); }
   for (const [x, z, k, r] of [[-25.4, -89.6, 'pots', 0], [-31.8, -89.5, 'bench', Math.PI], [-37.2, -89.4, 'pots', 1], [-43.5, -89.5, 'bench', Math.PI], [-49, -89.4, 'pots', 2], [-55, -89.5, 'pots', 3], [-30, -94.6, 'pots', 4], [-41.8, -94.6, 'bench', 0], [-52.8, -94.6, 'pots', 5]] as const) put(k, x, z, r, 'west');
-  put('bicycle', -28.6, -94.7, 0.15, 'west', 0x34506a); put('scooter', -47.6, -94.5, 0.1, 'west', 0x7fb3a8); put('board', -33.6, -94.4, 0.3, 'west'); put('board', -39.4, -89.5, 2.9, 'west'); put('cart', -59.4, -90.2, 1.2, 'west', 0xd9a43a);
+  put('bicycle', -28.6, -94.7, 0.15, 'west', 0x34506a); put('board', -33.6, -94.4, 0.3, 'west'); put('board', -39.4, -89.5, 2.9, 'west'); put('cart', -59.4, -90.2, 1.2, 'west', 0xd9a43a);
   put('well', -41, -110.4, 0, 'west'); for (const [x, z] of [[-36, -108], [-46, -112.4]]) put('bench', x, z, x < -40 ? 0.6 : -0.8, 'west'); put('table', -52.6, -109.6, 0, 'west', 0x9a7a52); put('chairs', -52.6, -109.6, 0, 'west');
 }
 { // market street
   for (const x of [23, 36, 43, 50, 59]) put('lamp', x, -94.3, 0, 'east');
-  for (let i = 0; i < 4; i++) put('scooter', 26 + i * 1.0, -93.9, Math.PI / 2 + 0.08 * (i % 2), 'east', [0xb03a34, 0x3b6f94, 0xe2d8c2, 0x3f6b4d][i]);
   for (let i = 0; i < 3; i++) put('bicycle', 44.8 + i * 1.2, -94.1, 1.35, 'east', [0xd88a35, 0x2f7f78, 0x8a3b5a][i]);
   put('table', 52, -93.6, 0, 'east', 0x3f6b4d); put('chairs', 52, -93.6, 0, 'east'); put('table', 55.6, -93.4, 0.6, 'east', 0x3f6b4d); put('chairs', 55.6, -93.4, 0.6, 'east');
   put('pots', 41.9, -94.8, 0, 'east'); put('board', 37.2, -94.4, 0.2, 'east'); put('bench', 33.4, -94.7, 0, 'east'); put('bin', 34.9, -94.7, 0, 'east'); put('pots', 21.6, -96.4, 1, 'east'); put('pots', 21.6, -101, 2, 'east');
@@ -232,14 +231,14 @@ const put = (kind: Thing, x: number, z: number, rot = 0, zone: Zone = 'plaza', c
   for (let i = 0; i < 8; i++) put('bench', -56 + i * 16, -141.8, Math.PI, 'front');
   for (const x of [-34, -30, -26.6]) { put('table', x, -128.4, x, 'front', 0x35566f); put('chairs', x, -128.4, x, 'front'); }
   for (const x of [35.6, 39.6, 43.6]) { put('table', x, -128.5, x, 'front', 0xe3d6b4); put('chairs', x, -128.5, x, 'front'); put('umbrella', x, -128.5, 0, 'front', 0xf0e4c8); }
-  put('cart', -8, -139.2, 0.2, 'front', 0xe0b23f); put('cart', 24, -139.4, -0.2, 'front', 0x3f8f86); put('scooter', -52, -128.6, 1.4, 'front', 0xe2d8c2); put('scooter', -50.2, -139.5, 1.95, 'front', 0xc9503a); put('scooter', -51, -128.6, 1.45, 'front', 0x33566f);
+  put('cart', -8, -139.2, 0.2, 'front', 0xe0b23f); put('cart', 24, -139.4, -0.2, 'front', 0x3f8f86);
   for (const [x, z, c] of [[-38, -153, 0xd9583f], [-33.4, -153.6, 0xeec35a], [-28.6, -152.8, 0x3f8fa8], [-4, -153.4, 0xeec35a], [1, -152.8, 0xd9583f], [6, -153.6, 0x3f8fa8]] as const) { put('umbrella', x, z, 0.1, 'front', c); put('lounger', x - 1.1, z - 0.3, Math.PI / 2, 'front', c); put('lounger', x + 1.1, z - 0.3, Math.PI / 2, 'front', c); }
   for (const [x, z, r] of [[45, -152, 0.3], [47.6, -153.4, 1.2], [44.2, -155, 2.2], [50.4, -151.6, 0]]) put('thung', x, z, r, 'front');
   put('boat', 60.5, -156, 1.9, 'front', 0x2f7fa6); put('boat', -60.5, -155, 1.25, 'front', 0x3f8a5a);
 }
 { // the green
   for (const s of [-1, 1]) { put('lamp', s * 4.2, -60.6, 0, 'green'); put('lamp', s * 10.4, -67.6, 0, 'green'); put('lamp', s * 32.4, -67.6, 0, 'green'); put('lamp', s * 58, -67.6, 0, 'green'); put('bench', s * 32.4, -64.4, Math.PI, 'green'); put('bench', s * 60, -63.8, Math.PI, 'green'); }
-  put('signpost', 11.2, -13.2, 0, 'green'); put('scooter', 11.8, -64.6, 0.2, 'green', 0xb03a34);
+  put('signpost', 11.2, -13.2, 0, 'green');
 }
 export const ITEMS: readonly Item[] = I;
 

@@ -7,7 +7,7 @@ import { floorAt } from '../core/ground.ts';
 import type { Motion } from '../people/types.ts';
 import { BUILD } from './catalog.ts';
 import { Drive, type Pedals } from './drive.ts';
-import { sizeOf, VEHICLES, type GarageState, type Size } from './garage.ts';
+import { paintOf as findPaint, sizeOf, VEHICLES, type GarageState, type Size } from './garage.ts';
 import { Model, release, shape, type Shape } from './model.ts';
 import type { VehicleId } from './types.ts';
 
@@ -16,7 +16,7 @@ export type RideEvent = 'open' | 'shut' | 'start' | 'stop' | 'stand' | 'seated' 
 /** Shaped vehicles kept in memory. */
 const KEEP = 6;
 const LEAN = 0.13, ease = (t: number) => t * t * (3 - 2 * t), span = (t: number, a: number, b: number) => ease(Math.min(1, Math.max(0, (t - a) / (b - a))));
-const paintOf = (id: VehicleId, paint: string) => VEHICLES[id].paints.find(p => p.id === paint) ?? VEHICLES[id].paints[0];
+const paintOf = (id: VehicleId, paint: string) => findPaint(id, paint) ?? VEHICLES[id].paints[0];
 export const detailFor = (q: Quality) => (q.id === 'low' ? 0.45 : q.id === 'medium' ? 0.75 : 1);
 
 export class Ride {

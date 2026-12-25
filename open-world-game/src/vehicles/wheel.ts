@@ -51,7 +51,7 @@ function forged(k: Kit, s: WheelSpec, h: number) {
   }
   metal(); const D = P / 180;
   for (let i = 0; i < s.spokes; i++) for (const q of [-1, 1]) {
-    const a0 = (i / s.spokes) * P * 2, key: [number, number, number][] = star ? [[0.20, 25, 0.060], [0.32, 18, 0.056], [0.44, 14.6, 0.052], [0.56, 12.8, 0.050], [0.70, 11.6, 0.050], [0.84, 11, 0.054], [0.93, 11, 0.064], [0.99, 11.2, 0.085]] : [[0.185, 37, 0.030], [0.30, 29.5, 0.036], [0.44, 23.5, 0.040], [0.50, 21.4, 0.040], [0.66, 15.6, 0.034], [0.82, 11.6, 0.035], [0.93, 9.7, 0.042], [0.99, 8.9, 0.060]]; if (low) key.splice(5, 1), key.splice(3, 1), key.splice(1, 1);
+    const a0 = (i / s.spokes) * P * 2, key: [number, number, number][] = star ? [[0.20, 24, 0.060], [0.32, 16.5, 0.056], [0.44, 12.8, 0.052], [0.56, 10.9, 0.050], [0.70, 9.8, 0.050], [0.84, 9.2, 0.054], [0.93, 9.2, 0.064], [0.99, 9.4, 0.085]] : [[0.185, 37, 0.030], [0.30, 29.5, 0.036], [0.44, 23.5, 0.040], [0.50, 21.4, 0.040], [0.66, 15.6, 0.034], [0.82, 11.6, 0.035], [0.93, 9.7, 0.042], [0.99, 8.9, 0.060]]; if (low) key.splice(5, 1), key.splice(3, 1), key.splice(1, 1);
     const mid = key.map(([r, a]): [number, number] => [r * R * Math.sin(a0 + q * a * D), r * R * Math.cos(a0 + q * a * D)]);
     const p = (v: number, side: number, y: number): V3 => { const j = Math.round(v * (key.length - 1)), a = mid[Math.max(0, j - 1)], b = mid[Math.min(key.length - 1, j + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), w = side * key[j][2] * R * 0.5; return [mid[j][0] + ((b[1] - a[1]) / l) * w, face(key[j][0] * R) + y, mid[j][1] - ((b[0] - a[0]) / l) * w]; };
     const strip = (a: number, ya: number, b: number, yb: number) => tape(k, key.length - 1, (u, v) => p(v, a + (b - a) * u, ya + (yb - ya) * u));

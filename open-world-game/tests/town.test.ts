@@ -1,3 +1,4 @@
+import { bonus, jobLevel } from '../src/core/levels.ts';
 import { FISH, FISH_SPOT, Jobs, STARS, door, newTown } from '../src/core/jobs.ts';
 import { SOLID } from './solid.ts';
 import test from 'node:test';
@@ -81,7 +82,7 @@ test('fishing: too soon, too late, walking off, and a fair basket', () => {
   const bite = () => { assert.ok(j.throwLine(x, z, 0)); let n = 0; while (j.tick(0.05, x, z) !== 'bite') assert.ok(++n < 200); };
   bite(); let e = null; while (!(e = j.tick(0.05, x, z))); assert.equal(e, 'gone'); assert.equal(j.pull(), null);
   assert.ok(j.throwLine(x, z, 0)); assert.equal(j.tick(0.05, x + 2, z), 'left');
-  let sum = 0; for (let i = 0; i < 4000; i++) { bite(); const c = j.pull()!; assert.ok(c.pay > 0 && c.kg > 0); sum += c.pay; }
-  console.log('coins per fish:', (sum / 4000).toFixed(1)); assert.ok(sum / 4000 > 18 && sum / 4000 < 34); assert.equal(Object.keys(j.save.fish).length, FISH.length);
+  let sum = 0, level = jobLevel(j.save, 'fish'); for (let i = 0; i < 4000; i++) { bite(); const c = j.pull()!; assert.ok(c.pay > 0 && c.kg > 0); sum += c.pay / bonus(level); level = jobLevel(j.save, 'fish'); }
+  console.log('coins per fish:', (sum / 4000).toFixed(1)); assert.ok(sum / 4000 > 18 && sum / 4000 < 34); for (const f of FISH) if (f.tier < 4) assert.ok(j.save.fish[f.id], f.id); // the rarest may stay away from 4000 pulls: their odds are tested in book.test.ts
 });
 test('each starfish counts once', () => { const j = new Jobs(newTown()); assert.equal(j.star(STARS[3][0], STARS[3][1]), 3); assert.equal(j.star(STARS[3][0], STARS[3][1]), -1); assert.equal(j.save.stars.length, 1); });

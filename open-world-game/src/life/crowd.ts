@@ -152,13 +152,14 @@ export class Crowd {
     const n = this.paths.reach(p.x, p.z); if (n < 0) { p.mode = 'idle'; p.t = 0; } else if (this.go(p, n)) this.leg(p, -1, n);
   }
   /** The player makes a gesture: those near who can see it look over, and one or two of them answer. */
-  greet(emote: Emote) {
-    if (emote === 'think' || emote === 'phone') return; const pl = this.pl, back = ANSWER[emote]; let left = back ? (this.R() < 0.5 ? 1 : 2) : 0;
-    for (let i = 0; i < this.count; i++) { const p = this.people[i], dx = pl.x - p.x, dz = pl.z - p.z; if (dx * dx + dz * dz > 64 || p.emote || Math.abs(turn(Math.atan2(-dx, -dz) - p.yaw - p.look)) > 1.75 || this.hides(p.x, p.z, pl.x, pl.z)) continue; p.delay = 0.2 + this.R() * 0.5; p.heed = 2.6 + this.R() * 1.6; p.reply = null; }
+  greet(emote: Emote): number[] {
+    const saw: number[] = []; if (emote === 'think' || emote === 'phone') return saw; const pl = this.pl, back = ANSWER[emote]; let left = back ? (this.R() < 0.5 ? 1 : 2) : 0;
+    for (let i = 0; i < this.count; i++) { const p = this.people[i], dx = pl.x - p.x, dz = pl.z - p.z; if (dx * dx + dz * dz > 64 || p.emote || Math.abs(turn(Math.atan2(-dx, -dz) - p.yaw - p.look)) > 1.75 || this.hides(p.x, p.z, pl.x, pl.z)) continue; p.delay = 0.2 + this.R() * 0.5; p.heed = 2.6 + this.R() * 1.6; p.reply = null; saw.push(p.i); }
     for (; left > 0; left--) {
       let best: Person | null = null, d = 1e9; for (let i = 0; i < this.count; i++) { const p = this.people[i], e = Math.hypot(pl.x - p.x, pl.z - p.z); if (p.heed > 0 && !p.reply && !p.emote && e < d && p.cross < 0 && p.mode !== 'wait' && (p.mode === 'sit' ? p.seat === 1 && p.t > 3 : p.seat === 0)) { best = p; d = e; } }
-      if (!best) return; best.reply = back!; best.heed = 6; if (left === 1 && back) best.delay += 0.2;
+      if (!best) return saw; best.reply = back!; best.heed = 6; if (left === 1 && back) best.delay += 0.2;
     }
+    return saw;
   }
   /** Answering: stand still, turn to the player, then make the gesture. False when there is nothing to answer, or no time for it. */
   private answers(p: Person, dt: number, to: number): boolean {

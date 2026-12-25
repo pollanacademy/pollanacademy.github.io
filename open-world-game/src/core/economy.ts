@@ -5,6 +5,7 @@ import { allowedSpot } from './town.ts';
 import { newGarage, parseGarage } from '../vehicles/garage.ts';
 import { newHomes, parseHomes } from '../home/home.ts';
 import { newWardrobe, parseWardrobe } from '../people/wardrobe.ts';
+import { newBook, parseBook } from './book.ts';
 import type { GameState } from './types.ts';
 
 export function earn(s: GameState, n: number) { s.money += n; s.totalEarned += n; }
@@ -14,7 +15,7 @@ export function newState(): GameState {
     money: 0, bag: 0, bagValue: 0, capacity: STATS.storage[0],
     levels: { speed: 0, width: 0, storage: 0, efficiency: 0 },
     unlocked: { ...per(false), garden: true }, progress: per(0), cleared: per(false), rounds: per(0),
-    here: null, tool: 'trimmer', totalEarned: 0, totalCut: 0, town: newTown(), garage: newGarage(), home: newHomes(), wardrobe: newWardrobe(),
+    here: null, tool: 'trimmer', totalEarned: 0, totalCut: 0, town: newTown(), garage: newGarage(), home: newHomes(), wardrobe: newWardrobe(), book: newBook(),
   };
 }
 export function priceOf(s: GameState, id: UpgradeId): number | null {
@@ -88,7 +89,7 @@ export function parseSave(raw: string | null): SaveData | null {
     s.totalEarned = num(d.s.totalEarned, 0, 0, 1e12); s.totalCut = num(d.s.totalCut, 0, 0, 1e12);
     const w = d.s.town, whole = (v: unknown) => Math.floor(num(v, 0, 0, 1e9));
     if (w && typeof w === 'object') { s.town.runs = whole(w.runs); s.town.fares = whole(w.fares); s.town.happy = Math.min(s.town.fares * 5, whole(w.happy)); for (const f of FISH) { const n = whole(w.fish?.[f.id]); if (n) s.town.fish[f.id] = n; } if (Array.isArray(w.stars)) s.town.stars = [...new Set(w.stars)].filter(i => Number.isInteger(i) && i >= 0 && i < STARS.length); }
-    s.wardrobe = parseWardrobe(d.s.wardrobe);
+    s.wardrobe = parseWardrobe(d.s.wardrobe); s.book = parseBook(d.s.book);
     s.home = parseHomes(d.s.home);
     s.garage = parseGarage(d.s.garage, (x, z) => Math.abs(x) < 73 && z > -205 && allowedSpot(x, z));
     const p = Array.isArray(d.pos) ? d.pos : [];

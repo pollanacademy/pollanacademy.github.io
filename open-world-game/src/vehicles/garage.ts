@@ -1,4 +1,7 @@
 /** What can be bought, and what the player owns. Pure rules, no graphics. */
+import { playerLevel } from '../core/levels.ts';
+import type { TownSave } from '../core/jobs.ts';
+import { LIMITED_PAINTS, limitedPaint } from './limited.ts';
 import type { VehicleId } from './types.ts';
 export interface Paint { id: string; vi: string; en: string; body: number; accent: number; price: number }
 export interface DriveSpec {
@@ -9,45 +12,46 @@ export interface Vehicle { id: VehicleId; kind: 'bike' | 'car'; name: string; pr
 /** `owned` may also hold vehicles this version does not know, from a newer save: ask `isVehicle` before looking one up. */
 export interface Owned { id: VehicleId; paint: string }
 /** `out` is the one vehicle standing in the world; everything else is in storage. */
-export interface GarageState { owned: Owned[]; out: { id: VehicleId; x: number; z: number; yaw: number } | null }
+/** `paints`: colours had for stamps, as 'vehicle:paint'. Left out while there are none. */
+export interface GarageState { owned: Owned[]; paints?: string[]; out: { id: VehicleId; x: number; z: number; yaw: number } | null }
 
-const p = (id: string, vi: string, en: string, body: number, accent: number, price: number): Paint => ({ id, vi, en, body, accent, price });
+const p = (id: string, vi: string, en: string, body: number, accent: number, price: number): Paint => ({ id, vi, en, body, accent, price: price * 4 });
 /** Shelves of the shop, in this order. */
 export const GROUPS = ['bike', 'car', 'sport', 'bicycle'] as const;
 export type Group = (typeof GROUPS)[number];
 /** `real` is the list price in Vietnam in million dong at the end of 2026, simplest version. Rough for the bicycle and the three supercars, which have no list price there. */
-export interface Rung { id: string; name: string; group: Group; real: number; price: number }
-const r = (id: string, name: string, group: Group, real: number, price: number): Rung => ({ id, name, group, real, price });
+export interface Rung { id: string; name: string; group: Group; real: number; price: number; /** player's level it takes */ need: number }
+const r = (id: string, name: string, group: Group, real: number, price: number, need: number): Rung => ({ id, name, group, real, price, need });
 /**
  * Every vehicle there is or will be, cheapest first. It is only for sale once it stands in VEHICLES and has a model (`onSale`).
  *
- * What the town pays, measured over 3000 parcels and 20000 casts: parcels 123 coins a minute at an easy pace and 183 at a run, fishing about 166.
- * Two wheels cost 100 coins for each million dong: a bicycle after 3 minutes, the first motorbike after 10 to 15, a Vision after 17 to 25, a Vario 160
- * after 32 to 47, an SH after about an hour. Cars at that rate would take weeks, so from there on the price grows with little more than the square root of
- * the real one, set by the Huracan: 120000 * (real / 16000) ^ 0.54. That makes a Vios about 2 hours, a Huracan 11 to 16, and the Jesko, at 36 to 54, the last goal.
+ * This is a game for months. What the town pays, measured over 2000 parcels and 4000 casts at the first level: parcels 123 coins a minute at an easy pace and
+ * 183 at a run, fishing about 166; up to twice that with every job at level 50. The first motorbike comes on the first day, an everyday scooter takes a week of
+ * an hour a day, the first car about three weeks, a Huracan three months and the Jesko a year or so. `need` is the player's level (core/levels.ts): it keeps
+ * just behind the money for those who do every job, and stops those who only do one.
  */
 export const LADDER: readonly Rung[] = [
-  r('bicycle', 'Thống Nhất', 'bicycle', 4, 400),
-  r('wavealpha110', 'Honda Wave Alpha', 'bike', 18, 1800),
-  r('sirius', 'Yamaha Sirius', 'bike', 21.3, 2100),
-  r('janus', 'Yamaha Janus', 'bike', 29.2, 2900),
-  r('vision110', 'Honda Vision 110', 'bike', 31.5, 3100),
-  r('lead125', 'Honda Lead 125', 'bike', 39.8, 4000),
-  r('vario125', 'Honda Vario 125', 'bike', 42.9, 4300),
-  r('grande', 'Yamaha Grande', 'bike', 46.2, 4600),
-  r('winnerr', 'Honda Winner R', 'bike', 46.4, 4700),
-  r('exciter155', 'Yamaha Exciter 155', 'bike', 49.9, 5000),
-  r('vario160', 'Honda Vario 160', 'bike', 56.7, 5800),
-  r('airblade160', 'Honda Air Blade 160', 'bike', 57.1, 5900),
-  r('sh160i', 'Honda SH 160i', 'bike', 95.3, 9500),
-  r('vios', 'Toyota Vios', 'car', 488, 18000),
-  r('ranger', 'Ford Ranger', 'car', 776, 24000),
-  r('fortuner', 'Toyota Fortuner', 'car', 1055, 28000),
-  r('sclass', 'Mercedes-Benz S-Class', 'car', 5429, 67000),
-  r('gt3', 'Porsche 911 GT3', 'sport', 13300, 108000),
-  r('huracan', 'Lamborghini Huracán', 'sport', 16000, 120000),
-  r('ferrari488', 'Ferrari 488', 'sport', 19500, 135000),
-  r('jesko', 'Koenigsegg Jesko', 'sport', 150000, 400000),
+  r('bicycle', 'Thống Nhất', 'bicycle', 4, 800, 1),
+  r('wavealpha110', 'Honda Wave Alpha', 'bike', 18, 4500, 1),
+  r('sirius', 'Yamaha Sirius', 'bike', 21.3, 7500, 2),
+  r('janus', 'Yamaha Janus', 'bike', 29.2, 12000, 3),
+  r('vision110', 'Honda Vision 110', 'bike', 31.5, 14000, 4),
+  r('lead125', 'Honda Lead 125', 'bike', 39.8, 21000, 5),
+  r('vario125', 'Honda Vario 125', 'bike', 42.9, 24000, 6),
+  r('grande', 'Yamaha Grande', 'bike', 46.2, 28000, 7),
+  r('winnerr', 'Honda Winner R', 'bike', 46.4, 31000, 8),
+  r('exciter155', 'Yamaha Exciter 155', 'bike', 49.9, 36000, 10),
+  r('vario160', 'Honda Vario 160', 'bike', 56.7, 45000, 12),
+  r('airblade160', 'Honda Air Blade 160', 'bike', 57.1, 52000, 13),
+  r('sh160i', 'Honda SH 160i', 'bike', 95.3, 95000, 18),
+  r('vios', 'Toyota Vios', 'car', 488, 160000, 26),
+  r('ranger', 'Ford Ranger', 'car', 776, 210000, 32),
+  r('fortuner', 'Toyota Fortuner', 'car', 1055, 260000, 38),
+  r('sclass', 'Mercedes-Benz S-Class', 'car', 5429, 430000, 55),
+  r('gt3', 'Porsche 911 GT3', 'sport', 13300, 580000, 75),
+  r('huracan', 'Lamborghini Huracán', 'sport', 16000, 680000, 85),
+  r('ferrari488', 'Ferrari 488', 'sport', 19500, 860000, 95),
+  r('jesko', 'Koenigsegg Jesko', 'sport', 150000, 3300000, 140),
 ];
 const rungOf = (id: string): Rung | undefined => LADDER.find(q => q.id === id);
 /** Name and price for an entry of VEHICLES: `{ ...listed('vario160'), kind: 'bike', … }`. */
@@ -67,6 +71,14 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
     paints: [
       p('xam', 'Xám đen RC', 'RC grey and black', 0xb4b4b8, 0xc40d14, 150), p('xanh', 'Xanh xám', 'Blue and navy', 0x1c2c9e, 0x17181a, 130), p('den', 'Đen nhám', 'Matte black', 0x202124, 0x17181a, 160),
       p('do', 'Đỏ đen', 'Red and black', 0xc0131a, 0x17181a, 120), p('trang', 'Trắng xanh đen', 'White, blue and black', 0xeff0f1, 0x17181a, 120),
+    ],
+  },
+  janus: {
+    ...listed('janus'), kind: 'bike', power: 9.5, seats: 2,
+    drive: { kind: 'bike', wheelbase: 1.26, top: 25, reverse: 1.6, accel: 3, brake: 7, grip: 8.2, steerMax: 0.68, body: [[-0.64, 0.28], [0, 0.32], [0.62, 0.28]], mass: 99 },
+    paints: [
+      p('xam', 'Xám đen', 'Grey and silver', 0x55555b, 0xa9b1b8, 200), p('hong', 'Trắng đen hồng', 'White, black and pink', 0xecebea, 0x1d1e21, 220), p('ngoc', 'Ngọc đen hồng', 'Teal, black and pink', 0x58adb0, 0x1d1e21, 240),
+      p('do', 'Đỏ đen', 'Red and black', 0xa81019, 0x1d1e21, 200), p('xanh', 'Xanh đen', 'Blue and black', 0x23366f, 0x1d1e21, 200), p('den', 'Đen nhám', 'Matte black', 0x222326, 0x34363a, 260),
     ],
   },
   vario160: {
@@ -91,6 +103,22 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
     paints: [
       p('gp', 'Xanh GP', 'GP blue', 0x1d1fa8, 0x1d1fa8, 320), p('mint', 'Xám xanh mint', 'Grey and mint', 0x9a9bb0, 0x20304a, 280), p('den', 'Đen đỏ', 'Black and red', 0x17181a, 0x2a2c2f, 240),
       p('do', 'Đỏ đen', 'Red and black', 0xb0141d, 0x1a1b1e, 260), p('trang', 'Trắng đồng', 'White and bronze', 0xe9e8e3, 0x8a5a34, 300), p('vang', 'Đen vàng đồng', 'Black and gold', 0x1b1a18, 0x8a6a2c, 340),
+    ],
+  },
+  airblade160: {
+    ...listed('airblade160'), kind: 'bike', power: 15, seats: 2,
+    drive: { kind: 'bike', wheelbase: 1.286, top: 30.5, reverse: 1.6, accel: 3.7, brake: 7.6, grip: 8.5, steerMax: 0.62, body: [[-0.66, 0.3], [0, 0.34], [0.62, 0.3]], mass: 113 },
+    paints: [
+      p('trang', 'Trắng đỏ đen', 'White, red and black', 0xecebe6, 0xa8182a, 340), p('do', 'Đỏ đen', 'Red and black', 0xa8182a, 0x1a1b1e, 260), p('den', 'Đen xám', 'Black and grey', 0x141518, 0x4a4e54, 300),
+      p('xam', 'Xám đỏ đen', 'Grey, red and black', 0x5d6268, 0x9c1622, 300), p('xanh', 'Xanh đen', 'Blue and black', 0x1b3f88, 0x1a1b1e, 280), p('bac', 'Bạc đỏ đen', 'Silver, red and black', 0xb4b8bb, 0x9c1622, 300),
+    ],
+  },
+  sh160i: {
+    ...listed('sh160i'), kind: 'bike', power: 17, seats: 2,
+    drive: { kind: 'bike', wheelbase: 1.353, top: 31, reverse: 1.6, accel: 3.5, brake: 7.8, grip: 8.7, steerMax: 0.6, body: [[-0.7, 0.31], [0, 0.35], [0.68, 0.32]], mass: 134 },
+    paints: [
+      p('trang', 'Trắng', 'White', 0xeef0ee, 0x26282b, 480), p('den', 'Đen', 'Black', 0x15161a, 0x26282b, 480), p('do', 'Đỏ đen', 'Red and black', 0xa3141f, 0x26282b, 560),
+      p('xam', 'Xám đen thể thao', 'Sport grey and black', 0x4d555c, 0x26282b, 720), p('xanh', 'Xanh đen thể thao', 'Sport blue and black', 0x1f3f7a, 0x26282b, 720), p('kem', 'Trắng ngà đen', 'Ivory and black', 0xdedbcd, 0x26282b, 620),
     ],
   },
   huracan: {
@@ -122,11 +150,13 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
 export const VEHICLE_IDS = Object.keys(VEHICLES) as VehicleId[];
 
 /** Whatever holds the money and the garage: the game state does. */
-export interface Buyer { money: number; garage: GarageState }
+export interface Buyer { money: number; garage: GarageState; town: TownSave }
 /** `ok`, or why not. */
-export type Deal = 'ok' | 'money' | 'owned' | 'missing' | 'paint' | 'same';
+export type Deal = 'ok' | 'level' | 'money' | 'owned' | 'missing' | 'paint' | 'same';
 export interface Spot { x: number; z: number; yaw: number }
 
+/** The player's level it takes to buy one. */
+export const needOf = (id: VehicleId): number => rungOf(id)?.need ?? 1;
 export const newGarage = (): GarageState => ({ owned: [], out: null });
 export const isVehicle = (id: unknown): id is VehicleId => typeof id === 'string' && Object.hasOwn(VEHICLES, id);
 export const groupOf = (id: VehicleId): Group => rungOf(id)?.group ?? VEHICLES[id].kind;
@@ -136,18 +166,22 @@ export const sizeOf = (id: VehicleId): Size => (VEHICLES[id].kind === 'bike' ? '
 /** What the shop has, cheapest first. `built` holds the models that are ready, by id. */
 export const onSale = (built: object): VehicleId[] => LADDER.map(q => q.id).filter((id): id is VehicleId => isVehicle(id) && Object.hasOwn(built, id));
 export const ownedOf = (g: GarageState, id: VehicleId): Owned | undefined => g.owned.find(o => o.id === id);
-export const paintOf = (id: VehicleId, paint: string): Paint | undefined => VEHICLES[id].paints.find(c => c.id === paint);
+export const paintOf = (id: VehicleId, paint: string): Paint | undefined => VEHICLES[id].paints.find(c => c.id === paint) ?? limitedPaint(id, paint);
+export const hasPaint = (g: GarageState, id: VehicleId, paint: string): boolean => !!limitedPaint(id, paint) && !!g.paints?.includes(`${id}:${paint}`);
+/** What the player can choose from: the maker's colours, and those had for stamps. */
+export const paintsFor = (g: GarageState, id: VehicleId): Paint[] => [...VEHICLES[id].paints, ...LIMITED_PAINTS.filter(q => q.vehicle === id && hasPaint(g, id, q.id))];
+const mayUse = (g: GarageState, id: VehicleId, paint: string) => paintsFor(g, id).some(c => c.id === paint);
 
 /** Any colour comes with the vehicle; only painting it again costs extra. */
-export function canBuy(s: Buyer, id: VehicleId): Deal { return ownedOf(s.garage, id) ? 'owned' : s.money < VEHICLES[id].price ? 'money' : 'ok'; }
+export function canBuy(s: Buyer, id: VehicleId): Deal { return ownedOf(s.garage, id) ? 'owned' : playerLevel(s.town) < needOf(id) ? 'level' : s.money < VEHICLES[id].price ? 'money' : 'ok'; }
 export function buyVehicle(s: Buyer, id: VehicleId, paint: string): Deal {
-  if (!paintOf(id, paint)) return 'paint';
+  if (!mayUse(s.garage, id, paint)) return 'paint';
   const r = canBuy(s, id); if (r !== 'ok') return r;
   s.money -= VEHICLES[id].price; s.garage.owned.push({ id, paint }); return 'ok';
 }
 export function canRepaint(s: Buyer, id: VehicleId, paint: string): Deal {
   const o = ownedOf(s.garage, id), c = paintOf(id, paint);
-  return !o ? 'missing' : !c ? 'paint' : o.paint === paint ? 'same' : s.money < c.price ? 'money' : 'ok';
+  return !o ? 'missing' : !c || !mayUse(s.garage, id, paint) ? 'paint' : o.paint === paint ? 'same' : s.money < c.price ? 'money' : 'ok';
 }
 export function repaint(s: Buyer, id: VehicleId, paint: string): Deal {
   const r = canRepaint(s, id, paint); if (r !== 'ok') return r;
@@ -167,7 +201,8 @@ const KEEP = 200, idLike = (v: unknown): v is VehicleId => typeof v === 'string'
  */
 export function parseGarage(v: unknown, ok: (x: number, z: number) => boolean): GarageState {
   const g = newGarage(); if (!v || typeof v !== 'object') return g;
-  const { owned, out } = v as { owned?: unknown; out?: unknown };
+  const { owned, out, paints } = v as { owned?: unknown; out?: unknown; paints?: unknown };
+  if (Array.isArray(paints)) { const had = [...new Set(paints as unknown[])].filter((k): k is string => typeof k === 'string' && LIMITED_PAINTS.some(q => `${q.vehicle}:${q.id}` === k)); if (had.length) g.paints = had; }
   if (Array.isArray(owned)) for (const o of owned as ({ id?: unknown; paint?: unknown } | null)[]) {
     if (!o || !idLike(o.id) || ownedOf(g, o.id) || g.owned.length >= KEEP) continue; const paint = typeof o.paint === 'string' ? o.paint.slice(0, 40) : '';
     g.owned.push({ id: o.id, paint: isVehicle(o.id) && !paintOf(o.id, paint) ? VEHICLES[o.id].paints[0].id : paint });

@@ -37,9 +37,9 @@ html:lang(vi) #load [lang="en"], html:lang(en) #load [lang="vi"], #load .t { dis
 .ld-name { display: block; padding: .1em .06em .22em .02em; text-shadow: 0 .012em .02em rgb(7 34 42 / .35), 0 .04em .22em rgb(7 34 42 / .42); }
 .ld-mark svg { position: absolute; left: .03em; right: .05em; bottom: 0; width: calc(100% - .08em); height: .21em; overflow: visible; filter: drop-shadow(0 .02em .04em rgb(7 34 42 / .4)); }
 .ld-mark path { fill: #f2b950; }
-#load > .ld-mark { position: absolute; left: var(--side); top: max(15vh, 26px); font-size: clamp(58px, 20vmin, 230px); transform-origin: 0 0; opacity: 0; transition: opacity 1.2s ease .35s; }
+#load > .ld-mark { position: absolute; left: var(--side); top: max(15vh, 26px); font-size: clamp(54px, 16.5vmin, 200px); transform-origin: 0 0; opacity: 0; transition: opacity 1.2s ease .35s; }
 #load > .ld-mark svg { clip-path: inset(-60% 100% -60% -2%); transition: clip-path 1.6s cubic-bezier(.3, .6, .2, 1) .8s; }
-.ld-tag { position: absolute; left: calc(var(--side) + .3em); top: calc(max(15vh, 26px) + clamp(58px, 20vmin, 230px) * 1.42); font-size: 1.3em; opacity: 0; transition: opacity 1.2s ease .8s; text-shadow: 0 1px 6px rgb(7 34 42 / .7); }
+.ld-tag { position: absolute; left: calc(var(--side) + .3em); top: calc(max(15vh, 26px) + clamp(54px, 16.5vmin, 200px) * 1.42); font-size: 1.3em; opacity: 0; transition: opacity 1.2s ease .8s; text-shadow: 0 1px 6px rgb(7 34 42 / .7); }
 
 .ld-foot { position: absolute; left: var(--side); right: calc(max(6vw, 22px) + env(safe-area-inset-right, 0px)); bottom: calc(max(5.5vh, 20px) + env(safe-area-inset-bottom, 0px)); opacity: 0; transition: opacity .9s ease .6s; }
 .ld-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 2em; padding-bottom: .75em; text-shadow: 0 1px 4px rgb(7 27 23 / .7); }
@@ -62,9 +62,9 @@ html:lang(vi) #load [lang="en"], html:lang(en) #load [lang="vi"], #load .t { dis
 #load.off > .ld-mark { transform: var(--to, none); transition: transform 1.25s cubic-bezier(.5, 0, .15, 1) .1s; }
 
 @media (orientation: portrait) {
-  #load { --focus: .735; } #load > .ld-mark { top: 11vh; font-size: min(19vw, 150px); } .ld-tag { top: calc(11vh + min(19vw, 150px) * 1.42); }
+  #load { --focus: .735; } #load > .ld-mark { top: 11vh; font-size: min(14.4vw, 130px); } .ld-tag { top: calc(11vh + min(14.4vw, 130px) * 1.42); }
   .ld-shade { background: linear-gradient(0deg, rgb(7 27 23 / .92), rgb(7 27 23 / .66) 15%, transparent 36%), linear-gradient(180deg, rgb(7 34 42 / .55), rgb(7 34 42 / .3) 26%, transparent 46%); }
   .ld-row { flex-direction: column; align-items: stretch; gap: .9em; } .ld-tips { flex: none; height: 4.4em; } .ld-now { justify-content: space-between; }
 }
-@media (max-height: 480px) and (orientation: landscape) { #load > .ld-mark { top: 9vh; font-size: 84px; } .ld-tag { top: calc(9vh + 84px * 1.42); } .ld-n { font-size: 1.6em; } .ld-step { display: none; } }
+@media (max-height: 480px) and (orientation: landscape) { #load > .ld-mark { top: 9vh; font-size: 72px; } .ld-tag { top: calc(9vh + 72px * 1.42); } .ld-n { font-size: 1.6em; } .ld-step { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ld-sky, .ld-sky img, .ld-town, .ld-frond { animation: none; } .ld-leaves, .ld-glints { display: none; } #load.off > .ld-mark { transition: opacity .4s; opacity: 0; } }

@@ -54,7 +54,13 @@ export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: b
         #else
           vec4 wp = cardWorld(modelMatrix, false);
         #endif
-        vThin = aData.w; vClear = clearOf(wp.xyz, uPlayer);
+        vThin = aData.w; 
+        #ifdef USE_INSTANCING
+          vec3 mid = (modelMatrix * instanceMatrix * vec4(position, 1.)).xyz;
+        #else
+          vec3 mid = (modelMatrix * vec4(position, 1.)).xyz;
+        #endif
+        vClear = min(clearOf(mid, uPlayer), clearOf(wp.xyz, uPlayer)); // a big card goes as a whole
         vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = wp;');
     s.fragmentShader = s.fragmentShader

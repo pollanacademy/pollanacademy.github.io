@@ -1,16 +1,24 @@
+import { bonus, HIGHEST, jobLevel, playerLevel } from '../src/core/levels.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Collision } from '../src/core/collide.ts';
+import { Book, claim, waiting } from '../src/core/book.ts';
+import { goalOf } from '../src/core/missions.ts';
 import { newState, parseSave } from '../src/core/economy.ts';
 import { floorAt } from '../src/core/ground.ts';
-import { door, FISH_SPOT, Jobs, newTown } from '../src/core/jobs.ts';
+import { door, FISH_SPOT, hooked, Jobs, newTown } from '../src/core/jobs.ts';
 import { POST, SHOWROOM, TRAVEL, placeAt } from '../src/core/town.ts';
 import { BUILD } from '../src/vehicles/catalog.ts';
 import type { VehicleId } from '../src/vehicles/types.ts';
 import * as G from '../src/vehicles/garage.ts';
 import { SOLID } from './solid.ts';
 
-const buyer = (money: number): G.Buyer => ({ money, garage: G.newGarage() });
+/** Somebody with every job at the top. */
+const pro = () => ({ ...newTown(), runs: 1e6, fares: 1e6, fish: { crab: 1e6 } });
+const buyer = (money: number): G.Buyer => ({ money, garage: G.newGarage(), town: pro() });
+test('buying: the level comes before the money', () => {
+  const s = { ...buyer(1e8), town: newTown() }; assert.equal(G.buyVehicle(s, 'huracan', 'mars'), 'level'); assert.equal(s.money, 1e8); assert.equal(G.buyVehicle(s, 'wavealpha110', 'do'), 'ok'); s.town.fares = 1e6; assert.equal(playerLevel(s.town), 50); assert.equal(G.canBuy(s, 'huracan'), 'level'); s.town.runs = 1e6; assert.equal(G.canBuy(s, 'huracan'), 'ok'); // one job alone is not enough
+});
 test('buying: enough money, once, in a colour that exists', () => {
   const v = G.VEHICLES.vario160, s = buyer(v.price - 1);
   assert.equal(G.buyVehicle(s, 'vario160', 'do'), 'money'); assert.equal(s.money, v.price - 1); assert.equal(s.garage.owned.length, 0);
@@ -21,8 +29,8 @@ test('buying: enough money, once, in a colour that exists', () => {
 test('painting: only what is owned, only another colour, only with the money', () => {
   const s = buyer(G.VEHICLES.huracan.price); assert.equal(G.repaint(s, 'huracan', 'mars'), 'missing');
   G.buyVehicle(s, 'huracan', 'mars'); assert.equal(G.repaint(s, 'huracan', 'inti'), 'money'); assert.equal(s.money, 0);
-  s.money = 1e4; assert.equal(G.repaint(s, 'huracan', 'mars'), 'same'); assert.equal(G.repaint(s, 'huracan', 'do'), 'paint'); assert.equal(s.money, 1e4);
-  assert.equal(G.repaint(s, 'huracan', 'inti'), 'ok'); assert.equal(s.money, 1e4 - G.paintOf('huracan', 'inti')!.price); assert.equal(G.ownedOf(s.garage, 'huracan')!.paint, 'inti');
+  s.money = 1e5; assert.equal(G.repaint(s, 'huracan', 'mars'), 'same'); assert.equal(G.repaint(s, 'huracan', 'do'), 'paint'); assert.equal(s.money, 1e5);
+  assert.equal(G.repaint(s, 'huracan', 'inti'), 'ok'); assert.equal(s.money, 1e5 - G.paintOf('huracan', 'inti')!.price); assert.equal(G.ownedOf(s.garage, 'huracan')!.paint, 'inti');
 });
 test('one vehicle stands outside, the others wait in storage', () => {
   const s = buyer(1e7), at = SHOWROOM.spawn; assert.equal(G.takeOut(s.garage, 'vario160', at), false); assert.equal(G.store(s.garage), null);
@@ -30,7 +38,7 @@ test('one vehicle stands outside, the others wait in storage', () => {
   assert.equal(s.garage.out!.id, 'huracan'); assert.equal(G.store(s.garage), 'huracan'); assert.equal(s.garage.out, null); assert.equal(s.garage.owned.length, 2);
 });
 test('the catalogue makes sense', () => {
-  for (const id of G.VEHICLE_IDS) { const v = G.VEHICLES[id]; assert.equal(v.id, id); assert.ok(v.paints.length >= 3, id); assert.equal(new Set(v.paints.map(p => p.id)).size, v.paints.length); for (const p of v.paints) assert.ok(p.price > 0 && p.price < v.price * 0.12 && p.vi && p.en); }
+  for (const id of G.VEHICLE_IDS) { const v = G.VEHICLES[id]; assert.equal(v.id, id); assert.ok(v.paints.length >= 3, id); assert.equal(new Set(v.paints.map(p => p.id)).size, v.paints.length); for (const p of v.paints) assert.ok(p.price > 0 && p.price < v.price * 0.15 && p.vi && p.en); }
 });
 
 const save = (garage: unknown) => parseSave(JSON.stringify({ v: 1, mask: '', pos: [0, 0, 0], s: { ...newState(), garage } }))!.s.garage;
@@ -46,15 +54,14 @@ test('saves: old ones load, good ones come back whole, bad ones are repaired', (
 test('saves: a vehicle from a newer game is kept, and stays out of the way', () => {
   const newer = { owned: [{ id: 'rocket', paint: 'gold' }, { id: 'vario160', paint: 'den' }, { id: 'toString', paint: 'x' }, { id: 'rocket', paint: 'red' }], out: { id: 'rocket', x: 66, z: -100, yaw: 0 } }, g = save(newer);
   assert.deepEqual(g, { owned: newer.owned.slice(0, 3), out: null }); assert.deepEqual(save(g), g, 'and again after saving it here');
-  const s: G.Buyer = { money: 1e6, garage: g }; assert.equal(G.buyVehicle(s, 'huracan', 'mars'), 'ok'); assert.equal(G.repaint(s, 'vario160', 'do'), 'ok'); assert.ok(G.takeOut(g, 'vario160', SHOWROOM.spawn));
+  const s: G.Buyer = { money: 1e8, garage: g, town: pro() }; assert.equal(G.buyVehicle(s, 'huracan', 'mars'), 'ok'); assert.equal(G.repaint(s, 'vario160', 'do'), 'ok'); assert.ok(G.takeOut(g, 'vario160', SHOWROOM.spawn));
   assert.deepEqual(save(g).owned.map(o => o.id), ['rocket', 'vario160', 'toString', 'huracan']); assert.equal(save(g).owned[0].paint, 'gold'); assert.equal(save(g).out!.id, 'vario160');
   assert.equal(save({ owned: Array.from({ length: 5000 }, (_, i) => ({ id: `v${i}` })) }).owned.length, 200);
 });
 
-test('the price list: one row each, cheapest first, by the two rules it states', () => {
+test('the price list: one row each, cheapest first, and never less level for more money', () => {
   const L = G.LADDER; assert.ok(L.length >= 20); assert.equal(new Set(L.map(q => q.id)).size, L.length); assert.equal(new Set(L.map(q => q.name)).size, L.length); for (const g of G.GROUPS) assert.ok(L.some(q => q.group === g), g);
-  L.forEach((q, i) => { if (i) assert.ok(q.price > L[i - 1].price && q.real >= L[i - 1].real, q.id); const two = q.group === 'bike' || q.group === 'bicycle', rule = two ? q.real * 100 : 120000 * (q.real / 16000) ** 0.54; assert.ok(Math.abs(q.price / rule - 1) < 0.06, `${q.id} ${q.price}, by the rule ${Math.round(rule)}`); });
-  const price = (id: string) => L.find(q => q.id === id)!.price; assert.equal(price('vario160'), 5800); assert.equal(price('huracan'), 120000); assert.equal(L.at(-1)!.id, 'jesko');
+  L.forEach((q, i) => { if (i) assert.ok(q.price > L[i - 1].price && q.real >= L[i - 1].real && q.need >= L[i - 1].need, q.id); assert.ok(q.need >= 1 && q.need <= HIGHEST, q.id); }); assert.equal(L.at(-1)!.id, 'jesko'); assert.equal(L.find(q => q.id === 'wavealpha110')!.need, 1);
   for (const id of G.VEHICLE_IDS) { const row = L.find(q => q.id === id), v = G.VEHICLES[id]; assert.ok(row, `${id} is missing in the price list`); assert.equal(v.price, row.price, `${id}: take the price from the list with listed()`); assert.equal(v.name, row.name, `${id}: take the name from the list with listed()`); assert.equal(v.kind, row.group === 'bike' || row.group === 'bicycle' ? 'bike' : 'car'); }
 });
 test('for sale: only what is described and has a model', () => {
@@ -65,15 +72,28 @@ test('for sale: only what is described and has a model', () => {
 
 test('prices fit what the town pays', () => {
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rate = { parcels: 0, running: 0, fishing: 0 };
-  // a parcel run: 1.35 times the straight way there and back, and three seconds at each end
-  for (const [k, v] of [['parcels', 4.5], ['running', 7]] as const) { const j = new Jobs(newTown(), rnd); let t = 0, c = 0; for (let i = 0; i < 2000; i++) { const d = door(j.take().to), go = (Math.hypot(d.x - POST.x, d.z - POST.z) * 1.35) / v + 3; j.tick(go, 0, 0); c += j.hand()!.pay; t += 2 * go; } rate[k] = (c / t) * 60; }
+  // all at the first level, the simulation below adds the rest. A parcel run: 1.35 times the straight way there and back, and three seconds at each end
+  for (const [k, v] of [['parcels', 4.5], ['running', 7]] as const) { const j = new Jobs(newTown(), rnd); let t = 0, c = 0; for (let i = 0; i < 2000; i++) { j.save.runs = 1; const d = door(j.take().to), go = (Math.hypot(d.x - POST.x, d.z - POST.z) * 1.35) / v + 3; j.tick(go, 0, 0); c += j.hand()!.pay; t += 2 * go; } rate[k] = (c / t) * 60; }
   // fishing: 0.6 s to react, 2 s to throw again, one fish in seven lost
-  { const j = new Jobs(newTown(), rnd), { x, z } = FISH_SPOT; let t = 0, c = 0; for (let i = 0; i < 4000; i++) { j.throwLine(x, z, 0); while (j.tick(0.05, x, z) !== 'bite') t += 0.05; t += 2.6; const got = j.pull()!; if (i % 7) c += got.pay; } rate.fishing = (c / t) * 60; }
-  const min = (p: number) => Object.values(rate).map(r => p / r), bike = min(G.VEHICLES.vario160.price), car = min(G.VEHICLES.huracan.price).map(m => m / 60);
-  console.log('coins a minute', rate, 'scooter, minutes', bike.map(Math.round), 'car, hours', car.map(Math.round));
-  const of = (id: string) => min(G.LADDER.find(q => q.id === id)!.price), first = min(G.LADDER.find(q => q.group === 'bike')!.price); for (const m of first) assert.ok(m > 5 && m < 20, `first motorbike ${m}`);
-  for (const m of of('vision110')) assert.ok(m > 14 && m < 27, `vision ${m}`); for (const m of of('vios')) assert.ok(m > 80 && m < 160, `vios ${m}`); for (const m of of('jesko')) assert.ok(m / 60 > 30 && m / 60 < 60, `jesko ${m / 60}`);
-  for (const m of bike) assert.ok(m > 28 && m < 50, `scooter ${m}`); for (const h of car) assert.ok(h > 9 && h < 20, `car ${h}`);
+  { const j = new Jobs(newTown(), rnd), { x, z } = FISH_SPOT; let t = 0, c = 0; for (let i = 0; i < 4000; i++) { j.save.fish = {}; j.throwLine(x, z, 0); while (j.tick(0.05, x, z) !== 'bite') t += 0.05; t += 2.6; const got = j.pull()!; if (i % 7) c += got.pay; } rate.fishing = (c / t) * 60; }
+  // an hour a day, at 70 % of that, a third of it for each job, buying a scooter, an SH and a small car on the way. Once with the jobs alone, and once with
+  // somebody who finishes every mission of every day and week and collects every page of the book: the most it can ever add
+  const jobs = { parcel: 1.6, taxi: 0.85, fish: 3.4 }, base = { parcel: rate.parcels, taxi: 120, fish: rate.fishing };
+  const live = (book: boolean) => {
+    const s = newState(), town = s.town, got: Record<string, number> = {}, plan = ['wavealpha110', 'vario160', 'sh160i', 'vios', 'huracan', 'jesko']; let coins = 0, day = 0, pulls = 0, worked = 0, extra = 0, most = 0; const b = new Book(() => s, () => 20000 + day);
+    while (plan.length && day < 2000) {
+      day++; let today = 0; for (const j of ['parcel', 'taxi', 'fish'] as const) { const m = 20 * 0.7; today += m * base[j] * bonus(jobLevel(town, j)); if (j === 'parcel') town.runs += m * jobs[j]; else if (j === 'taxi') town.fares += m * jobs[j]; else for (pulls += m * jobs[j]; pulls >= 1; pulls--) { const id = hooked(rnd).id; town.fish[id] = (town.fish[id] ?? 0) + 1; } }
+      coins += today; worked += today;
+      if (book) { b.open(); const q = s.book.missions; for (const m of q.day) b.add(m.id, goalOf(m)); if (day % 7 === 0 && q.week) b.add(q.week.id, 1e6); let more = 0; for (const k of waiting(s)) more += claim(s, k)!.coins; coins += more; extra += more; if (day % 30 === 0) most = Math.max(most, extra / worked); }
+      for (;;) { const q = G.LADDER.find(v => v.id === plan[0]); if (!q || coins < q.price || playerLevel(town) < q.need) break; coins -= q.price; got[q.id] = day; s.garage.owned.push({ id: q.id as VehicleId, paint: '' }); plan.shift(); }
+    }
+    return { got, level: playerLevel(town), share: extra / worked, most, stamps: s.book.stamps, day };
+  };
+  const plain = live(false), full = live(true); console.log('coins a minute', rate, '\nday of an hour each, jobs alone', plain.got, '\nwith every mission and page', full.got, `adds ${(full.share * 100).toFixed(1)} %, at most ${(full.most * 100).toFixed(1)} % over the first months, ${full.stamps} stamps by day ${full.day}`);
+  assert.ok(full.share > 0.08 && full.most < 0.25, `the notebook adds ${full.most}`);
+  for (const { got } of [plain, full]) {
+    const within = (id: string, a: number, b: number) => assert.ok(got[id] >= a && got[id] <= b, `${id} on day ${got[id]}`); within('wavealpha110', 1, 1); within('vario160', 4, 12); within('sh160i', 10, 30); within('vios', 20, 60); within('huracan', 80, 120); within('jesko', 320, 460);
+  }
 });
 
 const col = new Collision(SOLID), free = (x: number, z: number, r: number) => { const p = { x, z }; col.resolve(p, r); return Math.hypot(p.x - x, p.z - z) < 0.01; };

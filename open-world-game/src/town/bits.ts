@@ -40,25 +40,6 @@ export function bicycle(k: Kit, color: number) {
   k.mat(L.metal, 0xc9ccc8, { metal: 0.8, weather: 0 }).tube([[0.24, 0.96, 0.24], [0.33, 0.97, 0.18], [0.35, 0.92, 0], [0.33, 0.97, -0.18], [0.24, 0.96, -0.24]], 0.011, 6); k.lathe([[0.001, 0], [0.085, 0], [0.085, 0.01], [0.001, 0.01]], 12, -0.08, 0.3, 0.04);
   k.mat(L.plain, 0x6b3f26, { weather: 0 }).rock(0.13, 0.035, 0.075, -0.18, 0.82, 0, { det: 2, rough: 0, sq: 0.1 }); k.mat(L.wood, 0xb98d5e, { weather: 1 }); k.box(0.24, 0.02, 0.3, 0.55, 0.72, 0, { b: 0 }); for (const z of [-0.15, 0.15]) k.box(0.26, 0.18, 0.012, 0.55, 0.8, z, { b: 0 }); for (const x of [0.42, 0.68]) k.box(0.012, 0.18, 0.3, x, 0.8, 0, { b: 0 });
 }
-/** A round-tailed scooter with a cream seat. Faces +X. */
-export function scooter(k: Kit, color: number) {
-  for (const x of [-0.6, 0.62]) { k.push(x, 0.23, 0, 0, Math.PI / 2); k.mat(L.plain, 0x1c1b19, { weather: 0 }).lathe([[0.14, -0.045], [0.2, -0.05], [0.23, -0.02], [0.23, 0.02], [0.2, 0.05], [0.14, 0.045]], 20); k.mat(L.plain, 0xc9ccc8, { metal: 0.6, weather: 0, rough: 0.4 }).lathe([[0.001, -0.03], [0.13, -0.035], [0.145, 0], [0.13, 0.035], [0.001, 0.03]], 16); k.pop(); }
-  const paint = () => k.mat(L.plain, color, { weather: 0, vary: 0.01, rough: 0.42 }); paint();
-  // rear body: a teardrop that sits over the wheel and tucks in under the seat
-  const mixf = (a: number, b: number, t: number) => a + (b - a) * t, body = (o: number) => (u: number, v: number): V3 => {
-    const t = v, x = mixf(0.04, -0.93, t), e = Math.pow(Math.sin(Math.min(1, t * 3.2 + 0.32) * 1.5708), 0.6) * Math.pow(Math.max(0, 1 - Math.pow(t, 4.5)), 0.5), top = mixf(0.73, 0.60, t * t), bot = mixf(0.27, 0.36, t), cy = (top + bot) / 2, a = u * 6.2832, c = Math.cos(a), q = Math.sin(a), sq = (n: number) => Math.sign(n) * Math.pow(Math.abs(n), 0.72);
-    return [x, cy + sq(q) * ((top - bot) / 2) * mixf(0.35, 1, e) * (t > 0.995 ? 0 : 1) * Math.max(0.02, e), sq(c) * (0.205 + o) * Math.max(0.02, e) * (q > 0 ? 1 - 0.34 * q * q : 1)]; };
-  k.sheet(26, 16, body(0), { flip: false }); k.mat(L.metal, 0xd5d8d4, { metal: 0.85, weather: 0 }); for (const s of [-1, 1]) k.tube([[-0.05, 0.42, s * 0.205], [-0.4, 0.40, s * 0.222], [-0.72, 0.43, s * 0.19]], 0.008, 5); k.tube([[-0.62, 0.72, 0.09], [-0.86, 0.74, 0.09], [-0.9, 0.74, 0], [-0.86, 0.74, -0.09], [-0.62, 0.72, -0.09]], 0.009, 5);
-  k.mat(L.plain, 0xd0342a, { weather: 0, rough: 0.3 }).rock(0.03, 0.035, 0.05, -0.92, 0.56, 0, { det: 1, rough: 0, sq: 0 }); paint();
-  k.box(0.62, 0.06, 0.32, 0.18, 0.25, 0, { b: 0.025 }); k.mat(L.plain, 0x2a2826, { weather: 0 }).box(0.42, 0.012, 0.24, 0.18, 0.287, 0, { b: 0 }); paint();
-  k.sheet(12, 10, (u, v) => { const y = 0.24 + v * 0.68, w = 0.235 * (1 - 0.30 * v * v) * Math.pow(Math.sin(Math.min(1, v * 2.4 + 0.62) * 1.57), 0.7) * (v > 0.9 ? 1 - (v - 0.9) * 3 : 1), q = (u - 0.5) * 2; return [0.50 - v * 0.14 - Math.pow(Math.abs(q), 2.4) * 0.12, y, q * w]; }, { two: true, thick: 0.02 });
-  k.sheet(14, 8, (u, v) => { const a = -0.25 + u * 2.9, q = (v - 0.5) * 2, r = 0.285 - 0.05 * q * q; return [0.62 + Math.cos(a) * r, 0.24 + Math.sin(a) * r, q * 0.095 * Math.pow(Math.sin(Math.min(3.1, 0.22 + u * 2.9)), 0.4)]; }, { two: true });
-  k.cyl([0.62, 0.24, 0], [0.34, 0.96, 0], 0.03, 0.03, 8, false); k.rock(0.09, 0.075, 0.1, 0.36, 0.98, 0, { det: 2, rough: 0, sq: 0 });
-  k.mat(L.plain, 0xfff2d0, { weather: 0, glow: 0.14 }).rock(0.03, 0.05, 0.05, 0.435, 0.98, 0, { det: 2, rough: 0, sq: 0 });
-  k.mat(L.metal, 0xc9ccc8, { metal: 0.85, weather: 0 }).tube([[0.28, 1.02, 0.31], [0.33, 1.0, 0.2], [0.35, 1.0, 0], [0.33, 1.0, -0.2], [0.28, 1.02, -0.31]], 0.013, 6); for (const s of [-1, 1]) { k.cyl([0.33, 1.0, s * 0.2], [0.33, 1.2, s * 0.26], 0.006, 0.006, 4, false); k.rock(0.012, 0.045, 0.055, 0.33, 1.23, s * 0.27, { det: 1, rough: 0, sq: 0 }); } k.cyl([-0.2, 0.15, 0.17], [-0.75, 0.2, 0.17], 0.04, 0.05, 10);
-  k.mat(L.plain, 0x2a2623, { weather: 0 }); for (const s of [-1, 1]) k.cyl([0.29, 1.018, s * 0.28], [0.24, 1.03, s * 0.36], 0.02, 0.02, 8);
-  k.mat(L.plain, 0x7a4a30, { weather: 0 }).rock(0.35, 0.06, 0.145, -0.36, 0.745, 0, { det: 3, rough: 0, sq: 0.35 });
-}
 /** A full, leafy bush in the kit's frame: a dark leafy heart so nothing shows through, then real leaves all round it. */
 export function shrub(k: Kit, pl: Plants, x: number, y: number, z: number, r: number, h: number, cols: number[], len = 0.085, bloom = 0, n = 0) {
   k.mat(L.leafy, 0x4a5e2c, { weather: 0, vary: 0.1 }).rock(r * 0.72, h * 0.36, r * 0.72, x, y + h * 0.48, z, { det: 2, rough: 0.28, sq: 0 });
@@ -164,7 +145,7 @@ export function item(k: Kit, f: Kit, pl: Plants, sg: Signs, i: Item, y: number) 
   const t = ['lamp', 'umbrella', 'boat', 'thung', 'cart', 'planter'].includes(i.kind) ? k : f, c = i.c ?? 0xffffff; t.push(i.x, y, i.z, i.rot);
   switch (i.kind) {
     case 'lamp': lamp(t); break; case 'bench': bench(t); break; case 'umbrella': umbrella(t, c); break; case 'cart': cart(t, sg, c); break; case 'boat': fishingBoat(t, c); break; case 'thung': thung(t); break;
-    case 'scooter': t.push(0, 0, 0, 0, 0.09); scooter(t, c); t.pop(); t.mat(L.metal, 0x3a3a38).cyl([-0.05, 0.22, 0.12], [-0.1, 0, 0.24], 0.012); break; case 'bicycle': t.push(0, 0, 0, 0, 0.1); bicycle(t, c); t.pop(); break;
+    case 'bicycle': t.push(0, 0, 0, 0, 0.1); bicycle(t, c); t.pop(); break;
     case 'table': roundTable(t, 0, 0, 0.38, c); for (let j = 0; j < 2; j++) t.mat(L.plain, 0xf4f0e6, { weather: 0, rough: 0.5 }).lathe([[0.001, 0], [0.03, 0], [0.04, 0.07], [0.034, 0.07], [0.001, 0.05]], 10, 0.14 - j * 0.3, 0.735, 0.1 - j * 0.16); t.mat(L.plain, 0x3f7f8a, { weather: 0, rough: 0.4 }).lathe([[0.001, 0], [0.035, 0], [0.045, 0.05], [0.02, 0.11], [0.024, 0.13], [0.001, 0.13]], 10, 0.02, 0.735, -0.14); break;
     case 'chairs': for (let j = 0; j < 3; j++) { const a = j * 2.094 + 0.5; t.push(Math.sin(a) * 0.74, 0, Math.cos(a) * 0.74, a + Math.PI); chair(t, [0xf0e2c4, 0xc9503a, 0x3f7f8a][Math.abs(Math.round(i.x)) % 3]); t.pop(); } break;
     case 'planter': { t.mat(L.stone, 0xe9dcc6, { weather: 6 }).lathe([[0.001, 0], [0.34, 0], [0.34, 0.08], [0.2, 0.18], [0.2, 0.26], [0.5, 0.56], [0.55, 0.72], [0.55, 0.78], [0.47, 0.78], [0.44, 0.7], [0.001, 0.68]], 22); shrub(t, pl, 0, 0.62, 0, 0.56, 0.86, [GREEN.deep, GREEN.mid, 0x5f8f3a], 0.085, i.x < 0 ? 0xd9307a : 0xe8603a, 90); break; }

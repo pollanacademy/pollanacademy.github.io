@@ -87,9 +87,9 @@ export function ferrari(detail: number): Built {
     for (const q of [d, g]) q.pop(); return { kit: d, glass: g, at, sign };
   });
   const st = K(); steering(st, .8, .178); const w = [K(), K()]; wheel(w[0], { r: FR, w: .245, rim: .272, spokes: 5, kind: 'star' }); wheel(w[1], { r: RR, w: .305, rim: .278, spokes: 5, kind: 'star' });
-  // --- horse on the nose and the tail, shields on the wings, the name on the glass
+  // --- small badge on the nose, horse on the tail, shields on the wings, the name on the glass
   const B = K(), { lay, quads, face, flat } = stickers(B, s), skin = ['top', 'nose', 'band', 'side', 'tail', 'gap'];
-  { const n: P2 = [4, 5]; quads(lay(CELLS.horse, n, (u, v) => { const x = (.5 - u) * .046, q = s.find('top', lerp(-2.352, -2.412, v), Math.abs(x), skin, [-2.5, -2.2]); return q && [x, q.p[1] + q.n[1] * .0015, q.p[2] + q.n[2] * .0015]; }), n); }
+  { const n: P2 = [4, 5]; quads(lay(CELLS.nose, n, (u, v) => { const x = (.5 - u) * .044, q = s.find('top', lerp(-2.352, -2.412, v), Math.abs(x), skin, [-2.5, -2.2]); return q && [x, q.p[1] + q.n[1] * .0015, q.p[2] + q.n[2] * .0015]; }), n); }
   face(CELLS.horse, .082, .742, .842, [1.8, 3], 1, ['tail', 'gap', 'slot'], .003);
   for (const m of [1, -1]) { const n: P2 = [4, 5]; quads(lay(CELLS.shield, n, (u, v) => { const z = -1.005 - (u - .5) * .070 * m, q = s.find('side', z, lerp(.768, .677, v), ['side', 'gap']); return q && [(q.p[0] + .0025) * m, q.p[1], q.p[2]]; }), n); }
   { const n: P2 = [8, 2]; quads(lay(CELLS.name, n, (u, v) => { const x = (u - .5) * .30, q = s.find('top', lerp(1.585, 1.665, v), Math.abs(x), ['lid', 'rear'], [1, 2]); return q && [x, q.p[1] + .002, q.p[2]]; }), n); }

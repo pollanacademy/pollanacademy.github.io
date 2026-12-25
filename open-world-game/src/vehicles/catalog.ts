@@ -1,9 +1,12 @@
+import { AIRBLADE, airblade } from './airblade.ts';
 import { WEDGE, wedge } from './car.ts';
 import { GT3, gt3 } from './gt3.ts';
 import { FERRARI, ferrari } from './ferrari.ts';
 import { EXCITER, exciter } from './exciter.ts';
 import { VARIO, vario } from './scooter.ts';
 import { SIRIUS, sirius } from './sirius.ts';
+import { JANUS, janus } from './janus.ts';
+import { SH, sh } from './sh.ts';
 import { VISION, vision } from './vision.ts';
 import { WAVE, wave } from './wave.ts';
 import type { Build, VehicleId } from './types.ts';
@@ -13,7 +16,15 @@ export const BUILD: Partial<Record<VehicleId, Build>> = {
   ferrari488: { make: ferrari, wheels: FERRARI.wheels, radius: FERRARI.radius, ratio: 5, seat: { hip: [-0.36, 0.37, 0.02], hands: [[-0.2, 0.715, -0.48], [-0.52, 0.715, -0.48]], feet: [[-0.28, 0.25, -0.97], [-0.45, 0.25, -0.97]], lean: -0.4, door: [-1.5, 0, -0.05] } },
   wavealpha110: { make: wave, ...WAVE },
   sirius: { make: sirius, ...SIRIUS },
+  janus: { make: janus, ...JANUS },
   vario160: { make: vario, ...VARIO },
   vision110: { make: vision, ...VISION },
   exciter155: { make: exciter, ...EXCITER },
+  airblade160: { make: airblade, ...AIRBLADE },
+  sh160i: { make: sh, ...SH },
 };
+
+/** Still being modelled: they load, but the shop does not have them yet. */
+const DRAFT: readonly VehicleId[] = ['janus', 'airblade160', 'sh160i'];
+/** What the shop has. */
+export const READY: Partial<Record<VehicleId, Build>> = Object.fromEntries(Object.entries(BUILD).filter(([id]) => !DRAFT.includes(id as VehicleId)));

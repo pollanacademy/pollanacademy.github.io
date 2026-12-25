@@ -46,6 +46,8 @@ export class Collision {
   private gates = new Map<AreaId, Collider>();
   /** Things that come and go: parked vehicles. Few, so they are simply all tried. */
   readonly loose: Collider[] = [];
+  /** Of those, the ones a view cannot pass: wardrobes in a home. */
+  tall: Collider[] = [];
   constructor(extra: Collider[]) {
     const solid: Collider[] = [...fenceBoxes(), ...TREES.map((t): Collider => ({ t: 'c', x: t.x, z: t.z, r: t.trunk * 1.15 })), ...extra];
     for (const c of solid) {
@@ -65,6 +67,7 @@ export class Collision {
       if (c.t === 'c' ? c.r < 1.6 : Math.max(c.hx, c.hz) < 1.5) continue;
       this.probe.x = x; this.probe.z = z; if (push(c, this.probe, r)) return true;
     }
+    for (const c of this.tall) { this.probe.x = x; this.probe.z = z; if (push(c, this.probe, r)) return true; }
     return false;
   }
   private probe = { x: 0, z: 0 };

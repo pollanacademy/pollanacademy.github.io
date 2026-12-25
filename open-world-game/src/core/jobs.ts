@@ -1,17 +1,31 @@
 /** Things to do in town: parcels, fishing and the hidden golden starfish. Rules only, no drawing. */
+import { bonus, jobLevel } from './levels.ts';
 import { BUILDINGS, PIER, POST, SEA_Y, deckAt } from './town.ts';
 
 /** `fares`: people taken by motorbike; `happy`: the stars they gave, added up. */
 export interface TownSave { runs: number; fish: Record<string, number>; stars: number[]; fares: number; happy: number }
 export const newTown = (): TownSave => ({ runs: 0, fish: {}, stars: [], fares: 0, happy: 0 });
 
-/** Chance, weight in kilograms, coins. */
+/** How rare: 0 every day, 1 now and then, 2 rare, 3 very rare, 4 a story to tell. */
+export type Tier = 0 | 1 | 2 | 3 | 4;
+/** `odds` in ten thousand, weight in kilograms, coins. Somebody who throws the line fifty times a day meets the rarest about once in forty days. */
 export const FISH = [
-  { id: 'scad', odds: 24, kg: [0.2, 0.5], pay: 12 }, { id: 'sardine', odds: 22, kg: [0.1, 0.3], pay: 9 }, { id: 'mullet', odds: 17, kg: [0.4, 1.2], pay: 18 },
-  { id: 'crab', odds: 11, kg: [0.3, 0.9], pay: 28 }, { id: 'squid', odds: 9, kg: [0.3, 1.1], pay: 34 }, { id: 'snapper', odds: 6, kg: [0.8, 2.6], pay: 55 },
-  { id: 'mackerel', odds: 4, kg: [1.5, 4], pay: 75 }, { id: 'grouper', odds: 2, kg: [3, 9], pay: 130 }, { id: 'tuna', odds: 1, kg: [8, 24], pay: 260 }, { id: 'sandal', odds: 4, kg: [0.2, 0.3], pay: 1 },
-] as const;
+  { id: 'scad', tier: 0, odds: 2370, kg: [0.2, 0.5], pay: 12 }, { id: 'sardine', tier: 0, odds: 2163, kg: [0.1, 0.3], pay: 9 }, { id: 'mullet', tier: 0, odds: 1690, kg: [0.4, 1.2], pay: 18 },
+  { id: 'crab', tier: 0, odds: 1080, kg: [0.3, 0.9], pay: 28 }, { id: 'squid', tier: 0, odds: 900, kg: [0.3, 1.1], pay: 34 },
+  { id: 'snapper', tier: 1, odds: 540, kg: [0.8, 2.6], pay: 55 }, { id: 'mackerel', tier: 1, odds: 360, kg: [1.5, 4], pay: 75 }, { id: 'rabbitfish', tier: 1, odds: 200, kg: [0.3, 0.9], pay: 48 },
+  { id: 'grouper', tier: 2, odds: 110, kg: [3, 9], pay: 130 }, { id: 'pomfret', tier: 2, odds: 50, kg: [0.5, 2], pay: 90 }, { id: 'tuna', tier: 2, odds: 60, kg: [8, 24], pay: 260 }, { id: 'puffer', tier: 2, odds: 30, kg: [0.4, 1.6], pay: 30 },
+  { id: 'cobia', tier: 3, odds: 14, kg: [5, 22], pay: 220 }, { id: 'barracuda', tier: 3, odds: 11, kg: [3, 14], pay: 260 },
+  { id: 'sailfish', tier: 4, odds: 10, kg: [25, 60], pay: 500 }, { id: 'sunfish', tier: 4, odds: 7, kg: [60, 240], pay: 600 }, { id: 'oarfish', tier: 4, odds: 5, kg: [30, 110], pay: 700 },
+  { id: 'sandal', tier: 0, odds: 400, kg: [0.2, 0.3], pay: 1 },
+] as const satisfies readonly { id: string; tier: Tier; odds: number; kg: readonly [number, number]; pay: number }[];
 export type FishId = (typeof FISH)[number]['id'];
+const ALL_ODDS = FISH.reduce((a, f) => a + f.odds, 0);
+/** One in how many pulls brings this one up. */
+export const oneIn = (id: FishId) => ALL_ODDS / FISH.find(f => f.id === id)!.odds;
+/** What is on the hook. The odds are the ones in the list, always: nothing moves them. The very first catch is a real fish. */
+export function hooked(rnd: () => number, first = false): (typeof FISH)[number] {
+  const pool = first ? FISH.filter(f => f.id !== 'sandal') : FISH; let r = rnd() * pool.reduce((a, f) => a + f.odds, 0); for (const f of pool) if ((r -= f.odds) < 0) return f; return FISH[0];
+}
 
 /** Where the golden starfish lie. Every one is checked by the walking test. */
 export const STARS: readonly (readonly [number, number])[] = [
@@ -26,7 +40,7 @@ export const FISH_SPOT = { x: PIER.x, z: -203.2 };
 
 export interface Carry { to: number; pay: number; tip: number; left: number; par: number }
 export type FishPhase = 'off' | 'wait' | 'bite';
-export interface Catch { id: FishId; kg: number; pay: number; first: boolean }
+export interface Catch { id: FishId; kg: number; pay: number; first: boolean; /** heavier than any before it */ record?: boolean }
 
 export class Jobs {
   readonly save: TownSave;
@@ -43,7 +57,7 @@ export class Jobs {
     // the first run is a short one, so nobody gets lost
     const pool = this.save.runs === 0 ? all.filter(i => d(i) > 14 && d(i) < 30) : all.filter(i => d(i) > 14), to = pool[Math.min(pool.length - 1, Math.floor(this.rnd() * pool.length))];
     this.recent = [...this.recent, to].slice(-6);
-    const m = d(to), par = Math.round(16 + m * 0.55), pay = Math.round(18 + m * 0.7);
+    const m = d(to), par = Math.round(16 + m * 0.55), pay = Math.round((18 + m * 0.7) * bonus(jobLevel(this.save, 'parcel')));
     return (this.carry = { to, pay, tip: Math.round(pay * 0.6), left: par, par });
   }
   atDoor(x: number, z: number) { if (!this.carry) return false; const p = door(this.carry.to); return Math.hypot(x - p.x, z - p.z) < 2.3; }
@@ -68,11 +82,10 @@ export class Jobs {
   /** Pull the line in: a fish if it was biting, nothing if it was too early. */
   pull(): Catch | null {
     const bit = this.phase === 'bite'; this.phase = 'off'; this.t = 0; if (!bit) return null;
-    const pool = Object.keys(this.save.fish).length ? FISH : FISH.filter(f => f.id !== 'sandal'); // the very first catch is a real fish
-    let r = this.rnd() * pool.reduce((a, f) => a + f.odds, 0), f: (typeof FISH)[number] = FISH[0]; for (const q of pool) { f = q; if ((r -= q.odds) < 0) break; }
+    const f = hooked(this.rnd, !Object.keys(this.save.fish).length);
     const u = this.rnd(), kg = Math.round((f.kg[0] + (f.kg[1] - f.kg[0]) * u * u) * 10) / 10, first = !this.save.fish[f.id];
     this.save.fish[f.id] = (this.save.fish[f.id] ?? 0) + 1;
-    return { id: f.id, kg, pay: Math.round(f.pay * (0.85 + 0.5 * u * u)), first };
+    return { id: f.id, kg, pay: Math.round(f.pay * (0.85 + 0.5 * u * u) * (f.id === 'sandal' ? 1 : bonus(jobLevel(this.save, 'fish')))), first };
   }
   /** Returns what happened: a bite began, the fish got away, or the player walked off. */
   tick(dt: number, x: number, z: number): 'bite' | 'gone' | 'left' | null {

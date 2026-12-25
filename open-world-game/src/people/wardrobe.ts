@@ -1,15 +1,16 @@
 /** What can be worn, what it costs, and what the player owns. Pure rules, no graphics. */
 import { CHOICES, COLOURS, DEFAULT_LOOK, fits, parseLook, type Tint } from './look.ts';
 import type { Look } from './types.ts';
+import { colourKey, LIMITED_COLOURS, limitedFor } from './limited.ts';
 export type Slot = 'hair' | 'top' | 'bottom' | 'shoes' | 'hat' | 'glasses' | 'bag';
 export interface Swatch { vi: string; en: string; hex: number }
 /** Every colour in `colours` comes with it, and so does every one in `trims` for the second colour. */
 export interface Item { id: string; vi: string; en: string; price: number; colours: Swatch[]; trims?: Swatch[] }
 export interface Rack { slot: Slot; vi: string; en: string; /** the field of the look its colour goes into */ tint: Tint; items: Item[] }
-/** `owned` holds what was bought, as 'slot:id'; free things are never listed. */
+/** `owned` holds what was bought, as 'slot:id', and colours had for stamps, as 'slot:id:colour'; free things are never listed. */
 export interface WardrobeState { owned: string[]; look: Required<Look> }
 
-const c = (vi: string, en: string, hex: number): Swatch => ({ vi, en, hex }), i = (id: string, vi: string, en: string, price: number, colours: Swatch[], trims?: Swatch[]): Item => ({ id, vi, en, price, colours, trims });
+const c = (vi: string, en: string, hex: number): Swatch => ({ vi, en, hex }), i = (id: string, vi: string, en: string, price: number, colours: Swatch[], trims?: Swatch[]): Item => ({ id, vi, en, price: price * 3, colours, trims });
 const CREAM = c('Trắng kem', 'Cream', 0xe9e4d8), WHITE = c('Trắng', 'White', 0xf1efe9), INK = c('Đen than', 'Charcoal', 0x2b2d31), NAVY = c('Xanh đậm', 'Navy', 0x2c3a52), SEA = c('Xanh biển', 'Sea blue', 0x3d6f8f), SKY = c('Xanh trời', 'Sky blue', 0xa9c6d6), MOSS = c('Xanh rêu', 'Moss', 0x5b6b4a), LEAF = c('Xanh lá', 'Leaf green', 0x4f8a62), BRICK = c('Đỏ gạch', 'Brick red', 0xb8483a), SUN = c('Vàng nắng', 'Sun yellow', 0xe0a33a), ROSE = c('Hồng đất', 'Dusty rose', 0xc98a94), PLUM = c('Tím mận', 'Plum', 0x6f4a68), SAND = c('Vàng cát', 'Sand', 0xc3a67c), TAN = c('Nâu da bò', 'Tan leather', 0x9a6238), BROWN = c('Nâu gỗ', 'Wood brown', 0x5f4030), GOLD = c('Vàng ánh kim', 'Gold', 0xd9a441), JADE = c('Xanh ngọc', 'Jade', 0x2f7f78), TEAK = c('Đồi mồi', 'Tortoiseshell', 0x5a3a24);
 export const HAIR_COLOURS: Swatch[] = [c('Đen', 'Black', 0x1d1613), c('Đen tuyền', 'Jet black', 0x120f0e), c('Nâu đen', 'Dark brown', 0x2b1d15), c('Nâu hạt dẻ', 'Chestnut', 0x4a2c1a), c('Nâu mật ong', 'Honey brown', 0x7a4d28), c('Muối tiêu', 'Salt and pepper', 0x8d8983)];
 export const SKINS: Swatch[] = [c('Sáng', 'Light', 0xe8bd98), c('Sáng ấm', 'Light warm', 0xdcab82), c('Mật ong', 'Honey', 0xd9a47c), c('Rám nắng', 'Sun-tanned', 0xc98f66), c('Bánh mật', 'Bronze', 0xb67c55), c('Nâu', 'Brown', 0x8f5d3f)];
@@ -54,6 +55,9 @@ export const itemOf = (slot: Slot, id: string): Item | undefined => RACK[slot].i
 export const worn = (l: Look, slot: Slot): Item => itemOf(slot, l[slot] ?? 'none')!;
 export const owns = (w: WardrobeState, slot: Slot, id: string): boolean => { const x = itemOf(slot, id); return !!x && (x.price === 0 || w.owned.includes(`${slot}:${id}`)); };
 
+/** What it comes in for this player: the shop's colours, and those had for stamps. */
+export const coloursFor = (w: WardrobeState, slot: Slot, x: Item): Swatch[] => [...x.colours, ...limitedFor(slot, x.id).filter(q => w.owned.includes(colourKey(q)))];
+
 export function canBuy(s: Dresser, slot: Slot, id: string): Deal { const x = itemOf(slot, id); return !x ? 'missing' : owns(s.wardrobe, slot, id) ? 'owned' : s.money < x.price ? 'money' : 'ok'; }
 /** Pays and puts it in the wardrobe; `wear` puts it on. */
 export function buy(s: Dresser, slot: Slot, id: string): Deal { const r = canBuy(s, slot, id); if (r !== 'ok') return r; s.money -= itemOf(slot, id)!.price; s.wardrobe.owned.push(`${slot}:${id}`); return 'ok'; }
@@ -62,7 +66,7 @@ export function buy(s: Dresser, slot: Slot, id: string): Deal { const r = canBuy
 export function tryOn(l: Look, slot: Slot, id: string, colour?: number, trim?: number): Required<Look> {
   const x = itemOf(slot, id), o = { ...DEFAULT_LOOK, ...l }; if (!x) return o; const k = RACK[slot].tint, was = worn(o, slot).id === id;
   Object.assign(o, { [slot]: id }); const has = (list: Swatch[], hex: number) => list.some(q => q.hex === hex);
-  if (x.colours.length) o[k] = colour !== undefined && has(x.colours, colour) ? colour : was || has(x.colours, o[k]) ? o[k] : x.colours[0].hex;
+  const all = [...x.colours, ...limitedFor(slot, id)]; if (x.colours.length) o[k] = colour !== undefined && has(all, colour) ? colour : was || has(x.colours, o[k]) ? o[k] : x.colours[0].hex;
   if (x.trims) o.trim = trim !== undefined && has(x.trims, trim) ? trim : has(x.trims, o.trim) ? o.trim : (x.trims.find(q => q.hex !== o.topColor) ?? x.trims[0]).hex;
   if (!fits(o)) { if (slot === 'top') { o.bottom = 'wide'; o.bottomColor = itemOf('bottom', 'wide')!.colours[0].hex; } else { o.top = 'shirt'; o.topColor = itemOf('top', 'shirt')!.colours[0].hex; } }
   return o;
@@ -70,7 +74,7 @@ export function tryOn(l: Look, slot: Slot, id: string, colour?: number, trim?: n
 /** Put on something owned, in one of its colours. An ao dai brings plain wide trousers along if shorts or a skirt are worn; changing into those takes it off. */
 export function wear(w: WardrobeState, slot: Slot, id: string, colour?: number, trim?: number): Deal {
   const x = itemOf(slot, id); if (!x || !owns(w, slot, id)) return 'missing';
-  if (colour !== undefined && !x.colours.some(q => q.hex === colour) || trim !== undefined && !x.trims?.some(q => q.hex === trim)) return 'colour';
+  if (colour !== undefined && !coloursFor(w, slot, x).some(q => q.hex === colour) || trim !== undefined && !x.trims?.some(q => q.hex === trim)) return 'colour';
   let o = tryOn(w.look, slot, id, colour, trim); if (o.bottom === 'wide' && o.top !== 'aodai' && !owns(w, 'bottom', 'wide')) o = tryOn(o, 'bottom', 'jeans'); // they belong to the ao dai
   if (o[slot] === w.look[slot] && COLOURS.every(k => o[k] === w.look[k])) return 'same'; w.look = o; return 'ok';
 }
@@ -80,7 +84,7 @@ export function body(w: WardrobeState, build: Look['build'], skin: number): Deal
 /** Read a saved wardrobe defensively. Nobody wears what they do not own; the trousers that came with an ao dai are the exception. */
 export function parseWardrobe(v: unknown): WardrobeState {
   const w = newWardrobe(); if (!v || typeof v !== 'object') return w; const { owned, look } = v as { owned?: unknown; look?: unknown };
-  if (Array.isArray(owned)) for (const k of owned as unknown[]) { if (typeof k !== 'string') continue; const [slot, id, rest] = k.split(':'); if (rest === undefined && isSlot(slot) && itemOf(slot, id)?.price && !w.owned.includes(k)) w.owned.push(k); }
+  if (Array.isArray(owned)) for (const k of owned as unknown[]) { if (typeof k !== 'string') continue; const [slot, id, rest] = k.split(':'); if (LIMITED_COLOURS.some(q => colourKey(q) === k) && !w.owned.includes(k)) w.owned.push(k); else if (rest === undefined && isSlot(slot) && itemOf(slot, id)?.price && !w.owned.includes(k)) w.owned.push(k); }
   w.look = parseLook(look); for (const { slot, items } of RACKS) if (!owns(w, slot, w.look[slot]) && !(slot === 'bottom' && w.look.bottom === 'wide' && w.look.top === 'aodai' && owns(w, 'top', 'aodai'))) w.look = tryOn(w.look, slot, items[0].id);
   return w;
 }

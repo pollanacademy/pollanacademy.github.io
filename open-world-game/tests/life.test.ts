@@ -1,10 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Collision, type Collider } from '../src/core/collide.ts';
-import { townColliders } from '../src/core/town.ts';
+import { BUILDINGS, townColliders } from '../src/core/town.ts';
+import { STOPS } from '../src/core/fares.ts';
+import { STARS, door } from '../src/core/jobs.ts';
+import { BONES, bones, poseOf, type Act } from '../src/life/beast.ts';
+import { PARKED, parkedColliders } from '../src/life/parking.ts';
+import { HOMES, Pets } from '../src/life/pets.ts';
+import { Matrix4 } from 'three';
 import { PLACES as PLACES_TO_SIT } from '../src/core/bench.ts';
 import { floorAt } from '../src/core/ground.ts';
-import { CROSSINGS, LANES, Paths, onRoad } from '../src/life/paths.ts';
+import { CHAIRS, CROSSINGS, LANES, Paths, onRoad } from '../src/life/paths.ts';
 import { Crowd, PLACES, SLIM, placeAt, type Watcher } from '../src/life/crowd.ts';
 import { townLook } from '../src/life/looks.ts';
 import { DEFAULT_LOOK } from '../src/people/human.ts';
@@ -12,7 +18,7 @@ import { Drive } from '../src/vehicles/drive.ts';
 import { VEHICLES } from '../src/vehicles/garage.ts';
 import type { VehicleId } from '../src/vehicles/types.ts';
 
-const DT = 1 / 30, CARS: VehicleId[] = ['vario160', 'huracan', 'vario160', 'vario160', 'vario160'], col = () => new Collision(townColliders()), away = (): Watcher => ({ x: 1e4, z: 1e4, y: 0, vx: 0, vz: 0 });
+const DT = 1 / 30, CARS: VehicleId[] = ['vario160', 'huracan', 'vario160', 'vario160', 'vario160'], col = () => new Collision([...townColliders(), ...parkedColliders()]), away = (): Watcher => ({ x: 1e4, z: 1e4, y: 0, vx: 0, vz: 0 });
 const make = (n: number, cars: number, seed = 11, c = col()) => { const w = new Crowd(c, n, CARS, seed); w.populate(n, cars); return w; };
 const inside = (c: Collision, x: number, z: number, r: number) => { const p = { x, z }; c.resolve(p, r); return Math.hypot(p.x - x, p.z - z); };
 /** Deepest a person stands in the body of any vehicle. */
@@ -91,7 +97,7 @@ test('a scooter or a car driven straight at people, up to 14 m/s: most jump clea
   // the real driving, with the people as solid things, as in the game; `chase` steers after them as well
   for (const id of ['vario160', 'huracan'] as const) for (const chase of [false, true]) {
     const spec = VEHICLES[id].drive, r = id === 'huracan' ? 1 : 0.4; let tries = 0, bumps = 0, deep = 0;
-    for (const [a, v] of [6, 10, 14, 14, 12, 8, 14].entries()) {
+    for (const [a, v] of [6, 10, 14, 14, 12, 8, 14, 11, 7, 13].entries()) {
       const c = col(), town = col(), w = make(26, 0, 9 + a, c), q = { x: 0, z: 0 }; c.loose.push(...w.solids);
       for (const p of w.people) {
         const yaw = p.i * 2.4 + a, sn = -Math.sin(yaw), cs = -Math.cos(yaw); let free = 18; for (let l = 0; l < 18; l += 0.4) { q.x = p.x - sn * l; q.z = p.z - cs * l; if (inside(town, q.x, q.z, r) > 0.01) { free = l; break; } } if (free < 10) continue; tries++;
@@ -147,4 +153,34 @@ test('same seed, same day; a different seed, another; numbers out can change at 
 });
 test('cost of one step with 40 people', () => {
   const w = make(40, 5), pl: Watcher = { x: 0, z: -84, y: 0.14, vx: 1, vz: 0 }; for (let i = 0; i < 4000; i++) w.update(DT, pl); const t = performance.now(); for (let i = 0; i < 6000; i++) w.update(DT, pl); const ms = (performance.now() - t) / 6000; console.log(ms.toFixed(3), 'ms'); assert.ok(ms < 0.4, `${ms}`);
+});
+
+test('parked motorbikes stand clear of doors, fare stops, benches, starfish, roads and one another, and take nothing from the people', () => {
+  const town = new Collision(townColliders()), all = parkedColliders(), before = new Paths(town), after = new Paths(col()); assert.ok(all.length > 40); assert.ok(new Set(PARKED.map(p => p.id)).size >= 5);
+  all.forEach((c, i) => {
+    assert.ok(c.t === 'b' && c.top! > 1.1 && c.top! < 1.3); const rim: [number, number][] = [], s = Math.sin(c.rot), k = Math.cos(c.rot); for (let q = -1; q <= 1; q += 0.1) for (const e of [-1, 1]) for (const [x, z] of [[e * c.hx, q * c.hz], [q * c.hx, e * c.hz]]) rim.push([c.x + x * k + z * s, c.z - x * s + z * k]);
+    const near = (l: readonly { x: number; z: number }[]) => Math.min(...l.flatMap(p => rim.map(([x, z]) => Math.hypot(x - p.x, z - p.z)))), say = `${PARKED[i].id} ${c.x} ${c.z}`;
+    assert.ok(near(STOPS) >= 2.48, 'fare stop ' + say); assert.ok(near(BUILDINGS.map((_, b) => door(b))) > 0.95, 'door ' + say); assert.ok(near(STARS.map(p => ({ x: p[0], z: p[1] }))) > 1.2, 'starfish ' + say); assert.ok(near(PLACES_TO_SIT) > 1.4, 'bench ' + say); assert.ok(near(before.stops) > 0.5, 'stop ' + say);
+    const one = new Collision([]); one.loose.push(...all.filter((_, j) => j !== i), ...CHAIRS); const y = rim.map(([x, z]) => floorAt(x, z)); assert.ok(Math.max(...y) - Math.min(...y) < 0.06, 'uneven ' + say); for (const [x, z] of rim) { assert.ok(onRoad(x, z) < -0.1, 'road ' + say); assert.ok(inside(town, x, z, 0.001) < 0.03 && inside(one, x, z, 0.001) < 0.03, 'in something ' + say); }
+  });
+  const kinds = (P: Paths) => P.stops.reduce((o, s) => ({ ...o, [s.kind]: (o[s.kind] ?? 0) + 1 }), {} as Record<string, number>), a = kinds(before), b = kinds(after); for (const k in a) assert.ok(b[k] >= a[k] * 0.95, k);
+});
+
+test('cats and dogs: ten minutes on their own ground, off the road, out of the walls, doing a bit of everything', () => {
+  const c = col(), P = new Pets(c), did = P.all.map(() => new Set<Act>()); assert.ok(HOMES.filter(h => h.kind === 'cat').length >= 3 && HOMES.filter(h => h.kind === 'dog').length >= 2);
+  for (let i = 0; i < 30 * 600; i++) { P.step(DT, away(), null, []); if (i % 5) continue; for (const p of P.all) { did[p.i].add(p.act); assert.ok(onRoad(p.x, p.z) < -0.3 && inside(c, p.x, p.z, 0.12) < 0.02, `${p.i} ${p.x} ${p.z}`); assert.ok(Math.hypot(p.x - p.home.x, p.z - p.home.z) < p.home.r + 0.5); } }
+  for (const p of P.all) if (p.home.sleeper) assert.deepEqual([...did[p.i]], ['sleep']); else { assert.ok(did[p.i].size >= 5, [...did[p.i]].join()); assert.ok(did[p.i].has('walk') && did[p.i].has('stretch')); }
+});
+test('cats and dogs get out of the way of whoever rides at them, and the sleeper goes back to its place', () => {
+  const c = col(); let hit = 0, n = 0; for (const h of HOMES.keys()) for (let a = 0; a < 16; a++) for (const v of [4, 8, 13]) {
+    const P = new Pets(c), p = P.all[h], yaw = (a / 16) * 6.2832, s = Math.sin(yaw), k = Math.cos(yaw); for (let i = 0; i < a * 19; i++) P.step(DT, away(), null, []); const on = { x: p.x + s * v * 2.2, z: p.z + k * v * 2.2, yaw, v, r: 0.4 }; let near = 9;
+    for (let i = 0; i < 100; i++) { on.x -= s * v * DT; on.z -= k * v * DT; P.step(DT, { x: on.x, z: on.z, y: 0, vx: 0, vz: 0 }, on, []); const dx = p.x - on.x, dz = p.z - on.z; near = Math.min(near, Math.hypot(Math.max(0, Math.abs(s * dx + k * dz) - 0.9), Math.max(0, Math.abs(k * dx - s * dz) - 0.33))); } n++; if (near < 0.05) hit++;
+    if (p.home.sleeper && v === 8) { for (let i = 0; i < 30 * 90; i++) P.step(DT, away(), null, []); assert.equal(p.act, 'sleep'); assert.ok(Math.hypot(p.x - p.home.x, p.z - p.home.z) < 0.3); }
+  }
+  console.log('ridden at', n, 'touched', hit); assert.ok(hit <= n * 0.01, `${hit} of ${n}`);
+});
+test('whatever they do, their feet are on the ground and nothing sticks into it', () => {
+  const out = Array.from({ length: BONES }, () => new Matrix4()), at = new Matrix4(); for (const kind of ['cat', 'dog'] as const) for (const act of ['stand', 'sit', 'lie', 'stretch', 'groom', 'walk', 'run'] as Act[]) for (let f = 0; f < 1; f += 0.05) {
+    const speed = act === 'walk' ? 0.8 : act === 'run' ? 5 : 0, low = bones(kind, poseOf(kind, act), { phase: f, speed, time: f * 9, look: 0, bend: 0, wag: 0, blink: 0 }, at, out, 0); assert.ok(low > -0.01 && low < (act === 'run' ? 0.12 : 0.02), `${kind} ${act} ${low}`); for (const m of out) for (const e of m.elements) assert.ok(Number.isFinite(e));
+  }
 });

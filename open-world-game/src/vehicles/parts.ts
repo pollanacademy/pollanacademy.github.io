@@ -134,6 +134,15 @@ export type Box = [number, number, number, number];
 /** A badge on any surface: f gives the spot for 0..1 across (reading direction) and down. */
 export const badge = (k: Kit, c: Box, f: (u: number, v: number) => V3, nu = 6, nv = 2) => k.sheet(nu, nv, (u, v) => f(u, v), { flip: true, uv: (u, v) => [lerp(c[0], c[2], u), lerp(c[1], c[3], v)] });
 /** Strokes of the letters we need, in a unit square, y down. */
+/** A four-cornered piece of a panel given as it shows from the front: corners as [half width, height]. */
+export const front = (k: Kit, n: Net, f: ReturnType<typeof seen>, c: [number, number][], o: number, nu: number, nv: number) => pair(k, () => k.sheet(low(k) ? Math.ceil(nu / 2) : nu, low(k) ? Math.ceil(nv / 2) : nv, (u, v) => { const q = f(lerp(lerp(c[0][0], c[1][0], u), lerp(c[3][0], c[2][0], u), v), lerp(lerp(c[0][1], c[1][1], u), lerp(c[3][1], c[2][1], u), v)); return add(n.at(...q), n.normal(...q), o); }, { flip: true }));
+/** The spot of a side panel that shows at a given distance back and height, `o` above it. */
+export const surface = (n: Net) => { const f = seen(n, 2); return (z: number, y: number, o: number): V3 => { const q = f(z, y); return add(n.at(...q), n.normal(...q), o); }; };
+/** A line of words lying on a side panel from a to b (seen with the nose on the left), `h` high, on both sides and the right way round on each. */
+export function label(k: Kit, f: ReturnType<typeof surface>, c: Box, a: [number, number], b: [number, number], h: number, nu = 10, off = .0019) {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l;
+  for (const s of [-1, 1]) k.sheet(low(k) ? Math.ceil(nu / 3) : nu, low(k) ? 1 : 3, (u, v) => { const t = s < 0 ? u : 1 - u, p = f(lerp(a[0], b[0], t) - uy * h * (.5 - v), lerp(a[1], b[1], t) + ux * h * (.5 - v), off); return [p[0] * s, p[1], p[2]]; }, { flip: true, uv: (u, v) => [lerp(c[0], c[2], u), lerp(c[1], c[3], v)] });
+}
 export const GLYPH: Record<string, number[][][]> = {
   V: [[[0, 0], [.36, 1], [1, 0]]], A: [[[0, 1], [.58, 0], [1, 1]], [[.3, .68], [.86, .68]]], R: [[[0, 1], [0, 0], [.84, 0], [1, .15], [1, .4], [.84, .55], [.1, .55]], [[.5, .55], [1, 1]]], I: [[[.5, 0], [.5, 1]]],
   O: [[[.16, 0], [.84, 0], [1, .18], [1, .82], [.84, 1], [.16, 1], [0, .82], [0, .18], [.16, 0], [.5, 0]]], 1: [[[.1, .16], [.5, 0], [.5, 1]]], 6: [[[.95, 0], [.18, 0], [0, .18], [0, .82], [.16, 1], [.84, 1], [1, .84], [1, .6], [.84, .44], [0, .44]]],
@@ -143,12 +152,12 @@ Object.assign(GLYPH, { S: [[[1, 0], [.16, 0], [0, .16], [0, .36], [.16, .5], [.8
 Object.assign(GLYPH, { Y: [[[0, 0], [.5, .52], [1, 0]], [[.5, .52], [.5, 1]]], M: [[[0, 1], [0, 0], [.5, .62], [1, 0], [1, 1]]], C: [[[1, 0], [.16, 0], [0, .16], [0, .84], [.16, 1], [1, 1]]], X: [[[0, 0], [1, 1]], [[1, 0], [0, 1]]], B: [[[0, .5], [.86, .5], [1, .38], [1, .12], [.84, 0], [0, 0], [0, 1], [.84, 1], [1, .86], [1, .62], [.86, .5]]], L: [[[0, 0], [0, 1], [1, 1]]], U: [[[0, 0], [0, .84], [.16, 1], [.84, 1], [1, .84], [1, 0]]], G: [[[1, 0], [.16, 0], [0, .16], [0, .84], [.16, 1], [1, 1], [1, .5], [.5, .5]]], K: [[[0, 0], [0, 1]], [[1, 0], [0, .58]], [[.32, .4], [1, 1]]], '-': [[[.1, .5], [.9, .5]]], F: [[[1, 0], [0, 0], [0, 1]], [[0, .5], [.86, .5]]], J: [[[1, 0], [1, .84], [.84, 1], [.16, 1], [0, .84], [0, .66]]] });
 /** `s` is a five with square corners. */
 GLYPH.s = [[[1, 0], [0, 0], [0, .44], [.84, .44], [1, .58], [1, .84], [.84, 1], [0, 1]]];
-GLYPH[5] = GLYPH.S; GLYPH[0] = GLYPH.O;
+GLYPH.i = [[[.5, .34], [.5, 1]], [[.5, 0], [.5, .18]]]; GLYPH[5] = GLYPH.s; GLYPH[0] = GLYPH.O;
 /** Lettering drawn with a pen, so it looks the same whatever fonts the phone has. */
 export function word(g: CanvasRenderingContext2D, t: string, x: number, y: number, h: number, w: number, pen: number, slant = 0, serif = 0) {
   g.save(); g.transform(1, 0, -slant, 1, x + slant * h, y); g.lineWidth = pen; g.lineJoin = 'miter'; g.miterLimit = 3; g.lineCap = 'butt'; let q = 0;
   for (const ch of t) {
-    const n = ch === 'I' || ch === '1' ? .34 : 1, b = w * n, i0 = pen / 2; if (ch === ' ') { q += w * .6; continue; }
+    const n = ch === 'I' || ch === 'i' || ch === '1' ? .34 : 1, b = w * n, i0 = pen / 2; if (ch === ' ') { q += w * .6; continue; }
     g.beginPath(); for (const s of GLYPH[ch]) s.forEach(([a, c], i) => { const X = q + i0 + a * (b - pen), Y = i0 * (c === 0 ? 1 : c === 1 ? 1 : 0) + c * (h - pen) + (c > 0 && c < 1 ? i0 : 0); if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.stroke();
     if (serif) { g.save(); g.lineWidth = pen * .5; g.beginPath(); const at = ch === 'H' || ch === 'N' ? [[0, 0], [1, 0], [0, 1], [1, 1]] : ch === 'A' ? [[0, 1], [1, 1]] : ch === 'D' ? [[0, 0], [0, 1]] : []; for (const [a, c] of at) { const X = q + i0 + a * (b - pen), Y = c ? h - pen * .25 : pen * .25; g.moveTo(X - serif, Y); g.lineTo(X + serif, Y); } g.stroke(); g.restore(); }
     q += b + w * .2;

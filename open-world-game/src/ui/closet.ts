@@ -1,5 +1,5 @@
 import type { GameApi } from '../core/types.ts';
-import { BUILDS, itemOf, owns, RACKS, SKINS, tryOn, worn, type Item, type Slot, type Swatch } from '../people/wardrobe.ts';
+import { BUILDS, coloursFor, itemOf, owns, RACKS, SKINS, tryOn, worn, type Item, type Slot, type Swatch } from '../people/wardrobe.ts';
 import type { Look } from '../people/types.ts';
 import { h, replay, svg } from './dom.ts';
 import { ICON } from './icons.ts';
@@ -48,7 +48,7 @@ export class Closet {
     } else {
       const rack = RACKS.find(r => r.slot === tab)!, now = worn(look, tab);
       this.cards.replaceChildren(...rack.items.map(i => { const own = owns(w, tab, i.id), on = worn(w.look, tab).id === i.id; return this.card(i[lang], own ? on ? x.wearing : i.price ? x.yours : x.free : i.price, now.id === i.id, () => this.pick(tab, i.id), on ? 'on' : ''); }));
-      this.colours.replaceChildren(...(now.colours.length > 1 ? [this.row(this.t.closet.colour, now.colours, look[rack.tint] as number, hex => this.pick(tab, now.id, hex))] : []), ...(now.trims ? [this.row(x.trim, now.trims, look.trim, hex => this.pick(tab, now.id, undefined, hex))] : []));
+      this.colours.replaceChildren(...((all => all.length > 1 ? [this.row(this.t.closet.colour, all, look[rack.tint] as number, hex => this.pick(tab, now.id, hex))] : [])(coloursFor(w, tab, now))), ...(now.trims ? [this.row(x.trim, now.trims, look.trim, hex => this.pick(tab, now.id, undefined, hex))] : []));
     }
     this.refresh(true);
   }

@@ -1,5 +1,9 @@
 import type { Paid } from './fares.ts';
+import type { Job } from './levels.ts';
+import type { BookSave } from './book.ts';
+import type { Gift, Mission } from './missions.ts';
 import type { HomeState } from '../home/home.ts';
+import type { Decor } from '../home/decor.ts';
 import type { Emote, Look } from '../people/types.ts';
 import type { Slot, WardrobeState } from '../people/wardrobe.ts';
 import type { PlaceId, TravelId } from './town.ts';
@@ -170,6 +174,8 @@ export interface GameState {
   home: HomeState;
   /** Clothes owned, and the look the player has now. */
   wardrobe: WardrobeState;
+  /** Missions, collections and stamps. */
+  book: BookSave;
   town: TownSave;
   garage: GarageState;
 }
@@ -188,12 +194,12 @@ export interface TownCard {
   /** somebody on the back of the bike: the house they want to go to */
   fare: { to: number; pay: number; tip: number } | null;
   rows: { id: 'parcel' | 'door' | 'fish' | 'stars' | 'fare' | 'drop'; dist: number; turn: number }[];
-  stars: number; kinds: number;
+  stars: number; kinds: number; /** the player's */ level: number;
 }
 export type Prompt =
   | { kind: 'parcel' } | { kind: 'door'; to: number; pay: number; tip: number } | { kind: 'fish'; phase: FishPhase }
   | { kind: 'sell' } | { kind: 'shop' }
-  | { kind: 'home'; id: string; price: number; owned: boolean } | { kind: 'leaveHome' } | { kind: 'decorate' } | { kind: 'buyHome'; id: string; price: number; canAfford: boolean; /** pressed once, waiting for the second press */ sure: boolean }
+  | { kind: 'home'; id: string; price: number; owned: boolean } | { kind: 'leaveHome' } | { kind: 'decorate' } | { kind: 'closet' } | { kind: 'buyHome'; id: string; price: number; /** the level it takes, when the player is not there yet */ need: number; /** the player's own */ level: number; canAfford: boolean; /** pressed once, waiting for the second press */ sure: boolean }
   | { kind: 'sit' } | { kind: 'rise' }
   | { kind: 'dealer' } | { kind: 'garage' } | { kind: 'ride'; id: VehicleId }
   | { kind: 'gate'; area: AreaId; price: number; canAfford: boolean }
@@ -219,6 +225,12 @@ export interface GameApi {
   place(): PlaceId | null;
   /** The home the player is inside of (src/home), or null. */
   indoors(): string | null;
+  /** The decorating screen: what is in hand and what to do with it. Null while it is closed. */
+  readonly decor: Decor | null;
+  /** Opens and closes the view from above behind that screen. */
+  arrange(on: boolean): void;
+  /** A small picture of a piece of furniture, or null outside. */
+  picture(id: string): HTMLCanvasElement | null;
   /** Put the player at a known spot and carry on playing. Call from a click. */
   travel(to: TravelId): void;
   /** From the title: pick up where the player was if they are already there. */
@@ -237,6 +249,11 @@ export interface GameApi {
   leaveVehicle(): void;
   /** The wardrobe: opens on foot only. `showLook` tries something on in front of the mirror; null puts the real clothes back. True if it was bought or changed. */
   openCloset(): void;
+  /** The notebook: opens at any time, also while riding. */
+  openBook(): void;
+  /** Collect one reward or spend stamps; the keys are in core/book.ts. */
+  claim(key: string): Gift | null;
+  stamp(key: string): boolean;
   showLook(look: Look | null, turn: number): void;
   buyItem(slot: Slot, id: string): boolean;
   wearItem(slot: Slot, id: string, colour?: number, trim?: number): boolean;
@@ -245,7 +262,7 @@ export interface GameApi {
   readonly hasSave: boolean;
   readonly isTouch: boolean;
 }
-export type UiScreen = 'loading' | 'title' | 'play' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet';
+export type UiScreen = 'loading' | 'title' | 'play' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor' | 'book';
 /** src/ui/index.ts -> class Ui */
 /** What the game is busy with while it starts. */
 export type LoadStep = 'town' | 'trees' | 'light' | 'ready';
@@ -263,12 +280,16 @@ export interface UiModule {
   clearedArea(id: AreaId, bonus: number): void;
   bagFull(): void;
   delivered(to: number, pay: number, tip: number): void;
+  /** A job went up a level; `level` is the player's own now. */
+  levelUp(job: Job, to: number, level: number): void;
   /** Motorbike taxi: somebody calls, was brought there, or was left on the way. */
   taxi(e: 'calls' | 'lost' | (Paid & { by: number })): void;
   caught(c: Catch): void;
   /** The fish got away: too soon, or too late. */
   missed(why: 'soon' | 'late'): void;
   foundStar(count: number, pay: number): void;
+  /** A mission is finished and its reward waits in the notebook. */
+  missionDone(m: Mission, week: boolean): void;
   denied(reason: 'money' | 'max'): void;
   fatal(message: string): void;
 }

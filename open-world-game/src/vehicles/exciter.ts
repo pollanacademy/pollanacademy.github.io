@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Kit, type V3 } from '../world/kit.ts';
 import { lerp, mix3, Net } from './body.ts';
 import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
-import { add, badge, bolt, type Box, cross, curve, DARK, draw, lay, line, lip, low, MATT, PAINT, pair, panel, polar, poly, pw, rotor, SATIN, seen, side, sideStand, spoke, sub, tyre, unit, word } from './parts.ts';
+import { add, badge, bolt, type Box, cross, curve, DARK, draw, label, lay, line, lip, low, MATT, PAINT, pair, panel, polar, poly, pw, rotor, SATIN, seen, side, sideStand, spoke, sub, surface, tyre, unit, word } from './parts.ts';
 import type { Built, Seat } from './types.ts';
 
 const RF = 0.288, RR = 0.3, FZ = -0.645, RZ = 0.645, RAKE = (25.83 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, 0.9, -0.296];
@@ -141,7 +141,7 @@ function chain(k: Kit) {
     let s = ((q % per) + per) % per; if (s < run) return mix3(at(FS, r0, a0), at(RS, r1, a0), s / run); s -= run; if (s < A[0] * r1) return at(RS, r1, a0 - s / r1); s -= A[0] * r1;
     const e = a0 - A[0]; if (s < run) return mix3(at(RS, r1, e), at(FS, r0, e), s / run); s -= run; return at(FS, r0, e - s / r0);
   };
-  const n = low(k) ? 20 : 96; on(k, Z.plain, 0x57554f, .45, .6); for (let i = 0; i < n; i++) k.beam(p((i / n) * per), p(((i + (low(k) ? 1 : .96)) / n) * per), i % 2 || low(k) ? .0085 : .006, i % 2 ? .009 : .013);
+  const n = low(k) ? 14 : 96; on(k, Z.plain, 0x57554f, .45, .6); for (let i = 0; i < n; i++) k.beam(p((i / n) * per), p(((i + (low(k) ? 1 : .96)) / n) * per), i % 2 || low(k) ? .0085 : .006, i % 2 ? .009 : .013);
 }
 
 // --- colours and lettering -----------------------------------------------------------------------------------------------------------
@@ -159,18 +159,12 @@ const lookOf = (body: number, pale: boolean): Look => LOOKS[body] ?? { panel: '#
 const SKIN: Box = [.002, .002, .998, .452], AT: Box = [-.68, .17, .86, .87];
 /** Words, each drawn once for both sides: cell of the picture, then left and right end of the line and its height, seen with the nose on the left. */
 const CELL = { n155: [.01, .47, .33, .56], yamaha: [.34, .47, .66, .535], diasil: [.67, .47, .99, .505], speed: [.67, .515, .99, .55], gp: [.01, .575, .5, .612], vva: [.51, .575, .99, .605], tail: [.01, .62, .4, .656], ring: [.42, .62, .53, .73], abs: [.55, .62, .75, .665], plate: [.01, .75, .42, .985], dial: [.45, .75, .85, .985] } satisfies Record<string, Box>;
-const sideOf = (n: Net) => { const f = seen(n, 2); return (z: number, y: number, o: number): V3 => { const q = f(z, y); return add(n.at(...q), n.normal(...q), o); }; };
 function skins(k: Kit) {
   const skin = (n: Net) => { const from = k.n; draw(k, n, { off: .0009 }); const uv = k['uvs']; for (let i = from; i < k.n; i++) { uv[i * 2] = lerp(SKIN[0], SKIN[2], (uv[i * 2] - AT[0]) / (AT[2] - AT[0])); uv[i * 2 + 1] = lerp(SKIN[1], SKIN[3], (AT[3] - uv[i * 2 + 1]) / (AT[3] - AT[1])); } };
   for (const n of [PANEL, DROP, DUCT, FAIR, BROW]) skin(n);
-  const fair = sideOf(FAIR), rail = sideOf(PANEL), nose = sideOf(NOSE), flap = sideOf(FLAP);
-  /** A line of words from a to b (nose on the left), `h` high, on both sides and the right way round on each. */
-  const label = (f: typeof fair, c: Box, a: [number, number], b: [number, number], h: number, nu = 10, only = 0) => {
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l;
-    for (const s of [-1, 1]) if (!only || only === s) k.sheet(low(k) ? Math.ceil(nu / 3) : nu, low(k) ? 1 : 3, (u, v) => { const t = s < 0 ? u : 1 - u, p = f(lerp(a[0], b[0], t) - uy * h * (.5 - v), lerp(a[1], b[1], t) + ux * h * (.5 - v), .0019); return [p[0] * s, p[1], p[2]]; }, { flip: true, uv: (u, v) => [lerp(c[0], c[2], u), lerp(c[1], c[3], v)] });
-  };
-  label(fair, CELL.n155, [-.362, .533], [-.196, .567], .05); label(fair, CELL.yamaha, [-.295, .482], [-.207, .497], .0205, 5); label(fair, CELL.diasil, [-.268, .459], [-.196, .469], .0095, 4); label(fair, CELL.speed, [-.254, .441], [-.186, .451], .0085, 4);
-  label(nose, CELL.gp, [-.575, .826], [-.395, .877], .014); label(rail, CELL.vva, [.115, .66], [.335, .694], .0165); label(rail, CELL.tail, [.555, .757], [.705, .81], .014); label(fair, CELL.ring, [-.4975, .664], [-.4505, .664], .047, 4); label(flap, CELL.abs, [-.638, .492], [-.603, .5], .009, 2);
+  const fair = surface(FAIR), rail = surface(PANEL), nose = surface(NOSE), flap = surface(FLAP);
+  label(k, fair, CELL.n155, [-.362, .533], [-.196, .567], .05); label(k, fair, CELL.yamaha, [-.295, .482], [-.207, .497], .0205, 5); label(k, fair, CELL.diasil, [-.268, .459], [-.196, .469], .0095, 4); label(k, fair, CELL.speed, [-.254, .441], [-.186, .451], .0085, 4);
+  label(k, nose, CELL.gp, [-.575, .826], [-.395, .877], .014); label(k, rail, CELL.vva, [.115, .66], [.335, .694], .0165); label(k, rail, CELL.tail, [.555, .757], [.705, .81], .014); label(k, fair, CELL.ring, [-.4975, .664], [-.4505, .664], .047, 4); label(k, flap, CELL.abs, [-.638, .492], [-.603, .5], .009, 2);
 }
 /** Yamaha's ring with three tuning forks. */
 function forks(g: CanvasRenderingContext2D, x: number, y: number, r: number, c: string) {

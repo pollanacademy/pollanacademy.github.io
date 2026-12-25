@@ -1,6 +1,7 @@
 import type { GameApi } from '../core/types.ts';
-import { BUILD } from '../vehicles/catalog.ts';
-import { canBuy, canRepaint, GROUPS, groupOf, onSale, ownedOf, paintOf, VEHICLES, type Group, type Paint } from '../vehicles/garage.ts';
+import { playerLevel } from '../core/levels.ts';
+import { READY } from '../vehicles/catalog.ts';
+import { canBuy, needOf, canRepaint, GROUPS, groupOf, onSale, ownedOf, paintOf, paintsFor, VEHICLES, type Group, type Paint } from '../vehicles/garage.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import { h, reducedMotion, replay, svg } from './dom.ts';
 import { ICON } from './icons.ts';
@@ -17,7 +18,7 @@ export class Lot {
   private api: GameApi; private t: Strings; private lang: Lang; private kind: 'dealer' | 'garage';
   private id: VehicleId = 'vario160'; private paint = ''; private turn = 0; private touched = false; private key = ''; private fresh = -1e4; private told = '';
   private cars = {} as Record<VehicleId, { label: HTMLElement; input: HTMLInputElement; note: HTMLElement }>;
-  private ids = onSale(BUILD); private fast = Math.max(...this.ids.map(i => VEHICLES[i].drive.top)); private strong = Math.max(...this.ids.map(i => VEHICLES[i].power));
+  private ids = onSale(READY); private fast = Math.max(...this.ids.map(i => VEHICLES[i].drive.top)); private strong = Math.max(...this.ids.map(i => VEHICLES[i].power));
   private group: Group | null = null; private tabs = {} as Record<Group, { label: HTMLElement; input: HTMLInputElement }>; private bar: HTMLElement; private list = h('div', { class: 'lot-cars', role: 'radiogroup' }); private last: Partial<Record<Group, VehicleId>> = {}; private seek = true;
   private purse = h('b'); private stats = h('dl', { class: 'lot-stats' }); private paintName = h('b'); private swatches = h('div', { class: 'swatches', role: 'radiogroup' });
   private note = h('p', { class: 'lot-note', role: 'status' }); private main: HTMLButtonElement; private side: HTMLButtonElement; private body: HTMLElement; private empty: HTMLElement; private foot: HTMLElement;
@@ -77,7 +78,7 @@ export class Lot {
     const { lang, t } = this, x = t.lot, v = VEHICLES[id], k = groupOf(id); this.id = id; this.last[k] = id; this.seek = true;
     if (k !== this.group) { this.group = k; this.tabs[k].input.checked = true; this.list.replaceChildren(...this.shelf(k).map(i => this.cars[i].label)); this.list.scrollTo(0, 0); }
     this.paint = this.owned?.paint ?? v.paints[0].id; this.cars[id].input.checked = true; this.told = '';
-    this.swatches.replaceChildren(...v.paints.map(p => { const i = h('input', { type: 'radio', name: `paint-${this.kind}`, value: p.id, 'aria-label': p[lang], checked: p.id === this.paint, onchange: () => { this.paint = p.id; this.told = ''; this.show(); this.refresh(); } }); return h('label', { title: p[lang] }, i, h('span', { style: `--c:${css(p.body)};--a:${css(p.accent)}` })); }));
+    this.swatches.replaceChildren(...paintsFor(this.api.state.garage, id).map(p => { const i = h('input', { type: 'radio', name: `paint-${this.kind}`, value: p.id, 'aria-label': p[lang], checked: p.id === this.paint, onchange: () => { this.paint = p.id; this.told = ''; this.show(); this.refresh(); } }); return h('label', { title: p[lang] }, i, h('span', { style: `--c:${css(p.body)};--a:${css(p.accent)}` })); }));
     const row = (name: string, f: number, val: string) => [h('dt', {}, name), h('dd', {}, h('span', { class: 'bar', 'aria-hidden': 'true' }, h('i', { style: `transform:scaleX(${f.toFixed(3)})` })), h('b', {}, val))];
     // a scooter has a fortieth of the power of the car; the root keeps its bar visible
     this.stats.replaceChildren(...row(x.speed, v.drive.top / this.fast, `${kmh(v.drive.top)} km/h`), ...row(x.power, Math.sqrt(v.power / this.strong), k === 'bicycle' ? x.legs : x.hp(num(lang, v.power))));
@@ -85,9 +86,9 @@ export class Lot {
   }
 
   refresh(): void {
-    const { api, t, lang } = this, s = api.state, x = t.lot, g = s.garage, key = `${Math.floor(s.money)}|${JSON.stringify(g.owned)}|${g.out?.id}|${this.id}|${this.paint}|${this.told}`;
+    const { api, t, lang } = this, s = api.state, x = t.lot, g = s.garage, level = playerLevel(s.town), key = `${Math.floor(s.money)}|${level}|${JSON.stringify(g.owned)}|${g.out?.id}|${this.id}|${this.paint}|${this.told}`;
     if (key === this.key) return; this.key = key; this.purse.textContent = num(lang, Math.floor(s.money));
-    for (const id of this.ids) { const c = this.cars[id], own = !!ownedOf(g, id), out = g.out?.id === id; c.note.classList.toggle('mine', own); c.note.replaceChildren(...(own ? [out ? x.isOut : this.kind === 'garage' ? x.stored : x.mine] : [svg(ICON.coin, 'ico coin'), num(lang, VEHICLES[id].price)])); }
+    for (const id of this.ids) { const c = this.cars[id], own = !!ownedOf(g, id), out = g.out?.id === id; c.note.classList.toggle('mine', own); c.note.replaceChildren(...(own ? [out ? x.isOut : this.kind === 'garage' ? x.stored : x.mine] : [svg(ICON.coin, 'ico coin'), num(lang, VEHICLES[id].price), ...(needOf(id) > level ? [h('i', { class: 'need' }, t.levels.short(needOf(id)))] : [])])); }
     if (!this.body.hidden) { this.paintName.textContent = paintOf(this.id, this.paint)![lang]; if (this.kind === 'dealer') this.dealer(); else this.garage(); }
   }
   private price(b: HTMLButtonElement, label: string, n: number, can: boolean): void { b.className = `buy ${b === this.main ? 'lot-main' : 'lot-side'}${can ? ' can' : ''}`; b.setAttribute('aria-disabled', String(!can)); b.replaceChildren(label, svg(ICON.coin, 'ico coin'), num(this.lang, n)); }
@@ -98,7 +99,7 @@ export class Lot {
     const s = this.api.state, x = this.t.lot, v = VEHICLES[this.id], own = this.owned, isOut = s.garage.out?.id === this.id;
     for (const i of this.swatches.querySelectorAll('input')) i.disabled = !!own && i.value !== own.paint;
     if (own) { this.plain(this.main, isOut ? this.t.resume : x.takeOut); this.say(this.told || (isOut ? x.waiting : x.already)); return; }
-    const can = canBuy(s, this.id) === 'ok'; this.price(this.main, x.buy, v.price, can); this.say(can ? x.anyColour : this.lack(v.price), !can);
+    const deal = canBuy(s, this.id), can = deal === 'ok'; this.price(this.main, x.buy, v.price, can); this.say(can ? x.anyColour : deal === 'level' ? this.t.levels.need(needOf(this.id), playerLevel(s.town)) : this.lack(v.price), !can);
   }
   private garage(): void {
     const s = this.api.state, x = this.t.lot, own = this.owned!, isOut = s.garage.out?.id === this.id, p: Paint = paintOf(this.id, this.paint)!, deal = canRepaint(s, this.id, this.paint);

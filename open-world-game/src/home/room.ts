@@ -30,16 +30,17 @@ const edge = (d: number, r = 0.55, lo = 0.62) => lo + (1 - lo) * Math.min(1, Mat
 
 function wall(k: Kit, h: Home, id: Wall, lit: Light, step: number) {
   const len = WALLS(h)[id].len / 2, O = h.openings.filter(o => o.wall === id), H = h.h, top = (o: Opening) => o.y + o.h + rise(o);
-  const X = cuts(-len, len, O.flatMap(o => [o.a - o.w / 2, o.a + o.w / 2]), step), shade = (x: number, y: number) => edge(len - Math.abs(x)) * edge(y, 0.4, 0.55) * edge(H - y, 0.7, 0.6), hole = (x: number, y: number) => O.some(o => Math.abs(x - o.a) < o.w / 2 && y > o.y && y < top(o));
-  const band = (y0: number, y1: number) => plane(k, X, cuts(y0, y1, O.flatMap(o => [o.y, top(o)]), step), hole, shade, lit);
+  // every wall runs a little past its corners, floor and ceiling, or the sky shows through the seams
+  const L0 = 0.03, X = [-len - L0, ...cuts(-len, len, O.flatMap(o => [o.a - o.w / 2, o.a + o.w / 2]), step), len + L0], shade = (x: number, y: number) => edge(len - Math.abs(x)) * edge(y, 0.4, 0.55) * edge(H - y, 0.7, 0.6), hole = (x: number, y: number) => O.some(o => Math.abs(x - o.a) < o.w / 2 && y > o.y && y < top(o));
+  const band = (y0: number, y1: number) => plane(k, X, [...(y0 ? [] : [-L0]), ...cuts(y0, y1, O.flatMap(o => [o.y, top(o)]), step), ...(y1 < H ? [] : [H + L0])], hole, shade, lit);
   k.mat(L.plain, h.look.wall, { weather: 0, vary: 0, rough: 1.2 }); band(DADO, H); k.mat(L.plain, h.look.dado, { weather: 0, vary: 0, rough: 0.62 }); band(0, DADO);
   for (const o of O) {
     // the plaster above an arch, and the four sides of the opening
     const n = 14, x = (i: number) => o.a - (o.w / 2) * Math.cos((Math.PI * i) / n), quad = (p: V3[], nn: V3, ao: number[]) => { const v = p.map((q, i) => k.v(...q, ...nn, q[0] + q[2], q[1], ao[i])); k.quad(v[0], v[1], v[2], v[3]); };
     k.mat(L.plain, h.look.wall, { weather: 0, vary: 0, rough: 1.2 }); if (rise(o)) for (let i = 0; i < n; i++) quad([[x(i), curve(o, x(i)), 0], [x(i + 1), curve(o, x(i + 1)), 0], [x(i + 1), top(o), 0], [x(i), top(o), 0]], [0, 0, 1], [0.9, 0.9, 0.85, 0.85]);
-    if (o.kind === 'vent') continue; const l = o.a - o.w / 2, r = o.a + o.w / 2, d = -THICK, y1 = o.y + o.h, deep = arched(o) ? 1 : 0.5;
-    quad([[l, o.y, 0], [l, o.y, d], [l, y1, d], [l, y1, 0]], [1, 0, 0], [0.8, deep, deep, 0.8]); quad([[r, o.y, d], [r, o.y, 0], [r, y1, 0], [r, y1, d]], [-1, 0, 0], [deep, 0.8, 0.8, deep]);
-    for (let i = 0; i < n; i++) { const a = x(i), b = x(i + 1), c = (a + b) / 2 - o.a; quad([[a, curve(o, a), 0], [a, curve(o, a), d], [b, curve(o, b), d], [b, curve(o, b), 0]], [-c * 0.8, -1, 0], [0.8, deep, deep, 0.8]); }
+    if (o.kind === 'vent') continue; const l = o.a - o.w / 2 + 0.002, r = o.a + o.w / 2 - 0.002, f = 0.002, d = -THICK, y1 = o.y + o.h, deep = arched(o) ? 1 : 0.5;
+    quad([[l, o.y, f], [l, o.y, d], [l, y1, d], [l, y1, f]], [1, 0, 0], [0.8, deep, deep, 0.8]); quad([[r, o.y, d], [r, o.y, f], [r, y1, f], [r, y1, d]], [-1, 0, 0], [deep, 0.8, 0.8, deep]);
+    for (let i = 0; i < n; i++) { const a = x(i), b = x(i + 1), c = (a + b) / 2 - o.a; quad([[a, curve(o, a) - 0.002, f], [a, curve(o, a), d], [b, curve(o, b), d], [b, curve(o, b) - 0.002, f]], [-c * 0.8, -1, 0], [0.8, deep, deep, 0.8]); }
   }
   // the line between the two colours, and a skirting of tiles, both broken by the doors
   const gaps = O.filter(o => o.y < DADO).map(o => ({ a: o.a - o.w / 2 - (arched(o) ? 0 : 0.09), b: o.a + o.w / 2 + (arched(o) ? 0 : 0.09), y: o.y })), run = (y: number, f: (a: number, b: number) => void) => { let a = -len; for (const g of [...gaps.filter(g => g.y < y).sort((p, q) => p.a - q.a), { a: len, b: len }]) { if (g.a - a > 0.02) f(a, g.a); a = g.b; } };
@@ -153,11 +154,17 @@ export function buildRoom(h: Home, tier: number): Shell {
   t.mat(L.wood, look.wood, { weather: 0, vary: 0.05 }); const beams = Math.round(h.d / 1.15); for (let i = 0; i <= beams; i++) { const z = -0.09 - (i * (h.d - 0.18)) / beams; for (let j = 0; j < 4; j++) t.box(h.w / 4, 0.17, 0.12, -hw + (j + 0.5) * (h.w / 4), h.h - 0.085, z, { b: 0.012, uv: 'local', g: 'x' }); } for (const s of [-1, 1]) t.box(0.07, 0.12, h.d, s * (hw - 0.035), h.h - 0.06, -h.d / 2, { b: 0.01 });
   pendant(t, h); street(kits.out, h, tier);
   const X = new Kit(flat, 0.4, 20), H = h.h, T = 0.3, e = 0.004; for (const s of S2) { for (const z of [T / 2 + e, -h.d - T / 2 - e]) X.box(T, H + 2 * T, T, s * (hw + T / 2 + e), H / 2, z, { b: 0 }); for (const y of [-T / 2 - e, H + T / 2 + 0.03]) X.box(T * 1.2, T, h.d + 1, s * (hw + T * 0.6 + e - 0.02 * Number(y > 0)), y, -h.d / 2, { b: 0 }); for (const [y, z] of [[-T / 2 - e, T / 2 + e], [-T / 2 - e, -h.d - T / 2 - e], [H + T / 2 + 0.03, T / 2 + e], [H + T / 2 + 0.03, -h.d - T / 2 - e]]) X.box(h.w + 1, T, T, 0, y, z, { b: 0 }); } X.box(h.w + 0.6, 0.1, h.d + 0.6, 0, H + 0.1, -h.d / 2, { b: 0 });
+  // and the thickness of the walls, cut out round the openings: a bare face lets the sun creep round its edge
+  for (const id of ['s', 'n', 'w', 'e'] as const) {
+    const q = W[id], len = q.len / 2, O = h.openings.filter(o => o.wall === id).sort((a, b) => a.a - b.a), g = 0.006, slab = (x0: number, x1: number, y0: number, y1: number) => { if (x1 - x0 > 0.01 && y1 - y0 > 0.01) X.box(x1 - x0, y1 - y0, THICK - 0.02, (x0 + x1) / 2, (y0 + y1) / 2, -THICK / 2 - 0.006, { b: 0 }); }; let x = -len - 0.1; X.push(q.x, 0, q.z, q.yaw + Math.PI);
+    for (const o of O) { const l = o.a - o.w / 2 - g, r = o.a + o.w / 2 + g, n = rise(o) ? 10 : 1; slab(x, l, -0.1, H + 0.1); slab(l, r, -0.1, o.y - g); for (let i = 0; i < n; i++) { const a = l + ((r - l) * i) / n, b = l + ((r - l) * (i + 1)) / n; slab(a, b, Math.max(curve(o, Math.max(l + g, a)), curve(o, Math.min(r - g, b))) + g, H + 0.1); } x = r; } slab(x, len + 0.1, -0.1, H + 0.1); X.pop();
+  }
   return { kits, glass, plants, block: X, light: lit };
 }
 /** Casts shadows and is not drawn. */
 export const DARK = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, shadowSide: THREE.DoubleSide });
-export const shellMeshes = (s: Shell, built: THREE.Material, glass: THREE.Material, plant: THREE.Material) => {
+export interface RoomMeshes { by: Record<keyof Shell['kits'], THREE.Mesh>; block: THREE.Mesh; glass: THREE.Mesh; plants: THREE.Mesh }
+export const shellMeshes = (s: Shell, built: THREE.Material, glass: THREE.Material, plant: THREE.Material): RoomMeshes => {
   const mk = (g: THREE.BufferGeometry, m: THREE.Material, name: string, cast: boolean) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = cast; o.receiveShadow = true; return o; };
   const by = Object.fromEntries(Object.entries(s.kits).map(([id, k]) => [id, mk(k.build(), built, `room-${id}`, id !== 'out')])) as Record<keyof Shell['kits'], THREE.Mesh>;
   const block = mk(s.block.build(), DARK, 'room-block', true); block.receiveShadow = false;

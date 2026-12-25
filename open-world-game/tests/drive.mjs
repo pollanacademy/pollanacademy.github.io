@@ -19,7 +19,7 @@ const hold = async (k, on) => { if (!touch) return on ? p.keyboard.down(k) : p.k
 const use = () => touch ? p.locator('.t-use').dispatchEvent('pointerdown', { pointerId: 5, pointerType: 'touch', bubbles: true }) : p.keyboard.press('e');
 await p.goto(base + '?debug&lang=vi', { waitUntil: 'commit' }); await ready(); await noDraw();
 await p.locator('#ui .title button').first().click(); await wait(300);
-await on(() => { const g = __game, D = g.constructor; g.state.money = 200000; const s = window.__show = { x: 52, z: -111.9 }; g.player.place(s.x + 1.2 - 8.3 + 0.4, s.z + 0.25, Math.PI / 2); });
+await on(() => { const g = __game, D = g.constructor; g.state.money = 2e7; Object.assign(g.state.town, { runs: 1e4, fares: 1e4, fish: { crab: 1e4 } }); const s = window.__show = { x: 52, z: -111.9 }; g.player.place(s.x + 1.2 - 8.3 + 0.4, s.z + 0.25, Math.PI / 2); });
 check('the dealer can be talked to', await until(() => document.body.dataset.prompt === 'dealer', 6000), JSON.stringify(await at())); await shot('1shop');
 await use(); check('the dealer screen opens', await until(() => __game.ui.screen === 'dealer', 4000)); await wait(300); await shot('2dealer');
 const before = (await at()).money; check('buying takes the money once', await p.evaluate(([id, paint]) => { const g = __game, a = g.buyVehicle(id, paint), b = g.buyVehicle(id, paint); return a && !b; }, [id, VEHICLES[id].paints[0].id]) && (await at()).money < before, JSON.stringify(await at()));
