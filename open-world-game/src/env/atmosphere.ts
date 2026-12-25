@@ -1,0 +1,136 @@
+/**
+ * One late-afternoon atmosphere shared by the sky dome, the fog and the environment light.
+ * It also patches three's shader chunks (fog, sun cascades, tone mapping) so every material in the
+ * scene, whoever made it, gets the same air, the same sun shadows and the same film response.
+ * Must be imported before the first material compiles.
+ */
+import * as THREE from 'three';
+
+/** Toward the sun: south-west, 30 degrees up. */
+export const SUN_DIR = new THREE.Vector3(-0.80, 0.66, 0.60).normalize();
+{ // set the elevation exactly, keep the azimuth
+  const el = THREE.MathUtils.degToRad(31), h = Math.hypot(SUN_DIR.x, SUN_DIR.z);
+  SUN_DIR.set(SUN_DIR.x / h * Math.cos(el), Math.sin(el), SUN_DIR.z / h * Math.cos(el));
+}
+export const SUN_COLOR = new THREE.Color(1.0, 0.86, 0.63);
+export const SUN_INTENSITY = 8.6;
+export const FOG_DENSITY = 0.0036;
+/** Mean irradiance from the sky dome and from the ground, for foliage that skips the PMREM lookup. */
+export const AMB_SKY = new THREE.Color(1.05, 1.28, 1.66);
+export const AMB_GROUND = new THREE.Color(0.40, 0.44, 0.20);
+
+const f = (n: number) => { const s = n.toFixed(5); return s.includes('.') ? s : s + '.0'; };
+export const v3 = (v: { x: number; y: number; z: number } | THREE.Color) =>
+  v instanceof THREE.Color ? `vec3(${f(v.r)},${f(v.g)},${f(v.b)})` : `vec3(${f(v.x)},${f(v.y)},${f(v.z)})`;
+
+export const ATMOSPHERE_GLSL = /* glsl */ `
+const vec3 ATM_SUN = ${v3(SUN_DIR)};
+/** Clear-sky radiance. mie scales the forward-scattering glow around the sun. */
+vec3 atmBase(vec3 d, float mie){
+  float s = dot(d, ATM_SUN) * .5 + .5, h = max(d.y, 0.);
+  vec3 hor = mix(vec3(.60, .79, 1.02), vec3(1.25, 1.03, .74), s * s * s);
+  vec3 mid = mix(vec3(.205, .435, .97), vec3(.42, .60, .90), s * s);
+  vec3 zen = vec3(.070, .205, .66);
+  vec3 c = mix(hor, mid, 1. - exp(-h * 7.));
+  c = mix(c, zen, 1. - exp(-h * h * 3.2));
+  float s8 = s * s; s8 *= s8; s8 *= s8;
+  c += vec3(1., .74, .42) * mie * (.42 * s8 * s8 + 1.5 * pow(s, 160.));
+  return c;
+}`;
+
+const C = THREE.ShaderChunk as unknown as Record<string, string>;
+let patched = false;
+export function patchChunks() {
+  if (patched) return;
+  patched = true;
+
+  // Fog takes the colour of the sky behind it, so distance melts into the horizon in every direction.
+  C.fog_pars_vertex = `#ifdef USE_FOG
+  varying float vFogDepth; varying vec3 vFogView;
+#endif`;
+  C.fog_vertex = `#ifdef USE_FOG
+  vFogDepth = -mvPosition.z; vFogView = mvPosition.xyz;
+#endif`;
+  C.fog_pars_fragment = `#ifdef USE_FOG
+  uniform vec3 fogColor; varying float vFogDepth; varying vec3 vFogView;
+  #ifdef FOG_EXP2
+    uniform float fogDensity;
+  #else
+    uniform float fogNear; uniform float fogFar;
+  #endif
+  ${ATMOSPHERE_GLSL}
+#endif`;
+  // three fogs after tone mapping, so on the direct-to-screen path the air has to be mapped as well
+  C.fog_fragment = `#ifdef USE_FOG
+{
+  float fogDist = length(vFogView);
+  #ifdef FOG_EXP2
+    float fogFactor = 1. - exp(-fogDensity * fogDensity * fogDist * fogDist);
+  #else
+    float fogFactor = smoothstep(fogNear, fogFar, fogDist);
+  #endif
+  vec3 fogDir = (vec4(vFogView, 0.) * viewMatrix).xyz / max(fogDist, 1e-4);
+  vec3 fogAir = atmBase(normalize(vec3(fogDir.x, max(fogDir.y, .015), fogDir.z)), .45);
+  #ifdef TONE_MAPPING
+    fogAir = linearToOutputTexel(vec4(toneMapping(fogAir), 1.)).rgb;
+  #endif
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogAir, fogFactor);
+}
+#endif`;
+
+  // Two directional lights with shadows = two cascades of ONE sun: light 0 is lit, light 1 only lends its map.
+  const src = C.lights_fragment_begin;
+  const start = src.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )');
+  const end = src.indexOf('#if ( NUM_RECT_AREA_LIGHTS > 0 )');
+  if (start < 0 || end < 0) console.warn('env: light chunk changed, shadow cascades are off');
+  else {
+    const plain = src.slice(start, end);
+    C.lights_fragment_begin = src.slice(0, start) + `
+#if defined( USE_SHADOWMAP ) && ( NUM_DIR_LIGHT_SHADOWS == 2 ) && defined( RE_Direct )
+{
+  getDirectionalLightInfo( directionalLights[ 0 ], directLight );
+  if ( receiveShadow ) {
+    vec2 cEdge = abs( vDirectionalShadowCoord[ 0 ].xy - .5 );
+    float cFar = smoothstep( .42, .485, max( cEdge.x, cEdge.y ) );
+    float cSh = 1.;
+    if ( cFar < 1. ) cSh = getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, 1., directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] );
+    if ( cFar > 0. ) cSh = mix( cSh, getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ), cFar );
+    directLight.color *= cSh;
+  }
+  RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+}
+#else
+` + plain + `
+#endif
+` + src.slice(end);
+  }
+
+  // a fixed tap pattern: the stock per-pixel rotation shows as dots without temporal antialiasing
+  C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace('float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;', 'float phi = .7;');
+
+  C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(
+    'vec3 CustomToneMapping( vec3 color ) { return color; }', FILM_GLSL + '\nvec3 CustomToneMapping( vec3 color ) { return filmGrade( color * toneMappingExposure ); }');
+}
+
+/** AgX with a mild punchy look and a warm grade. Linear sRGB in and out. */
+export const FILM_GLSL = /* glsl */ `
+vec3 filmGrade(vec3 c){
+  const mat3 inset = mat3(.856627153315983, .137318972929847, .11189821299995,
+    .0951212405381588, .761241990602591, .0767994186031903, .0482516061458583, .101439036467562, .811302368396859);
+  const mat3 outset = mat3(1.1271005818144368, -.1413297634984383, -.14132976349843826,
+    -.11060664309660323, 1.157823702216272, -.11060664309660294, -.016493938717834573, -.016493938717834257, 1.2519364065950405);
+  const mat3 to2020 = mat3(.6274, .0691, .0164, .3293, .9195, .0880, .0433, .0113, .8956);
+  const mat3 from2020 = mat3(1.6605, -.1246, -.0182, -.5876, 1.1329, -.1006, -.0728, -.0083, 1.1187);
+  c.r = max(0., c.r - .11 * max(0., c.g - max(c.r, c.b))); // greens lean away from olive
+  c = inset * (to2020 * c);
+  c = clamp((log2(max(c, 1e-10)) + 12.47393) / 16.5, 0., 1.);
+  vec3 x2 = c * c, x4 = x2 * x2;
+  c = 15.5 * x4 * x2 - 40.14 * x4 * c + 31.96 * x4 - 6.868 * x2 * c + .4298 * x2 + .1191 * c - .00232;
+  // look: a little contrast and saturation, warm highlights, slightly cool shade
+  c = pow(max(c, 0.), vec3(1.42, 1.43, 1.48)) * vec3(1.15, 1.125, 1.07);
+  float l = dot(c, vec3(.2126, .7152, .0722));
+  c = l + (c - l) * 1.17;
+  c = outset * c;
+  c = from2020 * pow(max(c, 0.), vec3(2.2));
+  return clamp(c, 0., 1.);
+}`;

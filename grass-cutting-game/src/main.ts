@@ -1,0 +1,30 @@
+import './ui/styles.css';
+import { Game } from './core/game.ts';
+import { World, COLLIDERS } from './world/index.ts';
+import { Environment, BUSH_COLLIDERS } from './env/index.ts';
+import { Grass } from './grass/index.ts';
+import { Tools } from './tools/index.ts';
+import { Fx } from './fx/index.ts';
+import { GameAudio } from './audio/index.ts';
+import { Input } from './input/index.ts';
+import { Ui } from './ui/index.ts';
+
+const $ = (id: string) => document.getElementById(id)!;
+const canvas = $('view') as HTMLCanvasElement;
+let game: Game | undefined, ui: Ui | undefined;
+try {
+  game = new Game(canvas);
+  ui = new Ui($('ui'), game);
+  ui.show('loading');
+  const c = game.ctx;
+  await game.start(
+    { world: new World(c), env: new Environment(c), grass: new Grass(c), tools: new Tools(c), fx: new Fx(c), audio: new GameAudio(), input: new Input(canvas, $('touch')) },
+    ui, [...COLLIDERS, ...BUSH_COLLIDERS.map(b => ({ t: 'c' as const, ...b }))],
+  );
+  if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __game: game });
+} catch (e) {
+  console.error(e);
+  const msg = e instanceof Error ? e.message : String(e);
+  if (ui) ui.fatal(msg);
+  else document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;inset:0;margin:auto;height:6em;max-width:26em;padding:1em;text-align:center;font:18px/1.5 system-ui;color:#fff">Trình duyệt này chưa bật đồ hoạ 3D (WebGL 2). Hãy thử Chrome, Edge, Firefox hoặc Safari bản mới.<br><br>This browser has no 3D graphics (WebGL 2). Please try a recent Chrome, Edge, Firefox or Safari.</p>');
+}

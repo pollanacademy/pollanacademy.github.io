@@ -1,0 +1,31 @@
+// Plays the real page with fingers on a phone-sized screen: node tests/touch.mjs <base url> <outDir> [w] [h]
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/')('playwright');
+const [base, out, w = '667', h = '331'] = process.argv.slice(2);
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const c = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: true, isMobile: true });
+await c.addInitScript(() => localStorage.setItem('bennang-settings-v1', JSON.stringify({ quality: 'low' })));
+const p = await c.newPage(), cdp = await c.newCDPSession(p), G = f => p.evaluate(f);
+p.on('pageerror', e => { console.log('FAIL page error', e.message); process.exitCode = 1; });
+const check = (n, ok, x = '') => { console.log(ok ? 'PASS' : 'FAIL', n, x); if (!ok) process.exitCode = 1; };
+const send = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ x, y, id })) });
+const st = () => G(() => ({ x: __game.player.pos.x, z: __game.player.pos.z, yaw: __game.player.yaw, bag: __game.state.bag, money: __game.state.money, lv: __game.state.levels.speed }));
+const mid = async s => { const r = await p.locator(s).first().boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+await p.goto(base + '?debug&lang=en');
+await p.waitForFunction(() => window.__game?.player && document.querySelector('.btn, button') && window.__game.ui.screen === 'title' && !document.getElementById('load'), null, { timeout: 60000 });
+await G(() => { const e = __game.parts.env; e.__draw = e.render.bind(e); e.render = () => {}; }); // the software renderer is slow; rules and input still run
+await p.locator('button', { hasText: /go to town/i }).first().tap(); await p.waitForTimeout(700);
+const a = await st(), X = +w * .16, Y = +h * .72;
+await send('touchStart', [[X, Y, 1]]); await send('touchMove', [[X, Y - 55, 1]]); await p.waitForFunction(() => __game.player.pos.z < -82, null, { timeout: 15000 }).catch(() => {});
+const m = await st(); check('left thumb walks', m.z < a.z - 2, `${a.z.toFixed(1)} -> ${m.z.toFixed(1)}`);
+await send('touchStart', [[X, Y - 55, 1], [+w * .6, +h * .4, 2]]); await send('touchMove', [[X, Y - 55, 1], [+w * .6 + 90, +h * .4, 2]]); await p.waitForTimeout(250);
+const l = await st(); check('second finger turns the view while walking', Math.abs(l.yaw - m.yaw) > .1, (l.yaw - m.yaw).toFixed(2));
+await send('touchEnd', []); await p.waitForTimeout(500);
+const r0 = await st(); await p.waitForTimeout(400); const r1 = await st(); check('letting go stops', Math.hypot(r1.x - r0.x, r1.z - r0.z) < .05);
+check('no mowing button', !(await p.locator('#touch .t-cut').isVisible()));
+await G(() => __game.player.place(8.6, -84.6, 0)); await p.waitForTimeout(800); await p.touchscreen.tap(...await mid('#touch .t-use')); await p.waitForTimeout(900);
+check('use button takes a parcel', await G(() => !!__game.jobs.carry));
+await G(() => { const r = __game.town().rows[0], g = __game, a = g.player.yaw - r.turn; g.player.place(g.player.pos.x - Math.sin(a) * r.dist, g.player.pos.z - Math.cos(a) * r.dist, 0); }); await p.waitForTimeout(800);
+await p.touchscreen.tap(...await mid('#touch .t-use')); await p.waitForTimeout(700); check('delivered by touch', (await st()).money > 0, (await st()).money);
+if (out) await p.screenshot({ path: `${out}/touch-town.png`, timeout: 30000 });
+await b.close();

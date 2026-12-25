@@ -1,0 +1,165 @@
+import type { ToolId } from '../core/config.ts';
+import { pondDist, POND } from '../core/layout.ts';
+import type { AudioModule, Sfx, ToolState } from '../core/types.ts';
+import { Birds } from './birds.ts';
+import { ENGINES, engineLoop, feltNote, pinkLoop, pluckNote, room, shredLoop, step, waterLoop, type Pcm } from './dsp.ts';
+import { Kit } from './kit.ts';
+import { Music } from './music.ts';
+import { playSfx } from './sfx.ts';
+
+const TOOLS: ToolId[] = ['trimmer', 'mower', 'pro'];
+/** Playback rates, level and tone per machine. sag = rate lost under full load, lp = brightness in Hz. */
+const FEEL: Record<ToolId, { idle: number; run: number; sag: number; gain: number; lp: number; shred: number }> = {
+  trimmer: { idle: 0.44, run: 1.14, sag: 0.2, gain: 0.40, lp: 2300, shred: 1.12 },
+  mower: { idle: 0.56, run: 1.02, sag: 0.15, gain: 0.66, lp: 1700, shred: 1 },
+  pro: { idle: 0.5, run: 1, sag: 0.12, gain: 0.72, lp: 1500, shred: 0.88 },
+};
+const clamp = (x: number) => Math.min(1, Math.max(0, x));
+
+interface Engine { id: ToolId; soft: GainNode; hard: GainNode; src: AudioBufferSourceNode[]; out: GainNode; lp: BiquadFilterNode }
+
+export class GameAudio implements AudioModule {
+  private ac?: AudioContext; private kit?: Kit; private pcm = new Map<string, Pcm>(); private jobs: (() => void)[] = [];
+  private vol = 0.8; private mus = 0.5; private paused = false; private broken = false; private pauseTimer = 0;
+  private tool: ToolId = 'trimmer'; private eng?: Engine;
+  private shred?: { g: GainNode; lp: BiquadFilterNode; src: AudioBufferSourceNode };
+  private wind?: { low: GainNode; leaf: GainNode; lf: BiquadFilterNode; hf: BiquadFilterNode }; private water?: GainNode; private birds?: Birds; private music?: Music;
+  private rate = 0; private level = 0; private load = 0; private idleFor = 1e9; private cough = 0; private startAt = -9; private wasOn = false;
+  private gust = 0.4; private gustTo = 0.5; private gustNext = 0; private tick = 0; private clock = 0; private foot = 0; private pos = { x: 0, z: 14 }; private beeAt = 18; private dogAt = 45; private bump = 0;
+
+  constructor() {
+    // raw material is computed in small slices from the start, so the first click does not stall
+    const add = (k: string, f: () => Pcm) => { this.jobs.push(() => { this.pcm.set(k, f()); this.ready(k); }); };
+    add('pink', () => pinkLoop(7, 3)); add('room', room);
+    TOOLS.forEach((t, i) => { add(t + 'S', () => engineLoop(ENGINES[t], false, 11 + i)); add(t + 'H', () => engineLoop(ENGINES[t], true, 21 + i)); });
+    add('shred', shredLoop);
+    for (const s of ['grass', 'gravel', 'mown'] as const) for (let i = 0; i < 4; i++) add(`step${s}${i}`, () => step(s, i + 1));
+    for (const m of [62, 74, 50, 38, 68, 56, 80, 44]) add('p' + m, () => feltNote(m));
+    for (const m of [62, 50, 72]) add('g' + m, () => pluckNote(m));
+    add('water', waterLoop);
+    if (typeof window !== 'undefined') setTimeout(this.pump, 60);
+  }
+  private pump = () => { const j = this.jobs.shift(); if (!j) return; try { j(); } catch (e) { console.warn('audio', e); } setTimeout(this.pump, 12); };
+  /** Finish all preparation at once (tests). */
+  flush() { while (this.jobs.length) this.jobs.shift()!(); }
+
+  unlock() {
+    if (this.broken) return;
+    try {
+      if (!this.ac) {
+        const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!C) { this.broken = true; return; }
+        this.ac = new C({ latencyHint: 'interactive' });
+        this.attach(this.ac);
+      }
+      if (!this.paused && this.ac.state !== 'running') void this.ac.resume().catch(() => {});
+    } catch { this.broken = true; this.kit = undefined; }
+  }
+  /** Build the graph on a context. Used by unlock() and by offline renders in the harness. */
+  attach(ac: BaseAudioContext) {
+    this.kit = new Kit(ac);
+    for (const k of [...this.pcm.keys()]) this.ready(k);
+    this.birds = new Birds(this.kit); this.applyVolume(0);
+  }
+  private ready(key: string) {
+    const k = this.kit, p = this.pcm.get(key); if (!k || !p) return;
+    this.pcm.delete(key); // the context keeps its own copy
+    if (key === 'room') { k.setRoom(p); return; }
+    const b = k.buffer(key, p);
+    if (key === 'pink') {
+      const low = k.gain(0, k.amb), leaf = k.gain(0, k.amb), lf = k.filter('lowpass', 340, 0.3, low), hf = k.filter('bandpass', 3300, 0.45, leaf);
+      k.loop(b, lf, 0.8); k.loop(b, hf, 1.13); this.wind = { low, leaf, lf, hf };
+    } else if (key === 'shred') { const g = k.gain(0, k.machine), lp = k.filter('lowpass', 3000, 0.4, g); this.shred = { g, lp, src: k.loop(b, lp) }; }
+    else if (key === 'water') { this.water = k.gain(0, k.amb); k.loop(b, this.water); }
+    else if (key === 'p38') this.music = new Music(k);
+    if (key === this.tool + 'H') this.mount();
+  }
+  /** Connect the current machine's loops, fading the previous one out. */
+  private mount() {
+    const k = this.kit; if (!k) return;
+    const S = k.get(this.tool + 'S'), H = k.get(this.tool + 'H'), now = k.ac.currentTime, old = this.eng;
+    if (old) { old.out.gain.cancelScheduledValues(now); old.out.gain.setTargetAtTime(0, now, 0.07); for (const s of old.src) s.stop(now + 0.6); this.eng = undefined; }
+    if (!S || !H) return;
+    const out = k.gain(0, k.machine), lp = k.filter('lowpass', 900, 0.5, out), soft = k.gain(1, lp), hard = k.gain(0, lp);
+    this.eng = { id: this.tool, out, lp, soft, hard, src: [k.loop(S, soft, 0.4), k.loop(H, hard, 0.4)] }; this.rate = 0.2; this.level = 0; this.wasOn = false; this.idleFor = 1e9;
+  }
+  setTool(id: ToolId) { if (id === this.tool && this.eng) return; this.tool = id; this.mount(); }
+
+  setVolume(master: number, music: number) { this.vol = clamp(master); this.mus = clamp(music); this.applyVolume(0.05); }
+  private applyVolume(tc: number) {
+    const k = this.kit; if (!k) return; const now = k.ac.currentTime, set = (p: AudioParam, v: number) => { if (tc) p.setTargetAtTime(v, now, tc); else p.value = v; };
+    if (!this.paused) set(k.master.gain, this.vol ** 1.6 * 1.25); set(k.music.gain, this.mus ** 1.6 * 1.5);
+  }
+  setPaused(p: boolean) {
+    if (p === this.paused) return; this.paused = p;
+    const k = this.kit, ac = this.ac; if (!k) return;
+    const now = k.ac.currentTime, g = k.master.gain; clearTimeout(this.pauseTimer);
+    g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
+    if (p) { g.linearRampToValueAtTime(0, now + 0.16); if (ac) this.pauseTimer = window.setTimeout(() => { if (this.paused) void ac.suspend().catch(() => {}); }, 220); }
+    else { if (ac) void ac.resume().catch(() => {}); g.linearRampToValueAtTime(this.vol ** 1.6 * 1.25, now + 0.22); }
+  }
+  play(s: Sfx, strength = 1) { const k = this.kit; if (!k || this.paused && this.ac?.state !== 'running') return; try { playSfx(k, s, Math.min(1.5, Math.max(0.1, strength))); } catch { /* a missed sound must never stop the game */ } }
+  footstep(surface: 'grass' | 'gravel' | 'mown') {
+    const k = this.kit; if (!k) return; this.foot ^= 1;
+    k.shot(k.get(`step${surface}${Math.random() * 4 | 0}`), k.ac.currentTime + 0.005, k.pan(this.foot ? 0.14 : -0.14, k.sfx), { grass: 0.34, gravel: 0.42, mown: 0.34 }[surface] * (0.75 + 0.4 * Math.random()), 0.9 + 0.2 * Math.random());
+  }
+  /** Optional: where the listener stands, for the pond and the beehives. */
+  setPosition(x: number, z: number) { this.pos.x = x; this.pos.z = z; }
+
+  update(dt: number, s: ToolState) {
+    const k = this.kit; if (!k || this.paused) return;
+    this.tick += dt; if (this.tick < 1 / 40) return; // control rate
+    dt = Math.min(this.tick, 0.1); this.tick = 0; this.clock += dt;
+    const now = k.ac.currentTime, to = (p: AudioParam, v: number, tc = 0.04) => p.setTargetAtTime(v, now, tc);
+    const e = this.eng, F = FEEL[this.tool];
+    if (e) {
+      const want = s.running, was = this.idleFor > 6; this.idleFor = want ? 0 : this.idleFor + dt;
+      const on = this.idleFor < 6; // after a few quiet seconds the engine is switched off
+      if (on && !this.wasOn && was) this.startAt = this.clock;
+      this.wasOn = on;
+      const since = this.clock - this.startAt, L = clamp(s.load); this.load += ((want && !s.blocked ? L : 0) - this.load) * Math.min(1, dt * 9);
+      this.cough += dt * (7 + 5 * Math.sin(this.clock * 2.3));
+      const stut = s.blocked && want ? 0.5 + 0.5 * Math.sin(this.cough * 2.1) * Math.sin(this.cough * 0.83 + 1) : 0;
+      let rt = !on ? 0.16 : !want ? F.idle : s.blocked ? F.idle + (F.run - F.idle) * 0.42 * stut : F.run - F.sag * this.load, tc = !on ? 0.5 : want ? 0.16 : 0.32;
+      if (on && since < 0.55) { rt = since < 0.16 ? 0.3 : F.run * 1.08; tc = 0.12; } // catch and flare
+      this.rate += (rt - this.rate) * (1 - Math.exp(-dt / tc));
+      const hunt = 1 + 0.012 * Math.sin(this.clock * 5.3) + 0.009 * Math.sin(this.clock * 8.9 + 1) + (Math.random() - 0.5) * 0.008;
+      const rn = clamp((this.rate - F.idle) / (F.run - F.idle)), lv = !on ? 0 : (0.40 + 0.42 * rn + 0.18 * this.load) * (s.blocked && want ? 0.55 + 0.45 * stut : 1);
+      this.level += (lv - this.level) * (1 - Math.exp(-dt / (on ? 0.09 : 0.4)));
+      for (const q of e.src) to(q.playbackRate, Math.max(0.05, this.rate * hunt), 0.03);
+      to(e.out.gain, this.level * F.gain); to(e.hard.gain, 0.12 * rn + 0.62 * this.load); to(e.soft.gain, 1 - 0.45 * this.load); to(e.lp.frequency, F.lp * (0.42 + 0.58 * rn + 0.75 * this.load));
+    }
+    if (this.shred) {
+      const L = this.load; this.bump += (L - this.bump) * Math.min(1, dt * 2.5);
+      const lively = clamp(0.8 + 1.4 * (L - this.bump)); // entering a thick patch bites a little harder
+      to(this.shred.g.gain, L < 0.01 ? 0 : (0.16 + 1.0 * L ** 0.75) * lively, 0.035); to(this.shred.lp.frequency, 2100 + 4700 * L, 0.05); to(this.shred.src.playbackRate, F.shred * (0.9 + 0.16 * L + 0.02 * Math.min(5, s.speed)), 0.08);
+    }
+    // weather
+    if (this.clock > this.gustNext) { this.gustTo = Math.random() ** 1.4; this.gustNext = this.clock + 2.5 + Math.random() * 6; }
+    this.gust += (this.gustTo - this.gust) * Math.min(1, dt * 0.55);
+    if (this.wind) { const g = this.gust, f = 0.5 + 0.5 * Math.sin(this.clock * 1.7) * Math.sin(this.clock * 0.61); to(this.wind.low.gain, 0.055 + 0.20 * g, 0.4); to(this.wind.lf.frequency, 240 + 330 * g, 0.5); to(this.wind.leaf.gain, 0.022 + 0.13 * g * (0.65 + 0.35 * f), 0.3); to(this.wind.hf.frequency, 2700 + 1500 * g, 0.5); }
+    if (this.water) { const d = pondDist(this.pos.x, this.pos.z), m = Math.max(0, d - 1) * Math.min(POND.rx, POND.rz); to(this.water.gain, 0.30 * Math.exp(-m / 5.5), 0.3); }
+    try {
+      this.birds?.update(now, this.gust);
+      if (this.mus > 0.01) this.music?.update(now);
+      const hive = Math.hypot(this.pos.x - 39.8, this.pos.z + 5.4) < 9;
+      if (this.clock > this.beeAt) { this.beeAt = this.clock + (hive ? 3 + Math.random() * 5 : 26 + Math.random() * 50); this.bee(k, now); }
+      if (this.clock > this.dogAt) { this.dogAt = this.clock + 70 + Math.random() * 120; this.dog(k, now); }
+    } catch { /* keep playing whatever is already scheduled */ }
+  }
+
+  private bee(k: Kit, t: number) {
+    const d = 2.6 + Math.random() * 2.4, N = 90, F = new Float32Array(N), A = new Float32Array(N), f = 205 + 40 * Math.random(), c = 0.3 + 0.4 * Math.random(); let w = 0;
+    for (let i = 0; i < N; i++) { const u = i / (N - 1); w = w * 0.85 + (Math.random() - 0.5) * 0.02; F[i] = f * (1.05 - 0.1 / (1 + Math.exp(-(u - c) * 16)) + w); A[i] = 0.055 * Math.exp(-(((u - c) / 0.17) ** 2)) * Math.sin(Math.PI * u) ** 0.3; } A[0] = A[N - 1] = 0;
+    const s = Math.random() < 0.5 ? -1 : 1, out = k.gain(1, k.amb), b = k.filter('bandpass', 620, 0.8, out);
+    let dest: AudioNode = b; if (k.ac.createStereoPanner) { const p = k.ac.createStereoPanner(); p.pan.setValueAtTime(-0.9 * s, t); p.pan.linearRampToValueAtTime(0.9 * s, t + d); p.connect(b); dest = p; }
+    k.curve(t + 0.02, d, F, A, dest, 'sawtooth');
+  }
+  private dog(k: Kit, t: number) {
+    const p = k.pan(Math.random() * 1.6 - 0.8, k.amb), lp = k.filter('lowpass', 1150, 0.5, p), bp = k.filter('bandpass', 640, 1.1, lp), send = k.gain(1.6, k.verb); lp.connect(send); let x = t + 0.05;
+    for (let i = 0; i < 2 + (Math.random() * 2 | 0); i++) {
+      const N = 24, F = new Float32Array(N), A = new Float32Array(N), f = 360 + 30 * Math.random(); for (let j = 0; j < N; j++) { const u = j / (N - 1); F[j] = f * (0.75 + 0.5 * Math.sin(Math.PI * u ** 0.6)); A[j] = 0.05 * Math.sin(Math.PI * u ** 0.45); } A[0] = A[N - 1] = 0;
+      k.curve(x, 0.15, F, A, bp, 'sawtooth'); x += 0.34 + 0.16 * Math.random();
+    }
+  }
+}

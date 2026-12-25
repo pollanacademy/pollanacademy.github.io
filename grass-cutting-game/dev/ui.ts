@@ -1,0 +1,118 @@
+/**
+ * Interface harness: a fake GameApi over a painted backdrop. URL options:
+ * ?screen=loading|title|play|pause|shop|settings &from=pause &load=0..1 &lang= &money= &bag= &value= &cap= &lv=speed,width,storage,efficiency
+ * &here=garden|orchard|pond|estate|none &p=0..1 &open=orchard,pond &cleared=garden &prompt=sell|shop|gate|regrow &area= &save &cut= &earned=
+ * &event=sold|full|unlock|clear|money|max|two &fatal=webgl|other &auto &dbg &sim (walking near things is simulated by keys 1-5)
+ */
+import { AREAS, AREA_BY_ID } from '../src/core/layout.ts';
+import type { AreaId } from '../src/core/layout.ts';
+import { CLEAR_BONUS, MAX_LEVEL, PRICES, STATS, UPGRADE_IDS, toolForWidth } from '../src/core/config.ts';
+import type { UpgradeId } from '../src/core/config.ts';
+import type { GameApi, GameState, Prompt, Settings, UiScreen } from '../src/core/types.ts';
+import { Input } from '../src/input/index.ts';
+import { Ui } from '../src/ui/index.ts';
+
+const q = new URLSearchParams(location.search);
+const canvas = document.getElementById('view') as HTMLCanvasElement;
+
+function backdrop(): void {
+  const W = canvas.width = innerWidth, H = canvas.height = innerHeight, c = canvas.getContext('2d')!;
+  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const g = c.createLinearGradient(0, 0, 0, H * 0.5);
+  g.addColorStop(0, '#7fb0d8'); g.addColorStop(1, '#f4e6c0');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (let k = 0; k < 3; k++) for (let i = 0; i < 260; i++) {
+    const x = rnd() * W, y = H * (0.36 + k * 0.03) + Math.sin(x / (90 - k * 20) + k * 2) * H * 0.04 + rnd() * H * 0.1, s = H * (0.02 + rnd() * 0.035);
+    c.fillStyle = `hsl(${85 + rnd() * 35} ${28 + k * 6}% ${36 - k * 7 + rnd() * 14}%)`;
+    c.beginPath(); c.arc(x, y, s, 0, 7); c.fill();
+  }
+  c.fillStyle = '#5d7a34'; c.fillRect(0, H * 0.47, W, H);
+  for (let i = 0; i < 26000; i++) {
+    const z = Math.pow(i / 26000, 1.7), x = rnd() * W, y = H * (0.47 + z * 0.62), h = H * (0.01 + z * 0.13) * (0.6 + rnd() * 0.6);
+    c.strokeStyle = `hsl(${72 + rnd() * 36} ${38 + rnd() * 22}% ${22 + rnd() * 30}%)`; c.lineWidth = 0.7 + z * 2.6;
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + (rnd() - 0.5) * h * 0.3, y - h * 0.6, x + (rnd() - 0.3) * h * 0.5, y - h); c.stroke();
+  }
+}
+backdrop(); addEventListener('resize', backdrop);
+
+const lv = (q.get('lv') ?? '0,0,0,0').split(',').map(Number);
+const list = (k: string) => (q.get(k) ?? '').split(',');
+const rec = <T,>(f: (id: AreaId) => T) => Object.fromEntries(AREAS.map(a => [a.id, f(a.id)])) as Record<AreaId, T>;
+const here = q.get('here') === 'none' ? null : ((q.get('here') ?? 'garden') as AreaId);
+const fresh = (): GameState => ({
+  money: Number(q.get('money') ?? 0), bag: Number(q.get('bag') ?? 0), bagValue: Number(q.get('value') ?? q.get('bag') ?? 0), capacity: Number(q.get('cap') ?? STATS.storage[lv[2]]),
+  levels: { speed: lv[0], width: lv[1], storage: lv[2], efficiency: lv[3] },
+  unlocked: rec(id => id === 'garden' || list('open').includes(id)), cleared: rec(id => list('cleared').includes(id)),
+  progress: rec(id => list('cleared').includes(id) ? 0.97 : id === here ? Number(q.get('p') ?? 0) : list('open').includes(id) ? 0.35 : 0),
+  rounds: rec(() => 0), here, tool: toolForWidth(lv[1]), totalEarned: Number(q.get('earned') ?? 0), totalCut: Number(q.get('cut') ?? 0),
+});
+let state = fresh();
+const settings: Settings = { quality: 'auto', volume: 0.8, music: 0.5, sensitivity: 1, autoCut: q.has('auto'), invertY: false, lang: 'vi', fov: 70 };
+const area = (q.get('area') ?? 'orchard') as AreaId;
+const gate = (): Prompt => ({ kind: 'gate', area, price: AREA_BY_ID[area].price, canAfford: state.money >= AREA_BY_ID[area].price });
+let kind = q.get('prompt');
+const prompt = (): Prompt => kind === 'gate' ? gate() : kind === 'regrow' ? { kind, area: 'garden', gain: 1.35 } : kind === 'sell' || kind === 'shop' ? { kind } : null;
+
+const input = new Input(canvas, document.getElementById('touch')!);
+input.setAutoCut(settings.autoCut);
+const log: string[] = [];
+const go = (s: UiScreen) => { ui.show(s); input.setActive(s === 'play'); };
+const api: GameApi = {
+  get state() { return state; }, settings, hasSave: q.has('save'),
+  get isTouch() { return input.isTouch; },
+  buy(id: UpgradeId) {
+    const l = state.levels[id];
+    if (l >= MAX_LEVEL) { ui.denied('max'); return false; }
+    if (state.money < PRICES[id][l]) { ui.denied('money'); return false; }
+    state.money -= PRICES[id][l]; state.levels[id]++; state.capacity = STATS.storage[state.levels.storage]; state.tool = toolForWidth(state.levels.width);
+    log.push(`buy ${id}`);
+    return true;
+  },
+  setSetting(k, v) { settings[k] = v; if (k === 'sensitivity') input.setSensitivity(v as number); if (k === 'autoCut') input.setAutoCut(v as boolean); log.push(`set ${k}=${v}`); },
+  resume() { log.push('resume'); go('play'); },
+  interact() {
+    log.push('interact');
+    const p = prompt();
+    if (p?.kind === 'sell' && state.bag > 0) { const v = state.bagValue; state.money += v; state.totalEarned += v; ui.sold(state.bag, v); state.bag = state.bagValue = 0; }
+    else if (p?.kind === 'shop') go('shop');
+    else if (p?.kind === 'gate') { if (!p.canAfford) ui.denied('money'); else { state.money -= p.price; state.unlocked[area] = true; kind = null; ui.unlockedArea(area); } }
+    else if (p?.kind === 'regrow') { state.progress.garden = 0; state.cleared.garden = false; kind = null; }
+  },
+  resetSave() { log.push('reset'); state = { ...fresh(), money: 0, bag: 0, bagValue: 0, levels: { speed: 0, width: 0, storage: 0, efficiency: 0 }, totalEarned: 0, totalCut: 0 }; },
+};
+input.setSensitivity(settings.sensitivity);
+input.onRelease = () => { log.push('release'); ui.show('pause'); };
+const ui = new Ui(document.getElementById('ui')!, api);
+
+const sum = { yaw: 0, pitch: 0, x: 0, y: 0, cut: false, sprint: false, frames: 0 };
+let last = performance.now(), dbg: HTMLElement | null = null;
+if (q.has('dbg')) { dbg = document.createElement('div'); dbg.id = 'dbg'; document.body.append(dbg); }
+const frame = (now: number) => {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const i = input.read();
+  sum.yaw += i.lookX; sum.pitch += i.lookY; sum.x = i.moveX; sum.y = i.moveY; sum.cut = i.cut; sum.sprint = i.sprint; sum.frames++;
+  if (i.interact) api.interact();
+  if (q.has('sim') && i.cut && ui.screen === 'play') {
+    const add = Math.min(state.capacity - state.bag, dt * 40);
+    state.bag += add; state.bagValue += add; state.totalCut += add; if (state.here) state.progress[state.here] = Math.min(1, state.progress[state.here] + dt * 0.02);
+    if (state.bag >= state.capacity) ui.bagFull();
+  }
+  ui.update(dt, prompt());
+  if (dbg) dbg.textContent = `move ${i.moveX.toFixed(2)},${i.moveY.toFixed(2)} yaw ${sum.yaw.toFixed(2)} pitch ${sum.pitch.toFixed(2)} cut ${i.cut} run ${i.sprint} touch ${input.isTouch} ${log.at(-1) ?? ''}`;
+  requestAnimationFrame(frame);
+};
+addEventListener('keydown', e => { const k = { Digit1: 'sell', Digit2: 'shop', Digit3: 'gate', Digit4: 'regrow', Digit5: null }[e.code]; if (k !== undefined) kind = k; });
+
+const screen = (q.get('screen') ?? 'title') as UiScreen;
+if (q.has('from')) ui.show(q.get('from') as UiScreen);
+ui.setLoading(Number(q.get('load') ?? 0.62));
+go(screen);
+requestAnimationFrame(frame);
+setTimeout(() => {
+  const ev = q.get('event');
+  if (ev === 'sold') ui.sold(120, 344); if (ev === 'full') ui.bagFull(); if (ev === 'unlock' || ev === 'two') ui.unlockedArea(area);
+  if (ev === 'clear' || ev === 'two') ui.clearedArea('garden', CLEAR_BONUS.garden); if (ev === 'money' || ev === 'max') ui.denied(ev);
+  if (q.has('fatal')) ui.fatal(q.get('fatal') === 'webgl' ? 'WebGL2 is not available: getContext returned null' : 'TypeError: something broke');
+}, 60);
+document.fonts.ready.then(() => { (window as unknown as { __ready: boolean }).__ready = true; });
+Object.assign(window, { __t: { ui, input, api, sum, log, get state() { return state; }, UPGRADE_IDS } });

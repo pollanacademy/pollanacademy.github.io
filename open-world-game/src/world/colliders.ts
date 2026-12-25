@@ -1,0 +1,18 @@
+import { COTTAGE, PROPS, STATIONS } from '../core/layout.ts';
+
+export type Collider = { t: 'c'; x: number; z: number; r: number } | { t: 'b'; x: number; z: number; hx: number; hz: number; rot: number };
+/** Buildings, stations and solid props. Tree trunks, fences, gates and the pond belong to core. */
+export const COLLIDERS: Collider[] = [
+  { t: 'b', x: COTTAGE.x, z: COTTAGE.z, hx: COTTAGE.w / 2, hz: COTTAGE.d / 2, rot: 0 },
+  // reaches back to the fence: the strip behind the stall was just wide enough to get wedged in
+  { t: 'b', x: STATIONS.sell.x, z: STATIONS.sell.z + 0.4, hx: STATIONS.sell.w / 2, hz: STATIONS.sell.d / 2 + 0.4, rot: 0 },
+  { t: 'b', x: STATIONS.shop.x, z: STATIONS.shop.z, hx: STATIONS.shop.w / 2 - 0.05, hz: STATIONS.shop.d / 2, rot: 0 },
+];
+for (const p of PROPS) {
+  if (p.r <= 0) continue;
+  if (p.kind === 'bench') COLLIDERS.push({ t: 'b', x: p.x, z: p.z, hx: 0.78, hz: 0.32, rot: p.rot });
+  else if (p.kind === 'log') COLLIDERS.push({ t: 'b', x: p.x, z: p.z, hx: 1.08, hz: 0.26, rot: p.rot });
+  else if (p.kind === 'rowboat') COLLIDERS.push({ t: 'b', x: p.x, z: p.z, hx: 0.58, hz: 1.4, rot: p.rot });
+  else if (p.kind === 'gazebo') COLLIDERS.push({ t: 'c', x: p.x, z: p.z, r: 2.6 });
+  else COLLIDERS.push({ t: 'c', x: p.x, z: p.z, r: p.r * 0.92 });
+}

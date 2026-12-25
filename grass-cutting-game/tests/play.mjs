@@ -1,0 +1,51 @@
+// Plays the real page in a browser: node tests/play.mjs <base url> <outDir> [quality] [w] [h]
+// Walks, mows, fills the bag, sells, buys, opens a gate, saves and reloads, with real key and mouse input.
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/')('playwright');
+const [base, out, q = 'low', w = '640', h = '360'] = process.argv.slice(2);
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const c = await b.newContext({ viewport: { width: +w, height: +h } });
+await c.addInitScript(q => { if (!localStorage.getItem('catco-settings-v1')) localStorage.setItem('catco-settings-v1', JSON.stringify({ quality: q })); }, q);
+const p = await c.newPage(); const errs = [];
+p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/ReadPixels/.test(m.text())) errs.push(m.type() + ': ' + m.text().slice(0, 300)); });
+p.on('pageerror', e => errs.push('pageerror: ' + e.stack?.slice(0, 500)));
+const t0 = Date.now(), say = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ...a);
+const G = f => p.evaluate(f), shot = async n => {
+  if (process.env.PICS === "0") return;
+  await G(() => new Promise(r => { const e = __game.parts.env; e.render = e.__draw; const f = __game.ctx.uniforms.uTime.value; const t = setInterval(() => { if (__game.ctx.uniforms.uTime.value > f + 0.06) { clearInterval(t); e.render = () => {}; r(); } }, 20); }));
+  await p.screenshot({ path: `${out}/play-${n}.png`, timeout: 60000 });
+};
+const noDraw = () => G(() => { const e = __game.parts.env; e.__draw = e.render.bind(e); e.render = () => {}; });
+const st = () => G(() => { const g = __game, s = g.state, i = g.ctx.renderer.info.render; return { money: s.money, bag: +s.bag.toFixed(1), cap: s.capacity, here: s.here, prog: +s.progress.garden.toFixed(3), x: +g.player.pos.x.toFixed(1), z: +g.player.pos.z.toFixed(1), calls: i.calls, tris: i.triangles, lv: Object.values(s.levels).join('') }; });
+const check = (n, ok, x = '') => { say(ok ? 'PASS' : 'FAIL', n, x); if (!ok) process.exitCode = 1; };
+await p.goto(base + '?debug&lang=vi');
+await p.waitForFunction(() => window.__game?.ctx && document.querySelector('button') && window.__game.player && !document.body.innerText.includes('Đang chuẩn bị'), null, { timeout: 90000 });
+await noDraw(); await p.waitForTimeout(300); say('title', JSON.stringify(await st())); await shot('1title');
+await p.getByRole('button', { name: 'Bắt đầu chơi' }).click(); await p.waitForTimeout(600);
+await shot('2spawn');
+await p.keyboard.down('w'); await p.waitForFunction(() => __game.player.pos.z < 9.5, null, { timeout: 25000 }).catch(() => {}); await p.keyboard.up('w');
+check('W walks north into the garden', (await st()).here === 'garden', JSON.stringify(await st()));
+await p.keyboard.press('f'); await p.keyboard.down('w'); await p.keyboard.down('d'); await p.waitForTimeout(5000); await shot('3mow'); await p.keyboard.up('w'); await p.keyboard.up('d'); await p.keyboard.press('f');
+let s = await st(); check('mowing fills the bag', s.bag > 1, JSON.stringify(s));
+// jump the clock on the slow software renderer: mow a big patch through the same rules, then use real keys at the stations
+await G(() => { const g = __game; for (let i = 0; i < 300 && g.state.capacity - g.state.bag > .1; i++) { const x = -5 + (i % 20) * .6, z = 7 - Math.floor(i / 20) * 1.2, r = g.ctx.mask.cut(x, z, x + .5, z, 0, .5, .6, 50, 1, g.state.capacity - g.state.bag); for (const k in r.byArea) { g.state.bag += r.byArea[k]; g.state.bagValue += r.byArea[k]; } } });
+await p.waitForTimeout(700); await shot('4full');
+await G(() => __game.player.place(-8.4, 15.4, Math.PI)); await p.waitForTimeout(900); await shot('5sell');
+await p.keyboard.press('e'); await p.waitForTimeout(900); s = await st(); check('E sells the bag', s.money >= s.cap - 1 && s.bag === 0, JSON.stringify(s));
+await G(() => __game.player.place(8.4, 15.4, Math.PI)); await p.waitForTimeout(900); await shot('6shopfront');
+await p.keyboard.press('e'); await p.waitForTimeout(700); await shot('7shop');
+await p.getByRole('button', { name: /Nâng cấp Tốc độ/ }).click(); await p.waitForTimeout(300); s = await st(); check('buying an upgrade', s.lv === '1000', JSON.stringify(s));
+const mode = () => p.evaluate(() => __game.ui.screen);
+await p.keyboard.press('Escape'); await p.waitForTimeout(400); check('Esc closes the shop and play goes on', (await mode()) === 'play', await mode());
+await p.keyboard.press('e'); await p.waitForTimeout(500); check('E opens the shop', (await mode()) === 'shop', await mode());
+await p.keyboard.press('e'); await p.waitForTimeout(500); check('E closes it again', (await mode()) === 'play', await mode());
+await G(() => { __game.state.money += 5000; __game.player.place(10, 13, -Math.PI / 2); }); await p.waitForTimeout(900); await shot('8gate');
+await p.keyboard.press('e'); await p.waitForTimeout(400); check('E opens the gate', await G(() => __game.state.unlocked.orchard));
+await p.waitForTimeout(1800); await shot('9gateopen');
+await p.keyboard.down('w'); await p.waitForFunction(() => __game.state.here === 'orchard', null, { timeout: 20000 }).catch(() => {}); await p.keyboard.up('w');
+check('walk through the open gate', (await st()).here === 'orchard', JSON.stringify(await st()));
+const before = await st(); await p.waitForTimeout(200); await G(() => __game.buy('width') && __game.buy('width')); await p.waitForTimeout(1500); await shot('10mower');
+const saved = await st(); await p.reload(); await p.waitForFunction(() => window.__game?.player && document.querySelector('button') && !document.body.innerText.includes('Đang chuẩn bị'), null, { timeout: 90000 }); await p.waitForTimeout(500);
+s = await st(); check('reload keeps the game', s.money === saved.money && s.lv === saved.lv && Math.abs(s.prog - saved.prog) < 0.01, JSON.stringify(s));
+say('console problems:', errs.length); for (const e of [...new Set(errs)].slice(0, 12)) console.log('  ', e);
+await b.close();

@@ -1,9 +1,0 @@
-// What a frame costs in different spots: node tests/cost.mjs <base url> <quality>
-import { createRequire } from 'node:module';
-const { chromium } = createRequire('/')('playwright'); const [base, q] = process.argv.slice(2);
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.setDefaultTimeout(170000);
-await p.addInitScript(q => localStorage.setItem('catco-settings-v1', JSON.stringify({ quality: q })), q); await p.goto(base + '?debug'); await p.waitForFunction(() => window.__game?.ui?.screen === 'title');
-await p.evaluate(() => { const g = __game, e = g.parts.env, i = g.ctx.renderer.info; i.autoReset = false; e.__draw = e.render.bind(e); e.render = () => {}; window.cost = (x, z, yaw) => new Promise(r => { g.player.place(x, z, yaw); g.player.pitch = 0; let n = 0; e.render = d => { if (++n < 4) { if (n === 2) { e.__draw(d); } return; } i.reset(); e.__draw(d); e.render = () => {}; const by = {}; g.ctx.scene.traverseVisible(o => { if (o.isMesh) { const t = (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); if (t > 60000) by[o.name || o.type] = Math.round(t / 1000); } }); r({ calls: i.render.calls, ktris: Math.round(i.render.triangles / 1000), by }); }; }); });
-await p.evaluate(() => { __game.ui.show('play'); });
-for (const [n, x, z, yaw] of [['garden', 2, 5, 0], ['yard', 0, 13.5, 0], ['gate', 0, -61, 0], ['plaza', 0, -78, 0], ['lanternStreet', -22, -92, 1.57], ['market', 22, -91, -1.57], ['seafront', 0, -139, 0.6], ['pier', 34, -200, 3.14]]) { const c = await p.evaluate(([x, z, y]) => cost(x, z, y), [x, z, yaw]); console.log(q, n, c.calls, c.ktris + 'k', process.env.BY ? JSON.stringify(c.by) : ''); }
-await b.close();

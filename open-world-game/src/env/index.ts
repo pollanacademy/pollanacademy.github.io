@@ -1,0 +1,149 @@
+import * as THREE from 'three';
+import { TREES } from '../core/layout.ts';
+import type { Ctx, EnvironmentModule, Quality } from '../core/types.ts';
+import { FOG_DENSITY, patchChunks, SUN_COLOR, SUN_DIR, SUN_INTENSITY } from './atmosphere.ts';
+import { makeAtlas, type Atlas } from './atlas.ts';
+import { Bushes, Drift, litterGeometry } from './bushes.ts';
+import { foliageDepthMaterial, foliageMaterial, foliageUniforms } from './foliage.ts';
+import { makeHills } from './hills.ts';
+import { Post } from './post.ts';
+import { Sky } from './sky.ts';
+import { Sun } from './sun.ts';
+import { Trees } from './trees.ts';
+
+export { BUSH_COLLIDERS } from './bushes.ts';
+
+patchChunks();
+const pause = () => new Promise<void>(r => setTimeout(r));
+
+/** Owns sun, sky, fog, trees, bushes and the final render. */
+export class Environment implements EnvironmentModule {
+  readonly group = new THREE.Group();
+  /** Overall exposure, tuned for the late-afternoon sun. */
+  exposure = 1.12;
+  private ctx: Ctx;
+  private quality: Quality;
+  private sky = new Sky();
+  private sun: Sun;
+  private post: Post;
+  private trees: Trees;
+  private bushes = new Bushes();
+  private drift?: Drift;
+  private atlas?: Atlas;
+  private leafMats: THREE.MeshLambertMaterial[] = [];
+  private time = 0;
+  private eye = new THREE.Vector3();
+  private size = new THREE.Vector2(1, 1);
+
+  constructor(ctx: Ctx) {
+    this.ctx = ctx; this.quality = ctx.quality;
+    this.sun = new Sun(ctx.scene);
+    this.post = new Post(ctx.renderer, ctx.quality);
+    this.trees = new Trees(ctx);
+    this.group.name = 'environment';
+  }
+
+  async init(progress: (p: number) => void = () => {}) {
+    const { ctx } = this, { scene, renderer: r } = ctx, q = this.quality;
+    ctx.uniforms.uSunDir.value.copy(SUN_DIR);
+    ctx.uniforms.uSunColor.value.copy(SUN_COLOR).multiplyScalar(SUN_INTENSITY);
+    r.toneMapping = THREE.CustomToneMapping;
+    r.outputColorSpace = THREE.SRGBColorSpace;
+    r.shadowMap.enabled = q.shadowMap > 0; r.shadowMap.type = THREE.PCFShadowMap;
+
+    scene.fog = new THREE.FogExp2(new THREE.Color(0.66, 0.70, 0.72), FOG_DENSITY);
+    scene.background = null;
+    const hemi = new THREE.HemisphereLight(new THREE.Color(0.80, 0.88, 1.0), new THREE.Color(0.46, 0.45, 0.26), 0.35);
+    this.group.add(this.sky.mesh, hemi);
+    scene.add(this.group);
+    this.sky.bake(r, scene, q);
+    scene.environmentIntensity = 0.9;
+    progress(0.1); await pause();
+
+    // an atlas of 16 tiles, so twice the usual texture edge still means small tiles
+    this.atlas = makeAtlas(Math.min(2048, q.textureSize * 2), Math.min(4, r.capabilities.getMaxAnisotropy()));
+    progress(0.3); await pause();
+
+    const a2c = this.post.direct ? r.getContextAttributes()?.antialias === true : q.antialias !== 'none';
+    const near = foliageMaterial(ctx, this.atlas, { lod: 1, a2c }), far = foliageMaterial(ctx, this.atlas, { lod: 0, a2c });
+    this.leafMats = [near, far];
+    const depth = foliageDepthMaterial(ctx, this.atlas, 1), depthFar = foliageDepthMaterial(ctx, this.atlas, 0);
+    await this.trees.build(near, far, depth, async p => { progress(0.3 + p * 0.5); await pause(); });
+    this.bushes.build(far, depthFar);
+    progress(0.9); await pause();
+
+    const litter = new THREE.Mesh(litterGeometry(), far);
+    litter.receiveShadow = true; litter.name = 'litter'; litter.matrixAutoUpdate = false;
+    this.drift = new Drift(far); this.drift.mesh.receiveShadow = true;
+    this.group.add(this.trees.group, this.bushes.group, litter, this.drift.mesh, makeHills(far));
+    this.applyQuality(q);
+    r.getSize(this.size); this.resize(this.size.x, this.size.y);
+    progress(1);
+  }
+
+  private applyQuality(q: Quality) {
+    foliageUniforms.uKeep.value = q.foliage;
+    this.sun.setQuality(q); this.trees.setQuality(q); this.bushes.setQuality(q); this.drift?.setQuality(q);
+  }
+
+  setQuality(q: Quality) {
+    this.quality = q;
+    this.ctx.renderer.shadowMap.enabled = q.shadowMap > 0;
+    this.applyQuality(q);
+    this.resize(this.size.x, this.size.y);
+    const a2c = this.post.direct ? this.ctx.renderer.getContextAttributes()?.antialias === true : q.antialias !== 'none';
+    // switching between the MSAA target and the bare canvas changes how leaf edges are resolved
+    for (const m of this.leafMats) if (m.alphaToCoverage !== a2c) { m.alphaToCoverage = a2c; m.needsUpdate = true; }
+  }
+
+  private buffer(): [number, number] { const v = this.ctx.renderer.getDrawingBufferSize(new THREE.Vector2()); return [Math.max(1, v.x), Math.max(1, v.y)]; }
+
+  resize(w: number, h: number) {
+    const { renderer: r, camera } = this.ctx;
+    this.size.set(w, h);
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.quality.pixelRatio));
+    r.setSize(w, h);
+    camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
+    this.post.setup(this.quality, ...this.buffer());
+  }
+
+  update(dt: number) {
+    const { uniforms: u, camera } = this.ctx;
+    this.time += dt;
+    // a light breeze that wanders a little and swells now and then
+    const t = u.uTime.value, a = 0.42 + 0.35 * Math.sin(t * 0.043) + 0.12 * Math.sin(t * 0.17), k = 0.42 + 0.16 * Math.sin(t * 0.11) + 0.14 * Math.sin(t * 0.31 + 1.3) * Math.sin(t * 0.07);
+    u.uWind.value.set(Math.cos(a) * k, -Math.sin(a) * k);
+    this.drift?.update(dt, t, u.uWind.value, camera.getWorldPosition(this.eye));
+  }
+
+  render(dt: number) {
+    const { scene, camera } = this.ctx;
+    camera.updateMatrixWorld();
+    camera.getWorldPosition(this.eye);
+    foliageUniforms.uEye.value.copy(this.eye);
+    this.trees.update(this.eye);
+    this.sky.update(this.time);
+    this.sun.update(dt, camera);
+    this.post.exposure = this.exposure;
+    this.post.render(scene, camera, dt);
+  }
+
+  async warm(progress: (p: number) => void) {
+    const { renderer: r, scene, camera } = this.ctx, seen = new Set<string>(), list: THREE.Object3D[] = [];
+    scene.traverse(o => {
+      const m = (o as THREE.Mesh).material; if (!m) return;
+      const key = [m].flat().map(x => x.uuid).join() + (o as THREE.InstancedMesh).isInstancedMesh + o.receiveShadow;
+      if (!seen.has(key)) { seen.add(key); list.push(o); }
+    });
+    let ready = 0, t = performance.now(); const all: Promise<unknown>[] = [];
+    for (const o of list) {
+      const old = r.getRenderTarget(); r.setRenderTarget(this.post.target); // materials are built for the surface they will be drawn on
+      all.push(r.compileAsync(o, camera, scene).then(() => progress(++ready / list.length))); r.setRenderTarget(old);
+      if (performance.now() - t > 30) { await new Promise(k => setTimeout(k)); t = performance.now(); }
+    }
+    await Promise.race([Promise.all(all), new Promise(k => setTimeout(k, 15000))]);
+  }
+
+  /** Triangle counts of the tree models, for the harness. */
+  stats() { return { trees: this.trees.stats(), placed: TREES.length }; }
+}
