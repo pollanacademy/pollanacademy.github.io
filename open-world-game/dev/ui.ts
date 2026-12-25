@@ -2,6 +2,7 @@
  * Interface harness: a fake GameApi over a painted backdrop. URL options:
  * ?screen=loading|title|play|pause|shop|settings &from=pause &load=0..1 &lang= &money= &bag= &value= &cap= &lv=speed,width,storage,efficiency
  * &here=garden|orchard|pond|estate|none &p=0..1 &open=orchard,pond &cleared=garden &prompt=sell|shop|gate|regrow &area= &save &cut= &earned=
+ * &all puts every vehicle of the price list on sale, drawn from the ones that are ready
  * &own=vario160:do,huracan:mars &out=huracan &drive=<km/h> (screen=dealer|garage, prompt=dealer|garage|ride)
  * &event=sold|full|unlock|clear|money|max|two &fatal=webgl|other &auto &dbg &sim (walking near things is simulated by keys 1-5)
  */
@@ -14,8 +15,10 @@ import { Input } from '../src/input/index.ts';
 import { Ui } from '../src/ui/index.ts';
 import * as G from '../src/vehicles/garage.ts';
 import type { VehicleId } from '../src/vehicles/types.ts';
+import { BUILD } from '../src/vehicles/catalog.ts';
 
 const q = new URLSearchParams(location.search);
+if (q.has('all')) for (const { id, name, price, group } of G.LADDER) { const k = id as VehicleId, like = group === 'bike' || group === 'bicycle' ? 'vario160' : 'huracan'; G.VEHICLES[k] ??= { ...G.VEHICLES[like], id: k, name, price }; BUILD[k] ??= BUILD[like]; }
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 
 function backdrop(): void {

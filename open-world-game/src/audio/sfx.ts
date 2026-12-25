@@ -1,5 +1,6 @@
 import type { Sfx } from '../core/types.ts';
 import type { Kit } from './kit.ts';
+import type { Starter } from './voices.ts';
 
 const R = Math.random;
 function coin(k: Kit, t: number, a: number, to: AudioNode, p = 1) { // small struck disc: inharmonic partials
@@ -8,8 +9,8 @@ function coin(k: Kit, t: number, a: number, to: AudioNode, p = 1) { // small str
 }
 const knock = (k: Kit, t: number, f: number, a: number, to: AudioNode) => { k.ping(t, f, 0.10, a, to, f * 0.82, 0.0015); k.ping(t, f * 2.7, 0.035, a * 0.4, to, undefined, 0.001); k.puff(t, 0.03, 1800, 900, 0.7, a * 0.7, to, 0.1); };
 
-/** kind and wait: the vehicle being used, and how long its starter turns. */
-export function playSfx(k: Kit, s: Sfx, x: number, kind: 'vario160' | 'huracan' | null = null, wait = 0.5) {
+/** starter and wait: how the vehicle being used is started, and for how long. */
+export function playSfx(k: Kit, s: Sfx, x: number, starter: Starter = 'quiet', wait = 0.5) {
   const t = k.ac.currentTime + 0.012, o = k.gain(x, k.sfx), wet = k.gain(0.22 * x, k.verb), both = k.gain(1, o); both.connect(wet);
   let len = 3;
   switch (s) {
@@ -27,12 +28,13 @@ export function playSfx(k: Kit, s: Sfx, x: number, kind: 'vario160' | 'huracan' 
       const n = 7 + Math.round(6 * Math.min(1.5, x)); const sc = [1, 1.122, 1.26, 1.498, 1.682, 2];
       for (let i = 0; i < n; i++) { const u = i / n; coin(k, t + 0.32 + 0.95 * u ** 0.85 + R() * 0.03, 0.055 + 0.04 * R(), both, 0.78 * sc[Math.min(5, Math.floor(u * 4 + R() * 2))]); }
       [50, 57, 62, 66, 69].forEach((m, i) => k.note('p', t + 1.12 + i * 0.035, m, 0.22, both)); k.note('p', t + 1.36, 74, 0.2, both); break; }
-    case 'engineStart': { // the scooter's generator turns the crank itself, almost silently; the car has a geared starter
-      const turns = kind === 'huracan' ? 9 : 4, step = wait / turns; knock(k, t, 1250, 0.05, o);
-      for (let i = 0; i < turns; i++) { const at = t + 0.03 + i * step; if (at < t + wait - 0.02) k.puff(at, step * 1.05, kind === 'huracan' ? 620 : 300, kind === 'huracan' ? 480 : 420, 0.9, kind === 'huracan' ? 0.6 : 0.75, o, 0.45); }
-      if (kind === 'huracan') { const N = 48, F = new Float32Array(N), A = new Float32Array(N); for (let i = 0; i < N; i++) { const u = i / (N - 1), c = Math.abs(Math.sin(Math.PI * turns * u)); F[i] = (330 + 160 * Math.min(1, u * 5)) * (0.93 + 0.07 * c); A[i] = 0.085 * (0.5 + 0.5 * c) * Math.min(1, u * 9, (1 - u) * 9); } A[0] = A[N - 1] = 0; k.curve(t + 0.02, wait, F, A, k.filter('lowpass', 1700, 0.4, o), 'sawtooth'); k.ping(t + wait, 82, 0.2, 0.3, o, 58, 0.008); }
+    case 'engineStart': { // a scooter's generator turns the crank itself, almost silently; others have a motor and gears
+      if (starter === 'none') break; const car = starter === 'car', turns = car ? Math.round(wait * 11.5) : starter === 'geared' ? 5 : 4, step = wait / turns; knock(k, t, 1250, 0.05, o);
+      for (let i = 0; i < turns; i++) { const at = t + 0.03 + i * step; if (at < t + wait - 0.02) k.puff(at, step * 1.05, car ? 620 : 300, car ? 480 : 420, 0.9, car ? 0.6 : 0.75, o, 0.45); }
+      if (starter !== 'quiet') { const N = 48, F = new Float32Array(N), A = new Float32Array(N), f = car ? 330 : 520; for (let i = 0; i < N; i++) { const u = i / (N - 1), c = Math.abs(Math.sin(Math.PI * turns * u)); F[i] = (f + 0.48 * f * Math.min(1, u * 5)) * (0.93 + 0.07 * c); A[i] = (car ? 0.085 : 0.05) * (0.5 + 0.5 * c) * Math.min(1, u * 9, (1 - u) * 9); } A[0] = A[N - 1] = 0; k.curve(t + 0.02, wait, F, A, k.filter('lowpass', car ? 1700 : 2200, 0.4, o), 'sawtooth'); }
+      if (car) k.ping(t + wait, 82, 0.2, 0.3, o, 58, 0.008);
       break; }
-    case 'engineStop': knock(k, t, 1100, 0.07, o); if (kind === 'huracan') for (let i = 0; i < 3; i++) k.ping(t + 1.1 + i * 0.7 + R() * 0.4, 2600 + 500 * R(), 0.05, 0.012, o, undefined, 0.001); break; // metal ticks as it cools
+    case 'engineStop': if (starter === 'none') break; knock(k, t, 1100, 0.07, o); if (starter === 'car') for (let i = 0; i < 3; i++) k.ping(t + 1.1 + i * 0.7 + R() * 0.4, 2600 + 500 * R(), 0.05, 0.012, o, undefined, 0.001); break; // metal ticks as it cools
     case 'doorOpen': knock(k, t, 980, 0.12, both); knock(k, t + 0.035, 300, 0.24, both); k.puff(t + 0.05, 0.28, 420, 900, 0.6, 0.32, o, 0.3); k.ping(t + 0.34, 118, 0.09, 0.1, o, 96, 0.006); break;
     case 'doorShut': k.puff(t, 0.12, 700, 260, 0.6, 0.42, o, 0.85); k.ping(t + 0.1, 128, 0.17, 0.5, both, 74, 0.004); k.ping(t + 0.1, 236, 0.07, 0.2, both, 190); k.puff(t + 0.1, 0.09, 900, 420, 0.6, 0.8, both, 0.08); knock(k, t + 0.102, 460, 0.16, both); knock(k, t + 0.125, 820, 0.11, o); break;
     case 'stand': { // a spring pulls a steel leg against its stop

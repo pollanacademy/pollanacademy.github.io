@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Collision } from '../src/core/collide.ts';
 import { townColliders, SHOWROOM } from '../src/core/town.ts';
 import { floorAt } from '../src/core/ground.ts';
-import { newGarage, takeOut } from '../src/vehicles/garage.ts';
+import { newGarage, sizeOf, takeOut } from '../src/vehicles/garage.ts';
 import { Ride } from '../src/vehicles/ride.ts';
 import { BUILD } from '../src/vehicles/catalog.ts';
 import type { Ctx } from '../src/core/types.ts';
@@ -45,4 +45,14 @@ test('lamps follow what the driver does', async () => {
   const [l, r] = run(0.1, 1, 50); assert.ok(r > 10 && r < 50 && l === 0, `turning right blinks right: ${l} ${r}`);
   run(-1, 0, 6); assert.equal(look().lamps.value.y, 1); run(-1, 0, 260); assert.equal(look().signal.value.z, 1, 'reversing lamp');
   ride.exit(); for (let k = 0; k < 600 && ride.busy; k++) ride.update(1 / 60, none, p); ride.update(1 / 60, none, p); assert.equal(look().lamps.value.x, 0); assert.equal(look().lamps.value.y, 0);
+});
+
+test('the showroom: whatever is picked stands on the platform of its size', async () => {
+  const scene = new THREE.Scene(), ride = new Ride({ scene, quality: { id: 'low' } } as never, new Collision([])), on = () => scene.children.map(o => o.position.x.toFixed(1)).sort(), { small, large } = SHOWROOM.display, both = [large.x.toFixed(1), small.x.toFixed(1)].sort();
+  ride.show(SHOWROOM.display, ['vario160', 'huracan']); assert.deepEqual(on(), both); const ids = Object.keys(BUILD) as VehicleId[];
+  for (const id of ids) {
+    const s = SHOWROOM.display[sizeOf(id)], d = ride.pose({ id, paint: '', turn: 0 })!, yaw = d.model.root.rotation.y; assert.equal(scene.children.length, 2, `${id}: one on each platform`); assert.ok(Math.hypot(d.model.root.position.x - s.x, d.model.root.position.z - s.z) < 0.01);
+    assert.ok(d.reach > 0.7 && d.reach < s.r + 0.15, `${id} reaches ${d.reach}`); assert.ok(d.top > 0.9 && d.top < 2.1, `${id} is ${d.top} high`);
+    const again = ride.pose({ id, paint: '', turn: 1 })!; assert.equal(again.model, d.model, 'built once'); assert.ok(Math.abs(d.model.root.rotation.y - yaw - 1) < 1e-9); ride.pose(null); assert.ok(Math.abs(d.model.root.rotation.y - yaw) < 1e-9); assert.equal(scene.children.length, 2);
+  }
 });

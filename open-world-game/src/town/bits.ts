@@ -1,5 +1,6 @@
 /** Things that stand about in town. Each is built round its own origin, front facing +Z, on the ground. */
 import * as THREE from 'three';
+import { rng } from '../core/noise.ts';
 import type { Item, STALLS } from '../core/town.ts';
 import { L } from '../world/bake.ts';
 import type { Kit, V3 } from '../world/kit.ts';
@@ -75,16 +76,17 @@ export function bananaPlant(pl: Plants, x: number, y: number, z: number, s: numb
   const n = 9; for (let i = 0; i < n; i++) { const t = i / n; pl.paddle([x, y, z], i * 2.4 + pl.r(-0.25, 0.25), 1.45 - t * 0.75 + pl.r(-0.08, 0.08), pl.r(1.15, 1.5) * s, pl.r(0.34, 0.44) * s, [0x5f9238, 0x72a546, 0x4d8232][i % 3], { stalk: 0.26, arch: 1.5 + t * 0.5, tears: i % 3 }); }
 }
 /** Crown of a coconut palm, origin where the fronds meet. */
-export function palmCrown(pl: Plants, seed: number, rich: number) {
+/** `level` 0 up close, 1 across a street, 2 far off: fewer and broader leaflets on the same fronds. */
+export function palmCrown(pl: Plants, seed: number, rich: number, level = 0) {
   const n = Math.round((rich < 1 ? 22 : 24) + (seed % 3));
   for (let i = 0; i < n; i++) {
-    const a = i * 2.39996 + seed, t0 = i / n, el = 1.3 - t0 * 1.85 + pl.r(-0.12, 0.12), len = pl.r(3.0, 3.8) * (0.84 + 0.2 * Math.sin(t0 * 3.1)), dir: V3 = [Math.cos(a), 0, Math.sin(a)], side: V3 = [-Math.sin(a), 0, Math.cos(a)], tw = pl.r(-0.35, 0.35);
-    const m = Math.round(16 + 12 * rich * rich), col = t0 > 0.93 ? 0x9a8a56 : t0 > 0.75 ? 0x7f9446 : [0x5c8338, 0x6b9242, 0x507836][i % 3];
+    pl.rnd = rng(seed * 97 + i); const a = i * 2.39996 + seed, t0 = i / n, el = 1.3 - t0 * 1.85 + pl.r(-0.12, 0.12), len = pl.r(3.0, 3.8) * (0.84 + 0.2 * Math.sin(t0 * 3.1)), dir: V3 = [Math.cos(a), 0, Math.sin(a)], side: V3 = [-Math.sin(a), 0, Math.cos(a)], tw = pl.r(-0.35, 0.35);
+    const m = [Math.round(16 + 12 * rich * rich), 17, 9][level], col = t0 > 0.93 ? 0x9a8a56 : t0 > 0.75 ? 0x7f9446 : [0x5c8338, 0x6b9242, 0x507836][i % 3];
     let p: V3 = [0, 0, 0], e = el; const st = len / m;
     for (let j = 0; j < m; j++) {
       const t = j / m, d: V3 = [dir[0] * Math.cos(e), Math.sin(e), dir[2] * Math.cos(e)], q: V3 = [p[0] + d[0] * st, p[1] + d[1] * st, p[2] + d[2] * st];
       if (j % 3 === 0) pl.blade(p, d, st * 3.05, 0.055 * (1 - t * 0.7), t0 > 0.9 ? 0x8f7c50 : 0x9aa35a, { bend: -0.0, dir, seg: 1, sway: 0.0 + t * 0.2, face: side, tip: 0.85 });
-      if (t > 0.1) { const l = 0.92 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.2 + t * 0.78)), 0.8) + 0.1, droop = 0.55 + 0.55 * (1 - Math.max(0, Math.sin(e))); for (const s of [-1, 1]) { const w = pl.r(-0.16, 0.16), o: V3 = [side[0] * s + d[0] * (0.5 + 0.9 * t + w), d[1] * 0.4 - droop * 0.3 + 0.2 + s * tw + w, side[2] * s + d[2] * (0.5 + 0.9 * t + w)], L2 = Math.hypot(...o); pl.blade(p, [o[0] / L2, o[1] / L2, o[2] / L2], l * pl.r(0.86, 1.2), 0.112 * Math.pow(33 / m, 0.9), col, { bend: droop * pl.r(0.8, 1.35), dir: [side[0] * s, -0.95, side[2] * s], seg: 2, sway: 0.1 + t * 0.3, face: d, tip: 0.08 }); } }
+      if (t > 0.1) { const l = 0.92 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.2 + t * 0.78)), 0.8) + 0.1, droop = 0.55 + 0.55 * (1 - Math.max(0, Math.sin(e))); for (const s of [-1, 1]) { const w = pl.r(-0.16, 0.16), o: V3 = [side[0] * s + d[0] * (0.5 + 0.9 * t + w), d[1] * 0.4 - droop * 0.3 + 0.2 + s * tw + w, side[2] * s + d[2] * (0.5 + 0.9 * t + w)], L2 = Math.hypot(...o); pl.blade(p, [o[0] / L2, o[1] / L2, o[2] / L2], l * pl.r(0.86, 1.2), 0.112 * Math.pow(33 / m, 0.9), col, { bend: droop * pl.r(0.8, 1.35), dir: [side[0] * s, -0.95, side[2] * s], seg: level > 1 ? 1 : 2, sway: 0.1 + t * 0.3, face: d, tip: level > 1 ? 0.3 : 0.08 }); } }
       p = q; e -= (0.07 + 0.12 * t) * (24 / m) * 0.8;
     }
   }

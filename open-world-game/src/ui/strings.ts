@@ -48,7 +48,7 @@ const vi = {
   step2: 'Bán cỏ', step2How: 'Quay lại sân sỏi, đến quầy thu mua.',
   step3: 'Nâng cấp máy', step3How: 'Vào cửa hàng ở góc kia của sân.',
   lot: {
-    dealer: 'Showroom Bến Nắng', garage: 'Xưởng xe', vehicles: 'Chọn xe', colour: 'Màu sơn', speed: 'Tốc độ tối đa', power: 'Công suất', hp: (n: string) => `${n} mã lực`, left: 'Xoay sang trái', right: 'Xoay sang phải', drag: 'Kéo để xoay xe',
+    dealer: 'Showroom Bến Nắng', garage: 'Xưởng xe', vehicles: 'Chọn xe', kinds: 'Loại xe', kind: { bike: 'Xe máy', car: 'Ô tô', sport: 'Siêu xe', bicycle: 'Xe đạp' }, legs: 'Sức đôi chân', colour: 'Màu sơn', speed: 'Tốc độ tối đa', power: 'Công suất', hp: (n: string) => `${n} mã lực`, left: 'Xoay sang trái', right: 'Xoay sang phải', drag: 'Kéo để xoay xe',
     buy: 'Mua xe', anyColour: 'Chọn màu bạn thích, màu nào cũng cùng một giá.', earn: 'Cứ giao hàng hay câu cá thêm, xe vẫn đợi bạn ở đây.', mine: 'Xe của bạn', already: 'Xe này là của bạn rồi. Muốn đổi màu thì sang xưởng bên cạnh nhé.', bought: (n: string) => `Chúc mừng! ${n} là của bạn rồi.`,
     isOut: 'Đang ở ngoài', stored: 'Trong xưởng', waiting: 'Xe đang đợi bạn ở bên ngoài.', ready: 'Xe đã sẵn sàng lên đường.', swap: 'Chiếc đang ở ngoài sẽ được cất vào xưởng.', takeOut: 'Lấy xe ra sân', store: 'Cất xe vào xưởng', storedNow: 'Đã cất xe vào xưởng.',
     repaint: 'Sơn lại', try: 'Màu này chỉ là xem thử. Bấm sơn lại nếu bạn thích.', painted: 'Đã sơn xong, màu mới đẹp lắm!', none: 'Bạn chưa có chiếc xe nào. Ghé quầy bên cạnh xem xe trước nhé.',
@@ -127,7 +127,7 @@ const en: Strings = {
   step2: 'Sell the grass', step2How: 'Go back to the gravel yard and find the buying stall.',
   step3: 'Upgrade your mower', step3How: 'Visit the shop in the other corner of the yard.',
   lot: {
-    dealer: 'Bến Nắng Showroom', garage: 'Garage', vehicles: 'Choose a vehicle', colour: 'Paint', speed: 'Top speed', power: 'Power', hp: n => `${n} hp`, left: 'Turn left', right: 'Turn right', drag: 'Drag to turn it',
+    dealer: 'Bến Nắng Showroom', garage: 'Garage', vehicles: 'Choose a vehicle', kinds: 'Kind of vehicle', kind: { bike: 'Motorbikes', car: 'Cars', sport: 'Supercars', bicycle: 'Bicycles' }, legs: 'Your legs', colour: 'Paint', speed: 'Top speed', power: 'Power', hp: n => `${n} hp`, left: 'Turn left', right: 'Turn right', drag: 'Drag to turn it',
     buy: 'Buy', anyColour: 'Pick the colour you like. They all cost the same.', earn: 'Deliver a few more parcels or go fishing. It will wait for you here.', mine: 'Yours', already: 'This one is yours. For a new colour, visit the garage next door.', bought: n => `Congratulations! The ${n} is yours.`,
     isOut: 'Outside', stored: 'In the garage', waiting: 'It is waiting for you outside.', ready: 'Ready for the road.', swap: 'The one outside will go back into the garage.', takeOut: 'Bring it out', store: 'Put it away', storedNow: 'Put away safely.',
     repaint: 'Repaint', try: 'This is only a preview. Repaint it if you like the colour.', painted: 'All done. The new colour looks great!', none: 'You don’t own a vehicle yet. Have a look at the showroom next door first.',

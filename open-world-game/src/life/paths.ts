@@ -1,10 +1,12 @@
 /** Where townspeople may walk, sit and stop, and the ring road the traffic follows. All of it is worked out from src/core/town.ts. */
-import type { Collision } from '../core/collide.ts';
+import type { Collider, Collision } from '../core/collide.ts';
 import { floorAt } from '../core/ground.ts';
 import { ARCADE, BANDSTAND, BIG_TREE, BLOCK, BUILDINGS, FOUNTAIN, ITEMS, PIER, PLAZA, PROM, ROADS, SHOWROOM, STAIRS, STAIR_RUN, STALLS, TOWN_GATE, shoreZ } from '../core/town.ts';
 
 /** Room kept to walls when a path is laid. */
 export const CLEAR = 0.45;
+/** Chairs round the tables have nothing solid of their own; people walk round the lot. */
+export const CHAIRS: Collider[] = ITEMS.filter(i => i.kind === 'chairs').map(i => ({ t: 'c', x: i.x, z: i.z, r: 0.95 }));
 export type StopKind = 'bench' | 'stall' | 'keeper' | 'window' | 'view' | 'talk';
 /** A place to spend some time. `yaw` is the way one faces there; `seat` is where the bench itself is. */
 export interface Stop { kind: StopKind; group: number; x: number; z: number; yaw: number; seat?: { x: number; z: number; yaw: number } }
@@ -122,7 +124,8 @@ export class Paths {
     for (const i of ITEMS) if (i.kind === 'bench') { const sn = Math.sin(i.rot), cs = Math.cos(i.rot), yaw = i.rot + Math.PI; for (const o of [-0.44, 0.44]) { const x = i.x + cs * o, z = i.z - sn * o; add('bench', x + sn * 0.8, z + cs * 0.8, yaw, { x, z, yaw }); } g++; }
     for (const s of STALLS) { const f = s.z < -84 ? -1 : 1; for (const o of [-0.7, 0.7]) add('stall', s.x + o, s.z + f * 1.25, f > 0 ? 0 : Math.PI); g++; add('keeper', s.x + 0.2, s.z - f * 1.3, f > 0 ? Math.PI : 0); g++; }
     for (const i of ITEMS) if (i.kind === 'cart') { const sn = Math.sin(i.rot), cs = Math.cos(i.rot); add('stall', i.x + sn * 1.2, i.z + cs * 1.2, i.rot); g++; add('keeper', i.x - sn * 1.2, i.z - cs * 1.2, i.rot + Math.PI); g++; }
-    for (const b of BUILDINGS) if (b.sign?.[0]) { const s = b.face === 's' ? 1 : -1, deep = b.style === 'arcade' ? 0.75 - ARCADE : 1.0; add('window', b.x + b.w * 0.16, b.z + s * deep, s > 0 ? 0 : Math.PI); g++; }
+    for (const b of BUILDINGS) if (b.sign?.[0]) { // before the counter, which stands under the arch, and clear of the pots; the tea shop has stools there
+      const s = b.face === 's' ? 1 : -1, arch = b.style === 'arcade', z = b.z + s * (arch ? 1.18 - ARCADE : 1.0), x = [0.16, -0.16].map(k => b.x + b.w * k).find(x => !ITEMS.some(i => i.kind === 'pots' && Math.hypot(i.x - x, i.z - z) < 1.3)); if (x === undefined || (arch && b.trade === 'tea')) continue; add('window', x, z, s > 0 ? 0 : Math.PI); g++; }
     for (let x = -62; x <= 62; x += 15.5) { add('view', x, PROM.z0 + 0.62, 0); g++; }
     for (const [x, z, yaw] of [[PIER.x - 3, -204.2, 0.1], [PIER.x + 3.2, -204.2, -0.1], [PIER.x + 4.7, -200, -Math.PI / 2], [PIER.x - 4.7, -199.4, Math.PI / 2], [PIER.x + 1.05, -180, -Math.PI / 2], [PIER.x - 1.05, -164, Math.PI / 2]]) { add('view', x, z, yaw); g++; }
     for (const x of [-52, -24, -9, 19, 41]) { add('view', x, shoreZ(x) + 2.2, 0); g++; }

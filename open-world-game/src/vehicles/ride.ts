@@ -7,7 +7,7 @@ import { floorAt } from '../core/ground.ts';
 import type { Motion } from '../people/types.ts';
 import { BUILD } from './catalog.ts';
 import { Drive, type Pedals } from './drive.ts';
-import { VEHICLES, type GarageState } from './garage.ts';
+import { sizeOf, VEHICLES, type GarageState, type Size } from './garage.ts';
 import { Model, shape, type Shape } from './model.ts';
 import type { VehicleId } from './types.ts';
 
@@ -25,7 +25,7 @@ export class Ride {
   turned = 0; gone = 0;
   onEvent: (e: RideEvent) => void = () => {};
   private t = 0; private from = { x: 0, z: 0 }; private leave = false; private lean = 0; private solid: Collider | null = null;
-  private shapes = new Map<VehicleId, Shape>(); private displays: { id: VehicleId; model: Model; yaw: number }[] = [];
+  private shapes = new Map<VehicleId, Shape>(); private displays: Partial<Record<Size, { id: VehicleId; model: Model; yaw: number; reach: number; top: number }>> = {}; private stands?: Record<Size, Spot>;
   private ctx: Ctx; private col: Collision; private rich = true; private axis: [number, number, number] = [0, 1, 0]; private at: [number, number, number] = [0, 0, 0];
   constructor(ctx: Ctx, col: Collision) { this.ctx = ctx; this.col = col; }
 
@@ -34,19 +34,23 @@ export class Ride {
     this.rich = this.ctx.quality.id !== 'low'; const ids = Object.keys(BUILD) as VehicleId[], d = detailFor(this.ctx.quality);
     for (const [i, id] of ids.entries()) { this.shapes.set(id, shape(BUILD[id]!.make(d))); progress((i + 1) / ids.length); await new Promise(r => setTimeout(r)); }
   }
-  build(id: VehicleId, paint: string): Model { const b = BUILD[id]!, m = new Model(this.shapes.get(id)!, b.wheels, b.radius, this.rich), p = paintOf(id, paint); m.paint(p.body, p.accent); return m; }
+  private shapeOf(id: VehicleId) { let s = this.shapes.get(id); if (!s) this.shapes.set(id, s = shape(BUILD[id]!.make(detailFor(this.ctx.quality)))); return s; }
+  build(id: VehicleId, paint: string): Model { const b = BUILD[id]!, m = new Model(this.shapeOf(id), b.wheels, b.radius, this.rich), p = paintOf(id, paint); m.paint(p.body, p.accent); return m; }
   private box(id: VehicleId, s: Spot): Collider { const car = VEHICLES[id].kind === 'car'; return { t: 'b', x: s.x, z: s.z, hx: car ? 0.95 : 0.3, hz: car ? 2.2 : 0.92, rot: s.yaw }; }
 
-  /** Vehicles for sale, standing still. */
-  show(spots: Partial<Record<VehicleId, Spot>>) {
-    for (const d of this.displays) d.model.dispose(); this.displays = [];
-    for (const [id, s] of Object.entries(spots) as [VehicleId, Spot][]) {
-      if (!this.shapes.has(id)) continue; const m = this.build(id, VEHICLES[id].paints[0].id), y = m.root; this.stand(m, id, s); this.displays.push({ id, model: m, yaw: y.rotation.y });
-    }
+  /** The platforms of the showroom, and what stands on them until something else is picked. */
+  show(stands: Record<Size, Spot>, ids: VehicleId[]) {
+    for (const d of Object.values(this.displays)) d.model.dispose(); this.displays = {}; this.stands = stands; for (const id of ids) if (BUILD[id]) this.exhibit(id);
   }
-  /** Show one in a colour, turned by hand. Null puts everything back. */
+  private exhibit(id: VehicleId) {
+    const k = sizeOf(id), was = this.displays[k]; if (was?.id === id) return was;
+    const m = this.build(id, ''), b = new THREE.Box3().setFromObject(m.root); this.stand(m, id, this.stands![k]); was?.model.dispose(); // the new one first, so that the shaders stay in use
+    return this.displays[k] = { id, model: m, yaw: m.root.rotation.y, reach: Math.max(-b.min.z, b.max.z), top: b.max.y };
+  }
+  /** Put one on its platform, in a colour and turned by hand; it stays there until another is picked. Gives how far it reaches from the middle and how high. Null puts colours and turns back. */
   pose(v: { id: VehicleId; paint: string; turn: number } | null) {
-    for (const d of this.displays) { const on = v?.id === d.id, p = paintOf(d.id, on ? v!.paint : ''); d.model.paint(p.body, p.accent); d.model.root.rotation.y = d.yaw + (on ? v!.turn : 0); }
+    const d = v && this.exhibit(v.id); for (const o of Object.values(this.displays)) { const on = o === d, p = paintOf(o.id, on ? v!.paint : ''); o.model.paint(p.body, p.accent); o.model.root.rotation.y = o.yaw + (on ? v!.turn : 0); }
+    return d;
   }
   kind(id: VehicleId) { return VEHICLES[id].kind; }
   /** Where the rider's eyes are. */

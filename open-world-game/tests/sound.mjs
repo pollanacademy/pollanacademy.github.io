@@ -1,9 +1,9 @@
 // Listens to the real game: node tests/sound.mjs <base url>. Measures loudness at the output while things happen.
-// node tests/sound.mjs <dev server url> vehicles [folder] renders only the vehicles, without graphics, and writes WAV samples there.
+// node tests/sound.mjs <dev server url> vehicles|voices [folder] renders only the vehicles, without graphics, and writes WAV samples there.
 import { createRequire } from 'node:module';
 import { vehicles } from './sound-vehicles.mjs';
 const { chromium } = createRequire('/')('playwright');
-if (process.argv[3] === 'vehicles') { const b = await chromium.launch(); await vehicles(await b.newPage(), process.argv[2], process.argv[4]); await b.close(); process.exit(); }
+if (['vehicles', 'voices'].includes(process.argv[3])) { const b = await chromium.launch(); await vehicles(await b.newPage(), process.argv[2], process.argv[4], process.argv[3]); await b.close(); process.exit(); }
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 320, height: 200 } });
 p.on('pageerror', e => { console.log('FAIL page error', e.message); process.exitCode = 1; });

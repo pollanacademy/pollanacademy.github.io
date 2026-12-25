@@ -93,7 +93,10 @@ export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
       float wet = 0.;
       if (uWear > .5 && vWp.z < -56.) {
         if (up > .9 && vWp.y < .3 && vWp.y > -.1 && (vLayer == ${L.asphalt} || vLayer == ${L.flags} || vLayer == ${L.setts} || vLayer == ${L.deco})) townGround(vLayer, vWp.xz, tN.a, alb, wet);
-        else if (vLayer == ${L.paint} && up > .9 && vWp.y < .05) { float pf = gNoise(vWp.xz*7.)*.6 + gNoise(vWp.xz*26.)*.4; alb = mix(alb*.86, vec3(.10, .095, .085), smoothstep(.46, .62, pf + .22*gNoise(vWp.xz*.7))*.85); }
+        else if (vLayer == ${L.paint} && up > .9 && vWp.y < .05) { // flakes: turned and bent so the noise grid never shows, down to grain finer than the stones
+          mat2 tw = mat2(.82, .57, -.57, .82); vec2 q = tw*vWp.xz; q += (vec2(gNoise(q*11.), gNoise(q*11. + 7.)) - .5)*.13; float near = smoothstep(16., 4., length(vViewPosition));
+          float pf = gNoise(q*4.3)*.40 + gNoise(tw*q*11.)*.26 + gNoise(tw*tw*q*29.)*.20 + mix(.5, gNoise(tw*q*83.), near)*.14 + .16*(gNoise(vWp.xz*.7) - .5);
+          alb = mix(alb*.86, vec3(.10, .095, .085), smoothstep(.535, .60, pf)*.88); }
         else if (vLayer == ${L.plaster} && abs(up) < .35 && vWeather > .5) townWall(vWp, normalize(vWn), vH, alb);
       }
       // splash dirt near the ground, then moss on ledges and in damp hollows

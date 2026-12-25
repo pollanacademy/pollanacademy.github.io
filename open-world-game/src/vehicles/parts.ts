@@ -82,13 +82,13 @@ export function side(S: (a: number, b: number, x?: number) => V3) {
 
 // --- wheels and stand
 /** Tyre `r` to the crown and `h` half wide, on a rim of radius `f`; axle along X. `alloy` chooses the rim's surface. */
-export function tyre(k: Kit, r: number, f: number, h: number, alloy: () => Kit) {
+export function tyre(k: Kit, r: number, f: number, h: number, alloy: () => Kit, /** how far the rim reaches in from its edge */ deep = .028) {
   const fine = !low(k);
   const half: [number, number][] = [[f - .006, h * .6], [f + .004, h * .74], [f + .018, h * .93], [f + .034, h], [r - .032, h * .99], [r - .02, h * .9], [r - .011, h * .72], [r - .005, h * .5], [r - .0013, h * .25]], tyre = fine ? half : [half[0], half[2], half[4], half[6]], seg = fine ? 52 : 34;
   k.push(0, 0, 0, 0, 0, -Math.PI / 2);
   RUBBER(k).lathe([...tyre.map(([a, b]): [number, number] => [a, -b]), [r, 0], ...tyre.slice().reverse()], seg);
   if (fine) on(k, Z.plain, 0x2a2a2b, 0.8); if (fine) for (const s of [-1, 1]) k.lathe(s < 0 ? [[f + .022, -h * .965], [f + .025, -h * .985]] : [[f + .025, h * .985], [f + .022, h * .965]], 40);
-  const L = h * .74; alloy().lathe(!fine ? [[f - .028, -L * .35], [f, -L], [f - .02, -L * .5], [f - .02, L * .5], [f, L], [f - .028, L * .35], [f - .028, -L * .35]] : [[f - .012, -L], [f, -L - .001], [f + .001, -L + .005], [f - .004, -L + .01], [f - .02, -L * .5], [f - .022, 0], [f - .02, L * .5], [f - .004, L - .01], [f + .001, L - .005], [f, L + .001], [f - .012, L], [f - .022, L - .012], [f - .028, L * .35], [f - .028, -L * .35], [f - .022, -L + .012], [f - .012, -L]], seg);
+  const L = h * .74, e = deep / .028; alloy().lathe(!fine ? [[f - .028 * e, -L * .35], [f, -L], [f - .02 * e, -L * .5], [f - .02 * e, L * .5], [f, L], [f - .028 * e, L * .35], [f - .028 * e, -L * .35]] : [[f - .012 * e, -L], [f, -L - .001], [f + .001, -L + .005], [f - .004 * e, -L + .01], [f - .02 * e, -L * .5], [f - .022 * e, 0], [f - .02 * e, L * .5], [f - .004 * e, L - .01], [f + .001, L - .005], [f, L + .001], [f - .012 * e, L], [f - .022 * e, L - .012], [f - .028 * e, L * .35], [f - .028 * e, -L * .35], [f - .022 * e, -L + .012], [f - .012 * e, -L]], seg);
   k.pop();
   // tread: slanted cuts, alternating sides
   if (fine) { DARK(k); const n = 26; for (let i = 0; i < n; i++) for (const s of [1, -1]) { const a0 = ((i + (s > 0 ? 0 : .5)) / n) * Math.PI * 2, A: V3[] = [], N: V3[] = []; for (let j = 0; j <= 6; j++) { const t = j / 6, b = lerp(.06, .93, t), i0 = b * h, prof = [[0, r], [h * .25, r - .0013], [h * .5, r - .005], [h * .72, r - .011], [h * .9, r - .02], [h * .99, r - .032]]; let q = 0; while (q < 4 && prof[q + 1][0] < i0) q++; const g = (i0 - prof[q][0]) / (prof[q + 1][0] - prof[q][0]), rr = lerp(prof[q][1], prof[q + 1][1], g) + .0008, a = a0 + t * .3 - .1 * t * t * (i % 2 ? 1 : -.4); A.push([s * i0, Math.cos(a) * rr, Math.sin(a) * rr]); const tilt = b * b * .9; N.push(unit([s * tilt, Math.cos(a), Math.sin(a)])); } ribbon(k, A, N, t => .0055 * Math.sin(Math.PI * (t * .8 + .15)) + .001); } }
@@ -126,6 +126,7 @@ export const GLYPH: Record<string, number[][][]> = {
   O: [[[.16, 0], [.84, 0], [1, .18], [1, .82], [.84, 1], [.16, 1], [0, .82], [0, .18], [.16, 0], [.5, 0]]], 1: [[[.1, .16], [.5, 0], [.5, 1]]], 6: [[[.95, 0], [.18, 0], [0, .18], [0, .82], [.16, 1], [.84, 1], [1, .84], [1, .6], [.84, .44], [0, .44]]],
   H: [[[0, 0], [0, 1]], [[1, 0], [1, 1]], [[0, .5], [1, .5]]], N: [[[0, 1], [0, 0], [1, 1], [1, 0]]], D: [[[0, 0], [.7, 0], [1, .25], [1, .75], [.7, 1], [0, 1], [0, 0]]],
 };
+Object.assign(GLYPH, { S: [[[1, 0], [.16, 0], [0, .16], [0, .36], [.16, .5], [.84, .5], [1, .64], [1, .84], [.84, 1], [0, 1]]], P: [[[0, 1], [0, 0], [.84, 0], [1, .15], [1, .4], [.84, .55], [.1, .55]]], T: [[[0, 0], [1, 0]], [[.5, 0], [.5, 1]]], W: [[[0, 0], [.24, 1], [.5, .2], [.76, 1], [1, 0]]], E: [[[1, 0], [0, 0], [0, 1], [1, 1]], [[0, .5], [.86, .5]]] });
 GLYPH[0] = GLYPH.O;
 /** Lettering drawn with a pen, so it looks the same whatever fonts the phone has. */
 export function word(g: CanvasRenderingContext2D, t: string, x: number, y: number, h: number, w: number, pen: number, slant = 0, serif = 0) {
@@ -140,12 +141,12 @@ export function word(g: CanvasRenderingContext2D, t: string, x: number, y: numbe
 }
 export const poly = (g: CanvasRenderingContext2D, p: number[][], c: string) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
 /** The wing and the name under it as thin plates, x to the right and y up, `w` wide, in one plain red so that low sun does not bleach them. */
-export function wing(k: Kit, w: number) {
+export function wing(k: Kit, w: number, color = 0x860710) {
   const o: [number, number][] = [[100, 0]], q = w / 100, n = low(k) ? 3 : 7, X = (x: number) => (x - 50) * q, Y = (y: number) => (48 - y) * q; let [a, b] = o[0];
   for (const c of [[70, 5, 34, 16, 9, 31], [1, 36, 1, 43, 9, 45], [23, 48], [28, 54, 27, 61, 20, 68], [53, 68], [53, 60, 58, 55, 67, 52], [58, 49], [69, 48, 77, 44, 82, 38], [71, 36], [81, 34, 88, 29, 92, 22], [82, 22], [91, 16, 98, 8, 100, 0]]) {
     const [x1, y1, x2, y2, x, y] = c; if (c.length < 3) o.push([a = x1, b = y1]); else { for (let i = 1; i <= n; i++) { const t = i / n, m = 1 - t; o.push([m ** 3 * a + 3 * m * m * t * x1 + 3 * m * t * t * x2 + t ** 3 * x, m ** 3 * b + 3 * m * m * t * y1 + 3 * m * t * t * y2 + t ** 3 * y]); } a = x; b = y; }
   }
-  o.pop(); on(k, Z.plain, 0x860710, 1); k.poly(o.map(([x, y]): [number, number] => [X(x), Y(y)]), .0016, { b: .0004, back: false });
+  o.pop(); on(k, Z.plain, color, 1); k.poly(o.map(([x, y]): [number, number] => [X(x), Y(y)]), .0016, { b: .0004, back: false });
   [...'HONDA'].forEach((ch, i) => { for (const s of GLYPH[ch]) for (let j = 1; j < s.length; j++) {
     const P = s.slice(j - 1, j + 1).map(([u, v]) => [X(15 + i * 15 + u * 10.4), Y(77 + v * 9)]), d = [P[1][0] - P[0][0], P[1][1] - P[0][1]], l = Math.hypot(d[0], d[1]), e = 1.4 * q, dx = (d[0] / l) * e, dy = (d[1] / l) * e, V = (p: number[], f: number, g: number) => k.v(p[0] + dx * f - dy * g, p[1] + dy * f + dx * g, .0006, 0, 0, 1, 0, 0);
     k.quad(V(P[0], -1, -1), V(P[1], 1, -1), V(P[1], 1, 1), V(P[0], -1, 1));

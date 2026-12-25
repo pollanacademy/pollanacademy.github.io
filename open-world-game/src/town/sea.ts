@@ -1,10 +1,9 @@
 /** The bay: shallow turquoise over sand, foam on the shore, limestone islands in the haze. */
 import * as THREE from 'three';
-import { SEA_Y } from '../core/town.ts';
+import { FOUNTAIN, KERB, SEA_Y } from '../core/town.ts';
 import { heightAt } from '../core/ground.ts';
 import { NOISE_GLSL } from '../core/noise.ts';
 import type { Ctx } from '../core/types.ts';
-
 
 import { fbm, rng } from '../core/noise.ts';
 
@@ -65,14 +64,37 @@ export function buildSea(ctx: Ctx, low: boolean): THREE.Mesh {
   return mesh;
 }
 
+/** Water in the fountain: the basin, the two bowls, and what spills over their rims. */
+export function fountainWater(ctx: Ctx, tier: number): THREE.Mesh {
+  const pos: number[] = [], fall: number[] = [], idx: number[] = [], sg = [20, 32, 48][tier];
+  const ring = (r0: number, y0: number, r1: number, y1: number, f0: number, f1: number) => { const s = pos.length / 3; for (let i = 0; i <= sg; i++) { const a = (i / sg) * 6.28319, c = Math.sin(a), q = Math.cos(a); pos.push(c * r0, y0, q * r0, c * r1, y1, q * r1); fall.push(f0, f1); if (i < sg) { const k = s + i * 2; idx.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); } } };
+  ring(0.3, 0.47, 2.64, 0.47, 0, 0); ring(0.08, 1.62, 1.24, 1.62, 0, 0); ring(0.08, 2.43, 0.64, 2.43, 0, 0);
+  const spill = (r: number, y: number, r2: number, y2: number) => { const n = 7, p = (t: number): [number, number] => [r + (r2 - r) * Math.sqrt(t), y + (y2 - y) * t * (0.35 + 0.65 * t)]; for (let i = 0; i < n; i++) { const a = p(i / n), b = p((i + 1) / n); ring(b[0], b[1], a[0], a[1], 0.02 + (i + 1) / n, 0.02 + i / n); } };
+  spill(1.33, 1.69, 1.62, 0.47); spill(0.7, 2.48, 0.92, 1.62);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aFall', new THREE.Float32BufferAttribute(fall, 1)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+  const m = new THREE.MeshStandardMaterial({ color: 0, roughness: 0.08, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uTime: ctx.uniforms.uTime });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFall; varying float vFall; varying vec3 vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFall = aFall; vL = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vFall; varying vec3 vL; uniform float uTime;\n${NOISE_GLSL}
+      float rip(vec2 p){ float r = length(p), t = uTime; return .5*sin(r*21. - t*7.)*exp(-abs(r - 1.62)*1.7) + gNoise(p*4.5 + t*.7)*.9 + gNoise(p*10. - t*1.1)*.45; }`)
+      .replace('#include <map_fragment>', `float an = atan(vL.x, vL.z), wfoam = 0.; float strand = gNoise(vec2(an*13., vFall*2.2 - uTime*3.4))*.6 + gNoise(vec2(an*41., vFall*5. - uTime*5.6))*.4;
+      if (vFall > 0.) diffuseColor = vec4(vec3(.62, .72, .72), smoothstep(.50, .78, strand)*.62*smoothstep(1.03, .8, vFall));
+      else { float r = length(vL.xz); wfoam = vL.y < 1. ? smoothstep(.16, .02, abs(r - 1.62))*smoothstep(.42, .7, gNoise(vL.xz*17. + uTime*2.)) : 0.; diffuseColor = vec4(mix(mix(vec3(.030, .115, .105), vec3(.085, .185, .150), gNoise(vL.xz*1.3)), vec3(.75), wfoam*.6), mix(.90, 1., wfoam)); }`)
+      .replace('#include <normal_fragment_maps>', `if (vFall <= 0.) { vec2 p = vL.xz; float e = .02, h = rip(p); normal = normalize((viewMatrix*vec4(normalize(vec3((h - rip(p + vec2(e, 0.)))*1.1, 1., (h - rip(p + vec2(0., e)))*1.1)), 0.)).xyz); }`);
+  };
+  m.customProgramCacheKey = () => 'town-fountain';
+  const mesh = new THREE.Mesh(g, m); mesh.name = 'fountain'; mesh.position.set(FOUNTAIN.x, KERB, FOUNTAIN.z); mesh.updateMatrix(); mesh.matrixAutoUpdate = false; mesh.receiveShadow = tier > 0; mesh.renderOrder = 1; return mesh;
+}
+
 /** Limestone stacks hung with jungle, far enough out to be half lost in the air. */
-export function islands(low: boolean): THREE.Mesh {
-  const R = rng(19), pos: number[] = [], col: number[] = [], idx: number[] = [], nu = low ? 44 : 110, nv = low ? 18 : 46;
+export function islands(tier: number): THREE.Mesh[] {
+  const R = rng(19), pos: number[] = [], col: number[] = [], sets: number[][] = [[], [], [], []], nu = [36, 64, 96][tier], nv = [15, 27, 40][tier]; let idx: number[] = [];
   // x, z, radius, height
   const at: [number, number, number, number][] = [[-60, -345, 26, 46], [-96, -366, 34, 64], [-132, -350, 24, 34], [10, -470, 44, 62], [78, -392, 28, 56], [106, -404, 26, 38], [168, -372, 36, 50], [-205, -420, 50, 78], [-34, -500, 34, 38], [250, -440, 48, 70], [46, -330, 8, 17], [57, -336, 6, 9], [128, -520, 60, 54]];
   const seed: number[] = at.map(() => R() * 60);
   at.forEach(([x, z, r, h], n) => {
-    const s = seed[n], start = pos.length / 3, P: THREE.Vector3[] = [];
+    idx = sets[x < -80 ? 0 : x < 30 ? 1 : x < 130 ? 2 : 3]; const s = seed[n], start = pos.length / 3, P: THREE.Vector3[] = [];
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
       const a = (i / nu) * 6.28319 - 1.5708, t = j / nv, c = Math.cos(a), q = Math.sin(a), y = Math.pow(t, 0.92);
       const towers = 0.80 + 0.42 * fbm(c * 1.3 + s, q * 1.3 + s * 2, 3) + 0.16 * fbm(c * 5 + s, q * 5 + y * 1.6, 3), crown = Math.pow(Math.max(0, 1 - Math.pow(y, 3.2)), 0.55), foot = 1 - 0.16 * Math.exp(-Math.pow((y - 0.035) / 0.025, 2)) + 0.10 * (1 - y);
@@ -89,6 +111,6 @@ export function islands(low: boolean): THREE.Mesh {
       if (i < nu && j < nv) { const b = start + j * (nu + 1) + i; idx.push(b, b + nu + 1, b + 1, b + 1, b + nu + 1, b + nu + 2); }
     }
   });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); m.name = 'islands'; m.matrixAutoUpdate = false; return m;
+  const g = new THREE.BufferGeometry(), mat = new THREE.MeshLambertMaterial({ vertexColors: true }); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(sets.flat()); g.computeVertexNormals();
+  return sets.map(q => { const o = new THREE.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); o.setIndex(q); const b = new THREE.Box3(), v = new THREE.Vector3(); for (const i of q) b.expandByPoint(v.fromBufferAttribute(g.attributes.position as THREE.BufferAttribute, i)); o.boundingBox = b; o.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const m = new THREE.Mesh(o, mat); m.name = 'islands'; m.matrixAutoUpdate = false; return m; });
 }

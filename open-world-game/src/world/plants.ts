@@ -9,8 +9,10 @@ const UP: V3 = [0, 1, 0];
 export const GREEN = { fresh: 0x7fae42, mid: 0x629034, deep: 0x46742c, grey: 0x8fa583, olive: 0x8a9440, stem: 0x6c8a40 };
 
 export class Plants {
-  private pos: number[] = []; private nor: number[] = []; private col: number[] = []; private sw: number[] = []; private idx: number[] = [];
+  private pos = new Float32Array(3 << 10); private nor = new Int8Array(4 << 10); private col = new Uint8Array(4 << 10); private sw = new Float32Array(1 << 10); private idx: number[] = [];
   n = 0;
+  /** Where in the index each leaf, blade or flower starts. */
+  marks: number[] = [];
   rnd: () => number;
   /** 0..1 from quality.foliage: how many leaves and flowers are drawn. */
   density: number;
@@ -23,12 +25,15 @@ export class Plants {
   count(n: number) { return Math.max(1, Math.round(n * (0.25 + 0.75 * this.density))); }
 
   private v(p: V3, n: V3, c: V3, k: number, ao: number, s: number): number {
-    this.pos.push(p[0], p[1], p[2]); this.nor.push(n[0] * 127, n[1] * 127, n[2] * 127, 0);
-    this.col.push(Math.min(255, c[0] * k * 255), Math.min(255, c[1] * k * 255), Math.min(255, c[2] * k * 255), Math.min(1, ao * this.ao) * 255); this.sw.push(s);
+    const i = this.n; if (i === this.sw.length) { const g = <T extends Float32Array | Int8Array | Uint8Array>(a: T): T => { const b = new (a.constructor as new (n: number) => T)(a.length * 2); b.set(a as never); return b; }; this.pos = g(this.pos); this.nor = g(this.nor); this.col = g(this.col); this.sw = g(this.sw); }
+    const P = this.pos, N = this.nor, C = this.col, q = k * 255;
+    P[i * 3] = p[0]; P[i * 3 + 1] = p[1]; P[i * 3 + 2] = p[2]; N[i * 4] = n[0] * 127; N[i * 4 + 1] = n[1] * 127; N[i * 4 + 2] = n[2] * 127;
+    C[i * 4] = Math.min(255, c[0] * q); C[i * 4 + 1] = Math.min(255, c[1] * q); C[i * 4 + 2] = Math.min(255, c[2] * q); C[i * 4 + 3] = Math.min(1, ao * this.ao) * 255; this.sw[i] = s;
     return this.n++;
   }
   /** Folded leaf from `p` along `d`, face toward `up`. */
   leaf(p: V3, d: V3, up: V3, len: number, wid: number, color: number, o: { droop?: number; fold?: number; ao?: number; sway?: number; soft?: V3; k?: number } = {}) {
+    this.marks.push(this.idx.length);
     const c = hex(color), dr = o.droop ?? 0.25, fo = o.fold ?? 0.35, ao = o.ao ?? 1, s = o.sway ?? 0.2, k = (o.k ?? 1) * this.r(0.84, 1.12);
     const sd = norm(cross(d, up)), n = norm(cross(sd, d));
     const t = add(add(p, d, len), n, -dr * len * 0.55), at = (u: number, w: number): V3 => add(add(add(p, d, len * u), n, -dr * len * u * u * 0.55 + fo * Math.abs(w) * wid * 0.5), sd, w * wid * 0.5);
@@ -39,6 +44,7 @@ export class Plants {
   }
   /** Curved strip: grass, iris and reed leaves, stems. */
   blade(p: V3, d: V3, len: number, wid: number, color: number, o: { bend?: number; dir?: V3; seg?: number; sway?: number; ao?: number; tip?: number; face?: V3 } = {}): V3 {
+    this.marks.push(this.idx.length);
     const c = hex(color), seg = o.seg ?? 3, bd = o.bend ?? 0.3, sway = o.sway ?? 0.35, k = this.r(0.85, 1.12);
     const h: V3 = o.dir ?? norm([this.rnd() - 0.5, 0, this.rnd() - 0.5]); let q = p, dir = norm(d);
     const sd = o.face ?? norm(cross(dir, h)); let pa = -1, pb = -1;
@@ -52,6 +58,7 @@ export class Plants {
   }
   /** Open flower of `n` petals facing `d`, cupped by `cup`. */
   flower(p: V3, d: V3, rad: number, n: number, color: number, eye: number, o: { cup?: number; sway?: number; wide?: number; eyeR?: number } = {}) {
+    this.marks.push(this.idx.length);
     const c = hex(color), e = hex(eye), cup = o.cup ?? 0.25, s = o.sway ?? 0.3, x = norm(cross(Math.abs(d[1]) > 0.9 ? [1, 0, 0] : UP, d)), y = cross(d, x), k = this.r(0.88, 1.08);
     const mid = this.v(add(p, d, -rad * cup * 0.3), d, c, k * 0.72, 0.8, s), w = (o.wide ?? 0.95) * Math.PI / n;
     for (let i = 0; i < n; i++) {
@@ -67,6 +74,7 @@ export class Plants {
   }
   /** Full rose or peony: three whorls of cupped petals. */
   rose(p: V3, d: V3, rad: number, color: number, sway = 0.25) {
+    this.marks.push(this.idx.length);
     const c = hex(color), x = norm(cross(Math.abs(d[1]) > 0.9 ? [1, 0, 0] : UP, d)), y = cross(d, x);
     for (let w = 0; w < 3; w++) {
       const n = w === 0 ? 6 : w === 1 ? 5 : 3, R = rad * [1, 0.68, 0.34][w], lift = rad * [0.12, 0.42, 0.62][w], k = [1.02, 0.95, 0.84][w] * this.r(0.94, 1.05);
@@ -80,6 +88,7 @@ export class Plants {
   }
   /** One big paddle leaf (banana, canna) on an arching rib: an unbroken surface with a few tears down to the rib. */
   paddle(p: V3, a: number, up: number, len: number, wid: number, color: number, o: { stalk?: number; sway?: number; arch?: number; tears?: number } = {}) {
+    this.marks.push(this.idx.length);
     const c = hex(color), rib = hex(0x9bb35c), dir: V3 = [Math.cos(a), 0, Math.sin(a)], side: V3 = [-Math.sin(a), 0, Math.cos(a)], m = this.density < 0.5 || len < 0.7 ? 6 : this.density < 1 || len < 1.1 ? 8 : 12, st = len / m, stalk = o.stalk ?? 0.22, k0 = this.r(0.88, 1.1), sw = o.sway ?? 0.14; let e = up, row: number[] = [];
     for (let j = 0; j <= m; j++) {
       const t = j / m, d: V3 = [dir[0] * Math.cos(e), Math.sin(e), dir[2] * Math.cos(e)], u: V3 = [-dir[0] * Math.sin(e), Math.cos(e), -dir[2] * Math.sin(e)], q = (t - stalk) / (1 - stalk), w = q < 0 ? 0.013 : wid * 0.5 * Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, 0.05 + q * 0.95))), 0.55) + 0.006, s = sw * t * t + 0.01, now: number[] = [];
@@ -91,6 +100,7 @@ export class Plants {
   }
   /** Slim bud or spike: a six-sided spindle. */
   spindle(p: V3, d: V3, len: number, rad: number, color: number, sway = 0.3, seg = 4) {
+    this.marks.push(this.idx.length);
     const c = hex(color), x = norm(cross(Math.abs(d[1]) > 0.9 ? [1, 0, 0] : UP, d)), y = cross(d, x), k = this.r(0.85, 1.12);
     const a = this.v(p, d, c, k * 0.7, 0.8, sway), b = this.v(add(p, d, len), d, c, k * 1.1, 1, sway * 1.1); const R: number[] = [];
     for (let i = 0; i < seg; i++) { const t = (i / seg) * 6.283, o = add(add([0, 0, 0], x, Math.cos(t)), y, Math.sin(t)); R.push(this.v(add(add(p, d, len * 0.4), o, rad), o, c, k, 1, sway)); }
@@ -161,10 +171,10 @@ export class Plants {
   }
   build(): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.pos), 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(this.nor), 4, true));
-    g.setAttribute('aCol', new THREE.BufferAttribute(new Uint8Array(this.col), 4, true));
-    g.setAttribute('aSway', new THREE.BufferAttribute(new Float32Array(this.sw), 1));
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos.slice(0, this.n * 3), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(this.nor.slice(0, this.n * 4), 4, true));
+    g.setAttribute('aCol', new THREE.BufferAttribute(this.col.slice(0, this.n * 4), 4, true));
+    g.setAttribute('aSway', new THREE.BufferAttribute(this.sw.slice(0, this.n), 1));
     g.setIndex(this.n > 65535 ? new THREE.BufferAttribute(new Uint32Array(this.idx), 1) : new THREE.BufferAttribute(new Uint16Array(this.idx), 1));
     if (this.n) g.computeBoundingSphere();
     return g;

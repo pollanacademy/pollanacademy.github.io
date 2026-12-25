@@ -4,13 +4,15 @@ import { floorAt } from '../core/ground.ts';
 import { rng } from '../core/noise.ts';
 import { VEHICLES } from '../vehicles/garage.ts';
 import type { VehicleId } from '../vehicles/types.ts';
-import { CROSSINGS, CROSS_AT, CROSS_HALF, LANES, Paths, offRoad, onRoad, type StopKind } from './paths.ts';
+import { CHAIRS, CROSSINGS, CROSS_AT, CROSS_HALF, LANES, Paths, offRoad, onRoad, type StopKind } from './paths.ts';
 
 export interface Watcher { x: number; z: number; y: number; vx: number; vz: number }
 /** What the player is riding, if anything: `r` is half its width, so about 0.4 for a scooter and 1 for a car. */
 export interface Ridden { x: number; z: number; yaw: number; v: number; r?: number }
 /** Half a person's width, and with the shoulders turned to squeeze past. */
 export const BODY = 0.27, SLIM = 0.2;
+/** Up to here `Person.seat` is the step back to the bench, from here on it is sitting down. */
+export const EDGE = 0.35;
 const LONG: Record<StopKind, [number, number]> = { bench: [28, 85], stall: [6, 17], keeper: [45, 120], window: [4, 11], view: [10, 34], talk: [20, 55] };
 const LIKE: Record<StopKind, number> = { bench: 1, stall: 1.3, keeper: 0.9, window: 1.1, view: 1, talk: 0.45 };
 /** Plaza, market and seafront always have somebody: x0, x1, z0, z1. */
@@ -25,7 +27,7 @@ export class Person {
   x = 0; z = 0; y = 0; yaw = 0; vx = 0; vz = 0; r = BODY;
   /** wait: at the kerb. stay: busy at a stop. sit: on a bench, or getting on or off it. idle: shut in by something left in the way, looking about. */
   mode: 'walk' | 'wait' | 'stay' | 'sit' | 'idle' = 'walk';
-  /** 0 standing in front of the bench .. 1 seated. */ seat = 0;
+  /** 0 standing before the bench .. EDGE right up against it .. 1 seated. */ seat = 0;
   /** Way the head is turned, to the left of the body. */ look = 0;
   /** What they are heading for or busy with: index into Paths.stops. */ stop = -1;
   /** Crossing they are on, else -1. */ cross = -1;
@@ -55,7 +57,7 @@ export class Crowd {
   constructor(col: Collision, most: number, cars: readonly VehicleId[], seed = 11) {
     this.col = col; this.R = rng(seed);
     // the same walls, but with a list of loose things that leaves out the people themselves
-    this.walls = Object.create(col, { loose: { value: [] } }) as Collision; this.paths = new Paths(this.walls);
+    this.walls = Object.create(col, { loose: { value: [...CHAIRS] } }) as Collision; this.paths = new Paths(this.walls);
     const S = this.paths.stops; this.who = new Int16Array(S.length).fill(-1); this.groups = new Uint8Array(S.length + 1); this.weights = new Float64Array(S.length); this.zone = Int8Array.from(S, q => placeAt(q.x, q.z));
     for (let i = 0; i < most; i++) { const p = new Person(i); p.pace = 1.02 + this.R() * 0.42; p.lane = 0.15 + this.R() * 0.75; this.people.push(p); }
     cars.forEach((id, i) => { const m = new Mover(i), d = VEHICLES[id].drive, car = d.kind === 'car'; m.id = id; m.base = d.wheelbase; m.half = Math.max(...d.body.map(b => b[1])); m.nose = Math.max(...d.body.map(b => b[1] - b[0])); m.tail = Math.max(...d.body.map(b => b[1] + b[0])); m.lane = car ? 0 : i % 2; m.cruise = (car ? 8.4 : 7) + this.R() * 1.6; this.traffic.push(m); });
@@ -147,8 +149,8 @@ export class Crowd {
     let face = p.yaw, eyes = 0;
     if (p.mode === 'sit') {
       const s = P.stops[p.stop], b = s.seat!; face = b.yaw;
-      if (p.t > 0) { const ox = s.x - p.x, oz = s.z - p.z, o = Math.hypot(ox, oz); if (p.seat === 0 && o > 0.05) { const v = Math.min(0.8, 0.1 + o * 2) / o; p.wx = ox * v; p.wz = oz * v; if (o > 0.5) face = Math.atan2(-ox, -oz); } else if (p.seat > 0 || Math.abs(turn(p.yaw - face)) < 0.25) p.seat = Math.min(1, p.seat + dt / 1.1); p.t -= dt; } else { p.seat = Math.max(0, p.seat - dt / 1.0); if (p.seat === 0) { this.leave(p); return; } }
-      const k = p.seat * p.seat * (3 - 2 * p.seat); if (p.seat > 0) { p.x = s.x + (b.x - s.x) * k; p.z = s.z + (b.z - s.z) * k; p.vx = p.vz = 0; } eyes = Math.sin(p.clock * 0.31 + p.i) * 0.5;
+      if (p.t > 0) { const ox = s.x - p.x, oz = s.z - p.z, o = Math.hypot(ox, oz); if (p.seat === 0 && o > 0.05) { const v = Math.min(0.8, 0.1 + o * 2) / o; p.wx = ox * v; p.wz = oz * v; if (o > 0.5) face = Math.atan2(-ox, -oz); } else if (p.seat > 0 || Math.abs(turn(p.yaw - face)) < 0.25) p.seat = Math.min(1, p.seat + dt / 1.5); p.t -= dt; } else { p.seat = Math.max(0, p.seat - dt / 1.4); if (p.seat === 0) { this.leave(p); return; } }
+      if (p.seat > EDGE) { p.x = b.x; p.z = b.z; p.vx = p.vz = 0; } else if (p.seat > 0) { const u = p.seat / EDGE, k = u * u * (3 - 2 * u) * 0.475, x = s.x + (b.x - s.x) * k, z = s.z + (b.z - s.z) * k; if (p.x !== b.x || p.z !== b.z) { p.vx = (x - p.x) / dt; p.vz = (z - p.z) / dt; } p.x = x; p.z = z; } eyes = Math.sin(p.clock * 0.31 + p.i) * 0.5;
     } else if (p.mode === 'stay') {
       const s = P.stops[p.stop]; face = s.yaw; p.t -= dt; const ox = s.x - p.x, oz = s.z - p.z, o = Math.hypot(ox, oz); if (o > 0.06) { const v = Math.min(0.8, o * 2); p.wx = (ox / o) * v; p.wz = (oz / o) * v; }
       if (s.kind === 'talk') { const g = this.groups[s.group]; if (g < 2 && p.clock > 8) p.t = Math.min(p.t, 9); if (p.clock > 6 && p.t > 0) eyes = 0.45 * Math.sin(p.clock * 0.7 + p.i * 2); } else eyes = Math.sin(p.clock * 0.55 + p.i) * (s.kind === 'view' ? 0.55 : 0.35);
@@ -243,9 +245,9 @@ export class Crowd {
 
   /** Vehicles and other loose things left on or beside the road, as each lane sees them. */
   private parked(now: boolean) {
-    const from = this.col.loose, to = this.walls.loose; let n = 0; for (let i = 0; i < from.length; i++) if (!this.mine.has(from[i])) to[n++] = from[i]; to.length = n; let sum = n; for (let i = 0; i < n; i++) { const c = to[i]; sum += c.x * 3.1 + c.z * 7.7 + (c.t === 'b' ? c.rot : 0); } const changed = sum !== this.sum; if (changed) { this.sum = sum; this.paths.close(to); }
+    const from = this.col.loose, to = this.walls.loose, first = CHAIRS.length; let n = first; for (let i = 0; i < from.length; i++) if (!this.mine.has(from[i])) to[n++] = from[i]; to.length = n; let sum = n; for (let i = first; i < n; i++) { const c = to[i]; sum += c.x * 3.1 + c.z * 7.7 + (c.t === 'b' ? c.rot : 0); } const changed = sum !== this.sum; if (changed) { this.sum = sum; this.paths.close(to.slice(first)); }
     if (!now && !changed && --this.check > 0) return; this.check = 30;
-    for (let l = 0; l < 2; l++) { const B = this.blocks[l]; let k = 0; for (let i = 0; i < n; i++) { const c = to[i]; if (onRoad(c.x, c.z) < -2.4) continue; const o = this.o, f = this.f; LANES[l].find(c.x, c.z, o); LANES[l].at(o.s, 0, f); const hx = c.t === 'c' ? c.r : c.hx, hz = c.t === 'c' ? c.r : c.hz, a = c.t === 'c' ? 0 : c.rot - f.yaw, co = Math.abs(Math.cos(a)), si = Math.abs(Math.sin(a)); const b = (B[k++] ??= { s: 0, left: 0, wide: 0, long: 0 }); b.s = o.s; b.left = o.left; b.wide = hx * co + hz * si; b.long = hx * si + hz * co; } B.length = k; }
+    for (let l = 0; l < 2; l++) { const B = this.blocks[l]; let k = 0; for (let i = first; i < n; i++) { const c = to[i]; if (onRoad(c.x, c.z) < -2.4) continue; const o = this.o, f = this.f; LANES[l].find(c.x, c.z, o); LANES[l].at(o.s, 0, f); const hx = c.t === 'c' ? c.r : c.hx, hz = c.t === 'c' ? c.r : c.hz, a = c.t === 'c' ? 0 : c.rot - f.yaw, co = Math.abs(Math.cos(a)), si = Math.abs(Math.sin(a)); const b = (B[k++] ??= { s: 0, left: 0, wide: 0, long: 0 }); b.s = o.s; b.left = o.left; b.wide = hx * co + hz * si; b.long = hx * si + hz * co; } B.length = k; }
   }
 
   private top = 0;

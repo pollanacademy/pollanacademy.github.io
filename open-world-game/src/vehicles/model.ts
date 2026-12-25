@@ -31,11 +31,11 @@ const isPale = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 
 const UP = new THREE.Vector3(0, 1, 0);
 
 /** Soft dark patches where the tyres meet the ground, one mesh for all wheels. The sun's shadow starts a little way off, which makes a standing vehicle seem to float. */
-const PATCH = { far: 20, slow: 3, fast: 8, dark: 0.62 };
+const PATCH = { far: 20, slow: 3, fast: 8, dark: 0.8 };
 let soft: THREE.DataTexture | undefined;
 function patches(at: [number, number, number][]): THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> {
-  if (!soft) { const n = 32, d = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { const r = Math.hypot((i % n) - 15.5, Math.floor(i / n) - 15.5) / 15.5, t = Math.max(0, 1 - r); d[i * 4 + 3] = 255 * t * t * (3 - 2 * t); } soft = new THREE.DataTexture(d, n, n); soft.magFilter = soft.minFilter = THREE.LinearFilter; soft.needsUpdate = true; }
-  const bike = at.length === 2, w = bike ? 0.1 : 0.22, l = bike ? 0.24 : 0.32, p: number[] = [], uv: number[] = [], ix: number[] = [], g = new THREE.BufferGeometry();
+  if (!soft) { const n = 32, d = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { const r = Math.hypot((i % n) - 15.5, Math.floor(i / n) - 15.5) / 15.5, t = Math.min(1, Math.max(0, 1.4 * (1 - r))); d[i * 4 + 3] = 255 * t * t * (3 - 2 * t); } soft = new THREE.DataTexture(d, n, n); soft.magFilter = soft.minFilter = THREE.LinearFilter; soft.needsUpdate = true; }
+  const bike = at.length === 2, w = bike ? 0.16 : 0.27, l = bike ? 0.34 : 0.42, p: number[] = [], uv: number[] = [], ix: number[] = [], g = new THREE.BufferGeometry();
   at.forEach((c, i) => { for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) { p.push(c[0] + a * w, 0.006, c[2] + b * l); uv.push((a + 1) / 2, (b + 1) / 2); } ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: soft, color: 0, transparent: true, opacity: PATCH.dark, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 })); m.renderOrder = 1; return m;

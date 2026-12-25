@@ -2,6 +2,11 @@ import * as THREE from 'three';
 import type { Quality } from '../core/types.ts';
 import { SUN_COLOR, SUN_DIR, SUN_INTENSITY } from './atmosphere.ts';
 
+/** Lets a module change what it shows just before the main picture and before each shadow map. */
+export type Pass = 'main' | 'near' | 'far';
+export const PASSES = new Set<(p: Pass) => void>();
+const announce = (l: THREE.DirectionalLight, p: Pass) => { const s = l.shadow, own = s.updateMatrices.bind(s); s.updateMatrices = (...a) => { for (const f of PASSES) f(p); own(...a); }; };
+
 /**
  * The sun. Two lights share one direction: `near` is a crisp map around the player drawn every frame,
  * `far` covers the whole property and is redrawn only now and then. The patched light chunk
@@ -22,6 +27,7 @@ export class Sun {
     this.near.name = 'sun'; this.far.name = 'sun-far-cascade';
     this.basis.lookAt(SUN_DIR, new THREE.Vector3(), new THREE.Vector3(0, 1, 0));
     this.inv.copy(this.basis).invert();
+    announce(this.near, 'near'); announce(this.far, 'far');
     scene.add(this.near, this.near.target, this.far, this.far.target);
   }
 

@@ -10,7 +10,7 @@ import { glassMaterial, plantMaterial } from '../world/materials.ts';
 import { house, type Out } from './house.ts';
 import { item, palmCrown, palmTrunk, fishingBoat } from './bits.ts';
 import { beds, bougain, entrance, garden, lights, market, paving, plaza, roads, seafront, walls } from './streets.ts';
-import { buildSea, islands } from './sea.ts';
+import { buildSea, fountainWater, islands } from './sea.ts';
 import { Signs } from './signs.ts';
 import { mural } from './mural.ts';
 import { Lawn } from './lawn.ts';
@@ -18,10 +18,14 @@ import { pits } from './pits.ts';
 import { fronts } from './fronts.ts';
 import { showroom } from './showroom.ts';
 import { borders, ground, shore, trade } from './wear.ts';
+import { shade, share, slice, upTo, type Slice } from './bands.ts';
+import { PASSES, type Pass } from '../env/sun.ts';
 
 const ZONES: Zone[] = ['green', 'plaza', 'west', 'east', 'front'];
-/** Drawn between `from` and `near` metres away. */
-interface Part { mesh: THREE.Object3D; near: number; from?: number; /** too small to be missed in the far shadows */ shy?: boolean; box: THREE.Box3 }
+/** How small a thing may look before it is left out, per metre of distance; the smallest thing that throws a shadow close by, and across town; how leaves thin out from `a` to `b` metres. One entry per tier. */
+const SEE = [0.011, 0.0044, 0.0024], NEAR = [0.2, 0.08, 0.04], FAR = [1, 0.6, 0.4], THIN = [{ a: 6, b: 34, to: 0.35 }, { a: 9, b: 50, to: 0.32 }, { a: 12, b: 58, to: 0.28 }];
+/** Shown between `from` and `near` metres away. `s`: its pieces by size; `leaf`: thinned with distance instead. `cast`: 0 no shadow, 1 only close by, 2 only across town, 3 both. */
+interface Part { mesh: THREE.Mesh; near: number; from: number; cast: number; s?: Slice; leaf: boolean; box: THREE.Box3; d: number; n: number }
 const pause = () => new Promise<void>(r => setTimeout(r));
 
 export class Town {
@@ -30,12 +34,12 @@ export class Town {
   private ctx: Ctx;
   private plant: THREE.MeshStandardMaterial;
   private glass = glassMaterial();
-  private lawn?: Lawn; private floor?: Plants;
-  constructor(ctx: Ctx) { this.ctx = ctx; this.group.name = 'town'; this.plant = plantMaterial(ctx); }
+  private lawn?: Lawn; private floor?: Plants; private tier = 0; private crowns: { mesh: THREE.Mesh; at: THREE.Vector3; geo: THREE.BufferGeometry[] }[] = [];
+  constructor(ctx: Ctx) { this.ctx = ctx; this.group.name = 'town'; this.plant = plantMaterial(ctx); PASSES.add(this.pass); }
 
   /** `tier` 0 phones, 1 medium, 2 high. */
   async build(built: THREE.Material, tier: number, step: (p: number) => void) {
-    const detail = [0.45, 0.8, 1][tier], dens = [0.16, 0.55, 1][tier], g = heightAt, ctx = this.ctx;
+    this.tier = tier; const detail = [0.45, 0.8, 1][tier], dens = [0.16, 0.55, 1][tier], g = heightAt, ctx = this.ctx;
     const K = (seed: number, d = detail) => new Kit(g, d, seed), sg = new Signs(tier ? 4096 : 2048), base = K(301), gl = K(302);
     const Z = Object.fromEntries(ZONES.map((z, i) => [z, { k: K(310 + i), f: K(320 + i), pl: new Plants(g, dens, 330 + i) }])) as Record<Zone, { k: Kit; f: Kit; pl: Plants }>;
     const houses: { b: (typeof BUILDINGS)[number]; near: Kit; far: Kit; pl: Plants }[] = [];
@@ -55,25 +59,37 @@ export class Town {
       ...(tier > 1 ? [() => fronts(Z), () => ground(Z, this.floor = new Plants(g, 1, 777)), () => trade(Z), () => shore(Z), () => borders(Z)] : []),
     ];
     for (let i = 0; i < jobs.length; i++) { jobs[i](); step((i / jobs.length) * 0.85); await pause(); }
-    const add = (geo: THREE.BufferGeometry, mat: THREE.Material, name: string, cast: boolean, near: number) => {
-      const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = cast; m.receiveShadow = true; m.matrixAutoUpdate = false; if (!geo.boundingBox) geo.computeBoundingBox(); this.group.add(m); this.parts.push({ mesh: m, near, shy: cast && tier > 1 && near < 200 && name !== 'house' && !name.startsWith('house-f'), box: geo.boundingBox! }); return m;
-    };
-    add(base.build(), built, 'town-ground', false, 400);
-    for (const z of ZONES) { const p = Z[z]; add(p.k.build(), built, `town-${z}`, true, 400); if (p.f.n) add(p.f.build(), built, `town-${z}-small`, tier > 0, [34, 60, 75][tier]); if (p.pl.n) add(p.pl.build(), this.plant, `town-${z}-plants`, tier > 1, [46, 80, 95][tier]); await pause(); }
-    if (this.floor) { add(this.floor.build(), this.plant, 'litter', false, 70); this.floor = undefined; }
-    const swap = [16, 24, 34][tier];
-    for (const h of houses) {
-      const m = add(h.near.build(), built, 'house', true, swap), i = this.parts.length - 1; add(h.far.build(), built, 'house-far', true, 400); this.parts[i + 1].box = this.parts[i].box; this.parts[i + 1].from = swap; m.name = `house-${h.b.seed}`;
-      if (h.pl.n) add(h.pl.build(), this.plant, 'house-plants', tier > 1, [46, 80, 95][tier]); await pause();
+    const CELL = 34, big: { geo: THREE.BufferGeometry; marks: number[] }[] = [], leafNear = [46, 80, 95][tier];
+    for (const s of slice(base.build(), base.marks, 40)) this.add(s, built, 'town-ground', 0, 400);
+    for (const z of ZONES) {
+      const p = Z[z], solid = p.k.join(p.f), g = solid.build(); for (const s of slice(g, solid.marks, CELL)) this.add(s, built, `town-${z}`, 1, 400);
+      big.push({ geo: g, marks: solid.marks });
+      await pause(); if (p.pl.n) { const g = p.pl.build(); for (const s of slice(g, p.pl.marks, CELL, 0.7)) this.add(s, this.plant, `town-${z}-plants`, tier > 1 ? 1 : 0, leafNear, 0, true); if (tier > 1) for (const s of slice(g, p.pl.marks, 0, 0.7, 0.16)) this.add(s, this.plant, `town-${z}-plants-shade`, 2, 1e4, 0, true); }
+      await pause();
     }
-    add(gl.build(), this.glass, 'town-glass', false, [60, 120, 200][tier]).renderOrder = 2;
-    const s = await sg.build(Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy())); this.group.add(s); this.parts.push({ mesh: s, near: 160, box: (s.geometry.computeBoundingBox(), s.geometry.boundingBox!) });
-    const art = mural(tier ? 1024 : 512, Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy())); if (art) { this.group.add(art); this.parts.push({ mesh: art, near: 200, box: new THREE.Box3().setFromObject(art) }); }
-    this.palms(tier); step(0.95); await pause();
-    const sea = buildSea(ctx, tier === 0); this.group.add(sea); this.parts.push({ mesh: sea, near: 1e4, box: new THREE.Box3() });
-    const far = islands(tier === 0); this.group.add(far); this.parts.push({ mesh: far, near: 1e4, box: new THREE.Box3() });
+    if (this.floor) { for (const s of slice(this.floor.build(), this.floor.marks, 20, 0.7)) this.add(s, this.plant, 'litter', 0, 55, 0, true); this.floor = undefined; }
+    const swap = [14, 20, 30][tier];
+    for (const h of houses) {
+      const far = h.far.build(), [a] = slice(h.near.build(), h.near.marks, 0), [b] = slice(far, h.far.marks, 0); big.push({ geo: far, marks: h.far.marks });
+      this.add(a, built, `house-${h.b.seed}`, 1, swap); this.add(b, built, 'house-far', 1, 400, swap).box = a.box;
+      if (h.pl.n) for (const s of slice(h.pl.build(), h.pl.marks, 0, 0.7)) this.add(s, this.plant, 'house-plants', tier > 1 ? 1 : 0, leafNear, 0, true); await pause();
+    }
+    for (const s of slice(gl.build(), gl.marks, 40)) this.add(s, this.glass, 'town-glass', 0, [60, 120, 200][tier]).mesh.renderOrder = 2;
+    const s = await sg.build(Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy())); this.group.add(s); this.keep(s, 160, (s.geometry.computeBoundingBox(), s.geometry.boundingBox!));
+    const art = mural(tier ? 1024 : 512, Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy())); if (art) { this.group.add(art); this.keep(art, 200, new THREE.Box3().setFromObject(art)); }
+    big.push(this.palms(tier)); step(0.95); await pause();
+    if (tier) this.wide(new THREE.Mesh(shade(big, FAR[tier]), built), 'town-shade');
+    const sea = buildSea(ctx, tier === 0); this.group.add(sea);
+    this.group.add(...islands(tier)); const jet = fountainWater(ctx, tier); this.group.add(jet); this.keep(jet, [50, 90, 140][tier], new THREE.Box3().setFromCenterAndSize(jet.position, new THREE.Vector3(5, 5, 5)));
     if (tier > 1) { this.lawn = new Lawn(ctx); this.group.add(this.lawn.group); }
-    ctx.scene.add(this.group); step(1);
+    this.update(); ctx.scene.add(this.group); step(1);
+  }
+
+  private keep(mesh: THREE.Mesh, near: number, box: THREE.Box3) { this.parts.push({ mesh, near, from: 0, cast: 0, leaf: false, box, d: 0, n: Infinity }); }
+  private add(s: Slice, mat: THREE.Material, name: string, cast: number, near: number, from = 0, leaf = false): Part {
+    const mesh = new THREE.Mesh(s.geo, mat), p: Part = { mesh, near, from, cast, leaf, s, box: s.box, d: 0, n: 0 }; mesh.name = name; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
+    mesh.onBeforeRender = () => { s.geo.drawRange.count = p.n; }; // the shadow maps drew another length of it just before
+    this.group.add(mesh); this.parts.push(p); return p;
   }
 
   /** Strings of lights, lanterns over the street, creepers on the fronts, boats on the water. */
@@ -90,19 +106,42 @@ export class Town {
     for (let i = front.pl.count(150); i--;) { const x = -71 + r() * 142, z = -144.3 - r() * r() * 3.2; if (Math.abs(x - 34) < 2.4 || [-48, -16, 14, 54].some(s => Math.abs(x - s) < 2.5)) continue; front.pl.tuft(x, z, 0.35 + r() * 0.5, 18, [0x9aa860, 0xb5b070, GREEN.olive], { y: heightAt(x, z), wid: 0.013, spread: 0.2, tilt: 0.6, sway: 0.35 }); }
   }
 
+  /** Seen by the wide shadow map alone. */
+  private wide(mesh: THREE.Mesh, name: string) { mesh.name = name; mesh.matrixAutoUpdate = false; this.group.add(mesh); this.parts.push({ mesh, near: 1e4, from: 0, cast: 2, leaf: false, box: new THREE.Box3(), d: 0, n: 1 }); }
   private palms(tier: number) {
-    const trunk = new Kit(heightAt, [0.5, 0.9, 1][tier], 351), rich = [0.42, 0.75, 1][tier], V = 3, tops: { m: THREE.Matrix4; v: number; north: boolean }[] = [];
-    PALMS.forEach((p, i) => { const y = p.z < -143.6 ? heightAt(p.x, p.z) : p.z < -76 || p.z < -66.6 ? (Math.abs(p.x) > 62 && p.z > -137 ? KERB : p.z < -76 ? KERB : KERB) : 0, t = palmTrunk(trunk, p.x, y, p.z, p.h, p.a, tier > 0 && i % 2 === 0), s = 0.9 + ((i * 37) % 10) / 42; tops.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(...t), new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(p.a) * 0.12, p.a * 3, -Math.cos(p.a) * 0.12)), new THREE.Vector3(s, s, s)), v: i % V, north: p.z < -120 }); });
-    const built = (this.group.children.find(c => c.name === 'town-ground') as THREE.Mesh).material as THREE.Material, tm = new THREE.Mesh(trunk.build(), built); tm.name = 'palm-trunks'; tm.castShadow = tm.receiveShadow = true; tm.matrixAutoUpdate = false; this.group.add(tm); this.parts.push({ mesh: tm, near: 400, box: tm.geometry.boundingBox! });
-    for (let v = 0; v < V; v++) { const pl = new Plants(heightAt, 1, 360 + v); palmCrown(pl, v * 1.7 + 1, rich); const geo = pl.build();
-      for (const north of [false, true]) { const T = tops.filter(t => t.v === v && t.north === north); if (!T.length) continue; const im = new THREE.InstancedMesh(geo, this.plant, T.length); T.forEach((t, i) => im.setMatrixAt(i, t.m)); im.computeBoundingSphere(); im.name = 'palms'; im.castShadow = true; im.receiveShadow = tier > 0; im.matrixAutoUpdate = false; this.group.add(im); const box = new THREE.Box3().setFromPoints(T.map(t => new THREE.Vector3().setFromMatrixPosition(t.m))).expandByScalar(4); this.parts.push({ mesh: im, near: 400, box }); } }
+    const trunk = new Kit(heightAt, [0.5, 0.9, 1][tier], 351), rich = [0.42, 0.75, 1][tier], V = 3, tops: { m: THREE.Matrix4; v: number }[] = [];
+    PALMS.forEach((p, i) => { const y = p.z < -143.6 ? heightAt(p.x, p.z) : p.z < -76 || p.z < -66.6 ? (Math.abs(p.x) > 62 && p.z > -137 ? KERB : p.z < -76 ? KERB : KERB) : 0, t = palmTrunk(trunk, p.x, y, p.z, p.h, p.a, tier > 0 && i % 2 === 0), s = 0.9 + ((i * 37) % 10) / 42; tops.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(...t), new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(p.a) * 0.12, p.a * 3, -Math.cos(p.a) * 0.12)), new THREE.Vector3(s, s, s)), v: i % V }); });
+    const built = (this.group.children.find(c => c.name === 'town-ground') as THREE.Mesh).material as THREE.Material, g = trunk.build();
+    for (const s of slice(g, trunk.marks, 40)) this.add(s, built, 'palm-trunks', 1, 400);
+    for (let v = 0; v < V; v++) {
+      const geo = [0, 1, 2].map(l => { const pl = new Plants(heightAt, 1, 360 + v); palmCrown(pl, v * 1.7 + 1, rich, l); return pl.build(); }), T = tops.filter(t => t.v === v);
+      for (const t of T) { const m = new THREE.Mesh(geo[0], this.plant); m.name = 'palm'; m.matrixAutoUpdate = false; m.matrix.copy(t.m); m.receiveShadow = tier > 0; this.group.add(m); this.crowns.push({ mesh: m, at: new THREE.Vector3().setFromMatrixPosition(t.m), geo }); }
+      if (tier) { const im = new THREE.InstancedMesh(geo[2], this.plant, T.length); T.forEach((t, i) => im.setMatrixAt(i, t.m)); im.computeBoundingSphere(); this.wide(im, 'palms-shade'); }
+    }
+    return { geo: g, marks: trunk.marks };
   }
+
+  /** What each picture needs: the near shadows want small things close by, the far ones only what is big. */
+  private pass = (w: Pass) => {
+    if (!this.group.visible) return; const t = this.tier;
+    for (const p of this.parts) {
+      const m = p.mesh, s = p.s;
+      if (w === 'main') { m.visible = !(p.cast === 2) && p.d < p.near && p.d >= p.from && p.n > 0; continue; }
+      if (!(p.cast & (w === 'near' ? 1 : 2)) || (w === 'near' && (p.d >= p.near || p.d < p.from))) { m.castShadow = false; continue; }
+      const n = !s ? 1 : p.leaf ? (w === 'far' ? share(s, 0.3) : p.d > 24 ? 0 : share(s, 0.6)) : upTo(s, w === 'far' ? FAR[t] : Math.max(NEAR[t], p.d * SEE[t]));
+      m.visible = m.castShadow = n > 0; if (s) s.geo.drawRange.count = n;
+    }
+    for (const c of this.crowns) c.mesh.castShadow = w === 'near';
+  };
 
   /** Hide what is too far to matter. From inside the gardens the wood hides the whole town. */
   update() {
     const c = this.ctx.camera.position, away = c.z > -12; this.group.visible = !away; if (away) return;
     this.lawn?.update();
-    for (const p of this.parts) { const d = p.near > 5000 ? 0 : p.box.distanceToPoint(c); p.mesh.visible = d < p.near && d >= (p.from ?? 0); if (p.shy) p.mesh.castShadow = d < 26; }
+    const t = this.tier, th = THIN[t];
+    for (const p of this.parts) { if (p.cast === 2) continue; p.d = p.box.distanceToPoint(c); if (p.s) p.n = p.d >= p.near || p.d < p.from ? 0 : p.leaf ? share(p.s, 1 - (1 - th.to) * Math.min(1, Math.max(0, (p.d - th.a) / (th.b - th.a)))) : upTo(p.s, p.d * SEE[t]); }
+    const near = [9, 20, 34][t], mid = [22, 40, 64][t]; for (const p of this.crowns) { const d = p.at.distanceTo(c); p.mesh.geometry = p.geo[d < near ? 0 : d < mid ? 1 : 2]; }
+    this.pass('main');
   }
-  dispose() { this.lawn?.dispose(); this.lawn = undefined; this.group.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (o.name === 'signs' || o.name === 'mural') { (o.material as THREE.MeshStandardMaterial).map?.dispose(); (o.material as THREE.Material).dispose(); } if (o.name === 'sea' || o.name === 'islands') (o.material as THREE.Material).dispose(); } }); this.group.removeFromParent(); this.group.clear(); this.parts = []; }
+  dispose() { PASSES.delete(this.pass); this.lawn?.dispose(); this.lawn = undefined; this.group.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (o.name === 'signs' || o.name === 'mural') { (o.material as THREE.MeshStandardMaterial).map?.dispose(); (o.material as THREE.Material).dispose(); } if (o.name === 'sea' || o.name === 'fountain' || o.name === 'islands') (o.material as THREE.Material).dispose(); } }); this.group.removeFromParent(); this.group.clear(); this.parts = []; this.crowns = []; }
 }

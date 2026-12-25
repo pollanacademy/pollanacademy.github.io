@@ -59,6 +59,8 @@ export class Kit {
   private col = new Uint8Array(4 << 12); private srf = new Uint8Array(4 << 12); private hgt = new Float32Array(1 << 12);
   private idx = new Uint32Array(3 << 12);
   n = 0; ni = 0;
+  /** Where in the index each piece starts. */
+  marks: number[] = [];
   /** Thin slats and bars without rounded edges: nobody can see them, and a house has thousands. */
   lean = false;
   /** The same thing for far away: same random numbers and colours, a third of the triangles. */
@@ -89,7 +91,7 @@ export class Kit {
     this.layer = layer; this.c = hex(color); this.metal = o.metal ?? 0; this.rough = o.rough ?? 1; this.weather = o.weather ?? 4; this.glow = o.glow ?? 0; this.vary = o.vary ?? 0.09;
     this.fresh(); return this;
   }
-  private fresh() { const k = 1 + (this.rnd() - 0.5) * 2 * this.vary; for (let i = 0; i < 3; i++) this.tint[i] = Math.min(1, this.c[i] * k * (1 + (this.rnd() - 0.5) * this.vary * 0.5)); }
+  private fresh() { const q = this.marks; if (!q.length || q[q.length - 1] !== this.ni) q.push(this.ni); const k = 1 + (this.rnd() - 0.5) * 2 * this.vary; for (let i = 0; i < 3; i++) this.tint[i] = Math.min(1, this.c[i] * k * (1 + (this.rnd() - 0.5) * this.vary * 0.5)); }
 
   fresh1() { this.fresh(); }
   setTint(c: V3) { for (let i = 0; i < 3; i++) this.tint[i] = Math.min(1, c[i]); }
@@ -314,6 +316,13 @@ export class Kit {
       this.tri(id[0], id[1], id[2]);
     }
     return this;
+  }
+
+  /** Take over everything another kit has made. */
+  join(o: Kit): this {
+    const n = this.n, i = this.ni; this.room(o.n, o.ni);
+    this.pos.set(o.pos.subarray(0, o.n * 3), n * 3); this.nor.set(o.nor.subarray(0, o.n * 4), n * 4); this.uvs.set(o.uvs.subarray(0, o.n * 2), n * 2); this.col.set(o.col.subarray(0, o.n * 4), n * 4); this.srf.set(o.srf.subarray(0, o.n * 4), n * 4); this.hgt.set(o.hgt.subarray(0, o.n), n);
+    for (let k = 0; k < o.ni; k++) this.idx[i + k] = o.idx[k] + n; for (const m of o.marks) this.marks.push(m + i); this.n += o.n; this.ni += o.ni; return this;
   }
 
   build(): THREE.BufferGeometry {

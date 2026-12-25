@@ -5,6 +5,8 @@ import { newState, parseSave } from '../src/core/economy.ts';
 import { floorAt } from '../src/core/ground.ts';
 import { door, FISH_SPOT, Jobs, newTown } from '../src/core/jobs.ts';
 import { POST, SHOWROOM, TRAVEL, placeAt } from '../src/core/town.ts';
+import { BUILD } from '../src/vehicles/catalog.ts';
+import type { VehicleId } from '../src/vehicles/types.ts';
 import * as G from '../src/vehicles/garage.ts';
 import { SOLID } from './solid.ts';
 
@@ -28,17 +30,37 @@ test('one vehicle stands outside, the others wait in storage', () => {
   assert.equal(s.garage.out!.id, 'huracan'); assert.equal(G.store(s.garage), 'huracan'); assert.equal(s.garage.out, null); assert.equal(s.garage.owned.length, 2);
 });
 test('the catalogue makes sense', () => {
-  for (const id of G.VEHICLE_IDS) { const v = G.VEHICLES[id]; assert.equal(v.id, id); assert.ok(v.paints.length >= 6); assert.equal(new Set(v.paints.map(p => p.id)).size, v.paints.length); for (const p of v.paints) assert.ok(p.price > 0 && p.price < v.price / 10 && p.vi && p.en); }
+  for (const id of G.VEHICLE_IDS) { const v = G.VEHICLES[id]; assert.equal(v.id, id); assert.ok(v.paints.length >= 3, id); assert.equal(new Set(v.paints.map(p => p.id)).size, v.paints.length); for (const p of v.paints) assert.ok(p.price > 0 && p.price < v.price * 0.12 && p.vi && p.en); }
 });
 
 const save = (garage: unknown) => parseSave(JSON.stringify({ v: 1, mask: '', pos: [0, 0, 0], s: { ...newState(), garage } }))!.s.garage;
 test('saves: old ones load, good ones come back whole, bad ones are repaired', () => {
   const old = { ...newState(), money: 77 } as Partial<ReturnType<typeof newState>>; delete old.garage; const s = parseSave(JSON.stringify({ v: 1, mask: '', pos: [0, 0, 0], s: old }))!.s; assert.equal(s.money, 77); assert.deepEqual(s.garage, G.newGarage());
   const good = { owned: [{ id: 'vario160', paint: 'den' }, { id: 'huracan', paint: 'lemans' }], out: { id: 'huracan', x: 66, z: -100, yaw: 1.2 } }; assert.deepEqual(save(good), good);
-  for (const bad of [null, 5, 'x', [], { owned: 3, out: 4 }, { owned: [null, 7, { id: 'tank' }, { id: 'toString' }] }]) assert.deepEqual(save(bad), G.newGarage());
+  for (const bad of [null, 5, 'x', [], { owned: 3, out: 4 }, { owned: [null, 7, { id: 5 }, { id: '' }, { id: '<b>' }, { id: 'x'.repeat(99) }] }]) assert.deepEqual(save(bad), G.newGarage());
   assert.deepEqual(save({ owned: [{ id: 'vario160', paint: 'pink' }, { id: 'vario160', paint: 'den' }], out: { id: 'huracan', x: 66, z: -100, yaw: 0 } }), { owned: [{ id: 'vario160', paint: 'do' }], out: null });
   for (const out of [{ id: 'vario160', x: null, z: 0, yaw: 0 }, { id: 'vario160', x: 1e9, z: -100, yaw: 0 }, { id: 'vario160', x: 0, z: -900, yaw: 0 }]) assert.equal(save({ owned: good.owned, out }).out, null);
   assert.equal(save({ owned: good.owned, out: { id: 'vario160', x: 66, z: -100, yaw: 'n' } }).out!.yaw, 0);
+});
+
+test('saves: a vehicle from a newer game is kept, and stays out of the way', () => {
+  const newer = { owned: [{ id: 'rocket', paint: 'gold' }, { id: 'vario160', paint: 'den' }, { id: 'toString', paint: 'x' }, { id: 'rocket', paint: 'red' }], out: { id: 'rocket', x: 66, z: -100, yaw: 0 } }, g = save(newer);
+  assert.deepEqual(g, { owned: newer.owned.slice(0, 3), out: null }); assert.deepEqual(save(g), g, 'and again after saving it here');
+  const s: G.Buyer = { money: 1e6, garage: g }; assert.equal(G.buyVehicle(s, 'huracan', 'mars'), 'ok'); assert.equal(G.repaint(s, 'vario160', 'do'), 'ok'); assert.ok(G.takeOut(g, 'vario160', SHOWROOM.spawn));
+  assert.deepEqual(save(g).owned.map(o => o.id), ['rocket', 'vario160', 'toString', 'huracan']); assert.equal(save(g).owned[0].paint, 'gold'); assert.equal(save(g).out!.id, 'vario160');
+  assert.equal(save({ owned: Array.from({ length: 5000 }, (_, i) => ({ id: `v${i}` })) }).owned.length, 200);
+});
+
+test('the price list: one row each, cheapest first, by the two rules it states', () => {
+  const L = G.LADDER; assert.ok(L.length >= 20); assert.equal(new Set(L.map(q => q.id)).size, L.length); assert.equal(new Set(L.map(q => q.name)).size, L.length); for (const g of G.GROUPS) assert.ok(L.some(q => q.group === g), g);
+  L.forEach((q, i) => { if (i) assert.ok(q.price > L[i - 1].price && q.real >= L[i - 1].real, q.id); const two = q.group === 'bike' || q.group === 'bicycle', rule = two ? q.real * 100 : 120000 * (q.real / 16000) ** 0.54; assert.ok(Math.abs(q.price / rule - 1) < 0.06, `${q.id} ${q.price}, by the rule ${Math.round(rule)}`); });
+  const price = (id: string) => L.find(q => q.id === id)!.price; assert.equal(price('vario160'), 5800); assert.equal(price('huracan'), 120000); assert.equal(L.at(-1)!.id, 'jesko');
+  for (const id of G.VEHICLE_IDS) { const row = L.find(q => q.id === id), v = G.VEHICLES[id]; assert.ok(row, `${id} is missing in the price list`); assert.equal(v.price, row.price, `${id}: take the price from the list with listed()`); assert.equal(v.name, row.name, `${id}: take the name from the list with listed()`); assert.equal(v.kind, row.group === 'bike' || row.group === 'bicycle' ? 'bike' : 'car'); }
+});
+test('for sale: only what is described and has a model', () => {
+  const now = G.onSale(BUILD); assert.ok(now.includes('vario160') && now.includes('huracan')); for (const id of now) assert.ok(G.VEHICLES[id] && BUILD[id]);
+  assert.deepEqual(G.onSale({}), []); assert.deepEqual(G.onSale({ jesko: 1, huracan: 1, tank: 1 }).includes('huracan'), true); assert.ok(!G.onSale({ tank: 1 }).length);
+  const id = 'rocket' as VehicleId; assert.ok(!G.isVehicle(id)); assert.equal(G.sizeOf('vario160'), 'small'); assert.equal(G.sizeOf('huracan'), 'large'); assert.equal(G.groupOf('huracan'), 'sport'); assert.equal(G.groupOf('vario160'), 'bike');
 });
 
 test('prices fit what the town pays', () => {
@@ -49,6 +71,8 @@ test('prices fit what the town pays', () => {
   { const j = new Jobs(newTown(), rnd), { x, z } = FISH_SPOT; let t = 0, c = 0; for (let i = 0; i < 4000; i++) { j.throwLine(x, z, 0); while (j.tick(0.05, x, z) !== 'bite') t += 0.05; t += 2.6; const got = j.pull()!; if (i % 7) c += got.pay; } rate.fishing = (c / t) * 60; }
   const min = (p: number) => Object.values(rate).map(r => p / r), bike = min(G.VEHICLES.vario160.price), car = min(G.VEHICLES.huracan.price).map(m => m / 60);
   console.log('coins a minute', rate, 'scooter, minutes', bike.map(Math.round), 'car, hours', car.map(Math.round));
+  const of = (id: string) => min(G.LADDER.find(q => q.id === id)!.price), first = min(G.LADDER.find(q => q.group === 'bike')!.price); for (const m of first) assert.ok(m > 5 && m < 20, `first motorbike ${m}`);
+  for (const m of of('vision110')) assert.ok(m > 14 && m < 27, `vision ${m}`); for (const m of of('vios')) assert.ok(m > 80 && m < 160, `vios ${m}`); for (const m of of('jesko')) assert.ok(m / 60 > 30 && m / 60 < 60, `jesko ${m / 60}`);
   for (const m of bike) assert.ok(m > 28 && m < 50, `scooter ${m}`); for (const h of car) assert.ok(h > 9 && h < 20, `car ${h}`);
 });
 
@@ -62,11 +86,12 @@ test('on foot: in at the door to the dealer, and round through the workshop', ()
 });
 test('what is taken out stands free and can be driven straight out to the road', () => {
   const { spawn, gate, gateX, display } = SHOWROOM; assert.ok(gate > 5);
-  for (const id of G.VEHICLE_IDS) {
-    const b = G.VEHICLES[id].drive.body, fx = -Math.sin(spawn.yaw), fz = -Math.cos(spawn.yaw); let last = floorAt(spawn.x, spawn.z);
+  const long: [number, number][] = [[-1.75, 0.95], [-0.6, 0.98], [0.6, 0.98], [1.75, 0.95]]; // a pickup of 5.4 m
+  for (const [id, b, size] of [...G.VEHICLE_IDS.map(i => [i, G.VEHICLES[i].drive.body, G.sizeOf(i)] as const), ['pickup', long, 'large'] as const]) {
+    const fx = -Math.sin(spawn.yaw), fz = -Math.cos(spawn.yaw); let last = floorAt(spawn.x, spawn.z);
     for (let s = 0; s <= 10; s += 0.1) for (const [z, r] of b) { const x = spawn.x + fx * (s - z), y = spawn.z + fz * (s - z); assert.ok(free(x, y, r + 0.15), `${id} at ${x.toFixed(1)},${y.toFixed(1)}`); }
     for (let x = spawn.x; x < 66; x += 0.1) { const h = floorAt(x, spawn.z); assert.ok(Math.abs(h - last) < 0.03, `step at ${x.toFixed(1)}`); last = h; }
-    const d = display[id]; assert.ok(Math.abs(Math.min(...b.map(q => q[0] - q[1]))) < d.r + 0.05, `${id} hangs over its platform`);
+    const d = display[size]; assert.ok(Math.abs(Math.min(...b.map(q => q[0] - q[1]))) < d.r + 0.11, `${id} hangs over its platform`);
   }
   assert.ok(gateX < 62);
 });

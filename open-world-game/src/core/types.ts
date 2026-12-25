@@ -97,9 +97,9 @@ export interface FxModule extends GameModule {
 export type Sfx = 'splash' | 'bite' | 'coin' | 'sell' | 'buy' | 'denied' | 'gate' | 'full' | 'click' | 'clear' | 'open' | 'close'
   | 'engineStart' | 'engineStop' | 'doorOpen' | 'doorShut' | /** side stand */ 'stand' | /** a knock, by strength */ 'bump' | 'jump' | 'land';
 /** What the vehicle being ridden is doing, for its sound. rpm 0..1 from idle to the limiter, load is the gas 0..1, speed in m/s, slip 0..1. */
-export interface VehicleSound { rpm: number; load: number; speed: number; slip: number; braking: boolean; reverse: boolean; horn: boolean; surface: Surface }
+export interface VehicleSound { rpm: number; load: number; speed: number; slip: number; braking: boolean; reverse: boolean; horn: boolean; surface: Surface; /** leave out if rpm does not come from gears: bikes that have them then get their own */ gear?: number }
 /** Somebody else's vehicle as the listener has it: dx to the right and dz ahead, metres, in the camera's frame; v in m/s; load is the gas 0..1. `key` tells two of a kind apart (Mover.i). */
-export interface TrafficSound { id: 'vario160' | 'huracan'; key?: number; dx: number; dz: number; v: number; load: number }
+export interface TrafficSound { id: VehicleId; key?: number; dx: number; dz: number; v: number; load: number }
 /** src/audio/index.ts -> class GameAudio. All sound is synthesised; no files. */
 export interface AudioModule {
   /** Must be called from a user gesture. Safe to call again. */
@@ -113,13 +113,15 @@ export interface AudioModule {
   /** Where the player stands, for sounds that belong to a place. */
   setPosition(x: number, z: number): void;
   /** Getting on or in, and off (null). Then play 'engineStart'; the engine waits for the starter. When leaving play 'engineStop', just before or after this. */
-  setVehicle(kind: 'vario160' | 'huracan' | null): void;
+  setVehicle(id: VehicleId | null): void;
+  /** Optional: somebody is about to get on, so its engine is worked out in time. Otherwise it may come in half a second late. */
+  prepareVehicle(id: VehicleId): void;
   /** Every frame while riding or driving. */
   vehicle(s: VehicleSound): void;
   /** Every frame: the nearest vehicles of others, three at most are heard. The array may be used again. */
   traffic(list: readonly TrafficSound[]): void;
   /** A driver sounds the horn at the player. */
-  honk(id: 'vario160' | 'huracan', dx: number, dz: number): void;
+  honk(id: VehicleId, dx: number, dz: number): void;
 }
 
 /** src/input/index.ts -> class Input */

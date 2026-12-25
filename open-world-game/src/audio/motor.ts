@@ -2,7 +2,7 @@
 import { rng } from '../core/noise.ts';
 import { grain, norm, onePole, reso, TAU, type Pcm } from './dsp.ts';
 
-export type MotorId = 'vario160' | 'huracan';
+export type MotorId = 'single110' | 'underbone110' | 'single125' | 'vario160' | 'sport155' | 'huracan' | 'flatsix' | 'flatplane' | 'flatplaneBig' | 'four' | 'diesel' | 'six' | 'ratchet';
 type Body = [hz: number, q: number, gain: number][];
 export interface MotorSpec {
   /** Crank speed at rpm 0 and 1. */
@@ -21,7 +21,35 @@ export interface MotorSpec {
   /** Top of the exhaust tone, Hz, at idle and at the limiter. */
   soft: [number, number];
 }
+const every = (deg: number, pipes = 1): [number, number][] => Array.from({ length: 720 / deg }, (_, i) => [i * deg, i % pipes]);
+/**
+ * Known: cylinders, firing order, speed of most power (so the limiter lies above it), 1400 at idle for the 155, 8500 as the redline of the big flat-plane eight, 9000 for the flat six.
+ * Assumed: the other idle speeds and limiters, within what such engines usually have. Pipe tones are estimates; nobody measured them.
+ */
 export const MOTORS: Record<MotorId, MotorSpec> = {
+  // 110 cc scooter: smaller, lighter, a little higher than the 160
+  single110: {
+    idle: 1700, limit: 8500, bands: [1700, 3400, 6500], sec: 2, sr: 24000, fire: every(720), width: 10, ms: 0.24,
+    pipes: [[[118, 1.5, 0.65], [226, 1.8, 0.9], [415, 2.0, 0.9], [770, 2.0, 0.85], [1330, 1.8, 0.55], [2150, 1.8, 0.17]]], intake: [[320, 1.6, 0.8], [640, 1.8, 0.7], [1150, 2, 0.35]],
+    jitter: [0.010, 0.003], vary: [0.15, 0.05], tick: 0.08, breath: 0.06, rush: 0.55, soft: [3000, 3100],
+  },
+  // 110 cc underbone: air cooled, so the valve gear and fins are heard, and a chain
+  underbone110: {
+    idle: 1400, limit: 8500, bands: [1400, 2900, 5900], sec: 2.1, sr: 24000, fire: every(720), width: 9, ms: 0.22,
+    pipes: [[[104, 1.6, 0.8], [252, 2.1, 1], [468, 2.2, 0.9], [905, 2.1, 0.75], [1520, 1.9, 0.5], [2400, 1.8, 0.16]]], intake: [[290, 1.7, 0.8], [700, 2, 0.7], [1500, 2.2, 0.5]],
+    jitter: [0.014, 0.004], vary: [0.20, 0.06], tick: 0.18, breath: 0.07, rush: 0.4, soft: [3200, 3500],
+  },
+  single125: {
+    idle: 1700, limit: 9200, bands: [1700, 3500, 7000], sec: 2, sr: 24000, fire: every(720), width: 11, ms: 0.26,
+    pipes: [[[104, 1.5, 0.7], [200, 1.8, 0.9], [365, 2.0, 0.9], [680, 2.0, 0.85], [1190, 1.8, 0.58], [2000, 1.8, 0.18]]], intake: [[290, 1.6, 0.8], [580, 1.8, 0.7], [1060, 2, 0.35]],
+    jitter: [0.009, 0.003], vary: [0.14, 0.05], tick: 0.07, breath: 0.065, rush: 0.5, soft: [3000, 3200],
+  },
+  // 155 cc four valve with six gears: hard and bright at the top
+  sport155: {
+    idle: 1400, limit: 11500, bands: [1400, 2900, 5600, 9600], sec: 2.1, sr: 32000, fire: every(720), width: 9, ms: 0.16,
+    pipes: [[[90, 1.6, 0.9], [205, 1.9, 1], [430, 2.1, 1], [820, 2.0, 0.95], [1450, 1.8, 0.7], [2500, 1.7, 0.3]]], intake: [[250, 1.8, 0.9], [540, 2, 0.9], [1120, 2, 0.5]],
+    jitter: [0.012, 0.003], vary: [0.18, 0.05], tick: 0.12, breath: 0.09, rush: 0.32, soft: [3400, 4600],
+  },
   // 157 cc single, long quiet muffler
   vario160: {
     idle: 1700, limit: 9000, bands: [1700, 3300, 5600, 8200], sec: 2.2, sr: 24000, fire: [[0, 0]], width: 11, ms: 0.28,
@@ -36,6 +64,43 @@ export const MOTORS: Record<MotorId, MotorSpec> = {
     intake: [[190, 1.8, 0.8], [390, 2.2, 1], [820, 2, 0.55], [1500, 2, 0.2]],
     jitter: [0.030, 0.008], vary: [0.22, 0.09], tick: 0.05, breath: 0.13, rush: 0.32, soft: [4200, 5000],
   },
+  // 4.0 flat six: seven bearings, even 120 degrees, each bank its own three
+  flatsix: {
+    idle: 850, limit: 9000, bands: [850, 1850, 3800, 7000], sec: 1.7, sr: 32000, fire: every(120, 2), width: 8, ms: 0.15,
+    pipes: [[[88, 1.6, 0.85], [176, 1.9, 1], [345, 2.1, 0.95], [690, 1.8, 0.9], [1290, 1.8, 0.62], [2300, 1.8, 0.3]], [[95, 1.6, 0.85], [190, 1.9, 0.95], [372, 2.1, 0.9], [745, 1.8, 0.85], [1400, 1.8, 0.58], [2500, 1.8, 0.27]]],
+    intake: [[230, 2, 0.8], [470, 2.4, 1], [930, 2.2, 0.7], [1700, 2, 0.25]], jitter: [0.030, 0.006], vary: [0.24, 0.07], tick: 0.09, breath: 0.13, rush: 0.4, soft: [4000, 5200],
+  },
+  // flat-plane eights: even 90 degrees, bank after bank. Turbines in the pipes take the edge off
+  flatplane: {
+    idle: 850, limit: 8000, bands: [850, 1800, 3600, 6300], sec: 1.7, sr: 32000, fire: every(90, 2), width: 11, ms: 0.18,
+    pipes: [[[80, 1.6, 0.95], [168, 1.9, 1], [325, 2.0, 0.9], [610, 1.8, 0.8], [1120, 1.8, 0.5], [2000, 1.8, 0.2]], [[90, 1.6, 0.8], [185, 1.9, 0.85], [360, 2.0, 0.75], [680, 1.8, 0.66], [1260, 1.8, 0.42], [2250, 1.8, 0.16]]],
+    intake: [[210, 1.8, 0.8], [430, 2.1, 0.9], [880, 2, 0.5]], jitter: [0.030, 0.008], vary: [0.22, 0.09], tick: 0.05, breath: 0.15, rush: 0.5, soft: [3600, 4500],
+  },
+  flatplaneBig: {
+    idle: 950, limit: 8500, bands: [950, 2000, 4000, 7000], sec: 1.7, sr: 32000, fire: every(90, 2), width: 9, ms: 0.16,
+    pipes: [[[70, 1.6, 1], [142, 1.9, 1], [280, 2.0, 0.95], [540, 1.7, 0.9], [980, 1.7, 0.62], [1800, 1.7, 0.3]], [[80, 1.6, 0.78], [160, 1.9, 0.8], [318, 2.0, 0.75], [615, 1.7, 0.7], [1130, 1.7, 0.48], [2050, 1.7, 0.22]]],
+    intake: [[180, 1.8, 0.8], [370, 2.1, 1], [780, 2, 0.6]], jitter: [0.034, 0.010], vary: [0.28, 0.11], tick: 0.05, breath: 0.19, rush: 0.55, soft: [4000, 5000],
+  },
+  // 1.5 petrol four in a family car
+  four: {
+    idle: 700, limit: 6300, bands: [700, 1500, 3400], sec: 1.9, sr: 24000, fire: every(180), width: 15, ms: 0.35,
+    pipes: [[[72, 1.5, 0.8], [150, 1.8, 0.9], [300, 2.0, 0.8], [580, 1.9, 0.55], [1050, 1.8, 0.32], [1800, 1.8, 0.12]]], intake: [[190, 1.7, 0.8], [400, 1.9, 0.8], [820, 2, 0.4]],
+    jitter: [0.018, 0.006], vary: [0.16, 0.06], tick: 0.10, breath: 0.08, rush: 0.6, soft: [2700, 3000],
+  },
+  // diesel four: hard knock from every cylinder
+  diesel: {
+    idle: 750, limit: 4500, bands: [750, 1600, 3200], sec: 1.9, sr: 24000, fire: every(180), width: 8, ms: 0.24,
+    pipes: [[[66, 1.6, 0.9], [138, 1.9, 1], [270, 2.1, 0.85], [540, 2, 0.6], [1150, 2, 0.5], [2050, 2, 0.24]]], intake: [[210, 1.8, 0.6], [900, 2.2, 0.7], [1700, 2.5, 0.8]],
+    jitter: [0.024, 0.010], vary: [0.30, 0.16], tick: 0.55, breath: 0.10, rush: 0.6, soft: [3000, 3000],
+  },
+  // 3.0 six in line behind a lot of felt
+  six: {
+    idle: 600, limit: 6200, bands: [600, 1400, 3300], sec: 1.9, sr: 24000, fire: every(120), width: 17, ms: 0.4,
+    pipes: [[[70, 1.4, 0.9], [140, 1.7, 0.9], [280, 1.9, 0.75], [540, 1.8, 0.5], [980, 1.8, 0.22]]], intake: [[180, 1.6, 0.8], [380, 1.8, 0.8], [760, 1.9, 0.35]],
+    jitter: [0.012, 0.005], vary: [0.10, 0.05], tick: 0.03, breath: 0.06, rush: 0.5, soft: [2300, 2500],
+  },
+  // a bicycle: one click of the freewheel where an engine has a firing. Speed of the "crank" follows the road
+  ratchet: { idle: 1000, limit: 9000, bands: [1500, 3200, 6600], sec: 2.4, sr: 24000, fire: [], width: 0, ms: 0, pipes: [], intake: [], jitter: [0, 0], vary: [0, 0], tick: 0, breath: 0, rush: 0, soft: [0, 0] },
 };
 /** Samples worked on between two pauses, so one slice stays short on a phone. */
 const SLICE = 9000;
@@ -43,6 +108,7 @@ const SLICE = 9000;
 /** Seamless loop at one crank speed. Left channel: exhaust. Right: intake, valve gear and belt. Slow turning gets more of the high rings, or a phone would play nothing. Yields between slices. */
 export function* motorLoop(m: MotorSpec, band: number, seed: number): Generator<void, Pcm> {
   const rpm = m.bands[band], sr = m.sr, count = Math.round(m.sec * rpm / 120), n = Math.round(count * sr * 120 / rpm), cyc = n / count, deg = cyc / 720;
+  if (!m.fire.length) return ratchet(n, count, sr, seed);
   const R = rng(seed), u = (rpm - m.idle) / (m.limit - m.idle), mix = (a: [number, number]) => a[0] + (a[1] - a[0]) * u, gap = cyc / m.fire.length;
   const a = (m.width / (6 * rpm) + m.ms / 1000) * sr, L = Math.min(n, Math.ceil(a * 10)), jit = mix(m.jitter), vary = mix(m.vary);
   const ex = m.pipes.map(() => new Float32Array(n)), air = new Float32Array(n), own = m.fire.map(() => 1 + (R() - 0.5) * 0.15); // no two cylinders quite alike
@@ -74,6 +140,13 @@ export function* motorLoop(m: MotorSpec, band: number, seed: number): Generator<
   for (let i = X; i < n + X; i++) { let v = rs(R() * 2 - 1); if (i >= n) { const x = (i - n) / X; v = v * Math.sqrt(1 - x) + head[i - n] * Math.sqrt(x); } const j = i % n; inn[j] += v * m.rush * (0.7 + 0.3 * Math.sin(TAU * 2 * j / cyc)); }
   norm([out], 0.2); norm([inn], 0.2);
   return { sr, ch: [out, inn] };
+}
+
+/** Left: pawls clicking in the hub while it coasts. Right: a chain running over its teeth. */
+function ratchet(n: number, count: number, sr: number, seed: number): Pcm {
+  const R = rng(seed), hub = new Float32Array(n), chain = new Float32Array(n), cyc = n / count;
+  for (let c = 0; c < count; c++) { const at = c * cyc + R() * 0.02 * cyc | 0, a = (c % 3 ? 0.8 : 1) * (0.85 + 0.3 * R()); grain(hub, at, sr, 2300, 4, 0.0016, 1.5 * a, R); grain(hub, at, sr, 980, 3, 0.0022, 0.7 * a, R); grain(chain, at, sr, 820 + 500 * R(), 1.4, 0.004, 0.6 + 0.6 * R(), R); if (R() < 0.3) grain(chain, at + 0.4 * cyc | 0, sr, 1900, 2, 0.002, 0.5, R); }
+  return { sr, ch: [...norm([hub], 0.12), ...norm([chain], 0.12)] };
 }
 
 /** Small stones and dust pressed by a rolling tyre. */

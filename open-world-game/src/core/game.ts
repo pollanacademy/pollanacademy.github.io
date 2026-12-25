@@ -9,8 +9,7 @@ import { AREAS, AREA_BY_ID, STATIONS, YARD, areaAt, inRect, pathDist, type AreaI
 import { FISH_SPOT, Jobs, STARS, STARS_BONUS, STAR_PAY, door } from './jobs.ts';
 import { Player } from './player.ts';
 import { View } from './view.ts';
-import { BUILD } from '../vehicles/catalog.ts';
-import { buyVehicle, ownedOf, repaint, store as putAway, takeOut } from '../vehicles/garage.ts';
+import { buyVehicle, ownedOf, repaint, sizeOf, store as putAway, takeOut } from '../vehicles/garage.ts';
 import { Ride, detailFor } from '../vehicles/ride.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import type { Motion } from '../people/types.ts';
@@ -83,7 +82,7 @@ export class Game implements GameApi {
   private calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private auto: QualityId;
   private perf = { t: 0, n: 0, bad: 0, wait: 4 };
-  private last = 0; private titleT = 0;
+  private last = 0; private titleT = 0; private readied: Ride['id'] = null;
 
   constructor(canvas: HTMLCanvasElement) {
     // 'low' draws straight to the screen, where phones smooth edges almost for free. The rest do it in post.
@@ -132,7 +131,7 @@ export class Game implements GameApi {
       done += w; ui.setLoading(done, name);
       await new Promise(r => setTimeout(r)); // let the bar repaint
     }
-    await this.ride.init(); this.ride.show(Object.fromEntries((Object.keys(BUILD) as VehicleId[]).filter(id => SHOWROOM.display[id]).map(id => [id, SHOWROOM.display[id]])));
+    await this.ride.init(); this.ride.show(SHOWROOM.display, ['vario160', 'huracan']);
     this.embody();
     if (parts.life) { this.life = parts.life(this.ctx, this.col); this.life.onHorn = (x, z) => { const c = this.ctx.camera.position, m = this.life!.traffic.find(t => t.x === x && t.z === z); parts.audio.honk(m?.id ?? 'vario160', ...this.toView(x - c.x, z - c.z)); }; await this.life.init(p => ui.setLoading(done + (1 - done) * 0.97 * p, 'light')); this.col.loose.push(...this.life.solids); }
     this.restore();
@@ -364,6 +363,7 @@ export class Game implements GameApi {
     if (this.ride?.busy) return null;
     if (this.handsFree) {
       const j = this.jobs, ride: Prompt = this.ride.near(x, z) ? { kind: 'ride', id: this.ride.id! } : null;
+      if (ride && this.readied !== this.ride.id) { this.readied = this.ride.id; this.parts.audio.prepareVehicle(this.ride.id!); } // its engine is worked out before it is started
       if (j.carry) return j.atDoor(x, z) ? { kind: 'door', to: j.carry.to, pay: j.carry.pay, tip: j.tipNow } : ride;
       if (ride && j.phase === 'off') return ride;
       if (near(SHOWROOM.dealer, SHOWROOM.dealer.r)) return { kind: 'dealer' };
@@ -450,10 +450,10 @@ export class Game implements GameApi {
 
   /** The live vehicle behind the dealer and garage screens, kept in the part of the window those leave free. */
   private showCamera(v: VehicleShow) {
-    const c = this.ctx.camera, { eye, at } = SHOWROOM.views[v.id], w = innerWidth, h = innerHeight, r = this.ui.pictureArea() ?? { x: 0, y: 0, w, h }; this.ride.pose(v);
-    const dist = Math.hypot(eye[0] - at[0], eye[1] - at[1], eye[2] - at[2]), car = this.ride.kind(v.id) === 'car', half = Math.max((car ? 2.5 : 1.12) * (r.h / r.w), car ? 0.95 : 0.82); // half the height that must fit
-    c.fov = Math.min(100, (2 * Math.atan((half * 1.12) / dist * (h / r.h)) * 180) / Math.PI); c.setViewOffset(w, h, w / 2 - (r.x + r.w / 2), h / 2 - (r.y + r.h / 2), w, h);
-    c.position.set(...eye); c.lookAt(...at); c.updateProjectionMatrix();
+    const c = this.ctx.camera, k = sizeOf(v.id), eye = SHOWROOM.views[k], on = SHOWROOM.display[k], w = innerWidth, h = innerHeight, r = this.ui.pictureArea() ?? { x: 0, y: 0, w, h }, { reach, top } = this.ride.pose(v)!, y = on.y + top * 0.5;
+    const dist = Math.hypot(eye[0] - on.x, eye[1] - y, eye[2] - on.z), half = Math.max((reach / Math.sqrt(1 - (reach / dist) ** 2) + 0.13) * (r.h / r.w), top * 0.5 + reach * 0.13 + 0.1); // half the height that must fit, also with one end turned toward the camera
+    c.fov = Math.min(125, (2 * Math.atan((half * 1.12) / dist * (h / r.h)) * 180) / Math.PI); c.setViewOffset(w, h, w / 2 - (r.x + r.w / 2), h / 2 - (r.y + r.h / 2), w, h);
+    c.position.set(...eye); c.lookAt(on.x, y, on.z); c.updateProjectionMatrix();
   }
   /** Camera and body, for walking, riding and menus over the game. */
   private camera(dt: number, calm: boolean) {

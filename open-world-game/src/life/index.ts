@@ -9,7 +9,7 @@ import { BUILD } from '../vehicles/catalog.ts';
 import { VEHICLES } from '../vehicles/garage.ts';
 import { Model, release, shape, type Shape } from '../vehicles/model.ts';
 import type { Seat, VehicleId } from '../vehicles/types.ts';
-import { Crowd, type Mover, type Person, type Ridden, type Watcher } from './crowd.ts';
+import { Crowd, EDGE, type Mover, type Person, type Ridden, type Watcher } from './crowd.ts';
 import { townLook } from './looks.ts';
 
 /** People and vehicles out, how far off they are still drawn, where the finer figures and the shadows end, and how fine each of them is. */
@@ -18,15 +18,20 @@ const HIGH: Plan = { people: 26, cars: 5, far: 120, near: 13, shade: 34, fine: 0
 const PLAN: Record<QualityId, Plan> = { low: { people: 6, cars: 1, far: 55, near: 0, shade: 0, fine: 0.25, plain: 0.25, ride: 0.2 }, medium: { people: 14, cars: 3, far: 80, near: 9, shade: 18, fine: 0.5, plain: 0.25, ride: 0.3 }, high: HIGH, ultra: HIGH };
 /** One car among the scooters, as in any small town. */
 const TRAFFIC: VehicleId[] = ['vario160', 'huracan', 'vario160', 'vario160', 'vario160'];
-/** On a bench, seen from the one who sits: hands on the thighs. */
-const BENCH: Seat = { hip: [0, 0.53, 0.02], hands: [[0.13, 0.6, -0.3], [-0.13, 0.6, -0.3]], feet: [[0.1, 0.06, -0.43], [-0.1, 0.06, -0.43]], lean: -0.14, door: [0, 0, -0.8] };
+/** On a bench, `t` from standing right before it to seated: the hips go back and down, the feet stay, the hands come to the thighs. Drawn as a rider whose seat moves, seen from the middle of the seat. */
+const FRONT = 0.42, lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const settle = (s: Seat, t: number, tall: number) => {
+  const e = t * t * (3 - 2 * t), bow = Math.sin(Math.PI * t), back = Math.min(1, t * 1.25), z = back * back * (3 - 2 * back); s.hip[1] = lerp(0.895, 0.575 / tall, e); s.hip[2] = lerp(-FRONT, 0.015, z); s.lean = 0.04 - 0.16 * e + 0.6 * bow;
+  for (let i = 0; i < 2; i++) { const h = s.hands[i], m = i ? -1 : 1; h[0] = m * lerp(0.235, 0.115, z); h[1] = lerp(0.8, 0.615, z); h[2] = lerp(-FRONT - 0.05, -0.28, z); }
+};
+const benchSeat = (): Seat => ({ hip: [0, 0.895, -FRONT], hands: [[0.235, 0.8, -0.47], [-0.235, 0.8, -0.47]], feet: [[0.1, 0, -0.43], [-0.1, 0, -0.44]], lean: 0, door: [0, 0, -FRONT] });
 const pause = () => new Promise<void>(r => setTimeout(r));
 
 /** Somebody who can be drawn, fine up close and plain further off. */
 class Figure {
   readonly motion: Motion = { speed: 0, side: 0, air: null, seat: null, helmet: false, hold: null };
   private fine?: Human; private plain?: Human; private now?: Human; private wait = 0; private fresh = true; private shade = true; private look: number; private home: THREE.Object3D;
-  readonly place: NonNullable<Motion['seat']> = { kind: 'car', seat: BENCH, t: 0, steer: 0, axisAt: [0, 0, 0], axis: [0, 1, 0], speed: 0 };
+  readonly place: NonNullable<Motion['seat']> = { kind: 'bike', seat: benchSeat(), t: 1, steer: 0, axisAt: [0, 0, 0], axis: [0, 1, 0], speed: 0.8 };
   /** Nobody is quite as tall as the next one. */ readonly tall: number;
   constructor(look: number, home: THREE.Object3D, tall = 1) { this.look = look; this.home = home; this.tall = tall; }
   /** Make one missing figure; false when there is nothing left to do. */
@@ -42,7 +47,7 @@ class Figure {
   }
   /** Once the root is in its place. `beat` counts frames: far away the pose is worked out less often, but the figure still moves every frame and the legs keep up. */
   pose(dt: number, d: number, inView: boolean, beat: number, gaze: number) {
-    const h = this.now; if (!h) return; h.gaze = gaze; this.wait += dt; const every = !inView ? 6 : d < 30 ? 1 : d < 60 ? 2 : 3; if (!this.fresh && (beat + this.look) % every) return;
+    const h = this.now; if (!h) return; h.gaze = gaze; this.wait += dt; const every = !inView ? 6 : d < 45 ? 1 : 2; if (!this.fresh && (beat + this.look) % every) return;
     const all = Math.min(this.wait, 0.3), n = Math.max(1, Math.ceil(all / 0.05 - 1e-6)); for (let i = 0; i < n; i++) h.update(all / n, this.motion); this.wait = 0; this.fresh = false;
   }
   dispose() { this.fine?.dispose(); this.plain?.dispose(); this.fine = this.plain = this.now = undefined; }
@@ -87,8 +92,8 @@ export class Life {
     for (let i = 0; i < w.count; i++) this.person(w.people[i], this.folk[i], dt); for (let i = 0; i < this.cars.length; i++) this.car(this.cars[i], dt, i < w.moving);
   }
   private person(p: Person, f: Figure, dt: number) {
-    const sit = p.mode === 'sit' && p.seat > 0, d = this.seen(p.x, p.z, 0.9, 0.7); if (d < 0) { f.hide(); return; }
-    const m = f.motion, sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), k = 1 / f.tall; m.speed = (-sn * p.vx - cs * p.vz) * k; m.side = (cs * p.vx - sn * p.vz) * k; m.seat = sit ? f.place : null; f.place.t = p.seat;
+    const sit = p.mode === 'sit' && p.seat > EDGE, d = this.seen(p.x, p.z, 0.9, 0.7); if (d < 0) { f.hide(); return; }
+    const m = f.motion, sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), k = 1 / f.tall; m.speed = (-sn * p.vx - cs * p.vz) * k; m.side = (cs * p.vx - sn * p.vz) * k; m.seat = sit ? f.place : null; if (sit) settle(f.place.seat, (p.seat - EDGE) / (1 - EDGE), f.tall);
     const inView = this.inView, r = f.show(this.plan, d); if (!r) return; const b = sit ? this.crowd!.paths.stops[p.stop].seat! : null; r.position.set(b ? b.x : p.x, p.y, b ? b.z : p.z); r.rotation.y = b ? b.yaw : p.yaw; f.pose(dt, d, inView, this.beat, p.look);
   }
   private car(c: Car, dt: number, out: boolean) {

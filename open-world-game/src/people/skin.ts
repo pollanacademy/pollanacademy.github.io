@@ -4,7 +4,8 @@ import { Bind, EYE, CHIN, HEAD_F, type Weigh } from './rig.ts';
 import { grad, type Field, type Raw, type V3 } from './sculpt.ts';
 
 /** What a place is made of. */
-export const Z = { skin: 0, eye: 1, lash: 2, hair: 3, top: 4, rib: 5, bottom: 6, shoe: 7, sole: 8, lace: 9, shell: 10, black: 11, button: 12, strap: 13, white: 14 } as const;
+export const Z = { skin: 0, eye: 1, lash: 2, hair: 3, top: 4, rib: 5, bottom: 6, shoe: 7, sole: 8, lace: 9, shell: 10, black: 11, button: 12, strap: 13, white: 14, /** second colour of the top */ trim: 15, hat: 16, leaf: 17, bag: 18, frame: 19, lens: 20, screen: 21 } as const;
+export const ZONES = 22;
 export interface Paint { /** 0..1 light that gets in */ ao: number; /** zone-dependent: redness, wear */ tint: number; /** zone-dependent: hair on the scalp, distance to a seam */ more: number; u: number; v: number }
 type Brush = (x: number, y: number, z: number, nx: number, ny: number, nz: number, p: Paint, i: number) => void;
 export interface Piece { zone: number; weigh: Weigh; /** gives smooth normals */ field?: Field; eps?: number; brush?: Brush; /** build the left one from the right one */ flip?: boolean; /** both sides */ twin?: boolean }
@@ -78,18 +79,20 @@ export function cord(line: V3[], r: (t: number) => number, sides: number, up: V3
 export const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export const unit = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
-export interface Tones { pal: { value: THREE.Color[] }; /** 0 tee, 1 shirt, 2 hoodie; 0 jeans, 1 shorts, 2 skirt; 1 feminine lips and lashes */ kind: { value: THREE.Vector3 } }
+/** The order the shader knows them in. */
+export const TOPS = ['tee', 'shirt', 'hoodie', 'polo', 'linen', 'jersey', 'aodai'] as const, BOTTOMS = ['jeans', 'shorts', 'skirt', 'chinos', 'wide'] as const;
+export interface Tones { pal: { value: THREE.Color[] }; /** place in TOPS and in BOTTOMS; 1 feminine lips and lashes */ kind: { value: THREE.Vector3 } }
 export function personMaterial(rich: boolean): THREE.MeshStandardMaterial & { tones: Tones } {
   const m = new THREE.MeshStandardMaterial() as THREE.MeshStandardMaterial & { tones: Tones }; m.shadowSide = THREE.DoubleSide; m.side = THREE.DoubleSide; m.envMapIntensity = 1;
-  const tones: Tones = m.tones = { pal: { value: Array.from({ length: 15 }, () => new THREE.Color(0xffffff)) }, kind: { value: new THREE.Vector3() } };
+  const tones: Tones = m.tones = { pal: { value: Array.from({ length: ZONES }, () => new THREE.Color(0xffffff)) }, kind: { value: new THREE.Vector3() } };
   if (rich) m.defines = { ...m.defines, RICH: 1 };
   m.onBeforeCompile = sh => {
     sh.uniforms.uPal = tones.pal; sh.uniforms.uKind = tones.kind;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aSurf; varying vec3 vRest; varying vec3 vS; varying vec2 vQ; flat varying int vZ;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvRest = vec3(position.xy, -position.z); vS = aSurf.yzw/255.; vZ = int(aSurf.x + .5); vQ = uv;');
     let f = sh.fragmentShader; const swap = (a: string, b: string) => { if (!f.includes(a)) throw new Error('shader chunk missing: ' + a); f = f.replace(a, b); };
-    swap('#include <common>', `#include <common>\nuniform vec3 uPal[15]; uniform vec3 uKind; varying vec3 vRest; varying vec3 vS; varying vec2 vQ; flat varying int vZ;\n${GLSL}`);
-    swap('#include <map_fragment>', 'float pR = .8, pSh = 1.; vec3 pE = vec3(0.); vec3 F = vRest - vec3(0., ' + CHIN.toFixed(4) + ', ' + HEAD_F.toFixed(4) + '); diffuseColor.rgb = paint(F, pR, pE); if (!gl_FrontFacing && (vZ == 6 || vZ == 4 && vQ.y < .9)) diffuseColor.rgb *= .3;');
+    swap('#include <common>', `#include <common>\nuniform vec3 uPal[${ZONES}]; uniform vec3 uKind; varying vec3 vRest; varying vec3 vS; varying vec2 vQ; flat varying int vZ;\n${GLSL}`);
+    swap('#include <map_fragment>', 'float pR = .8, pSh = 1.; vec3 pE = vec3(0.); vec3 F = vRest - vec3(0., ' + CHIN.toFixed(4) + ', ' + HEAD_F.toFixed(4) + '); diffuseColor.rgb = paint(F, pR, pE); if (!gl_FrontFacing && (vZ == 6 || vZ == 4 && vQ.y < .9)) diffuseColor.rgb *= vZ == 4 && uKind.x > 5.5 ? .62 : .3;');
     swap('#include <roughnessmap_fragment>', 'float roughnessFactor = pR;');
     swap('#include <normal_fragment_maps>', `#ifdef RICH
       { vec3 px = dFdx(vRest), py = dFdy(vRest); vec2 qx = dFdx(vQ), qy = dFdy(vQ); float h0 = bump(vRest, vQ);
@@ -110,11 +113,19 @@ export function personMaterial(rich: boolean): THREE.MeshStandardMaterial & { to
 }
 const E = EYE.map(v => v.toFixed(4));
 const GLSL = /* glsl */ `
+#define TOP(k) (abs(uKind.x - k) < .5)
 float hh(vec3 p){ p = fract(p*vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y)*p.z); }
 float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
   return mix(mix(mix(hh(i), hh(i + vec3(1,0,0)), f.x), mix(hh(i + vec3(0,1,0)), hh(i + vec3(1,1,0)), f.x), f.y), mix(mix(hh(i + vec3(0,0,1)), hh(i + vec3(1,0,1)), f.x), mix(hh(i + vec3(0,1,1)), hh(i + vec3(1,1,1)), f.x), f.y), f.z); }
 float line(float d, float w){ float a = fwidth(d) + 1e-6; return (1. - smoothstep(w - a*.5, w + a, abs(d)))*min(1., 2.*w/a + .15); }
 float stitch(float d, float along){ float a = fwidth(along)/.0032; return line(d, .0005)*mix(smoothstep(.12, .25, abs(fract(along/.0032) - .5)), .7, smoothstep(.25, .7, a)); }
+float box(vec2 p, vec2 b, float r){ p = abs(p) - b + r; return length(max(p, 0.)) + min(max(p.x, p.y), 0.) - r; }
+/** "10", one unit tall. */
+float ten(vec2 p){ float o = abs(box(p - vec2(.2, 0.), vec2(.29, .5), .24) + .1) - .1, i = min(box(p + vec2(.36, 0.), vec2(.1, .5), .01), max(box(p + vec2(.47, -.36), vec2(.12, .14), .01), p.y - p.x*.7 - .83)); return min(o, i); }
+float slub(vec3 P){ float a = n3(vec3(P.x*26., P.y*620., P.z*26.)), b = n3(vec3(P.x*640., P.y*22., P.z*640.)); return mix(.5*(a + b), .5, smoothstep(.0005, .0016, fwidth(P.y) + fwidth(P.x))); }
+/** Embroidered blossoms on a bent twig; how much thread lies here. */
+float blossom(vec2 p, float m){ vec2 q = p*22., i = floor(q), f = fract(q); float h = hh(vec3(i, 5.)), R = mix(.26, .42, hh(vec3(i, 9.))); vec2 d = f - .5 - (vec2(hh(vec3(i, 1.)), hh(vec3(i, 2.))) - .5)*(1. - 2.*R); float l = length(d), a = atan(d.y, d.x) + h*6., w = fwidth(q.x) + fwidth(q.y) + 1e-4;
+  float e = R*(.58 + .42*sqrt(abs(cos(a*2.5)))), k = smoothstep(e + w, e - w, l)*(1. - .75*smoothstep(.05 + w, .05, abs(l - R*.22) - .015)); return k*step(h, m); }
 float lipTop(float x){ x = abs(x); return .0550 - x*x*7. - .0022*exp(-x*x/.000012) + .0006*exp(-pow(x - .006, 2.)/.00001); }
 float lipLow(float x){ x = abs(x); return .0366 + x*x*27.; }
 vec3 paint(vec3 F, inout float R, inout vec3 E){
@@ -149,11 +160,19 @@ vec3 paint(vec3 F, inout float R, inout vec3 E){
     c *= (.62 + .76*k)*mix(.62, 1.3, vS.y); R = .46 + .2*k;
   } else if (vZ == ${Z.top} || vZ == ${Z.rib}) {
     R = .88; c *= .94 + .12*n3(P*vec3(26., 14., 26.));
-    if (vZ == ${Z.rib}) { float rb = sin(vQ.x*mix(1900., 1400., step(1.5, uKind.x))); c *= 1. - .16*smoothstep(-.2, .9, rb)*(1. - smoothstep(.0008, .002, fwidth(vQ.x))); }
+    if (vZ == ${Z.rib}) { float rb = sin(vQ.x*mix(1900., 1400., TOP(2.) ? 1. : 0.)); c = mix(c, uPal[${Z.trim}], smoothstep(.42, .55, vS.y)); c *= 1. - .16*smoothstep(-.2, .9, rb)*(1. - smoothstep(.0008, .002, fwidth(vQ.x))); }
     else { float sm = vS.z*.1 - .05; c *= 1. - .25*line(P.z + .018, .0008)*step(.1, abs(P.x))*step(P.y, 1.28)*step(.95, vS.z); c *= 1. - .28*line(sm, .0009); c *= 1. - .10*exp(-abs(sm)*160.);
       if (vQ.y > 0. && vQ.y < .04) { c *= 1. - .14*line(vQ.y - .021, .0006) - .10*line(vQ.y - .0245, .0005); }
-      if (uKind.x > .5 && uKind.x < 1.5 && P.z > .02) { vec2 k = vec2(abs(P.x + .072) - .046, abs(P.y - 1.275) - .052); float b = max(k.x, k.y); c *= 1. - .3*line(b, .0007) - .16*line(b + .004, .0005) - .2*line(P.y - 1.309, .0005)*step(b, 0.); c *= 1. - .22*line(abs(P.x) - .0155, .0006); }
-      if (uKind.x > 1.5 && P.z > .02) { float b = max(max(.955 - P.y, P.y - 1.115), abs(P.x) - .125 + max(0., P.y - 1.02)*.55); c *= 1. - .3*line(b, .0009) - .15*line(b + .005, .0006); }
+      if ((TOP(1.) || TOP(4.)) && P.z > .02) c *= 1. - .22*line(abs(P.x) - .0155, .0006);
+      if (TOP(3.) && P.z > .02 && P.y > 1.285) c *= 1. - .3*line(max(abs(P.x) - .0155, 1.289 - P.y), .0006);
+      if (TOP(1.) && P.z > .02) { vec2 k = vec2(abs(P.x + .072) - .046, abs(P.y - 1.275) - .052); float b = max(k.x, k.y); c *= 1. - .3*line(b, .0007) - .16*line(b + .004, .0005) - .2*line(P.y - 1.309, .0005)*step(b, 0.); }
+      if (TOP(2.) && P.z > .02) { float b = max(max(.955 - P.y, P.y - 1.115), abs(P.x) - .125 + max(0., P.y - 1.02)*.55); c *= 1. - .3*line(b, .0009) - .15*line(b + .005, .0006); }
+      if (TOP(4.)) c *= .80 + .40*slub(P);
+      if (TOP(5.)) { // stripes in the knit, bright sides and cuffs, a number
+        c *= .93 + .10*smoothstep(-.12, .12, sin(P.x*105.)); vec3 t = uPal[${Z.trim}]; float a = fwidth(P.z) + 1e-5, sl = step(.7, vS.z); c = mix(c, t, (1. - sl)*smoothstep(a, -a, abs(P.z + .014) - .017)*step(.1, abs(P.x))*smoothstep(1.275, 1.262, P.y)); c = mix(c, t, sl*step(vQ.y, .5)*smoothstep(a, -a, abs(vQ.y - .030) - .0075));
+        vec2 q = P.z > 0. ? vec2(-P.x - .062, P.y - 1.300)/.052 : vec2(P.x, P.y - 1.205)/.185; float n = ten(q), w = fwidth(q.y) + 1e-4; if (abs(q.x) < 1. && abs(q.y) < 1. && vS.z < .6) c = mix(c, t, smoothstep(w, -w, n)); }
+      if (TOP(6.)) { R = .50; float sh = n3(vec3(P.x*8., P.y*3., P.z*8.)); c *= .93 + .14*sh; if (vS.z < .5) { float side = P.z > 0. ? 1. : -1., x = P.x*side, low = smoothstep(.84, .40, P.y + x*1.1), hi = smoothstep(.075, .02, length(vec2(x + .070, (P.y - 1.29)*.75)))*step(0., P.z); vec3 t = uPal[${Z.trim}];
+        float m = max(low*.62, hi*.95), k = m > .02 ? blossom(vec2(P.x + 3., P.y), m) : 0., w1 = line(x + .030 - .040*sin(P.y*8.5) - (P.y - .5)*.05, .0011)*smoothstep(.93, .80, P.y), w2 = line(x - .020 - .034*sin(P.y*11. + 1.) + (P.y - .5)*.12, .0009)*smoothstep(.80, .66, P.y); k = max(k, .8*max(w1, w2)); c = mix(c, t*(.85 + .3*n3(P*900.)), k*.92); } }
       c *= 1. - .22*vS.y; }
   } else if (vZ == ${Z.bottom}) {
     R = .86; float se = P.z + .004;
@@ -161,8 +180,8 @@ vec3 paint(vec3 F, inout float R, inout vec3 E){
       float d = n3(vec3(vQ.x*220., vQ.y*220., 1.)), tw = sin((vQ.x + vQ.y)*2600.)*(1. - smoothstep(.0003, .0009, fwidth(vQ.x))); c *= .86 + .22*d + .10*tw; c *= .9 + .22*n3(vec3(P.x*60., P.y*9., P.z*60.));
       c = mix(c, c*1.75 + vec3(.030, .036, .042), vS.y*.75); if (P.z < -.04 && P.y > .8) { vec2 k = vec2(abs(abs(P.x) - .078) - .044, abs(P.y - .885) - .056 + .5*max(0., abs(abs(P.x) - .078) - .0)*step(P.y, .885)); float b = max(k.x, k.y); c *= 1. - .35*line(b, .0009); c = mix(c, vec3(.36, .17, .05), stitch(b + .0035, P.x + P.y)*.7); }
       float st = stitch(abs(se) - .0035, P.y); c *= 1. - .4*line(se, .0009); c = mix(c, vec3(.36, .17, .05), st*.22); c = mix(c, vec3(.36, .17, .05), stitch(vQ.y - .018, vQ.x)*step(.0, vQ.y)*.7);
-    } else { c *= .95 + .1*n3(P*vec3(30., 16., 30.)); c *= 1. - .3*line(se, .0008); c *= 1. - .22*line(vQ.y - .026, .0006); c *= 1. - .2*vS.y; }
-  } else if (vZ == ${Z.shoe}) { R = .6; c *= .95 + .1*n3(P*70.); float sx = abs(vQ.x), z = vQ.y;
+    } else { c *= .95 + .1*n3(P*vec3(30., 16., 30.)); if (uKind.y > 3.5) { R = .74; c *= .82 + .36*slub(P); } if (uKind.y > 2.5 && uKind.y < 3.5) c *= 1. - .3*line(abs(P.z - .058 + (P.y - .90)*.55) , .0007)*step(.845, P.y)*step(P.y, .97)*step(.1, abs(P.x)); c *= 1. - .3*line(se, .0008); c *= 1. - .22*line(vQ.y - .026, .0006); c *= 1. - .2*vS.y; }
+  } else if (vZ == ${Z.shoe}) { R = .6; c *= .95 + .1*n3(P*70.); c *= 1. - .72*vS.y; if (vQ.y > .02 && vQ.x > .95 && vQ.y < .9) { R = mix(.42, .9, vS.y); c *= .90 + .16*n3(P*24.); c *= 1. - .35*vS.y*step(0., sin(P.y*1500.))*(1. - smoothstep(.0006, .0015, fwidth(P.y))); } float sx = abs(vQ.x), z = vQ.y;
     if (vQ.x < .9) { // panels of the upper: toe cap, eyelet stay, heel, a stripe on the side
       float t = z - .118 + sx*sx*9., h = -z - .050, e = sx - .024 - .1*max(0., z), k = (P.y - .062) + z*.75 - .012; vec3 dk = mix(c*.42, uPal[${Z.bottom}]*.5 + .02, .35);
       c = mix(c, c*.86, smoothstep(0., .001, t)); c = mix(c, dk, smoothstep(0., .001, h)); c = mix(c, dk, smoothstep(.0065, .0055, abs(k))*step(.026, sx)*step(-.03, z)*step(z, .06));
@@ -173,13 +192,19 @@ vec3 paint(vec3 F, inout float R, inout vec3 E){
   else if (vZ == ${Z.shell}) { R = .16; c *= 1. - .85*line(vS.z*.1 - .05, .0012); }
   else if (vZ == ${Z.black} || vZ == ${Z.strap}) R = vZ == ${Z.black} ? .75 : .6;
   else if (vZ == ${Z.button}) R = .3;
+  else if (vZ == ${Z.hat}) { R = .9; c *= .92 + .10*n3(P*vec3(300.)) + .06*n3(P*40.); c *= 1. - .30*line(vS.z*.1 - .05, .0010); c *= 1. - .22*line(abs(fract(vQ.y*8.) - .5)*.1 - .004, .0007)*step(.001, vQ.y); }
+  else if (vZ == ${Z.leaf}) { R = .62; float a = vQ.x*6.2832, s = n3(vec3(cos(a)*60., sin(a)*60., 1.)), k = n3(vec3(cos(a)*170., sin(a)*170., vQ.y*4.)); c *= .78 + .26*s + .16*k; float g = abs(fract(vQ.y*16. - .02) - .5)*2.; c *= 1. - .30*smoothstep(.72, .95, g)*(1. - smoothstep(.02, .08, fwidth(vQ.y))); c *= 1. - .35*vS.y; if (!gl_FrontFacing) c *= .75; }
+  else if (vZ == ${Z.bag}) { R = .82; float w = sin((P.x + P.y)*1700.)*sin((P.x - P.y)*1700.)*(1. - smoothstep(.0004, .0010, fwidth(P.y))); c *= .92 + .07*w + .10*n3(P*30.); c *= 1. - .45*line(vS.z*.1 - .05, .0012); c *= 1. - .3*vS.y; }
+  else if (vZ == ${Z.frame}) { R = .28; c = mix(c, c*2.2, smoothstep(.55, .75, n3(P*230.))*.35); }
+  else if (vZ == ${Z.lens}) { R = .06; c = vec3(.012, .013, .015) + vec3(.05, .035, .02)*smoothstep(.10, .135, F.y); }
+  else if (vZ == ${Z.screen}) { R = .2; c = vec3(.02); vec2 q = vQ; vec3 g = mix(vec3(.10, .32, .55), vec3(.95, .60, .32), q.y); float d = min(abs(fract(q.y*5.) - .5), .5); g = mix(g, vec3(.92), .75*step(.22, fract(q.y*5.))*step(.12, q.x)*step(q.x, mix(.55, .9, hh(vec3(floor(q.y*5.), 2., 3.))))*step(q.y, .8)); E = g*.75; }
   return c;
 }
 /** Height in metres of the small relief. */
 float bump(vec3 P, vec2 q){
-  if (vZ == ${Z.top} || vZ == ${Z.bottom}) { float k = vZ == ${Z.top} && uKind.x > 1.5 ? 1.5 : 1.; vec3 a = P*vec3(12., 8., 12.) + n3(P*7.)*1.2; return (abs(n3(a) - .5) + .4*abs(n3(a*2.3 + 7.) - .5))*.0030*k; }
+  if (vZ == ${Z.top} || vZ == ${Z.bottom}) { float k = vZ == ${Z.top} ? (TOP(2.) ? 1.5 : TOP(6.) ? .45 : 1.) : 1.; vec3 a = P*vec3(12., 8., 12.) + n3(P*7.)*1.2; return (abs(n3(a) - .5) + .4*abs(n3(a*2.3 + 7.) - .5))*.0030*k; }
   if (vZ == ${Z.hair}) return (n3(vec3(q.x*80., q.y*7., vS.z*40.)) + .4*n3(vec3(q.x*240., q.y*13., vS.z*60. + 9.)))*.00045*(1. - smoothstep(.004, .012, fwidth(q.x)));
-  if (vZ == ${Z.rib}) return sin(q.x*mix(1900., 1400., step(1.5, uKind.x)))*.0002;
+  if (vZ == ${Z.rib}) return sin(q.x*mix(1900., 1400., TOP(2.) ? 1. : 0.))*.0002;
   if (vZ == ${Z.skin}) return n3(P*420.)*.00006;
   return 0.;
 }`;

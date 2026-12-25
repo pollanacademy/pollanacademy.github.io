@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { COUNT, FINGERS, HIP_Y, J, MID, S, side, type Shape } from './rig.ts';
 import { clamp, curve, mix, ss } from './sculpt.ts';
-import type { Motion } from './types.ts';
+import type { Emote, Motion } from './types.ts';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
 const v0 = V(), v1 = V(), v2 = V(), v3 = V(), v4 = V(), q0 = Q(), q1 = Q(), q2 = Q(), e0 = new THREE.Euler(), m0 = new THREE.Matrix4();
@@ -21,10 +21,12 @@ class Foot { x = 0; z = 0; y = 0; yaw = 0; pitch = 0; toe = 0; /** 0..1 through 
 class Arm { readonly u = V(); readonly f = V(); readonly w = V(); readonly hand = Q(); curl = 0.25; }
 const ease = (t: number) => t * t * (3 - 2 * t);
 
+/** These end by themselves after so many seconds; the others go on until they are stopped. */
+const LASTS: Partial<Record<Emote, number>> = { wave: 3.2, cheer: 2.6, bow: 2.5 }, BEAT = 0.52;
 export class Mover {
   /** World-free joint positions and turns, in the space of the root. */
   readonly pos: THREE.Vector3[] = Array.from({ length: COUNT }, V); readonly rot: THREE.Quaternion[] = Array.from({ length: COUNT }, Q);
-  gaze = 0;
+  gaze = 0; /** what is worn changes how one sits */ bag = false; gown = false;
   /** Middle of a box held in both arms, and the grip and direction of a rod in the right hand. */
   readonly parcel = { pos: V(), rot: Q() }; readonly rod = { pos: V(), rot: Q() };
   private rest: THREE.Vector3[]; private step: THREE.Vector3[]; private out: Float32Array; private shape: Shape;
@@ -32,10 +34,15 @@ export class Mover {
   private go = 0; private fly = 0; private box = 0; private pole = 0; private stand = 0; private look = 0; private wheel = 0; private crouch = new Spring(150, 17); private sway = new Spring(60, 6); private swing = new Spring(60, 6); private drop = 0; private vy = 0; private wasAir = false;
   private blink = 2; private lid = 0; private dart = 1; private eyeX = 0; private eyeY = 0; private ex = 0; private ey = 0;
   private seated = false; private shift = V(); private shiftYaw = 0; private lastHip = V(); private lastYaw = 0; private lastWorld = new THREE.Matrix4(); private fresh = true;
+  private asked: Emote | null = null; private over = false; private act: Emote | null = null; private since = 0; private raise = 0; private em = 0; private benched = false; private pole3 = V(); private readonly habit: number;
+  /** What is being done now, null once it is over. */
+  get emote(): Emote | null { return this.over ? null : this.asked; }
+  /** How much of a phone is in the hand. */
+  get phone() { return this.act === 'phone' ? this.em : 0; }
   // the pose being built
   private hip = V(); private qHip = Q(); private qChest = Q(); private qHead = Q(); private grip = [V(), V()]; private gripQ = [Q(), Q()];
   private uR: THREE.Vector3[]; private dT = [V(), V()]; private dS = [V(), V()]; private readonly fR = new THREE.Vector3(0, 0, -1);
-  constructor(shape: Shape, out: Float32Array, seed = 0) { this.shape = shape; this.out = out; this.rest = []; this.step = []; this.uR = []; this.fit(shape); this.time = seed * 3.7; for (const s of [0, 1]) this.home(s, true); }
+  constructor(shape: Shape, out: Float32Array, seed = 0) { this.shape = shape; this.out = out; this.rest = []; this.step = []; this.uR = []; this.fit(shape); this.time = seed * 3.7; this.habit = seed % 3; for (const s of [0, 1]) this.home(s, true); }
   fit(shape: Shape) {
     this.shape = shape; const r = shape.rest; this.rest = Array.from({ length: COUNT }, (_, j) => new THREE.Vector3(r[j * 3], r[j * 3 + 1], -r[j * 3 + 2]));
     this.step = this.rest.map((p, j) => PARENT[j] < 0 ? p.clone() : p.clone().sub(this.rest[PARENT[j]])); this.uR = [0, 1].map(s => this.rest[side(s as 0 | 1, S.fore)].clone().sub(this.rest[side(s as 0 | 1, S.arm)]).normalize());
@@ -50,6 +57,11 @@ export class Mover {
     const to = (x: number, t: number, r: number) => x + (t - x) * (1 - Math.exp(-dt * r));
     this.go = to(this.go, ss(0.12, 0.9, sp), 10); this.box = to(this.box, m.hold === 'parcel' && !m.seat ? 1 : 0, 9); this.pole = to(this.pole, m.hold === 'rod' && !m.seat ? 1 : 0, 9); this.look = to(this.look, clamp(this.gaze, -1.2, 1.2), 4.5);
     if (m.seat) this.seat(dt, m.seat, to); else this.walk(dt, m, sp, turn, to);
+    // gestures
+    const want = m.emote ?? null, bench = m.seat?.kind === 'bench', ride = !!m.seat && !(bench && m.seat.t > 0.97), stop = sp > 0.14 || m.air !== null || !!m.hold || !!m.seat && !bench; this.benched = bench;
+    if (want !== this.asked) { this.asked = want; this.over = false; } if (want && (stop || this.act === want && this.since > (LASTS[want] ?? Infinity))) this.over = true;
+    const live = want && !this.over && !ride ? want : null; if (live && this.act !== live && this.raise <= 0) { this.act = live; this.since = 0; }
+    this.raise = clamp(this.raise + (live && live === this.act ? dt / 0.34 : -dt / (stop || ride ? 0.18 : 0.45))); this.em = ease(this.raise); if (this.raise <= 0 && !live) this.act = null; if (this.act) { this.since += dt; this.gesture(this.act, this.since, this.em); }
     this.settleBody(dt, m);
     // getting on or off moves the root, so carry the body over from where it was
     if (jump && !this.fresh) { v0.copy(this.lastHip).applyMatrix4(this.lastWorld); m0.copy(world).invert(); v0.applyMatrix4(m0); this.shift.copy(v0).sub(this.hip); if (this.shift.length() > 2.5) this.shift.set(0, 0, 0); let d = this.lastYaw - (yaw + this.bodyYaw()); d = Math.atan2(Math.sin(d), Math.cos(d)); this.shiftYaw = d; }
@@ -112,6 +124,41 @@ export class Mover {
       a.curl = mix(0.28, 0.72, run * this.go);
     }
   }
+  /** What the trunk and the legs do in a gesture. The arms follow in `hands`. */
+  private gesture(e: Emote, t: number, k: number) {
+    const F = this.feet, legs = !this.benched, lean = (yaw: number, pitch: number, roll: number, hip = 0.4) => { if (legs) this.qHip.multiply(q0.setFromEuler(e0.set(pitch * hip * k, yaw * hip * k, roll * hip * k, 'YXZ'))); this.qChest.multiply(q0.setFromEuler(e0.set(pitch * k, yaw * k, roll * k, 'YXZ'))); }, nod = (yaw: number, pitch: number, roll: number) => this.qHead.multiply(q0.setFromEuler(e0.set(pitch * k, yaw * k, roll * k, 'YXZ')));
+    if (e === 'wave') { const w = Math.sin(t * 8.5); lean(-0.10, 0.02, 0.05 + 0.015 * w); nod(0.04, 0.03, -0.10 + 0.02 * w); if (legs) this.hip.x -= 0.022 * k; }
+    else if (e === 'think') { lean(0.10, -0.05 + 0.01 * Math.sin(t * 1.1), 0.02); nod(0.18 + 0.16 * Math.sin(t * 0.55), 0.10 + 0.05 * Math.sin(t * 0.8), 0.07); if (legs) this.hip.x += 0.026 * k; }
+    else if (e === 'phone') { lean(0, -0.07, 0); nod(-0.08 + 0.03 * Math.sin(t * 0.4), -0.40 + 0.03 * Math.sin(t * 0.7), 0.03); if (legs) this.hip.x -= 0.020 * k; }
+    else if (e === 'bow') { const b = ss(0.30, 0.95, t) * (1 - ss(1.45, 2.25, t)) * k; if (legs) { this.hip.z += 0.075 * b; this.hip.y -= 0.012 * b; } this.qHip.multiply(q0.setFromAxisAngle(X, legs ? -0.32 * b : 0)); this.qChest.multiply(q0.setFromAxisAngle(X, -(legs ? 0.62 : 0.34) * b)); this.qHead.multiply(q0.setFromAxisAngle(X, -0.72 * b)); }
+    else if (e === 'cheer') {
+      const u = t / 0.56, n = Math.floor(u), f = u - n, hop = legs && n >= 1 && n < 4 ? Math.max(0, Math.sin(Math.PI * clamp((f - 0.24) / 0.70))) * 0.105 : 0, dip = legs && u < 4.4 ? 0.055 * Math.sin(Math.PI * clamp((f - 0.70) / 0.52 + (f < 0.24 ? 1.92 : 0))) : 0;
+      lean(0, 0.09 - dip * 2.2, 0.03 * Math.sin(t * 5)); nod(0, 0.16 + dip, 0); this.hip.y += (hop - dip) * k; if (hop > 0) for (const f of F) { f.pos.y += (hop + 0.012) * k; f.pos.z += 0.03 * hop / 0.1 * k; f.rot.multiply(q0.setFromAxisAngle(X, -0.5 * (hop / 0.105) * k)); f.toe *= 1 - k; }
+    } else { // a step to the side, a touch, and back
+      const b = t / BEAT, u = b % 4, far = 0.115, c = -far * Math.cos(Math.PI * (u - 0.15) / 2), bounce = Math.cos(b * Math.PI * 2), sway = Math.sin(Math.PI * (u - 0.15) / 2);
+      if (legs) {
+        this.hip.x += c * k; this.hip.y -= (0.040 + 0.016 * bounce) * k;
+        for (const s of [0, 1]) { const f = F[s], sg = s ? -1 : 1, from = s ? 1 : 3, g = s ? 2 : 0, out = far + 0.105, inn = -far + 0.105 + 0.03; // out on beats 0 and 2, in on 3 and 1
+          const go = ease(clamp(u - g)), back = ease(clamp(u - from)), at = s ? (u < 1 ? out : u < 2 ? mix(out, inn, back) : mix(inn, out, go)) : (u < 3 ? mix(inn, out, go) : mix(out, inn, back)), up = Math.sin(Math.PI * clamp(u - g)) + Math.sin(Math.PI * clamp(u - from)) * 0.8, touch = s ? ss(1.6, 1.95, u) * (1 - ss(2, 2.2, u)) : ss(3.6, 3.95, u) + 1 - ss(0, 0.2, u);
+          f.s = -1; f.y = 0; f.x = mix(f.x, sg * at, k); f.z = mix(f.z, sg * -0.012, k); f.yaw = mix(f.yaw, -sg * 0.20, k); f.pitch = 0.45 * touch * k; f.toe = f.pitch; q0.setFromAxisAngle(Y, f.yaw); this.ankle(f, f.x, 0.042 * up * k, f.z, f.pitch, q0); f.knee.set(sg * 0.22, 0.05, -1); }
+      }
+      lean(0.16 * sway, -0.04 - 0.025 * bounce, -0.10 * sway, 0.7); this.qHip.multiply(q0.setFromAxisAngle(v0.set(0, 0, 1), legs ? 0.10 * sway * k : 0)); nod(0.10 * sway, -0.03 + 0.05 * bounce, 0.09 * sway);
+    }
+  }
+  /** Where the hands go in a gesture, in the space of the chest: into `v0`, `v1` (fingers) and `v2` (thumb side). False when this arm has no part in it. */
+  private hands(e: Emote, t: number, s: number, a: Arm): boolean {
+    const sg = s ? -1 : 1, k = this.em, pole = this.pole3.set(sg * 0.45, -1, 0.35);
+    if (e === 'wave') { if (s) return false; const w = Math.sin(t * 8.5); v0.set(0.300 + 0.062 * w, 0.405 - 0.012 * w * w, -0.150); v1.set(0.05 + 0.42 * w, 1, -0.12); v2.set(-1, 0.05 + 0.42 * w, -0.10); pole.set(0.7, -1, 0.10); a.curl = mix(a.curl, 0.10, k); return true; }
+    if (e === 'cheer') { const w = Math.sin(t * 11.2 + s * 0.5); v0.set(sg * (0.265 + 0.012 * w), 0.520 + 0.045 * w, -0.05); v1.set(sg * 0.10, 1, -0.08); v2.set(-sg, 0.1, -0.15); pole.set(sg * 1, -0.25, -0.35); a.curl = mix(a.curl, 1, k); return true; }
+    if (e === 'bow') { v0.set(sg * 0.082, s ? -0.262 : -0.232, s ? -0.150 : -0.172); v1.set(-sg * 0.86, -0.42, -0.16); v2.set(-sg * 0.35, 0.75, -0.35); pole.set(sg * 0.8, -0.6, 0.5); a.curl = mix(a.curl, 0.16, k); return true; }
+    if (e === 'phone') { if (s) return false; const w = 0.004 * Math.sin(t * 1.3); v0.set(0.095, 0.010 + w, -0.255); v1.set(-0.30, 0.86, -0.42); v2.set(0.94, 0.30, -0.05); pole.set(0.45, -1, 0.10); a.curl = mix(a.curl, 0.52, k); return true; }
+    if (e === 'think') {
+      if (!s) { v0.set(0.088, 0.172, -0.178); v1.set(-0.62, 0.74, 0.10); v2.set(0.62, 0.62, 0.30); pole.set(0.12, -1, -0.25); a.curl = mix(a.curl, 0.62, k); } else { v0.set(-0.035, -0.105, -0.175); v1.set(1, -0.02, 0.04); v2.set(0, 1, -0.15); pole.set(-0.9, -0.8, 0.25); a.curl = mix(a.curl, 0.34, k); }
+      return true;
+    }
+    const b = t / BEAT, high = ss(7.6, 8.4, b % 16) * (1 - ss(15.4, 16, b % 16)), w = Math.sin(Math.PI * b + (s ? Math.PI : 0)), y = Math.sin(Math.PI * (b % 4) / 2);
+    v0.set(sg * mix(0.255, 0.225, high) + (0.02 + 0.07 * high) * y, mix(-0.045 + 0.055 * w, 0.420 + 0.03 * w, high), mix(-0.215 - 0.035 * w, -0.09, high)); v1.set(-sg * mix(0.45, 0.05, high) + 0.25 * high * y, mix(0.55, 1, high), mix(-0.75, -0.1, high)); v2.set(-sg * mix(0.35, 1, high), mix(0.8, 0, high), mix(0.25, -0.15, high)); pole.set(sg * mix(0.9, 1, high), mix(-0.8, -0.6, high), mix(0.7, 0.1, high)); a.curl = mix(a.curl, mix(0.72, 0.30, high), k); return true;
+  }
   /** Ankle for a foot whose sole centre is at x, y, z; heel up turns it round the ball, toes up round the heel. */
   private ankle(f: Foot, x: number, y: number, z: number, pitch: number, turn: THREE.Quaternion) {
     f.rot.copy(turn).multiply(q1.setFromAxisAngle(X, -pitch)); const p = pitch > 0 ? -BALL : HEEL; v1.set(0, ANK, -p).applyAxisAngle(X, -pitch); v1.z += p; f.pos.set(x, y, z).add(v1.applyQuaternion(turn));
@@ -134,6 +181,7 @@ export class Mover {
     this.go = this.fly = this.drop = 0; const breath = Math.sin(T * 1.7) * 0.007, still = bike && sp < 0.7 && t > 0.985 ? 1 : 0; this.stand = to(this.stand, still, still ? 3.5 : 7);
     const corner = clamp(bike ? o.steer * Math.min(1, sp / 4) * 1.4 : o.steer * 0.12, -0.5, 0.5); this.wheel = to(this.wheel, corner, 6);
     const p = this.hip; let yaw = 0, pitch: number, roll = 0, cp: number, cr = 0, cy = 0, hood = 0;
+    if (o.kind === 'bench') { this.sit(dt, o, t); return; }
     if (bike) {
       const inX = H[0] + sg * 0.30, a = k(0, 0.2), over = k(0.40, 0.68), sit = k(0.66, 0.82), arc = Math.sin(Math.PI * k(0.22, 0.72));
       p.set(mix(mix(D[0], inX, a), H[0], over), mix(HIP_Y - 0.015 - 0.03 * arc, Math.max(H[1], 0) , sit), mix(mix(D[2], H[2] - 0.02, a), H[2], over)); if (H[1] > HIP_Y - 0.03) p.y = mix(HIP_Y - 0.015, H[1], sit);
@@ -155,6 +203,18 @@ export class Mover {
       f.knee.set(-sg * 0.10, 0.9, -1); n.knee.set(sg * mix(0.1, 0.16, W), mix(0.2, 0.9, W), -1); this.wheelHands(dt, o, near ? k(0.42, 0.66) : k(0.74, 0.96), near ? k(0.74, 0.96) : k(0.42, 0.66));
     }
     const c = this.wheel * k(0.9, 1), road = sp > 1 ? Math.sin(T * 17) * Math.sin(T * 5.3) * 0.0015 : 0; p.y += road; this.hipTurn(yaw, pitch, roll); this.chestTurn(cy + c * 0.15, cp + breath, cr + c * (bike ? 0.22 : 0.12)); this.headTurn(cy * 0.6 + c * (bike ? 0.8 : 0.9), cp * (bike ? 0.15 : 0.12) - 0.04 - hood, cr * 0.4 - c * 0.12);
+  }
+  /** On a bench: two short steps back to it, then down with the weight forward. Everyone has a way of sitting. */
+  private sit(dt: number, o: NonNullable<Motion['seat']>, t: number) {
+    const D = o.seat.door, H = o.seat.hip, k = (a: number, b: number) => ss(a, b, t), T = this.time, way = this.habit, F = this.feet, front = this.bag ? 0.075 : way === 1 ? 0.03 : 0, lean = this.bag ? 0.10 : way === 1 ? 0.42 : o.seat.lean, down = k(0.42, 0.86), back = k(0.50, 0.94), bow = Math.sin(Math.PI * k(0.36, 0.98)), rest = k(0.90, 1), shiftW = Math.sin(T * 0.23) * 0.01 * rest; void dt;
+    const fz = (o.seat.feet[0][2] + o.seat.feet[1][2]) / 2; this.hip.set(mix(D[0], H[0], k(0, 0.4)) + shiftW, mix(HIP_Y - 0.012, H[1], down), mix(mix(D[2], fz + 0.02, k(0, 0.42)), H[2] - front, back) - 0.05 * bow * (1 - back));
+    for (let s = 0; s < 2; s++) {
+      const f = F[s], sg = s ? -1 : 1, R = o.seat.feet[s], a = s ? k(0.02, 0.22) : k(0.18, 0.40), z0 = D[2] + (s ? 0.012 : -0.010), out = way === 2 ? rest : 0, one = way === 0 && s ? rest : 0; // way 2: ankles crossed in front
+      this.put(f, mix(mix(D[0] + sg * 0.094, R[0], a), H[0] - sg * 0.012, out), 0.045 * Math.sin(Math.PI * a) + 0.03 * Math.sin(Math.PI * out) + (s ? 0 : 0.012 * out), mix(z0, R[2], a) - 0.16 * out + (s ? 0 : 0.03 * out) + 0.085 * one, out ? -0.45 * out : 0.35 * one, -sg * mix(0.12, 0.05, out)); f.knee.set(sg * mix(0.10, 0.06, rest), 0.25, -1);
+    }
+    const breath = Math.sin(T * 1.7) * 0.007, about = Math.sin(T * 0.31 + 1) * Math.sin(T * 0.17) * 0.30 * rest; this.hipTurn(0, -mix(0.20 * bow, lean * 0.7, back), shiftW * 1.5); this.chestTurn(about * 0.12, -mix(0.62 * bow, lean, back) - 0.30 * bow * (1 - back) + breath, 0); this.headTurn(about, 0.10 * bow - lean * 0.12 * rest - 0.03, 0);
+    // hands on the thighs, or folded
+    for (const s of [0, 1]) { const sg = s ? -1 : 1, a = this.arms[s], h = o.seat.hands[s], g = this.grip[s], w = k(0.46, 0.86), lap = way === 0 ? 0 : 1; g.set(mix(h[0], sg * 0.070, lap), h[1] + (way === 1 ? 0.03 : lap ? 0.028 : 0) + (lap && !s ? 0.030 : 0), mix(h[2], way === 1 ? H[2] - 0.40 : H[2] - 0.17, lap)); this.palm(s, v1.set(-sg * mix(0.12, 0.85, lap), -0.16, mix(-1, -0.55, lap)), v0.set(-sg * mix(1, 0.5, lap), lap * 0.35, mix(-0.15, -0.8, lap)), this.gripQ[s]); a.curl = mix(0.25, lap ? 0.30 : 0.20, w); this.hold[s] = w; }
   }
   private put(f: Foot, x: number, y: number, z: number, pitch: number, yaw: number) { f.s = -1; f.x = x; f.y = y; f.z = z; f.toe = 0; f.pitch = pitch; q0.setFromAxisAngle(Y, yaw); this.ankle(f, x, y, z, pitch, q0); if (pitch < 0) { v1.set(0, ANK, -HEEL * 0.5).applyAxisAngle(X, -pitch); f.pos.set(x, y, z).add(v1.applyQuaternion(q0)); } }
   /** Hands on the bar or wheel; `r` and `l` say how far each has got there. */
@@ -179,15 +239,17 @@ export class Mover {
     const bounce = this.sway.to(clamp(this.accel * 0.025 + (m.seat ? m.seat.speed * 0.02 : Math.abs(this.speed) * 0.035), -0.3, 0.42) + Math.cos(this.phase * 12.566) * 0.05 * this.go, dt), lag = this.swing.to(clamp(-this.spin * 0.09, -0.4, 0.4), dt);
     q0.setFromEuler(e0.set(0, Math.atan2(2 * (this.qHead.w * this.qHead.y + this.qHead.x * this.qHead.z), 1 - 2 * (this.qHead.y ** 2 + this.qHead.x ** 2)), 0)); R[J.hairA].slerpQuaternions(this.qHead, q0, 0.45).multiply(q1.setFromEuler(e0.set(bounce * 0.5, lag * 0.5, 0))); R[J.hairB].slerpQuaternions(this.qHead, q0, 0.7).multiply(q1.setFromEuler(e0.set(bounce, lag, 0))); this.link(J.hairA); this.link(J.hairB);
     for (let s = 0 as 0 | 1; s < 2; s = (s + 1) as 0 | 1) {
-      const a = this.arms[s], sg = s ? -1 : 1, clav = side(s, S.clav), A = side(s, S.arm); let w = m.seat ? this.hold[s] : 0;
+      const a = this.arms[s], sg = s ? -1 : 1, clav = side(s, S.clav), A = side(s, S.arm); let w = m.seat ? this.hold[s] : 0, part = 1;
       if (m.seat && w < 1) this.reach(s, 0.12, 0.28, 0.45, 0.3);
       if (!m.seat && this.box > 0.003) { w = this.box; v0.set(sg * 0.198, -0.165, -0.335 + 0.045).applyQuaternion(this.qChest).add(P[J.chest]); this.grip[s].copy(v0); this.palm(s, v1.set(-sg * 0.10, -0.12, -1).applyQuaternion(this.qChest), v2.set(-sg * 0.25, 1, -0.1).applyQuaternion(this.qChest), this.gripQ[s]); a.curl = mix(a.curl, 0.16, w); }
       if (!m.seat && s === 0 && this.pole > 0.003 && this.box < 0.5) { w = this.pole; this.grip[0].set(0.245, -0.155, -0.27).applyQuaternion(this.qChest).add(P[J.chest]); this.palm(0, v1.set(-0.12, -0.35, -0.9).applyQuaternion(this.qChest), v2.set(-0.12, 0.86, -0.50).applyQuaternion(this.qChest), this.gripQ[0]); a.curl = mix(a.curl, 1, w); }
+      const act = this.act, e = this.em; if (act && e > 0.002) { if (this.hands(act, this.since, s, a)) { // from wherever the hand is to the gesture
+        v0.applyQuaternion(this.qChest).add(P[J.chest]); this.palm(s, v1.applyQuaternion(this.qChest), v2.applyQuaternion(this.qChest), q2); if (w > 0.003) { this.grip[s].lerp(v0, e); this.gripQ[s].slerp(q2, e); w = Math.max(w, e); } else { this.grip[s].copy(v0); this.gripQ[s].slerpQuaternions(a.hand, q2, e); w = 1; part = e; } } else this.pole3.set(0, 0, 0); } else this.pole3.set(0, 0, 0);
       // the shoulder follows a raised or reaching arm a little
-      if (w > 0.5) { v0.copy(this.grip[s]).sub(P[J.chest]).normalize(); } else v0.copy(a.u); q0.copy(this.qChest).invert(); v0.applyQuaternion(q0); const fwd = clamp(-v0.z, -0.4, 1), rise = clamp(v0.y + 0.55, 0, 1);
+      if (w > 0.5) { v0.copy(this.grip[s]).sub(P[J.chest]).normalize(); if (part < 1) v0.lerp(a.u, 1 - part); } else v0.copy(a.u); q0.copy(this.qChest).invert(); v0.applyQuaternion(q0); const fwd = clamp(-v0.z, -0.4, 1), rise = clamp(v0.y + 0.55, 0, 1);
       R[clav].copy(this.qChest).multiply(q1.setFromEuler(e0.set(0, sg * fwd * 0.20, sg * (rise * 0.22 - 0.03)))); this.link(clav); this.link(A);
       if (w > 0.003) { // elbow by the two-bone rule, down and out
-        const U = v0.copy(this.grip[s]).sub(P[A]), d = clamp(U.length(), 0.12, A1 + A2 - 0.002), pole = v1.set(sg * (m.seat ? 0.55 : 0.42), -1, m.seat ? 0.25 : 0.55).applyQuaternion(this.qChest); U.normalize(); pole.addScaledVector(U, -pole.dot(U)).normalize();
+        const U = v0.copy(this.grip[s]).sub(P[A]); if (part < 1) U.lerp(v1.copy(a.u).multiplyScalar(A1).addScaledVector(a.w, A2), 1 - part); const d = clamp(U.length(), 0.12, A1 + A2 - 0.002), pole = v1.set(sg * (m.seat ? 0.55 : 0.42), -1, m.seat ? 0.25 : 0.55).lerp(this.pole3, this.pole3.lengthSq() > 0 ? e : 0).applyQuaternion(this.qChest); if (part < 1) pole.normalize().lerp(a.u, 1 - part); U.normalize(); pole.addScaledVector(U, -pole.dot(U)).normalize();
         const c = clamp((A1 * A1 + d * d - A2 * A2) / (2 * A1 * d), -1, 1), sn = Math.sqrt(1 - c * c), u = v2.copy(U).multiplyScalar(c).addScaledVector(pole, sn), wv = v3.copy(U).multiplyScalar(d).addScaledVector(u, -A1).normalize(), f = v4.copy(wv).addScaledVector(u, -wv.dot(u)); if (f.lengthSq() < 1e-6) f.copy(pole).negate(); f.normalize();
         if (w > 0.999) { a.u.copy(u); a.f.copy(f); a.w.copy(wv); a.hand.copy(this.gripQ[s]); } else { a.u.lerp(u, w).normalize(); a.f.lerp(f, w).normalize(); a.w.lerp(wv, w).normalize(); a.hand.slerp(this.gripQ[s], w); }
       }

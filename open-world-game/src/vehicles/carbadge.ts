@@ -12,6 +12,11 @@ const PEN: [string, number][] = [
 export const BULL = 'M20,66C22,59 26,53 31,50C30,45 27,43 23,43C29,39 36,42 39,48C45,39 54,37 62,42C70,44 76,43 80,47C86,44 88,38 83,33C92,37 93,48 85,52C84,59 82,63 86,69L90,82L84,83C80,74 76,71 72,67C70,73 73,79 68,89L62,88C65,78 62,71 60,65C54,70 49,70 44,68C42,75 36,79 31,83L26,79C32,74 34,70 35,66C31,68 27,71 23,70Z';
 const SHIELD = 'M7,11Q50,-3 93,11L90,68Q82,99 50,117Q18,99 10,68Z';
 
+/** A Vietnamese plate, one line, black on white. */
+export function plate(g: CanvasRenderingContext2D, w: number, h: number, s: string) {
+  g.fillStyle = '#c4c7ca'; g.beginPath(); g.roundRect(0, 0, w, h, h * .09); g.fill(); g.fillStyle = '#f6f6f2'; g.beginPath(); g.roundRect(h * .03, h * .03, w - h * .06, h * .94, h * .07); g.fill(); g.strokeStyle = '#111214'; g.lineWidth = h * .03; g.beginPath(); g.roundRect(h * .07, h * .07, w - h * .14, h * .86, h * .06); g.stroke();
+  g.fillStyle = '#101113'; g.font = `700 ${h * .74}px "Arial Narrow", Arial, sans-serif`; const m = g.measureText(s).width; g.translate(w / 2, h * .53); g.scale((w * .88) / m, 1); g.fillText(s, 0, 0);
+}
 export function lettering(g: CanvasRenderingContext2D, size: number, pale = false) {
   const cell = (c: Cell, fn: (w: number, h: number) => void) => { g.save(); g.translate(c[0] * size, c[1] * size); fn((c[2] - c[0]) * size, (c[3] - c[1]) * size); g.restore(); };
   const gold = (h: number) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#fff0b4'); q.addColorStop(.45, '#e0b245'); q.addColorStop(1, '#b07c1c'); return q; };
@@ -25,10 +30,7 @@ export function lettering(g: CanvasRenderingContext2D, size: number, pale = fals
     const len = PEN.reduce((n, p) => n + p[1], 0) + 4, k = Math.min(w / (len + 10), h / 31); const go = (dx: number, dy: number, wd: number, c: string | CanvasGradient) => { g.save(); g.translate((w - len * k) / 2 + dx, h * .69 + dy); g.transform(k, 0, -.22 * k, k, 0, 0); g.strokeStyle = c; g.lineWidth = wd; for (const [d, adv] of PEN) { g.stroke(new Path2D(d)); g.translate(adv, 0); } g.restore(); };
     const q = g.createLinearGradient(0, -20, 0, 8); for (const [t, c] of pale ? [[0, '#3a3d42'], [.5, '#0c0d0f'], [1, '#24262a']] as const : [[0, '#ffffff'], [.5, '#c9ced4'], [1, '#eef1f4']] as const) q.addColorStop(t, c); if (!pale) go(size * .0012, size * .002, 3.3, 'rgba(10,10,12,.9)'); go(0, 0, pale ? 2.9 : 2.1, q);
   });
-  cell(CELLS.plate, (w, h) => {
-    g.fillStyle = '#c4c7ca'; g.beginPath(); g.roundRect(0, 0, w, h, h * .09); g.fill(); g.fillStyle = '#f6f6f2'; g.beginPath(); g.roundRect(h * .03, h * .03, w - h * .06, h * .94, h * .07); g.fill(); g.strokeStyle = '#111214'; g.lineWidth = h * .03; g.beginPath(); g.roundRect(h * .07, h * .07, w - h * .14, h * .86, h * .06); g.stroke();
-    g.fillStyle = '#101113'; g.font = `700 ${h * .74}px "Arial Narrow", Arial, sans-serif`; const s = '51A-610.04', m = g.measureText(s).width; g.translate(w / 2, h * .53); g.scale((w * .88) / m, 1); g.fillText(s, 0, 0);
-  });
+  cell(CELLS.plate, (w, h) => plate(g, w, h, '00A-610.04'));
   cell(CELLS.model, (w, h) => { g.font = `italic 700 ${h * .82}px Arial, sans-serif`; g.translate(w / 2, h * .52); g.transform((w * .94) / g.measureText('LP 610-4').width, 0, 0, 1, 0, 0); if (!pale) { g.fillStyle = 'rgba(8,8,10,.8)'; g.fillText('LP 610-4', 2, 2); } g.fillStyle = pale ? '#141518' : '#e4e7ea'; g.fillText('LP 610-4', 0, 0); });
   cell(CELLS.screen, (w, h) => { // the instruments: a big rev counter between two panels
     g.fillStyle = '#05080c'; g.fillRect(0, 0, w, h); const x = w / 2, y = h * .56, r = h * .40; g.lineWidth = r * .10; g.strokeStyle = '#25303a'; g.beginPath(); g.arc(x, y, r, 2.4, 7.0); g.stroke(); g.strokeStyle = '#d6252b'; g.beginPath(); g.arc(x, y, r, 6.5, 7.0); g.stroke(); g.strokeStyle = '#eef4f8';

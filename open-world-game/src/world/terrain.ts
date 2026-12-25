@@ -22,7 +22,6 @@ function axis(a: number, b: number, step: number, reach: number, lowEnd = -reach
 }
 
 export class Terrain {
-  mesh!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
   private grid!: Float32Array; private gw = 0; private gh = 0; private step: number;
   private low: boolean;
   constructor(low: boolean) { this.low = low; this.step = low ? 1 : 0.5; }
@@ -40,7 +39,8 @@ export class Terrain {
     for (let j = 0; j < this.gh; j++) for (let i = 0; i < this.gw; i++) this.grid[j * this.gw + i] = heightAt(PLAY.x0 + i / 2, PLAY.z0 + j / 2);
   }
 
-  build(ctx: Ctx, s: Shared): THREE.Mesh {
+  /** Squares that share one set of vertices, so most of the land can be left out of a picture. */
+  build(ctx: Ctx, s: Shared): THREE.Group {
     const m0 = this.low ? 3 : 1.6, X = axis(PLAY.x0, PLAY.x1, this.step, REACH, PLAY.x0 - REACH, -90, 90, m0), Z = axis(PLAY.z0, PLAY.z1, this.step, REACH, -300, -196, 0, m0), w = X.length, h = Z.length;
     const pos = new Float32Array(w * h * 3), nor = new Float32Array(w * h * 3), pond = new Float32Array(w * h);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
@@ -53,14 +53,18 @@ export class Terrain {
       const dx = (pos[(j * w + b) * 3 + 1] - pos[(j * w + a) * 3 + 1]) / (X[b] - X[a]), dz = (pos[(d * w + i) * 3 + 1] - pos[(c * w + i) * 3 + 1]) / (Z[d] - Z[c]), l = Math.hypot(dx, 1, dz);
       nor[k * 3] = -dx / l; nor[k * 3 + 1] = 1 / l; nor[k * 3 + 2] = -dz / l;
     }
-    const idx = new Uint32Array((w - 1) * (h - 1) * 6); let q = 0;
-    for (let j = 0; j + 1 < h; j++) for (let i = 0; i + 1 < w; i++) { const a = j * w + i, b = a + 1, c = a + w, d = c + 1; idx[q++] = a; idx[q++] = c; idx[q++] = b; idx[q++] = b; idx[q++] = c; idx[q++] = d; }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aPond', new THREE.BufferAttribute(pond, 1));
-    g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere();
-    this.mesh = new THREE.Mesh(g, this.material(ctx, s));
-    this.mesh.receiveShadow = true; this.mesh.name = 'terrain'; this.mesh.matrixAutoUpdate = false;
-    return this.mesh;
+    const at = { position: new THREE.BufferAttribute(pos, 3), normal: new THREE.BufferAttribute(nor, 3), aPond: new THREE.BufferAttribute(pond, 1) }, mat = this.material(ctx, s), out = new THREE.Group(); out.name = 'land';
+    const cuts = (A: number[]) => { const o = [0]; A.forEach((v, i) => { if (i === A.length - 1 || v - A[o[o.length - 1]] > 64) o.push(i); }); return o; }, CX = cuts(X), CZ = cuts(Z);
+    const piece = (i0: number, i1: number, j0: number, j1: number, st: number, name: string) => {
+      const I = [], J = []; for (let i = i0; i < i1; i += st) I.push(i); I.push(i1); for (let j = j0; j < j1; j += st) J.push(j); J.push(j1);
+      const idx = new Uint32Array((I.length - 1) * (J.length - 1) * 6), box = new THREE.Box3(), v = new THREE.Vector3(); let q = 0;
+      for (const j of J) for (const i of I) box.expandByPoint(v.fromArray(pos, (j * w + i) * 3));
+      for (let j = 0; j + 1 < J.length; j++) for (let i = 0; i + 1 < I.length; i++) { const a = J[j] * w + I[i], b = J[j] * w + I[i + 1], c = J[j + 1] * w + I[i], d = J[j + 1] * w + I[i + 1]; idx[q++] = a; idx[q++] = c; idx[q++] = b; idx[q++] = b; idx[q++] = c; idx[q++] = d; }
+      const g = new THREE.BufferGeometry(); for (const k in at) g.setAttribute(k, at[k as keyof typeof at]); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.boundingBox = box; g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+      const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.name = 'terrain'; m.matrixAutoUpdate = false; m.userData.lod = name; out.add(m);
+    };
+    for (let j = 0; j + 1 < CZ.length; j++) { const garden = Z[CZ[j + 1]] > -24; for (let i = 0; i + 1 < CX.length; i++) { piece(CX[i], CX[i + 1], CZ[j], CZ[j + 1], 1, garden ? 'fine' : ''); if (garden) piece(CX[i], CX[i + 1], CZ[j], CZ[j + 1], 4, 'coarse'); } }
+    return out;
   }
 
   private material(ctx: Ctx, s: Shared) {

@@ -14,7 +14,7 @@ import type { Rect, TreeDef } from './layout.ts';
 import type { Collider } from './collide.ts';
 import { rng } from './noise.ts';
 import { GARDEN } from './config.ts';
-import type { VehicleId } from '../vehicles/types.ts';
+import type { Size } from '../vehicles/garage.ts';
 
 export const SEA_Y = -1.9;
 /** Height of pavements and squares above the road. */
@@ -100,10 +100,10 @@ export const SHOWROOM = {
   /** Clear opening in the east wall, between its two gateposts. */ gate: 5.6, gateX: 59.6,
   /** Where to stand to talk to the dealer, and to use the garage; both are reached inside `r` metres. */
   dealer: { ...at(-0.25, -6.5), r: 1.9 }, garage: { ...at(-3.3, -4), r: 2.6 },
-  /** Round platforms the vehicles stand on: middle, way the nose points, radius and height. */
-  display: { vario160: { ...at(3.5, -1.8), yaw: -2.62, r: 1.15, y: 0.14 }, huracan: { ...at(2.85, -5.75), yaw: -2.09, r: 2.5, y: 0.14 } } as Record<VehicleId, Stand & { r: number; y: number }>,
-  /** Camera places that show each of them well from the aisle: eye and target. */
-  views: { vario160: { eye: [49.3, 1.35, -112.9], at: [50.2, 0.75, -115.4] }, huracan: { eye: [50.5, 1.55, -111.3], at: [46.25, 0.72, -114.75] } } as Record<VehicleId, { eye: [number, number, number]; at: [number, number, number] }>,
+  /** Two round platforms, one for two wheels and one for four; whatever is picked in the shop is put on its own. Middle, way the nose points, radius and height. */
+  display: { small: { ...at(3.5, -1.8), yaw: -2.62, r: 1.15, y: 0.14 }, large: { ...at(2.7, -5.75), yaw: -2.09, r: 2.6, y: 0.14 } } as Record<Size, Stand & { r: number; y: number }>,
+  /** Where the camera stands in the aisle to show each platform. */
+  views: { small: [49.3, 1.35, -112.9], large: [50.5, 1.55, -111.3] } as Record<Size, [number, number, number]>,
   /** Behind the desk, for whoever sells. */ seller: { ...at(-0.2, -8.42), yaw: -Math.PI / 2 } as Stand,
   /** On the forecourt, nose to the gate. */ spawn: { x: 56, z: -111.9, yaw: -Math.PI / 2 } as Stand,
 };

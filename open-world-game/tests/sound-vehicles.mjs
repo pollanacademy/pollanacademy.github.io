@@ -23,24 +23,50 @@ function wav(file, [L, R]) { const n = L.length, b = Buffer.alloc(44 + n * 4), q
 function passBy([L, R], speed, dt, near = 5, when = 0.5) { const n = L.length, x = [0]; for (const v of speed) x.push(x.at(-1) + v * dt); const mid = x[Math.floor(speed.length * when)], at = i => { const t = i / SR / dt, j = Math.min(x.length - 2, t | 0); return x[j] + (x[j + 1] - x[j]) * Math.min(1, t - j) - mid; }, o = [new Float32Array(n), new Float32Array(n)];
   for (let i = 0; i < n; i++) { const s = at(i), d = Math.hypot(s, near), j = i - d / 343 * SR, k = Math.floor(j), u = j - k; if (k < 0 || k + 1 >= n) continue; const y = ((L[k] + R[k]) * (1 - u) + (L[k + 1] + R[k + 1]) * u) * 0.5 * (near + 3) / (d + 3), p = s / d * 0.7; o[0][i] = y * Math.sqrt((1 - p) / 2) * 1.41; o[1][i] = y * Math.sqrt((1 + p) / 2) * 1.41; } return o; }
 
-export async function vehicles(p, base, out) {
+/** The clicks of a hub are high; how often they come shows in the outline of the wave. */
+const ticks = x => { const y = biquad(x, [0.8, -1.6, 0.8], [-1.56, 0.64]); let e = 0; return y.map(v => e += 0.08 * (Math.abs(v) - e)); };
+async function voices(p, hear, save, out) {
+  // every voice, and an id nobody has heard of: standing, half way, at the limiter, then off
+  const ids = [...await p.evaluate(() => VOICED), 'nobody-knows-this'].filter(id => !process.env.ONLY || process.env.ONLY.split(',').includes(id)), hush = { bicycle: [-42, -26] };
+  for (const id of ids) {
+    const V = await p.evaluate(id => { const v = voiceOf(id), m = MOTORS[v.motor], a = new GameAudio(); a.attach(new OfflineAudioContext(2, 48000, 48000)); a.setVehicle(id); a.flush(); return { motor: v.motor, car: v.starter === 'car', idle: m.idle, limit: m.limit, fires: m.fire.length, built: !!a.ride.rig, horn: v.horn }; }, id), pedal = V.motor === 'ratchet';
+    // engines hunt a little at idle, so twice the error is allowed there; the ten repeats bank by bank, the rest with every firing
+    const step = V.motor === 'huracan' ? 144 : 720 / V.fires, steps = [0, 0.45, 1], real = steps.map((u, i) => pedal ? [2, 5, 8][i] * 18 / 2.1 : (V.idle + u * (V.limit - V.idle)) / 60 * 360 / step);
+    const r = await hear(id, 6.6, `t => { const i = t < 2 ? 0 : t < 4 ? 1 : 2; return t < 6 ? ${pedal ? '{ speed: [2, 5, 8][i] }' : '{ gear: 1, rpm: [0, 0.45, 1][i], load: [0, 0.4, 1][i] }'} : (last.au.setVehicle(null), null); }`);
+    const x = pedal ? ticks(r[0]) : r[0], got = real.map((f, i) => repeat(x, (0.55 + 2 * i) * SR, f)), off = Math.max(...got.map((g, i) => Math.abs(g / real[i] - 1) / (i ? 1 : 2))), loud = steps.map((_, i) => lufs(r, 0.6 + 2 * i, 1.9 + 2 * i)), run = corner(r[0], 4.5, 5.9);
+    const w = hush[id] ? [hush[id], hush[id]] : V.car ? [[-36, -23], [-23.5, -13.5]] : [[-33, -27], [-22.5, -17]], fits = loud[0] > w[0][0] && loud[0] < w[0][1] && loud[2] > w[1][0] && loud[2] < w[1][1];
+    const clean = corner(r[0], 5.95, 6.6) < run * 1.2 && corner(r[0], 0, 0.5) < run * 1.2 && peak(r, 6.5, 6.6) < peak(r, 4.5, 5.9) * 0.04; // what is left is the echo
+    const h = await hear(id, 1.5, 't => ({ horn: t > 0.6 && t < 0.9 })');
+    say(V.built && off < 0.01 && fits && clean && peak(r) < 0.9 && peak(h) > 0.08 && peak(h) < 0.9, id.padEnd(12), `${V.motor.padEnd(12)} rate ${got.map((g, i) => `${g.toFixed(1)}/${real[i].toFixed(1)}`).join(' ')} Hz, ${loud.map(l => l.toFixed(1)).join(' ')} LUFS, peak ${peak(r).toFixed(2)}, horn ${peak(h).toFixed(2)}, 2-5 kHz ${share(r[0], 4.55 * SR, 2000, 5000).toFixed(0)} dB${off < 0.01 ? '' : ' RATE'}${fits ? '' : ' LEVEL'}${clean ? '' : ` CLICK: corner ${corner(r[0], 0, 0.5).toFixed(4)} on, ${run.toFixed(4)} running, ${corner(r[0], 5.95, 6.6).toFixed(4)} off, left ${(peak(r, 6.5, 6.6) / peak(r, 4.5, 5.9)).toFixed(3)}`}`);
+    const by = await hear(null, 2.4, `(t, dt, a) => { a.traffic([{ id: '${id}', key: 1, dx: 3, dz: 3, v: ${pedal ? 4 : 7}, load: ${pedal ? 0 : 0.4} }]); if (t > 2 && !last.keep.h) { last.keep.h = 1; a.honk('${id}', 3, 3); } }`), pass = lufs(by, 1.2, 2);
+    say(pass > (pedal ? -48 : -40) && pass < loud[1] - 1 && peak(by) < 0.5 && peak(by, 2, 2.4) > peak(by, 1.2, 1.95), id.padEnd(12), `ridden by somebody else 4 m away ${pass.toFixed(1)} LUFS, then the horn, peak ${peak(by, 2, 2.4).toFixed(2)}`);
+    if (out && !['vario160', 'huracan', 'nobody-knows-this'].includes(id)) save('voice-' + id, await hear(id, 14, `(t, dt, a, s) => { const spec = (VEHICLES['${id}'] ?? VEHICLES.${V.car ? 'huracan' : 'vario160'}).drive, d = s.d ??= new Drive(${pedal ? '{ ...spec, top: 8, accel: 1.4 }' : 'spec'}, { resolve() {} }, () => 0), once = (k, at, f) => { if (t >= at && !s[k]) { s[k] = 1; f(); } }; once('a', 0.1, () => a.play('engineStart')); once('b', 13, () => { a.setVehicle(null); a.play('engineStop'); });
+      const g = t < 2 ? 0 : t < 8 ? 1 : t < 10 ? 0 : t < 10.5 ? 0.6 : -1; d.wantGas = Math.max(0, g); d.step(dt, { gas: g < 0 && d.v < 0.4 ? 0 : g, steer: 0, hand: false }); return { rpm: d.rpm, load: d.load, speed: d.v, slip: d.slip, braking: d.braking, reverse: d.reversing, horn: t > 9 && t < 9.4 }; }`));
+  }
+}
+
+/** part: 'vehicles' is the mixing in depth with two of them and the traffic, 'voices' goes through every vehicle there is. */
+export async function vehicles(p, base, out, part = 'vehicles') {
   p.on('pageerror', e => say(false, 'page error', e.message));
   await p.route('**/__blank', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body>' })); await p.goto(new URL('/__blank', base).href);
   const slices = await p.evaluate(async () => {
-    const { GameAudio } = await import('/src/audio/index.ts'), { Drive } = await import('/src/vehicles/drive.ts'), { VEHICLES } = await import('/src/vehicles/garage.ts');
-    Object.assign(window, { Drive, VEHICLES }); let ready; // worked out once, shared by every render
+    const { GameAudio } = await import('/src/audio/index.ts'), { Drive } = await import('/src/vehicles/drive.ts'), { VEHICLES } = await import('/src/vehicles/garage.ts'), { MOTORS, motorLoop } = await import('/src/audio/motor.ts'), { voiceOf, VOICED } = await import('/src/audio/voices.ts');
+    Object.assign(window, { Drive, VEHICLES, MOTORS, voiceOf, VOICED, GameAudio }); let ready; const loops = {}; // // worked out once, shared by every render
     window.hear = async o => { // f(t, dt, audio, store) is called 60 times a second and returns what the vehicle does
-      const sr = 48000, ac = new OfflineAudioContext(2, o.dur * sr, sr), au = new GameAudio(); au.jobs = []; au.pcm = new Map(ready); au.attach(ac); au.setVolume(0.8, 0); if (!o.town) { au.kit.amb.disconnect(); au.birds = undefined; }
+      const sr = 48000, ac = new OfflineAudioContext(2, o.dur * sr, sr), au = new GameAudio(); au.jobs = []; au.pcm = new Map(ready); au.made = new Set(ready.keys()); au.attach(ac);
+      au.want = (id, most) => { const mo = voiceOf(id).motor; MOTORS[mo].bands.forEach((_, i) => { const k = mo + i; if (i >= most || au.made.has(k)) return; au.made.add(k); if (!loops[k]) { const g = motorLoop(MOTORS[mo], i, 31 + i); let r; while (!(r = g.next()).done); loops[k] = r.value; } au.pcm.set(k, loops[k]); au.ready(k); }); }; au.setVolume(0.8, 0); if (!o.town) { au.kit.amb.disconnect(); au.birds = undefined; }
       const f = (0, eval)(`(${o.f})`), keep = {}, still = { running: false, cutting: false, load: 0, speed: 0, blocked: false }; let err; au.setPosition(0, -100); window.last = { au, keep };
       for (let i = 0; i < o.dur * 60 - 1; i++) ac.suspend(i / 60).then(() => { try { if (!i && o.kind) au.setVehicle(o.kind); const s = f(i / 60, 1 / 60, au, keep); if (s) au.vehicle({ rpm: 0, load: 0, speed: 0, slip: 0, braking: false, reverse: false, horn: false, surface: 'stone', ...s }); au.update(1 / 60, still); } catch (e) { err ??= e; } ac.resume(); });
       const b = await ac.startRendering(); if (err) throw err; let s = ''; const u = new Uint8Array(Float32Array.from([...b.getChannelData(0), ...b.getChannelData(1)]).buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s);
     };
-    const a = new GameAudio(); let max = 0, sum = 0, n = 0; while (a.jobs.length) { const j = a.jobs[0], t = performance.now(), d = j.run(), e = performance.now() - t; if (/^(vario|hura|grit|sque|pop)/.test(j.k)) { max = Math.max(max, e); sum += e; n++; } if (d) a.jobs.shift(); } ready = a.pcm;
-    return { max, sum, n };
+    const a = new GameAudio(), before = a.jobs.map(j => j.k); a.setVehicle('huracan'); const added = a.jobs.map(j => j.k).filter(k => !before.includes(k)); let max = 0, sum = 0, n = 0; while (a.jobs.length) { const j = a.jobs[0], t = performance.now(), d = j.run(), e = performance.now() - t; if (added.includes(j.k)) { max = Math.max(max, e); sum += e; n++; } if (d) a.jobs.shift(); } ready = new Map([...a.pcm].filter(([k]) => !k.startsWith('huracan')));
+    return { max, sum, n, early: before.filter(k => /^(single|under|vario|sport|hura|flat|four|dies|six|ratch|grit|sque|pop)/.test(k)).length };
   });
-  console.log(`     preparation: ${slices.n} slices, ${slices.sum.toFixed(0)} ms in all, longest ${slices.max.toFixed(1)} ms`);
+  say(slices.early === 0, `no vehicle sound is prepared at the start; the car then takes ${slices.n} slices, ${slices.sum.toFixed(0)} ms in all, longest ${slices.max.toFixed(1)} ms`);
   const hear = async (kind, dur, f, town = false) => { const b = Buffer.from(await p.evaluate(o => window.hear(o), { kind, dur, f: String(f), town }), 'base64'), a = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), n = a.length / 2; return [a.slice(0, n), a.slice(n)]; };
   const save = (name, r) => { if (out) { mkdirSync(out, { recursive: true }); wav(join(out, name + '.wav'), r); } };
+
+  if (part === 'voices') return voices(p, hear, save, out);
 
   const air = await hear(null, 5, () => null, true), town = lufs(air, 2.3, 5); say(air[0].every(Number.isFinite) && town > -60, `town air alone ${town.toFixed(1)} LUFS`);
   const none = await hear(null, 1, () => null); say(peak(none) === 0 && await p.evaluate(() => !last.au.ride.rig), 'nobody rides: silent, and no vehicle nodes exist');

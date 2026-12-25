@@ -8,7 +8,7 @@ import { foliageDepthMaterial, foliageMaterial, foliageUniforms } from './foliag
 import { makeHills } from './hills.ts';
 import { Post } from './post.ts';
 import { Sky } from './sky.ts';
-import { Sun } from './sun.ts';
+import { PASSES, Sun } from './sun.ts';
 import { Trees } from './trees.ts';
 
 export { BUSH_COLLIDERS } from './bushes.ts';
@@ -124,6 +124,7 @@ export class Environment implements EnvironmentModule {
     this.trees.update(this.eye);
     this.sky.update(this.time);
     this.sun.update(dt, camera);
+    for (const f of PASSES) f('main');
     this.post.exposure = this.exposure;
     this.post.render(scene, camera, dt);
   }

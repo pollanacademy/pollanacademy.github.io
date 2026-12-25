@@ -73,7 +73,7 @@ export class Cage {
         const seen = new Set([i]), todo = [i]; while (todo.length) { const g = todo.pop()!; for (const o of VF[a]) if (!seen.has(o)) { const sh = m.f[g].find(x => x !== a && m.f[o].includes(x)); if (sh !== undefined && !((m.hard.get(key(a, sh)) ?? 0) > 0)) { seen.add(o); todo.push(o); } } }
         const n: V3 = [0, 0, 0]; for (const o of seen) for (let c = 0; c < 3; c++) n[c] += fn[o][c]; if (Math.abs(m.p[a][0]) < 1e-6) n[0] = 0; return { p: m.p[a], n: unit(n) };
       });
-      out.push({ v: [v[0], v[1], v[2]], e: [0, 0, 0], tag: m.tag[i] }, { v: [v[0], v[2], v[3]], e: [0, 0, 0], tag: m.tag[i] });
+      out.push({ v: [v[0], v[1], v[2]], e: [0, 0, 0], tag: m.tag[i], of: i * 2 }, { v: [v[0], v[2], v[3]], e: [0, 0, 0], tag: m.tag[i], of: i * 2 + 1 });
     });
     return new Skin(out);
   }
@@ -81,7 +81,7 @@ export class Cage {
 
 interface Vtx { p: V3; n: V3 }
 /** A flat convex bit of skin. `e[i]` names the outline that edge i lies on. */
-interface Piece { v: Vtx[]; e: (string | 0)[]; tag: string }
+interface Piece { v: Vtx[]; e: (string | 0)[]; tag: string; /** which flat bit of the uncut skin it came from */ of: number }
 export interface Put { side?: 'both' | 'r' | 'l'; /** move every point, for recessed and raised parts */ to?: (p: V3, n: V3) => V3; flip?: boolean; /** also draw the back */ two?: boolean }
 type Name = string | string[];
 const has = (n: Name, t: string) => (typeof n === 'string' ? n === t : n.includes(t));
@@ -91,9 +91,11 @@ export const sink = (d: number) => (p: V3, n: V3): V3 => [p[0] - n[0] * d, p[1] 
 /** The +x half of a body as loose triangles that know which part they belong to. */
 export class Skin {
   t: Piece[]; constructor(t: Piece[]) { this.t = t; }
+  /** leave out points of an outline that stand less than this off the line, for the light version */
+  coarse = 0;
   /** Everything of `from` inside the outline becomes part `name`. `z` limits it to a stretch of the car. */
   cut(name: string, view: View, poly: P2[], from: Name, z: P2 = [-9, 9]) {
-    if (THREE.ShapeUtils.area(poly.map(q => new THREE.Vector2(...q))) < 0) poly = [...poly].reverse();
+    if (this.coarse) poly = thin(poly, this.coarse); if (THREE.ShapeUtils.area(poly.map(q => new THREE.Vector2(...q))) < 0) poly = [...poly].reverse();
     return this.carve(name, view, convex(poly), from, z);
   }
   /** A narrow gap along a line. */
@@ -122,6 +124,26 @@ export class Skin {
       this.t = next;
     }
     return this;
+  }
+  /** Join flat neighbours of the same part again: cutting along straight lines leaves many more bits than are needed. */
+  merge() {
+    const by = new Map<string, Piece[]>(); for (const t of this.t) { const q = `${t.of} ${t.tag}`, l = by.get(q); if (l) l.push(t); else by.set(q, [t]); }
+    const same = (a: Vtx, b: Vtx) => Math.hypot(...sub(a.p, b.p)) < 2e-6, out: Piece[] = [];
+    for (const L of by.values()) {
+      const g = L[0].v, n0 = cross(sub(g[1].p, g[0].p), sub(g[2].p, g[0].p)), turn = (a: Vtx, b: Vtx, c: Vtx) => { const u = unit(sub(b.p, a.p)), w = unit(sub(c.p, b.p)), x = cross(u, w), l = Math.hypot(...n0) || 1; return (x[0] * n0[0] + x[1] * n0[1] + x[2] * n0[2]) / l; };
+      const join = (A: Piece, B: Piece): Piece | null => {
+        const n = A.v.length, m = B.v.length;
+        for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) if (same(A.v[i], B.v[(j + 1) % m]) && same(A.v[(i + 1) % n], B.v[j])) {
+          const v: Vtx[] = [], e: Piece['e'] = []; for (let k = 1; k <= n; k++) { const q = (i + k) % n; if (k === n) break; v.push(A.v[q]); e.push(A.e[q]); } for (let k = 1; k < m; k++) { const q = (j + k) % m; v.push(B.v[q]); e.push(B.e[q]); }
+          for (let k = v.length - 1; k >= 0 && v.length > 3; k--) { const p = (k + v.length - 1) % v.length, t = turn(v[p], v[k], v[(k + 1) % v.length]); if (t < -1e-5) return null; if (Math.abs(t) <= 1e-5 && e[p] === e[k]) { v.splice(k, 1); e.splice(k, 1); } }
+          return { v, e, tag: A.tag, of: A.of };
+        }
+        return null;
+      };
+      find: for (;;) { for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const q = join(L[i], L[j]); if (q) { L[i] = q; L.splice(j, 1); continue find; } } break; }
+      out.push(...L);
+    }
+    this.t = out; return this;
   }
   /** Where one bit of skin ends halfway along the edge of another, give that edge a point there too, so no light shows through. */
   weld() {
@@ -194,8 +216,8 @@ export class Skin {
 function split(t: Piece, d: (p: V3) => number, mark: string | 0): [Piece | null, Piece | null] {
   const n = t.v.length, D = t.v.map(v => { const x = d(v.p); return Math.abs(x) < 1e-6 ? 0 : x; });
   if (D.every(x => x <= 0)) return [null, t];
-  if (D.every(x => x >= 0)) return [{ v: t.v, tag: t.tag, e: t.e.map((e, i) => (mark && D[i] === 0 && D[(i + 1) % n] === 0 ? mark : e)) }, null];
-  const A: Piece = { v: [], e: [], tag: t.tag }, B: Piece = { v: [], e: [], tag: t.tag };
+  if (D.every(x => x >= 0)) return [{ v: t.v, tag: t.tag, of: t.of, e: t.e.map((e, i) => (mark && D[i] === 0 && D[(i + 1) % n] === 0 ? mark : e)) }, null];
+  const A: Piece = { v: [], e: [], tag: t.tag, of: t.of }, B: Piece = { v: [], e: [], tag: t.tag, of: t.of };
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n, a = t.v[i], b = t.v[j], x = D[i], y = D[j];
     if (x >= 0) { A.v.push(a); A.e.push(x === 0 && y <= 0 ? mark || (y === 0 ? t.e[i] : 0) : t.e[i]); }
@@ -205,6 +227,12 @@ function split(t: Piece, d: (p: V3) => number, mark: string | 0): [Piece | null,
   return [A.v.length > 2 ? A : null, B.v.length > 2 ? B : null];
 }
 
+/** A closed outline with the points that hardly matter left out. */
+function thin(poly: P2[], tol: number): P2[] {
+  const off = (p: P2, a: P2, b: P2) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y); return l < 1e-9 ? Math.hypot(p[0] - a[0], p[1] - a[1]) : Math.abs(x * (p[1] - a[1]) - y * (p[0] - a[0])) / l; };
+  const go = (L: P2[]): P2[] => { let m = 0, d = 0; for (let i = 1; i < L.length - 1; i++) { const q = off(L[i], L[0], L[L.length - 1]); if (q > d) { d = q; m = i; } } return d <= tol ? [L[0], L[L.length - 1]] : [...go(L.slice(0, m + 1)).slice(0, -1), ...go(L.slice(m))]; };
+  let far = 0; poly.forEach((p, i) => { if (Math.hypot(p[0] - poly[0][0], p[1] - poly[0][1]) > Math.hypot(poly[far][0] - poly[0][0], poly[far][1] - poly[0][1])) far = i; }); const out = [...go(poly.slice(0, far + 1)).slice(0, -1), ...go([...poly.slice(far), poly[0]]).slice(0, -1)]; return out.length > 2 ? out : poly;
+}
 interface Part { p: P2[]; /** edge i is part of the outline */ o: boolean[] }
 /** Cut an outline into convex bits, as few as is easy. */
 function convex(poly: P2[]): Part[] {

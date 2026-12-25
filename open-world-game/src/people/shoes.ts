@@ -44,6 +44,20 @@ export function shoes(s: Shape, look: Look, d: number): Pack {
     }
     return out;
   }
+  if (look.shoes === 'boots') { // ankle boots of plain leather, elastic at the sides, a loop at the back
+    const f: Field = (wx, y, wz) => {
+      const [x, z] = local(wx, wz), yy = y - spring(z) * 0.9; let q = ell(x, yy, z, 0, 0.056, -0.038, 0.0355, 0.050, 0.044); q = smin(q, rod(x, yy, z, 0, 0.054, -0.03, 0.002, 0.046, 0.075, 0.035, 0.036), 0.02);
+      q = smin(q, ell(x, yy, z, 0.003, 0.034, 0.105, 0.0445, 0.035, 0.062), 0.022); q = smin(q, rod(x, yy, z, 0, 0.112, 0.004, 0.001, 0.060, 0.085, 0.034, 0.027), 0.030);
+      const t = Math.min(1, Math.max(0, (y - 0.09) / 0.1)), cx = 0.0005, cz = -0.004 + 0.004 * t, rx = 0.0405 + 0.0035 * t, rz = 0.0475 + 0.002 * t; q = smin(q, Math.max((Math.sqrt(((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2) - 1) * rx, 0.075 - y), 0.030);
+      const fit = x > 0 ? OUTER(z) - x : IN(z) + x; if (y < 0.075) q = smax(q, 0.0015 - fit, 0.008); q -= 0.0016 * bell(z - 0.062, 0.012) * Math.sin(z * 520) * ss(0.045, 0.06, y);
+      q += 0.0010 * ss(0.0165, 0.0150, Math.abs(z + 0.002 - (y - 0.12) * 0.10)) * ss(0.088, 0.094, y); q = smax(q, y - 0.186 - 0.010 * bell(z + 0.05, 0.02), 0.005);
+      q = smax(q, -Math.max((Math.sqrt(((x - cx) / (rx - 0.0045)) ** 2 + ((z - cz) / (rz - 0.0045)) ** 2) - 1) * rx, 0.145 - y), 0.003); return smax(q, 0.026 - yy, 0.003);
+    };
+    let raw = nets(f, lines(0.02, 0.155, () => 0.0040 * c), lines(0.016, 0.202, () => 0.0044 * c), lines(-0.112, 0.185, () => 0.0044 * c)); raw = settle(simplify(raw, tier(d, 900, 280, 90)), f, 0.001); const L = walk;
+    out.add(raw, { zone: Z.shoe, field: f, eps: 0.0016, weigh: (x, y, z, b) => { L(x, y, z, b); const w = ss(0.095, 0.165, y) * 0.85; for (let i = 0; i < b.w.length; i++) b.w[i] *= 1 - w; b.add(side(x > 0 ? 0 : 1, S.shin), w); }, twin: true, brush: (x, y, z, nx, ny, nz, p) => { const [lx, lz] = local(x, z), el = ss(0.0165, 0.0150, Math.abs(lz + 0.002 - (y - 0.12) * 0.10)) * ss(0.088, 0.094, y) * ss(0.020, 0.028, Math.abs(lx)); p.ao = open(f, x, y, z, nx, ny, nz, 0.006) * (y > 0.14 && Math.hypot(lx / 0.0375, (lz + 0.001) / 0.044) < 1 ? 0.25 : 1); p.tint = el; p.u = 1; p.v = y * 2; p.more = 1; } });
+    slab(out, tier<[number, number, number][]>(d, [[0, 0.09, 1], [0, 0.006, 1], [0.0025, 0.001, 0.9], [0.0125, 0.0008, 0.9], [0.0135, 0.0025, 0.8], [0.0145, -0.0010, 0.5], [0.0215, -0.0022, 0.5], [0.0270, -0.0015, 0.5], [0.0290, 0.0025, 0.5], [0.028, 0.009, 0.8]], [[0, 0.09, 1], [0, 0.004, 1], [0.013, 0, 0.8], [0.015, -0.0015, 0.5], [0.028, -0.001, 0.5], [0.028, 0.009, 0.8]], [[0, 0.004, 1], [0.013, 0, 0.7], [0.028, 0, 0.5], [0.028, 0.009, 0.8]]), n, Z.strap);
+    return out;
+  }
   // toes: big one on the inside
   const T: [number, number, number, number][] = [[-0.0235, 0.098, 0.150, 0.0122], [-0.0035, 0.102, 0.152, 0.0088], [0.0115, 0.098, 0.144, 0.0082], [0.0245, 0.090, 0.133, 0.0078], [0.0365, 0.080, 0.118, 0.0076]];
   const H = 0.016, f: Field = (wx, y0, wz) => {

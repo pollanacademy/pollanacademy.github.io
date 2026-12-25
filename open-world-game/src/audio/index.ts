@@ -5,11 +5,13 @@ import type { AudioModule, Sfx, Surface, ToolState, TrafficSound, VehicleSound }
 import { Birds } from './birds.ts';
 import { ENGINES, engineLoop, feltNote, pinkLoop, pluckNote, room, shredLoop, step, waterLoop, wavesLoop, type Pcm } from './dsp.ts';
 import { Kit } from './kit.ts';
-import { gritLoop, motorLoop, MOTORS, pop, squealLoop, type MotorId } from './motor.ts';
+import { gritLoop, motorLoop, MOTORS, pop, squealLoop } from './motor.ts';
 import { Music } from './music.ts';
 import { playSfx } from './sfx.ts';
-import { Traffic } from './traffic.ts';
+import type { VehicleId } from '../vehicles/types.ts';
+import { SLOW, Traffic } from './traffic.ts';
 import { Ride } from './vehicle.ts';
+import { voiceOf } from './voices.ts';
 
 const TOOLS: ToolId[] = ['trimmer', 'mower', 'pro'];
 /** Playback rates, level and tone per machine. sag = rate lost under full load, lp = brightness in Hz. */
@@ -33,7 +35,7 @@ export class GameAudio implements AudioModule {
 
   constructor() {
     // raw material is computed in small slices from the start, so the first click does not stall
-    const add = (k: string, f: () => Pcm) => { this.jobs.push({ k, run: () => { this.pcm.set(k, f()); this.ready(k); return true; } }); };
+    const add = (k: string, f: () => Pcm) => this.add(k, f);
     add('pink', () => pinkLoop(7, 3)); add('room', room);
     TOOLS.forEach((t, i) => { add(t + 'S', () => engineLoop(ENGINES[t], false, 11 + i)); add(t + 'H', () => engineLoop(ENGINES[t], true, 21 + i)); });
     add('shred', shredLoop);
@@ -41,11 +43,21 @@ export class GameAudio implements AudioModule {
     for (const m of [62, 74, 50, 38, 68, 56, 80, 44]) add('p' + m, () => feltNote(m));
     for (const m of [62, 50, 72]) add('g' + m, () => pluckNote(m));
     add('water', waterLoop); add('waves', wavesLoop);
-    add('grit', gritLoop); add('squeal', squealLoop); for (let i = 0; i < 3; i++) add('pop' + i, () => pop(i));
-    for (const id of ['vario160', 'huracan'] as const) MOTORS[id].bands.forEach((_, i) => { let g: ReturnType<typeof motorLoop> | undefined; this.jobs.push({ k: id + i, run: () => { const r = (g ??= motorLoop(MOTORS[id], i, 31 + i)).next(); if (r.done) { this.pcm.set(id + i, r.value); this.ready(id + i); } return !!r.done; } }); });
     if (typeof window !== 'undefined') setTimeout(this.pump, 60);
   }
-  private pump = () => { const j = this.jobs[0]; if (!j) return; let done = true; try { done = j.run(); } catch (e) { console.warn('audio', e); } if (done) this.jobs.splice(this.jobs.indexOf(j), 1); setTimeout(this.pump, 12); };
+  private made = new Set<string>(); private pumping = true; private soon = '';
+  private add(k: string, f: () => Pcm) { this.made.add(k); this.jobs.push({ k, run: () => { this.pcm.set(k, f()); this.ready(k); return true; } }); }
+  /** Work out the engine of a vehicle, once, when somebody uses it. The one being got on goes before everything else. */
+  private want(id: VehicleId, most: number, soon: boolean) {
+    const mo = voiceOf(id).motor, m = MOTORS[mo];
+    m.bands.forEach((_, i) => { const k = mo + i; if (i >= most || this.made.has(k)) return; this.made.add(k); let g: ReturnType<typeof motorLoop> | undefined; this.jobs.push({ k, run: () => { const r = (g ??= motorLoop(m, i, 31 + i)).next(); if (r.done) { this.pcm.set(k, r.value); this.ready(k); } return !!r.done; } }); });
+    if (soon) {
+      if (!this.made.has('grit')) { this.add('grit', gritLoop); this.add('squeal', squealLoop); } if (voiceOf(id).crackle && !this.made.has('pop0')) for (let i = 0; i < 3; i++) this.add('pop' + i, () => pop(i));
+      this.soon = mo; const first = (k: string) => k === 'pink' ? 0 : k === 'grit' || k === 'squeal' || k.startsWith(mo) ? 1 : 2; this.jobs.sort((a, b) => first(a.k) - first(b.k));
+    }
+    if (!this.pumping && this.jobs.length && typeof window !== 'undefined') { this.pumping = true; setTimeout(this.pump, 0); }
+  }
+  private pump = () => { const j = this.jobs[0]; if (!j) { this.pumping = false; return; } let done = true; try { done = j.run(); } catch (e) { console.warn('audio', e); } if (done) this.jobs.splice(this.jobs.indexOf(j), 1); setTimeout(this.pump, this.soon && j.k.startsWith(this.soon) ? 4 : 12); };
   /** Finish all preparation at once (tests). */
   flush() { while (this.jobs.length) if (this.jobs[0].run()) this.jobs.shift(); }
 
@@ -93,13 +105,11 @@ export class GameAudio implements AudioModule {
   }
   setTool(id: ToolId) { if (id === this.tool && this.eng) return; this.tool = id; this.mount(); }
 
-  setVehicle(kind: MotorId | null) {
-    if (kind) { const first = (j: { k: string }) => j.k === 'pink' ? 0 : j.k.startsWith(kind) || j.k === 'grit' || j.k === 'squeal' ? 1 : 2; this.jobs.sort((a, b) => first(a) - first(b)); } // whoever gets on early is served first
-    this.ride.set(kind);
-  }
+  prepareVehicle(id: VehicleId) { this.want(id, 9, true); }
+  setVehicle(id: VehicleId | null) { if (id) this.want(id, 9, true); this.ride.set(id); }
   vehicle(s: VehicleSound) { this.ride.input(s); }
-  traffic(list: readonly TrafficSound[]) { this.others.input(list); }
-  honk(id: MotorId, dx: number, dz: number) { if (!this.paused) this.others.honk(id, dx, dz, !!this.ride.kind); }
+  traffic(list: readonly TrafficSound[]) { for (let i = 0; i < list.length && i < 3; i++) this.want(list[i].id, SLOW, false); this.others.input(list); }
+  honk(id: VehicleId, dx: number, dz: number) { if (!this.paused) this.others.honk(id, dx, dz, !!this.ride.kind); }
 
   setVolume(master: number, music: number) { this.vol = clamp(master); this.mus = clamp(music); this.applyVolume(0.05); }
   private applyVolume(tc: number) {
@@ -115,8 +125,8 @@ export class GameAudio implements AudioModule {
     else { if (ac) void ac.resume().catch(() => {}); g.linearRampToValueAtTime(this.vol ** 1.6 * 1.25, now + 0.22); }
   }
   play(s: Sfx, strength = 1) { const k = this.kit; if (!k || this.paused && this.ac?.state !== 'running') return; try {
-    const now = k.ac.currentTime; let kind = this.ride.kind, wait = 0; if (s === 'engineStart') wait = this.ride.crank(now); else if (s === 'engineStop') kind = this.ride.cut(now) ?? kind;
-    playSfx(k, s, Math.min(1.5, Math.max(0.1, strength)), kind, wait); } catch { /* a missed sound must never stop the game */ } }
+    const now = k.ac.currentTime; let id = this.ride.kind, wait = 0; if (s === 'engineStart') wait = this.ride.crank(now); else if (s === 'engineStop') id = this.ride.cut(now) ?? id;
+    playSfx(k, s, Math.min(1.5, Math.max(0.1, strength)), id ? voiceOf(id).starter : 'quiet', wait); } catch { /* a missed sound must never stop the game */ } }
   footstep(surface: Surface) {
     const k = this.kit; if (!k) return; this.foot ^= 1;
     k.shot(k.get(`step${surface}${Math.random() * 4 | 0}`), k.ac.currentTime + 0.005, k.pan(this.foot ? 0.14 : -0.14, k.sfx), { grass: 0.34, gravel: 0.42, mown: 0.34, stone: 0.3, sand: 0.3, wood: 0.42 }[surface] * (0.75 + 0.4 * Math.random()), 0.9 + 0.2 * Math.random());

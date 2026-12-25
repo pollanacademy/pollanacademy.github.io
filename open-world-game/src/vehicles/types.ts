@@ -18,4 +18,4 @@ export interface Built {
 /** Where a person sits, in vehicle space. Hands are given in the space of the steering part's parent (vehicle space, straight ahead) and turn with it. */
 export interface Seat { hip: V3; hands: [V3, V3]; feet: [V3, V3]; /** forward lean of the back, radians; negative leans back */ lean: number; /** where one stands before getting on */ door: V3; }
 export interface Build { make: (detail: number) => Built; wheels: V3[]; radius: [number, number]; /** turns of the bar per turn of the front wheels */ ratio: number; seat: Seat }
-export type VehicleId = 'vario160' | 'huracan';
+export type VehicleId = 'wavealpha110' | 'vario160' | 'vision110' | 'huracan' | 'gt3';

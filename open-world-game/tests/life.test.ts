@@ -4,7 +4,11 @@ import { Collision, type Collider } from '../src/core/collide.ts';
 import { townColliders } from '../src/core/town.ts';
 import { floorAt } from '../src/core/ground.ts';
 import { CROSSINGS, LANES, Paths, onRoad } from '../src/life/paths.ts';
-import { Crowd, SLIM, type Watcher } from '../src/life/crowd.ts';
+import { Crowd, PLACES, SLIM, placeAt, type Watcher } from '../src/life/crowd.ts';
+import { townLook } from '../src/life/looks.ts';
+import { DEFAULT_LOOK } from '../src/people/human.ts';
+import { Drive } from '../src/vehicles/drive.ts';
+import { VEHICLES } from '../src/vehicles/garage.ts';
 import type { VehicleId } from '../src/vehicles/types.ts';
 
 const DT = 1 / 30, CARS: VehicleId[] = ['vario160', 'huracan', 'vario160', 'vario160', 'vario160'], col = () => new Collision(townColliders()), away = (): Watcher => ({ x: 1e4, z: 1e4, y: 0, vx: 0, vz: 0 });
@@ -82,9 +86,39 @@ test('a car left across the pier or the pavement strands nobody for long', () =>
   console.log({ long: +long.toFixed(1), close: +close.toFixed(2), shut: w.paths.shut }); assert.ok(long < 20, `${long}`); assert.equal(wall, 0); assert.ok(close > SLIM * 1.8);
   const t0 = performance.now(); w.paths.close(c.loose.slice(0, 5)); console.log('looking again took', (performance.now() - t0).toFixed(1), 'ms');
 });
-test('people jump out of the way of a player at the wheel', () => {
-  const w = make(26, 0, 9); let hurt = 0, tries = 0; for (let i = 0; i < 26; i++) { const p = w.people[i]; if (p.mode === 'sit') continue; tries++; const pl = { x: p.x + 14, z: p.z, y: 0, vx: 0, vz: 0 }, on = { x: pl.x, z: pl.z, yaw: Math.PI / 2, v: 9, r: 0.4 }; for (let t = 0; t < 2; t += DT) { on.x = pl.x -= 9 * DT; w.update(DT, pl, on); if (Math.hypot(p.x - pl.x, p.z - pl.z) < 1) { hurt++; break; } } }
-  console.log(`${tries - hurt} of ${tries} clear`); assert.ok(hurt <= tries * 0.25);
+test('a scooter or a car driven straight at people, up to 14 m/s: most jump clear, and it never gets into anybody', () => {
+  // the real driving, with the people as solid things, as in the game; `chase` steers after them as well
+  for (const id of ['vario160', 'huracan'] as const) for (const chase of [false, true]) {
+    const spec = VEHICLES[id].drive, r = id === 'huracan' ? 1 : 0.4; let tries = 0, bumps = 0, deep = 0;
+    for (const [a, v] of [6, 10, 14, 14, 12, 8, 14].entries()) {
+      const c = col(), town = col(), w = make(26, 0, 9 + a, c), q = { x: 0, z: 0 }; c.loose.push(...w.solids);
+      for (const p of w.people) {
+        const yaw = p.i * 2.4 + a, sn = -Math.sin(yaw), cs = -Math.cos(yaw); let free = 18; for (let l = 0; l < 18; l += 0.4) { q.x = p.x - sn * l; q.z = p.z - cs * l; if (inside(town, q.x, q.z, r) > 0.01) { free = l; break; } } if (free < 10) continue; tries++;
+        const d = new Drive(spec, c, floorAt), pl = away(); let hit = 0; d.place(p.x - sn * (free - 1), p.z - cs * (free - 1), yaw); d.v = v;
+        for (let t = 0; t < 2.6; t += DT) {
+          const e = Math.atan2(-(p.x - d.x), -(p.z - d.z)) - d.yaw, off = Math.atan2(Math.sin(e), Math.cos(e)); d.step(DT, { gas: d.v < v ? 1 : 0, steer: chase && Math.abs(off) < 1.2 ? Math.max(-1, Math.min(1, -off * 4)) : 0, hand: false });
+          const at = (o: number) => { q.x = d.x + Math.sin(d.yaw) * o; q.z = d.z + Math.cos(d.yaw) * o; }; for (const [o, b] of spec.body) { at(o); for (const h of w.people) if (Math.hypot(h.x - q.x, h.z - q.z) < b + h.r + 0.06) hit = Math.max(hit, d.hit); }
+          pl.x = d.x; pl.z = d.z; w.update(DT, pl, { x: d.x, z: d.z, yaw: d.yaw, v: d.v, r }); for (const [o, b] of spec.body) { at(o); for (const h of w.people) deep = Math.max(deep, b + SLIM - Math.hypot(h.x - q.x, h.z - q.z)); }
+        }
+        if (hit > 1.5) bumps++;
+      }
+    }
+    console.log(id, chase ? 'chasing' : 'straight', { tries, bumps, deep: +deep.toFixed(3) }); assert.ok(tries > 20); assert.ok(deep < 0.02, `${deep}`); assert.ok(bumps < tries * (chase ? 0.4 : 0.2), `${bumps} of ${tries}`);
+  }
+});
+test('people stay around the player, always some at the plaza, the market and the seafront, and nobody comes or goes in sight', () => {
+  for (const [n, least] of [[6, 2], [14, 6], [26, 12]]) {
+    const w = make(n, 3, 21), pl: Watcher = { x: 0, z: -72, y: 0, vx: 0, vz: 0 }; let yaw = 0, sum = 0, ticks = 0, moved = 0, lost = 0; const seenFrom = (x: number, z: number) => { const dx = x - pl.x, dz = z - pl.z, d = Math.hypot(dx, dz), ahead = -Math.sin(yaw) * dx - Math.cos(yaw) * dz; return d > 80 ? 1 : ahead > d * 0.6 ? (d > 45 ? 1 : 2) : ahead > 0.25 * d ? 0.5 : 0; }; w.view = seenFrom;
+    const route = [[0, -72], [0, -104], [-20, -104], [-20, -126], [20, -126], [20, -112], [24, -84], [58, -84], [58, -68], [0, -68]]; w.update(DT, pl);
+    for (let i = 1; i < route.length; i++) { const [ax, az] = route[i - 1], [bx, bz] = route[i], l = Math.hypot(bx - ax, bz - az); yaw = Math.atan2(ax - bx, az - bz); pl.vx = ((bx - ax) / l) * 2.4; pl.vz = ((bz - az) / l) * 2.4;
+      for (let s = 0; s < l; s += 2.4 * DT) { pl.x = ax + ((bx - ax) * s) / l; pl.z = az + ((bz - az) * s) / l; const was = w.people.map(p => [p.x, p.z]); w.update(DT, pl); w.people.forEach((p, k) => { if (Math.hypot(p.x - was[k][0], p.z - was[k][1]) > 0.6) { moved++; if (seenFrom(p.x, p.z) === 2 || seenFrom(was[k][0], was[k][1]) === 2) lost++; } }); sum += w.people.filter(p => Math.hypot(p.x - pl.x, p.z - pl.z) < 52).length; ticks++; } }
+    const at = PLACES.map((_, k) => w.people.filter(p => placeAt(p.x, p.z) === k).length); console.log(n, 'people:', { near: +(sum / ticks).toFixed(1), moved, lost, places: at.join(' ') }); assert.equal(lost, 0); assert.ok(sum / ticks > least, `${sum / ticks}`); assert.ok(moved > 0); for (const k of at) assert.ok(k > 0);
+    // set down somewhere else: people are there at once
+    for (const [x, z] of [[62, -90], [-37, -90], [-10, -150]]) { pl.x = x; pl.z = z; pl.vx = pl.vz = 0; w.update(DT, pl); const k = w.people.filter(p => Math.hypot(p.x - x, p.z - z) < 52).length; assert.ok(k > n * 0.4, `${k} at ${x} ${z}`); for (const p of w.people) for (const q of w.people) assert.ok(p === q || Math.hypot(p.x - q.x, p.z - q.z) > SLIM * 1.8); }
+  }
+});
+test('nobody is dressed as the player starts out', () => {
+  for (let i = 0; i < 400; i++) { const l = townLook(i), c = l.topColor; assert.ok(!(l.hair === DEFAULT_LOOK.hair && l.top === DEFAULT_LOOK.top)); assert.ok(Math.min(c >> 16, (c >> 8) & 255, c & 255) < 200, 'no white tops'); }
 });
 test('same seed, same day; a different seed, another; numbers out can change at any time', () => {
   const run = (seed: number) => { const w = make(20, 3, seed), pl = away(); for (let t = 0; t < 60; t += DT) w.update(DT, pl); return w.people.map(p => p.x.toFixed(6) + p.z.toFixed(6)).join() + w.traffic.map(m => m.s.toFixed(6)); };

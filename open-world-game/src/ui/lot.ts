@@ -1,5 +1,6 @@
 import type { GameApi } from '../core/types.ts';
-import { canBuy, canRepaint, ownedOf, paintOf, VEHICLES, VEHICLE_IDS, type Paint } from '../vehicles/garage.ts';
+import { BUILD } from '../vehicles/catalog.ts';
+import { canBuy, canRepaint, GROUPS, groupOf, onSale, ownedOf, paintOf, VEHICLES, type Group, type Paint } from '../vehicles/garage.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import { h, reducedMotion, replay, svg } from './dom.ts';
 import { ICON } from './icons.ts';
@@ -8,7 +9,6 @@ import type { Lang, Strings } from './strings.ts';
 
 const css = (c: number) => '#' + c.toString(16).padStart(6, '0');
 export const kmh = (v: number) => Math.round(v * 3.6);
-const FAST = Math.max(...VEHICLE_IDS.map(i => VEHICLES[i].drive.top)), STRONG = Math.max(...VEHICLE_IDS.map(i => VEHICLES[i].power));
 
 /** The dealer and the garage: a panel at the side, and the live vehicle in the part of the window left free. */
 export class Lot {
@@ -17,6 +17,8 @@ export class Lot {
   private api: GameApi; private t: Strings; private lang: Lang; private kind: 'dealer' | 'garage';
   private id: VehicleId = 'vario160'; private paint = ''; private turn = 0; private touched = false; private key = ''; private fresh = -1e4; private told = '';
   private cars = {} as Record<VehicleId, { label: HTMLElement; input: HTMLInputElement; note: HTMLElement }>;
+  private ids = onSale(BUILD); private fast = Math.max(...this.ids.map(i => VEHICLES[i].drive.top)); private strong = Math.max(...this.ids.map(i => VEHICLES[i].power));
+  private group: Group | null = null; private tabs = {} as Record<Group, { label: HTMLElement; input: HTMLInputElement }>; private bar: HTMLElement; private list = h('div', { class: 'lot-cars', role: 'radiogroup' }); private last: Partial<Record<Group, VehicleId>> = {}; private seek = true;
   private purse = h('b'); private stats = h('dl', { class: 'lot-stats' }); private paintName = h('b'); private swatches = h('div', { class: 'swatches', role: 'radiogroup' });
   private note = h('p', { class: 'lot-note', role: 'status' }); private main: HTMLButtonElement; private side: HTMLButtonElement; private body: HTMLElement; private empty: HTMLElement; private foot: HTMLElement;
 
@@ -28,15 +30,16 @@ export class Lot {
     this.stage.addEventListener('pointerdown', e => { if ((e.target as Element).closest('button')) return; from = e.clientX; this.touched = true; this.stage.setPointerCapture(e.pointerId); });
     this.stage.addEventListener('pointermove', e => { if (from === null) return; this.turn += (e.clientX - from) * 0.009; from = e.clientX; this.show(); });
     for (const n of ['pointerup', 'pointercancel'] as const) this.stage.addEventListener(n, () => { from = null; });
-    const list = VEHICLE_IDS.map(id => {
+    for (const id of this.ids) {
       const v = VEHICLES[id], input = h('input', { type: 'radio', name: `lot-${kind}`, value: id, onchange: () => this.pick(id) }), note = h('span', { class: 'lot-tagline' });
-      const label = h('label', { class: 'lot-car' }, input, h('span', { class: 'lot-card' }, svg(ICON[v.kind], 'ico kind'), h('span', {}, h('b', {}, v.name), note)));
-      this.cars[id] = { label, input, note }; return label;
-    });
+      this.cars[id] = { label: h('label', { class: 'lot-car' }, input, h('span', { class: 'lot-card' }, svg(ICON[groupOf(id)], 'ico kind'), h('span', {}, h('b', {}, v.name), note))), input, note };
+    }
+    this.bar = h('div', { class: 'seg lot-tabs', role: 'radiogroup', 'aria-label': x.kinds }, ...GROUPS.map(g => { const input = h('input', { type: 'radio', name: `kind-${kind}`, value: g, onchange: () => this.pick(this.last[g] ?? this.shelf(g)[0]) }), label = h('label', {}, input, h('span', {}, x.kind[g])); this.tabs[g] = { label, input }; return label; }));
+    this.list.setAttribute('aria-label', x.vehicles); this.list.addEventListener('scroll', () => this.fade()); new ResizeObserver(() => { this.seek = true; }).observe(this.list);
     this.main = h('button', { class: 'buy lot-main', type: 'button', onclick: () => this.act() }); this.side = h('button', { class: 'buy lot-side', type: 'button', onclick: () => this.spray() });
     this.swatches.setAttribute('aria-label', x.colour);
     this.empty = h('div', { class: 'lot-empty', hidden: true }, svg(ICON.garage, 'ico'), h('p', {}, x.none), h('button', { class: 'btn', type: 'button', onclick: () => api.resume() }, t.resume));
-    this.body = h('div', { class: 'lot-body' }, h('div', { class: 'lot-cars', role: 'radiogroup', 'aria-label': x.vehicles }, ...list), shop ? this.stats : null, h('div', { class: 'lot-paint' }, h('p', {}, x.colour, ' ', this.paintName), this.swatches));
+    this.body = h('div', { class: 'lot-body' }, this.bar, this.list, shop ? this.stats : null, h('div', { class: 'lot-paint' }, h('p', {}, x.colour, ' ', this.paintName), this.swatches));
     this.foot = h('footer', {}, this.note, h('div', { class: 'lot-go' }, shop ? null : this.side, this.main));
     this.el = h('section', { class: `screen lot ${kind}`, hidden: true }, this.stage,
       h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': `${kind}-h` },
@@ -45,7 +48,10 @@ export class Lot {
   }
 
   open(): void {
-    const g = this.api.state.garage, first = this.kind === 'dealer' ? VEHICLE_IDS.find(i => !ownedOf(g, i)) ?? VEHICLE_IDS[0] : g.out?.id ?? g.owned[0]?.id;
+    const { money, garage: g } = this.api.state, mine = this.ids.filter(i => ownedOf(g, i)), rest = this.ids.filter(i => !ownedOf(g, i));
+    // the best one there is money for, or else the first motorbike to save up for
+    const first = this.kind === 'dealer' ? rest.filter(i => VEHICLES[i].price <= money).pop() ?? rest.find(i => groupOf(i) !== 'bicycle') ?? this.ids[0] : mine.find(i => i === g.out?.id) ?? mine[0];
+    this.group = null; this.last = {}; const n = GROUPS.map(k => this.shelf(k).length); GROUPS.forEach((k, i) => { this.tabs[k].label.hidden = !n[i]; }); this.bar.hidden = n.filter(Boolean).length < 2; this.list.style.setProperty('--n', String(Math.max(...n)));
     this.turn = 0; this.touched = false; this.key = ''; this.told = '';
     const none = !first; this.body.hidden = this.foot.hidden = this.stage.hidden = none; this.empty.hidden = !none; this.el.classList.toggle('veil', none);
     if (first) this.pick(first); else this.api.showVehicle(null);
@@ -55,19 +61,33 @@ export class Lot {
   get first(): HTMLElement { return this.empty.hidden ? this.cars[this.id].input : this.empty.querySelector('button')!; }
   private show(): void { this.api.showVehicle({ id: this.id, paint: this.paint, turn: this.turn }); }
   private get owned() { return ownedOf(this.api.state.garage, this.id); }
+  /** What stands on one shelf: everything for sale at the dealer, only one's own in the garage. */
+  private shelf(k: Group): VehicleId[] { return this.ids.filter(i => groupOf(i) === k && (this.kind === 'dealer' || ownedOf(this.api.state.garage, i))); }
+  /** Keep the chosen card in sight, with a bit of its neighbours. */
+  private reveal(): void {
+    const l = this.list, a = l.getBoundingClientRect(), b = this.cars[this.id].label.getBoundingClientRect(), near = (lo: number, hi: number, LO: number, HI: number) => { const gap = Math.max(0, Math.min(34, (HI - LO - (hi - lo)) / 2)); return Math.min(0, lo - LO - gap) || Math.max(0, hi - HI + gap); };
+    if (a.width) l.scrollBy(near(b.left, b.right, a.left, a.right), near(b.top, b.bottom, a.top, a.bottom)); this.fade();
+  }
+  /** Fades the edges behind which there is more. */
+  private fade(): void {
+    const l = this.list, side = l.scrollWidth > l.clientWidth + 1, at = side ? l.scrollLeft : l.scrollTop, end = side ? l.scrollWidth - l.clientWidth : l.scrollHeight - l.clientHeight;
+    l.style.setProperty('--dir', side ? 'to right' : 'to bottom'); l.style.setProperty('--fa', `${Math.min(26, Math.max(0, at))}px`); l.style.setProperty('--fb', `${Math.min(26, Math.max(0, end - at))}px`);
+  }
   private pick(id: VehicleId): void {
-    const { lang, t } = this, x = t.lot, v = VEHICLES[id]; this.id = id; this.paint = this.owned?.paint ?? v.paints[0].id; this.cars[id].input.checked = true; this.told = '';
+    const { lang, t } = this, x = t.lot, v = VEHICLES[id], k = groupOf(id); this.id = id; this.last[k] = id; this.seek = true;
+    if (k !== this.group) { this.group = k; this.tabs[k].input.checked = true; this.list.replaceChildren(...this.shelf(k).map(i => this.cars[i].label)); this.list.scrollTo(0, 0); }
+    this.paint = this.owned?.paint ?? v.paints[0].id; this.cars[id].input.checked = true; this.told = '';
     this.swatches.replaceChildren(...v.paints.map(p => { const i = h('input', { type: 'radio', name: `paint-${this.kind}`, value: p.id, 'aria-label': p[lang], checked: p.id === this.paint, onchange: () => { this.paint = p.id; this.told = ''; this.show(); this.refresh(); } }); return h('label', { title: p[lang] }, i, h('span', { style: `--c:${css(p.body)};--a:${css(p.accent)}` })); }));
     const row = (name: string, f: number, val: string) => [h('dt', {}, name), h('dd', {}, h('span', { class: 'bar', 'aria-hidden': 'true' }, h('i', { style: `transform:scaleX(${f.toFixed(3)})` })), h('b', {}, val))];
     // a scooter has a fortieth of the power of the car; the root keeps its bar visible
-    this.stats.replaceChildren(...row(x.speed, v.drive.top / FAST, `${kmh(v.drive.top)} km/h`), ...row(x.power, Math.sqrt(v.power / STRONG), x.hp(num(lang, v.power))));
+    this.stats.replaceChildren(...row(x.speed, v.drive.top / this.fast, `${kmh(v.drive.top)} km/h`), ...row(x.power, Math.sqrt(v.power / this.strong), k === 'bicycle' ? x.legs : x.hp(num(lang, v.power))));
     this.show(); this.refresh();
   }
 
   refresh(): void {
     const { api, t, lang } = this, s = api.state, x = t.lot, g = s.garage, key = `${Math.floor(s.money)}|${JSON.stringify(g.owned)}|${g.out?.id}|${this.id}|${this.paint}|${this.told}`;
     if (key === this.key) return; this.key = key; this.purse.textContent = num(lang, Math.floor(s.money));
-    for (const id of VEHICLE_IDS) { const c = this.cars[id], own = !!ownedOf(g, id), out = g.out?.id === id; c.label.hidden = this.kind === 'garage' && !own; c.note.classList.toggle('mine', own); c.note.replaceChildren(...(own ? [out ? x.isOut : this.kind === 'garage' ? x.stored : x.mine] : [svg(ICON.coin, 'ico coin'), num(lang, VEHICLES[id].price)])); }
+    for (const id of this.ids) { const c = this.cars[id], own = !!ownedOf(g, id), out = g.out?.id === id; c.note.classList.toggle('mine', own); c.note.replaceChildren(...(own ? [out ? x.isOut : this.kind === 'garage' ? x.stored : x.mine] : [svg(ICON.coin, 'ico coin'), num(lang, VEHICLES[id].price)])); }
     if (!this.body.hidden) { this.paintName.textContent = paintOf(this.id, this.paint)![lang]; if (this.kind === 'dealer') this.dealer(); else this.garage(); }
   }
   private price(b: HTMLButtonElement, label: string, n: number, can: boolean): void { b.className = `buy ${b === this.main ? 'lot-main' : 'lot-side'}${can ? ' can' : ''}`; b.setAttribute('aria-disabled', String(!can)); b.replaceChildren(label, svg(ICON.coin, 'ico coin'), num(this.lang, n)); }
@@ -99,5 +119,5 @@ export class Lot {
   denied(): void { replay(this.kind === 'garage' ? this.side : this.main, 'shake'); replay(this.note, 'shake'); }
 
   /** Turns the vehicle slowly until somebody takes hold of it. */
-  update(dt: number): void { if (!this.body.hidden && !this.touched && !reducedMotion()) { this.turn += dt * 0.22; this.show(); } this.refresh(); }
+  update(dt: number): void { if (this.seek && !this.body.hidden) { this.seek = false; this.reveal(); } if (!this.body.hidden && !this.touched && !reducedMotion()) { this.turn += dt * 0.22; this.show(); } this.refresh(); }
 }

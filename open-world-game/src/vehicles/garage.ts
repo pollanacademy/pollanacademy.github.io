@@ -6,31 +6,92 @@ export interface DriveSpec {
   /** Collision circles along the middle line: [z, radius]. */ body: [number, number][]; mass: number;
 }
 export interface Vehicle { id: VehicleId; kind: 'bike' | 'car'; name: string; price: number; paints: Paint[]; drive: DriveSpec; /** for the shop card */ power: number; seats: number }
+/** `owned` may also hold vehicles this version does not know, from a newer save: ask `isVehicle` before looking one up. */
 export interface Owned { id: VehicleId; paint: string }
 /** `out` is the one vehicle standing in the world; everything else is in storage. */
 export interface GarageState { owned: Owned[]; out: { id: VehicleId; x: number; z: number; yaw: number } | null }
 
 const p = (id: string, vi: string, en: string, body: number, accent: number, price: number): Paint => ({ id, vi, en, body, accent, price });
+/** Shelves of the shop, in this order. */
+export const GROUPS = ['bike', 'car', 'sport', 'bicycle'] as const;
+export type Group = (typeof GROUPS)[number];
+/** `real` is the list price in Vietnam in million dong at the end of 2026, simplest version. Rough for the bicycle and the three supercars, which have no list price there. */
+export interface Rung { id: string; name: string; group: Group; real: number; price: number }
+const r = (id: string, name: string, group: Group, real: number, price: number): Rung => ({ id, name, group, real, price });
 /**
- * Prices follow what the town pays. Measured over 3000 parcels and 20000 casts: parcels bring 123 coins a minute at an easy pace and
- * 183 at a run, fishing about 166. So 5800 coins is 32 to 47 minutes from an empty purse, and 120000 is 11 to 16 hours on foot.
+ * Every vehicle there is or will be, cheapest first. It is only for sale once it stands in VEHICLES and has a model (`onSale`).
+ *
+ * What the town pays, measured over 3000 parcels and 20000 casts: parcels 123 coins a minute at an easy pace and 183 at a run, fishing about 166.
+ * Two wheels cost 100 coins for each million dong: a bicycle after 3 minutes, the first motorbike after 10 to 15, a Vision after 17 to 25, a Vario 160
+ * after 32 to 47, an SH after about an hour. Cars at that rate would take weeks, so from there on the price grows with little more than the square root of
+ * the real one, set by the Huracan: 120000 * (real / 16000) ^ 0.54. That makes a Vios about 2 hours, a Huracan 11 to 16, and the Jesko, at 36 to 54, the last goal.
  */
+export const LADDER: readonly Rung[] = [
+  r('bicycle', 'Thống Nhất', 'bicycle', 4, 400),
+  r('wavealpha110', 'Honda Wave Alpha', 'bike', 18, 1800),
+  r('sirius', 'Yamaha Sirius', 'bike', 21.3, 2100),
+  r('janus', 'Yamaha Janus', 'bike', 29.2, 2900),
+  r('vision110', 'Honda Vision 110', 'bike', 31.5, 3100),
+  r('lead125', 'Honda Lead 125', 'bike', 39.8, 4000),
+  r('vario125', 'Honda Vario 125', 'bike', 42.9, 4300),
+  r('grande', 'Yamaha Grande', 'bike', 46.2, 4600),
+  r('winnerr', 'Honda Winner R', 'bike', 46.4, 4700),
+  r('exciter155', 'Yamaha Exciter 155', 'bike', 49.9, 5000),
+  r('vario160', 'Honda Vario 160', 'bike', 56.7, 5800),
+  r('airblade160', 'Honda Air Blade 160', 'bike', 57.1, 5900),
+  r('sh160i', 'Honda SH 160i', 'bike', 95.3, 9500),
+  r('vios', 'Toyota Vios', 'car', 488, 18000),
+  r('ranger', 'Ford Ranger', 'car', 776, 24000),
+  r('fortuner', 'Toyota Fortuner', 'car', 1055, 28000),
+  r('sclass', 'Mercedes-Benz S-Class', 'car', 5429, 67000),
+  r('gt3', 'Porsche 911 GT3', 'sport', 13300, 108000),
+  r('huracan', 'Lamborghini Huracán', 'sport', 16000, 120000),
+  r('ferrari488', 'Ferrari 488', 'sport', 19500, 135000),
+  r('jesko', 'Koenigsegg Jesko', 'sport', 150000, 400000),
+];
+const rungOf = (id: string): Rung | undefined => LADDER.find(q => q.id === id);
+/** Name and price for an entry of VEHICLES: `{ ...listed('vario160'), kind: 'bike', … }`. */
+export const listed = (id: VehicleId) => { const { name, price } = rungOf(id)!; return { id, name, price }; };
 export const VEHICLES: Record<VehicleId, Vehicle> = {
+  wavealpha110: {
+    ...listed('wavealpha110'), kind: 'bike', power: 8, seats: 2,
+    drive: { kind: 'bike', wheelbase: 1.224, top: 25, reverse: 1.6, accel: 2.6, brake: 6.4, grip: 8, steerMax: 0.68, body: [[-0.63, 0.28], [0, 0.32], [0.62, 0.28]], mass: 96 },
+    paints: [
+      p('do', 'Đỏ bạc', 'Red and silver', 0xc4141b, 0xa6aaaf, 110), p('xanh', 'Xanh bạc', 'Blue and silver', 0x1d2f8f, 0xa6aaaf, 110), p('trang', 'Trắng bạc', 'White and silver', 0xf1f2f2, 0xa6aaaf, 110),
+      p('den', 'Đen nhám', 'Matte black', 0x26272a, 0x74777b, 160), p('coban', 'Xanh ngọc bạc', 'Mint and silver', 0xa9dccb, 0xa6aaaf, 160),
+    ],
+  },
   vario160: {
-    id: 'vario160', kind: 'bike', name: 'Honda Vario 160', price: 5800, power: 15, seats: 2,
+    ...listed('vario160'), kind: 'bike', power: 15, seats: 2,
     drive: { kind: 'bike', wheelbase: 1.278, top: 30, reverse: 1.6, accel: 3.6, brake: 7.5, grip: 8.5, steerMax: 0.62, body: [[-0.66, 0.3], [0, 0.35], [0.62, 0.3]], mass: 117 },
     paints: [
       p('do', 'Đỏ đen bạc', 'Red, black and silver', 0xb3121c, 0x1a1b1e, 260), p('xanh', 'Xanh đen bạc', 'Blue, black and silver', 0x163a78, 0x1a1b1e, 260), p('den', 'Đen bạc', 'Black and silver', 0x141518, 0x8f949a, 220),
       p('xam', 'Xám đen nhám', 'Matte grey and black', 0x5a5e62, 0x17181a, 340), p('trang', 'Trắng nhám', 'Matte white', 0xe6e4dd, 0x1a1b1e, 340), p('xanhreu', 'Xanh rêu nhám', 'Matte moss green', 0x46523c, 0x17181a, 420),
     ],
   },
+  vision110: {
+    ...listed('vision110'), kind: 'bike', power: 9, seats: 2,
+    drive: { kind: 'bike', wheelbase: 1.277, top: 25, reverse: 1.6, accel: 2.9, brake: 7, grip: 8.3, steerMax: 0.65, body: [[-0.66, 0.3], [0, 0.33], [0.62, 0.28]], mass: 97 },
+    paints: [
+      p('trang', 'Trắng đen', 'White and black', 0xe9e8e2, 0x2a2c2f, 180), p('do', 'Đỏ đen', 'Red and black', 0xa81420, 0x2a2c2f, 180), p('nau', 'Nâu đen', 'Brown and black', 0x4a3026, 0x2a2c2f, 220),
+      p('bac', 'Bạc đen nhám', 'Matte silver and black', 0xb9bab7, 0x2a2c2f, 260), p('den', 'Đen', 'Black', 0x15161a, 0x2a2c2f, 200), p('xam', 'Xám đen', 'Grey and black', 0x5c6064, 0x2a2c2f, 260),
+    ],
+  },
   huracan: {
-    id: 'huracan', kind: 'car', name: 'Lamborghini Huracán', price: 120000, power: 640, seats: 2,
+    ...listed('huracan'), kind: 'car', power: 640, seats: 2,
     drive: { kind: 'car', wheelbase: 2.62, top: 50, reverse: 8, accel: 9, brake: 12, grip: 12.5, steerMax: 0.56, body: [[-1.42, 0.86], [-0.5, 0.97], [0.45, 0.98], [1.32, 0.92]], mass: 1422 },
     paints: [
       p('borealis', 'Cam Arancio Borealis', 'Arancio Borealis orange', 0xe8560a, 0x17181a, 5200), p('mantis', 'Xanh lá Verde Mantis', 'Verde Mantis green', 0x57b41a, 0x17181a, 5200), p('inti', 'Vàng Giallo Inti', 'Giallo Inti yellow', 0xf2b705, 0x17181a, 5200),
       p('mars', 'Đỏ Rosso Mars', 'Rosso Mars red', 0xb80c12, 0x17181a, 4400), p('lemans', 'Xanh dương Blu Le Mans', 'Blu Le Mans blue', 0x0f3f9c, 0x17181a, 4400), p('monocerus', 'Trắng Bianco Monocerus', 'Bianco Monocerus white', 0xeef0ee, 0x17181a, 3600),
       p('nimbus', 'Xám Grigio Nimbus', 'Grigio Nimbus grey', 0x7d8286, 0x17181a, 3600), p('noctis', 'Đen Nero Noctis', 'Nero Noctis black', 0x0b0c0e, 0x3a3c40, 3600),
+    ],
+  },
+  gt3: {
+    ...listed('gt3'), kind: 'car', power: 510, seats: 2,
+    drive: { kind: 'car', wheelbase: 2.457, top: 48, reverse: 8, accel: 8.4, brake: 12.6, grip: 13, steerMax: 0.58, body: [[-1.42, 0.84], [-0.5, 0.92], [0.45, 0.94], [1.36, 0.92]], mass: 1435 },
+    paints: [
+      p('shark', 'Xanh Shark Blue', 'Shark Blue', 0x1779c9, 0x17181a, 4800), p('python', 'Xanh lá Python Green', 'Python Green', 0x2f9a35, 0x17181a, 4800), p('guards', 'Đỏ Guards Red', 'Guards Red', 0xc4161c, 0x8d7a62, 4000), p('gentian', 'Xanh Gentian Blue ánh kim', 'Gentian Blue Metallic', 0x18335f, 0x8d7a62, 4200),
+      p('lugano', 'Xanh Lugano Blue', 'Lugano Blue', 0x2f5f86, 0x17181a, 4200), p('gtsilver', 'Bạc GT Silver ánh kim', 'GT Silver Metallic', 0xb1b4b5, 0x17181a, 3400), p('trang', 'Trắng', 'White', 0xeff0ee, 0x8d7a62, 3400), p('den', 'Đen', 'Black', 0x0c0d0e, 0x3a3c40, 3400),
     ],
   },
 };
@@ -44,6 +105,12 @@ export interface Spot { x: number; z: number; yaw: number }
 
 export const newGarage = (): GarageState => ({ owned: [], out: null });
 export const isVehicle = (id: unknown): id is VehicleId => typeof id === 'string' && Object.hasOwn(VEHICLES, id);
+export const groupOf = (id: VehicleId): Group => rungOf(id)?.group ?? VEHICLES[id].kind;
+/** The two platforms of the showroom, and which one a vehicle goes on. */
+export type Size = 'small' | 'large';
+export const sizeOf = (id: VehicleId): Size => (VEHICLES[id].kind === 'bike' ? 'small' : 'large');
+/** What the shop has, cheapest first. `built` holds the models that are ready, by id. */
+export const onSale = (built: object): VehicleId[] => LADDER.map(q => q.id).filter((id): id is VehicleId => isVehicle(id) && Object.hasOwn(built, id));
 export const ownedOf = (g: GarageState, id: VehicleId): Owned | undefined => g.owned.find(o => o.id === id);
 export const paintOf = (id: VehicleId, paint: string): Paint | undefined => VEHICLES[id].paints.find(c => c.id === paint);
 
@@ -69,11 +136,18 @@ export function takeOut(g: GarageState, id: VehicleId, at: Spot): boolean {
 }
 export function store(g: GarageState): VehicleId | null { const id = g.out?.id ?? null; g.out = null; return id; }
 
-/** Read a saved garage defensively. `ok` says whether a vehicle may stand at a spot; if not, it waits in storage. */
+const KEEP = 200, idLike = (v: unknown): v is VehicleId => typeof v === 'string' && /^[a-z][\w-]{0,39}$/i.test(v);
+/**
+ * Read a saved garage defensively. `ok` says whether a vehicle may stand at a spot; if not, it waits in storage.
+ * A vehicle this version does not know stays in the list as it was saved, so that nobody loses it by playing an older copy of the game once.
+ */
 export function parseGarage(v: unknown, ok: (x: number, z: number) => boolean): GarageState {
   const g = newGarage(); if (!v || typeof v !== 'object') return g;
   const { owned, out } = v as { owned?: unknown; out?: unknown };
-  if (Array.isArray(owned)) for (const o of owned as ({ id?: unknown; paint?: unknown } | null)[]) if (o && isVehicle(o.id) && !ownedOf(g, o.id)) g.owned.push({ id: o.id, paint: typeof o.paint === 'string' && paintOf(o.id, o.paint) ? o.paint : VEHICLES[o.id].paints[0].id });
+  if (Array.isArray(owned)) for (const o of owned as ({ id?: unknown; paint?: unknown } | null)[]) {
+    if (!o || !idLike(o.id) || ownedOf(g, o.id) || g.owned.length >= KEEP) continue; const paint = typeof o.paint === 'string' ? o.paint.slice(0, 40) : '';
+    g.owned.push({ id: o.id, paint: isVehicle(o.id) && !paintOf(o.id, paint) ? VEHICLES[o.id].paints[0].id : paint });
+  }
   if (out && typeof out === 'object') { const { id, x, z, yaw } = out as { id?: unknown; x?: unknown; z?: unknown; yaw?: unknown }; if (isVehicle(id) && Number.isFinite(x) && Number.isFinite(z) && ok(x as number, z as number)) takeOut(g, id, { x: x as number, z: z as number, yaw: Number.isFinite(yaw) ? (yaw as number) : 0 }); }
   return g;
 }
