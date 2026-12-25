@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Ctx, Quality, TownScene, WorldModule } from '../core/types.ts';
 import type { AreaId } from '../core/layout.ts';
+import { lightenAll, TOUCH } from '../core/device.ts';
 import { GARDEN } from '../core/config.ts';
 import { Bakery } from './bake.ts';
 import { Kit } from './kit.ts';
@@ -21,8 +22,10 @@ export type ChunkId = (typeof CHUNKS)[number];
 /** One merged solid mesh and one merged plant mesh per part of the map; `glass` is shared. */
 export interface Parts { solid: Record<ChunkId, Kit>; plants: Record<ChunkId, Plants>; glass: Kit }
 
-const texSize = (q: Quality) => (q.id === 'low' ? 512 : q.id === 'medium' ? 640 : 1024);
-const tier = (q: Quality) => (q.id === 'low' ? 0 : q.id === 'medium' ? 1 : 2);
+const mid = (q: Quality) => q.id === 'medium' || q.id === 'phone';
+/** Two arrays of 22 surfaces each: at 512 they take 61 MB with their smaller copies, at 640 it is 96. */
+const texSize = (q: Quality) => (q.id === 'low' || TOUCH ? 512 : mid(q) ? 640 : 1024);
+const tier = (q: Quality) => (q.id === 'low' ? 0 : mid(q) ? 1 : 2);
 const pause = () => new Promise<void>(r => setTimeout(r));
 
 export class World implements WorldModule {
@@ -86,7 +89,7 @@ export class World implements WorldModule {
     const gates = GARDEN ? buildGates(g, detail, this.built) : []; for (const x of gates) group.add(x.root);
     if (job !== this.job) { disposeGroup(group); return; }
     for (const c of [...this.root.children]) { this.root.remove(c); disposeGroup(c); }
-    this.root.add(group); this.gates = gates;
+    lightenAll(group); this.root.add(group); this.gates = gates;
     for (const x of gates) x.set(this.open.get(x.id) ?? 0);
     progress(1);
   }
@@ -111,7 +114,7 @@ export class World implements WorldModule {
       const b = this.bakery = new Bakery(this.ctx.renderer, texSize(q));
       void b.bake().then(() => { if (this.bakery !== b) { b.dispose(); return; } bindBakery(this.shared, b); this.bound?.dispose(); this.bound = b; });
     }
-    if (tier(q) !== this.tier) { void this.assemble(q, () => {}); const t = new Town(this.ctx), n = ++this.townJob; void t.build(this.built, tier(q), () => {}).then(() => { if (n !== this.townJob) { t.dispose(); return; } this.town.dispose(); this.town = t; }); }
+    if (tier(q) !== this.tier) { void this.assemble(q, () => {}); const n = ++this.townJob; if (TOUCH) this.town.dispose(); /* no room for two towns at once */ const t = new Town(this.ctx); void t.build(this.built, tier(q), () => {}).then(() => { if (n !== this.townJob) { t.dispose(); return; } this.town.dispose(); this.town = t; }); }
   }
 }
 function disposeGroup(o: THREE.Object3D) { o.traverse(c => { if (c instanceof THREE.Mesh) { c.geometry.dispose(); if (c.name === 'terrain' || c.name === 'pond') (c.material as THREE.Material).dispose(); } }); }

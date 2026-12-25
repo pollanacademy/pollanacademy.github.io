@@ -3,6 +3,7 @@ import { AREAS, pondDist, TREES, YARD } from '../core/layout.ts';
 import { cleared } from '../core/town.ts';
 import { heightAt } from '../core/ground.ts';
 import { rng, vnoise } from '../core/noise.ts';
+import { PASSES } from './sun.ts';
 import type { Quality } from '../core/types.ts';
 import { T, tileUV } from './atlas.ts';
 import { CardBuilder, drawCount } from './foliage.ts';
@@ -105,6 +106,8 @@ export class Bushes {
   private geos: THREE.BufferGeometry[] = [];
   private wild: THREE.InstancedMesh[] = [];
 
+  private wide = true;
+  constructor() { PASSES.add(w => { if (!this.wide) for (const m of this.wild) m.castShadow = w !== 'far'; }); }
   build(mat: THREE.Material, depth: THREE.Material) {
     this.group.name = 'bushes';
     const byHand: Plant[] = BED.map(([k, x, z, s], i) => ({ k, x, z, s, rot: i * 1.7 })), all = wild();
@@ -134,9 +137,12 @@ export class Bushes {
       });
     });
   }
+  /** From the sea front the town hides them all. */
+  update(eye: THREE.Vector3) { this.group.visible = this.wide || eye.z > -128; }
   setQuality(q: Quality) {
     for (const g of this.geos) g.setDrawRange(0, drawCount(g, q.foliage));
     for (const m of this.wild) m.castShadow = q.shadowMap >= 1536;
+    this.wide = !q.beat;
   }
 }
 

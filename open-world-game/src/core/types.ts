@@ -15,7 +15,7 @@ import type { ToolId, UpgradeId } from './config.ts';
 import type { GarageState } from '../vehicles/garage.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 
-export type QualityId = 'low' | 'medium' | 'high' | 'ultra';
+export type QualityId = 'low' | 'medium' | 'phone' | 'high' | 'ultra'; // `phone` is the best a good phone gets
 export interface Quality {
   id: QualityId;
   pixelRatio: number;      // cap on devicePixelRatio
@@ -26,6 +26,8 @@ export interface Quality {
   foliage: number;         // 0..1 leaf and decoration density
   particles: number;       // 0..1
   textureSize: 512 | 1024 | 2048;
+  /** Phones: the sharp shadow map is drawn again every so many frames (1 when left out), and the wide one keeps to what stands still. */
+  beat?: number;
 }
 
 /** Shared by every rendering module. Uniform objects are shared by reference: never replace them. */

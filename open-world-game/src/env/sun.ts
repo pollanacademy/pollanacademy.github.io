@@ -5,10 +5,13 @@ import { SUN_COLOR, SUN_DIR, SUN_INTENSITY } from './atmosphere.ts';
 /** Lets a module change what it shows just before the main picture and before each shadow map. */
 export type Pass = 'main' | 'near' | 'far';
 export const PASSES = new Set<(p: Pass) => void>();
-const announce = (l: THREE.DirectionalLight, p: Pass) => { const s = l.shadow, own = s.updateMatrices.bind(s); s.updateMatrices = (...a) => { for (const f of PASSES) f(p); own(...a); }; };
+/** Roots of what moves: people, animals, vehicles on the road, the player. Phones draw these into the sharp map in every frame, also when the rest of it waits. */
+export const MOVING = new Set<() => THREE.Object3D | null | undefined>();
+const ALIVE = 3; // the layer they are picked by
+const announce = (l: THREE.DirectionalLight, p: Pass) => { const s = l.shadow, make = s.updateMatrices.bind(s); s.updateMatrices = (...a) => { for (const f of PASSES) f(p); make(...a); }; };
 
 /**
- * The sun. Two lights share one direction: `near` is a crisp map around the player drawn every frame,
+ * The sun. Two lights share one direction: `near` is a crisp map around the player drawn every frame (on phones only what moves),
  * `far` covers the whole property and is redrawn only now and then. The patched light chunk
  * (atmosphere.ts) blends them and shades only once. Low quality has a single wide map.
  */
@@ -21,19 +24,40 @@ export class Sun {
   private fwd = new THREE.Vector3();
   private farAt = new THREE.Vector3(1e9, 0, 0);
   private farAge = 0;
-  private cascades = true;
+  private cascades = true; private beat = 1; private n = 0; private nearAt = new THREE.Vector3(1e9, 0, 0);
   private room: { x: number; z: number; half: number } | null = null; private size = 2048;
 
-  constructor(scene: THREE.Scene) {
+  /** The sharp map without anything that moves, for the frames in between, and how the next map is made: from the start, with a copy taken half way, or from that copy. */
+  private still?: THREE.WebGLRenderTarget; private how: 'whole' | 'fresh' | 'again' = 'whole';
+  private want(fresh: boolean) { this.how = this.beat < 2 ? 'whole' : fresh || !this.still ? 'fresh' : 'again'; this.near.shadow.needsUpdate = true; }
+
+  constructor(scene: THREE.Scene, r: THREE.WebGLRenderer) {
     this.near.name = 'sun'; this.far.name = 'sun-far-cascade';
     this.basis.lookAt(SUN_DIR, new THREE.Vector3(), new THREE.Vector3(0, 1, 0));
     this.inv.copy(this.basis).invert();
     announce(this.near, 'near'); announce(this.far, 'far');
+    // Shadow and feet part as soon as the shadow of somebody walking waits a frame. So on a phone the still things wait, and whoever moves is drawn over a copy of them each time.
+    const s = this.near.shadow, make = s.updateMatrices, mask = s.camera.layers, gone: THREE.Object3D[] = [];
+    s.getViewportCount = () => (this.how === 'fresh' ? 2 : 1); // the renderer goes over the scene once for each
+    s.updateMatrices = (...a) => {
+      if (this.how === 'again') THREE.LightShadow.prototype.updateMatrices.apply(s, a); else make(...a);
+      mask.set(0); if (this.how === 'whole') return;
+      for (const f of MOVING) { const o = f(); if (!o) continue; o.traverse(q => q.layers.enable(ALIVE)); if (this.how === 'fresh' && o.visible) { o.visible = false; gone.push(o); } }
+      if (this.how === 'fresh') mask.enable(ALIVE); else mask.set(ALIVE);
+    };
+    const all = new THREE.Vector4(0, 0, 1, 1);
+    s.getViewport = i => {
+      if (this.how === 'whole' || (this.how === 'fresh' && !i)) return all;
+      const map = s.map!, size = map.width; if (this.still?.width !== size) { this.still?.depthTexture?.dispose(); this.still?.dispose(); this.still = new THREE.WebGLRenderTarget(size, size, { format: THREE.RedFormat, depthTexture: new THREE.DepthTexture(size, size, THREE.UnsignedIntType) }); r.initRenderTarget(this.still); }
+      if (i) { r.copyTextureToTexture(map.depthTexture!, this.still.depthTexture!); for (const o of gone) o.visible = true; gone.length = 0; mask.set(ALIVE); this.how = 'whole'; } else r.copyTextureToTexture(this.still.depthTexture!, map.depthTexture!);
+      r.setRenderTarget(map as THREE.WebGLRenderTarget); return all;
+    };
     scene.add(this.near, this.near.target, this.far, this.far.target);
   }
 
   setQuality(q: Quality) {
-    this.cascades = q.shadowMap >= 1536;
+    this.cascades = q.shadowMap >= 1536; this.beat = this.cascades ? q.beat ?? 1 : 1; this.nearAt.x = 1e9; this.how = 'whole';
+    if (this.still && (this.beat < 2 || this.still.width !== q.shadowMap)) { this.still.depthTexture?.dispose(); this.still.dispose(); this.still = undefined; }
     const set = (l: THREE.DirectionalLight, half: number, size: number, bias: number, nb: number, radius: number) => {
       const c = l.shadow.camera;
       c.left = c.bottom = -half; c.right = c.top = half; c.near = 1; c.far = 230;
@@ -44,7 +68,7 @@ export class Sun {
     this.near.castShadow = q.shadowMap > 0;
     this.far.castShadow = this.far.visible = this.cascades;
     this.far.shadow.autoUpdate = false;
-    this.near.shadow.autoUpdate = this.cascades;
+    this.near.shadow.autoUpdate = this.cascades && this.beat < 2;
     if (this.cascades) {
       set(this.near, 15, q.shadowMap, -0.00005, 0.022, q.shadowMap >= 4096 ? 3 : 1.8);
       set(this.far, 72, q.shadowMap, -0.0004, 0.09, 1.1);
@@ -53,7 +77,7 @@ export class Sun {
   }
   /** Inside a room one sharp map stays on it, fine enough for the slats of a shutter. Null outside again. */
   indoors(room: { x: number; z: number; half: number } | null) {
-    const half = room?.half ?? (this.cascades ? 15 : 26), c = this.near.shadow.camera, s = this.near.shadow; this.room = room; this.farAt.x = 1e9; this.farAge = 9;
+    const half = room?.half ?? (this.cascades ? 15 : 26), c = this.near.shadow.camera, s = this.near.shadow; this.room = room; this.farAt.x = this.nearAt.x = 1e9; this.farAge = 9;
     c.left = c.bottom = -half; c.right = c.top = half; c.updateProjectionMatrix();
     s.normalBias = room ? 0.015 : this.cascades ? 0.022 : 0.055; s.bias = room ? -0.00004 : this.cascades ? -0.00005 : -0.0002; s.radius = room ? 1.6 : !this.cascades ? 1.3 : this.size >= 4096 ? 3 : 1.8;
   }
@@ -70,7 +94,7 @@ export class Sun {
   }
 
   update(dt: number, cam: THREE.Camera) {
-    if (this.room) { this.farAge += dt; if (this.cascades || this.farAge > 0.12) { this.farAge = 0; this.place(this.near, this.farAt.set(this.room.x, 1.2, this.room.z)); this.near.shadow.needsUpdate = true; this.farAt.x = 1e9; } return; }
+    if (this.room) { this.farAge += dt; if (this.beat > 1 ? ++this.n % this.beat === 0 || this.farAge > 5 : this.cascades || this.farAge > 0.12) { this.farAge = 0; this.place(this.near, this.farAt.set(this.room.x, 1.2, this.room.z)); this.want(true); this.farAt.x = 1e9; } else if (this.beat > 1) this.want(false); return; }
     cam.getWorldDirection(this.fwd); this.fwd.y = 0;
     const c = this.fwd.normalize().multiplyScalar(this.cascades ? 8.5 : 15).add(cam.position);
     c.y = 0.5;
@@ -85,11 +109,13 @@ export class Sun {
       }
       return;
     }
-    this.place(this.near, c);
     this.farAge += dt;
+    // Phones draw what stands still into the sharp map only every few frames, or at once when the view has jumped. The wide one takes its turn in between.
+    const due = this.beat < 2 || ++this.n % this.beat === 0 || c.distanceTo(this.nearAt) > 3;
+    if (due) { this.nearAt.copy(c); this.place(this.near, c); if (this.beat > 1) { this.want(true); if (this.farAt.x < 1e8) return; } } else this.want(false);
     const town = cam.position.z < -26; // the far map follows the player into town
     const x = town ? Math.max(-40, Math.min(40, cam.position.x)) : Math.max(-14, Math.min(10, cam.position.x)), z = town ? Math.max(-128, Math.min(-74, cam.position.z - 14)) : Math.max(4, Math.min(34, cam.position.z));
-    if (Math.hypot(x - this.farAt.x, z - this.farAt.z) > 5 || this.farAge > 4) {
+    if (Math.hypot(x - this.farAt.x, z - this.farAt.z) > (this.beat > 1 ? 9 : 5) || this.farAge > (this.beat > 1 ? 12 : 4)) {
       this.farAt.set(x, 0.5, z); this.farAge = 0;
       this.place(this.far, this.farAt);
       this.far.shadow.needsUpdate = true;

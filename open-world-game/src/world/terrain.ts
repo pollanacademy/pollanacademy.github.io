@@ -3,7 +3,7 @@ import type { Ctx } from '../core/types.ts';
 import { heightAt } from '../core/ground.ts';
 import { SEA_Y } from '../core/town.ts';
 import { COTTAGE, PATHS, POND, WATER_Y, YARD, pondDist } from '../core/layout.ts';
-import { NOISE_GLSL } from '../core/noise.ts';
+import { NOISE_FAST, NOISE_GLSL, NOISE_UNIFORMS } from '../core/noise.ts';
 import { L, LAYERS } from './bake.ts';
 import type { Shared } from './materials.ts';
 
@@ -78,7 +78,7 @@ export class Terrain {
     path += 'return b; }';
     const low = this.low;
     m.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, s, ctx.mask.uniforms);
+      Object.assign(sh.uniforms, s, ctx.mask.uniforms, NOISE_UNIFORMS);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPond; varying float vPond; varying vec3 vWp; varying vec3 vWn;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPond = aPond; vWp = position; vWn = normal;');
       let f = sh.fragmentShader;
@@ -86,7 +86,7 @@ export class Terrain {
         uniform highp sampler2DArray uAlb, uNrm; uniform vec2 uTile[${LAYERS}]; uniform float uGrassFar;
         uniform sampler2D uCutMask; uniform vec2 uMaskOrigin, uMaskSize;
         varying float vPond; varying vec3 vWp; varying vec3 vWn;
-        ${NOISE_GLSL} ${path}
+        ${NOISE_FAST} ${path}
         float rectD(vec2 p, vec4 r){ vec2 c = (r.xy + r.zw)*.5, q = abs(p - c) - (r.zw - r.xy)*.5; return length(max(q, 0.)) + min(max(q.x, q.y), 0.); }
         // two offset copies picked by slow noise, so no repeat shows
         void layer(int L, vec2 p, vec2 dx, vec2 dy, out vec4 a, out vec4 n){

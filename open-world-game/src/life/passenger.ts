@@ -1,4 +1,5 @@
 /** Who rides behind the player: waits at the kerb, walks over, climbs on, and walks off at the end. */
+import { MOVING } from '../env/sun.ts';
 import * as THREE from 'three';
 import { STOPS, type Fares } from '../core/fares.ts';
 import { floorAt } from '../core/ground.ts';
@@ -20,13 +21,13 @@ export class Passenger {
   private ctx: Ctx; private made = new Map<number, Human>(); private now: Human | null = null; private who = -1;
   private motion: Motion = { speed: 0, side: 0, air: null, seat: null, helmet: false, hold: null, emote: null };
   private x = 0; private z = 0; private yaw = 0; private t = 0; private wave = 0; private seat: Seat | null = null; private side = 1; private stay = 0; private old = false;
-  constructor(ctx: Ctx) { this.ctx = ctx; }
+  constructor(ctx: Ctx) { this.ctx = ctx; MOVING.add(() => this.now?.root); }
 
   /** On show now, for tests. */
   get at() { return this.now && { x: this.x, z: this.z, t: this.t }; }
   private dress(who: number) {
     if (this.now && this.who === who) return; this.hide(); let h = this.made.get(who);
-    if (!h) { if (this.made.size > 2) for (const [k, o] of this.made) { this.made.delete(k); o.dispose(); break; } const q = this.ctx.quality.id; h = new Human(townLook(who, true), q === 'low' ? 0.25 : q === 'medium' ? 0.5 : 0.65); h.root.name = 'passenger'; this.made.set(who, h); }
+    if (!h) { if (this.made.size > 2) for (const [k, o] of this.made) { this.made.delete(k); o.dispose(); break; } const q = this.ctx.quality.id; h = new Human(townLook(who, true), q === 'low' ? 0.25 : q === 'medium' || q === 'phone' ? 0.5 : 0.65); h.root.name = 'passenger'; this.made.set(who, h); }
     this.now = h; this.who = who; h.root.visible = true; this.ctx.scene.add(h.root); this.t = 0; this.motion.seat = null; this.motion.helmet = false;
   }
   private hide() { if (this.now) { this.now.root.visible = false; this.now.root.removeFromParent(); this.now = null; } this.who = -1; }

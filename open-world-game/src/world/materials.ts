@@ -1,7 +1,7 @@
 import { CLEAR_FRAG, CLEAR_FN } from '../env/clear.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../core/types.ts';
-import { NOISE_GLSL } from '../core/noise.ts';
+import { NOISE_FAST, NOISE_UNIFORMS } from '../core/noise.ts';
 import { L, LAYERS, TILE, type Bakery } from './bake.ts';
 
 export interface Shared {
@@ -71,7 +71,7 @@ const patch = (src: string, find: string, to: string) => {
 export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ shadowSide: THREE.DoubleSide });
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, s);
+    Object.assign(sh.uniforms, s, NOISE_UNIFORMS);
     sh.vertexShader = patch(sh.vertexShader, '#include <common>', `#include <common>
       attribute vec4 aCol; attribute vec4 aSurf; attribute float aH;
       varying vec4 vCol; varying vec3 vSurf; varying float vH; varying vec2 vBuv; varying vec3 vWp; varying vec3 vWn;
@@ -84,7 +84,7 @@ export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
       uniform highp sampler2DArray uAlb, uNrm; uniform vec2 uTile[${LAYERS}];
       varying vec4 vCol; varying vec3 vSurf; varying float vH; varying vec2 vBuv; varying vec3 vWp; varying vec3 vWn;
       flat varying int vLayer; flat varying float vWeather; uniform float uWear;
-      ${NOISE_GLSL} ${FRAME_GLSL} ${WEAR_GLSL}`);
+      ${NOISE_FAST} ${FRAME_GLSL} ${WEAR_GLSL}`);
     f = patch(f, '#include <map_fragment>', `
       vec3 bUv = vec3(vBuv*uTile[vLayer], float(vLayer));
       vec4 tA = texture(uAlb, bUv), tN = texture(uNrm, bUv);
@@ -157,9 +157,10 @@ export function plantMaterial(ctx: Ctx): THREE.MeshStandardMaterial {
 export function glassMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: 0x0c1412, roughness: 0.06, transparent: true, depthWrite: false });
   m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, NOISE_UNIFORMS);
     sh.vertexShader = patch(sh.vertexShader, '#include <common>', '#include <common>\nvarying vec3 vWp;');
     sh.vertexShader = patch(sh.vertexShader, '#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix*vec4(transformed, 1.)).xyz;');
-    let f = patch(sh.fragmentShader, '#include <common>', `#include <common>\nvarying vec3 vWp;\n${NOISE_GLSL}`);
+    let f = patch(sh.fragmentShader, '#include <common>', `#include <common>\nvarying vec3 vWp;\n${NOISE_FAST}`);
     // old glass: each pane leans a little differently and ripples
     f = patch(f, '#include <normal_fragment_maps>', `
       { vec2 q = vWp.xy + vWp.zz; vec3 wob = vec3(gNoise(q*5.) - .5, gNoise(q*5. + 9.) - .5, 0.)*.05; normal = normalize(normal + wob); }`);

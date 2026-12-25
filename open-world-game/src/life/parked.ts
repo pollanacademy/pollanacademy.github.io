@@ -1,6 +1,7 @@
 /** The parked motorbikes on screen: all in one draw, each with its own paint, finer the nearer it is; lettering and the dark under the tyres are one draw each. */
 import * as THREE from 'three';
 import { simplify } from '../people/sculpt.ts';
+import { lighten } from '../core/device.ts';
 import { floorAt } from '../core/ground.ts';
 import type { QualityId } from '../core/types.ts';
 import { BUILD } from '../vehicles/catalog.ts';
@@ -13,7 +14,7 @@ import { PARKED } from './parking.ts';
 /** How many are drawn fine, how many fairly fine and up to how far off, how far the plain ones reach, how far shadows and lettering do. */
 interface Plan { fine: number; near: number; fair: number; mid: number; far: number; shade: number; text: number; /** size of the sheet of lettering */ sheet: number; /** triangles of the finest, 0 for all it has */ best: number; /** triangles of a fairly fine one, and how close points of a plain one may be before they are made one */ lean: number; cell: number }
 const HIGH: Plan = { fine: 5, near: 15, fair: 10, mid: 34, far: 120, shade: 34, text: 17, sheet: 2048, best: 0, lean: 6000, cell: 0.06 };
-const PLAN: Record<QualityId, Plan> = { low: { fine: 1, near: 5, fair: 3, mid: 12, far: 42, shade: 0, text: 7, sheet: 1024, best: 5000, lean: 3300, cell: 0.12 }, medium: { fine: 1, near: 8, fair: 4, mid: 18, far: 80, shade: 18, text: 12, sheet: 1536, best: 0, lean: 4400, cell: 0.09 }, high: HIGH, ultra: HIGH };
+const PLAN: Record<QualityId, Plan> = { low: { fine: 1, near: 5, fair: 3, mid: 12, far: 42, shade: 0, text: 7, sheet: 1024, best: 5000, lean: 3300, cell: 0.12 }, medium: { fine: 1, near: 8, fair: 4, mid: 18, far: 80, shade: 18, text: 12, sheet: 1536, best: 0, lean: 4400, cell: 0.09 }, phone: { fine: 1, near: 8, fair: 4, mid: 18, far: 80, shade: 18, text: 12, sheet: 1536, best: 0, lean: 4400, cell: 0.09 }, high: HIGH, ultra: HIGH };
 /** The plain ones have holes and shards that show nearer than this. */
 const CLOSE = 10;
 const LEAN = 0.13, STEER = 0.35, UP = new THREE.Vector3(0, 1, 0);
@@ -110,7 +111,7 @@ export class Rack {
     const n = Math.ceil(Math.sqrt(this.art.length)), T = Math.floor(this.plan.sheet / n), all = document.createElement('canvas'), one = document.createElement('canvas'), x = all.getContext('2d')!, y = one.getContext('2d')!; all.width = all.height = T * n; one.width = one.height = T;
     this.art.forEach((a, i) => { y.clearRect(0, 0, T, T); y.save(); a.draw(y, T, a.pale, a.body); y.restore(); x.drawImage(one, (i % n) * T, Math.floor(i / n) * T); });
     for (const g of texts) { const uv = g.attributes.uv; for (let j = 0; j < uv.count; j++) { const i = Math.floor(uv.getX(j) / 2); uv.setXY(j, (i % n + uv.getX(j) - i * 2) / n, (Math.floor(i / n) + uv.getY(j)) / n); } }
-    const t = new THREE.CanvasTexture(all); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+    const t = new THREE.CanvasTexture(all); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; lighten(t); return t;
   }
   finish() {
     const all = [...this.made.values()], geos = [...new Set(all.flatMap(m => m.lod))], texts = all.flatMap(m => m.text.filter(t => t !== null && t !== undefined)) as Geo[], sum = (l: Geo[], k: 'v' | 'i') => l.reduce((s, g) => s + count(g)[k], 0), tint = new Float32Array(PARKED.length * 2 * 4), c = new THREE.Color(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);

@@ -17,7 +17,7 @@ export interface Host {
 /** Materials shared with the town, so nothing new has to be prepared. */
 export interface Paints { built: THREE.Material; plant: THREE.Material; glass: THREE.Material }
 interface Room { home: Home; tier: number; group: THREE.Group; walls: RoomMeshes; standing: Standing; env?: THREE.WebGLRenderTarget }
-const tierOf = (q: Quality) => (q.id === 'low' ? 0 : q.id === 'medium' ? 1 : 2), FADE = 0.26, SURE = 4;
+const tierOf = (q: Quality) => (q.id === 'low' ? 0 : q.id === 'medium' || q.id === 'phone' ? 1 : 2), FADE = 0.26, SURE = 4;
 
 export class Homes {
   private host: Host; private paints: Paints; private room: Room | null = null; private veil = document.createElement('div');

@@ -3,6 +3,7 @@
  * by the drive is at (W, 0), the long side runs back from it to z = -D and faces +X. Nothing here places it in the town.
  */
 import * as THREE from 'three';
+import { lighten } from '../core/device.ts';
 import type { Ctx } from '../core/types.ts';
 import type { Collider } from '../core/collide.ts';
 import { rng } from '../core/noise.ts';
@@ -101,7 +102,7 @@ async function art(aniso: number): Promise<THREE.Texture> {
   box(SLOT.hall, '#1d4a36'); penguin(g, 560, 170, 124); text('ANH NGỮ', 560, 350, 62, '#f2c53d', F1, 380); text('Pollan Academy', 560, 425, 58, '#ffffff', F1, 430); text('Place of language learners and nature', 560, 485, 24, '#dfeee4', F2, 430);
   box(SLOT.plate, '#2b3036'); g.strokeStyle = '#e9ecec'; g.lineWidth = 5; g.strokeRect(320, 580, 240, 130); text('339', 440, 648, 92, '#ffffff', F1);
   box(SLOT.note, '#f7f6f0'); g.fillStyle = '#9aa3a6'; for (let i = 0; i < 9; i++) g.fillRect(598, 624 + i * 16, 60 + ((i * 37) % 55), 5); text('THÔNG BÁO', 655, 600, 19, '#c0392f', F2); box(SLOT.logo, '#ffffff'); penguin(g, 880, 710, 136); box(SLOT.post, '#c9ced0'); text('THƯ', 440, 775, 44, '#3a4246', F2);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; lighten(t); return t;
 }
 class Decals {
   pos: number[] = []; nor: number[] = []; uv: number[] = []; idx: number[] = [];

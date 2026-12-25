@@ -14,12 +14,13 @@ import { Crowd, type Mover, type Person, type Ridden, type Watcher } from './cro
 import { Feet } from './feet.ts';
 import { townLook } from './looks.ts';
 import { Rack } from './parked.ts';
+import { MOVING, PASSES, type Pass } from '../env/sun.ts';
 import { HOMES, Pets } from './pets.ts';
 
 /** People and vehicles out, how far off they are still drawn, where the finer figures (none at 0) and the shadows end, and how fine each of them is. One kind loads sooner, so only `high` has both. */
 interface Plan { people: number; cars: number; far: number; near: number; shade: number; fine: number; plain: number; ride: number; /** of cats and dogs */ pet: number }
 const HIGH: Plan = { people: 26, cars: 5, far: 120, near: 13, shade: 34, fine: 0.65, plain: 0.25, ride: 0.45, pet: 1 };
-const PLAN: Record<QualityId, Plan> = { low: { people: 6, cars: 1, far: 55, near: 0, shade: 0, fine: 0.25, plain: 0.25, ride: 0.2, pet: 0.2 }, medium: { people: 14, cars: 3, far: 80, near: 0, shade: 18, fine: 0.5, plain: 0.5, ride: 0.3, pet: 0.5 }, high: HIGH, ultra: HIGH };
+const PLAN: Record<QualityId, Plan> = { low: { people: 6, cars: 1, far: 55, near: 0, shade: 0, fine: 0.25, plain: 0.25, ride: 0.2, pet: 0.2 }, medium: { people: 14, cars: 3, far: 80, near: 0, shade: 18, fine: 0.5, plain: 0.5, ride: 0.3, pet: 0.5 }, phone: { people: 14, cars: 3, far: 80, near: 12, shade: 15, fine: 0.5, plain: 0.25, ride: 0.3, pet: 0.5 }, high: HIGH, ultra: HIGH };
 /** What is on the road, in the order it is sent out: `medium` sees the first three. Everyday bikes; a supercar only as the last on `high`. */
 const TRAFFIC: VehicleId[] = ['wavealpha110', 'vision110', 'vario160', 'wavealpha110', 'huracan'];
 const BRAKE = { brake: 1 }, COAST = { brake: 0 };
@@ -69,10 +70,14 @@ export class Life {
     this.houses = new Float32Array(BUILDINGS.flatMap(b => { const s = b.face === 's' ? 1 : -1, open = b.style === 'arcade' ? ARCADE : 0, z0 = b.z - s * open, z1 = b.z - s * b.d; return [b.x - b.w / 2 + 0.2, Math.min(z0, z1) + 0.2, b.x + b.w / 2 - 0.2, Math.max(z0, z1) - 0.2]; }));
   }
 
+  /** The wide shadow map of a phone is seldom drawn again: whoever moves stays out of it, close by the sharp one has them. */
+  private pass = (w: Pass) => { this.movers.visible = w !== 'far' || !this.ctx.quality.beat; };
+  private movers = new THREE.Group(); private alive = () => this.movers;
+
   async init(progress: (p: number) => void = () => {}) {
     const ids = TRAFFIC.filter(id => BUILD[id]), p = this.plan; this.rich = this.ctx.quality.id !== 'low';
     const w = this.crowd = new Crowd(this.col, HIGH.people, ids); this.pets = new Pets(this.col); w.onHorn = (x, z) => this.onHorn(x, z); w.view = this.glance; w.hides = (ax, az, bx, bz) => this.hidden(ax, az, bx, bz); this.solids.push(...w.solids); progress(0.2); await pause();
-    for (const m of w.people) this.folk.push(new Figure(m.i, this.root, 0.96 + ((m.i * 7) % 11) * 0.0075)); w.populate(p.people, p.cars); this.rack = new Rack(this.ctx.quality.id); this.root.add(this.feet.mesh, this.rack.root); this.ctx.scene.add(this.root);
+    for (const m of w.people) this.folk.push(new Figure(m.i, this.movers, 0.96 + ((m.i * 7) % 11) * 0.0075)); w.populate(p.people, p.cars); this.rack = new Rack(this.ctx.quality.id); this.root.add(this.feet.mesh, this.rack.root, this.movers); PASSES.add(this.pass); MOVING.add(this.alive); this.ctx.scene.add(this.root);
     const all = p.people + p.cars + this.rack.ids.length + 1; let n = 0, last = performance.now(); while (this.grow()) { n++; if (performance.now() - last > 40) { progress(0.2 + 0.8 * Math.min(1, n / (all * (p.near ? 2 : 1) + p.cars + 1))); await pause(); last = performance.now(); } } progress(1);
   }
   /** Make the next thing still missing. After the start this happens one a frame, so a change of quality does not stall. */
@@ -81,11 +86,11 @@ export class Life {
     if (this.cars.length < w.moving) { const m = w.traffic[this.cars.length], b = BUILD[m.id]!; let s = this.shapes.get(m.id); if (!s) { this.shapes.set(m.id, s = shape(b.make(p.ride))); return true; } this.cars.push(this.vehicle(m, s)); return true; }
     const r = this.rack; if (r && this.racked < r.ids.length) { const id = r.ids[this.racked++], own = this.shapes.get(id), s = own ?? shape(BUILD[id]!.make(p.ride)); r.take(id, s); if (!own) release(s); if (this.racked === r.ids.length) r.finish(); return true; }
     if (!this.herd && !this.half) { this.half = true; prepare('cat', p.pet); return true; }
-    if (!this.herd) { this.herd = new Herd(HOMES, p.pet); this.root.add(this.herd.mesh); return true; }
+    if (!this.herd) { this.herd = new Herd(HOMES, p.pet); this.movers.add(this.herd.mesh); return true; }
     for (let i = 0; i < w.moving; i++) if (this.cars[i].rider.make(p)) return true; for (let i = 0; i < w.count; i++) if (this.folk[i].make(p)) return true; return false;
   }
   private vehicle(m: Mover, s: Shape): Car {
-    const b = BUILD[m.id]!, v = VEHICLES[m.id], c = v.paints[(m.i * 2 + 1) % v.paints.length], model = new Model(s, b.wheels, b.radius, this.rich), rider = new Figure(HIGH.people + m.i, model.tilt); model.paint(c.body, c.accent); model.root.visible = false; this.root.add(model.root);
+    const b = BUILD[m.id]!, v = VEHICLES[m.id], c = v.paints[(m.i * 2 + 1) % v.paints.length], model = new Model(s, b.wheels, b.radius, this.rich), rider = new Figure(HIGH.people + m.i, model.tilt); model.paint(c.body, c.accent); model.root.visible = false; this.movers.add(model.root);
     const q = rider.place; q.kind = v.kind; q.seat = b.seat; q.t = 1; if (s.built.steer) { q.axisAt = s.built.steer.at; q.axis = s.built.steer.axis; } rider.motion.seat = q; rider.motion.helmet = v.kind === 'bike'; return { m, model, rider, shade: true };
   }
 
@@ -139,5 +144,5 @@ export class Life {
     if (p.fine !== old.fine || p.plain !== old.plain) for (const f of [...this.folk, ...this.cars.map(c => c.rider)]) { f.hide(); f.dispose(); }
     for (let i = p.people; i < this.folk.length; i++) this.folk[i].hide(); w.populate(p.people, p.cars);
   }
-  dispose() { for (const f of this.folk) f.dispose(); for (const c of this.cars) { c.rider.dispose(); c.model.dispose(); } for (const s of this.shapes.values()) release(s); for (const s of this.solids) { s.x = s.z = 1e5; } this.feet.dispose(); this.rack?.dispose(); this.herd?.dispose(); this.root.removeFromParent(); this.folk = []; this.cars = []; this.crowd = undefined; }
+  dispose() { PASSES.delete(this.pass); MOVING.delete(this.alive); for (const f of this.folk) f.dispose(); for (const c of this.cars) { c.rider.dispose(); c.model.dispose(); } for (const s of this.shapes.values()) release(s); for (const s of this.solids) { s.x = s.z = 1e5; } this.feet.dispose(); this.rack?.dispose(); this.herd?.dispose(); this.root.removeFromParent(); this.folk = []; this.cars = []; this.crowd = undefined; }
 }

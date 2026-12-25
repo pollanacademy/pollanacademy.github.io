@@ -18,7 +18,7 @@ const BUILD: Record<ToolId, () => MachineParts> = { trimmer: buildTrimmer, mower
 /** Where each machine touches the ground, for following slopes: rear and front contact z. */
 const STANCE: Record<ToolId, [rear: number, front: number]> = { trimmer: [0, -TOOL_SHAPE.trimmer.reach], mower: [0.25 - TOOL_SHAPE.mower.reach, -0.23 - TOOL_SHAPE.mower.reach], pro: [0.8 - TOOL_SHAPE.pro.reach, -0.53 - TOOL_SHAPE.pro.reach] };
 /** Tessellation, glove cell and shadow cell per preset. */
-const LOD: Record<Quality['id'], [detail: number, glove: number, shadow: number]> = { low: [0.34, 0.0062, 0.09], medium: [0.6, 0.0046, 0.05], high: [0.7, 0.0038, 0.045], ultra: [0.85, 0.0033, 0.04] };
+const LOD: Record<Quality['id'], [detail: number, glove: number, shadow: number]> = { low: [0.34, 0.0062, 0.09], medium: [0.6, 0.0046, 0.05], phone: [0.6, 0.0046, 0.05], high: [0.7, 0.0038, 0.045], ultra: [0.85, 0.0033, 0.04] };
 const damp = (a: number, b: number, k: number, dt: number) => b + (a - b) * Math.exp(-k * dt);
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const ss = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

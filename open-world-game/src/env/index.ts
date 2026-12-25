@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { TREES } from '../core/layout.ts';
+import { lightenAll, TOUCH } from '../core/device.ts';
 import type { Ctx, EnvironmentModule, Quality } from '../core/types.ts';
 import { FOG_DENSITY, patchChunks, SUN_COLOR, SUN_DIR, SUN_INTENSITY } from './atmosphere.ts';
 import { makeAtlas, type Atlas } from './atlas.ts';
@@ -33,11 +34,11 @@ export class Environment implements EnvironmentModule {
   private leafMats: THREE.MeshLambertMaterial[] = [];
   private time = 0;
   private eye = new THREE.Vector3();
-  private size = new THREE.Vector2(1, 1);
+  private size = new THREE.Vector2(1, 1); private was = new THREE.Vector2();
 
   constructor(ctx: Ctx) {
     this.ctx = ctx; this.quality = ctx.quality;
-    this.sun = new Sun(ctx.scene);
+    this.sun = new Sun(ctx.scene, ctx.renderer);
     this.post = new Post(ctx.renderer, ctx.quality);
     this.trees = new Trees(ctx);
     this.group.name = 'environment';
@@ -64,7 +65,7 @@ export class Environment implements EnvironmentModule {
     this.atlas = makeAtlas(Math.min(2048, q.textureSize * 2), Math.min(4, r.capabilities.getMaxAnisotropy()));
     progress(0.3); await pause();
 
-    const a2c = this.post.direct ? r.getContextAttributes()?.antialias === true : q.antialias !== 'none';
+    const a2c = this.post.smooth;
     const near = foliageMaterial(ctx, this.atlas, { lod: 1, a2c }), far = foliageMaterial(ctx, this.atlas, { lod: 0, a2c });
     this.leafMats = [near, far];
     const depth = foliageDepthMaterial(ctx, this.atlas, 1), depthFar = foliageDepthMaterial(ctx, this.atlas, 0);
@@ -76,6 +77,7 @@ export class Environment implements EnvironmentModule {
     litter.receiveShadow = true; litter.name = 'litter'; litter.matrixAutoUpdate = false;
     this.drift = new Drift(far); this.drift.mesh.receiveShadow = true;
     this.group.add(this.trees.group, this.bushes.group, litter, this.drift.mesh, makeHills(far));
+    lightenAll(this.trees.group); lightenAll(this.bushes.group);
     this.applyQuality(q);
     r.getSize(this.size); this.resize(this.size.x, this.size.y);
     progress(1);
@@ -90,11 +92,12 @@ export class Environment implements EnvironmentModule {
   }
 
   setQuality(q: Quality) {
-    this.quality = q;
+    const same = q.id === this.quality.id; this.quality = q;
+    if (same) return this.resize(this.size.x, this.size.y); // only the number of pixels: no new shadows or leaves for that
     this.ctx.renderer.shadowMap.enabled = q.shadowMap > 0;
     this.applyQuality(q);
     this.resize(this.size.x, this.size.y);
-    const a2c = this.post.direct ? this.ctx.renderer.getContextAttributes()?.antialias === true : q.antialias !== 'none';
+    const a2c = this.post.smooth;
     // switching between the MSAA target and the bare canvas changes how leaf edges are resolved
     for (const m of this.leafMats) if (m.alphaToCoverage !== a2c) { m.alphaToCoverage = a2c; m.needsUpdate = true; }
   }
@@ -104,8 +107,8 @@ export class Environment implements EnvironmentModule {
   resize(w: number, h: number) {
     const { renderer: r, camera } = this.ctx;
     this.size.set(w, h);
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.quality.pixelRatio));
-    r.setSize(w, h);
+    const pr = Math.min(window.devicePixelRatio || 1, this.quality.pixelRatio), was = r.getSize(this.was);
+    if (pr !== r.getPixelRatio() || was.x !== w || was.y !== h) { r.setPixelRatio(pr); r.setSize(w, h); } // giving the canvas its size again empties it
     camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
     this.post.setup(this.quality, ...this.buffer());
   }
@@ -124,12 +127,21 @@ export class Environment implements EnvironmentModule {
     camera.updateMatrixWorld();
     camera.getWorldPosition(this.eye);
     foliageUniforms.uEye.value.copy(this.eye);
-    this.trees.update(this.eye);
+    this.trees.update(this.eye); this.bushes.update(this.eye);
     this.sky.update(this.time);
     this.sun.update(dt, camera);
     for (const f of PASSES) f('main');
     this.post.exposure = this.exposure;
     this.post.render(scene, camera, dt);
+  }
+
+  /** Give the graphics chip every mesh and picture now. Left to when something first comes into view, each would hold up a frame of the game. */
+  private handOver() {
+    const { renderer: r, scene, camera } = this.ctx, was: { o: THREE.Object3D; seen: boolean; cull: boolean; g?: THREE.BufferGeometry; n: number }[] = [], sm = r.shadowMap, auto = sm.autoUpdate, rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+    scene.traverse(o => { if ((o as THREE.Light).isLight) return; const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; was.push({ o, seen: o.visible, cull: o.frustumCulled, g, n: g?.drawRange.count ?? 0 }); });
+    for (const w of was) { w.o.visible = true; w.o.frustumCulled = false; if (w.g) w.g.drawRange.count = Math.min(3, w.n); }
+    const old = r.getRenderTarget(); sm.autoUpdate = false; r.setRenderTarget(rt);
+    try { r.render(scene, camera); } finally { r.setRenderTarget(old); sm.autoUpdate = auto; rt.dispose(); for (let i = was.length; i--;) { const w = was[i]; w.o.visible = w.seen; w.o.frustumCulled = w.cull; if (w.g) w.g.drawRange.count = w.n; } }
   }
 
   async warm(progress: (p: number) => void) {
@@ -146,6 +158,7 @@ export class Environment implements EnvironmentModule {
       if (performance.now() - t > 30) { await new Promise(k => setTimeout(k)); t = performance.now(); }
     }
     await Promise.race([Promise.all(all), new Promise(k => setTimeout(k, 15000))]);
+    if (TOUCH) this.handOver();
   }
 
   /** Triangle counts of the tree models, for the harness. */

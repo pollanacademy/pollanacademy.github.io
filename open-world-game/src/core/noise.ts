@@ -1,3 +1,6 @@
+import * as THREE from 'three';
+import { TOUCH } from './device.ts';
+
 /** Small deterministic noise helpers. The GLSL versions match the look, not the exact bits. */
 export function hash2(x: number, y: number): number {
   let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263);
@@ -40,3 +43,16 @@ vec3 grassTint(vec2 xz){
   return mix(c, cool, smoothstep(.55, .95, b) * .6);
 }
 `;
+
+/** The same noise for materials that ask for it dozens of times a pixel. A phone reads it from a picture of the lattice, one look instead of four sums; around the middle of the map it is the very same noise.
+ *  Put `NOISE_UNIFORMS` with the other uniforms of the material. */
+export const NOISE_FAST = !TOUCH ? NOISE_GLSL : NOISE_GLSL.replace(/float gNoise\(vec2 p\)\{[\s\S]*?f\.y\); \}/, `uniform highp sampler2D uLattice;
+float gNoise(vec2 p){ vec2 i = floor(p), f = p - i; return textureLod(uLattice, (i + f*f*(3.-2.*f) + .5)/256., 0.).r; }`);
+export const NOISE_UNIFORMS: { uLattice?: { value: THREE.Texture } } = !TOUCH ? {} : { uLattice: { value: lattice() } };
+function lattice() {
+  const n = 256, d = new Uint16Array(n * n), fr = (v: number) => v - Math.floor(v);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { // gHash, for -128 to 127
+    const x = i < 128 ? i : i - n, y = j < 128 ? j : j - n, a = fr(x * 0.1031), b = fr(y * 0.1031), c = a, k = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); d[j * n + i] = THREE.DataUtils.toHalfFloat(fr((a + k + b + k) * (c + k)));
+  }
+  const t = new THREE.DataTexture(d, n, n, THREE.RedFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+}

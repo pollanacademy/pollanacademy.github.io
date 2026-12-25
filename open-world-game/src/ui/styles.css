@@ -330,3 +330,8 @@ body[data-prompt]:not([data-prompt=""]) .is-touch .th { opacity: 0; }
   .cc *, .cc *::before, .cc *::after, .tc * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .floats span { animation: none !important; }
 }
+/* A shadow that follows the shape is worked out again whenever the game behind it changes: too dear on a phone. */
+.is-touch .hud-tl, .is-touch .hud-tr { filter: none; }
+/* Only with ?speed: clear of the stick and the buttons, upright and on its side. */
+#speed { position: fixed; z-index: 99; left: 10px; top: 33%; margin: 0; padding: 6px 10px; border-radius: 4px; background: rgb(0 0 0 / .78); color: #fff; font: 12px/1.4 ui-monospace, Menlo, monospace; white-space: pre; pointer-events: none; }
+@media (orientation: landscape) { #speed { left: 50%; top: auto; bottom: env(safe-area-inset-bottom, 0px); transform: translateX(-50%); } }
