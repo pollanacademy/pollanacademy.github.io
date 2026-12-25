@@ -7,7 +7,7 @@ import { Human } from '../people/human.ts';
 import type { Motion } from '../people/types.ts';
 import { BUILD } from '../vehicles/catalog.ts';
 import { VEHICLES } from '../vehicles/garage.ts';
-import { Model, shape, type Shape } from '../vehicles/model.ts';
+import { Model, release, shape, type Shape } from '../vehicles/model.ts';
 import type { Seat, VehicleId } from '../vehicles/types.ts';
 import { Crowd, type Mover, type Person, type Ridden, type Watcher } from './crowd.ts';
 import { townLook } from './looks.ts';
@@ -25,22 +25,26 @@ const pause = () => new Promise<void>(r => setTimeout(r));
 /** Somebody who can be drawn, fine up close and plain further off. */
 class Figure {
   readonly motion: Motion = { speed: 0, side: 0, air: null, seat: null, helmet: false, hold: null };
-  private fine?: Human; private plain?: Human; private now?: Human; private wait = 0; private shade = true; private look: number; private home: THREE.Object3D;
+  private fine?: Human; private plain?: Human; private now?: Human; private wait = 0; private fresh = true; private shade = true; private look: number; private home: THREE.Object3D;
   readonly place: NonNullable<Motion['seat']> = { kind: 'car', seat: BENCH, t: 0, steer: 0, axisAt: [0, 0, 0], axis: [0, 1, 0], speed: 0 };
-  constructor(look: number, home: THREE.Object3D) { this.look = look; this.home = home; }
+  /** Nobody is quite as tall as the next one. */ readonly tall: number;
+  constructor(look: number, home: THREE.Object3D, tall = 1) { this.look = look; this.home = home; this.tall = tall; }
   /** Make one missing figure; false when there is nothing left to do. */
   make(p: Plan): boolean {
     if (!this.plain) { this.plain = this.born(p.plain); return true; } if (p.near > 0 && !this.fine) { this.fine = this.born(p.fine); return true; } return false;
   }
-  private born(detail: number) { const h = new Human(townLook(this.look), detail); h.root.visible = false; h.root.name = 'townsperson'; this.home.add(h.root); return h; }
+  private born(detail: number) { const h = new Human(townLook(this.look), detail); h.root.visible = false; h.root.name = 'townsperson'; h.root.scale.setScalar(this.tall); if (this.motion.helmet) h.update(0, this.motion); this.home.add(h.root); return h; }
   hide() { if (this.now) { this.now.root.visible = false; this.now = undefined; } }
-  /** `beat` counts frames: far away the pose is worked out less often, but the figure still moves every frame. */
-  show(p: Plan, dt: number, d: number, inView: boolean, beat: number): THREE.Object3D | null {
-    const edge = this.now === this.fine ? 1.15 : 1, h = (this.fine && d < p.near * edge ? this.fine : this.plain) ?? this.plain; if (!h) return null; const fresh = h !== this.now; if (fresh) { this.hide(); this.now = h; h.root.visible = true; }
-    const cast = d < p.shade; if (cast !== this.shade || fresh) { this.shade = cast; h.root.traverse(cast ? SHADE : BARE); }
-    this.wait += dt; const every = !inView ? 8 : d < 14 ? 1 : d < 30 ? 2 : d < 60 ? 3 : 5; if (fresh || (beat + this.look) % every === 0) { h.update(Math.min(this.wait, 0.25), this.motion); this.wait = 0; } return h.root;
+  /** Which of the two is on show from here; null while there is none yet. */
+  show(p: Plan, d: number): THREE.Object3D | null {
+    const edge = this.now === this.fine ? 1.15 : 1, h = (this.fine && d < p.near * edge ? this.fine : this.plain) ?? this.plain; if (!h) return null; this.fresh = h !== this.now; if (this.fresh) { this.hide(); this.now = h; h.root.visible = true; }
+    const cast = d < p.shade; if (cast !== this.shade || this.fresh) { this.shade = cast; h.root.traverse(cast ? SHADE : BARE); } return h.root;
   }
-  turnHead(a: number) { if (this.now) (this.now as { gaze?: number }).gaze = a; }
+  /** Once the root is in its place. `beat` counts frames: far away the pose is worked out less often, but the figure still moves every frame and the legs keep up. */
+  pose(dt: number, d: number, inView: boolean, beat: number, gaze: number) {
+    const h = this.now; if (!h) return; h.gaze = gaze; this.wait += dt; const every = !inView ? 6 : d < 30 ? 1 : d < 60 ? 2 : 3; if (!this.fresh && (beat + this.look) % every) return;
+    const all = Math.min(this.wait, 0.3), n = Math.max(1, Math.ceil(all / 0.05 - 1e-6)); for (let i = 0; i < n; i++) h.update(all / n, this.motion); this.wait = 0; this.fresh = false;
+  }
   dispose() { this.fine?.dispose(); this.plain?.dispose(); this.fine = this.plain = this.now = undefined; }
 }
 const SHADE = (o: THREE.Object3D) => { o.castShadow = true; }, BARE = (o: THREE.Object3D) => { o.castShadow = false; };
@@ -50,6 +54,9 @@ interface Car { m: Mover; model: Model; rider: Figure; shade: boolean }
 export class Life {
   readonly root = new THREE.Group(); readonly solids: Extract<Collider, { t: 'c' }>[] = [];
   /** A driver sounds the horn at the player. */ onHorn: (x: number, z: number) => void = () => {};
+  private onRoad: Mover[] = [];
+  /** Vehicles out on the road now; the same array every time. */
+  get traffic(): readonly Mover[] { const w = this.crowd, l = this.onRoad; l.length = 0; if (w) for (let i = 0; i < w.moving; i++) l.push(w.traffic[i]); return l; }
   crowd?: Crowd; private ctx: Ctx; private col: Collision; private plan: Plan; private folk: Figure[] = []; private cars: Car[] = []; private shapes = new Map<VehicleId, Shape>(); private beat = 0; private rich = true;
   private cam = new THREE.Vector3(); private view = new THREE.Frustum(); private mat = new THREE.Matrix4(); private ball = new THREE.Sphere(); private houses: Float32Array;
   constructor(ctx: Ctx, col: Collision) {
@@ -59,9 +66,9 @@ export class Life {
 
   async init(progress: (p: number) => void = () => {}) {
     const ids = TRAFFIC.filter(id => BUILD[id]), p = this.plan; this.rich = this.ctx.quality.id !== 'low';
-    const w = this.crowd = new Crowd(this.col, HIGH.people, ids); w.onHorn = (x, z) => this.onHorn(x, z); this.solids.push(...w.solids); progress(0.2); await pause();
-    for (const m of w.people) this.folk.push(new Figure(m.i, this.root)); w.populate(p.people, p.cars); this.ctx.scene.add(this.root);
-    const all = p.people + p.cars; let n = 0; for (;;) { const more = this.grow(); progress(0.2 + 0.8 * Math.min(1, ++n / (all * (p.near ? 2 : 1) + p.cars + 1))); await pause(); if (!more) break; } progress(1);
+    const w = this.crowd = new Crowd(this.col, HIGH.people, ids); w.onHorn = (x, z) => this.onHorn(x, z); w.view = this.glance; this.solids.push(...w.solids); progress(0.2); await pause();
+    for (const m of w.people) this.folk.push(new Figure(m.i, this.root, 0.96 + ((m.i * 7) % 11) * 0.0075)); w.populate(p.people, p.cars); this.ctx.scene.add(this.root);
+    const all = p.people + p.cars; let n = 0, last = performance.now(); while (this.grow()) { n++; if (performance.now() - last > 40) { progress(0.2 + 0.8 * Math.min(1, n / (all * (p.near ? 2 : 1) + p.cars + 1))); await pause(); last = performance.now(); } } progress(1);
   }
   /** Make the next thing still missing. After the start this happens one a frame, so a change of quality does not stall. */
   private grow(): boolean {
@@ -76,20 +83,19 @@ export class Life {
 
   /** `on` is the vehicle under the player, if any: pass it from the moment they get on until they are off again. */
   update(dt: number, player: Watcher, on?: Ridden | null) {
-    const w = this.crowd; if (!w) return; w.update(dt, player, on); this.grow(); this.beat++;
-    const c = this.ctx.camera; this.cam.setFromMatrixPosition(c.matrixWorld); this.view.setFromProjectionMatrix(this.mat.multiplyMatrices(c.projectionMatrix, this.mat.copy(c.matrixWorld).invert()));
+    const w = this.crowd; if (!w) return; const c = this.ctx.camera; this.cam.setFromMatrixPosition(c.matrixWorld); this.view.setFromProjectionMatrix(this.mat.multiplyMatrices(c.projectionMatrix, this.mat.copy(c.matrixWorld).invert())); w.update(dt, player, on); this.grow(); this.beat++;
     for (let i = 0; i < w.count; i++) this.person(w.people[i], this.folk[i], dt); for (let i = 0; i < this.cars.length; i++) this.car(this.cars[i], dt, i < w.moving);
   }
   private person(p: Person, f: Figure, dt: number) {
     const sit = p.mode === 'sit' && p.seat > 0, d = this.seen(p.x, p.z, 0.9, 0.7); if (d < 0) { f.hide(); return; }
-    const m = f.motion, sn = Math.sin(p.yaw), cs = Math.cos(p.yaw); m.speed = -sn * p.vx - cs * p.vz; m.side = cs * p.vx - sn * p.vz; m.seat = sit ? f.place : null; f.place.t = p.seat;
-    const r = f.show(this.plan, dt, d, this.inView, this.beat); if (!r) return; f.turnHead(p.look); const b = sit ? this.crowd!.paths.stops[p.stop].seat! : null; r.position.set(b ? b.x : p.x, p.y, b ? b.z : p.z); r.rotation.y = b ? b.yaw : p.yaw;
+    const m = f.motion, sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), k = 1 / f.tall; m.speed = (-sn * p.vx - cs * p.vz) * k; m.side = (cs * p.vx - sn * p.vz) * k; m.seat = sit ? f.place : null; f.place.t = p.seat;
+    const inView = this.inView, r = f.show(this.plan, d); if (!r) return; const b = sit ? this.crowd!.paths.stops[p.stop].seat! : null; r.position.set(b ? b.x : p.x, p.y, b ? b.z : p.z); r.rotation.y = b ? b.yaw : p.yaw; f.pose(dt, d, inView, this.beat, p.look);
   }
   private car(c: Car, dt: number, out: boolean) {
     const { m, model } = c, d = out ? this.seen(m.x, m.z, 2.4, 2.6) : -1; if (d < 0) { model.root.visible = false; c.rider.hide(); return; } const b = BUILD[m.id]!; model.root.visible = true;
     model.root.position.set(m.x, m.y, m.z); model.root.rotation.y = m.yaw; model.tilt.rotation.set(m.pitch, 0, m.roll, 'YXZ'); model.pose(m.steer, m.rolled, b.ratio); model.mat.look.lamps.value.y = m.braking ? 1 : 0.35;
     const cast = d < this.plan.shade; if (cast !== c.shade) { c.shade = cast; model.root.traverse(o => { if ((o as THREE.Mesh).material === model.mat) o.castShadow = cast; }); }
-    if (d > this.plan.far * 0.75 && m.half > 0.6) { c.rider.hide(); return; } c.rider.place.steer = m.steer * b.ratio; c.rider.place.speed = c.rider.motion.speed = m.v; c.rider.show(this.plan, dt, d, this.inView, this.beat); c.rider.turnHead(m.look);
+    if (d > this.plan.far * 0.75 && m.half > 0.6) { c.rider.hide(); return; } c.rider.place.steer = m.steer * b.ratio; c.rider.place.speed = c.rider.motion.speed = m.v; c.rider.show(this.plan, d); c.rider.pose(dt, d, this.inView, this.beat, m.look);
   }
 
   private inView = true;
@@ -98,6 +104,11 @@ export class Life {
     const e = this.cam, dx = x - e.x, dz = z - e.z, d = Math.hypot(dx, dz); if (d > this.plan.far) return -1; this.ball.center.set(x, 0.9, z); this.ball.radius = r + 0.5; this.inView = this.view.intersectsSphere(this.ball); if (!this.inView && d > 16) return -1;
     if (d < 8 || e.y > 5.5) return d; const nx = (-dz / d) * wide, nz = (dx / d) * wide; return this.hidden(x + nx, z + nz) && this.hidden(x - nx, z - nz) ? -1 : d;
   }
+  /** For the crowd: 2 in sight, 1 ahead but behind a house or in the haze, 0.5 just out of the picture, 0 behind. */
+  private glance = (x: number, z: number): number => {
+    const e = this.cam, dx = x - e.x, dz = z - e.z, d = Math.hypot(dx, dz); this.ball.center.set(x, 0.9, z); this.ball.radius = 1.6; if (!this.view.intersectsSphere(this.ball)) { const m = this.ctx.camera.matrixWorld.elements; return -dx * m[8] - dz * m[10] > d * 0.25 ? 0.5 : 0; } if (d > this.plan.far + 1) return 1; if (d < 8 || e.y > 5.5) return 2;
+    const nx = -dz / d, nz = dx / d; return this.hidden(x + nx, z + nz) && this.hidden(x - nx, z - nz) && this.hidden(x, z) ? 1 : 2;
+  };
   /** Is there a house between the camera and this spot? All of them are taller than any line of sight from the street. */
   private hidden(x: number, z: number): boolean {
     const H = this.houses, ex = this.cam.x, ez = this.cam.z, dx = x - ex, dz = z - ez;
@@ -110,5 +121,5 @@ export class Life {
     if (p.fine !== old.fine || p.plain !== old.plain) for (const f of [...this.folk, ...this.cars.map(c => c.rider)]) { f.hide(); f.dispose(); }
     for (let i = p.people; i < this.folk.length; i++) this.folk[i].hide(); w.populate(p.people, p.cars);
   }
-  dispose() { for (const f of this.folk) f.dispose(); for (const c of this.cars) { c.rider.dispose(); c.model.dispose(); } for (const s of this.shapes.values()) for (const g of [s.body, s.glass, s.steer, ...s.doors.flat(), ...s.wheel]) g?.dispose(); for (const s of this.solids) { s.x = s.z = 1e5; } this.root.removeFromParent(); this.folk = []; this.cars = []; this.crowd = undefined; }
+  dispose() { for (const f of this.folk) f.dispose(); for (const c of this.cars) { c.rider.dispose(); c.model.dispose(); } for (const s of this.shapes.values()) release(s); for (const s of this.solids) { s.x = s.z = 1e5; } this.root.removeFromParent(); this.folk = []; this.cars = []; this.crowd = undefined; }
 }

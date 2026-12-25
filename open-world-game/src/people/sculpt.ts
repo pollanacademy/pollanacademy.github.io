@@ -62,17 +62,17 @@ export function nets(f: Field, X: Float64Array, Y: Float64Array, Z: Float64Array
 
 /** Edge collapse with quadric errors down to `target` triangles. `gain` says how much a place matters. */
 export function simplify(m: Raw, target: number, gain?: Field): Raw {
-  const P = Float64Array.from(m.pos), F = Int32Array.from(m.idx), nv = P.length / 3, Q = new Float64Array(nv * 10), G = new Float32Array(nv).fill(1), stamp = new Int32Array(nv), dead = new Uint8Array(F.length / 3), of: number[][] = Array.from({ length: nv }, () => []);
+  const P = Float64Array.from(m.pos), F = Int32Array.from(m.idx), nv = P.length / 3, Q = new Float64Array(nv * 10), G = new Float32Array(nv).fill(1), stamp = new Int32Array(nv), dead = new Uint8Array(F.length / 3), first = new Int32Array(nv).fill(-1), last = new Int32Array(nv), next = new Int32Array(F.length).fill(-1); // corners of each point, as a chain
   let live = F.length / 3;
   if (gain) for (let v = 0; v < nv; v++) G[v] = gain(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]);
   const plane = (v: number, a: number, b: number, c: number, d: number, w: number) => { const q = v * 10; Q[q] += w * a * a; Q[q + 1] += w * a * b; Q[q + 2] += w * a * c; Q[q + 3] += w * a * d; Q[q + 4] += w * b * b; Q[q + 5] += w * b * c; Q[q + 6] += w * b * d; Q[q + 7] += w * c * c; Q[q + 8] += w * c * d; Q[q + 9] += w * d * d; };
-  const edges = new Map<number, number>();
+  const keys = new Float64Array(F.length);
   for (let f = 0; f < live; f++) {
     const a = F[f * 3], b = F[f * 3 + 1], c = F[f * 3 + 2], ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], vx = P[c * 3] - P[a * 3], vy = P[c * 3 + 1] - P[a * 3 + 1], vz = P[c * 3 + 2] - P[a * 3 + 2];
     let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l; const e = -(x * P[a * 3] + y * P[a * 3 + 1] + z * P[a * 3 + 2]);
-    for (const v of [a, b, c]) { plane(v, x, y, z, e, l * G[v]); of[v].push(f); }
-    for (const [s, t] of [[a, b], [b, c], [c, a]]) { const k = Math.min(s, t) * nv + Math.max(s, t); edges.set(k, (edges.get(k) ?? 0) + 1); }
+    for (let i = 0; i < 3; i++) { const k = f * 3 + i, v = F[k], t = F[f * 3 + (i + 1) % 3]; plane(v, x, y, z, e, l * G[v]); if (first[v] < 0) first[v] = k; else next[last[v]] = k; last[v] = k; keys[k] = v < t ? v * nv + t : t * nv + v; }
   }
+  keys.sort();
   let hc = new Float64Array(1 << 17), hi = new Int32Array(1 << 17), n = 0; const ea: number[] = [], eb: number[] = [], es: number[] = [];
   const cost = (a: number, b: number, x: number, y: number, z: number) => {
     const p = a * 10, q = b * 10;
@@ -81,7 +81,7 @@ export function simplify(m: Raw, target: number, gain?: Field): Raw {
   const best = [0, 0, 0];
   const place = (a: number, b: number) => {
     const A = a * 3, B = b * 3, mx = (P[A] + P[B]) / 2, my = (P[A + 1] + P[B + 1]) / 2, mz = (P[A + 2] + P[B + 2]) / 2; let c = cost(a, b, mx, my, mz); best[0] = mx; best[1] = my; best[2] = mz;
-    for (const v of [A, B]) { const e = cost(a, b, P[v], P[v + 1], P[v + 2]); if (e < c) { c = e; best[0] = P[v]; best[1] = P[v + 1]; best[2] = P[v + 2]; } }
+    for (let i = 0; i < 2; i++) { const v = i ? B : A, e = cost(a, b, P[v], P[v + 1], P[v + 2]); if (e < c) { c = e; best[0] = P[v]; best[1] = P[v + 1]; best[2] = P[v + 2]; } }
     return c;
   };
   const push = (a: number, b: number) => {
@@ -92,12 +92,12 @@ export function simplify(m: Raw, target: number, gain?: Field): Raw {
   };
   const pop = () => { const r = hi[0], c = hc[--n], v = hi[n]; let i = 0; for (;;) { let k = i * 2 + 1; if (k >= n) break; if (k + 1 < n && hc[k + 1] < hc[k]) k++; if (hc[k] >= c) break; hc[i] = hc[k]; hi[i] = hi[k]; i = k; } hc[i] = c; hi[i] = v; return r; };
   const rim = new Uint8Array(nv);
-  for (const [k, c] of edges) if (c === 1) { rim[Math.floor(k / nv)] = 1; rim[k % nv] = 1; }
-  for (const k of edges.keys()) { const a = Math.floor(k / nv), b = k % nv; if (!rim[a] && !rim[b]) push(a, b); }
+  for (let i = 0; i < keys.length; i++) if (keys[i] !== keys[i - 1] && keys[i] !== keys[i + 1]) { rim[Math.floor(keys[i] / nv)] = 1; rim[keys[i] % nv] = 1; }
+  for (let i = 0; i < keys.length; i++) { if (keys[i] === keys[i - 1]) continue; const a = Math.floor(keys[i] / nv), b = keys[i] % nv; if (!rim[a] && !rim[b]) push(a, b); }
   const mark = new Int32Array(nv); let tick = 0; const gone = new Uint8Array(nv);
   const flips = (v: number, o: number) => {
-    for (const f of of[v]) {
-      if (dead[f]) continue; const i = F[f * 3] === v ? 0 : F[f * 3 + 1] === v ? 1 : 2, s = F[f * 3 + (i + 1) % 3], t = F[f * 3 + (i + 2) % 3]; if (s === o || t === o) continue;
+    for (let q = first[v]; q >= 0; q = next[q]) {
+      const i = q % 3, f = (q - i) / 3; if (dead[f]) continue; const s = F[f * 3 + (i + 1) % 3], t = F[f * 3 + (i + 2) % 3]; if (s === o || t === o) continue;
       const S = s * 3, T = t * 3, V = v * 3, ex = P[T] - P[S], ey = P[T + 1] - P[S + 1], ez = P[T + 2] - P[S + 2];
       let px = P[V] - P[S], py = P[V + 1] - P[S + 1], pz = P[V + 2] - P[S + 2]; const ax = ey * pz - ez * py, ay = ez * px - ex * pz, az = ex * py - ey * px;
       px = best[0] - P[S]; py = best[1] - P[S + 1]; pz = best[2] - P[S + 2]; const bx = ey * pz - ez * py, by = ez * px - ex * pz, bz = ex * py - ey * px, dot = ax * bx + ay * by + az * bz, lb = bx * bx + by * by + bz * bz;
@@ -108,13 +108,15 @@ export function simplify(m: Raw, target: number, gain?: Field): Raw {
   while (live > target && n) {
     const e = pop(), a = ea[e], b = eb[e]; if (gone[a] || gone[b] || stamp[a] + stamp[b] !== es[e]) continue;
     let shared = 0; tick += 2;
-    for (const f of of[a]) if (!dead[f]) for (let i = 0; i < 3; i++) mark[F[f * 3 + i]] = tick;
-    for (const f of of[b]) if (!dead[f]) for (let i = 0; i < 3; i++) { const v = F[f * 3 + i]; if (v !== a && v !== b && mark[v] === tick) { mark[v] = tick + 1; shared++; } }
+    for (let q = first[a]; q >= 0; q = next[q]) { const f = Math.floor(q / 3); if (!dead[f]) for (let i = 0; i < 3; i++) mark[F[f * 3 + i]] = tick; }
+    for (let q = first[b]; q >= 0; q = next[q]) { const f = Math.floor(q / 3); if (!dead[f]) for (let i = 0; i < 3; i++) { const v = F[f * 3 + i]; if (v !== a && v !== b && mark[v] === tick) { mark[v] = tick + 1; shared++; } } }
     if (shared > 2) continue; place(a, b); if (flips(a, b) || flips(b, a)) continue;
     P[a * 3] = best[0]; P[a * 3 + 1] = best[1]; P[a * 3 + 2] = best[2]; for (let i = 0; i < 10; i++) Q[a * 10 + i] += Q[b * 10 + i]; G[a] = Math.max(G[a], G[b]);
     gone[b] = 1; stamp[a]++;
-    for (const f of of[b]) { if (dead[f]) continue; let has = false; for (let i = 0; i < 3; i++) if (F[f * 3 + i] === a) has = true; if (has) { dead[f] = 1; live--; } else { for (let i = 0; i < 3; i++) if (F[f * 3 + i] === b) F[f * 3 + i] = a; of[a].push(f); } }
-    of[a] = of[a].filter(f => !dead[f]); of[b] = []; tick += 2; mark[a] = tick; for (const f of of[a]) for (let i = 0; i < 3; i++) { const v = F[f * 3 + i]; if (mark[v] !== tick) { mark[v] = tick; if (!rim[v]) push(a, v); } }
+    for (let q = first[b]; q >= 0; q = next[q]) { const f = Math.floor(q / 3), o = f * 3; if (dead[f]) continue; if (F[o] === a || F[o + 1] === a || F[o + 2] === a) { dead[f] = 1; live--; } else F[q] = a; }
+    next[last[a]] = first[b]; last[a] = last[b]; first[b] = -1; tick += 2; mark[a] = tick; let from = -1;
+    for (let q = first[a]; q >= 0; q = next[q]) { const f = Math.floor(q / 3); if (dead[f]) continue; if (from < 0) first[a] = q; else next[from] = q; from = q; for (let i = 0; i < 3; i++) { const v = F[f * 3 + i]; if (mark[v] !== tick) { mark[v] = tick; if (!rim[v]) push(a, v); } } }
+    if (from >= 0) { next[from] = -1; last[a] = from; } else first[a] = -1;
   }
   const map = new Int32Array(nv).fill(-1), pos: number[] = [], idx: number[] = [];
   for (let f = 0; f < dead.length; f++) if (!dead[f]) for (let i = 0; i < 3; i++) { const v = F[f * 3 + i]; if (map[v] < 0) { map[v] = pos.length / 3; pos.push(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); } idx.push(map[v]); }

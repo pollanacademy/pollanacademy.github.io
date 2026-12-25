@@ -8,6 +8,8 @@ export interface Built {
   steer?: { kit: Kit; at: V3; axis: V3 };
   /** Doors hinge at their front edge. Right-hand and left-hand. */
   doors?: { kit: Kit; glass: Kit; at: V3; sign: 1 | -1 }[];
+  /** Side stand of a bike, drawn let down and measured from its hinge `at`. Turned by `fold` radians about `axis` it lies folded up. */
+  stand?: { kit: Kit; at: V3; axis: V3; fold: number };
   /** Front wheel, rear wheel, axle along X, outer face toward +X. */
   wheel: Kit[];
   /** Badges and lettering: quads laid on the body (Net.patch with `uv`), one picture for all of them. `steer` true if they turn with the bar. */

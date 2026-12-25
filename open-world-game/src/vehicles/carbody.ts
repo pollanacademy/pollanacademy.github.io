@@ -68,7 +68,8 @@ export function carve(s: Skin, n = 48): Skin {
   // holes first
   s.cut('hole', 'side', ring(FZ, FR, AF, n), 'side', [-2.2, -.8]).cut('hole', 'side', ring(RZ, RR, AR, n), ['side', 'bumper'], [.8, 2.2]);
   s.cut('mouth', 'front', MOUTH, ['nose', 'side', 'top', 'band'], [-3, -1.8]).cut('lamp', 'front', LAMP, ['top', 'band', 'side', 'nose'], [-3, -1.5]);
-  for (const p of [[[.822, .640], [.748, .566], [.733, .546]], [[.735, .628], [.748, .566]], [[.690, .614], [.630, .549], [.616, .530]], [[.602, .588], [.630, .549]]] as P2[][]) s.groove('drl', 'front', p, .009, 'lamp');
+  for (const p of [[[.822, .640], [.748, .566], [.733, .546]], [[.735, .628], [.748, .566]], [[.690, .614], [.630, .549], [.616, .530]], [[.602, .588], [.630, .549]]] as P2[][]) s.groove('drl', 'front', p, .011, 'lamp');
+  s.groove('blink', 'front', [[.522, .552], [.572, .573]], .010, 'lamp');
   // glasshouse
   s.cut('dlo', 'side', DLO, SIDE).cut('doorglass', 'side', DOORGLASS, 'dlo').cut('frontglass', 'side', FRONTGLASS, 'dlo').cut('rearglass', 'side', REARGLASS, 'dlo');
   s.cut('cowl', 'top', COWL, ['top', 'band'], [-1.7, -1]).cut('frit', 'top', FRIT, ['top', 'band'], [-1.6, -.4]).cut('screen', 'top', SCREEN, 'frit').cut('bay', 'top', BAY, 'top');
@@ -76,7 +77,7 @@ export function carve(s: Skin, n = 48): Skin {
   s.cut('door', 'side', DOOR, SIDE).cut('seal', 'side', [[-.775, .70], [.232, .70], [.207, .870], [.1, .853], [-.2, .822], [-.562, .783], [-.775, .771]], 'dlo');
   s.cut('intake', 'side', [[.40, .400], [.69, .300], [.445, .238]], 'side', [0, .9]).cut('scoop', 'side', [[.53, .99], [.548, 1.002], [.70, .981], [.83, .951], [.955, .915], [.80, .913], [.622, .906]], SIDE);
   // tail
-  s.cut('grille', 'front', BAND, ['tail', 'side', 'band', 'top'], [1.6, 3]).cut('lens', 'front', LENS, 'grille').groove('led', 'front', [[.450, .8165], [.731, .8075], [.842, .697]], .017, 'lens').groove('led', 'front', [[.731, .811], [.764, .830]], .015, 'lens');
+  s.cut('grille', 'front', BAND, ['tail', 'side', 'band', 'top'], [1.6, 3]).cut('lens', 'front', LENS, 'grille').groove('led', 'front', [[.450, .8165], [.731, .8075], [.842, .697]], .017, 'lens').groove('led', 'front', [[.731, .811], [.764, .830]], .015, 'lens').groove('turn', 'front', [[.806, .696], [.866, .692]], .009, 'lens');
   s.cut('pipes', 'front', Array.from({ length: n >> 1 }, (_, i): P2 => { const a = (i / (n >> 1)) * Math.PI * 2, x = Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** .75 * .132, y = Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** .75 * .070; return [.702 + x, .360 + y - x * .15]; }), 'bumper').cut('vent', 'front', [[.548, .392], [.454, .392], [.362, .270], [.60, .270], [.553, .33]], 'bumper').cut('plate', 'front', [[-.02, .468], [.415, .465], [.335, .318], [-.02, .318]], 'bumper').cut('stop', 'front', [[-.02, .8795], [.21, .8775], [.21, .8715], [-.02, .8735]], 'tail');
   return s;
 }

@@ -8,12 +8,12 @@ import type { Built } from './types.ts';
 export function geometry(k: Kit): THREE.BufferGeometry { const g = k.build(); g.deleteAttribute('aH'); g.deleteAttribute('uv'); return g; }
 type Draw = NonNullable<Built['decals']>[number]['draw'];
 /** Finished pieces of one model. Make it once: every `Model` built from it uses the same buffers and the same pictures. */
-export interface Shape { body: THREE.BufferGeometry; glass: THREE.BufferGeometry; steer?: THREE.BufferGeometry; doors: [THREE.BufferGeometry, THREE.BufferGeometry][]; wheel: THREE.BufferGeometry[]; decals: { g: THREE.BufferGeometry; steer: boolean; draw: Draw }[]; built: Omit<Built, 'body' | 'glass' | 'wheel'> }
+export interface Shape { body: THREE.BufferGeometry; glass: THREE.BufferGeometry; steer?: THREE.BufferGeometry; stand?: THREE.BufferGeometry; doors: [THREE.BufferGeometry, THREE.BufferGeometry][]; wheel: THREE.BufferGeometry[]; decals: { g: THREE.BufferGeometry; steer: boolean; draw: Draw }[]; built: Omit<Built, 'body' | 'glass' | 'wheel'> }
 export function shape(b: Built): Shape {
-  return { body: geometry(b.body), glass: geometry(b.glass), steer: b.steer && geometry(b.steer.kit), doors: (b.doors ?? []).map(d => [geometry(d.kit), geometry(d.glass)]), wheel: b.wheel.map(geometry), decals: (BADGES ? b.decals ?? [] : []).map(d => { const g = d.kit.build(); for (const a of ['aH', 'aCol', 'aSurf']) g.deleteAttribute(a); return { g, steer: !!d.steer, draw: d.draw }; }), built: { steer: b.steer, doors: b.doors, decals: b.decals } };
+  return { body: geometry(b.body), glass: geometry(b.glass), steer: b.steer && geometry(b.steer.kit), stand: b.stand && geometry(b.stand.kit), doors: (b.doors ?? []).map(d => [geometry(d.kit), geometry(d.glass)]), wheel: b.wheel.map(geometry), decals: (BADGES ? b.decals ?? [] : []).map(d => { const g = d.kit.build(); for (const a of ['aH', 'aCol', 'aSurf']) g.deleteAttribute(a); return { g, steer: !!d.steer, draw: d.draw }; }), built: { steer: b.steer, stand: b.stand, doors: b.doors, decals: b.decals } };
 }
 /** Give back the buffers, once no `Model` uses them any more. */
-export function release(s: Shape) { for (const g of [s.body, s.glass, s.steer, ...s.doors.flat(), ...s.wheel, ...s.decals.map(d => d.g)]) g?.dispose(); }
+export function release(s: Shape) { for (const g of [s.body, s.glass, s.steer, s.stand, ...s.doors.flat(), ...s.wheel, ...s.decals.map(d => d.g)]) g?.dispose(); }
 /** Badge pictures, one per drawing and kind of paint, kept as long as any model shows them. */
 interface Art { mat: THREE.Material; tex: THREE.Texture; users: number }
 const art: [Map<Draw, Art>, Map<Draw, Art>] = [new Map(), new Map()];
@@ -30,12 +30,24 @@ function drop(draw: Draw, pale: boolean) { const a = art[+pale].get(draw); if (a
 const isPale = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.45;
 const UP = new THREE.Vector3(0, 1, 0);
 
+/** Soft dark patches where the tyres meet the ground, one mesh for all wheels. The sun's shadow starts a little way off, which makes a standing vehicle seem to float. */
+const PATCH = { far: 20, slow: 3, fast: 8, dark: 0.62 };
+let soft: THREE.DataTexture | undefined;
+function patches(at: [number, number, number][]): THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> {
+  if (!soft) { const n = 32, d = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { const r = Math.hypot((i % n) - 15.5, Math.floor(i / n) - 15.5) / 15.5, t = Math.max(0, 1 - r); d[i * 4 + 3] = 255 * t * t * (3 - 2 * t); } soft = new THREE.DataTexture(d, n, n); soft.magFilter = soft.minFilter = THREE.LinearFilter; soft.needsUpdate = true; }
+  const bike = at.length === 2, w = bike ? 0.1 : 0.22, l = bike ? 0.24 : 0.32, p: number[] = [], uv: number[] = [], ix: number[] = [], g = new THREE.BufferGeometry();
+  at.forEach((c, i) => { for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) { p.push(c[0] + a * w, 0.006, c[2] + b * l); uv.push((a + 1) / 2, (b + 1) / 2); } ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: soft, color: 0, transparent: true, opacity: PATCH.dark, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 })); m.renderOrder = 1; return m;
+}
+
 export class Model {
   readonly root = new THREE.Group(); readonly tilt = new THREE.Group();
   readonly mat: VehicleMaterial; readonly glass: THREE.MeshStandardMaterial;
   private wheels: { hold: THREE.Group; spin: THREE.Object3D; front: boolean; r: number }[] = [];
   private bar?: THREE.Group; private col = new THREE.Quaternion(); private turnQ = new THREE.Quaternion();
   private badges: { m: THREE.Mesh; draw: Draw; size: number }[] = []; private pale = false;
+  private leg?: THREE.Group; private legAxis = new THREE.Vector3(); private legFold = 0; private shade = new THREE.LOD(); private dark: ReturnType<typeof patches>;
   readonly doors: { g: THREE.Group; sign: number }[] = []; private roll = 0;
   /** `at` are the wheel centres, front ones first; two wheels make a bike. */
   constructor(s: Shape, at: [number, number, number][], radius: readonly number[], rich: boolean) {
@@ -43,6 +55,8 @@ export class Model {
     const add = (p: THREE.Object3D, g: THREE.BufferGeometry, glass = false) => { const m = new THREE.Mesh(g, glass ? this.glass : this.mat); m.castShadow = !glass; m.receiveShadow = !glass; if (glass) m.renderOrder = 3; p.add(m); return m; };
     add(this.tilt, s.body); if (s.glass.index!.count) add(this.tilt, s.glass, true);
     if (s.steer && s.built.steer) { this.bar = new THREE.Group(); this.bar.position.set(...s.built.steer.at); this.col.setFromUnitVectors(UP, new THREE.Vector3(...s.built.steer.axis)); this.bar.quaternion.copy(this.col); add(this.bar, s.steer); this.tilt.add(this.bar); }
+    if (s.stand && s.built.stand) { const o = s.built.stand; this.leg = new THREE.Group(); this.leg.position.set(...o.at); this.legAxis.set(...o.axis).normalize(); this.legFold = o.fold; add(this.leg, s.stand); this.tilt.add(this.leg); this.stand(0); }
+    this.dark = patches(at); this.shade.addLevel(this.dark, 0).addLevel(new THREE.Object3D(), PATCH.far); this.root.add(this.shade);
     s.doors.forEach(([d, g], i) => { const o = s.built.doors![i], G = new THREE.Group(); G.position.set(...o.at); add(G, d); add(G, g, true); this.tilt.add(G); this.doors.push({ g: G, sign: o.sign }); });
     for (const d of s.decals) { if (!d.g.index!.count) continue; const size = rich ? 1024 : 512, m = new THREE.Mesh(d.g, picture(d.draw, size, this.pale)); m.receiveShadow = true; m.renderOrder = 1; (d.steer && this.bar ? this.bar : this.tilt).add(m); this.badges.push({ m, draw: d.draw, size }); }
     const bike = at.length === 2;
@@ -53,8 +67,11 @@ export class Model {
     });
     this.root.name = 'vehicle';
   }
-  /** `steer` is the angle of the front wheels, `dist` how far it rolled since last time. */
-  pose(steer: number, dist: number, ratio: number) {
+  /** The side stand: 0 folded up, 1 let down. */
+  stand(down: number) { this.leg?.quaternion.setFromAxisAngle(this.legAxis, this.legFold * (1 - down)); }
+  /** `steer` is the angle of the front wheels, `dist` how far it rolled since last time, `v` its speed. Turn `tilt` first: the dark patches under the wheels follow the slope. */
+  pose(steer: number, dist: number, ratio: number, v = 0) {
+    const f = Math.min(1, Math.max(0, (PATCH.fast - Math.abs(v)) / (PATCH.fast - PATCH.slow))); this.shade.visible = f > 0.02; this.dark.material.opacity = PATCH.dark * f; this.shade.rotation.set(this.tilt.rotation.x, 0, this.wheels.length === 2 ? 0 : this.tilt.rotation.z, 'YXZ');
     this.roll += dist; const bike = this.wheels.length === 2;
     for (const w of this.wheels) { w.spin.rotation.x = -this.roll / w.r; if (w.front && !bike) w.hold.rotation.y = steer; }
     if (this.bar) this.bar.quaternion.copy(this.col).multiply(this.turnQ.setFromAxisAngle(UP, steer * ratio));
@@ -70,5 +87,5 @@ export class Model {
     const { lamps: { value: v }, signal: { value: q } } = this.mat.look; if (o.head !== undefined) v.x = o.head; if (o.brake !== undefined) v.y = 0.35 + 0.65 * o.brake;
     if (o.left !== undefined) q.x = o.left; if (o.right !== undefined) q.y = o.right; if (o.reverse !== undefined) q.z = o.reverse;
   }
-  dispose() { this.mat.dispose(); this.glass.dispose(); for (const b of this.badges) drop(b.draw, this.pale); this.badges = []; this.root.removeFromParent(); }
+  dispose() { this.dark.geometry.dispose(); this.dark.material.dispose(); this.mat.dispose(); this.glass.dispose(); for (const b of this.badges) drop(b.draw, this.pale); this.badges = []; this.root.removeFromParent(); }
 }

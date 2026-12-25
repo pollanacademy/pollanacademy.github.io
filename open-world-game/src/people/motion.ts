@@ -14,7 +14,7 @@ const PARENT = new Int8Array(COUNT);
   const P = PARENT; P[J.hips] = -1; P[J.spine] = J.hips; P[J.waist] = J.spine; P[J.chest] = J.waist; P[J.neck] = J.chest; P[J.head] = J.neck; for (const j of [J.eyeR, J.eyeL, J.lidR, J.lidL, J.lowR, J.lowL, J.hairA]) P[j] = J.head; P[J.hairB] = J.hairA;
   for (const s of [0, 1] as const) { const p = (k: number, of: number) => { P[side(s, k)] = of < MID ? of : side(s, of - MID); }, k = (n: number) => n + MID; p(S.clav, J.chest); p(S.sho, k(S.clav)); p(S.arm, k(S.clav)); p(S.elb, k(S.arm)); p(S.fore, k(S.arm)); p(S.twist, k(S.fore)); p(S.hand, k(S.fore)); for (let f = 0; f < 5; f++) for (let b = 0; b < 3; b++) p(S.finger + f * 3 + b, b ? k(S.finger + f * 3 + b - 1) : k(S.hand)); p(S.hip, J.hips); p(S.thigh, J.hips); p(S.knee, k(S.thigh)); p(S.shin, k(S.thigh)); p(S.foot, k(S.shin)); p(S.toe, k(S.foot)); }
 }
-const RELAX = [0.34, 0.50, 0.32, 0.10, 0.18, 0.15], FIST = [1.12, 1.38, 0.85, 0.62, 0.55, 0.55]; // fingers, then thumb
+const RELAX = [0.36, 0.40, 0.20, 0.24, 0.16, 0.10], FIST = [1.12, 1.38, 0.85, 0.62, 0.55, 0.55]; // fingers, then thumb
 class Spring { x = 0; v = 0; k: number; c: number; constructor(k: number, c: number) { this.k = k; this.c = c; } to(target: number, dt: number) { const n = dt > 0.02 ? 2 : 1, h = dt / n; for (let i = 0; i < n; i++) { this.v += ((target - this.x) * this.k - this.v * this.c) * h; this.x += this.v * h; } return this.x; } }
 /** A foot on the ground stays where it is while the body passes over it. */
 class Foot { x = 0; z = 0; y = 0; yaw = 0; pitch = 0; toe = 0; /** 0..1 through a step, -1 planted */ s = -1; fx = 0; fz = 0; fyaw = 0; readonly pos = V(); readonly rot = Q(); readonly knee = V(); }
@@ -123,7 +123,7 @@ export class Mover {
   private reach(s: number, swing: number, away: number, elbow: number, inward: number) {
     const a = this.arms[s], sg = s ? -1 : 1; a.u.set(sg * Math.sin(away), -Math.cos(away) * Math.cos(swing), -Math.cos(away) * Math.sin(swing)); a.f.set(0, Math.sin(swing), -Math.cos(swing)); a.f.addScaledVector(a.u, -a.f.dot(a.u)).normalize().applyAxisAngle(a.u, -sg * inward);
     a.w.copy(a.u).multiplyScalar(Math.cos(elbow)).addScaledVector(a.f, Math.sin(elbow)); a.u.applyQuaternion(this.qChest); a.f.applyQuaternion(this.qChest); a.w.applyQuaternion(this.qChest);
-    v1.copy(a.f).multiplyScalar(Math.cos(elbow)).addScaledVector(a.u, -Math.sin(elbow)); this.palm(s, v0.copy(a.w).addScaledVector(v1, 0.10), v1, a.hand);
+    v1.copy(a.f).multiplyScalar(Math.cos(elbow)).addScaledVector(a.u, -Math.sin(elbow)).applyAxisAngle(a.w, sg * inward * 0.9); this.palm(s, v0.copy(a.w).addScaledVector(v1, 0.10), v1, a.hand);
   }
   /** Turn of a hand whose fingers point along `dir` and whose thumb side is `thumb`. */
   private palm(s: number, dir: THREE.Vector3, thumb: THREE.Vector3, out: THREE.Quaternion) { return frame(this.uR[s], this.fR, dir, thumb, out); }
@@ -209,7 +209,7 @@ export class Mover {
     const sg = s ? -1 : 1, ax = v1, idle = Math.sin(this.time * 0.8 + s * 2) * 0.02;
     for (let f = 0; f < 5; f++) for (let b = 0; b < 3; b++) {
       const j = side(s, S.finger + f * 3 + b), thumb = f === 4, relax = thumb ? RELAX[3 + b] : RELAX[b] * (0.8 + f * 0.13), fist = thumb ? FIST[3 + b] : FIST[b], x = curl < 0.28 ? relax * curl / 0.28 : mix(relax, fist, (curl - 0.28) / 0.72);
-      if (thumb) ax.copy(this.uR[s]).multiplyScalar(-0.75).addScaledVector(this.fR, 0.6).normalize(); else ax.copy(this.fR); this.rot[j].copy(this.rot[PARENT[j]]).multiply(q0.setFromAxisAngle(ax, sg * (x + idle))); if (!b && !thumb) this.rot[j].multiply(q0.setFromAxisAngle(ax.crossVectors(this.uR[s], this.fR), -FINGERS[f].fan * 0.75)); this.pos[j].copy(this.step[j]).applyQuaternion(this.rot[PARENT[j]]).add(this.pos[PARENT[j]]);
+      if (thumb) ax.copy(this.uR[s]).multiplyScalar(-0.75).addScaledVector(this.fR, 0.6).normalize(); else ax.copy(this.fR); this.rot[j].copy(this.rot[PARENT[j]]).multiply(q0.setFromAxisAngle(ax, sg * (x + idle))); if (!b && !thumb) this.rot[j].multiply(q0.setFromAxisAngle(ax.crossVectors(this.uR[s], this.fR), -FINGERS[f].fan * 0.95)); this.pos[j].copy(this.step[j]).applyQuaternion(this.rot[PARENT[j]]).add(this.pos[PARENT[j]]);
     }
   }
   private face(dt: number) {

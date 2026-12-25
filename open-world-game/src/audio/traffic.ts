@@ -7,7 +7,7 @@ import { clamp, engineBands, hornOff, hornOn, lerp, MIX, turnOver, type Band } f
 /** Metres: begins to be heard, and is taken away. */
 const HEAR = 44, GONE = 48, MOST = 3;
 /** Level beside the road, against the player's own. */
-const LEVEL: Record<MotorId, number> = { vario160: 0.62, huracan: 0.5 };
+const LEVEL: Record<MotorId, number> = { vario160: 0.62, huracan: 0.7 };
 interface Voice { id: MotorId; key?: number; dx: number; dz: number; d: number; /** m/s, away from the listener */ going: number; load: number; bands: Band[]; out: GainNode; pan?: AudioParam; end: AudioNode; eng: GainNode; far: BiquadFilterNode; roll: GainNode; rollF: BiquadFilterNode; hiss: AudioBufferSourceNode; gone: boolean }
 
 /** Revs a town driver would hold, 0..1. */
@@ -46,7 +46,7 @@ export class Traffic {
     to(v.eng.gain, X.gain * lerp(X.idle, 1, u ** 0.8) * lerp(lerp(1, X.over, clamp(u * 4)), 1, L) * 1.5);
     to(v.rollF.frequency, (480 + 14 * sp) * bend, 0.1); to(v.roll.gain, X.roll * (0.10 * clamp(sp / 1.5) + 0.75 * clamp(sp / 26) ** 0.8), 0.1);
     // spreads out over distance, loses its top on the way, a little duller behind the head
-    to(v.out.gain, LEVEL[v.id] * (riding ? 0.62 : 1) * 7 / (d + 5) * clamp((HEAR + 2 - d) / 16), 0.06); to(v.far.frequency, (900 + 7000 * Math.exp(-d / 16)) * (s.dz < 0 ? 0.75 : 1), 0.08); if (v.pan) to(v.pan, side(s.dx, s.dz), 0.05);
+    to(v.out.gain, LEVEL[v.id] * (riding ? 0.38 : 1) * 7 / (d + 5) * clamp((HEAR + 2 - d) / 16), 0.06); to(v.far.frequency, (900 + 7000 * Math.exp(-d / 16)) * (s.dz < 0 ? 0.75 : 1), 0.08); if (v.pan) to(v.pan, side(s.dx, s.dz), 0.05);
   }
   private close(v: Voice, now: number) { v.out.gain.cancelScheduledValues(now); v.out.gain.setTargetAtTime(0, now, 0.08); for (const b of v.bands) b.src.stop(now + 0.8); v.hiss.stop(now + 0.8); v.hiss.onended = () => { v.out.disconnect(); v.end.disconnect(); }; }
 

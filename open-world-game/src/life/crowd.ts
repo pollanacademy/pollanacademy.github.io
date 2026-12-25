@@ -13,6 +13,11 @@ export interface Ridden { x: number; z: number; yaw: number; v: number; r?: numb
 export const BODY = 0.27, SLIM = 0.2;
 const LONG: Record<StopKind, [number, number]> = { bench: [28, 85], stall: [6, 17], keeper: [45, 120], window: [4, 11], view: [10, 34], talk: [20, 55] };
 const LIKE: Record<StopKind, number> = { bench: 1, stall: 1.3, keeper: 0.9, window: 1.1, view: 1, talk: 0.45 };
+/** Plaza, market and seafront always have somebody: x0, x1, z0, z1. */
+export const PLACES = [[-22, 22, -103, -76], [25, 57, -89, -79], [-34, 34, -156, -127]] as const;
+export const placeAt = (x: number, z: number) => PLACES.findIndex(p => x > p[0] && x < p[1] && z > p[2] && z < p[3]);
+/** Metres from the player within which the others are kept, and the closest anybody is put down unseen. */
+const ROUND = 48, SHY = 14;
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v), turn = (a: number) => { a %= 6.283185307; return a > Math.PI ? a - 6.283185307 : a < -Math.PI ? a + 6.283185307 : a; };
 
 export class Person {
@@ -25,7 +30,7 @@ export class Person {
   /** What they are heading for or busy with: index into Paths.stops. */ stop = -1;
   /** Crossing they are on, else -1. */ cross = -1;
   pace = 1.25; lane = 0.35; to = 0; t = 0; clock = 0;
-  sx = 0; sz = 0; ex = 0; ez = 0; len = 0; room = 0; over = -1; best = 0; jam = 0; tries = 0; bias = 0; wx = 0; wz = 0; quick = false; last = -1;
+  sx = 0; sz = 0; ex = 0; ez = 0; len = 0; room = 0; over = -1; best = 0; jam = 0; tries = 0; bias = 0; wx = 0; wz = 0; quick = false; last = -1; /** Part of town they keep to, else -1: those go about near the player. */ home = -1; /** Side they jump to, and for how long yet. */ side = 0; keep = 0; /** Seconds since they were last put somewhere else. */ since = 0;
   constructor(i: number) { this.i = i; }
 }
 export class Mover {
@@ -41,15 +46,17 @@ export class Crowd {
   /** One circle for each person and four for each vehicle, for whoever has to keep out of their way. Those not in use are far off. */
   readonly solids: { t: 'c'; x: number; z: number; r: number }[] = [];
   /** A driver has been kept waiting by the player. */ onHorn: (x: number, z: number) => void = () => {};
+  /** 2 where the player can see somebody standing, 1 where a house or the haze hides them ahead, 0.5 just out of the picture, 0 behind. Without a camera: whatever is close is seen. */
+  view: (x: number, z: number) => number = (x, z) => (Math.hypot(x - this.pl.x, z - this.pl.z) < 30 ? 2 : 0);
   /** How many are out now. */ count = 0; moving = 0;
   private col: Collision; private walls: Collision; private mine = new Set<Collider>(); private R: () => number; private who: Int16Array; private groups: Uint8Array; private p = { x: 0, z: 0 }; private o = { s: 0, left: 0 };
-  private f = { x: 0, z: 0, yaw: 0 }; private b = { x: 0, z: 0, yaw: 0 }; private blocks: Block[][] = [[], []]; private check = 0; private sum = 0; private weights: Float64Array; private pl: Watcher = { x: 1e4, z: 1e4, y: 0, vx: 0, vz: 0 }; private pv = 0; private wide = 0.33; private long = 0; private nx = 0; private nz = 0;
+  private f = { x: 0, z: 0, yaw: 0 }; private b = { x: 0, z: 0, yaw: 0 }; private blocks: Block[][] = [[], []]; private check = 0; private sum = 0; private weights: Float64Array; private pl: Watcher = { x: 1e4, z: 1e4, y: 0, vx: 0, vz: 0 }; private pv = 0; private wide = 0.33; private long = 0; private nx = 0; private nz = 0; private zone: Int8Array; private wasX = 1e4; private wasZ = 1e4; private beat = 0; private lure = 1.7; private turnOf = 0;
 
   constructor(col: Collision, most: number, cars: readonly VehicleId[], seed = 11) {
     this.col = col; this.R = rng(seed);
     // the same walls, but with a list of loose things that leaves out the people themselves
     this.walls = Object.create(col, { loose: { value: [] } }) as Collision; this.paths = new Paths(this.walls);
-    const S = this.paths.stops; this.who = new Int16Array(S.length).fill(-1); this.groups = new Uint8Array(S.length + 1); this.weights = new Float64Array(S.length);
+    const S = this.paths.stops; this.who = new Int16Array(S.length).fill(-1); this.groups = new Uint8Array(S.length + 1); this.weights = new Float64Array(S.length); this.zone = Int8Array.from(S, q => placeAt(q.x, q.z));
     for (let i = 0; i < most; i++) { const p = new Person(i); p.pace = 1.02 + this.R() * 0.42; p.lane = 0.15 + this.R() * 0.75; this.people.push(p); }
     cars.forEach((id, i) => { const m = new Mover(i), d = VEHICLES[id].drive, car = d.kind === 'car'; m.id = id; m.base = d.wheelbase; m.half = Math.max(...d.body.map(b => b[1])); m.nose = Math.max(...d.body.map(b => b[1] - b[0])); m.tail = Math.max(...d.body.map(b => b[1] + b[0])); m.lane = car ? 0 : i % 2; m.cruise = (car ? 8.4 : 7) + this.R() * 1.6; this.traffic.push(m); });
     for (let i = 0; i < most + cars.length * 4; i++) { const c = { t: 'c' as const, x: 1e5, z: 1e5, r: 0.1 }; this.solids.push(c); this.mine.add(c); }
@@ -58,6 +65,7 @@ export class Crowd {
   /** How many people and vehicles to have out. */
   populate(people: number, cars: number) {
     people = Math.min(people, this.people.length); cars = Math.min(cars, this.traffic.length); this.parked(true);
+    const locals = 3 * (people < 10 ? 1 : people < 20 ? 2 : 3); for (const p of this.people) p.home = p.i < locals ? p.i % 3 : -1;
     while (this.count > people) { const p = this.people[--this.count]; this.free(p); this.hide(p.i, 1); }
     for (; this.count < people; this.count++) this.place(this.people[this.count]);
     while (this.moving > cars) this.hide(this.people.length + --this.moving * 4, 4);
@@ -67,18 +75,44 @@ export class Crowd {
   private hide(i: number, n: number) { while (n--) this.solids[i + n].x = this.solids[i + n].z = 1e5; }
   /** Starts at some stop, half of them already busy there, the others about to leave. */
   private place(p: Person) {
-    const S = this.paths.stops; p.stop = -1; p.x = p.z = 1e4; const s = Math.max(0, this.pick(p, true)); p.stop = s; this.who[s] = p.i; this.groups[S[s].group]++; p.vx = p.vz = 0; p.r = BODY; p.cross = p.over = -1; p.jam = 0;
+    const S = this.paths.stops; this.free(p); const s = this.pick(p, true); if (s < 0) { if (p.x === 0) p.x = p.z = 1e4; this.set(p, Math.max(0, this.spot(p))); return; } p.stop = s; this.who[s] = p.i; this.groups[S[s].group]++; this.calm(p);
     this.arrive(p); if (S[s].seat) { p.seat = 1; p.x = S[s].seat!.x; p.z = S[s].seat!.z; } else { p.seat = 0; p.x = S[s].x; p.z = S[s].z; } p.yaw = S[s].yaw; p.y = floorAt(p.x, p.z); p.t *= this.R() < 0.35 ? 0.1 : this.R();
+  }
+  private calm(p: Person) { p.vx = p.vz = p.jam = p.bias = p.tries = p.seat = p.side = p.keep = p.since = p.look = 0; p.r = BODY; p.cross = p.over = -1; }
+  /** A way point near the player where nobody would be seen turning up, best round a corner ahead, or with `open` one in plain sight; -1 when there is none. */
+  private spot(p: Person, open = false): number {
+    const P = this.paths, pl = this.pl; let best = -1, top = 0;
+    for (let k = 0; k < 48; k++) {
+      const n = Math.floor(this.R() * P.n), x = P.x[n], z = P.z[n], d = Math.hypot(x - pl.x, z - pl.z); if (d < (open ? 5 : SHY) || d > ROUND - 4) continue; const v = this.view(x, z); if (v === 2 !== open) continue;
+      const w = (1 + v) * (1.2 - d / ROUND); if (w <= top) continue; let free = true; for (let i = 0; i < this.count; i++) { const q = this.people[i]; if (q !== p && Math.abs(q.x - x) < 1.5 && Math.abs(q.z - z) < 1.5) free = false; } if (free) { best = n; top = w; }
+    }
+    return best;
+  }
+  /** Put somebody on a way point, if nobody sees that. */
+  private shift(p: Person, n: number, open = false) { const x = this.paths.x[n], z = this.paths.z[n]; if (!open && this.view(x, z) === 2) return; this.free(p); this.calm(p); p.last = -1; p.x = x; p.z = z; p.y = floorAt(x, z); this.set(p, n); p.yaw = Math.atan2(-p.ex, -p.ez); }
+  /** Those the player has left behind turn up again round the next corner, one at a time and never in sight. After a jump to another part of town everybody is there at once. */
+  private gather(dt: number) {
+    const pl = this.pl, A = this.people, jump = Math.hypot(pl.x - this.wasX, pl.z - this.wasZ) > 15; this.wasX = pl.x; this.wasZ = pl.z; if (pl.x > 9e3) return;
+    if (jump) { for (let i = 0; i < this.count; i++) if (A[i].home < 0) { const n = i % 2 ? this.spot(A[i], true) : -1; if (n >= 0) { this.shift(A[i], n, true); continue; } const s = this.pick(A[i], true); if (s >= 0) this.place(A[i]); } return; }
+    if ((this.beat -= dt) > 0) return; this.beat = 0.35; let seen = 0; for (let i = 0; i < this.count; i++) if (Math.hypot(A[i].x - pl.x, A[i].z - pl.z) < ROUND && this.view(A[i].x, A[i].z) === 2) seen++;
+    const few = seen < this.count * 0.4, far = few ? 24 : ROUND + 4; if (few) this.lure = 12;
+    for (let k = 0; k < this.count; k++) {
+      const p = A[(this.turnOf = (this.turnOf + 1) % this.count)], d = Math.hypot(p.x - pl.x, p.z - pl.z); if (p.home >= 0 || p.cross >= 0 || p.since < 9 || p.seat > 0 && d < ROUND || this.view(p.x, p.z) === 2) continue;
+      // too few to be seen: one of those near by gets going, toward where the player looks
+      if (d > far) { const n = this.spot(p); if (n < 0) continue; this.shift(p, n); break; } if (!few) continue; const s = p.stop >= 0 ? this.paths.stops[p.stop] : null; if (s && this.view(s.x, s.z) === 2) continue; p.since = 0;
+      if (p.mode === 'stay') this.leave(p); else if (p.mode === 'walk' && s) { this.free(p); this.go(p, p.to); } else continue; break;
+    }
+    this.lure = 1.7;
   }
   private free(p: Person) { if (p.stop >= 0) { this.who[p.stop] = -1; this.groups[this.paths.stops[p.stop].group]--; p.last = this.paths.stops[p.stop].group; p.stop = -1; } }
 
-  /** Somewhere to go next: not far, something they like, a little sooner where the player is, and groups that are already talking draw others in. */
+  /** Somewhere to go next: not far, something they like, in their own part of town or near the player, and groups that are already talking draw others in. */
   private pick(p: Person, start = false): number {
     const { stops: S } = this.paths, W = this.weights, node = p.to; let sum = 0;
     for (let s = 0; s < S.length; s++) {
       const q = S[s]; let w = 0;
       if (this.who[s] < 0 && q.group !== p.last) {
-        const far = start ? 25 : this.paths.dist(node, s); if (far < 150 && far > 5 && (start || this.paths.usable(node, s))) { const g = this.groups[q.group], d = Math.hypot(q.x - this.pl.x, q.z - this.pl.z); w = LIKE[q.kind] * Math.exp(-far / 42) * (q.kind === 'talk' ? (g ? 9 : 0.55) : g ? 0.7 : 1); w *= this.pl.x > 9e3 ? 1 : d < 40 ? 2 : d < 75 ? 1 : 0.3; if (start) for (let i = 0; i < this.count; i++) if (Math.hypot(this.people[i].x - q.x, this.people[i].z - q.z) < 0.75) w = 0; }
+        const far = start ? 25 : this.paths.dist(node, s); if (far < 150 && far > 5 && (start || this.paths.usable(node, s))) { const g = this.groups[q.group], d = Math.hypot(q.x - this.pl.x, q.z - this.pl.z); w = LIKE[q.kind] * Math.exp(-far / 42) * (q.kind === 'talk' ? (g ? 9 : 0.55) : g ? 0.7 : 1); if (p.home >= 0) w *= this.zone[s] === p.home ? 1 : start ? 0 : 0.01; else if (this.pl.x < 9e3) w *= d < ROUND ? (d < 5 ? 0.2 : d < 28 ? 3 : 1.5) * (this.view(q.x, q.z) === 2 ? (start ? 3 : this.lure) : 1) : start ? 0 : 0.04; if (start && w > 0) for (let i = 0; i < this.count; i++) if (Math.hypot(this.people[i].x - q.x, this.people[i].z - q.z) < 0.75) w = 0; }
       }
       W[s] = sum += w;
     }
@@ -100,7 +134,7 @@ export class Crowd {
   /** `on` is the vehicle under the player; leave it out on foot. */
   update(dt: number, player: Watcher, on?: Ridden | null) {
     if (dt <= 0) return; dt = Math.min(dt, 0.05); const pl = this.pl; pl.x = player.x; pl.z = player.z; pl.y = player.y; pl.vx = player.vx; pl.vz = player.vz; this.wide = 0.33; this.long = 0;
-    if (on) { this.nx = -Math.sin(on.yaw); this.nz = -Math.cos(on.yaw); pl.x = on.x; pl.z = on.z; pl.vx = this.nx * on.v; pl.vz = this.nz * on.v; this.wide = on.r ?? 0.4; this.long = this.wide * 1.35; } this.pv = Math.hypot(pl.vx, pl.vz); this.parked(false);
+    if (on) { this.nx = -Math.sin(on.yaw); this.nz = -Math.cos(on.yaw); pl.x = on.x; pl.z = on.z; pl.vx = this.nx * on.v; pl.vz = this.nz * on.v; this.wide = on.r ?? 0.4; this.long = this.wide * 1.35; } this.pv = Math.hypot(pl.vx, pl.vz); this.parked(false); this.gather(dt);
     for (let i = 0; i < this.moving; i++) this.drive(this.traffic[i], dt);
     for (let i = 0; i < this.count; i++) this.think(this.people[i], dt);
     for (let i = 0; i < this.count; i++) this.move(this.people[i], dt);
@@ -109,11 +143,11 @@ export class Crowd {
   }
 
   private think(p: Person, dt: number) {
-    const P = this.paths, pl = this.pl; p.clock += dt; p.wx = p.wz = 0; p.quick = false; const dx = pl.x - p.x, dz = pl.z - p.z, near = dx * dx + dz * dz;
+    const P = this.paths, pl = this.pl; p.clock += dt; p.since += dt; p.wx = p.wz = 0; p.quick = false; const dx = pl.x - p.x, dz = pl.z - p.z, near = dx * dx + dz * dz;
     let face = p.yaw, eyes = 0;
     if (p.mode === 'sit') {
       const s = P.stops[p.stop], b = s.seat!; face = b.yaw;
-      if (p.t > 0) { if (p.seat > 0 || Math.abs(turn(p.yaw - face)) < 0.25) p.seat = Math.min(1, p.seat + dt / 1.1); p.t -= dt; } else { p.seat = Math.max(0, p.seat - dt / 1.0); if (p.seat === 0) { this.leave(p); return; } }
+      if (p.t > 0) { const ox = s.x - p.x, oz = s.z - p.z, o = Math.hypot(ox, oz); if (p.seat === 0 && o > 0.05) { const v = Math.min(0.8, 0.1 + o * 2) / o; p.wx = ox * v; p.wz = oz * v; if (o > 0.5) face = Math.atan2(-ox, -oz); } else if (p.seat > 0 || Math.abs(turn(p.yaw - face)) < 0.25) p.seat = Math.min(1, p.seat + dt / 1.1); p.t -= dt; } else { p.seat = Math.max(0, p.seat - dt / 1.0); if (p.seat === 0) { this.leave(p); return; } }
       const k = p.seat * p.seat * (3 - 2 * p.seat); if (p.seat > 0) { p.x = s.x + (b.x - s.x) * k; p.z = s.z + (b.z - s.z) * k; p.vx = p.vz = 0; } eyes = Math.sin(p.clock * 0.31 + p.i) * 0.5;
     } else if (p.mode === 'stay') {
       const s = P.stops[p.stop]; face = s.yaw; p.t -= dt; const ox = s.x - p.x, oz = s.z - p.z, o = Math.hypot(ox, oz); if (o > 0.06) { const v = Math.min(0.8, o * 2); p.wx = (ox / o) * v; p.wz = (oz / o) * v; }
@@ -121,17 +155,32 @@ export class Crowd {
       if (p.t <= 0) { this.leave(p); return; }
       // make room for somebody walking right at them
       if (near < 1.7 && this.pv > 0.5) { const c = (pl.vx * -dx + pl.vz * -dz); if (c > 0) { const q = pl.vx * dz - pl.vz * dx > 0 ? 1 : -1, v = 1.15 / this.pv; p.wx = pl.vz * -q * v; p.wz = pl.vx * q * v; p.quick = true; } }
-    } else if (p.mode === 'idle') { eyes = Math.sin(p.clock * 0.6 + p.i) * 0.7; p.t += dt; if (p.t > 4) { this.set(p, p.to); return; }
+    } else if (p.mode === 'idle') { eyes = Math.sin(p.clock * 0.6 + p.i) * 0.7; p.t += dt; if (p.t > 4) { const n = P.reach(p.x, p.z); if (n < 0) { if (++p.tries > 2 && this.view(p.x, p.z) !== 2) this.shift(p, Math.floor(this.R() * P.n)); else this.set(p, p.to); } else if (this.go(p, n)) this.leg(p, -1, n); return; }
     } else if (p.mode === 'wait') {
       face = Math.atan2(-p.ex, -p.ez); eyes = Math.sin(p.clock * 1.5) * 0.85; p.t += dt; if (this.clear(p.over, p.t)) { p.mode = 'walk'; p.cross = p.over; p.best = p.len; p.jam = 0; }
       for (let i = 0; i < this.count; i++) { const q = this.people[i], ax = p.x - q.x, az = p.z - q.z, d = Math.hypot(ax, az); if (q !== p && d < 0.7 && d > 0.01) { p.wx += (ax / d) * (0.7 - d) * 1.5; p.wz += (az / d) * (0.7 - d) * 1.5; } }
     } else { this.walk(p, dt); if (p.mode !== 'walk') return; face = p.vx * p.vx + p.vz * p.vz > 0.04 ? Math.atan2(-p.vx, -p.vz) : p.yaw; }
     // out of the way of anything fast, whatever they were doing
-    if (this.pv > 4.2 && near < 400 && p.mode !== 'sit') { const t = clamp((pl.vx * -dx + pl.vz * -dz) / (this.pv * this.pv), 0, 1.7), cx = -dx - pl.vx * t, cz = -dz - pl.vz * t, c = Math.hypot(cx, cz); if (t > 0.02 && t < 1.7 && c < 1.5 + this.wide) { let nx = -pl.vz / this.pv, nz = pl.vx / this.pv; if (nx * cx + nz * cz < 0) { nx = -nx; nz = -nz; } p.wx = nx * 3.3; p.wz = nz * 3.3; p.quick = true; if (p.mode === 'walk') face = Math.atan2(-p.wx, -p.wz); } }
+    p.keep -= dt; if (this.pv > 3.6 && near < 700 && p.seat === 0) {
+      const t = clamp((pl.vx * -dx + pl.vz * -dz) / (this.pv * this.pv), 0, 1.9), cx = -dx - pl.vx * t, cz = -dz - pl.vz * t, need = this.wide + p.r;
+      if (t > 0.01 && t < 1.9 && cx * cx + cz * cz < (need + 1) ** 2) {
+        if (p.keep <= 0) { p.side = this.side(p, need); p.keep = 0.3; } const nx = (pl.vz / this.pv) * p.side, nz = (-pl.vx / this.pv) * p.side, v = 3.6, on = nx * cx + nz * cz < need + 0.2 ? 0 : 0.5; p.wx = nx * v + (pl.vx / this.pv) * on; p.wz = nz * v + (pl.vz / this.pv) * on; p.quick = true; face = Math.atan2(-p.wx, -p.wz);
+      }
+    }
     p.yaw += turn(face - p.yaw) * (1 - Math.exp(-dt * (p.mode === 'walk' ? 7 : 4.5)));
     // a glance at the player who comes close
     if (near < 20 && near > 0.04) { const a = turn(Math.atan2(-dx, -dz) - p.yaw); if (Math.abs(a) < 1.9 && (near < 7 || (p.clock + p.i) % 7 < 3)) eyes = clamp(a, -1.15, 1.15); }
     p.look += (eyes - p.look) * (1 - Math.exp(-dt * 4));
+  }
+
+  /** Which way to jump, 1 or -1: where there is room to get clear of the line the player is on, sooner the side they are on already. */
+  private side(p: Person, need: number): number {
+    const pl = this.pl, nx = pl.vz / this.pv, nz = -pl.vx / this.pv, at = (p.x - pl.x) * nx + (p.z - pl.z) * nz, q = this.p; let best = 1, top = -9;
+    for (let s = 1; s > -2; s -= 2) {
+      let got = 0; for (let l = 0.6; l < 2.6; l += 0.6) { q.x = p.x + nx * s * l; q.z = p.z + nz * s * l; if (p.cross < 0) offRoad(q, 0.12); this.walls.resolve(q, SLIM); const g = ((q.x - p.x) * nx + (q.z - p.z) * nz) * s; if (g < l - 0.35) { got = Math.max(got, g); break; } got = g; }
+      const clear = at * s + got, w = Math.min(clear, need + 0.4) * 3 + at * s + (p.keep > -0.1 && p.side === s ? 0.4 : 0); if (w > top) { top = w; best = s; }
+    }
+    return best;
   }
 
   private walk(p: Person, dt: number) {
@@ -158,7 +207,7 @@ export class Crowd {
   }
 
   private move(p: Person, dt: number) {
-    if (p.mode === 'sit' && p.seat > 0) return; const k = 1 - Math.exp(-dt * (p.quick ? 11 : 6)); p.vx += (p.wx - p.vx) * k; p.vz += (p.wz - p.vz) * k; p.x += p.vx * dt; p.z += p.vz * dt;
+    if (p.mode === 'sit' && p.seat > 0) return; const k = 1 - Math.exp(-dt * (p.quick ? 14 : 6)); p.vx += (p.wx - p.vx) * k; p.vz += (p.wz - p.vz) * k; p.x += p.vx * dt; p.z += p.vz * dt;
     const want = p.jam > 1.1 ? SLIM : BODY; p.r += clamp(want - p.r, -0.25 * dt, 0.12 * dt);
   }
   /** Nobody stands in anybody else, and the player is never pushed. */
@@ -166,7 +215,7 @@ export class Crowd {
     const n = this.count, A = this.people, pl = this.pl;
     for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) {
       const p = A[i], ps = p.mode === 'sit' && p.seat > 0;
-      if (!ps) { const u = this.long ? clamp((p.x - pl.x) * this.nx + (p.z - pl.z) * this.nz, -this.long, this.long) : 0, x = p.x - pl.x - this.nx * u, z = p.z - pl.z - this.nz * u, d = x * x + z * z, m = p.r + this.wide; if (d < m * m && d > 1e-6) { const l = Math.sqrt(d), f = Math.min(0.12, m - l) / l; p.x += x * f; p.z += z * f; } }
+      if (!ps) { const u = this.long ? clamp((p.x - pl.x) * this.nx + (p.z - pl.z) * this.nz, -this.long, this.long) : 0, x = p.x - pl.x - this.nx * u, z = p.z - pl.z - this.nz * u, d = x * x + z * z, m = p.r + this.wide; if (d < m * m && d > 1e-6) { const l = Math.sqrt(d), f = (this.long ? m - l : Math.min(0.12, m - l)) / l; p.x += x * f; p.z += z * f; } }
       for (let j = i + 1; j < n; j++) {
         const q = A[j], x = q.x - p.x; if (x > 0.6 || x < -0.6) continue; const z = q.z - p.z, d = x * x + z * z, m = p.r + q.r; if (d >= m * m) continue; const qs = q.mode === 'sit' && q.seat > 0; if (ps && qs) continue;
         const l = Math.sqrt(d) || 1e-3, f = (m - l) / l, a = ps ? 0 : qs ? 1 : 0.5; p.x -= x * f * a; p.z -= z * f * a; q.x += x * f * (1 - a); q.z += z * f * (1 - a);

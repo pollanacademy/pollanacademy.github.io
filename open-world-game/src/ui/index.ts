@@ -17,7 +17,7 @@ import type { Lang, Strings } from './strings.ts';
 
 type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage';
 const isLot = (s: UiScreen): s is 'dealer' | 'garage' => s === 'dealer' || s === 'garage';
-type HintId = 'move' | 'look' | 'cut' | 'sprint' | 'stop';
+type HintId = 'move' | 'look' | 'cut' | 'sprint' | 'jump' | 'view' | 'stop';
 interface Banner { kind: 'unlock' | 'clear' | 'full' | 'info' | 'catch'; title: string; sub: string; coins?: number }
 const HINT_KEY = 'bennang-hints';
 const QUALITIES: Settings['quality'][] = ['auto', 'low', 'medium', 'high', 'ultra'];
@@ -122,6 +122,8 @@ export class Ui implements UiModule {
       hint('look', [look], t.hint.look),
       hint('cut', [w(t.keys.hold), w(t.keys.or), k('F')], t.hint.cut),
       hint('sprint', [k('Shift')], t.hint.sprint),
+      hint('jump', [k('Space')], t.hint.jump),
+      hint('view', [k('V')], t.hint.view),
       hint('stop', [k('Esc')], t.hint.stop));
     const tMove = h('span', { class: 'th th-move', 'data-hint': 'move' }, t.touchMove), tLook = h('span', { class: 'th th-look', 'data-hint': 'look' }, t.touchLook);
 
@@ -273,7 +275,9 @@ export class Ui implements UiModule {
   private onKey(e: KeyboardEvent): void {
     if (this.cur === 'play') {
       if (/^(Key[WASD]|Arrow)/.test(e.code)) this.used('move');
-      else if (e.code === 'KeyF' || e.code === 'Space') this.used('cut');
+      else if (e.code === 'KeyF') this.used('cut');
+      else if (e.code === 'Space') this.used(this.api.state.here ? 'cut' : 'jump');
+      else if (e.code === 'KeyV') this.used('view');
       else if (e.code.startsWith('Shift')) this.used('sprint');
       return;
     }
@@ -451,12 +455,12 @@ export class Ui implements UiModule {
     if (!GARDEN || this.api.settings.autoCut || (s.here && s.totalCut > 5)) this.used('cut');
     if (this.touch && s.totalCut > 0) { this.used('move'); this.used('look'); }
     // Sprint and pause are only shown for the first minute, then everything steps aside.
-    if (this.hintTime > 60) for (const id of ['sprint', 'stop', 'look', 'move'] as HintId[]) this.used(id);
+    if (this.hintTime > 60) for (const id of ['sprint', 'jump', 'view', 'stop', 'look', 'move'] as HintId[]) this.used(id);
     const drag = document.body.dataset.look === 'drag';
     if (this.changed('drag', drag)) el.look.textContent = drag ? t.keys.drag : t.keys.mouse;
     if (this.changed('hints', [...this.hintsUsed].join())) {
       for (const n of el.hud.querySelectorAll<HTMLElement>('[data-hint]')) n.classList.toggle('used', this.hintsUsed.has(n.dataset.hint as HintId));
-      el.hints.classList.toggle('gone', this.hintsUsed.size >= 5);
+      el.hints.classList.toggle('gone', this.hintsUsed.size >= 7);
     }
   }
 

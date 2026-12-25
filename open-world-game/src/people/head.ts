@@ -83,12 +83,12 @@ export function headField(s: Shape, open = false): Field {
 /** How much hair grows here (0..1), before any style. Face space. */
 export function hairline(x: number, y: number, z: number) {
   const ax = Math.abs(x), front = 0.180 - 0.003 * bell(ax, 0.012) + 0.003 * bell(ax - 0.036, 0.012) - 0.10 * ss(0.030, 0.068, ax) * 0.35 - ss(0.052, 0.072, ax) * 0.03, lim = z > 0.018 ? front : z > -0.004 ? mix(0.094, 0.134, ss(-0.004, 0.02, z)) : mix(0.042, 0.115, ss(-0.055, -0.026, z));
-  return ss(-0.004, 0.005, y - lim) * (1 - ss(0.0725, 0.0745, ax) * ss(0.04, 0.03, Math.abs(y - 0.106)) * ss(-0.045, -0.035, z));
+  return ss(-0.004, 0.005, y - lim) * (1 - ss(0.0675, 0.0695, ax) * ss(0.034, 0.028, Math.abs(y - 0.106)) * ss(-0.045, -0.037, z) * ss(0.012, 0.004, z));
 }
 const cache = new Map<string, Pack>();
 export function head(s: Shape, detail: number, open: boolean): Pack {
   const key = s.build + detail + open, old = cache.get(key); if (old) return old;
-  const f = headField(s, open), c = tier(detail, 1, 1.5, 2.4), b = s.build === 'a' ? 0 : 1;
+  const f = headField(s, open), c = tier(detail, 1.1, 1.5, 2.4), b = s.build === 'a' ? 0 : 1;
   const X = lines(-0.1, 0.1, x => (Math.abs(x) < 0.049 ? 0.0020 : 0.0026) * c), Y = lines(open ? 1.335 : 1.39, 1.735, y => { const q = y - CHIN; return (q > 0.102 && q < 0.128 ? 0.0016 : q > 0.034 && q < 0.09 ? 0.0021 : q > 0 && q < 0.15 ? 0.0032 : 0.0065) * c; }), Zl = lines(-0.115, 0.125, z => (z > 0.066 ? 0.0023 : z > -0.04 && z < 0.005 ? 0.0028 : 0.0055) * c);
   let raw = nets(f, X, Y, Zl);
   raw = simplify(raw, tier(detail, 5000, 1700, 420), (x, y, z) => { const q = y - CHIN, h = hairline(x, q, z - HEAD_F); if (h > 0.9 && Math.abs(x) < 0.07) return 0.05; if (y < 1.45) return 0.25; const e = Math.hypot(Math.abs(x) - EX, q - EY); return z > 0.04 ? (e < 0.021 ? 7 : Math.hypot(x, q - 0.047) < 0.027 || Math.hypot(x, q - 0.076) < 0.02 ? 4 : 1.4) : 0.6; });

@@ -15,7 +15,7 @@ import { Ride, detailFor } from '../vehicles/ride.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import type { Motion } from '../people/types.ts';
 import { QUALITY, guessQuality } from './quality.ts';
-import type { AudioModule, Ctx, EnvironmentModule, FxModule, DriveHud, GameApi, GameModule, GameState, InputModule, LoadStep, Prompt, Quality, QualityId, TownCard, TownScene, Settings, ToolState, ToolsModule, UiModule, VehicleShow, WorldModule } from './types.ts';
+import type { AudioModule, Ctx, EnvironmentModule, FxModule, DriveHud, GameApi, GameModule, GameState, InputModule, LoadStep, Prompt, Quality, QualityId, TrafficSound, TownCard, TownScene, Settings, ToolState, ToolsModule, UiModule, VehicleShow, WorldModule } from './types.ts';
 
 // The town keeps its own save. The first time, it picks up what was earned while the two games were one, and leaves that save alone.
 const SAVE = 'bennang-save-v1', PREFS = 'bennang-settings-v1', OLD_SAVE = 'catco-save-v1', OLD_PREFS = 'catco-settings-v1';
@@ -33,8 +33,9 @@ export interface Parts {
   /** Townspeople and traffic. */
   life?: (ctx: Ctx, col: Collision) => Townsfolk;
 }
+const NOBODY: TrafficSound[] = [];
 /** What the game needs of src/life. `on` is the vehicle under the player, from getting on until they are off again. */
-export interface Townsfolk { readonly solids: Collider[]; init(progress?: (p: number) => void): Promise<void>; update(dt: number, player: { x: number; z: number; y: number; vx: number; vz: number }, on?: { x: number; z: number; yaw: number; v: number; r: number } | null): void; setQuality(q: Quality): void }
+export interface Townsfolk { readonly solids: Collider[]; /** Vehicles out on the road. */ readonly traffic: readonly { i: number; id: VehicleId; x: number; z: number; v: number; braking: boolean }[]; onHorn: (x: number, z: number) => void; init(progress?: (p: number) => void): Promise<void>; update(dt: number, player: { x: number; z: number; y: number; vx: number; vz: number }, on?: { x: number; z: number; yaw: number; v: number; r: number } | null): void; setQuality(q: Quality): void }
 /** What the game needs of src/people/human.ts. */
 export interface Body { readonly root: THREE.Object3D; readonly parcelAt: THREE.Object3D; readonly rodAt: THREE.Object3D; update(dt: number, m: Motion): void; dispose(): void }
 
@@ -133,7 +134,7 @@ export class Game implements GameApi {
     }
     await this.ride.init(); this.ride.show(Object.fromEntries((Object.keys(BUILD) as VehicleId[]).filter(id => SHOWROOM.display[id]).map(id => [id, SHOWROOM.display[id]])));
     this.embody();
-    if (parts.life) { this.life = parts.life(this.ctx, this.col); await this.life.init(p => ui.setLoading(done + (1 - done) * 0.97 * p, 'light')); this.col.loose.push(...this.life.solids); }
+    if (parts.life) { this.life = parts.life(this.ctx, this.col); this.life.onHorn = (x, z) => { const c = this.ctx.camera.position, m = this.life!.traffic.find(t => t.x === x && t.z === z); parts.audio.honk(m?.id ?? 'vario160', ...this.toView(x - c.x, z - c.z)); }; await this.life.init(p => ui.setLoading(done + (1 - done) * 0.97 * p, 'light')); this.col.loose.push(...this.life.solids); }
     this.restore();
     if (GARDEN) parts.tools.setTool(this.state.tool, STATS.width[this.state.levels.width], true);
     parts.audio.setTool(this.state.tool);
@@ -244,11 +245,16 @@ export class Game implements GameApi {
     this.parts.input.setAutoCut(s.autoCut);
     this.resize();
   }
-  private life?: Townsfolk; private lastAt = { x: 0, z: 0 };
+  private life?: Townsfolk; private heard: TrafficSound[] = []; private pool: TrafficSound[] = [];
+  /** A place relative to the camera: metres to its right and ahead of it. */
+  private toView(x: number, z: number): [number, number] { const e = this.ctx.camera.matrixWorld.elements, l = Math.hypot(e[0], e[2]) || 1, rx = e[0] / l, rz = e[2] / l; return [x * rx + z * rz, x * rz - z * rx]; } private lastAt = { x: 0, z: 0 };
   /** People and traffic see where the player is, how fast they come, and what they drive. */
   private folk(dt: number) {
-    if (!this.life || dt <= 0) return; const p = this.player.pos, l = this.lastAt, d = this.ride.busy ? this.ride.drive : null, x = d?.x ?? p.x, z = d?.z ?? p.z, far = Math.hypot(x - l.x, z - l.z) > 3, vx = far ? 0 : (x - l.x) / dt, vz = far ? 0 : (z - l.z) / dt; l.x = x; l.z = z;
+    if (!this.life) return; if (dt <= 0) { this.parts.audio.traffic(NOBODY); return; } const p = this.player.pos, l = this.lastAt, d = this.ride.busy ? this.ride.drive : null, x = d?.x ?? p.x, z = d?.z ?? p.z, far = Math.hypot(x - l.x, z - l.z) > 3, vx = far ? 0 : (x - l.x) / dt, vz = far ? 0 : (z - l.z) / dt; l.x = x; l.z = z;
     this.life.update(dt, { x, z, y: p.y, vx, vz }, d && { x: d.x, z: d.z, yaw: d.yaw, v: d.v, r: d.spec.kind === 'car' ? 1 : 0.4 });
+    const c = this.ctx.camera.position, near = this.heard, list = this.life.traffic; near.length = 0; let n = 0;
+    for (const m of list) { const dx = m.x - c.x, dz = m.z - c.z, d2 = dx * dx + dz * dz; if (d2 > 3600) continue; const e = (this.pool[n] ??= { id: m.id, key: 0, dx: 0, dz: 0, v: 0, load: 0 }); n++; const [a, b] = this.toView(dx, dz); e.id = m.id; e.key = m.i; e.dx = a; e.dz = b; e.v = Math.abs(m.v); e.load = m.braking ? 0 : Math.min(1, 0.25 + Math.abs(m.v) / 14); near.push(e); }
+    near.sort((a, b) => a.dx * a.dx + a.dz * a.dz - b.dx * b.dx - b.dz * b.dz); this.parts.audio.traffic(near);
   }
   private body?: Body; private bodyDetail = 0;
   /** The player's body, made again when the graphics setting asks for another level of detail. */

@@ -35,3 +35,14 @@ test('a car cannot be driven into the showroom', async () => {
   const d = ride.drive!; for (let i = 0; i < 300; i++) ride.update(1 / 60, { gas: 1, steer: 0, hand: false }, p);
   assert.ok(d.x > 54 && d.x < 56, `stopped at x ${d.x.toFixed(2)}`);
 });
+
+test('lamps follow what the driver does', async () => {
+  const col = new Collision(townColliders()), ride = new Ride({ quality: { id: 'low' }, scene: new THREE.Scene() } as never, col); await ride.init();
+  const g = newGarage(); g.owned.push({ id: 'huracan', paint: 'inti' }); g.out = { id: 'huracan', x: 66, z: -100, yaw: 0 }; ride.sync(g); const p = { x: 64.6, z: -100 }, look = () => ride.model!.mat.look;
+  ride.enter(p.x, p.z); for (let k = 0; k < 400 && !ride.riding; k++) ride.update(1 / 60, none, p); assert.ok(ride.riding);
+  const run = (gas: number, steer: number, n: number) => { let l = 0, r = 0; for (let k = 0; k < n; k++) { ride.update(1 / 60, { gas, steer, hand: false }, p); l += look().signal.value.x; r += look().signal.value.y; } return [l, r]; };
+  run(1, 0, 60); assert.equal(look().lamps.value.x, 1); assert.ok(look().lamps.value.y < 0.5);
+  const [l, r] = run(0.1, 1, 50); assert.ok(r > 10 && r < 50 && l === 0, `turning right blinks right: ${l} ${r}`);
+  run(-1, 0, 6); assert.equal(look().lamps.value.y, 1); run(-1, 0, 260); assert.equal(look().signal.value.z, 1, 'reversing lamp');
+  ride.exit(); for (let k = 0; k < 600 && ride.busy; k++) ride.update(1 / 60, none, p); ride.update(1 / 60, none, p); assert.equal(look().lamps.value.x, 0); assert.equal(look().lamps.value.y, 0);
+});

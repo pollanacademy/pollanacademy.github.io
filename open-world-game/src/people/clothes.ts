@@ -16,10 +16,10 @@ function skin(solo: Field, all: Field, ray: (v: number, a: number) => Ray, far: 
     return [p, [ox, oy, oz], k <= 0];
   };
 }
-interface Tube { solo: Field; all: Field; ray: (v: number, a: number) => Ray; far: number; /** rows */ v: number[]; cols: number; zone: number; weigh: Weigh; brush?: Brush; twin?: boolean; /** turned hem at the first or the last row, its thickness and depth */ hem?: 0 | 1; thick?: number; back?: number; len?: (v: number) => number }
+interface Tube { solo: Field; all: Field; ray: (v: number, a: number) => Ray; far: number; /** rows */ v: number[]; cols: number; zone: number; weigh: Weigh; brush?: Brush; twin?: boolean; /** sink the first row, where rows are too coarse to cut */ sunk?: boolean; /** turned hem at the first or the last row, its thickness and depth */ hem?: 0 | 1; thick?: number; back?: number; len?: (v: number) => number }
 function cloth(out: Pack, o: Tube) {
   const at = skin(o.solo, o.all, o.ray, o.far), hidden: boolean[] = [], n = o.v.length, m = o.cols, len = o.len ?? (v => v), P: V3[][] = [];
-  const s = sheet(n, m, true, (i, j, uv) => { const [p, c, h] = at(o.v[i], j % m / m * TAU); hidden.push(h); (P[i] ??= [])[j] = p; uv[0] = TAU * Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]); uv[1] = len(o.v[i]); return p; });
+  const s = sheet(n, m, true, (i, j, uv) => { const [p, c, h] = at(o.v[i], j % m / m * TAU); if (o.sunk && !i) for (let k = 0; k < 3; k++) p[k] = mix(p[k], c[k], 0.45); hidden.push(h); (P[i] ??= [])[j] = p; uv[0] = TAU * Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]); uv[1] = len(o.v[i]); return p; });
   for (let i = 0; i < n; i++) { let r = 0; for (let j = 0; j < m; j++) r += s.uv[(i * (m + 1) + j) * 2] / m; for (let j = 0; j <= m; j++) s.uv[(i * (m + 1) + j) * 2] = r * j / m; }
   const idx: number[] = []; for (let i = 0; i < s.idx.length; i += 3) if (!(hidden[s.idx[i]] && hidden[s.idx[i + 1]] && hidden[s.idx[i + 2]])) idx.push(s.idx[i], s.idx[i + 1], s.idx[i + 2]);
   out.add({ pos: s.pos, uv: s.uv, idx }, { zone: o.zone, field: o.all, eps: 0.003, twin: o.twin, weigh: o.weigh, brush: (x, y, z, nx, ny, nz, p, i) => { p.ao = open(o.all, x, y, z, nx, ny, nz, 0.012); o.brush?.(x, y, z, nx, ny, nz, p, i); } });
@@ -36,7 +36,8 @@ const armRay = (s: Shape) => (t: number, a: number): Ray => { const c = fromArm(
 
 /** Bare arm from inside the sleeve to the wrist. */
 function bareArm(out: Pack, s: Shape, from: number, d: number) {
-  const solo = s.arm, v = [0, 0, 0], rows = [from, ...steps(from + 0.02, UPPER - 0.06, tier(d, 5, 3, 2)), ...steps(UPPER - 0.04, UPPER + 0.05, tier(d, 7, 4, 3)), ...steps(UPPER + 0.08, UPPER + FORE - 0.003, tier(d, 7, 4, 3))].filter((q, i, l) => q >= from && (!i || q > l[i - 1] + 0.004));
+  const v = [0, 0, 0], solo: Field = (x, y, z) => { toArm(s.sho, Math.abs(x), y, z, v); return s.arm(x, y, z) + 0.0016 * ss(UPPER + FORE - 0.022, UPPER + FORE - 0.012, v[0]); }, rows = [from, // the hand lies over its end
+     ...steps(from + 0.02, UPPER - 0.06, tier(d, 5, 3, 2)), ...steps(UPPER - 0.04, UPPER + 0.05, tier(d, 7, 4, 3)), ...steps(UPPER + 0.08, UPPER + FORE - 0.021, tier(d, 6, 4, 3)), UPPER + FORE - 0.003].filter((q, i, l) => q >= from && (!i || q > l[i - 1] + 0.004));
   cloth(out, { solo, all: solo, ray: armRay(s), far: 0.12, v: rows.filter((q, i) => rows.indexOf(q) === i).sort((a, b) => a - b), cols: tier(d, 18, 9, 7), zone: Z.skin, weigh: upper(s), twin: true, brush: (x, y, z, _a, _b, _c, p) => { toArm(s.sho, x, y, z, v); p.ao = 0.95 - 0.6 * ss(from + 0.05, from, v[0]); p.tint = 0.3 * bell(v[0] - UPPER, 0.025) * (v[1] < 0 ? 1 : 0.2) + 0.12 * ss(0.4, 0.5, v[0]); p.more = 0; } });
 }
 
@@ -78,7 +79,7 @@ export function top(s: Shape, look: Look, d: number): Pack {
     out.add(sheet(rows.length, cols, true, (i, j, uv) => { const [p] = up(FY + rows[i][0], j % cols / cols * TAU); grad(all, p[0], p[1], p[2], 0.003, g); uv[0] = j / cols * 0.45; return [p[0] + g[0] * rows[i][1], p[1] + g[1] * rows[i][1], p[2] + g[2] * rows[i][1]]; }), { zone: Z.rib, weigh: W, brush: (_x, _y, _z, _a, _b, _c, p, i) => { p.ao = (near ? [0.7, 0.9, 1, 0.95, 0.6, 0.25] : [1, 0.8, 0.4])[Math.floor(i / (cols + 1))]; } });
   } else shirtCollar(out, rim, all, W, d);
   const rows = tee ? steps(-0.045, end, tier(d, 11, 6, 4)) : [...steps(-0.045, 0.2, tier(d, 10, 5, 4)), ...steps(0.225, 0.345, tier(d, 8, 4, 3)), ...(hood ? steps(0.37, end, tier(d, 9, 4, 2)) : [])], M = tier(d, 18, 11, 7);
-  cloth(out, { solo: sleeve, all, ray: armRay(s), far: 0.16, v: rows, cols: M, zone: Z.top, weigh: W, twin: true, hem: hood ? undefined : 1, thick: 0.0035, len: q => shirt ? 1 : end - q + 0.0001, brush: (x, y, z, _a, _b, _c, p) => { p.more = seam(x, y, z); } });
+  cloth(out, { solo: sleeve, all, sunk: !near, ray: armRay(s), far: 0.16, v: rows, cols: M, zone: Z.top, weigh: W, twin: true, hem: hood ? undefined : 1, thick: 0.0035, len: q => shirt ? 1 : end - q + 0.0001, brush: (x, y, z, _a, _b, _c, p) => { p.more = seam(x, y, z); } });
   const band = (t0: number, t1: number, r: (a: number, t: number) => number, zone: number, th: number) => {
     const R = [[t0, -0.004], [t0 + 0.002, th * 0.8], [mix(t0, t1, 0.5), th], [t1 - 0.002, th * 0.8], [t1, 0], [t1 - 0.02, -0.006]];
     out.add(sheet(6, M, true, (i, j, uv) => { const a = j % M / M * TAU, [t, e] = R[i], q = r(a, t) + e; uv[0] = j / M * 0.22; uv[1] = 1; return fromArm(s.sho, t, Math.cos(a) * q, Math.sin(a) * q); }), { zone, weigh: W, twin: true, brush: (_x, _y, _z, _a, _b, _c, p, i) => { p.ao = [0.5, 0.85, 1, 0.9, 0.55, 0.2][Math.floor(i / (M + 1))]; p.more = 1; } });

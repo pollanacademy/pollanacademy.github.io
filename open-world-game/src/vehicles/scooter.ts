@@ -1,87 +1,18 @@
 /** Sporty step-through: pointed mask, stepped side fairings, two-level seat, sharp rising tail. */
 import * as THREE from 'three';
 import { Kit, type V3 } from '../world/kit.ts';
-import { lerp, mix3, Net, type NetOpts, ribbon } from './body.ts';
+import { lerp, mix3, Net } from './body.ts';
 import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
+import { add, badge, bolt, type Box, curve, DARK, draw, lay, line, lip, low, MATT, PAINT, pair, panel, polar, poly, pw, rotor, SATIN, side, sideStand, SILVER, spoke, sub, tyre, unit, wing, word } from './parts.ts';
 import type { Built, Seat } from './types.ts';
 
 const R = 0.264, FZ = -0.638, RZ = 0.638, RAKE = (26.5 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, 0.9, -0.269];
 const seat: Seat = { hip: [0, 0.875, 0.14], hands: [[0.25, 1.032, -0.236], [-0.25, 1.032, -0.236]], feet: [[0.125, 0.335, -0.14], [-0.125, 0.335, -0.14]], lean: 0.08, door: [-0.6, 0, 0.05] };
 export const VARIO = { wheels: [[0, R, FZ], [0, R, RZ]] as V3[], radius: [R, R] as [number, number], seat, ratio: 1 };
 
-type Q = [number, number, number?];
 /** Points are read off a side photograph: pixel across, pixel down, then half width in metres. */
 const M = 0.001373, S = (px: number, py: number, x = 0): V3 => [x, (975 - py) * M, (px - 740) * M];
-const net = (rows: Q[][], o: NetOpts = {}) => new Net(rows.map(r => r.map(q => S(q[0], q[1], q[2]))), o);
-const add = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
-const sub = (a: V3, b: V3): V3 => add(a, b, -1);
-/** Every column turns a corner: flat facets instead of curves. */
-const EDGY = (c: number): [number, number][] => Array.from({ length: c }, (_, i) => [i + 1, 99]);
-const unit = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const pw = (n: number, p: number) => Math.sign(n) * Math.pow(Math.abs(n), p);
-
-const MATT = (k: Kit) => on(k, Z.plain, 0x1f2124, 0.62), SATIN = (k: Kit) => on(k, Z.plain, 0x17181b, 0.34), SILVER = (k: Kit) => on(k, Z.plain, 0xa2a7ae, 0.36, 0.5), PAINT = (k: Kit) => on(k, Z.paint, 0xffffff, 0.3, 0.2), DARK = (k: Kit) => on(k, Z.plain, 0x0b0b0d, 0.9);
-
-/** Kit.sheet thins its grid on low detail; ask for the count that comes out as n. */
-const whole = (k: Kit, n: number) => (k.detail < 0.6 ? Math.floor(n / 0.6 + 1e-6) : n);
-/** Points along a smooth curve. */
-const curve = (p: V3[], k?: Kit): V3[] => { const per = k && k.detail < 0.6 ? 2 : 3, n = new Net([p]); return Array.from({ length: (p.length - 1) * per + 1 }, (_, i) => n.at(0, i / per)); };
-/** Draw for +x, then again for -x. */
-function pair(k: Kit, fn: () => void) {
-  fn(); const n = k.ni; k.pushM(new THREE.Matrix4().makeScale(-1, 1, 1)); fn(); k.pop();
-  const I = k['idx']; for (let i = n; i < k.ni; i += 3) { const t = I[i + 1]; I[i + 1] = I[i + 2]; I[i + 2] = t; }
-}
-/** Rounded return along the edges of a panel, so that it reads as a moulded part and not as paper. Edges: t and b are the first and last row, f and r the first and last column. */
-function lip(k: Kit, n: Net, edges: string, depth = 0.014, rad = 0.0028) {
-  const flat = k.detail < 0.6, step = flat ? 1 : 4, J = flat ? 1 : 3;
-  for (const e of edges) {
-    const row = e === 't' || e === 'b', len = row ? n.C : n.R, end = e === 't' || e === 'f' ? 0 : row ? n.R : n.C, inn = end ? end - 0.05 : 0.05, m = Math.max(1, len * step), P: V3[][] = [[], [], [], []];
-    for (let i = 0; i <= m; i++) {
-      const t = (i / m) * len, a = row ? n.at(end, t) : n.at(t, end), b = row ? n.at(inn, t) : n.at(t, inn), q = row ? n.normal(inn, t) : n.normal(t, inn), o = unit(sub(a, b));
-      P[0].push(a); P[1].push(add(add(a, o, rad * 0.7), q, -rad * 0.3)); P[2].push(add(add(a, o, rad), q, -rad)); P[3].push(add(add(a, o, rad * 0.6), q, -depth));
-    }
-    const at = (u: number, v: number): V3 => { const j = flat ? (v > .5 ? 3 : 0) : Math.round(v * 3), x = u * m, i = Math.min(m - 1, Math.floor(x)); return mix3(P[j][i], P[j][i + 1], x - i); };
-    for (const s of n.o.side === 'l' ? [-1] : n.o.side === 'r' ? [1] : [1, -1]) k.sheet(whole(k, m), J, (u, v) => { const p = at(u, v); return [p[0] * s, p[1], p[2]]; });
-  }
-}
-const low = (k: Kit) => k.detail < 0.6;
-const draw = (k: Kit, n: Net, over: NetOpts = {}) => n.draw(k, low(k) ? { rs: (n.o.rs ?? 4) * 0.6, cs: (n.o.cs ?? 4) * 0.6, ...over } : over);
-/** Panel with its returns. */
-const panel = (k: Kit, n: Net, edges = '', depth = 0.014, over: NetOpts = {}) => { draw(k, n, over); if (edges) lip(k, n, edges, depth); };
-const line = (k: Kit, n: Net, path: [number, number][], w: number, off: number, side: 'both' | 'r' | 'l' = 'both') => n.strip(k, path, w, off, side, low(k) ? 2 : 5);
-const lay = (k: Kit, n: Net, q: [number, number][], off: number, g: [number, number], side: 'both' | 'r' | 'l' = 'both', bow = 0) => n.patch(k, q, off, low(k) ? [Math.ceil(g[0] / 2.4), Math.ceil(g[1] / 2.4)] : g, side, bow);
-/** Row and column of the spot that lies at a given pixel of the side photograph, or null if the panel does not reach there. */
-function rc(n: Net, px: number, py: number): [number, number] | null {
-  const [, y, z] = S(px, py); let b: [number, number] = [0, 0], best = 1e9;
-  for (let i = 0; i <= n.R * 3; i++) for (let j = 0; j <= n.C * 3; j++) { const p = n.at(i / 3, j / 3), d = (p[1] - y) ** 2 + (p[2] - z) ** 2; if (d < best) { best = d; b = [i / 3, j / 3]; } }
-  const cl = (v: number, m: number) => Math.min(m, Math.max(0, v));
-  for (let it = 0; it < 14; it++) {
-    const h = 1e-3, p = n.at(b[0], b[1]), r1 = b[0] + h > n.R ? -h : h, c1 = b[1] + h > n.C ? -h : h, a = n.at(b[0] + r1, b[1]), c = n.at(b[0], b[1] + c1), ay = (a[1] - p[1]) / r1, az = (a[2] - p[2]) / r1, cy = (c[1] - p[1]) / c1, cz = (c[2] - p[2]) / c1, ey = y - p[1], ez = z - p[2], D = ay * cz - az * cy;
-    if (Math.abs(D) < 1e-9) break; b = [cl(b[0] + 0.8 * (ey * cz - ez * cy) / D, n.R), cl(b[1] + 0.8 * (ay * ez - az * ey) / D, n.C)];
-  }
-  const p = n.at(b[0], b[1]); return Math.hypot(p[1] - y, p[2] - z) < 0.0015 ? b : null;
-}
-/** Beam of rounded-square section through [px, py, x, half width, half height]. Ends are closed and rounded. */
-function bar(k: Kit, sec: number[][], seg = 14, pow = 0.5, per = 1) {
-  const flat = k.detail < 0.6; if (flat) { per = 1; seg = Math.ceil(Math.max(8, seg * 0.6) / 0.6 - 0.5); }
-  const n0 = sec.length, C = sec.map(s => S(s[0], s[1], s[2])), T = C.map((_, i) => unit(sub(C[Math.min(n0 - 1, i + 1)], C[Math.max(0, i - 1)]))), rings: { c: V3; t: V3; w: number; h: number }[] = [];
-  const mid = (t: number) => { const i = Math.min(n0 - 2, Math.floor(t)), u = t - i; return { c: per > 1 ? new Net([C]).at(0, t) : mix3(C[i], C[i + 1], u), t: unit(mix3(T[i], T[i + 1], u)), w: lerp(sec[i][3], sec[i + 1][3], u), h: lerp(sec[i][4], sec[i + 1][4], u) }; };
-  for (let i = 0; i <= (n0 - 1) * per; i++) rings.push(mid(i / per));
-  const cap = (r: (typeof rings)[0], s: number) => { const e = Math.min(r.w, r.h) * 0.22; return [{ ...r, c: add(r.c, r.t, s * e * 0.7), w: r.w - e * 0.3, h: r.h - e * 0.3 }, { ...r, c: add(r.c, r.t, s * e), w: r.w - e, h: r.h - e }, { ...r, c: add(r.c, r.t, s * e), w: 1e-4, h: 1e-4 }].slice(flat ? 1 : 0); };
-  const all = [...cap(rings[0], -1).reverse(), ...rings, ...cap(rings[rings.length - 1], 1)], n = all.length - 1;
-  k.sheet(seg, whole(k, n), (u, v) => {
-    const x = Math.min(n, v * n), i = Math.min(n - 1, Math.floor(x + 1e-6)), f = x - i, a = all[i], b = all[i + 1], c = mix3(a.c, b.c, f), t = a.t, up = unit(cross(t, [1, 0, 0])), side = unit(cross(up, t)), an = u * Math.PI * 2 + Math.PI / 4;
-    const p = add(c, side, pw(Math.cos(an), pow) * lerp(a.w, b.w, f)); return add(p, up, pw(Math.sin(an), pow) * lerp(a.h, b.h, f));
-  });
-}
-/** Moulded cover: an outline in the side photograph, from x0 to x1, with a soft edge. */
-function pod(k: Kit, pts: [number, number][], x0: number, x1: number, b = 0.012) {
-  let P = pts.map(([px, py]): [number, number] => { const p = S(px, py); return [-p[2], p[1]]; }), A = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; A += p[0] * q[1] - q[0] * p[1]; }); if (A < 0) P = P.reverse();
-  k.pushM(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0)).setPosition((x0 + x1) / 2, 0, 0)); k.poly(P, Math.abs(x1 - x0), { b }); k.pop();
-}
-const bolt = (k: Kit, p: V3, d: V3, r = 0.006, h = 0.005) => k.cyl(p, add(p, d, h), r, r * 0.86, 6);
-
+const { net, rc, bar, pod } = side(S);
 // --- painted panels ------------------------------------------------------------------------------------------------------------------
 /** Centre line, ridge, valley beside it, crest over the side lamp, outer edge; nose to handlebar. */
 const MASK = new Net([
@@ -224,23 +155,10 @@ const BACK = net([
 // --- wheel --------------------------------------------------------------------------------------------------------------------------
 /** Slim rim with five arms that fork and lean; brake disc on the side given by `disc`. */
 function rim(k: Kit, w: number, disc: 1 | -1, discR: number) {
-  const h = w / 2, r = R, f = 0.184, fine = k.detail > 0.6, alloy = () => on(k, Z.accent, 0xffffff, 0.26, 0.6);
-  const half: [number, number][] = [[f - .006, h * .6], [f + .004, h * .74], [f + .018, h * .93], [f + .034, h], [r - .032, h * .99], [r - .02, h * .9], [r - .011, h * .72], [r - .005, h * .5], [r - .0013, h * .25]], tyre = fine ? half : [half[0], half[2], half[4], half[6]], seg = fine ? 52 : 34;
-  k.push(0, 0, 0, 0, 0, -Math.PI / 2);
-  RUBBER(k).lathe([...tyre.map(([a, b]): [number, number] => [a, -b]), [r, 0], ...tyre.slice().reverse()], seg);
-  if (fine) on(k, Z.plain, 0x2a2a2b, 0.8); if (fine) for (const s of [-1, 1]) k.lathe(s < 0 ? [[f + .022, -h * .965], [f + .025, -h * .985]] : [[f + .025, h * .985], [f + .022, h * .965]], 40);
-  const L = h * .74; alloy().lathe(!fine ? [[f - .028, -L * .35], [f, -L], [f - .02, -L * .5], [f - .02, L * .5], [f, L], [f - .028, L * .35], [f - .028, -L * .35]] : [[f - .012, -L], [f, -L - .001], [f + .001, -L + .005], [f - .004, -L + .01], [f - .02, -L * .5], [f - .022, 0], [f - .02, L * .5], [f - .004, L - .01], [f + .001, L - .005], [f, L + .001], [f - .012, L], [f - .022, L - .012], [f - .028, L * .35], [f - .028, -L * .35], [f - .022, -L + .012], [f - .012, -L]], seg);
-  alloy().lathe([[.001, -.05], [.036, -.05], [.04, -.03], [.046, -.014], [.046, .014], [.04, .03], [.036, .045], [.026, .052], [.001, .052]], fine ? 24 : 14);
-  // disc on a dark carrier
-  const y = disc * (h * .9 > .055 ? .056 : h * .9 + .008);
-  STEEL(k, .3, 0xa8abb0).lathe([[discR * .62, y - .0025], [discR, y - .0025], [discR, y + .0025], [discR * .62, y + .0025], [discR * .62, y - .0025]], fine ? 48 : 30);
-  BLACK(k, .45).lathe([[.022, y - .006], [discR * .5, y - .005], [discR * .5, y + .005], [.022, y + .006], [.022, y - .006]], 20);
-  if (fine) for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2, q = discR * [.7, .8, .9][i % 3]; DARK(k); k.lathe([[.0042, y - .0029], [.0042, y + .0029], [.0001, y + .0029]], 6, Math.sin(a) * q, 0, Math.cos(a) * q); k.lathe([[.0001, y - .0029], [.0042, y - .0029]], 6, Math.sin(a) * q, 0, Math.cos(a) * q); }
-  k.pop();
-  BLACK(k, .45); for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + .3; k.cyl([y, Math.cos(a) * discR * .45, Math.sin(a) * discR * .45], [y, Math.cos(a + .25) * discR * .68, Math.sin(a + .25) * discR * .68], .009, .006, 6); }
+  const h = w / 2, f = 0.184, fine = !low(k), P = polar, alloy = () => on(k, Z.accent, 0xffffff, 0.26, 0.6), arm = (p: V3[], a: number[], b: number[]) => spoke(k, p, a, b);
+  tyre(k, R, f, h, alloy); k.push(0, 0, 0, 0, 0, -Math.PI / 2); alloy().lathe([[.001, -.05], [.036, -.05], [.04, -.03], [.046, -.014], [.046, .014], [.04, .03], [.036, .045], [.026, .052], [.001, .052]], fine ? 24 : 14);
+  k.pop(); rotor(k, h, disc, discR);
   // arms: one root, then a straight branch and a leaning one
-  const P = (rad: number, deg: number, x: number): V3 => { const a = (deg * Math.PI) / 180; return [x, Math.cos(a) * rad, Math.sin(a) * rad]; };
-  const arm = (pts: V3[], wd: number[], th: number[]) => { const n = (pts.length - 1) * (fine ? 2 : 1), path = new Net([pts]); k.sheet(fine ? 8 : 5, n, (u, v): V3 => { const t = v * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(t)), g = t - i, c = path.at(0, t), d = unit(sub(path.at(0, Math.min(pts.length - 1, t + .05)), path.at(0, Math.max(0, t - .05)))), side = unit(cross([1, 0, 0], d)), an = u * Math.PI * 2 + Math.PI / 4; const p = add(c, side, pw(Math.cos(an), .55) * lerp(wd[i], wd[i + 1], g)); p[0] += pw(Math.sin(an), .55) * lerp(th[i], th[i + 1], g); return p; }); };
   alloy(); for (let i = 0; i < 5; i++) {
     const o = i * 72; for (const s of [1, -1]) {
       arm([P(.03, o, s * .02), P(.066, o + 5, s * .026), P(.09, o + 8, s * .022), P(.128, o + 1, s * .013), P(f - .02, o - 5, s * .008)], [.017, .014, .009, .0062, .0075], [.012, .011, .01, .009, .009]);
@@ -248,13 +166,11 @@ function rim(k: Kit, w: number, disc: 1 | -1, discR: number) {
       if (!fine) break;
     }
   }
-  // tread: slanted cuts, alternating sides
-  if (fine) { DARK(k); const n = 26; for (let i = 0; i < n; i++) for (const s of [1, -1]) { const a0 = ((i + (s > 0 ? 0 : .5)) / n) * Math.PI * 2, A: V3[] = [], N: V3[] = []; for (let j = 0; j <= 6; j++) { const t = j / 6, b = lerp(.06, .93, t), i0 = b * h, prof = [[0, r], [h * .25, r - .0013], [h * .5, r - .005], [h * .72, r - .011], [h * .9, r - .02], [h * .99, r - .032]]; let q = 0; while (q < 4 && prof[q + 1][0] < i0) q++; const g = (i0 - prof[q][0]) / (prof[q + 1][0] - prof[q][0]), rr = lerp(prof[q][1], prof[q + 1][1], g) + .0008, a = a0 + t * .3 - .1 * t * t * (i % 2 ? 1 : -.4); A.push([s * i0, Math.cos(a) * rr, Math.sin(a) * rr]); const tilt = b * b * .9; N.push(unit([s * tilt, Math.cos(a), Math.sin(a)])); } ribbon(k, A, N, t => .0055 * Math.sin(Math.PI * (t * .8 + .15)) + .001); } }
 }
 
 // --- lettering ----------------------------------------------------------------------------------------------------------------------
 /** Regions of the side photograph that hold graphics, and their places in the lettering picture: left-hand side, right-hand side. */
-type Box = [number, number, number, number];
+
 const ART: { nets: Net[]; px: Box; l: Box; r: Box }[] = [
   { nets: [CHEEK, FAIR], px: [228, 376, 546, 576], l: [.67, .002, .998, .208], r: [.67, .212, .998, .418] },
   { nets: [TAIL], px: [784, 342, 1302, 596], l: [.002, .002, .662, .326], r: [.002, .33, .662, .654] },
@@ -266,39 +182,6 @@ function wrapArt(k: Kit) {
     const from = k.n; draw(k, n, { off: .0011, side: s }); const uv = k['uvs'], c = a[s];
     for (let i = from; i < k.n; i++) { const u = (uv[i * 2] / X + ZZ - a.px[0]) / (a.px[2] - a.px[0]), v = (Y - uv[i * 2 + 1] / X - a.px[1]) / (a.px[3] - a.px[1]); uv[i * 2] = lerp(c[0], c[2], s === 'l' ? u : 1 - u); uv[i * 2 + 1] = lerp(c[1], c[3], v); }
   }
-}
-/** A badge on any surface: f gives the spot for 0..1 across (reading direction) and down. */
-const badge = (k: Kit, c: Box, f: (u: number, v: number) => V3, nu = 6, nv = 2) => k.sheet(nu, nv, (u, v) => f(u, v), { flip: true, uv: (u, v) => [lerp(c[0], c[2], u), lerp(c[1], c[3], v)] });
-/** Strokes of the letters we need, in a unit square, y down. */
-const GLYPH: Record<string, number[][][]> = {
-  V: [[[0, 0], [.36, 1], [1, 0]]], A: [[[0, 1], [.58, 0], [1, 1]], [[.3, .68], [.86, .68]]], R: [[[0, 1], [0, 0], [.84, 0], [1, .15], [1, .4], [.84, .55], [.1, .55]], [[.5, .55], [1, 1]]], I: [[[.5, 0], [.5, 1]]],
-  O: [[[.16, 0], [.84, 0], [1, .18], [1, .82], [.84, 1], [.16, 1], [0, .82], [0, .18], [.16, 0], [.5, 0]]], 1: [[[.1, .16], [.5, 0], [.5, 1]]], 6: [[[.95, 0], [.18, 0], [0, .18], [0, .82], [.16, 1], [.84, 1], [1, .84], [1, .6], [.84, .44], [0, .44]]],
-  H: [[[0, 0], [0, 1]], [[1, 0], [1, 1]], [[0, .5], [1, .5]]], N: [[[0, 1], [0, 0], [1, 1], [1, 0]]], D: [[[0, 0], [.7, 0], [1, .25], [1, .75], [.7, 1], [0, 1], [0, 0]]],
-};
-GLYPH[0] = GLYPH.O;
-/** Lettering drawn with a pen, so it looks the same whatever fonts the phone has. */
-function word(g: CanvasRenderingContext2D, t: string, x: number, y: number, h: number, w: number, pen: number, slant = 0, serif = 0) {
-  g.save(); g.transform(1, 0, -slant, 1, x + slant * h, y); g.lineWidth = pen; g.lineJoin = 'miter'; g.miterLimit = 3; g.lineCap = 'butt'; let q = 0;
-  for (const ch of t) {
-    const n = ch === 'I' || ch === '1' ? .34 : 1, b = w * n, i0 = pen / 2; if (ch === ' ') { q += w * .6; continue; }
-    g.beginPath(); for (const s of GLYPH[ch]) s.forEach(([a, c], i) => { const X = q + i0 + a * (b - pen), Y = i0 * (c === 0 ? 1 : c === 1 ? 1 : 0) + c * (h - pen) + (c > 0 && c < 1 ? i0 : 0); if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.stroke();
-    if (serif) { g.save(); g.lineWidth = pen * .5; g.beginPath(); const at = ch === 'H' || ch === 'N' ? [[0, 0], [1, 0], [0, 1], [1, 1]] : ch === 'A' ? [[0, 1], [1, 1]] : ch === 'D' ? [[0, 0], [0, 1]] : []; for (const [a, c] of at) { const X = q + i0 + a * (b - pen), Y = c ? h - pen * .25 : pen * .25; g.moveTo(X - serif, Y); g.lineTo(X + serif, Y); } g.stroke(); g.restore(); }
-    q += b + w * .2;
-  }
-  g.restore();
-}
-const poly = (g: CanvasRenderingContext2D, p: number[][], c: string) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
-/** The wing and the name under it as thin plates, x to the right and y up, `w` wide, in one plain red so that low sun does not bleach them. */
-function wing(k: Kit, w: number) {
-  const o: [number, number][] = [[100, 0]], q = w / 100, n = low(k) ? 3 : 7, X = (x: number) => (x - 50) * q, Y = (y: number) => (48 - y) * q; let [a, b] = o[0];
-  for (const c of [[70, 5, 34, 16, 9, 31], [1, 36, 1, 43, 9, 45], [23, 48], [28, 54, 27, 61, 20, 68], [53, 68], [53, 60, 58, 55, 67, 52], [58, 49], [69, 48, 77, 44, 82, 38], [71, 36], [81, 34, 88, 29, 92, 22], [82, 22], [91, 16, 98, 8, 100, 0]]) {
-    const [x1, y1, x2, y2, x, y] = c; if (c.length < 3) o.push([a = x1, b = y1]); else { for (let i = 1; i <= n; i++) { const t = i / n, m = 1 - t; o.push([m ** 3 * a + 3 * m * m * t * x1 + 3 * m * t * t * x2 + t ** 3 * x, m ** 3 * b + 3 * m * m * t * y1 + 3 * m * t * t * y2 + t ** 3 * y]); } a = x; b = y; }
-  }
-  o.pop(); on(k, Z.plain, 0x860710, 1); k.poly(o.map(([x, y]): [number, number] => [X(x), Y(y)]), .0016, { b: .0004, back: false });
-  [...'HONDA'].forEach((ch, i) => { for (const s of GLYPH[ch]) for (let j = 1; j < s.length; j++) {
-    const P = s.slice(j - 1, j + 1).map(([u, v]) => [X(15 + i * 15 + u * 10.4), Y(77 + v * 9)]), d = [P[1][0] - P[0][0], P[1][1] - P[0][1]], l = Math.hypot(d[0], d[1]), e = 1.4 * q, dx = (d[0] / l) * e, dy = (d[1] / l) * e, V = (p: number[], f: number, g: number) => k.v(p[0] + dx * f - dy * g, p[1] + dy * f + dx * g, .0006, 0, 0, 1, 0, 0);
-    k.quad(V(P[0], -1, -1), V(P[1], 1, -1), V(P[1], 1, 1), V(P[0], -1, 1));
-  } });
 }
 /** The whole lettering picture. */
 function letters(g: CanvasRenderingContext2D, size: number, pale = false) {
@@ -390,7 +273,7 @@ export function vario(detail: number): Built {
   badge(E, TAG.dash, (u, v) => { const p = dial(lerp(.13, .87, u), lerp(.11, .85, v)); return [p[0], p[1] + .0035, p[2]]; }, 6, 3);
   for (const q of [1, -1]) badge(E, TAG.abs, (u, v) => { const t = q > 0 ? 1 - u : u, x = 328 + t * 34, y = 628 + v * 11 - t * 6, c = rc(STRUT, x, y) ?? [1.5, .5], p = STRUT.at(...c), n = STRUT.normal(...c); return [(p[0] + n[0] * .0016) * q, p[1] + n[1] * .0016, p[2] + n[2] * .0016]; }, 3, 1); E.pop();
   const w = [K(6), K(7)]; rim(w[0], .1, -1, .11); rim(w[1], .124, 1, .1);
-  return { body, glass, steer: { kit: st, at: HEAD, axis: UPA }, wheel: w, decals: [{ kit: D, draw: letters }, { kit: E, steer: true, draw: letters }] };
+  return { body, glass, stand: sideStand(K(10), [-.115, .215, .13], -.245, .1, [-.25, -.12, 1]), steer: { kit: st, at: HEAD, axis: UPA }, wheel: w, decals: [{ kit: D, draw: letters }, { kit: E, steer: true, draw: letters }] };
 }
 
 /** Rider's side of the shield: pocket on the left, key on the right, bag hook. */
@@ -505,5 +388,5 @@ function rear(k: Kit, fine: boolean) {
   STEEL(k, .45, 0x6d6a66).tube(curve([[.19, .222, .41], [.15, .185, .34], [.08, .172, .22], [.03, .19, .12], [.02, .25, .07], [.02, .32, .08]], k), .0145, 10);
 
   // --- stands
-  BLACK(k, .5); k.tube([S(800, 838, -.12), S(850, 862, -.15), S(930, 868, -.17), S(960, 866, -.172)], .008, 8); k.box(.03, .008, .036, -.176, .146, .31, { b: .003 }); pair(k, () => { k.tube([S(842, 838, .07), S(900, 862, .1), S(990, 872, .12)], .009, 8); k.box(.03, .01, .05, .122, .138, .352, { b: .003 }); });
+  BLACK(k, .5); pair(k, () => { k.tube([S(842, 838, .07), S(900, 862, .1), S(990, 872, .12)], .009, 8); k.box(.03, .01, .05, .122, .138, .352, { b: .003 }); });
 }

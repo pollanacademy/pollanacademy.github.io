@@ -53,7 +53,7 @@ export class Ride {
   eyes(out: THREE.Vector3) { const m = this.model, s = this.id && BUILD[this.id]!.seat; if (!m || !s) return; m.root.updateMatrixWorld(true); const lean = s.lean; out.set(s.hip[0], s.hip[1] + 0.68 * Math.cos(lean), s.hip[2] - 0.68 * Math.sin(lean) - 0.08).applyMatrix4(m.tilt.matrixWorld); }
   private stand(m: Model, id: VehicleId, s: Spot) {
     const d = new Drive(VEHICLES[id].drive, this.walls, floorAt); d.place(s.x, s.z, s.yaw); m.root.position.set(d.x, d.y + (s.y ?? 0), d.z); m.root.rotation.y = d.yaw;
-    m.tilt.rotation.set(d.pitch, 0, VEHICLES[id].kind === 'bike' ? LEAN : d.roll, 'YXZ'); m.pose(VEHICLES[id].kind === 'bike' ? 0.35 : 0, 0, BUILD[id]!.ratio); this.ctx.scene.add(m.root);
+    m.tilt.rotation.set(d.pitch, 0, VEHICLES[id].kind === 'bike' ? LEAN : d.roll, 'YXZ'); m.stand(1); m.pose(VEHICLES[id].kind === 'bike' ? 0.35 : 0, 0, BUILD[id]!.ratio); this.ctx.scene.add(m.root);
   }
   /** What stops a vehicle: everything that stops a person, and the open doors of the showroom. */
   private readonly walls = { resolve: (p: { x: number; z: number }, r: number) => {
@@ -117,10 +117,21 @@ export class Ride {
     let best = 1e9; const d = this.drive!, y = floorAt(d.x, d.z);
     for (const side of [1, -1]) { const q = this.door(side), w = { ...q }; this.col.resolve(w, 0.32); const off = Math.hypot(w.x - q.x, w.z - q.z) + (Math.abs(floorAt(w.x, w.z) - y) > 0.5 ? 3 : 0) + (side < 0 ? 0.35 : 0); if (off < best) { best = off; p.x = w.x; p.z = w.z; } }
   }
-  private draw(_dt: number) {
-    const m = this.model!, d = this.drive!, b = BUILD[this.id!]!, bike = d.spec.kind === 'bike'; m.root.position.set(d.x, d.y, d.z); m.root.rotation.y = d.yaw;
-    m.tilt.rotation.set(d.pitch, 0, d.roll + (bike ? this.lean : 0), 'YXZ'); if (!this.riding && bike) d.steer = this.lean / LEAN * 0.35; m.pose(d.steer, d.rolled, b.ratio);
+  /** Brake and reversing lamps from what it does; an indicator blinks by itself in a slow turn. Everything is off when nobody is on it. */
+  private lights(dt: number) {
+    const m = this.model!, d = this.drive!, on = this.state === 'ride' ? 1 : 0, want = on && Math.abs(d.v) > 0.5 && Math.abs(d.v) < 11 && Math.abs(d.steer) > 0.2 ? Math.sign(d.steer) : 0;
+    if (want) { this.turnLamp = want; this.turnFor = 0.7; } else this.turnFor -= dt; if (this.turnFor <= 0 || !on) this.turnLamp = 0;
+    this.blink = this.turnLamp ? this.blink + dt : 0; const lit = this.blink % 0.72 < 0.38 ? 1 : 0;
+    m.lamps({ head: on, brake: on && d.braking ? 1 : 0, reverse: on && d.reversing ? 1 : 0, left: this.turnLamp > 0 ? lit : 0, right: this.turnLamp < 0 ? lit : 0 }); if (!on) m.mat.look.lamps.value.y = 0;
   }
+  private turnLamp = 0; private turnFor = 0; private blink = 0;
+  private draw(dt: number) {
+    this.lights(dt);
+    const m = this.model!, d = this.drive!, b = BUILD[this.id!]!, bike = d.spec.kind === 'bike'; m.root.position.set(d.x, d.y, d.z); m.root.rotation.y = d.yaw;
+    m.tilt.rotation.set(d.pitch, 0, d.roll + (bike ? this.lean : 0), 'YXZ'); if (!this.riding && bike) d.steer = this.lean / LEAN * 0.35; m.stand(this.leg()); m.pose(d.steer, d.rolled, b.ratio, d.v);
+  }
+  /** The side stand folds once the bike is upright, and is down before it leans over again. */
+  private leg() { return this.state === 'on' ? 1 - span(this.t, 0.78, 1) : this.state === 'ride' ? 0 : this.state === 'off' ? span(1 - this.t, 0.02, 0.32) : 1; }
   /** What the rider's body should be doing. */
   seat(): Motion['seat'] {
     const s = this.model && this.id ? this.shapes.get(this.id)!.built.steer : undefined, d = this.drive; if (!d || !this.id || this.state === 'foot' || this.state === 'walk') return null; const b = BUILD[this.id]!;
