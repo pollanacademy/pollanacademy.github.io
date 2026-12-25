@@ -266,7 +266,7 @@ body[data-prompt]:not([data-prompt=""]) .is-touch .th { opacity: 0; }
 .closet-items { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; } .closet-items .lot-card { min-height: 3.3em; padding: .4em .8em; } .closet-items .lot-card b { font-size: 1em; }
 .closet-colours { display: grid; gap: .5em; } .closet .lot-note { min-height: 1.5em; } .closet .lot-body { overflow: auto; overscroll-behavior: contain; }
 .is-touch .drive { left: auto; right: calc(var(--edge) + var(--sr)); top: calc(var(--edge) + var(--st) + 52px); bottom: auto; gap: .7em; padding: .35em .5em .6em .8em; } .is-touch .drive kbd { display: none; } .is-touch .kph { min-width: 5.4em; } .is-touch .kph b { font-size: 1.8em; }
-.is-touch .driving .guide { display: none; }
+.is-touch .driving .guide:not(.todo) { display: none; }
 
 /* settings */
 .settings .sheet { width: min(36em, 100%); }

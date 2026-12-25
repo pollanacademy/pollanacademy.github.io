@@ -208,6 +208,7 @@ export class Game implements GameApi {
     if (!GARDEN) this.player.pitch = -0.08;
     this.ride.sync(s.garage);
     if (d) {
+      this.jobs.resume(d.carry);
       if (!m.deserialize(d.mask)) for (const a of AREAS) s.cleared[a.id] = false;
       if (isFinite(d.pos[0]) && isFinite(d.pos[1]) && allowedSpot(d.pos[0], d.pos[1])) { const p = { x: d.pos[0], z: d.pos[1] }; this.col.resolve(p, 0.32); this.player.place(p.x, p.z, d.pos[2]); }
     }
@@ -224,7 +225,7 @@ export class Game implements GameApi {
     if (!this.player || !this.started) return;
     this.keepSpot();
     const at = this.home?.street, p = at ?? this.player.pos;
-    const d: eco.SaveData = { v: 1, s: this.state, mask: this.ctx.mask.serialize(), pos: [p.x, p.z, at?.yaw ?? this.player.yaw] };
+    const d: eco.SaveData = { v: 1, s: this.state, mask: this.ctx.mask.serialize(), pos: [p.x, p.z, at?.yaw ?? this.player.yaw] }, c = this.jobs.carry; if (c) d.carry = { to: c.to, left: c.left };
     store.set(SAVE, JSON.stringify(d));
     this.hasSave = true; this.saveIn = 15;
   }
@@ -386,7 +387,7 @@ export class Game implements GameApi {
   }
   private townUse(p: NonNullable<Prompt>): boolean {
     const j = this.jobs, q = this.player.pos, { audio, fx } = this.parts;
-    if (p.kind === 'parcel') { j.take(); audio.play('open'); }
+    if (p.kind === 'parcel') { j.take(); audio.play('open'); this.save(); }
     else if (p.kind === 'door') { const to = j.carry!.to, r = j.hand()!; eco.earn(this.state, r.pay); audio.play('sell', 0.45); const d = door(to); fx.burst('upgrade', d.x, q.y + 1.2, d.z); this.ui.delivered(to, r.pay, r.tip); this.book.parcel(r); this.levels(); this.save(); }
     else if (p.kind === 'fish') {
       if (j.phase === 'off') { if (j.throwLine(q.x, q.z, this.player.yaw)) audio.play('splash', 0.6); return true; }
@@ -438,6 +439,7 @@ export class Game implements GameApi {
       const j = this.jobs, ride: Prompt = this.ride.near(x, z) ? { kind: 'ride', id: this.ride.id! } : null;
       if (ride && this.readied !== this.ride.id) { this.readied = this.ride.id; this.parts.audio.prepareVehicle(this.ride.id!); } // its engine is worked out before it is started
       if (j.carry) return j.atDoor(x, z) ? { kind: 'door', to: j.carry.to, pay: j.carry.pay, tip: j.tipNow } : ride;
+      if (j.phase === 'off' && j.nearPost(x, z)) return { kind: 'parcel' }; // also with the bike left right beside the desk
       if (ride && j.phase === 'off') return ride;
       if (near(SHOWROOM.dealer, SHOWROOM.dealer.r)) return { kind: 'dealer' };
       if (near(SHOWROOM.garage, SHOWROOM.garage.r)) return { kind: 'garage' };
@@ -555,7 +557,7 @@ export class Game implements GameApi {
       const aim = { yaw: p.yaw, pitch: p.pitch }, y = d.y; view.chase(cam, { x: d.x, y, z: d.z, yaw: d.yaw, speed: d.v, turned: ride.turned, car: seat.kind === 'car' }, aim, this.looked, base, calm, dt); p.yaw = aim.yaw; p.pitch = aim.pitch;
       if (first) { ride.eyes(cam.position); cam.rotation.set(p.pitch + d.pitch + 0.08, p.yaw, seat.kind === 'bike' ? d.roll * 0.5 : d.roll, 'YXZ'); view.eyes(cam, base, dt); }
     } else if (first) { view.eyes(cam, base, dt); p.applyTo(cam, calm); }
-    else view.walk(cam, sat ? { x: p.pos.x, y: p.pos.y - 0.32 * this.bench.t, z: p.pos.z } : p.pos, p.yaw, p.pitch, Math.min(1, Math.max(0, p.speed - 3) / 4), base, dt);
+    else view.walk(cam, sat ? { x: p.pos.x, y: p.pos.y - 0.32 * this.bench.t, z: p.pos.z } : p.pos, p.yaw, p.pitch, Math.min(1, Math.max(0, p.speed - 2.4) / 2.8), base, dt);
     if (!body) return;
     if (sat && this.bench.t > 0) { SEATED.t = this.bench.t; m.seat = SEATED; }
     body.root.visible = !first && view.dist > (seat ? 1.4 : 0.75);

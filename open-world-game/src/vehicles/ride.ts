@@ -126,10 +126,17 @@ export class Ride {
     }
     this.draw(dt);
   }
+  /** Is there a wall or a house between the vehicle and this spot? */
+  private walled(q: { x: number; z: number }) { const d = this.drive!, n = Math.ceil(Math.hypot(q.x - d.x, q.z - d.z) / 0.12); for (let i = 1; i <= n; i++) if (this.col.blocks(d.x + ((q.x - d.x) * i) / n, d.z + ((q.z - d.z) * i) / n, 0.04)) return true; return false; }
   /** Stand the player next to it, on whichever side there is room. */
   private release(p: { x: number; z: number }) {
     let best = 1e9; const d = this.drive!, y = floorAt(d.x, d.z);
-    for (const side of [1, -1]) { const q = this.door(side), w = { ...q }; this.col.resolve(w, 0.32); const off = Math.hypot(w.x - q.x, w.z - q.z) + (Math.abs(floorAt(w.x, w.z) - y) > 0.5 ? 3 : 0) + (side < 0 ? 0.35 : 0); if (off < best) { best = off; p.x = w.x; p.z = w.z; } }
+    for (const side of [1, -1]) { const q = this.door(side), w = { ...q }; this.col.resolve(w, 0.32); const u = { ...w }; this.col.resolve(u, 0.31); const off = Math.hypot(w.x - q.x, w.z - q.z) + (Math.hypot(u.x - w.x, u.z - w.z) > 0.03 ? 3 : 0) + (Math.abs(floorAt(w.x, w.z) - y) > 0.5 ? 3 : 0) + (this.walled(w) ? 9 : 0) + (side < 0 ? 0.35 : 0); if (off < best) { best = off; p.x = w.x; p.z = w.z; } }
+    // no room at either door: the nearest free ground round it that no wall cuts off
+    if (best > 0.8) for (let k = 1; k < 9; k++) for (let i = 0; i < 16; i++) {
+      const a = d.yaw + (i * Math.PI) / 8, r = 0.8 + k * 0.4, q = { x: d.x + Math.cos(a) * r, z: d.z - Math.sin(a) * r }, w = { ...q }; this.col.resolve(w, 0.32); const off = 0.5 + k * 0.1;
+      if (off < best && Math.hypot(w.x - q.x, w.z - q.z) < 0.02 && Math.abs(floorAt(q.x, q.z) - y) < 0.5 && !this.walled(q)) { best = off; p.x = q.x; p.z = q.z; }
+    }
   }
   /** Brake and reversing lamps from what it does; an indicator blinks by itself in a slow turn. Everything is off when nobody is on it. */
   private lights(dt: number) {

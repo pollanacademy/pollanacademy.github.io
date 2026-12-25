@@ -64,3 +64,17 @@ test('models are made when needed, and the ones out of use are let go', async ()
   for (let n = 0; n < 2; n++) for (const id of Object.keys(BUILD) as VehicleId[]) { ride.pose({ id, paint: '', turn: 0 }); assert.ok(kept().size <= 6 && kept().has(id) && kept().has('gt3')); }
   const c = col.loose.find(q => q.t === 'b' && q.x === 66)!; assert.ok(c.t === 'b' && c.hz > 2.2 && c.hz < 2.4 && c.hx > 0.9, 'its box has its own size');
 });
+
+test('getting off: never into a wall or out of town, wherever it is left', async () => {
+  let bad = 0, n = 0, seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, col = new Collision(townColliders());
+  for (const id of ['vios', 'huracan', 'wavealpha110'] as VehicleId[]) {
+    const ride = new Ride({ scene: new THREE.Scene(), quality: { id: 'low' } } as unknown as Ctx, col), g = newGarage(); await ride.init(); g.owned.push({ id, paint: 'x' });
+    for (let k = 0; k < 250; k++) {
+      const x = R() * 144 - 72, z = -160 + R() * 98, yaw = R() * 6.28; takeOut(g, id, { ...SHOWROOM.spawn, x, z, yaw }); ride.sync(g); const d = ride.drive!; const c = { x, z }; col.loose.length = 0; col.resolve(c, 1); if (Math.hypot(c.x - x, c.z - z) > 0.01) { g.out = null; ride.sync(g); continue; }
+      const p = { x: x + 1.4, z }; ride.enter(p.x, p.z); for (let i = 0; i < 200 && !ride.riding; i++) ride.update(1 / 60, none, p); if (!ride.riding) { g.out = null; ride.sync(g); continue; } ride.exit(); for (let i = 0; i < 400 && ride.busy; i++) ride.update(1 / 60, none, p);
+      n++; const w = { ...p }; col.resolve(w, 0.3); let wall = false; const m = Math.ceil(Math.hypot(p.x - d.x, p.z - d.z) / 0.1); for (let i = 0; i <= m; i++) if (col.blocks(d.x + ((p.x - d.x) * i) / m, d.z + ((p.z - d.z) * i) / m, 0.02)) wall = true;
+      if (wall || Math.hypot(w.x - p.x, w.z - p.z) > 0.06 || Math.abs(floorAt(p.x, p.z) - floorAt(d.x, d.z)) > 0.55) bad++; g.out = null; ride.sync(g);
+    }
+  }
+  assert.ok(n > 300, `${n} tried`); assert.ok(bad <= n * 0.003, `${bad} of ${n} ended badly`);
+});

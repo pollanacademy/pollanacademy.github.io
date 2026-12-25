@@ -72,7 +72,7 @@ export function regrow(s: GameState, id: AreaId): boolean {
 }
 export const regrowGain = (s: GameState, id: AreaId) => lushValue(s.rounds[id] + 1) / lushValue(s.rounds[id]);
 
-export interface SaveData { v: 1; s: GameState; mask: string; pos: [number, number, number] }
+export interface SaveData { v: 1; s: GameState; mask: string; pos: [number, number, number]; /** the parcel in hand */ carry?: { to: number; left: number } }
 const num = (v: unknown, d: number, lo: number, hi: number) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
 /** Read a saved game defensively: anything odd falls back to a default. */
 export function parseSave(raw: string | null): SaveData | null {
@@ -93,6 +93,6 @@ export function parseSave(raw: string | null): SaveData | null {
     s.home = parseHomes(d.s.home);
     s.garage = parseGarage(d.s.garage, (x, z) => Math.abs(x) < 73 && z > -205 && allowedSpot(x, z));
     const p = Array.isArray(d.pos) ? d.pos : [];
-    return { v: 1, s, mask: d.mask, pos: [num(p[0], NaN, -73, 73), num(p[1], NaN, -205, 56), num(p[2], 0, -1e4, 1e4)] };
+    return { v: 1, s, mask: d.mask, carry: d.carry, pos: [num(p[0], NaN, -73, 73), num(p[1], NaN, -205, 56), num(p[2], 0, -1e4, 1e4)] };
   } catch { return null; }
 }
