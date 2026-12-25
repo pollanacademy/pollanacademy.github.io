@@ -2,25 +2,35 @@ import type { PlaceId, TravelId } from '../core/town.ts';
 import type { AreaId } from '../core/layout.ts';
 import type { ToolId, UpgradeId } from '../core/config.ts';
 import type { QualityId } from '../core/types.ts';
+import type { FishId } from '../core/jobs.ts';
 
 export type Lang = 'vi' | 'en';
 
 const vi = {
-  title: 'Cắt Cỏ',
-  tagline: 'Khu vườn cỏ mọc cao quá rồi. Cứ thong thả mà cắt.',
-  docTitle: 'Cắt Cỏ | Pollan Academy',
-  loading: 'Đang chuẩn bị khu vườn',
-  play: 'Bắt đầu chơi', continue: 'Chơi tiếp',
+  title: 'Bến Nắng',
+  tagline: 'Thị trấn nhỏ bên biển. Giao hàng, câu cá, tìm sao biển, hay về vườn cắt cỏ.',
+  docTitle: 'Bến Nắng | Pollan Academy',
+  loading: 'Đang dựng thị trấn',
+  goTown: 'Vào thị trấn', goGarden: 'Về vườn cắt cỏ',
   saved: (money: string, open: number, all: number) => `${money} xu, đã mở ${open}/${all} khu`,
   settings: 'Cài đặt', language: 'Ngôn ngữ', site: 'Về trang Pollan', back: 'Quay lại', close: 'Đóng',
   pause: 'Tạm dừng', resume: 'Chơi tiếp', pauseNote: 'Trò chơi tự lưu, bạn thoát lúc nào cũng được.',
   money: 'Tiền', coins: 'xu', bag: 'Túi cỏ', bagWorth: 'Bán được', bagFull: 'Đầy túi, về quầy bán', bagFullShort: 'Đã đầy túi', bagNear: 'Sắp đầy túi',
   bagFullMsg: 'Túi cỏ đã đầy', bagFullSub: 'Mang cỏ về quầy thu mua để bán, rồi cắt tiếp.',
-  travel: 'Đi nhanh đến', travelTo: { garden: 'Vườn nhà', town: 'Thị trấn', beach: 'Bãi biển' } as Record<TravelId, string>,
+  travel: 'Đi nhanh đến', travelTo: { garden: 'Vườn nhà', town: 'Thị trấn', beach: 'Bãi biển', pier: 'Cầu tàu' } as Record<TravelId, string>,
   places: {
     lane: ['Đường làng', 'Lối đi giữa vườn và thị trấn'], gateGreen: ['Cổng thị trấn', 'Bến Nắng'], plaza: ['Quảng trường', 'Đài phun nước và cây cổ thụ'], lanternStreet: ['Phố Đèn Lồng', 'Hoa, đèn lồng và quán trà'],
     courtyard: ['Sân giếng cổ', 'Góc yên tĩnh sau phố'], market: ['Chợ Bến', 'Trái cây, rau và cá tươi'], seafront: ['Đường biển', 'Quán ăn nhìn ra vịnh'], beach: ['Bãi biển', 'Cát mịn và thuyền thúng'], pier: ['Cầu tàu', 'Ngắm vịnh từ chòi lá'], palmRoad: ['Đường Hàng Dừa', 'Vòng quanh thị trấn'],
   } as Record<PlaceId, [string, string]>,
+  todo: 'Việc ở thị trấn', todoRow: { parcel: 'Nhận gói hàng', fish: 'Câu cá ở cầu tàu', door: 'Giao gói hàng', stars: 'Sao biển vàng' },
+  deliverTo: (n: string) => `Giao tới ${n}`, payTip: (p: string, t: string) => `${p} xu, thưởng nhanh ${t}`, homeNo: (n: number) => `nhà số ${n}`,
+  parcel: 'Nhận một gói hàng', parcelSub: 'Giao tận cửa để lấy tiền công, càng nhanh càng được thưởng',
+  handOver: 'Giao gói hàng', cast: 'Quăng câu', castSub: 'Đợi phao chìm rồi kéo thật nhanh', waiting: 'Đang đợi cá cắn câu', waitingSub: 'Khoan kéo, nhìn chiếc phao', bite: 'Cá cắn câu, kéo lên!', biteSub: 'Nhanh tay kẻo cá thoát',
+  delivered: (n: string) => `Đã giao tới ${n}`, deliveredTip: 'Nhanh thật! Có cả tiền thưởng.', deliveredSub: 'Quay lại quầy hàng để nhận gói tiếp theo.',
+  caught: (n: string, kg: string) => `${n}, ${kg} kg`, newFish: (n: number, all: number) => `Loài mới! Đã gặp ${n}/${all} loài.`, again: 'Một con nữa vào giỏ.', junk: 'Không phải cá, nhưng biển sạch hơn rồi.',
+  soon: 'Kéo sớm quá', soonSub: 'Đợi phao chìm hẳn rồi hãy kéo.', late: 'Cá thoát mất rồi', lateSub: 'Khi phao chìm, kéo ngay nhé.',
+  star: (n: number, all: number) => `Sao biển vàng ${n}/${all}`, starSub: 'Còn nữa, giấu quanh thị trấn và bãi biển.', starAll: 'Bạn đã tìm được tất cả!',
+  fish: { scad: 'Cá nục', sardine: 'Cá trích', mullet: 'Cá đối', crab: 'Cua biển', squid: 'Mực ống', snapper: 'Cá hồng', mackerel: 'Cá thu', grouper: 'Cá mú', tuna: 'Cá ngừ', sandal: 'Chiếc dép cũ' } as Record<FishId, string>,
   yard: 'Sân sỏi', yardSub: 'Quầy thu mua và cửa hàng', mown: 'Đã cắt', regrowing: 'Cắt xong',
   areas: { garden: 'Vườn nhà', orchard: 'Vườn táo', pond: 'Bờ ao', estate: 'Khu vườn cổ' } as Record<AreaId, string>,
   tools: { trimmer: 'Máy cắt cầm tay', mower: 'Máy đẩy', pro: 'Máy đẩy cỡ lớn' } as Record<ToolId, string>,
@@ -67,21 +77,30 @@ const vi = {
 export type Strings = typeof vi;
 
 const en: Strings = {
-  title: 'Grass Cutter',
-  tagline: 'The gardens have grown far too tall. Take your time.',
+  title: 'Bến Nắng',
+  tagline: 'A small town by the sea. Deliver parcels, go fishing, find starfish, or mow the gardens.',
   docTitle: 'Grass Cutter | Pollan Academy',
-  loading: 'Getting the garden ready',
-  play: 'Start playing', continue: 'Continue',
+  loading: 'Building the town',
+  goTown: 'Go to town', goGarden: 'Mow the garden',
   saved: (money, open, all) => `${money} coins, ${open} of ${all} areas open`,
   settings: 'Settings', language: 'Language', site: 'Back to Pollan', back: 'Back', close: 'Close',
   pause: 'Paused', resume: 'Continue', pauseNote: 'The game saves by itself, so you can leave at any time.',
   money: 'Money', coins: 'coins', bag: 'Grass bag', bagWorth: 'Worth', bagFull: 'Bag full, go and sell', bagFullShort: 'Bag full', bagNear: 'Nearly full',
   bagFullMsg: 'Your bag is full', bagFullSub: 'Take the grass to the buying stall, then carry on.',
-  travel: 'Travel to', travelTo: { garden: 'Garden', town: 'Town', beach: 'Beach' },
+  travel: 'Travel to', travelTo: { garden: 'Garden', town: 'Town', beach: 'Beach', pier: 'Pier' },
   places: {
     lane: ['Country lane', 'From the gardens to town'], gateGreen: ['Town gate', 'Bến Nắng'], plaza: ['Town square', 'The fountain and the old tree'], lanternStreet: ['Lantern Street', 'Flowers, lanterns and tea'],
     courtyard: ['Old Well Courtyard', 'A quiet corner behind the street'], market: ['Market', 'Fruit, vegetables and fresh fish'], seafront: ['Seafront', 'Cafés facing the bay'], beach: ['Beach', 'Soft sand and basket boats'], pier: ['Pier', 'The bay from the thatched shelter'], palmRoad: ['Coconut Road', 'All the way round town'],
   },
+  todo: 'Things to do in town', todoRow: { parcel: 'Pick up a parcel', fish: 'Fish from the pier', door: 'Deliver the parcel', stars: 'Golden starfish' },
+  deliverTo: n => `Deliver to ${n}`, payTip: (p, t) => `${p} coins, speed bonus ${t}`, homeNo: n => `house no. ${n}`,
+  parcel: 'Take a parcel', parcelSub: 'Bring it to the door for your pay. Quicker means a bonus.',
+  handOver: 'Hand over the parcel', cast: 'Cast the line', castSub: 'Wait for the float to dip, then pull fast', waiting: 'Waiting for a bite', waitingSub: 'Don’t pull yet. Watch the float.', bite: 'A bite! Pull!', biteSub: 'Quick, before it gets away',
+  delivered: n => `Delivered to ${n}`, deliveredTip: 'That was quick! Bonus included.', deliveredSub: 'Go back to the parcel desk for the next one.',
+  caught: (n, kg) => `${n}, ${kg} kg`, newFish: (n, all) => `New kind! ${n} of ${all} found.`, again: 'One more in the basket.', junk: 'Not a fish, but the sea is cleaner now.',
+  soon: 'Too soon', soonSub: 'Wait until the float goes under.', late: 'It got away', lateSub: 'Pull as soon as the float dips.',
+  star: (n, all) => `Golden starfish ${n}/${all}`, starSub: 'More are hidden around the town and the beach.', starAll: 'You found every one!',
+  fish: { scad: 'Scad', sardine: 'Sardine', mullet: 'Mullet', crab: 'Crab', squid: 'Squid', snapper: 'Red snapper', mackerel: 'Mackerel', grouper: 'Grouper', tuna: 'Tuna', sandal: 'An old sandal' },
   yard: 'Gravel yard', yardSub: 'Buying stall and shop', mown: 'Mown', regrowing: 'Finished',
   areas: { garden: 'Cottage garden', orchard: 'Apple orchard', pond: 'Pond meadow', estate: 'Old estate' },
   tools: { trimmer: 'Hand trimmer', mower: 'Push mower', pro: 'Large mower' },

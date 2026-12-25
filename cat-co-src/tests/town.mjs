@@ -12,10 +12,10 @@ p.on('pageerror', e => errs.push('pageerror: ' + e.stack?.slice(0, 500)));
 const t0 = Date.now(), check = (n, ok, x = '') => { console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ok ? 'PASS' : 'FAIL', n, x); if (!ok) process.exitCode = 1; };
 const ready = () => p.waitForFunction(() => window.__game?.player && document.querySelector('button') && window.__game.ui.screen === 'title', null, { timeout: 100000 });
 const noDraw = () => p.evaluate(() => { const e = __game.parts.env; e.__draw = e.render.bind(e); e.render = () => {}; });
-const at = () => p.evaluate(() => ({ x: +__game.player.pos.x.toFixed(1), y: +__game.player.pos.y.toFixed(2), z: +__game.player.pos.z.toFixed(1), place: __game.place(), hud: document.querySelector('.area strong').textContent, tool: __game.ctx.camera.children.some(o => !o.isLight && o.visible), run: __game.tool.running }));
+const at = () => p.evaluate(() => ({ x: +__game.player.pos.x.toFixed(1), y: +__game.player.pos.y.toFixed(2), z: +__game.player.pos.z.toFixed(1), place: __game.place(), hud: document.querySelector('.area strong').textContent, tool: __game.ctx.camera.children.some(o => !o.isLight && !o.userData.town && o.visible), run: __game.tool.running }));
 const shot = async n => { await p.evaluate(() => new Promise(r => { const e = __game.parts.env; e.render = d => { e.__draw(d); e.render = () => {}; r(); }; })); await p.screenshot({ path: `${out}/town-${n}.png`, timeout: 60000 }); };
 await p.goto(base + '?debug&lang=vi'); await ready(); await noDraw();
-await p.getByRole('button', { name: 'Bắt đầu chơi' }).click(); await p.waitForTimeout(300);
+await p.getByRole('button', { name: 'Về vườn cắt cỏ' }).click(); await p.waitForTimeout(300);
 // follow the lane with the W key, steering toward each point of it
 await p.evaluate(() => __game.player.place(8.4, -7.5, 0)); const way = [[8.4, -12], [9.2, -22], [13.3, -31], [12.8, -40], [6, -48.5], [0.6, -54], [0, -64], [0, -80], [5, -84], [5.5, -100], [0, -108], [0, -131], [14, -139], [14, -148]];
 await p.keyboard.down('Shift'); await p.keyboard.down('w'); let ok = true, seen = new Set();
@@ -26,9 +26,9 @@ check('place name on screen', s.hud === 'Bãi biển'); check('no machine in han
 await p.keyboard.press('f'); await p.waitForTimeout(250); check('no mowing in town', !(await at()).run); await p.keyboard.press('f');
 await shot('1beach');
 await p.evaluate(() => dispatchEvent(new CustomEvent('catco:pause'))); await p.waitForTimeout(400); await shot('2pause');
-await p.getByRole('button', { name: 'Thị trấn' }).click(); await p.waitForTimeout(400); s = await at(); check('travel to town', s.place === 'gateGreen', JSON.stringify(s)); await shot('3gate');
-await p.reload(); await ready(); await noDraw(); s = await at(); check('position kept after reload', s.place === 'gateGreen', JSON.stringify(s));
-await p.getByRole('button', { name: /Chơi tiếp/ }).first().click(); await p.waitForTimeout(300);
+await p.getByRole('button', { name: 'Thị trấn' }).click(); await p.waitForTimeout(400); s = await at(); check('travel to town', s.place === 'plaza', JSON.stringify(s)); await shot('3gate');
+await p.reload(); await ready(); await noDraw(); s = await at(); check('position kept after reload', s.place === 'plaza', JSON.stringify(s));
+await p.getByRole('button', { name: 'Vào thị trấn' }).click(); await p.waitForTimeout(300);
 await p.evaluate(() => dispatchEvent(new CustomEvent('catco:pause'))); await p.waitForTimeout(400); await p.getByRole('button', { name: 'Vườn nhà' }).click(); await p.waitForTimeout(500);
 s = await at(); check('travel home, machine back in hand', !s.place && s.tool, JSON.stringify(s));
 console.log('console problems:', errs.length); for (const e of [...new Set(errs)].slice(0, 12)) console.log('  ', e); if (errs.length) process.exitCode = 1;

@@ -14,4 +14,4 @@
 .t-cut { right: calc(env(safe-area-inset-right) + 22px); bottom: calc(env(safe-area-inset-bottom) + 24px); width: 68px; height: 68px; }
 .t-cut[aria-pressed="true"] { background: #e6bd6b; color: #1c2b1c; box-shadow: 0 0 0 2px #153f27, 0 0 0 5px rgb(230 189 107 / .5), 0 3px 8px 4px rgb(0 0 0 / .3); }
 .t-use { right: calc(env(safe-area-inset-right) + 104px); bottom: calc(env(safe-area-inset-bottom) + 28px); width: 56px; height: 56px; background: #f3ebd8; color: #153f27; box-shadow: 0 0 0 2px #153f27, 0 3px 8px 2px rgb(0 0 0 / .35); }
-body:not([data-prompt="sell"], [data-prompt="shop"], [data-prompt="gate"], [data-prompt="regrow"]) .t-use { display: none; }
+body:not([data-prompt="sell"], [data-prompt="shop"], [data-prompt="gate"], [data-prompt="regrow"], [data-prompt="parcel"], [data-prompt="door"], [data-prompt="fish"]) .t-use { display: none; }

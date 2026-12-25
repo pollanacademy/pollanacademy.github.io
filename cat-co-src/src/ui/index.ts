@@ -1,3 +1,5 @@
+import { FISH, STARS, type Catch } from '../core/jobs.ts';
+import { BUILDINGS } from '../core/town.ts';
 import './styles.css';
 import { UPGRADE_IDS } from '../core/config.ts';
 import { AREAS } from '../core/layout.ts';
@@ -11,7 +13,7 @@ import type { Lang, Strings } from './strings.ts';
 
 type Modal = 'loading' | 'title' | 'pause' | 'shop' | 'settings';
 type HintId = 'move' | 'look' | 'cut' | 'sprint' | 'stop';
-interface Banner { kind: 'unlock' | 'clear' | 'full' | 'info'; title: string; sub: string; coins?: number }
+interface Banner { kind: 'unlock' | 'clear' | 'full' | 'info' | 'catch'; title: string; sub: string; coins?: number }
 const HINT_KEY = 'catco-hints';
 const QUALITIES: Settings['quality'][] = ['auto', 'low', 'medium', 'high', 'ultra'];
 
@@ -85,6 +87,10 @@ export class Ui implements UiModule {
     const guideDone = h('p', { class: 'guide-done' }, t.stepDone);
     const guide = h('div', { class: 'guide', hidden: true }, h('h2', {}, t.steps), h('ol', {}, ...steps), guideDone);
 
+    const todoHead = h('h2', {}, t.todo), todoSub = h('p', { class: 'todo-sub' });
+    const todoRows = [0, 1, 2].map(() => { const go = h('span', { class: 'go-arrow', html: ICON.up }), label = h('b'), far = h('span', { class: 'far' }), li = h('li', {}, go, label, far); return { li, go, label, far }; });
+    const todo = h('div', { class: 'guide todo', hidden: true }, todoHead, todoSub, h('ul', {}, ...todoRows.map(r => r.li)));
+
     const money = h('span', { class: 'n' });
     const floats = h('div', { class: 'floats', 'aria-hidden': 'true' });
     const purse = h('div', { class: 'patch purse', role: 'group', 'aria-label': t.money }, svg(ICON.coin, 'ico coin'), money);
@@ -113,13 +119,13 @@ export class Ui implements UiModule {
     const tMove = h('span', { class: 'th th-move', 'data-hint': 'move' }, t.touchMove), tLook = h('span', { class: 'th th-look', 'data-hint': 'look' }, t.touchLook);
 
     const hud = h('div', { class: 'hud', hidden: true },
-      h('div', { class: 'hud-tl' }, area, guide),
+      h('div', { class: 'hud-tl' }, area, guide, todo),
       h('div', { class: 'hud-tr' }, h('div', { class: 'hud-row' }, purse, pause), floats),
       bag, h('span', { class: 'dot', 'aria-hidden': 'true' }), prompt, hints, tMove, tLook);
 
     const banner = h('div', { class: 'banner', hidden: true });
     const live = h('div', { class: 'sr', role: 'status', 'aria-live': 'polite' });
-    return { hud, area, areaName, areaPct, areaBar, areaSub, bar, guide, steps, guideDone, money, purse, floats, bag, bagN, bagCap, bagNote, bagBar, sack, prompt, pTitle, pSub, pPrice, hints, look, banner, live };
+    return { hud, todo, todoHead, todoSub, todoRows, area, areaName, areaPct, areaBar, areaSub, bar, guide, steps, guideDone, money, purse, floats, bag, bagN, bagCap, bagNote, bagBar, sack, prompt, pTitle, pSub, pPrice, hints, look, banner, live };
   }
 
   private wordmark(tag: 'h1' | 'div'): HTMLElement {
@@ -139,7 +145,9 @@ export class Ui implements UiModule {
       h('div', { class: 'title-in' },
         this.wordmark('h1'),
         h('p', { class: 'tagline' }, t.tagline),
-        h('button', { class: 'btn big', type: 'button', 'data-first': true, onclick: () => api.resume() }, api.hasSave ? t.continue : t.play),
+        h('div', { class: 'go' },
+          h('button', { class: 'btn big', type: 'button', id: 'go-town', 'data-first': true, onclick: () => api.enter('town') }, t.goTown),
+          h('button', { class: 'btn big quiet', type: 'button', id: 'go-garden', onclick: () => api.enter('garden') }, t.goGarden)),
         api.hasSave && h('p', { class: 'saved' }, t.saved(num(this.lang, Math.floor(api.state.money)), open, AREAS.length)),
         h('div', { class: 'title-links' },
           h('button', { class: 'link', type: 'button', id: 'title-settings', onclick: () => this.openSettings('title') }, t.settings),
@@ -162,7 +170,7 @@ export class Ui implements UiModule {
       h('div', { class: 'pause-body' },
         h('button', { class: 'btn', type: 'button', 'data-first': true, onclick: () => this.api.resume() }, t.resume),
         h('button', { class: 'btn quiet', type: 'button', onclick: () => this.openSettings('pause') }, t.settings),
-        h('div', { class: 'travel', role: 'group', 'aria-label': t.travel }, h('span', { class: 'travel-h' }, t.travel), ...(['garden', 'town', 'beach'] as const).map(id => h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.travel(id) }, t.travelTo[id]))),
+        h('div', { class: 'travel', role: 'group', 'aria-label': t.travel }, h('span', { class: 'travel-h' }, t.travel), ...(['garden', 'town', 'beach', 'pier'] as const).map(id => h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.travel(id) }, t.travelTo[id]))),
         h('a', { class: 'btn quiet', href: HOME }, t.site),
         h('p', { class: 'fine' }, t.pauseNote)));
   }
@@ -353,6 +361,7 @@ export class Ui implements UiModule {
       el.areaBar.style.transform = `scaleX(${pct / 100})`;
       el.bar.setAttribute('aria-valuenow', String(pct));
     }
+    this.paintTown();
     this.paintPrompt(prompt);
     this.paintHints(dt);
     this.paintGuide(dt);
@@ -363,10 +372,29 @@ export class Ui implements UiModule {
     if (this.changed('purse', v)) this.modals.shop.querySelector('.shop-purse b')!.textContent = num(this.lang, v);
   }
 
+  /** A house by its sign, or by number when it is somebody's home. */
+  private house(i: number): string { const b = BUILDINGS[i]; return b.sign ? b.sign[this.lang === 'en' ? 1 : 0] : this.t.homeNo(BUILDINGS.slice(0, i + 1).filter(x => !x.sign).length); }
+  private paintTown(): void {
+    const v = this.api.town(), { el, t, lang } = this;
+    if (this.changed('todo', !!v)) el.todo.hidden = !v;
+    if (!v) return;
+    if (this.changed('todoH', v.carry?.to ?? -1)) { el.todoHead.textContent = v.carry ? t.deliverTo(this.house(v.carry.to)) : t.todo; replay(el.todo, 'swap'); }
+    const sub = v.carry ? t.payTip(num(lang, v.carry.pay), num(lang, v.carry.tip)) : '';
+    if (this.changed('todoS', sub)) { el.todoSub.textContent = sub; el.todoSub.hidden = !sub; }
+    el.todoRows.forEach((r, i) => {
+      const w = v.rows[i], id = w?.id ?? '', near = !!w && (w.id !== 'stars' || w.dist < 25);
+      if (this.changed(`tl${i}`, `${id}${v.stars}`)) { r.li.hidden = !w; if (w) r.label.textContent = t.todoRow[w.id] + (w.id === 'stars' ? ` ${v.stars}/${STARS.length}` : ''); r.li.classList.toggle('main', i === 0); }
+      if (!w) return;
+      if (this.changed(`tn${i}`, near)) r.li.classList.toggle('faint', !near);
+      if (this.changed(`td${i}`, near ? Math.round(w.dist) : -1)) r.far.textContent = near ? `${Math.round(w.dist)} m` : '';
+      const a = Math.round((w.turn * 180) / Math.PI / 4) * 4; if (this.changed(`ta${i}`, a)) r.go.style.rotate = `${a}deg`;
+    });
+  }
+
   private paintPrompt(p: Prompt): void {
     const s = this.api.state, { el, t, lang } = this;
     const bag = Math.floor(s.bag), worth = Math.floor(s.bagValue);
-    const key = !p ? '' : p.kind === 'gate' ? `g${p.area}${p.price}${p.canAfford}${Math.floor(s.money)}` : p.kind === 'regrow' ? `r${p.area}` : p.kind === 'sell' ? `s${bag}/${worth}` : 'shop';
+    const key = !p ? '' : p.kind === 'gate' ? `g${p.area}${p.price}${p.canAfford}${Math.floor(s.money)}` : p.kind === 'regrow' ? `r${p.area}` : p.kind === 'sell' ? `s${bag}/${worth}` : p.kind === 'fish' ? `f${p.phase}` : p.kind === 'door' ? `d${p.to}/${p.tip}` : p.kind;
     if (!this.changed('prompt', key)) return;
     const was = el.prompt.dataset.kind ?? '';
     document.body.dataset.prompt = p ? (p.kind === 'sell' && bag <= 0 ? 'idle' : p.kind) : '';
@@ -384,13 +412,16 @@ export class Ui implements UiModule {
       off = !p.canAfford; price = p.price;
       title = t.gate(t.areas[p.area]);
       sub = p.canAfford ? t.gateYes : t.missing(num(lang, Math.max(1, Math.ceil(p.price - s.money))));
-    } else { title = t.regrow(t.areas[p.area]); sub = p.gain > 1.005 ? t.regrowMore(String(Math.round((p.gain - 1) * 100))) : t.regrowSub; }
+    } else if (p.kind === 'parcel') { title = t.parcel; sub = t.parcelSub; }
+    else if (p.kind === 'door') { title = t.handOver; sub = this.house(p.to); price = p.pay + p.tip; }
+    else if (p.kind === 'fish') [title, sub] = p.phase === 'bite' ? [t.bite, t.biteSub] : p.phase === 'wait' ? [t.waiting, t.waitingSub] : [t.cast, t.castSub];
+    else { title = t.regrow(t.areas[p.area]); sub = p.gain > 1.005 ? t.regrowMore(String(Math.round((p.gain - 1) * 100))) : t.regrowSub; }
     el.pTitle.textContent = title;
     el.pSub.textContent = sub;
-    el.prompt.classList.toggle('off', off);
+    el.prompt.classList.toggle('off', off); el.prompt.classList.toggle('bite', p.kind === 'fish' && p.phase === 'bite'); el.prompt.classList.toggle('calm', p.kind === 'fish' && p.phase === 'wait');
     el.prompt.classList.toggle('nokey', p.kind === 'sell' && off);
     el.prompt.setAttribute('aria-disabled', String(off));
-    if (price >= 0) el.pPrice.replaceChildren(p.kind === 'sell' ? '+' : '', svg(ICON.coin, 'ico coin'), num(lang, price));
+    if (price >= 0) el.pPrice.replaceChildren(p.kind === 'sell' || p.kind === 'door' ? '+' : '', svg(ICON.coin, 'ico coin'), num(lang, price));
     else el.pPrice.replaceChildren();
     if (was !== p.kind) { replay(el.prompt, 'in'); el.live.textContent = `${title}. ${sub}`; }
   }
@@ -438,7 +469,7 @@ export class Ui implements UiModule {
     const b = this.banners[0], el = this.el.banner;
     el.hidden = !b;
     if (!b) return;
-    this.bannerLeft = b.kind === 'info' ? 1.8 : 4;
+    this.bannerLeft = b.kind === 'info' ? 1.8 : b.kind === 'catch' ? 2.6 : 4;
     el.dataset.kind = b.kind;
     el.replaceChildren(h('strong', {}, b.title), h('span', {}, b.sub, b.coins !== undefined && h('b', {}, ' +', svg(ICON.coin, 'ico coin'), num(this.lang, b.coins))));
     replay(el, 'in');
@@ -461,6 +492,16 @@ export class Ui implements UiModule {
     if (this.banners[0]?.kind === 'full') this.bannerLeft = 0;
     this.el.live.textContent = this.t.soldMsg(num(this.lang, Math.round(units)), num(this.lang, Math.round(money)));
   }
+  private gain(n: number): void { const f = h('span', {}, '+', num(this.lang, n)); this.el.floats.append(f); setTimeout(() => f.remove(), 1700); replay(this.el.purse, 'glint'); }
+  /** Town news replaces older town news at once: nobody wants a queue of fish. */
+  private news(b: Banner): void { this.banners.length = 0; this.bannerLeft = 0; this.say(b); }
+  delivered(to: number, pay: number, tip: number): void { this.gain(pay); this.news({ kind: 'catch', title: this.t.delivered(this.house(to)), sub: tip ? this.t.deliveredTip : this.t.deliveredSub, coins: pay }); }
+  caught(c: Catch): void {
+    const { t, lang } = this, seen = Object.keys(this.api.state.town.fish).length; this.gain(c.pay);
+    this.news({ kind: 'catch', title: c.id === 'sandal' ? t.fish.sandal : t.caught(t.fish[c.id], num(lang, c.kg)), sub: c.id === 'sandal' ? t.junk : c.first ? t.newFish(seen, FISH.length) : t.again, coins: c.pay });
+  }
+  missed(why: 'soon' | 'late'): void { this.news({ kind: 'info', title: why === 'soon' ? this.t.soon : this.t.late, sub: why === 'soon' ? this.t.soonSub : this.t.lateSub }); }
+  foundStar(n: number, pay: number): void { this.gain(pay); this.news({ kind: 'catch', title: this.t.star(n, STARS.length), sub: n === STARS.length ? this.t.starAll : this.t.starSub, coins: pay }); }
   unlockedArea(id: AreaId): void { this.say({ kind: 'unlock', title: this.t.unlocked(this.t.areas[id]), sub: this.t.unlockedSub }); }
   clearedArea(id: AreaId, bonus: number): void { this.say({ kind: 'clear', title: this.t.cleared(this.t.areas[id]), sub: this.t.clearedSub, coins: bonus }); }
   bagFull(): void {

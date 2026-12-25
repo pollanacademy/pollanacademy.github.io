@@ -1,5 +1,5 @@
 /** Everything flat, and everything built between the houses: roads, paving, plaza, market hall, sea wall, pier, gate. */
-import { BANDSTAND, BEDS, BIG_TREE, BLOCK, BUILDINGS, FOUNTAIN, KERB, LANE_FENCES, MARKET, PIER, PLAZA, PROM, ROADS, STAIRS, STAIR_RUN, STAIR_W, STALLS, TOWN_GATE, WALLS } from '../core/town.ts';
+import { BANDSTAND, BEDS, BIG_TREE, BLOCK, BUILDINGS, FOUNTAIN, KERB, LANE_FENCES, POST, MARKET, PIER, PLAZA, PROM, ROADS, STAIRS, STAIR_RUN, STAIR_W, STALLS, TOWN_GATE, WALLS } from '../core/town.ts';
 import type { Building } from '../core/town.ts';
 import { rng } from '../core/noise.ts';
 import { L } from '../world/bake.ts';
@@ -9,6 +9,7 @@ import { ridge, tiledSlope } from '../world/joinery.ts';
 import { rusticFence, stoneWall } from '../world/fences.ts';
 import { shrub, bananaPlant, silkLantern, stall } from './bits.ts';
 import type { Signs } from './signs.ts';
+import { awning } from './house.ts';
 
 type R4 = [number, number, number, number];
 /** Contact shade where walls meet the paving. */
@@ -66,7 +67,14 @@ export function paving(k: Kit) {
 }
 
 export function plaza(k: Kit, f: Kit, pl: Plants, sg: Signs) {
-  const F = FOUNTAIN, r = rng(9); void sg;
+  const F = FOUNTAIN, r = rng(9);
+  // parcel desk: counter, striped roof, a stack of parcels waiting
+  k.push(POST.x, KERB, POST.z, POST.rot); k.mat(L.wood, 0xb98d62, { weather: 1 }); for (let i = 0; i < 12; i++) k.box(0.178, 0.86, 0.03, -0.99 + i * 0.18, 0.47, 0.34, { b: 0.006 }); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) k.box(0.03, 0.86, 0.17, s * 1.07, 0.47, 0.24 - i * 0.18, { b: 0.006 });
+  k.mat(L.wood, 0x7a5236, { weather: 1 }).box(2.34, 0.06, 0.62, 0, 0.93, 0.16, { b: 0.015 }); k.mat(L.plain, 0x2f6b66, { weather: 1 }); for (const x of [-1.06, 1.06]) for (const z of [0.36, -0.5]) k.box(0.075, z > 0 ? 2.25 : 2.6, 0.075, x, z > 0 ? 1.125 : 1.3, z, { b: 0.008 }); for (const z of [0.36, -0.5]) k.box(2.2, 0.08, 0.06, 0, z > 0 ? 2.22 : 2.56, z, { b: 0.008 });
+  awning(k, 2.5, 0, 2.66, -0.62, 1.3, 0.46, 0xe0803a); k.mat(L.wood, 0x5a2c1e, { weather: 1 }).box(1.62, 0.4, 0.05, 0, 1.98, 0.42, { b: 0.012 }); sg.face(k, 1.52, 0.32, 0, 1.98, 0.448, 'Bưu Cục Nắng', 'Parcels', { bg: '#2f6b66', ink: '#fff6df', sub: '#f3cf78', line: '#e4d3ac' });
+  const box = (w: number, h: number, d: number, x: number, y: number, z: number, a: number, c: number) => { k.push(x, y + h / 2, z, a); k.mat(L.plain, c, { weather: 0, vary: 0.03 }).box(w, h, d, 0, 0, 0, { b: 0.01 }); k.mat(L.plain, 0xe9dcc0, { weather: 0, vary: 0 }).box(0.055, h + 0.004, d + 0.004, 0, 0, 0, { b: 0.003 }); k.pop(); };
+  box(0.42, 0.26, 0.32, -0.7, 0.96, 0.12, 0.2, 0xc08d55); box(0.3, 0.2, 0.26, -0.66, 1.22, 0.12, -0.15, 0xcf9f68); box(0.34, 0.16, 0.26, 0.72, 0.96, 0.14, -0.3, 0xb98650); box(0.6, 0.44, 0.46, 1.55, 0, 0.1, 0.25, 0xc08d55); box(0.42, 0.3, 0.36, 1.52, 0.44, 0.08, -0.1, 0xcf9f68); box(0.5, 0.36, 0.4, 1.68, 0, -0.52, 0.6, 0xb98650);
+  k.mat(L.plain, 0xe6c04a, { metal: 0.7, weather: 0, rough: 0.35 }).lathe([[0.001, 0], [0.056, 0], [0.05, 0.03], [0.02, 0.065], [0.001, 0.07]], 16, 0.16, 0.96, 0.26); k.pop();
   k.push(F.x, KERB, F.z); // fountain: wide lotus basin, two bowls
   k.mat(L.stone, 0xf2e8d6, { weather: 5, vary: 0.02 }); k.lathe([[3.1, 0], [3.1, 0.12], [2.98, 0.18], [2.94, 0.42], [3.08, 0.5], [3.1, 0.58], [2.62, 0.58], [2.6, 0.5], [2.6, 0.2]], 48);
   k.lathe([[0.62, 0.1], [0.55, 0.5], [0.34, 0.7], [0.26, 1.05], [0.36, 1.2], [1.05, 1.42], [1.3, 1.6], [1.32, 1.68], [1.2, 1.68], [0.9, 1.55], [0.3, 1.5]], 36); k.lathe([[0.2, 1.45], [0.15, 1.8], [0.13, 2.05], [0.2, 2.12], [0.56, 2.28], [0.68, 2.42], [0.69, 2.47], [0.6, 2.47], [0.1, 2.36], [0.08, 2.6], [0.13, 2.72], [0.08, 2.86], [0.001, 2.96]], 28);

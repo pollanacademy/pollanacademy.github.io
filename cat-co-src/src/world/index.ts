@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import type { Ctx, Quality, WorldModule } from '../core/types.ts';
+import type { Ctx, Quality, TownScene, WorldModule } from '../core/types.ts';
 import type { AreaId } from '../core/layout.ts';
 import { Bakery } from './bake.ts';
 import { Kit } from './kit.ts';
 import { Plants } from './plants.ts';
 import { Town } from '../town/index.ts';
+import { Play } from '../town/play.ts';
 import { bindBakery, builtMaterial, glassMaterial, makeShared, plantMaterial } from './materials.ts';
 import { Terrain, buildWater } from './terrain.ts';
 import { cottage } from './cottage.ts';
@@ -36,7 +37,7 @@ export class World implements WorldModule {
   private tier = -1;
   private bound?: Bakery;
   private job = 0;
-  private town: Town; private townJob = 0;
+  private town: Town; private townJob = 0; private play?: Play;
 
   constructor(ctx: Ctx) {
     this.ctx = ctx; this.town = new Town(ctx); this.plant = plantMaterial(ctx); this.root.name = 'world';
@@ -52,8 +53,10 @@ export class World implements WorldModule {
     this.bakery = this.bound = b; bindBakery(this.shared, b);
     await this.assemble(q, p => progress(0.4 + p * 0.25));
     await this.town.build(this.built, this.tier, p => progress(0.65 + p * 0.35));
+    this.play = new Play(this.ctx, this.built);
     progress(1);
   }
+  setTown(v: TownScene | null) { this.play?.set(v); }
 
   private async assemble(q: Quality, progress: (p: number) => void) {
     const job = ++this.job, t = this.tier = tier(q), detail = [0.45, 0.8, 1][t], dens = [0.2, 0.65, 1][t];
@@ -88,7 +91,7 @@ export class World implements WorldModule {
   }
 
   update(dt: number) {
-    this.town.update();
+    this.town.update(); this.play?.update(dt);
     // the wood hides the gardens from town
     const near = this.ctx.camera.position.z > -58; if (this.root.children[0]) for (const o of this.root.children[0].children) if (/^(solid|plants)-(yard|orchard|pond|estate)$|^(pond|gate|glass)$/.test(o.name)) o.visible = near;
     for (const g of this.gates) {

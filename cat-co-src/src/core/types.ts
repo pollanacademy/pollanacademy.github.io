@@ -1,4 +1,5 @@
 import type { PlaceId, TravelId } from './town.ts';
+import type { Catch, FishPhase, TownSave } from './jobs.ts';
 import type * as THREE from 'three';
 import type { CutMask } from './cutmask.ts';
 import type { AreaId } from './layout.ts';
@@ -49,6 +50,8 @@ export interface GameModule {
 export interface WorldModule extends GameModule {
   /** Swing the gate open (animated) or set it open at once when loading a save. */
   openGate(id: AreaId, instant?: boolean): void;
+  /** Pins, parcel, rod and starfish. Null when not playing in town. */
+  setTown(v: TownScene | null): void;
 }
 /** src/env/index.ts -> class Environment. Owns sun, sky, fog, trees, bushes and the final render. */
 export interface EnvironmentModule extends GameModule {
@@ -87,7 +90,7 @@ export interface FxModule extends GameModule {
   /** Short burst at a world position. */
   burst(kind: 'sell' | 'upgrade' | 'unlock' | 'clear', x: number, y: number, z: number): void;
 }
-export type Sfx = 'coin' | 'sell' | 'buy' | 'denied' | 'gate' | 'full' | 'click' | 'clear' | 'open' | 'close';
+export type Sfx = 'splash' | 'bite' | 'coin' | 'sell' | 'buy' | 'denied' | 'gate' | 'full' | 'click' | 'clear' | 'open' | 'close';
 /** src/audio/index.ts -> class GameAudio. All sound is synthesised; no files. */
 export interface AudioModule {
   /** Must be called from a user gesture. Safe to call again. */
@@ -135,8 +138,23 @@ export interface GameState {
   here: AreaId | null;
   tool: ToolId;
   totalEarned: number; totalCut: number;
+  town: TownSave;
+}
+export interface TownScene {
+  stars: readonly number[]; pins: ({ x: number; z: number } | null)[]; carrying: boolean; rod: boolean;
+  fish: { phase: FishPhase; x: number; z: number } | null;
+  /** Walk cycle and speed, for things held in the arms. */
+  step: number; speed: number;
+}
+/** The to-do card in town. `turn` is clockwise from straight ahead, in radians. */
+export interface TownCard {
+  /** Building the parcel is for, with pay and what is left of the tip. */
+  carry: { to: number; pay: number; tip: number } | null;
+  rows: { id: 'parcel' | 'door' | 'fish' | 'stars'; dist: number; turn: number }[];
+  stars: number; kinds: number;
 }
 export type Prompt =
+  | { kind: 'parcel' } | { kind: 'door'; to: number; pay: number; tip: number } | { kind: 'fish'; phase: FishPhase }
   | { kind: 'sell' } | { kind: 'shop' }
   | { kind: 'gate'; area: AreaId; price: number; canAfford: boolean }
   | { kind: 'regrow'; area: AreaId; /** value after regrowing, against now, e.g. 1.35 */ gain: number } | null;
@@ -156,6 +174,10 @@ export interface GameApi {
   place(): PlaceId | null;
   /** Put the player at a known spot and carry on playing. Call from a click. */
   travel(to: TravelId): void;
+  /** From the title: pick up where the player was if they are already there. */
+  enter(to: 'town' | 'garden'): void;
+  /** What there is to do, or null at home in the gardens. */
+  town(): TownCard | null;
   readonly hasSave: boolean;
   readonly isTouch: boolean;
 }
@@ -172,6 +194,11 @@ export interface UiModule {
   unlockedArea(id: AreaId): void;
   clearedArea(id: AreaId, bonus: number): void;
   bagFull(): void;
+  delivered(to: number, pay: number, tip: number): void;
+  caught(c: Catch): void;
+  /** The fish got away: too soon, or too late. */
+  missed(why: 'soon' | 'late'): void;
+  foundStar(count: number, pay: number): void;
   denied(reason: 'money' | 'max'): void;
   fatal(message: string): void;
 }

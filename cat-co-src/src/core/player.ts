@@ -17,7 +17,7 @@ export class Player {
   speed = 0;
   /** The same along the way the player faces; negative when backing up. */
   forward = 0;
-  private vx = 0; private vz = 0; private bob = 0; private amp = 0; private y = 0;
+  private vx = 0; private vz = 0; bob = 0; private amp = 0; private y = 0;
   /** Hands free, on the lane or in town: the run is a real run. */
   free = false;
   onStep?: () => void;

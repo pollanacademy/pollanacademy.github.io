@@ -4,6 +4,7 @@ const line = (body: string) => s(`<g fill="none" stroke="currentColor" stroke-wi
 
 export const ICON = {
   coin: s('<circle cx="12" cy="12.6" r="9.4" fill="#7a5520"/><circle cx="12" cy="11.6" r="9.4" fill="#d3a24c"/><circle cx="12" cy="11.6" r="7.1" fill="#e6bd6b" stroke="#a87830" stroke-width="1"/><path d="M12 16.6c0-3.4-.5-6.2-2.8-8.6M12 16.6c0-4.4.3-7.2 1-10.2M12 16.6c.3-2.6 1.2-4.7 3.2-6.4" fill="none" stroke="#8a6124" stroke-width="1.5" stroke-linecap="round"/>'),
+  up: line('<path d="M12 20V5M5.5 11 12 4.5 18.5 11" stroke-width="2.8"/>'),
   pause: line('<path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="2.6"/>'),
   close: line('<path d="M6 6l12 12M18 6 6 18"/>'),
   back: line('<path d="M19 12H5M11 6l-6 6 6 6"/>'),

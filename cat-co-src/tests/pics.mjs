@@ -19,7 +19,7 @@ await p.addInitScript(q => localStorage.setItem('catco-settings-v1', JSON.string
 await p.goto(base + '?debug&lang=vi');
 await p.waitForFunction(() => window.__game?.ui?.screen === 'title', null, { timeout: 200000 });
 await p.evaluate(() => { const e = __game.parts.env; e.__draw = e.render.bind(e); e.render = () => {}; });
-await p.getByRole('button', { name: 'Bắt đầu chơi' }).click();
+await p.getByRole('button', { name: 'Về vườn cắt cỏ' }).click();
 for (const n of names.split(',')) {
   await p.evaluate(v => {
     const [x, z, yaw, pitch, lv, open, sw, tool, wide] = v, g = __game;

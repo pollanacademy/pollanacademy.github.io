@@ -21,7 +21,7 @@ const check = (n, ok, x = '') => { say(ok ? 'PASS' : 'FAIL', n, x); if (!ok) pro
 await p.goto(base + '?debug&lang=vi');
 await p.waitForFunction(() => window.__game?.ctx && document.querySelector('button') && window.__game.player && !document.body.innerText.includes('Đang chuẩn bị'), null, { timeout: 90000 });
 await noDraw(); await p.waitForTimeout(300); say('title', JSON.stringify(await st())); await shot('1title');
-await p.getByRole('button', { name: 'Bắt đầu chơi' }).click(); await p.waitForTimeout(600);
+await p.getByRole('button', { name: 'Về vườn cắt cỏ' }).click(); await p.waitForTimeout(600);
 await shot('2spawn');
 await p.keyboard.down('w'); await p.waitForFunction(() => __game.player.pos.z < 9.5, null, { timeout: 25000 }).catch(() => {}); await p.keyboard.up('w');
 check('W walks north into the garden', (await st()).here === 'garden', JSON.stringify(await st()));

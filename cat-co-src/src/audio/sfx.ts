@@ -12,6 +12,8 @@ export function playSfx(k: Kit, s: Sfx, x: number) {
   const t = k.ac.currentTime + 0.012, o = k.gain(x, k.sfx), wet = k.gain(0.22 * x, k.verb), both = k.gain(1, o); both.connect(wet);
   let len = 3;
   switch (s) {
+    case 'splash': k.puff(t, 0.34, 900, 2600, 0.5, 0.9, both, 0.12); k.puff(t + 0.05, 0.5, 420, 240, 0.7, 0.7, o, 0.2); for (let i = 0; i < 4; i++) k.ping(t + 0.07 + i * 0.06 + R() * 0.03, 520 + R() * 700, 0.07, 0.1, both, 900 + R() * 500); break;
+    case 'bite': for (let i = 0; i < 3; i++) k.ping(t + i * 0.13, 420, 0.1, 0.4, o, 880); k.note('g', t, 79, 0.34, both); k.note('g', t + 0.13, 84, 0.34, both); break;
     case 'coin': coin(k, t, 0.21, both); break;
     case 'click': knock(k, t, 760, 0.16, o); break;
     case 'open': k.puff(t, 0.22, 700, 2600, 0.6, 0.55, o, 0.4); knock(k, t + 0.11, 520, 0.10, o); break;

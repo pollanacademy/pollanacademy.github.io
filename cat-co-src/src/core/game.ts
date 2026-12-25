@@ -4,11 +4,12 @@ import { Collision, type Collider } from './collide.ts';
 import { CutMask } from './cutmask.ts';
 import * as eco from './economy.ts';
 import { heightAt } from './ground.ts';
-import { TRAVEL, allowedSpot, deckAt, placeAt, type TravelId } from './town.ts';
+import { POST, TRAVEL, allowedSpot, deckAt, placeAt, type TravelId } from './town.ts';
 import { AREAS, AREA_BY_ID, STATIONS, YARD, areaAt, inRect, pathDist, type AreaId } from './layout.ts';
+import { FISH_SPOT, Jobs, STARS, STARS_BONUS, STAR_PAY, door } from './jobs.ts';
 import { Player } from './player.ts';
 import { QUALITY, guessQuality } from './quality.ts';
-import type { AudioModule, Ctx, EnvironmentModule, FxModule, GameApi, GameModule, GameState, InputModule, Prompt, QualityId, Settings, ToolState, ToolsModule, UiModule, WorldModule } from './types.ts';
+import type { AudioModule, Ctx, EnvironmentModule, FxModule, GameApi, GameModule, GameState, InputModule, Prompt, QualityId, TownCard, TownScene, Settings, ToolState, ToolsModule, UiModule, WorldModule } from './types.ts';
 
 const SAVE = 'catco-save-v1', PREFS = 'catco-settings-v1';
 const store = {
@@ -49,6 +50,7 @@ export class Game implements GameApi {
   hasSave = false;
   isTouch = matchMedia('(pointer: coarse)').matches;
   player!: Player;
+  jobs!: Jobs;
   private parts!: Parts;
   private ui!: UiModule;
   private col!: Collision;
@@ -85,7 +87,7 @@ export class Game implements GameApi {
   async start(parts: Parts, ui: UiModule, extra: Collider[]) {
     this.parts = parts; this.ui = ui;
     this.col = new Collision(extra);
-    this.player = new Player(this.col);
+    this.player = new Player(this.col); this.jobs = new Jobs(this.state.town);
     this.player.onStep = () => {
       const p = this.player.pos, town = this.place();
       if (town && town !== 'lane') return parts.audio.footstep(town === 'pier' ? 'wood' : deckAt(p.x, p.z) > heightAt(p.x, p.z) - 0.02 || Math.abs(p.x) < 2.8 ? 'stone' : town === 'beach' ? 'sand' : town === 'gateGreen' ? 'mown' : 'stone');
@@ -198,6 +200,40 @@ export class Game implements GameApi {
     const t = TRAVEL[to]; this.player.place(t.x, t.z, t.yaw); if (to !== 'garden') this.player.pitch = 0;
     this.bar.on = false; this.save(); this.resume();
   }
+  enter(to: 'town' | 'garden') { if (this.hasSave && !!this.place() === (to === 'town')) this.resume(); else this.travel(to); }
+  town(): TownCard | null {
+    if (!this.player || !this.handsFree) return null;
+    const j = this.jobs, { x, z } = this.player.pos, way = (p: { x: number; z: number }) => { const t = this.player.yaw - Math.atan2(x - p.x, z - p.z); return { dist: Math.hypot(p.x - x, p.z - z), turn: Math.atan2(Math.sin(t), Math.cos(t)) }; };
+    const left = STARS.filter((_, i) => !j.save.stars.includes(i)).map(s => way({ x: s[0], z: s[1] })).sort((a, b) => a.dist - b.dist)[0];
+    const rows: TownCard['rows'] = j.carry ? [{ id: 'door', ...way(door(j.carry.to)) }] : [{ id: 'parcel', ...way(POST) }, { id: 'fish', ...way(FISH_SPOT) }];
+    rows.push({ id: 'stars', ...(left ?? { dist: 1e9, turn: 0 }) });
+    return { carry: j.carry && { to: j.carry.to, pay: j.carry.pay, tip: j.tipNow }, rows, stars: j.save.stars.length, kinds: Object.keys(j.save.fish).length };
+  }
+  private scene(): TownScene | null {
+    if (!this.started || !this.handsFree) return null; const j = this.jobs, p = this.player;
+    return { stars: j.save.stars, pins: j.carry ? [door(j.carry.to), null, null] : [POST, j.phase === 'off' && this.place() !== 'pier' ? FISH_SPOT : null, null], carrying: !!j.carry, rod: !j.carry && this.place() === 'pier' && p.pos.z < -172, fish: this.lastFloat && { phase: j.phase, ...this.lastFloat }, step: p.bob, speed: p.speed };
+  }
+  private lastFloat: { x: number; z: number } | null = null;
+  /** Parcels, fishing and starfish: one tick of life in town. */
+  private townStep(dt: number) {
+    const j = this.jobs, p = this.player.pos, { audio, fx } = this.parts, e = j.tick(dt, p.x, p.z);
+    if (e === 'bite') audio.play('bite'); else if (e === 'gone') { audio.play('splash', 0.5); this.ui.missed('late'); }
+    if (j.phase !== 'off') this.lastFloat = j.float;
+    const i = this.handsFree ? j.star(p.x, p.z) : -1; if (i < 0) return;
+    const n = j.save.stars.length, pay = STAR_PAY + (n === STARS.length ? STARS_BONUS : 0); eco.earn(this.state, pay);
+    audio.play(n === STARS.length ? 'clear' : 'buy', 0.7); fx.burst('upgrade', STARS[i][0], p.y + 0.6, STARS[i][1]); this.ui.foundStar(n, pay); this.save();
+  }
+  private townUse(p: NonNullable<Prompt>): boolean {
+    const j = this.jobs, q = this.player.pos, { audio, fx } = this.parts;
+    if (p.kind === 'parcel') { j.take(); audio.play('open'); }
+    else if (p.kind === 'door') { const to = j.carry!.to, r = j.hand()!; eco.earn(this.state, r.pay); audio.play('sell', 0.45); const d = door(to); fx.burst('upgrade', d.x, q.y + 1.2, d.z); this.ui.delivered(to, r.pay, r.tip); this.save(); }
+    else if (p.kind === 'fish') {
+      if (j.phase === 'off') { if (j.throwLine(q.x, q.z, this.player.yaw)) audio.play('splash', 0.6); return true; }
+      const c = j.pull(); audio.play('splash', c ? 1 : 0.4); if (!c) { this.ui.missed('soon'); return true; }
+      eco.earn(this.state, c.pay); audio.play(c.pay > 50 ? 'buy' : 'coin'); fx.burst('upgrade', q.x - Math.sin(this.player.yaw) * 1.6, q.y + 1.4, q.z - Math.cos(this.player.yaw) * 1.6); this.ui.caught(c); this.save();
+    } else return false;
+    return true;
+  }
   resetSave() {
     store.del(SAVE);
     this.save = () => {}; // the reload below must not write the old game back
@@ -205,7 +241,7 @@ export class Game implements GameApi {
   }
   interact() {
     const p = this.prompt, s = this.state, { audio, fx, world } = this.parts;
-    if (!p) return;
+    if (!p || this.townUse(p)) return;
     if (p.kind === 'shop') return this.open('shop');
     if (p.kind === 'sell') {
       const r = eco.sell(s);
@@ -221,13 +257,19 @@ export class Game implements GameApi {
       this.ctx.mask.allowed[AREAS.findIndex(a => a.id === p.area)] = true;
       audio.play('gate'); fx.burst('unlock', g.x, heightAt(g.x, g.z) + 1, g.z);
       this.ui.unlockedArea(p.area);
-    } else if (eco.regrow(s, p.area)) { this.ctx.mask.regrow(p.area, 7); audio.play('clear', 0.4); }
+    } else if (p.kind === 'regrow' && eco.regrow(s, p.area)) { this.ctx.mask.regrow(p.area, 7); audio.play('clear', 0.4); }
     this.save();
   }
 
   private findPrompt(): Prompt {
     const { x, z } = this.player.pos, s = this.state;
     const near = (a: { x: number; z: number }, r: number) => Math.hypot(x - a.x, z - a.z) < r;
+    if (this.handsFree) {
+      const j = this.jobs;
+      if (j.carry) return j.atDoor(x, z) ? { kind: 'door', to: j.carry.to, pay: j.carry.pay, tip: j.tipNow } : null;
+      if (j.phase !== 'off' || j.cast(x, z, this.player.yaw)) return { kind: 'fish', phase: j.phase };
+      return j.nearPost(x, z) ? { kind: 'parcel' } : null;
+    }
     if (near(STATIONS.sell.at, STATIONS.sell.radius)) return { kind: 'sell' };
     if (near(STATIONS.shop.at, STATIONS.shop.radius)) return { kind: 'shop' };
     for (const a of AREAS) if (a.gate && !s.unlocked[a.id] && inRect(YARD, x, z) && near(a.gate, 2.6)) return { kind: 'gate', area: a.id, price: a.price, canAfford: s.money >= a.price };
@@ -276,6 +318,7 @@ export class Game implements GameApi {
       for (const a of AREAS) s.progress[a.id] = Math.min(1, ctx.mask.progress(a.id) / CLEAR_AT);
       if (s.here && s.progress[s.here] >= 1 && !s.cleared[s.here] && !ctx.mask.isRegrowing(s.here)) this.clear(s.here);
     }
+    this.townStep(dt);
     this.prompt = this.findPrompt();
     if (i.interact) this.interact();
     if ((this.saveIn -= dt) <= 0) this.save();
@@ -290,8 +333,8 @@ export class Game implements GameApi {
   private titleCamera(dt: number) {
     this.titleT += this.calm ? 0 : dt;
     const a = Math.sin(this.titleT * 0.05) * 0.16, c = this.ctx.camera;
-    c.position.set(3.2 + a * 6, heightAt(3.2, 12.6) + 1.55, 12.6);
-    c.rotation.set(-0.03, 0.26 + a, 0, 'YXZ');
+    c.position.set(-1.2 + a * 9, 2.35, -75.2);
+    c.rotation.set(0.02, 0.2 + a, 0, 'YXZ');
     this.ctx.uniforms.uPlayer.value.copy(c.position);
     this.ctx.uniforms.uPlayer.value.y = -50;
   }
@@ -310,13 +353,14 @@ export class Game implements GameApi {
     ctx.mask.tick(dt);
     parts.tools.setState(this.tool);
     this.showTool(!title && !this.handsFree);
+    parts.world.setTown(title ? null : this.scene());
     parts.world.update(dt); parts.grass.update(dt); parts.tools.update(dt); parts.fx.update(dt); parts.env.update(dt);
     parts.audio.setPosition(this.player.pos.x, this.player.pos.z); parts.audio.update(dt, this.tool);
     ui.update(dt, playing ? this.prompt : null);
     parts.env.render(dt);
   };
   private started = false;
-  private showTool(on: boolean) { for (const c of this.ctx.camera.children) if (!(c as THREE.Light).isLight) c.visible = on; }
+  private showTool(on: boolean) { for (const c of this.ctx.camera.children) if (!(c as THREE.Light).isLight && !c.userData.town) c.visible = on; }
 
   /** On 'auto', step the graphics down if this device cannot hold about 45 frames a second. */
   private watchSpeed(raw: number) {

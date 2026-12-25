@@ -85,6 +85,8 @@ export function deckAt(x: number, z: number): number {
   return -1e9;
 }
 export const BANDSTAND = { x: 11.6, z: -97.6, r: 2.9 };
+/** The parcel desk on the plaza; `rot` turns its front. */
+export const POST = { x: 8.6, z: -85.6, rot: -0.55 };
 export const BIG_TREE = { x: -11.2, z: -93.6, r: 2.0 };
 
 export type Style = 'arcade' | 'hoian' | 'villa' | 'modern';
@@ -248,6 +250,7 @@ export function townColliders(): Collider[] {
   for (const t of TOWN_TREES) o.push({ t: 'c', x: t.x, z: t.z, r: t.trunk * 1.15 });
   for (const b of BEDS) o.push(box(b.x, b.z, b.hx, b.hz));
   for (const s of STALLS) o.push(box(s.x, s.z, 1.45, 0.75));
+  o.push(box(POST.x, POST.z, 1.2, 0.7, POST.rot), { t: 'c', x: POST.x + Math.cos(POST.rot) * 1.6 - Math.sin(POST.rot) * 0.15, z: POST.z - Math.sin(POST.rot) * 1.6 - Math.cos(POST.rot) * 0.15, r: 0.5 });
   for (let i = 0; i < 6; i++) for (const z of [MARKET.z0 + 0.2, MARKET.z1 - 0.2]) o.push(box(MARKET.x0 + 0.4 + (i * (MARKET.x1 - MARKET.x0 - 0.8)) / 5, z, 0.16, 0.16));
   o.push({ t: 'c', x: FOUNTAIN.x, z: FOUNTAIN.z, r: FOUNTAIN.r }, { t: 'c', x: BIG_TREE.x, z: BIG_TREE.z, r: BIG_TREE.r });
   for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832 + Math.PI / 6; o.push({ t: 'c', x: BANDSTAND.x + Math.sin(a) * 2.55, z: BANDSTAND.z + Math.cos(a) * 2.55, r: 0.12 }); }
@@ -297,7 +300,7 @@ export function placeAt(x: number, z: number): PlaceId | null {
   return x < -20 ? 'lanternStreet' : x > 20 ? 'market' : 'plaza';
 }
 /** Where the travel buttons put the player. */
-export const TRAVEL = { garden: { x: 0, z: 13.5, yaw: 0 }, town: { x: 0, z: -61, yaw: 0 }, beach: { x: 14, z: -140, yaw: 0 } } as const;
+export const TRAVEL = { garden: { x: 0, z: 13.5, yaw: 0 }, town: { x: 0.6, z: -79.6, yaw: -0.12 }, pier: { x: 34, z: -203.4, yaw: 0 }, beach: { x: 14, z: -140, yaw: 0 } } as const;
 export type TravelId = keyof typeof TRAVEL;
 
 /** Metres to the lane's middle line. */
