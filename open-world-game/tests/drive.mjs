@@ -1,5 +1,6 @@
-// Plays the vehicle part in the real page: node tests/drive.mjs <base url> <outDir> [quality] [w] [h] [vario160|huracan] [touch]
+// Plays the vehicle part in the real page: node tests/drive.mjs <base url> <outDir> [quality] [w] [h] [vehicle id] [touch]
 import { createRequire } from 'node:module';
+import { VEHICLES } from '../src/vehicles/garage.ts';
 const { chromium } = createRequire('/')('playwright');
 const [base, out, q = 'low', w = '640', h = '360', id = 'huracan', touch = ''] = process.argv.slice(2);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -21,7 +22,7 @@ await p.locator('#ui .title button').first().click(); await wait(300);
 await on(() => { const g = __game, D = g.constructor; g.state.money = 200000; const s = window.__show = { x: 52, z: -111.9 }; g.player.place(s.x + 1.2 - 8.3 + 0.4, s.z + 0.25, Math.PI / 2); });
 check('the dealer can be talked to', await until(() => document.body.dataset.prompt === 'dealer', 6000), JSON.stringify(await at())); await shot('1shop');
 await use(); check('the dealer screen opens', await until(() => __game.ui.screen === 'dealer', 4000)); await wait(300); await shot('2dealer');
-const before = (await at()).money; check('buying takes the money once', await p.evaluate(id => { const g = __game, paint = id === 'huracan' ? 'inti' : 'xanh', a = g.buyVehicle(id, paint), b = g.buyVehicle(id, paint); return a && !b; }, id) && (await at()).money < before, JSON.stringify(await at()));
+const before = (await at()).money; check('buying takes the money once', await p.evaluate(([id, paint]) => { const g = __game, a = g.buyVehicle(id, paint), b = g.buyVehicle(id, paint); return a && !b; }, [id, VEHICLES[id].paints[0].id]) && (await at()).money < before, JSON.stringify(await at()));
 check('taken out onto the forecourt', await p.evaluate(id => __game.takeOutVehicle(id), id)); await on(() => { __game.resume(); const d = __game.ride.drive; __game.player.place(d.x + 1, d.z + 1.7, 0); });
 const offered = await until(() => document.body.dataset.prompt === 'ride', 5000); check('offers a ride', offered, JSON.stringify(await at())); if (!offered) { console.log('stopping: nothing after this can work'); await b.close(); process.exit(1); } await shot('3beside');
 await use(); check('getting on', await until(() => __game.ride.state === 'on', 5000)); await until(() => __game.ride.seated > 0.45); await shot('4mount'); check('seated', await until(() => __game.ride.riding, 9000));

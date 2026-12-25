@@ -175,7 +175,7 @@ function letters(g: CanvasRenderingContext2D, size: number, pale = false) {
     const q = (p: number[][], col: string) => poly(g, p.map(([z, y]) => [z * 1000, -y * 1000]), col), text = (z0: number, y0: number, z1: number, y1: number, f: (len: number) => void) => { const [a0, b0, a1, b1] = right ? [z1, y1, z0, y0] : [z0, y0, z1, y1]; g.save(); g.translate(a0 * 1000, -b0 * 1000); if (right) g.scale(-1, 1); g.rotate(Math.atan2(-(b1 - b0), Math.abs(a1 - a0))); f(Math.hypot(a1 - a0, b1 - b0) * 1000); g.restore(); };
     if (id === 'flank') {
       q([[.594, .74], [.514, .72], [.456, .585], [.552, .63]], grey); q([[.615, .752], [.603, .75], [.56, .62], [.572, .62]], red);
-      text(.405, .7, .582, .7425, l => { g.strokeStyle = pale ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.35)'; word(g, 'VISION', .8, -21.2, 22, l / 6.1, 6.4, .35); g.strokeStyle = red; word(g, 'VISION', 0, -22, 22, l / 6.1, 5.8, .35); });
+      text(.405, .7, .582, .7425, l => { g.strokeStyle = pale ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.35)'; word(g, 'VISION', .8, -21.2, 22, l / 6.1, 6.4, .35); g.strokeStyle = pale ? red : '#dfe2e5'; word(g, 'VISION', 0, -22, 22, l / 6.1, 5.8, .35); });
     } else {
       q([[-.346, .691], [-.505, .657], [-.475, .637], [-.361, .661]], grey); q([[-.361, .656], [-.475, .63], [-.472, .626], [-.361, .651]], red);
       text(-.468, .674, -.36, .699, l => { g.strokeStyle = white; word(g, 'SPORT', 0, -14, 14, l / 5.9, 2.2, .3); });
