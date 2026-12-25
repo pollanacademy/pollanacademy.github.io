@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><body><script type=module>
+// Cuts through partial uploads, then reads the texture back and compares it with the CPU copy.
+import * as THREE from 'three';
+import { CutMask, MASK_W, MASK_H } from '../src/core/cutmask.ts';
+const r = new THREE.WebGLRenderer(); r.setSize(8, 8); const m = new CutMask(), gl = r.getContext();
+r.initTexture(m.texture);
+for (let i = 0; i < 12; i++) { m.cut(4 + i * .4, 6, 4 + i * .4, 2, .3, .5, .5, 100, 1, 1e9); m.cut(-6, 6 - i, -5, 6 - i, 1, .5, .5, 100, 1, 1e9); r.initTexture(m.texture); }
+const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, r.properties.get(m.texture).__webglTexture, 0);
+const px = new Uint8Array(MASK_W * MASK_H * 4); gl.readPixels(0, 0, MASK_W, MASK_H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+let bad = 0; for (let k = 0; k < MASK_W * MASK_H; k++) if (px[k * 4] !== m.data[k * 2] || px[k * 4 + 1] !== m.data[k * 2 + 1]) bad++;
+console.warn('mask mismatched cells:', bad, 'gl error:', gl.getError(), 'cut', m.progress('garden').toFixed(3)); window.__ready = true;
+</script>

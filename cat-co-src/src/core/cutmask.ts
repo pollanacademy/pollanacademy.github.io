@@ -52,6 +52,7 @@ export class CutMask {
     t.magFilter = t.minFilter = THREE.LinearFilter;
     t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
     t.unpackAlignment = 1;
+    t.onUpdate = () => { this.wholePending = false; };
     t.needsUpdate = true;
     this.texture = t;
     this.uniforms = {
@@ -119,8 +120,16 @@ export class CutMask {
     return res;
   }
 
+  /** True until the next upload when the whole texture must go up, not just some rows. */
+  private wholePending = true;
+  private markWhole() { this.wholePending = true; this.texture.clearUpdateRanges(); this.texture.needsUpdate = true; }
+  /**
+   * three uploads one row per range and counts four values per pixel whatever the format,
+   * so ranges here are in units of 4 * pixels even though this texture is RG.
+   */
   private markRows(r0: number, r1: number) {
-    this.texture.addUpdateRange(r0 * MASK_W * 2, (r1 - r0 + 1) * MASK_W * 2);
+    if (r1 - r0 > 60) return this.markWhole();
+    if (!this.wholePending) for (let r = r0; r <= r1; r++) this.texture.addUpdateRange(r * MASK_W * 4, MASK_W * 4);
     this.texture.needsUpdate = true;
   }
 
@@ -186,8 +195,7 @@ export class CutMask {
         this.left[this.areaIdx[k] - 1] += this.data[k * 2] - fl;
       }
     }
-    this.texture.clearUpdateRanges();
-    this.texture.needsUpdate = true;
+    this.markWhole();
     return true;
   }
 }
