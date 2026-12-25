@@ -11,9 +11,9 @@ import type { VehicleId } from '../vehicles/types.ts';
 import { PARKED } from './parking.ts';
 
 /** How many are drawn fine, how many fairly fine and up to how far off, how far the plain ones reach, how far shadows and lettering do. */
-interface Plan { fine: number; near: number; fair: number; mid: number; far: number; shade: number; text: number; /** size of the sheet of lettering */ sheet: number; /** triangles of a fairly fine one, and how close points of a plain one may be before they are made one */ lean: number; cell: number }
-const HIGH: Plan = { fine: 5, near: 15, fair: 10, mid: 34, far: 120, shade: 34, text: 17, sheet: 2048, lean: 6000, cell: 0.06 };
-const PLAN: Record<QualityId, Plan> = { low: { fine: 0, near: 0, fair: 4, mid: 12, far: 45, shade: 0, text: 7, sheet: 1024, lean: 3300, cell: 0.1 }, medium: { fine: 1, near: 8, fair: 4, mid: 18, far: 80, shade: 18, text: 12, sheet: 1536, lean: 4400, cell: 0.08 }, high: HIGH, ultra: HIGH };
+interface Plan { fine: number; near: number; fair: number; mid: number; far: number; shade: number; text: number; /** size of the sheet of lettering */ sheet: number; /** triangles of the finest, 0 for all it has */ best: number; /** triangles of a fairly fine one, and how close points of a plain one may be before they are made one */ lean: number; cell: number }
+const HIGH: Plan = { fine: 5, near: 15, fair: 10, mid: 34, far: 120, shade: 34, text: 17, sheet: 2048, best: 0, lean: 6000, cell: 0.06 };
+const PLAN: Record<QualityId, Plan> = { low: { fine: 1, near: 5, fair: 3, mid: 12, far: 42, shade: 0, text: 7, sheet: 1024, best: 5000, lean: 3300, cell: 0.12 }, medium: { fine: 1, near: 8, fair: 4, mid: 18, far: 80, shade: 18, text: 12, sheet: 1536, best: 0, lean: 4400, cell: 0.09 }, high: HIGH, ultra: HIGH };
 /** The plain ones have holes and shards that show nearer than this. */
 const CLOSE = 10;
 const LEAN = 0.13, STEER = 0.35, UP = new THREE.Vector3(0, 1, 0);
@@ -58,7 +58,14 @@ export function leaner(g: Geo, target: number): Geo {
     const w = ((k * 2048 + Math.round(x * 500) + 1024) * 2048 + Math.round(y * 500) + 512) * 4096 + Math.round(z * 500) + 2048; let v = weld.get(w); if (v === undefined) { v = pos.length / 3; weld.set(w, v); pos.push(x + k * FAR, y, z); } to.push(v); const a = shade.get(spot(x, y, z)); if (a) { a[0] += C.array[i * cs + 3]; a[1]++; } else shade.set(spot(x, y, z), [C.array[i * cs + 3], 1]);
   }
   for (let i = 0; i < I.length; i += 3) { const a = to[I[i]], b = to[I[i + 1]], c = to[I[i + 2]]; if (a !== b && b !== c && a !== c) idx.push(a, b, c); }
-  const m = simplify({ pos, idx }, target), n = m.idx.length / 3, face = new Float32Array(n * 3), at: number[][] = Array.from({ length: m.pos.length / 3 }, () => []), p = m.pos;
+  // loose pieces: thin slivers would outlive what lies in front of them, so they go; small solid things (caliper, bulb) and the wheels would be the first to be lost, so they count for more
+  const own = Int32Array.from({ length: pos.length / 3 }, (_, i) => i), root = (v: number) => { while (own[v] !== v) v = own[v] = own[own[v]]; return v; }; for (let i = 0; i < idx.length; i += 3) { own[root(idx[i])] = root(idx[i + 1]); own[root(idx[i + 1])] = root(idx[i + 2]); }
+  const size = new Map<number, number[]>(); for (let v = 0; v < own.length; v++) { const k = root(v); let b = size.get(k); if (!b) size.set(k, b = [9e9, 9e9, 9e9, -9e9, -9e9, -9e9]); for (let c = 0; c < 3; c++) { b[c] = Math.min(b[c], pos[v * 3 + c]); b[c + 3] = Math.max(b[c + 3], pos[v * 3 + c]); } }
+  const tris = new Map<number, number>(); for (let i = 0; i < idx.length; i += 3) { const k = root(idx[i]); tris.set(k, (tris.get(k) ?? 0) + 1); }
+  const span = (k: number) => { const b = size.get(k)!; return Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]); }, kept: number[] = [], heed = new Map<number, number>(), spotOf = (x: number, y: number, z: number) => x * 7.31 + y * 131.7 + z * 1913.3;
+  for (let i = 0; i < idx.length; i += 3) { const k = root(idx[i]), l = span(k); if (l < 0.03 || tris.get(k)! <= 6 && l < 0.2) continue; kept.push(idx[i], idx[i + 1], idx[i + 2]); }
+  for (let v = 0; v < own.length; v++) { const k = root(v), y = pos[v * 3 + 1], x = pos[v * 3] - Math.round(pos[v * 3] / FAR) * FAR; heed.set(spotOf(pos[v * 3], y, pos[v * 3 + 2]), span(k) < 0.14 && tris.get(k)! > 8 ? 60 : y < 0.6 && Math.abs(x) < 0.06 ? 6 : 1); }
+  const m = simplify({ pos, idx: kept }, target, (x, y, z) => heed.get(spotOf(x, y, z)) ?? 1), n = m.idx.length / 3, face = new Float32Array(n * 3), at: number[][] = Array.from({ length: m.pos.length / 3 }, () => []), p = m.pos;
   for (let f = 0; f < n; f++) { const [a, b, c] = [m.idx[f * 3] * 3, m.idx[f * 3 + 1] * 3, m.idx[f * 3 + 2] * 3], ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2]; face.set([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], f * 3); for (let i = 0; i < 3; i++) at[m.idx[f * 3 + i]].push(f); }
   const out: { v: number; n: [number, number, number] }[] = [], had = new Map<number, number>(), ix: number[] = [];
   for (let f = 0; f < n; f++) for (let i = 0; i < 3; i++) { // round over soft bends, sharp at edges
@@ -95,7 +102,7 @@ export class Rack {
       });
       text[paint] = list.length ? join(list, ['position', 'normal', 'uv']) : null; for (const q of list) q.g.dispose();
     }
-    if (!this.plan.fine) a.dispose(); this.made.set(id, { lod: this.plan.fine ? [a, fair, plain] : [fair, fair, plain], text });
+    const top = this.plan.best ? leaner(a, this.plan.best) : a; if (top !== a) a.dispose(); this.made.set(id, { lod: [top, fair, plain], text });
   }
   private mine(id: VehicleId) { return PARKED.filter(p => p.id === id); }
   /** All the lettering drawn on one sheet; `texts` hold the number of their picture in `u`. */

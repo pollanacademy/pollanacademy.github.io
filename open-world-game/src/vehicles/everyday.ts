@@ -130,3 +130,5 @@ export function strokes(k: Kit, lines: P2[][], w: number, at: (x: number, y: num
 }
 /** Dark lining inside the back doors. */
 export function lining(k: Kit, s: Skin, z: P2, y: P2, of: string[], color = 0x1a1b1e) { for (const q of [1, -1]) on(k, Z.plain, color, .85).sheet(5, 4, (u, v) => { const Z0 = lerp(z[0], z[1], u), h = lerp(y[0], y[1], v); return [q * ((s.find('side', Z0, h, of)?.p[0] ?? .82) - .05), h, Z0]; }, { flip: q < 0 }); }
+/** The drawn honeycomb of `honey`, laid over a grille. */
+export function drawn(B: Kit, c: Cell, outline: P2[], z: (x: number, y: number) => number) { const X = Math.max(...outline.map(p => p[0])), Y = outline.map(p => p[1]), a = Math.max(...Y), b = Math.min(...Y); stick(B, c, 6, 2, (u, v) => { const x = (.5 - u) * 2 * X, y = lerp(a, b, v); return { p: [x, y, z(Math.min(X * .98, Math.abs(x)), Math.min(a - .004, Math.max(b + .004, y)))], n: [0, 0, -1] }; }); }

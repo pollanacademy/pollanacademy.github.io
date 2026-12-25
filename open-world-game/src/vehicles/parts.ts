@@ -121,6 +121,24 @@ export const polar = (rad: number, deg: number, x: number): V3 => { const a = (d
 /** Cast spoke through points, with its half width and half thickness at each. */
 export function spoke(k: Kit, pts: V3[], wd: number[], th: number[]) { const fine = !low(k), n = (pts.length - 1) * (fine ? 2 : 1), path = new Net([pts]); k.sheet(fine ? 8 : 5, n, (u, v): V3 => { const t = v * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(t)), g = t - i, c = path.at(0, t), d = unit(sub(path.at(0, Math.min(pts.length - 1, t + .05)), path.at(0, Math.max(0, t - .05)))), side = unit(cross([1, 0, 0], d)), an = u * Math.PI * 2 + Math.PI / 4; const p = add(c, side, pw(Math.cos(an), .55) * lerp(wd[i], wd[i + 1], g)); p[0] += pw(Math.sin(an), .55) * lerp(th[i], th[i + 1], g); return p; }); }
 
+/** Toothed wheel of the chain on the left of the rear wheel, on five arms. */
+export function sprocket(k: Kit, r: number, teeth: number, x = -.074) {
+  const fine = !low(k), P = polar; STEEL(k, .3, 0xc3c7cb); k.push(x, 0, 0, 0, 0, -Math.PI / 2); k.lathe([[r - .036, -.002], [r, -.002], [r, .002], [r - .036, .002], [r - .036, -.002]], fine ? 44 : 20); k.pop();
+  if (fine) for (let i = 0; i < teeth; i++) { const a = (i / teeth) * 360; k.beam(P(r - .002, a, x), P(r + .0055, a, x), .0065, .0035); }
+  for (let i = 0; i < 5; i++) k.beam(P(.03, i * 72, x + .008), P(r - .028, i * 72, x + .001), .018, .006); BLACK(k, .5).cyl([-.045, 0, 0], [x + .004, 0, 0], .045, .04, fine ? 20 : 10);
+}
+/** Chain round both sprockets, from the front one at `f` to the rear one at `b`, link by link; from far away a plain band. */
+export function chain(k: Kit, f: V3, b: V3, r0: number, r1: number) {
+  const d = sub(b, f), L = Math.hypot(d[1], d[2]), base = Math.atan2(d[1], d[2]), off = Math.asin((r1 - r0) / L), run = L * Math.cos(off), a0 = base + Math.PI / 2 + off, A = [Math.PI + 2 * off, Math.PI - 2 * off], per = 2 * run + A[0] * r1 + A[1] * r0;
+  const at = (c: V3, r: number, a: number): V3 => [c[0], c[1] + Math.sin(a) * r, c[2] + Math.cos(a) * r], p = (q: number): V3 => {
+    let s = ((q % per) + per) % per; if (s < run) return mix3(at(f, r0, a0), at(b, r1, a0), s / run); s -= run; if (s < A[0] * r1) return at(b, r1, a0 - s / r1); s -= A[0] * r1;
+    const e = a0 - A[0]; if (s < run) return mix3(at(b, r1, e), at(f, r0, e), s / run); s -= run; return at(f, r0, e - s / r0);
+  };
+  const n = low(k) ? 14 : 96; on(k, Z.plain, 0x57554f, .45, .6); for (let i = 0; i < n; i++) k.beam(p((i / n) * per), p(((i + (low(k) ? 1 : .96)) / n) * per), i % 2 || low(k) ? .0085 : .006, i % 2 ? .009 : .013);
+}
+/** Skin through rounded-square sections [back, up, out, half width, half height, how far the top leans forward], `n` round, corner `p`. */
+export const loft = (k: Kit, s: number[][], n: number, p: number) => k.sheet(n, (s.length - 1) * (low(k) ? 1 : 3), (u, v) => { const a = u * Math.PI * 2, t = v * (s.length - 1), i = Math.min(s.length - 2, Math.floor(t)), q = s[i].map((w, j) => lerp(w, s[i + 1][j], t - i)), y = pw(Math.sin(a), p); return [q[2] + pw(Math.cos(a), p) * q[3], q[1] + y * q[4], q[0] - y * q[5]]; });
+
 /** Side stand on the left, let down: `foot` is where it stands while the bike leans `lean` toward it, `up` the way it points when folded. */
 export function sideStand(k: Kit, hinge: V3, foot: number, z: number, up: V3, lean = 0.13): NonNullable<Built['stand']> {
   const f: V3 = [foot, -foot * Math.tan(lean), z], d = sub(f, hinge), a = unit(d), b = unit(up), c = cross(a, b), n = unit(cross(a, [0, 0, 1]));
@@ -165,10 +183,15 @@ export function word(g: CanvasRenderingContext2D, t: string, x: number, y: numbe
   g.restore();
 }
 export const poly = (g: CanvasRenderingContext2D, p: number[][], c: string) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
+const WING = [[70, 5, 34, 16, 9, 31], [1, 36, 1, 43, 9, 45], [23, 48], [28, 54, 27, 61, 20, 68], [53, 68], [53, 60, 58, 55, 67, 52], [58, 49], [69, 48, 77, 44, 82, 38], [71, 36], [81, 34, 88, 29, 92, 22], [82, 22], [91, 16, 98, 8, 100, 0]];
+/** The same wing, with its name, drawn in a picture. */
+export function wingOn(g: CanvasRenderingContext2D, x: number, y: number, w: number, c: string) {
+  g.save(); g.translate(x, y); g.scale(w / 100, w / 100); g.fillStyle = g.strokeStyle = c; g.beginPath(); g.moveTo(100, 0); for (const p of WING) if (p.length < 3) g.lineTo(p[0], p[1]); else g.bezierCurveTo(p[0], p[1], p[2], p[3], p[4], p[5]); g.fill(); word(g, 'HONDA', 14, 76, 11, 12, 2.8); g.restore();
+}
 /** The wing and the name under it as thin plates, x to the right and y up, `w` wide, in one plain red so that low sun does not bleach them. */
 export function wing(k: Kit, w: number, color = 0x860710) {
   const o: [number, number][] = [[100, 0]], q = w / 100, n = low(k) ? 3 : 7, X = (x: number) => (x - 50) * q, Y = (y: number) => (48 - y) * q; let [a, b] = o[0];
-  for (const c of [[70, 5, 34, 16, 9, 31], [1, 36, 1, 43, 9, 45], [23, 48], [28, 54, 27, 61, 20, 68], [53, 68], [53, 60, 58, 55, 67, 52], [58, 49], [69, 48, 77, 44, 82, 38], [71, 36], [81, 34, 88, 29, 92, 22], [82, 22], [91, 16, 98, 8, 100, 0]]) {
+  for (const c of WING) {
     const [x1, y1, x2, y2, x, y] = c; if (c.length < 3) o.push([a = x1, b = y1]); else { for (let i = 1; i <= n; i++) { const t = i / n, m = 1 - t; o.push([m ** 3 * a + 3 * m * m * t * x1 + 3 * m * t * t * x2 + t ** 3 * x, m ** 3 * b + 3 * m * m * t * y1 + 3 * m * t * t * y2 + t ** 3 * y]); } a = x; b = y; }
   }
   o.pop(); on(k, Z.plain, color, 1); k.poly(o.map(([x, y]): [number, number] => [X(x), Y(y)]), .0016, { b: .0004, back: false });

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Kit, type V3 } from '../world/kit.ts';
 import { lerp, mix3, Net } from './body.ts';
 import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
-import { add, badge, bolt, type Box, cross, curve, DARK, draw, label, lay, line, lip, low, MATT, PAINT, pair, panel, polar, poly, pw, rotor, SATIN, seen, side, sideStand, spoke, sub, surface, tyre, unit, word } from './parts.ts';
+import { add, badge, bolt, type Box, chain, cross, curve, DARK, draw, label, lay, line, lip, loft, low, MATT, PAINT, pair, panel, polar, poly, pw, rotor, SATIN, seen, side, sideStand, spoke, sprocket, sub, surface, tyre, unit, word } from './parts.ts';
 import type { Built, Seat } from './types.ts';
 
 const RF = 0.288, RR = 0.3, FZ = -0.645, RZ = 0.645, RAKE = (25.83 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, 0.9, -0.296];
@@ -127,22 +127,9 @@ function wheel(k: Kit, r: number, h: number, rear: boolean) {
     for (const s of [1, -1]) { const at = (q: number) => P(q, o - 36 + s * (Math.asin(.0165 / q) * 180) / Math.PI, 0); spoke(k, [at(.07), at(.135), at(f - .014)], [.0085, .0068, .0085], [w * .75, w * .55, w * .5]); }
   }
   rotor(k, h, 1, rear ? .1 : .1335);
-  if (rear) { // sprocket on the left
-    STEEL(k, .3, 0xc3c7cb); k.push(-.074, 0, 0, 0, 0, -Math.PI / 2); k.lathe([[.052, -.002], [.088, -.002], [.088, .002], [.052, .002], [.052, -.002]], fine ? 44 : 20); k.pop();
-    if (fine) for (let i = 0; i < 42; i++) { const a = (i / 42) * 360; k.beam(P(.086, a, -.074), P(.0935, a, -.074), .0065, .0035); }
-    for (let i = 0; i < 5; i++) k.beam(P(.03, i * 72, -.066), P(.06, i * 72, -.073), .018, .006); BLACK(k, .5).cyl([-.045, 0, 0], [-.07, 0, 0], .045, .04, fine ? 20 : 10);
-  }
+  if (rear) sprocket(k, .088, 42);
 }
 const FS: V3 = [-.074, .283, .095], RS: V3 = [-.074, RR, RZ];
-/** Chain round both sprockets, link by link; from far away a plain band. */
-function chain(k: Kit) {
-  const r0 = .03, r1 = .091, d = sub(RS, FS), L = Math.hypot(d[1], d[2]), base = Math.atan2(d[1], d[2]), off = Math.asin((r1 - r0) / L), run = L * Math.cos(off), a0 = base + Math.PI / 2 + off, A = [Math.PI + 2 * off, Math.PI - 2 * off], per = 2 * run + A[0] * r1 + A[1] * r0;
-  const at = (c: V3, r: number, a: number): V3 => [c[0], c[1] + Math.sin(a) * r, c[2] + Math.cos(a) * r], p = (q: number): V3 => {
-    let s = ((q % per) + per) % per; if (s < run) return mix3(at(FS, r0, a0), at(RS, r1, a0), s / run); s -= run; if (s < A[0] * r1) return at(RS, r1, a0 - s / r1); s -= A[0] * r1;
-    const e = a0 - A[0]; if (s < run) return mix3(at(RS, r1, e), at(FS, r0, e), s / run); s -= run; return at(FS, r0, e - s / r0);
-  };
-  const n = low(k) ? 14 : 96; on(k, Z.plain, 0x57554f, .45, .6); for (let i = 0; i < n; i++) k.beam(p((i / n) * per), p(((i + (low(k) ? 1 : .96)) / n) * per), i % 2 || low(k) ? .0085 : .006, i % 2 ? .009 : .013);
-}
 
 // --- colours and lettering -----------------------------------------------------------------------------------------------------------
 /** Each version has its own graphics: fairing and side panel (when they differ from the paint), the stripe with its number, and the words. */
@@ -244,9 +231,8 @@ function engine(k: Kit, fine: boolean) {
   // exhaust: header under the engine, then the long black silencer with its cut silver end
   on(k, Z.plain, 0x26262a, .5, .4); k.tube(curve([[.02, .42, -.2], [.03, .34, -.225], [.05, .22, -.2], [.075, .185, -.1], [.09, .178, .03], [.105, .18, .14]], k), .017, 10);
   /** Tube whose rings lean: [distance back, height, x, half width, half height, how far the top sits ahead of the middle]. */
-  const loft = (s: number[][], n: number, p: number) => k.sheet(n, (s.length - 1) * (fine ? 3 : 1), (u, v) => { const a = u * Math.PI * 2, t = v * (s.length - 1), i = Math.min(s.length - 2, Math.floor(t)), q = s[i].map((w, j) => lerp(w, s[i + 1][j], t - i)), y = pw(Math.sin(a), p); return [q[2] + pw(Math.cos(a), p) * q[3], q[1] + y * q[4], q[0] - y * q[5]]; });
-  BLACK(k, .48); bar(k, [[.11, .18, .105, .02, .018], [.18, .183, .12, .032, .027], [.27, .199, .137, .041, .04], [.37, .23, .152, .046, .056], [.41, .243, .156, .046, .062]], 16, .42, 2); SATIN(k); loft([[.375, .24, .157, .047, .062, -.01], [.392, .245, .158, .053, .071, -.005], [.48, .272, .163, .056, .078, .01], [.58, .305, .168, .058, .081, .024], [.66, .333, .17, .056, .077, .036], [.74, .364, .17, .049, .062, .042]], 20, .42); BLACK(k, .5); k.sheet(20, 1, (u, v) => { const a = u * Math.PI * 2, w = lerp(1, .5, v); return [.157 + pw(Math.cos(a), .42) * .047 * w, .24 + pw(Math.sin(a), .42) * .062 * w, .375 - v * .004]; }, { two: true });
-  on(k, Z.plain, 0xb4b8bc, .32, .6); loft([[.722, .357, .17, .049, .064, .044], [.722, .358, .17, .0545, .0705, .046], [.76, .37, .17, .052, .066, .03], [.796, .381, .17, .044, .053, .006], [.803, .383, .17, .036, .043, .002], [.79, .38, .17, .03, .036, 0]], 20, .36); DARK(k); k.sheet(16, 1, (u, v) => { const a = u * Math.PI * 2; return [.17 + Math.cos(a) * .032 * (1 - v), .38 + Math.sin(a) * .038 * (1 - v), .791]; }, { two: true }); on(k, Z.plain, 0x8b8f93, .4, .5).tube([[.17, .376, .78], [.17, .381, .8]], .019, 14);
+  BLACK(k, .48); bar(k, [[.11, .18, .105, .02, .018], [.18, .183, .12, .032, .027], [.27, .199, .137, .041, .04], [.37, .23, .152, .046, .056], [.41, .243, .156, .046, .062]], 16, .42, 2); SATIN(k); loft(k, [[.375, .24, .157, .047, .062, -.01], [.392, .245, .158, .053, .071, -.005], [.48, .272, .163, .056, .078, .01], [.58, .305, .168, .058, .081, .024], [.66, .333, .17, .056, .077, .036], [.74, .364, .17, .049, .062, .042]], 20, .42); BLACK(k, .5); k.sheet(20, 1, (u, v) => { const a = u * Math.PI * 2, w = lerp(1, .5, v); return [.157 + pw(Math.cos(a), .42) * .047 * w, .24 + pw(Math.sin(a), .42) * .062 * w, .375 - v * .004]; }, { two: true });
+  on(k, Z.plain, 0xb4b8bc, .32, .6); loft(k, [[.722, .357, .17, .049, .064, .044], [.722, .358, .17, .0545, .0705, .046], [.76, .37, .17, .052, .066, .03], [.796, .381, .17, .044, .053, .006], [.803, .383, .17, .036, .043, .002], [.79, .38, .17, .03, .036, 0]], 20, .36); DARK(k); k.sheet(16, 1, (u, v) => { const a = u * Math.PI * 2; return [.17 + Math.cos(a) * .032 * (1 - v), .38 + Math.sin(a) * .038 * (1 - v), .791]; }, { two: true }); on(k, Z.plain, 0x8b8f93, .4, .5).tube([[.17, .376, .78], [.17, .381, .8]], .019, 14);
   STEEL(k, .3); for (const [y, z] of [[.385, .68], [.335, .53], [.21, .22]]) bolt(k, [y > .3 ? .227 : .157, y, z], [1, 0, 0], .008, .005);
   // pegs and pedals
   pair(k, () => { BLACK(k, .5).beam([.07, .2, .13], [.13, .236, .125], .02, .016); RUBBER(k).box(.075, .018, .028, .175, .238, .125, { b: .006 }); STEEL(k, .35, 0xb4b8bc).box(.075, .007, .024, .175, .227, .125, { b: .002 }); }); BLACK(k, .5).tube([[-.13, .21, .13], [.13, .21, .13]], .011, 8);
@@ -266,7 +252,7 @@ function rear(k: Kit, fine: boolean) {
   // --- swing arm, chain and its guard
   const L = -.1; BLACK(k, .5); bar(k, [[.17, .3, L + .006, .014, .024], [.4, .3, L, .013, .026], [.6, .3, L, .013, .026], [.715, .299, L, .012, .022]], 12, .35); bar(k, [[.17, .3, .085, .014, .024], [.4, .3, .09, .013, .024], [.6, .3, .09, .013, .024], [.7, .3, .09, .012, .02]], 12, .35); k.box(.2, .07, .05, 0, .315, .3, { b: .012 }); k.cyl([-.12, .3, .185], [.12, .3, .185], .018, .018, 12);
   STEEL(k, .3); k.box(.004, .026, .05, L - .013, .3, .655, { b: .001 }); k.cyl([L - .012, RR, RZ], [L - .03, RR, RZ], .013, .012, 6); k.cyl([.1, RR, RZ], [.118, RR, RZ], .013, .012, 6); on(k, Z.plain, 0x6d7074, .6); for (let i = 0; i < (fine ? 4 : 0); i++) k.box(.0008, .0014, .042, L - .0133, .299 + i * .005, .24);
-  MATT(k); pod(k, [[.4, .345], [.425, .39], [.72, .387], [.722, .374], [.5, .362], [.63, .322], [.61, .312], [.44, .335]], -.066, -.084, .004); chain(k); STEEL(k, .35).cyl([-.066, FS[1], FS[2]], [-.08, FS[1], FS[2]], .028, .028, 16);
+  MATT(k); pod(k, [[.4, .345], [.425, .39], [.72, .387], [.722, .374], [.5, .362], [.63, .322], [.61, .312], [.44, .335]], -.066, -.084, .004); chain(k, FS, RS, .03, .091); STEEL(k, .35).cyl([-.066, FS[1], FS[2]], [-.08, FS[1], FS[2]], .028, .028, 16);
   // --- mudguard on the arm, rear brake
   MATT(k).sheet(8, fine ? 12 : 6, (u, v) => { const s = u * 2 - 1, d = lerp(-84, -28, v), p = polar(.316 - .022 * Math.abs(s) ** 3, d, s * lerp(.078, .07, v)); return [p[0], p[1] + RR, p[2] + RZ]; }, { two: true, thick: .004 });
   GOLD(k); bar(k, [[.535, .372, .062, .017, .02], [.565, .39, .062, .018, .024], [.6, .398, .062, .016, .018]], 10, .45); BLACK(k, .5).tube(curve([[.066, .385, .55], [.085, .4, .45], [.1, .45, .37], [.11, .52, .34]], k), .004, 6); on(k, Z.plain, 0xd9cfae, .3); k.cyl([.128, .475, .375], [.128, .505, .375], .019, .019, 14); BLACK(k, .5).cyl([.128, .505, .375], [.128, .52, .375], .021, .021, 14);

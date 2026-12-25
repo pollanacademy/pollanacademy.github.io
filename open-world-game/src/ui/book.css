@@ -10,9 +10,6 @@
 .book-gift { display: inline-flex; align-items: center; gap: .3em; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .book-gift .stamp { margin-left: .45em; }
 .book-got { display: inline-flex; align-items: center; gap: .3em; font-size: .92em; font-weight: 700; color: #125c2e; } .book-got:empty { display: none; } .book .buy.book-take { grid-column: auto; min-width: 6.2em; margin: 0; min-height: 44px; padding: 0 .9em; }
 
-/* news that came just before must not lie over the tabs; the note at the foot says what was collected */
-.book:not([hidden]) ~ .banner { display: none; }
-
 /* today */
 .book-body[data-page="today"] { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1em 1.4em; } .book-body .due { grid-column: 1 / -1; } .book-day, .book-side { display: grid; gap: .6em; align-content: start; }
 .book-job { display: flex; align-items: center; gap: .9em; padding: .7em .9em; border-radius: .45em; box-shadow: inset 0 0 0 1.5px #b9ab82; } .book-job .book-ico { width: 2.1em; height: 2.1em; color: var(--muted); } .book-what { flex: 1; min-width: 0; } .book-what p { font-size: .87em; color: var(--muted); line-height: 1.35; }
@@ -44,7 +41,7 @@
 @media (max-width: 860px) and (orientation: portrait) {
   .book.veil { padding: calc(8px + var(--st)) 0 0; place-items: end stretch; } .book .sheet { height: 100%; border-radius: 10px 10px 0 0; } .book .sheet h2 { font-size: 1.15em; } .book .sheet header { gap: .7em; padding-left: 1em; }
   .book-bar { padding: .7em .9em .3em; } .book .book-tabs span { padding: 0 .3em; } .sheet > .book-body { padding: .5em .9em 1em; } .book-body[data-page="today"] { grid-template-columns: minmax(0, 1fr); } .book .book-foot { padding: .55em 1em calc(.7em + var(--sb)); }
-  .book-road ol { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(6.8em, 1fr)); } .book-cards { grid-template-columns: repeat(auto-fill, minmax(8.8em, 1fr)); gap: .5em; } .book-dyes { grid-template-columns: minmax(0, 1fr); }
+  .book-road ol { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(6.8em, 1fr)); } .book-road li { padding-inline: .3em; } .book-road .book-gift { font-size: .9em; gap: .2em; } .book-road .book-gift .stamp { margin-left: .25em; } .book-cards { grid-template-columns: repeat(auto-fill, minmax(8.8em, 1fr)); gap: .5em; } .book-dyes { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-height: 480px) {
   .book.veil { padding-block: calc(6px + var(--st)) calc(6px + var(--sb)); } .book .sheet { height: 100%; width: min(56em, 100%); } .book-bar { padding: .4em .9em .2em; } .book .book-tabs span { min-height: 36px; } .sheet > .book-body { padding: .35em .9em .6em; gap: .6em; } .book .book-foot { padding: .35em 1em .45em; } .book-note { font-size: .86em; }

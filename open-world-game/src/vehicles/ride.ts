@@ -54,7 +54,8 @@ export class Ride {
   private exhibit(id: VehicleId) {
     const k = sizeOf(id), was = this.displays[k]; if (was?.id === id) return was;
     const m = this.build(id, ''), b = new THREE.Box3().setFromObject(m.root); this.stand(m, id, this.stands![k]); was?.model.dispose(); // the new one first, so that the shaders stay in use
-    const d = this.displays[k] = { id, model: m, yaw: m.root.rotation.y, reach: Math.max(-b.min.z, b.max.z), top: b.max.y }; this.trim(); return d;
+    const mid = (b.min.z + b.max.z) / 2; for (const o of m.root.children) o.position.z -= mid; // the middle of its length over the middle of the platform: a pickup has far more behind its origin than in front
+    const d = this.displays[k] = { id, model: m, yaw: m.root.rotation.y, reach: (b.max.z - b.min.z) / 2, top: b.max.y }; this.trim(); return d;
   }
   /** Put one on its platform, in a colour and turned by hand; it stays there until another is picked. Gives how far it reaches from the middle and how high. Null puts colours and turns back. */
   pose(v: { id: VehicleId; paint: string; turn: number } | null) {

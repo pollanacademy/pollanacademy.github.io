@@ -6,8 +6,8 @@ export interface Built {
   body: Kit; glass: Kit;
   /** Turns with the handlebar, or the steering wheel of a car. Axis points up the column. */
   steer?: { kit: Kit; at: V3; axis: V3 };
-  /** Doors hinge at their front edge. Right-hand and left-hand. */
-  doors?: { kit: Kit; glass: Kit; at: V3; sign: 1 | -1 }[];
+  /** Doors hinge at their front edge. Right-hand and left-hand. With `swing` a door first slides `out` sideways (metres), then turns by `turn` radians about `axis` (unit vector), instead of about the upright one. */
+  doors?: { kit: Kit; glass: Kit; at: V3; sign: 1 | -1; swing?: { axis: V3; turn: number; out: number } }[];
   /** Side stand of a bike, drawn let down and measured from its hinge `at`. Turned by `fold` radians about `axis` it lies folded up. */
   stand?: { kit: Kit; at: V3; axis: V3; fold: number };
   /** Front wheel, rear wheel, axle along X, outer face toward +X. */
@@ -18,4 +18,4 @@ export interface Built {
 /** Where a person sits, in vehicle space. Hands are given in the space of the steering part's parent (vehicle space, straight ahead) and turn with it. */
 export interface Seat { hip: V3; hands: [V3, V3]; feet: [V3, V3]; /** forward lean of the back, radians; negative leans back */ lean: number; /** where one stands before getting on */ door: V3; }
 export interface Build { make: (detail: number) => Built; wheels: V3[]; radius: [number, number]; /** turns of the bar per turn of the front wheels */ ratio: number; seat: Seat; /** what differs for somebody sitting behind the rider */ pillion?: Partial<Seat> }
-export type VehicleId = 'wavealpha110' | 'sirius' | 'janus' | 'vario160' | 'vision110' | 'exciter155' | 'sh160i' | 'airblade160' | 'vios' | 'huracan' | 'gt3' | 'ferrari488' | 'jesko';
+export type VehicleId = 'wavealpha110' | 'sirius' | 'janus' | 'vario160' | 'vision110' | 'exciter155' | 'sh160i' | 'airblade160' | 'winnerr' | 'grande' | 'vario125' | 'lead125' | 'vios' | 'ranger' | 'fortuner' | 'huracan' | 'gt3' | 'ferrari488' | 'jesko';

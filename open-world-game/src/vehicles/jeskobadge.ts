@@ -13,10 +13,9 @@ export function jeskoLettering(g: CanvasRenderingContext2D, size: number, pale =
   const word = (w: number, h: number, c: string) => { g.save(); g.fillStyle = c; g.transform(1, 0, -.10, 1, h * .08, 0); g.font = `900 ${h * .78}px "Arial Black", Impact, Arial, sans-serif`; g.save(); g.translate(w / 2, h * .70); g.scale((w * .94) / g.measureText('Koenigsegg').width, 1); g.fillText('Koenigsegg', 0, 0); g.restore(); g.fillRect(w * .03, h * .76, w * .60, h * .07); g.fillRect(w * .74, h * .90, w * .22, h * .05); g.restore(); };
   cell(CELLS.name, (w, h) => { if (!pale) { g.save(); g.translate(size * .0015, size * .002); name(w, h, 'rgba(8,8,10,.7)'); g.restore(); } name(w, h, pale ? '#3d4247' : '#eef1f3'); });
   cell(CELLS.word, (w, h) => word(w, h, '#e6e9eb'));
-  cell(CELLS.shield, (w, h) => {
-    g.scale(w / 100, h / 128); const p = new Path2D(SHIELD); g.fillStyle = '#d5d9dc'; g.fill(p); g.save(); g.translate(50, 62); g.scale(.90, .91); g.translate(-50, -62); g.fillStyle = '#e9a51e'; g.fill(p); g.clip(p);
-    g.fillStyle = '#c4201c'; for (let r = 0; r < 6; r++) for (let q = -2; q < 4; q++) { const x = q * 26 + (r % 2) * 13 + 11, y = r * 21 + 8; g.beginPath(); g.moveTo(x, y - 20); g.lineTo(x + 12, y); g.lineTo(x, y + 20); g.lineTo(x - 12, y); g.fill(); } g.restore();
-    g.strokeStyle = '#34383c'; g.lineWidth = 1.6; g.stroke(p);
+  cell(CELLS.shield, (w, h) => { // plain metal with the lozenges engraved
+    g.scale(w / 100, h / 128); const p = new Path2D(SHIELD), q = g.createLinearGradient(0, 0, 100, 128); q.addColorStop(0, '#fbfcfd'); q.addColorStop(.5, '#b7bdc2'); q.addColorStop(1, '#eceff1'); g.fillStyle = q; g.fill(p); g.save(); g.clip(p);
+    g.strokeStyle = '#4b5055'; g.lineWidth = 3; g.beginPath(); for (let i = -3; i < 8; i++) { g.moveTo(i * 26 - 13, 0); g.lineTo(i * 26 + 67, 128); g.moveTo(i * 26 + 13, 0); g.lineTo(i * 26 - 67, 128); } g.stroke(); g.restore(); g.strokeStyle = '#1f2225'; g.lineWidth = 7; g.stroke(p); g.strokeStyle = '#e4e8ea'; g.lineWidth = 3; g.stroke(p);
   });
   cell(CELLS.plate, (w, h) => { g.fillStyle = '#17181a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#202225'; g.lineWidth = h * .025; for (let i = -8; i < 40; i++) { g.beginPath(); g.moveTo(i * h * .1, h); g.lineTo(i * h * .1 + h, 0); g.stroke(); } g.save(); g.translate(w * .13, h * .24); word(w * .74, h * .62, '#eceef0'); g.restore(); });
   cell(CELLS.screen, (w, h) => { // tall middle screen: the name, three dials, a plan of the car, buttons

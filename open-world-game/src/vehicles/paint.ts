@@ -41,7 +41,7 @@ export function vehicleMaterial(rich: boolean): VehicleMaterial {
     swap('#include <roughnessmap_fragment>', 'float roughnessFactor = lining ? .95 : clamp(vSurf.y*2., .04, 1.);');
     swap('#include <metalnessmap_fragment>', 'float metalnessFactor = lining ? 0. : vSurf.x;');
     if (rich) {
-      swap('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= (vZone == 0 && !lining || vZone == 1) ? 1. : 0.; material.clearcoatF0 = vec3(.06);');
+      swap('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= (vZone == 0 && !lining || vZone == 1) ? 1. - .8*smoothstep(.6, .66, roughnessFactor) : 0.; material.clearcoatF0 = vec3(.06);');
       // the lacquer mirrors a clear horizon: bright sky, a dark line of town, then the road
       swap('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
       { vec3 r = inverseTransformDirection(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix); float up = r.y + .012*sin(atan(r.z, r.x)*9.) + .008*sin(atan(r.z, r.x)*23.);

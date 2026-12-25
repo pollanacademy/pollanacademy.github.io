@@ -2,65 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
-  <title>Bến Nắng | Pollan Academy</title>
-  <meta name="description" content="Trò chơi 3D thế giới mở của Pollan Academy: dạo quanh thị trấn biển Bến Nắng, giao hàng, câu cá và tìm sao biển vàng.">
-  <meta name="theme-color" content="#0c2620">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Bến Nắng | Pollan Academy">
-  <meta property="og:description" content="Trò chơi 3D thế giới mở: dạo quanh thị trấn biển, giao hàng, câu cá và tìm sao biển vàng.">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="icon" href="./assets/game-ben-nang-vuIW3DRc.svg" type="image/svg+xml">
-  <style>html,body{color:#f3ebd8;background:#0c2620;height:100%;margin:0;overflow:hidden}#view{touch-action:none;outline:0;width:100%;height:100%;display:block;position:fixed;inset:0}</style>
-  <script type="module" crossorigin src="./assets/index-DyctyGzM.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-uZouay_-.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pollan World | Pollan Academy</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="/pollan-world/">
+  <!-- The game used to live here under its old name. Old links and bookmarks still work. -->
+  <script>location.replace('/pollan-world/' + location.search + location.hash);</script>
+  <noscript><meta http-equiv="refresh" content="0; url=/pollan-world/"></noscript>
+  <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c2620;color:#f3ebd8;font:500 18px/1.6 sans-serif;text-align:center}a{color:#f2b950}</style>
 </head>
-<body>
-  <canvas id="view"></canvas>
-  <div id="touch" hidden></div>
-  <div id="ui"></div>
-  <!-- The opening picture. It is plain page content, so it is on screen before the game's code has even started. src/ui/loading/ -->
-  <div id="load">
-    <div class="ld-scene" aria-hidden="true">
-      <div class="ld-cam">
-        <div class="ld-sky"><img src="./assets/sky-DiJC-9Xb.webp" alt="" decoding="async"></div>
-        <div class="ld-town"><img src="./assets/town-CZHuPlR4.webp" alt="" decoding="async" fetchpriority="high"><div class="ld-glints"><b style="left:25.0%;top:60.6%;--s:0.62;--d:-4.0s"></b><b style="left:24.2%;top:60.9%;--s:0.66;--d:-1.0s"></b><b style="left:10.0%;top:61.0%;--s:0.66;--d:-3.1s"></b><b style="left:22.2%;top:61.4%;--s:0.71;--d:-4.3s"></b><b style="left:26.5%;top:61.6%;--s:0.73;--d:-0.4s"></b><b style="left:18.6%;top:61.9%;--s:0.77;--d:-3.4s"></b><b style="left:15.7%;top:62.0%;--s:0.78;--d:-0.9s"></b><b style="left:14.7%;top:62.1%;--s:0.79;--d:-0.4s"></b><b style="left:28.1%;top:62.5%;--s:0.83;--d:-4.3s"></b><b style="left:16.9%;top:63.6%;--s:0.95;--d:-1.5s"></b><b style="left:27.4%;top:63.6%;--s:0.96;--d:-2.9s"></b><b style="left:26.6%;top:64.8%;--s:1.09;--d:-4.2s"></b><b style="left:15.7%;top:66.9%;--s:1.32;--d:-2.1s"></b><b style="left:18.4%;top:67.2%;--s:1.36;--d:-2.2s"></b><b style="left:5.7%;top:68.3%;--s:1.47;--d:-1.5s"></b><b style="left:24.6%;top:68.3%;--s:1.48;--d:-0.2s"></b></div></div>
-      </div>
-      <div class="ld-frond"><img src="./assets/frond-BiPNAokq.webp" alt="" decoding="async"></div>
-      <div class="ld-leaves"><i style="--x:18vw;--y:-4vh;--t:17s;--d:-3s;--z:1"></i><i style="--x:46vw;--y:-6vh;--t:21s;--d:-12s;--z:0.8"></i><i style="--x:66vw;--y:2vh;--t:15s;--d:-7s;--z:1.3"></i><i style="--x:80vw;--y:-4vh;--t:19s;--d:-15s;--z:0.9"></i><i style="--x:92vw;--y:10vh;--t:23s;--d:-5s;--z:1.1"></i><i style="--x:34vw;--y:4vh;--t:25s;--d:-20s;--z:0.7"></i><i style="--x:100vw;--y:22vh;--t:18s;--d:-11s;--z:1.5"></i></div>
-      <div class="ld-shade"></div>
-    </div>
-    <div class="ld-mark"><span class="ld-name">Bến Nắng</span><svg viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M6 37.1L16 39.4L26 40.9L35 41.5L45 40.9L55 39.3L65 36.8L75 33.6L84 30.1L94 26.4L104 22.9L114 19.9L124 17.7L133 16.5L143 16.2L153 17.0L163 18.7L173 21.1L182 24.1L192 27.3L202 30.3L212 33.0L222 35.1L231 36.3L241 36.6L251 35.9L261 34.4L271 32.0L280 29.2L290 26.1L300 23.0L310 20.4L320 18.3L329 17.1L339 16.8L349 17.5L359 19.2L369 21.6L378 24.5L388 27.7L398 30.9L408 33.7L418 35.8L427 37.1L437 37.4L447 36.8L457 35.2L467 33.0L476 30.2L486 27.3L496 24.6L506 22.3L516 20.8L525 20.3L535 20.8L545 22.0L555 24.0L565 26.7L574 29.6L584 32.6L594 35.3L594 37.3L584 34.6L574 31.6L565 28.5L555 25.8L545 23.6L535 22.2L525 22.0L516 22.9L506 24.7L496 27.3L486 30.5L476 34.0L467 37.5L457 40.6L447 43.1L437 44.8L427 45.5L418 45.1L408 43.7L398 41.5L388 38.6L378 35.4L369 32.1L359 29.2L349 26.9L339 25.4L329 25.0L320 25.7L310 27.4L300 30.0L290 33.2L280 36.8L271 40.3L261 43.5L251 46.1L241 47.6L231 48.1L222 47.4L212 45.6L202 42.9L192 39.5L182 35.6L173 31.8L163 28.3L153 25.5L143 23.7L133 23.0L124 23.5L114 25.1L104 27.7L94 31.0L84 34.6L75 38.3L65 41.5L55 44.1L45 45.5L35 45.8L26 44.8L16 42.6L6 39.2Z"/></svg></div>
-    <p class="ld-tag"><span lang="vi">Thị trấn nhỏ bên biển</span><span lang="en">A small town by the sea</span></p>
-    <div class="ld-foot">
-      <div class="ld-row">
-        <ul class="ld-tips" aria-hidden="true">
-          <li style="--i:0"><span lang="vi">Nhận gói hàng ở quầy Bưu Cục Nắng. Giao càng nhanh, tiền thưởng càng cao.</span><span lang="en">Pick up a parcel at the plaza desk. The faster you deliver it, the bigger the tip.</span></li>
-          <li style="--i:1"><span lang="vi">Phao đỏ chìm xuống là cá đã cắn câu. Kéo lên ngay nhé!</span><span lang="en">When the red float dips, a fish is biting. Pull right away!</span></li>
-          <li style="--i:2"><span lang="vi">Hai mươi con sao biển vàng nằm khắp thị trấn. Tìm đủ sẽ có thưởng lớn.</span><span lang="en">Twenty golden starfish lie around town. Find them all for a big reward.</span></li>
-          <li style="--i:3"><span lang="vi" class="k">Giữ Shift để đi nhanh hơn.</span><span lang="en" class="k">Hold Shift to move faster.</span><span lang="vi" class="t">Đẩy cần điều khiển lên xa hơn để đi nhanh.</span><span lang="en" class="t">Push the stick further up to move faster.</span></li>
-          <li style="--i:4"><span lang="vi" class="k">Nhấn Esc để tạm dừng và đi nhanh tới bãi biển hay cầu tàu.</span><span lang="en" class="k">Press Esc to pause and travel straight to the beach or the pier.</span><span lang="vi" class="t">Chạm nút tạm dừng để đi nhanh tới bãi biển hay cầu tàu.</span><span lang="en" class="t">Tap the pause button to travel straight to the beach or the pier.</span></li>
-          <li style="--i:5"><span lang="vi">Dưới vịnh có mười thứ để câu, kể cả một chiếc dép cũ.</span><span lang="en">There are ten things to catch in the bay, including an old sandal.</span></li>
-          <li style="--i:6"><span lang="vi">Trò chơi tự lưu, bạn thoát lúc nào cũng được.</span><span lang="en">The game saves by itself, so you can leave whenever you like.</span></li>
-        </ul>
-        <p class="ld-now"><span class="ld-step"></span><strong class="ld-n">0%</strong></p>
-      </div>
-      <div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
-    </div>
-  </div>
-  <script>
-    // language, first tip, and a fade in once the picture and the lettering are ready to be seen together
-    (function (d) {
-      var q = new URLSearchParams(location.search).get('lang'), l = d.getElementById('load'), s = null;
-      try { s = localStorage.getItem('pollan-lang'); } catch (e) {}
-      d.documentElement.lang = (q === 'en' || q === 'vi' ? q : s) === 'en' ? 'en' : 'vi';
-      l.style.setProperty('--first', Math.floor(Math.random() * 7));
-      var show = function () { l.classList.add('on'); }, all = [].map.call(l.querySelectorAll('img'), function (i) { return i.decode ? i.decode().catch(function () {}) : 0; });
-      if (d.fonts) all.push(d.fonts.load("800 80px 'Bricolage Grotesque'", 'Bến Nắng'));
-      Promise.all(all).then(show, show); setTimeout(show, 4000);
-    })(document);
-  </script>
-  <noscript><p style="position:fixed;inset:0;z-index:99;margin:0;padding:2rem;background:#0c2620;font-family:sans-serif">Trò chơi cần bật JavaScript. / This game needs JavaScript turned on.</p></noscript>
-</body>
+<body><p>Trò chơi đã đổi tên và địa chỉ. / This game has a new name and address.<br><a href="/pollan-world/">Pollan World</a></p></body>
 </html>

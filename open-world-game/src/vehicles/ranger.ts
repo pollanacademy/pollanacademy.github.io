@@ -2,7 +2,7 @@
 import { Kit, type V3 } from '../world/kit.ts';
 import { lerp } from './body.ts';
 import { mirror, steering, unit } from './carparts.ts';
-import { alloy, badge, bench, chair, comb, console, dash, flat, handle, lining, liners, pol, shell, strokes, sweep, tyre, wipers } from './everyday.ts';
+import { alloy, badge, bench, chair, comb, console, dash, drawn, flat, handle, lining, liners, pol, shell, strokes, sweep, tyre, wipers } from './everyday.ts';
 import { BLACK, GLOSS, on, STEEL, Z } from './paint.ts';
 import { CELLS, rangerLettering } from './rangerbadge.ts';
 import { ARCH, carve, FOG, FZ, gaps, GRILLE, INTAKE, R, rangerSkin, RZ } from './rangerbody.ts';
@@ -25,7 +25,7 @@ function cabin(k: Kit, s: Skin, roof: (x: number, z: number) => number) {
   if (!low) STEEL(k, .4, 0x7d8084).box(.05, .08, .012, -.28, .66, -.86, { r: [-.5, 0, 0], b: .003 }).box(.09, .055, .012, -.42, .68, -.84, { r: [-.5, 0, 0], b: .003 });
   BLACK(k, .5).cyl([X, 1.07, -.47], [X, 1.12, -.70], .04, .058, 12);
   for (const x of [X, -X]) chair(k, [x, RANGER.seat[1], RANGER.seat[2] - .02], 0x1d1e21, ORANGE); bench(k, .84, .655, .70, 0x1d1e21, .98);
-  lining(k, s, [.16, .97], [.60, 1.30], ['side', 'cup2', 'gap', 'hole', 'lip']); BLACK(k, .85); for (const m of [-1, 1]) k.beam([m * .80, .54, .13], [m * .765, 1.32, .13], .10, .06, { b: .005 }).beam([m * .765, 1.32, .13], [m * .645, 1.74, .13], .09, .05, { b: .005 });
+  lining(k, s, [.16, .97], [.60, 1.30], ['side', 'cup2', 'gap', 'hole', 'lip']); BLACK(k, .85); for (const m of [-1, 1]) k.beam([m * .80, .54, .13], [m * .765, 1.32, .13], .10, .06, { b: .005 }).beam([m * .745, 1.31, .115], [m * .610, 1.70, .125], .04, .08, { b: .005 });
   on(k, Z.plain, 0x1a1b1e, .95).sheet(4, 2, (u, v) => [lerp(-.76, .76, u), lerp(.50, 1.40, v), 1.055], { flip: true }); on(k, Z.tail, 0xb01217, .3).box(.17, .018, .02, 0, 1.79, 1.075, { b: .003 });
 }
 /** Six arms that fork toward the rim, all black, with an orange clip on every other one. */
@@ -43,15 +43,16 @@ export function ranger(detail: number): Built {
   const paint = (o: Kit) => on(o, Z.paint, 0xffffff, .42, .55), bevel = low ? 0 : .0025, back = (d: number) => (p: V3): V3 => [p[0], p[1], p[2] + d], inn = (d: number) => (p: V3): V3 => [p[0] - d, p[1], p[2]], into = (d: number) => (p: V3): V3 => [p[0] - d * .45, p[1], p[2] + d * .85];
   const top = (x: number, z: number) => q.find('top', z, Math.abs(x))?.p[1] ?? 1.3, front = (x: number, y: number, of?: string[]) => q.find('front', Math.abs(x), y, of, [-3, -2])?.p[2] ?? -2.4;
   // --- painted skin, grey lips round the wheels
-  paint(k); s.put(k, ['top', 'band', 'nose', 'side', 'back', 'bed', 'gate', 'rail', 'fuel']).put(k, 'cup2', { to: inn(.012) }).wall(k, 'cup2', inn(.012), { bevel }); on(k, Z.plain, 0x202225, .68); s.put(k, 'lip', { to: sink(low ? 0 : -.007) }); if (!low) s.wall(k, 'lip', sink(-.007), { out: true, bevel: 0 }); s.wall(k, 'hole', inn(low ? .03 : .05), { bevel: low ? 0 : .006 });
+  paint(k); s.put(k, ['top', 'band', 'nose', 'side', 'back', 'bed', 'gate', 'rail', 'fuel', 'cup2']); on(k, Z.plain, 0x202225, .68); s.put(k, 'lip', { to: sink(low ? 0 : -.007) }); if (!low) s.wall(k, 'lip', sink(-.007), { out: true, bevel: 0 }); s.wall(k, 'hole', inn(low ? .03 : .05), { bevel: low ? 0 : .006 });
   BLACK(k, .85); s.put(k, 'gap', { to: sink(.0012) }).wall(k, 'door', inn(.09), { bevel: 0 }); BLACK(k, .6); s.put(k, 'cowl', { to: sink(low ? 0 : .014) }); if (!low) s.wall(k, 'cowl', sink(.014), { bevel }); GLOSS(k); s.put(k, ['dlo', 'frit', 'rearfrit']);
   paint(k); for (const m of [1, -1] as const) handle(k, s, m, .655, .915, 1.212, .006, ['side', 'cup2'], 1.35); wipers(k, top, [[[-.56, -1.17], [-.64, -1.12], [.02, -1.175]], [[.08, -1.235], [.06, -1.19], [.58, -1.115]]]);
   BLACK(k, .55); s.put(k, 'vent', { to: inn(low ? 0 : .012) }); if (!low) s.wall(k, 'vent', inn(.012), { bevel }); if (!low) for (const m of [-1, 1]) for (let i = 0; i < 5; i++) k.beam([m * .912, .985 + i * .032, -1.118 + i * -.002], [m * .910, .985 + i * .032, -1.055 + i * .004], .010, .006, { b: 0 });
   // --- nose: black shield with a honeycomb, a thick bar that grips the lamps, legs down both sides
   GLOSS(k); s.put(k, 'mask').put(k, 'leg', { to: back(low ? 0 : -.014) }); if (!low) s.wall(k, 'leg', back(-.014), { out: true, bevel: 0 }); BLACK(k, .9); s.put(k, ['grille', 'intake', 'slot'], { to: back(.075) }).wall(k, 'grille', back(.075), { bevel }).wall(k, 'intake', back(.075), { bevel }).wall(k, 'slot', back(.03), { bevel: 0 });
   if (!low) { on(k, Z.plain, 0x131416, .25); comb(k, GRILLE, (x, y) => front(x, y, ['grille', 'mask']) + .014, .165, .092, .017, .035); BLACK(k, .45); for (const y of [.590, .632]) sweep(k, [[0, -2.436], [.27, -2.428], [.42, -2.415], [.50, -2.400]], 4, () => [[.03, y - .007], [0, y - .007], [0, y + .007], [.03, y + .007]]); }
-  GLOSS(k); sweep(k, [[0, -2.514], [.22, -2.510], [.42, -2.498], [.56, -2.462], [.66, -2.412], [.715, -2.374], [.735, -2.345], [.738, -2.30]], low ? 7 : 14, t => { const c = Math.max(0, t - .86) / .14 * .022; return [[.09, .930 + c], [.012, .932 + c], [0, .944 + c], [0, .972], [.013, .982], [.013, 1.014], [0, 1.024], [0, 1.050 - c], [.012, 1.062 - c], [.09, 1.066 - c]]; });
-  on(k, Z.plain, 0xd4601c, .3); sweep(k, [[.545, -2.468], [.60, -2.443], [.668, -2.406]], 3, () => [[.006, .992], [.002, .994], [.002, 1.002], [.006, 1.004]]);
+  GLOSS(k); sweep(k, [[0, -2.486], [.22, -2.482], [.42, -2.470], [.56, -2.440], [.66, -2.394], [.712, -2.360], [.732, -2.335], [.735, -2.29]], low ? 7 : 14, t => { const c = Math.max(0, t - .86) / .14 * .012; return [[.07, .946 + c], [.010, .948 + c], [0, .956 + c], [0, .977], [.012, .985], [.012, 1.009], [0, 1.017], [0, 1.040 - c], [.010, 1.048 - c], [.07, 1.050 - c]]; });
+  k.push(0, .998, -2.488, 0, Math.PI / 2); k.sheet(low ? 10 : 24, 1, (u, v) => { const a = u * Math.PI * 2; return [Math.cos(a) * .117, lerp(0, -.0145, v), Math.sin(a) * .046]; }, { two: true }); k.pop();
+  on(k, Z.plain, 0xd4601c, .3); sweep(k, [[.545, -2.446], [.60, -2.422], [.668, -2.388]], 3, () => [[.006, .991], [.002, .993], [.002, 1.001], [.006, 1.003]]);
   // lamps: a bright hook round two square lenses
   on(k, Z.plain, 0x33373c, .18, .4); s.put(k, 'lamp', { to: into(.034) }).wall(k, 'lamp', into(.034), { bevel }); on(k, Z.head, 0xf4f7ff, .12); s.put(k, 'drl', { to: into(.006) }); BLACK(k, .3); if (!low) s.wall(k, 'drl', into(.030), { bevel: 0, out: true });
   for (const y of [1.028, .925]) { const f = s.find('front', .772, y, ['lamp'], [-2.6, -2.1]); if (f) for (const m of [-1, 1]) { const c = into(.022)(f.p); k.push(m * c[0], c[1], c[2], m * -.42); STEEL(k, .15, 0xb9bec3).box(.076, .064, .03, 0, 0, 0, { b: .010 }); on(k, Z.head, 0xe6edf5, .06).box(.052, .042, .012, 0, 0, -.014, { b: .008 }); k.pop(); } }
@@ -61,8 +62,8 @@ export function ranger(detail: number): Built {
   // --- tail
   on(k, Z.plain, 0x86121a, .12); s.put(k, 'tl', { to: sink(low ? 0 : -.006) }); if (!low) s.wall(k, 'tl', sink(-.006), { out: true, bevel: 0 }); on(k, Z.tail, 0xd0141e, .16); s.put(k, 'glow', { to: sink(-.007) }); on(k, Z.reverse, 0xd6d9db, .16); s.put(k, 'clear', { to: sink(-.0065) });
   BLACK(k, .5); s.put(k, 'pull', { to: back(-.028) }).wall(k, 'pull', back(-.028), { bevel }); k.box(.20, .030, .02, 0, 1.338, 2.798, { b: .005 });
-  on(k, Z.plain, 0x1b1d20, .62); sweep(k, [[.33, 2.846], [.56, 2.846], [.74, 2.832], [.835, 2.796], [.885, 2.728], [.905, 2.62], [.918, 2.42], [.928, 2.20]], low ? 9 : 18, t => { const d = t > .62 ? .575 : .565 + .03 * t, h = Math.min(.812, .800 + .02 * t); return [[.10, d], [.018, d + .004], [0, d + .03], [.006, d + .105], [0, d + .115], [0, h - .028], [.010, h - .006], [.12, h]]; });
-  BLACK(k, .6).box(1.56, .24, .05, 0, .73, 2.725, { b: 0 }).box(.68, .19, .05, 0, .70, 2.782, { b: .008 }).box(.68, .03, .09, 0, .60, 2.80, { b: .008 }); on(k, Z.plain, 0xf1f0ea, .45).box(.33, .150, .008, 0, .712, 2.812, { b: .002 }); on(k, Z.plain, 0xa81119, .18); for (const m of [-1, 1]) k.box(.10, .028, .01, m * .60, .625, 2.846, { b: .003 });
+  on(k, Z.plain, 0x1b1d20, .62); sweep(k, [[.33, 2.846], [.56, 2.846], [.74, 2.832], [.835, 2.796], [.885, 2.728], [.905, 2.62], [.922, 2.42], [.934, 2.15]], low ? 9 : 18, t => { const d = t > .62 ? .575 : .565 + .03 * t, h = Math.min(.812, .800 + .02 * t); return [[.10, d], [.018, d + .004], [0, d + .03], [.006, d + .105], [0, d + .115], [0, h - .028], [.010, h - .006], [.12, h]]; });
+  BLACK(k, .6).box(1.56, .24, .05, 0, .73, 2.725, { b: 0 }).box(1.74, .22, .03, 0, .73, 2.17, { b: 0 }).box(1.5, .13, .03, 0, .47, 1.25, { b: 0 }).box(.68, .19, .05, 0, .70, 2.782, { b: .008 }).box(.68, .03, .09, 0, .60, 2.80, { b: .008 }); on(k, Z.plain, 0xf1f0ea, .45).box(.33, .150, .008, 0, .712, 2.812, { b: .002 }); on(k, Z.plain, 0xa81119, .18); for (const m of [-1, 1]) k.box(.10, .028, .01, m * .60, .625, 2.846, { b: .003 });
   // --- bed: roll cover, rails, sail bar
   BLACK(k, .75).box(1.55, .02, 1.58, 0, 1.362, 1.905, { b: 0 }); if (!low) for (let i = 0; i < 15; i++) k.box(1.46, .008, .062, 0, 1.374, 1.335 + i * .092, { b: 0 });
   const sail = (v: number): [number, number, number] => { const y = lerp(1.384, 1.822, v); return [lerp(.800, .615, v), y, v < .16 ? lerp(1.455, 1.405, v / .16) : lerp(1.405, 1.262, (v - .16) / .84)]; };
@@ -75,13 +76,13 @@ export function ranger(detail: number): Built {
   k.beam([-.60, 1.795, 1.185], [.60, 1.795, 1.185], .13, .055, { b: .014 }); BLACK(k, .4); if (!low) k.tube([[0, 1.858, .90], [0, 1.885, .93], [0, 2.02, 1.02]], .003, 4); k.lathe([[.026, 0], [.018, .012], [.006, .022], [.001, .023]], 10, 0, 1.856, .90);
   // --- side steps, frame, axle
   BLACK(k, .8); for (const m of [-1, 1]) { k.box(.135, .042, 1.96, m * .868, .392, -.03, { b: .012 }).box(.30, .03, .05, m * .72, .40, -.70, { b: 0 }).box(.30, .03, .05, m * .72, .40, .65, { b: 0 }).box(.10, .13, 4.55, m * .44, .47, .22, { b: 0 }).box(.24, .20, .02, m * .82, .36, -1.095, { b: 0 }).box(.24, .24, .02, m * .82, .42, 2.165, { b: 0 }); if (!low) { on(k, Z.plain, 0x2a2c2f, .9).box(.10, .006, 1.80, m * .872, .4145, -.03, { b: 0 }); BLACK(k, .8).box(.07, .035, 1.25, m * .58, .36, 1.62, { b: 0 }); } }
-  k.cyl([-.72, R, RZ], [.72, R, RZ], .045, .045, low ? 6 : 12).lathe([[.001, -.12], [.10, -.08], [.13, 0], [.10, .08], [.001, .12]], low ? 8 : 16, 0, R, RZ); STEEL(k, .4, 0x7d8185).cyl([.36, .40, .6], [.36, .40, 2.66], .036, .036, low ? 6 : 12, false);
+  k.cyl([-.72, R, RZ], [.72, R, RZ], .045, .045, low ? 6 : 12).lathe([[.001, -.12], [.10, -.08], [.13, 0], [.10, .08], [.001, .12]], low ? 8 : 16, 0, R, RZ); STEEL(k, .4, 0x7d8185).cyl([.36, .40, .6], [.36, .40, 2.56], .036, .036, low ? 6 : 12, false);
   BLACK(k, .95).box(1.62, .03, 2.12, 0, .455, -.02, { b: 0 }).box(1.56, .03, 1.62, 0, .83, 1.93, { b: 0 }).box(1.10, .03, 1.2, 0, .60, -1.75, { b: 0 }); liners(k, ARCH.map(([z, y, r]) => [z, y, r] as [number, number, number]), .90, .58, .40); k.sheet(2, 2, (u, v) => [lerp(-.86, .86, u), lerp(.46, 1.34, v), 1.12], { flip: true });
   on(glass, Z.plain); s.put(glass, ['screen', 'quarter', 'rear']); cabin(k, s, (x, z) => q.find('top', z, x, ['top', 'band', 'frit', 'screen', 'dlo'])?.p[1] ?? 1.8); BLACK(k, .5).box(.18, .05, .10, 0, 1.675, -.60, { b: .012, r: [.45, 0, 0] });
   if (!low) for (const [i, [x, y, z]] of RANGER.wheels.entries()) if (i < 2) brake(k, x - Math.sign(x) * .02, y, z, .160, x > 0 ? 1 : -1, 1.9, 0x54575b); else STEEL(k, .35, 0x8d9195).cyl([x - Math.sign(x) * .03, y, z], [x - Math.sign(x) * .05, y, z], .150, .150, 26);
   const doors = ([1, -1] as const).map(sign => {
     const d = K(), g = K(), at: V3 = [sign * .885, .95, -.955], side = sign > 0 ? 'r' as const : 'l' as const; for (const o of [d, g]) o.push(-at[0], -at[1], -at[2]); d.aoFn = (_x, y) => ao(0, y + at[1]);
-    paint(d); s.put(d, 'door', { side }).put(d, 'cup', { side, to: inn(.012) }).wall(d, 'cup', inn(.012), { side, bevel }); GLOSS(d); s.put(d, 'frame', { side }); on(g, Z.plain); s.put(g, 'doorglass', { side });
+    paint(d); s.put(d, ['door', 'cup'], { side }); GLOSS(d); s.put(d, 'frame', { side }); on(g, Z.plain); s.put(g, 'doorglass', { side });
     on(d, Z.plain, 0x1a1b1e, .85); if (low) d.sheet(7, 5, (u, v) => { const z = lerp(-.90, .07, u), y = lerp(.57, 1.28, v), o = q.find('side', z, y, ['door', 'side', 'gap', 'cup']); return [sign * ((o?.p[0] ?? .88) - .06), y, z]; }, { two: true }); else { s.put(d, ['door', 'cup'], { side, flip: true, to: inn(.065) }); s.wall(d, 'door', inn(.065), { side, bevel: 0, out: true }).put(d, 'frame', { side, flip: true, to: inn(.020) }).wall(d, 'doorglass', inn(.020), { side, bevel: 0 }); }
     BLACK(d, .6).box(.06, .05, .52, sign * .80, .99, -.36, { b: .014 }); STEEL(d, .35, 0xa4a7ab).box(.012, .02, .10, sign * .818, 1.14, -.60, { b: .004 }); paint(d); handle(d, s, sign, -.235, .025, 1.178, .006, ['door', 'cup'], 1.35);
     if (!low) { on(d, Z.plain, 0x1b1d20, .4); const w = .028, l = WILD.map((p, i) => p.map(([x, y]): P2 => [(WHICH[i] * 1.36 + x) * w, y * .026])); strokes(d, l, .0052, (x, y) => { const f = q.find('side', sign > 0 ? -.46 - x : -.76 + x, .665 + y, ['door']); return f && [sign * (f.p[0] + .0012), f.p[1], f.p[2]]; }, [sign, 0, 0]); }
@@ -90,8 +91,9 @@ export function ranger(detail: number): Built {
   });
   const st = K(); steering(st, 1, .186); STEEL(st, .35, 0x9a9da1).box(.03, .006, .07, 0, .004, .12, { b: .001 }); const w = K(); rim(w);
   // --- badges
-  const B = K(), T: P2 = [2.6, 3], gate = ['gate', 'gap', 'pull', 'rail'];
-  flat(B, CELLS.oval, -1, 0, .998, -2.5185, .235, .094); badge(B, s, CELLS.oval, 'front', 1, 0, 1.165, .250, .100, .003, gate, T); badge(B, s, CELLS.ranger, 'front', 1, 0, .942, 1.16, .066, .0015, gate, T); badge(B, s, CELLS.wild, 'front', 1, .50, 1.248, .30, .028, .002, gate, T);
+  const B = K(); if (low) drawn(B, CELLS.comb, GRILLE, (x, y) => front(x, y, ['grille', 'mask']) + .001);
+  const T: P2 = [2.6, 3], gate = ['gate', 'gap', 'pull', 'rail'];
+  flat(B, CELLS.oval, -1, 0, .998, -2.5035, .235, .094); badge(B, s, CELLS.oval, 'front', 1, 0, 1.165, .250, .100, .003, gate, T); badge(B, s, CELLS.ranger, 'front', 1, 0, .942, 1.16, .066, .0015, gate, T); badge(B, s, CELLS.wild, 'front', 1, .50, 1.248, .30, .028, .002, gate, T);
   flat(B, CELLS.long, -1, 0, .757, -2.5025, .465, .106); flat(B, CELLS.short, 1, 0, .712, 2.818, .325, .145); flat(B, CELLS.screen, 1, -.40, 1.20, -.6575, .30, .11, .14); flat(B, CELLS.touch, 1, 0, 1.10, -.6365, .205, .268, .14);
   return { body, glass, doors, decals: [{ kit: B, draw: rangerLettering }], steer: { kit: st, at: [-.40, 1.085, -.435], axis: unit([0, .42, .91]) }, wheel: [w, w] };
 }

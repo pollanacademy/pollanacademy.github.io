@@ -29,7 +29,7 @@ const EMOTES: Emote[] = ['wave', 'bow', 'cheer', 'dance', 'think', 'phone'];
 /** A panel at the side with something live beside it. */
 const isLot = (s: UiScreen): s is 'dealer' | 'garage' | 'closet' | 'decor' => s === 'dealer' || s === 'garage' || s === 'closet' || s === 'decor';
 type HintId = 'move' | 'look' | 'cut' | 'sprint' | 'jump' | 'view' | 'stop' | 'emote' | 'closet' | 'book';
-interface Banner { kind: 'unlock' | 'clear' | 'full' | 'info' | 'catch'; title: string; sub: string; coins?: number }
+interface Banner { kind: 'unlock' | 'clear' | 'full' | 'info' | 'catch'; title: string; sub: string; coins?: number; /** says that something waits in the notebook */ book?: boolean }
 const HINT_KEY = 'bennang-hints';
 const QUALITIES: Settings['quality'][] = ['auto', 'low', 'medium', 'high', 'ultra'];
 
@@ -50,7 +50,8 @@ export class Ui implements UiModule {
   private loading = new Loading();
   private moneyShown = -1;
   private banners: Banner[] = [];
-  private bannerLeft = 0;
+  /** In real time, not game time: a slow phone runs few, shortened frames, and the news would stay up for ages. */
+  private bannerAt = 0; private bannerTill = 0;
   private fullQuiet = 0;
   private hintsUsed: Set<HintId>;
   private hintTime = 0;
@@ -259,6 +260,7 @@ export class Ui implements UiModule {
     if (screen === 'shop') { this.shop.refresh(); this.paintPurse(); }
     if (isLot(was) && was !== screen) { if (was === 'closet') this.api.showLook(null, 0); else if (was === 'decor') this.lots.decor.close(); else this.api.showVehicle(null); }
     if (screen !== 'play') this.tray(false);
+    if ((was === 'play') !== (screen === 'play') || screen === 'book') this.holdBanner(screen);
     for (const [k, m] of Object.entries(this.modals)) m.hidden = k !== screen;
     const hud = this.el.hud;
     hud.hidden = screen === 'loading' || screen === 'title' || isLot(screen) || (screen === 'settings' && this.from === 'title');
@@ -516,15 +518,21 @@ export class Ui implements UiModule {
 
   // ---------- feedback ----------
   private say(b: Banner): void {
-    if (this.bannerLeft > 0 && this.banners[0]?.title === b.title) return;
+    if (this.banners.length && this.banners[this.banners.length - 1].title === b.title && this.banners[this.banners.length - 1].sub === b.sub) return;
     this.banners.push(b);
     if (this.banners.length === 1) this.paintBanner();
   }
+  /** News belongs to the playing screen. A menu that opens takes down what is up; the rest, and what had no time to be read, waits until it closes. */
+  private holdBanner(screen: UiScreen): void {
+    if (!this.el.banner.hidden && performance.now() - this.bannerAt > 1000) this.banners.shift();
+    if (screen === 'book') this.banners = this.banners.filter(b => !b.book);
+    this.paintBanner();
+  }
   private paintBanner(): void {
     const b = this.banners[0], el = this.el.banner;
-    el.hidden = !b;
-    if (!b) return;
-    this.bannerLeft = b.kind === 'info' ? 1.8 : b.kind === 'catch' ? 2.6 : 4;
+    el.hidden = !b || this.cur !== 'play'; el.classList.remove('out');
+    if (el.hidden) return;
+    this.bannerAt = performance.now(); this.bannerTill = this.bannerAt + (b.kind === 'info' ? 1800 : b.kind === 'catch' ? 2600 : 3200);
     el.dataset.kind = b.kind;
     el.replaceChildren(h('strong', {}, b.title), h('span', {}, b.sub, b.coins !== undefined && h('b', {}, ' +', svg(ICON.coin, 'ico coin'), num(this.lang, b.coins))));
     replay(el, 'in');
@@ -532,9 +540,8 @@ export class Ui implements UiModule {
   }
   private tickBanner(dt: number): void {
     this.fullQuiet = Math.max(0, this.fullQuiet - dt);
-    if (!this.banners.length) return;
-    this.bannerLeft -= dt;
-    if (this.bannerLeft > 0) { this.el.banner.classList.toggle('out', this.bannerLeft < 0.3); return; }
+    if (!this.banners.length || this.el.banner.hidden) return;
+    const left = this.bannerTill - performance.now(); if (left > 0) { this.el.banner.classList.toggle('out', left < 300); return; }
     this.banners.shift();
     this.paintBanner();
   }
@@ -544,17 +551,17 @@ export class Ui implements UiModule {
     this.el.floats.append(f);
     setTimeout(() => f.remove(), 1700);
     replay(this.el.purse, 'glint');
-    if (this.banners[0]?.kind === 'full') this.bannerLeft = 0;
+    if (this.banners[0]?.kind === 'full') this.bannerTill = 0;
     this.el.live.textContent = this.t.soldMsg(num(this.lang, Math.round(units)), num(this.lang, Math.round(money)));
   }
   private gain(n: number): void { const f = h('span', {}, '+', num(this.lang, n)); this.el.floats.append(f); setTimeout(() => f.remove(), 1700); replay(this.el.purse, 'glint'); }
   /** Town news replaces older town news at once: nobody wants a queue of fish. */
-  private news(b: Banner): void { this.banners.length = 0; this.bannerLeft = 0; this.say(b); }
+  private news(b: Banner): void { this.banners.length = 0; this.say(b); }
   delivered(to: number, pay: number, tip: number): void { this.gain(pay); this.news({ kind: 'catch', title: this.t.delivered(this.house(to)), sub: tip ? this.t.deliveredTip : this.t.deliveredSub, coins: pay }); }
   /** After the news of the job itself. */
   levelUp(job: Job, to: number, level: number): void { const x = this.t.levels; this.say({ kind: 'unlock', title: x.up(x.jobs[job], to), sub: x.sub(level) }); }
   /** After the news of the job itself. */
-  missionDone(m: Mission, week: boolean): void { const x = this.t.book; this.bookIn = 0; this.say({ kind: 'unlock', title: week ? x.doneWeek : x.done, sub: x.doneSub(x.task[m.id](num(this.lang, goalOf(m, week)))) }); }
+  missionDone(m: Mission, week: boolean): void { const x = this.t.book; this.bookIn = 0; this.say({ kind: 'unlock', title: week ? x.doneWeek : x.done, sub: x.doneSub(x.task[m.id](num(this.lang, goalOf(m, week)))), book: true }); }
   taxi(e: 'calls' | 'lost' | (Paid & { by: number })): void {
     const x = this.t.taxi; if (typeof e === 'string') return this.news({ kind: 'info', title: x[e], sub: x[e === 'calls' ? 'callsSub' : 'lostSub'] }); this.gain(e.pay);
     this.news({ kind: 'catch', title: x.off(this.house(e.by)), sub: `${'★'.repeat(e.stars)}${'☆'.repeat(5 - e.stars)}  ${x.level(e.level)}`, coins: e.pay });

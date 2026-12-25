@@ -70,7 +70,7 @@ function centreLock(k: Kit, s: WheelSpec, h: number) {
   metal().lathe([[R * .30, hub - .05], [R * .285, hub - .010], [R * .26, hub - .002], [.052, hub], [.050, hub + .008]], low ? 20 : 40);
   on(k, Z.plain, 0x2a2c30, .38, .6).lathe([[.050, hub + .004], [.049, hub + .020], [.045, hub + .024], [.036, hub + .024], [.034, hub + .018], [.0005, hub + .018]], low ? 14 : 36);
   if (!low) { on(k, Z.plain, 0x0d0e10, .6); for (let i = 0; i < 10; i++) { const a = (i / 10) * P * 2; k.push(Math.sin(a) * .0405, hub + .0245, Math.cos(a) * .0405, a); k.box(.012, .002, .005, 0, 0, 0, { b: 0 }); k.pop(); } on(k, Z.plain, 0xd8dbde, .4, .4); for (const x of [-.011, 0, .011]) k.box(.008, .001, .011, x, hub + .0186, 0, { b: 0 }); }
-  if (s.kind === 'five') { hollow(k, s, face, metal); return; }
+  if (s.kind === 'five') { STEEL(k, .3, 0xc9cdd1).lathe([[.034, hub + .018], [.033, hub + .023], [.0005, hub + .024]], low ? 12 : 28); hollow(k, s, face, metal); return; }
   metal(); const D = P / 180, key: [number, number, number][] = low ? [[.20, 10, .11], [.45, 14, .062], [.97, 18, .075]] : [[.20, 9, .12], [.30, 11.5, .085], [.42, 13.6, .066], [.62, 16, .056], [.84, 17.6, .058], [.93, 18, .068], [.985, 18.2, .095]];
   for (let i = 0; i < s.spokes; i++) for (const q of [-1, 1]) {
     const a0 = (i / s.spokes) * P * 2, mid = key.map(([r, a]): [number, number] => [r * R * Math.sin(a0 + q * a * D), r * R * Math.cos(a0 + q * a * D)]);

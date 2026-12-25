@@ -32,3 +32,8 @@ export function touch(g: CanvasRenderingContext2D, w: number, h: number) {
   const q = g.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#16324a'); q.addColorStop(1, '#0b1420'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, w * .11, h); g.fillStyle = '#e9eef2'; g.font = `600 ${h * .09}px Arial, sans-serif`; g.fillText('07:30', w * .055, h * .12);
   ['#3cb35a', '#e8edf0', '#3a86e0', '#e2542f', '#e0a52b', '#8b5bd0', '#2bb0b8', '#d9dde0'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.roundRect(w * (.18 + (i % 4) * .2), h * (.2 + Math.floor(i / 4) * .36), w * .125, h * .23, h * .05); g.fill(); });
 }
+/** A honeycomb grille seen from far off: `outline` right half in metres [x, y], filling the cell from side to side and top to bottom. */
+export function honey(g: CanvasRenderingContext2D, w: number, h: number, outline: readonly (readonly [number, number])[], cw: number, ch: number) {
+  const X = Math.max(...outline.map(p => p[0])), Y = outline.map(p => p[1]), y1 = Math.max(...Y), k = w / 2 / X, ky = h / (y1 - Math.min(...Y)), R = outline.filter(p => p[0] > 0); g.translate(w / 2, 0); g.scale(k, ky); g.beginPath(); for (const p of [...R, ...[...R].reverse().map(([x, y]) => [-x, y])]) g.lineTo(p[0], y1 - p[1]); g.closePath(); g.fillStyle = '#08090a'; g.fill(); g.clip(); g.lineWidth = ch * .17; g.strokeStyle = '#565b61'; g.beginPath();
+  for (let j = -1; j < h / ky / ch / .75 + 1; j++) for (let i = -Math.ceil(X / cw) - 1; i <= X / cw + 1; i++) { const x = (i + (j & 1) / 2) * cw, y = j * ch * .75; g.moveTo(x - cw / 2, y + ch / 4); g.lineTo(x - cw / 2, y - ch / 4); g.lineTo(x, y - ch / 2); g.lineTo(x + cw / 2, y - ch / 4); } g.stroke();
+}

@@ -43,6 +43,8 @@ function patches(at: [number, number, number][]): THREE.Mesh<THREE.BufferGeometr
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: soft, color: 0, transparent: true, opacity: PATCH.dark, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 })); m.renderOrder = 1; return m;
 }
 
+/** How far `Ride` opens a door. */
+export const WIDE = 1.15;
 export class Model {
   readonly root = new THREE.Group(); readonly tilt = new THREE.Group();
   readonly mat: VehicleMaterial; readonly glass: THREE.MeshStandardMaterial;
@@ -50,7 +52,7 @@ export class Model {
   private bar?: THREE.Group; private col = new THREE.Quaternion(); private turnQ = new THREE.Quaternion();
   private badges: { m: THREE.Mesh; draw: Draw; size: number; each: boolean; sort: number }[] = [];
   private leg?: THREE.Group; private legAxis = new THREE.Vector3(); private legFold = 0; private shade = new THREE.LOD(); private dark: ReturnType<typeof patches>;
-  readonly doors: { g: THREE.Group; sign: number }[] = []; private roll = 0;
+  readonly doors: { g: THREE.Group; sign: number; x: number; swing?: { axis: THREE.Vector3; turn: number; out: number } }[] = []; private roll = 0;
   /** `at` are the wheel centres, front ones first; two wheels make a bike. */
   constructor(s: Shape, at: [number, number, number][], radius: readonly number[], rich: boolean) {
     this.mat = vehicleMaterial(rich); this.glass = tintedGlass(rich); const hue = this.mat.look.paint.value, pale = isPale(hue), body = hue.getHex(); this.root.add(this.tilt);
@@ -59,7 +61,7 @@ export class Model {
     if (s.steer && s.built.steer) { this.bar = new THREE.Group(); this.bar.position.set(...s.built.steer.at); this.col.setFromUnitVectors(UP, new THREE.Vector3(...s.built.steer.axis)); this.bar.quaternion.copy(this.col); add(this.bar, s.steer); this.tilt.add(this.bar); }
     if (s.stand && s.built.stand) { const o = s.built.stand; this.leg = new THREE.Group(); this.leg.position.set(...o.at); this.legAxis.set(...o.axis).normalize(); this.legFold = o.fold; add(this.leg, s.stand); this.tilt.add(this.leg); this.stand(0); }
     this.dark = patches(at); this.shade.addLevel(this.dark, 0).addLevel(new THREE.Object3D(), PATCH.far); this.root.add(this.shade);
-    s.doors.forEach(([d, g], i) => { const o = s.built.doors![i], G = new THREE.Group(); G.position.set(...o.at); add(G, d); add(G, g, true); this.tilt.add(G); this.doors.push({ g: G, sign: o.sign }); });
+    s.doors.forEach(([d, g], i) => { const o = s.built.doors![i], G = new THREE.Group(); G.position.set(...o.at); add(G, d); add(G, g, true); this.tilt.add(G); this.doors.push({ g: G, sign: o.sign, x: o.at[0], swing: o.swing && { ...o.swing, axis: new THREE.Vector3(...o.swing.axis) } }); });
     for (const d of s.decals) { if (!d.g.index!.count) continue; const size = rich ? 1024 : 512, sort = sortOf(d.each, pale, body), m = new THREE.Mesh(d.g, picture(d.draw, size, pale, body, sort)); m.receiveShadow = true; m.renderOrder = 1; (d.steer && this.bar ? this.bar : this.tilt).add(m); this.badges.push({ m, draw: d.draw, size, each: d.each, sort }); }
     const bike = at.length === 2;
     at.forEach((p, i) => {
@@ -78,7 +80,12 @@ export class Model {
     for (const w of this.wheels) { w.spin.rotation.x = -this.roll / w.r; if (w.front && !bike) w.hold.rotation.y = steer; }
     if (this.bar) this.bar.quaternion.copy(this.col).multiply(this.turnQ.setFromAxisAngle(UP, steer * ratio));
   }
-  door(i: number, open: number) { const d = this.doors[i]; if (d) d.g.rotation.y = d.sign * open; }
+  /** `open` is the angle of a normal door, up to `WIDE`; one with a swing of its own is as far along its path. */
+  door(i: number, open: number) {
+    const d = this.doors[i]; if (!d) return; if (!d.swing) { d.g.rotation.y = d.sign * open; return; }
+    const { axis, turn, out } = d.swing, e = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (open / WIDE - a) / (b - a))); return t * t * (3 - 2 * t); };
+    d.g.position.x = d.x + d.sign * out * e(0, 0.5); d.g.quaternion.setFromAxisAngle(axis, turn * e(0.12, 1));
+  }
   /** Colours of the body and its trim. Lettering changes over to its dark or light picture by itself. */
   paint(body: number, accent: number) {
     this.mat.look.paint.value.set(body); this.mat.look.accent.value.set(accent); const p = isPale(this.mat.look.paint.value);

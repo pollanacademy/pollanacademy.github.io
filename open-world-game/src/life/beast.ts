@@ -28,7 +28,7 @@ const CAT = ((): Build => {
   ] };
 })();
 const DOG = ((): Build => {
-  const b = { hips: [0, 0.43, 0.225], spine: [0, 0.445, 0.05], chest: [0, 0.42, -0.13], neck: [0, 0.465, -0.225], head: [0, 0.585, -0.315], skull: [0, 0.622, -0.345], tail: [0, 0.462, 0.29], link: 0.075, sho: [0.062, 0.375, -0.19], elb: [0.068, 0.245, -0.135], wri: [0.062, 0.078, -0.155], toe: [0.062, 0.021, -0.19], hip: [0.058, 0.4, 0.215], kne: [0.074, 0.262, 0.145], hoc: [0.065, 0.128, 0.275], ped: [0.065, 0.021, 0.225] } satisfies Partial<Record<keyof Build, V3 | number>> as unknown as Build;
+  const b = { hips: [0, 0.43, 0.225], spine: [0, 0.445, 0.05], chest: [0, 0.42, -0.13], neck: [0, 0.458, -0.222], head: [0, 0.556, -0.318], skull: [0, 0.592, -0.352], tail: [0, 0.462, 0.29], link: 0.075, sho: [0.062, 0.375, -0.19], elb: [0.068, 0.245, -0.135], wri: [0.062, 0.078, -0.155], toe: [0.062, 0.021, -0.19], hip: [0.058, 0.4, 0.215], kne: [0.074, 0.262, 0.145], hoc: [0.065, 0.128, 0.275], ped: [0.065, 0.021, 0.225] } satisfies Partial<Record<keyof Build, V3 | number>> as unknown as Build;
   const eye: V3 = [0.0275, 0.011, 0.0515], r = 0.0108;
   const head = skullOf(b.skull, (x, u, f) => {
     let d = ell(x, u, f, 0, 0.004, 0, 0.06, 0.053, 0.066); d = smin(d, ball(x, u, f, 0.028, -0.018, 0.012, 0.037), 0.03); d = smin(d, rod(x, u, f, 0, -0.014, 0.045, 0, -0.0225, 0.115, 0.033, 0.0215), 0.024); d = smin(d, rod(x, u, f, 0, -0.042, 0.03, 0, -0.042, 0.102, 0.02, 0.013), 0.01);
@@ -36,7 +36,7 @@ const DOG = ((): Build => {
   });
   return { ...b, size: 1.8, eye, eyeR: r, ear: { at: [0.037, 0.036, -0.01], out: 0.45, back: 0.1, w: 0.033, h: 0.08, fold: 1.6 }, tris: 4200, cell: 0.0122, body: [
     [B.hips, egg([0, 0.425, 0.215], [0.072, 0.086, 0.11])], [B.spine, egg([0, 0.428, 0.04], [0.07, 0.082, 0.17])], [B.chest, egg([0, 0.4, -0.13], [0.078, 0.122, 0.135])],
-    [B.neck, seg([0, 0.44, -0.2], [0, 0.588, -0.312], 0.074, 0.054)], [B.head, head], ...tail(b, [0.025, 0.026, 0.026, 0.022, 0.013]),
+    [B.neck, seg([0, 0.438, -0.195], [0, 0.56, -0.318], 0.064, 0.0455)], [B.head, head], ...tail(b, [0.025, 0.026, 0.026, 0.022, 0.013]),
     [B.front, seg([0.052, 0.41, -0.175], b.elb, 0.054, 0.032)], [B.front + 1, seg(b.elb, b.wri, 0.029, 0.0185)], [B.front + 2, seg([0.062, 0.05, -0.162], b.toe, 0.0205, 0.0235)],
     [B.back, seg([0.046, 0.395, 0.205], b.kne, 0.07, 0.041)], [B.back + 1, seg(b.kne, b.hoc, 0.037, 0.0175)], [B.back + 2, seg(b.hoc, [0.065, 0.033, 0.238], 0.0178, 0.0178)], [B.back + 2, seg([0.065, 0.024, 0.238], [0.065, 0.0225, 0.21], 0.021, 0.0225)],
   ] };
@@ -53,8 +53,8 @@ function sculpt(kind: Kind, detail: number): Mesh {
   const b = OF[kind], S = b.size, k = 0.026 * S, small = 0.012 * S;
   const field: Field = (x, y, z) => { let d = 9; for (const [i, f] of b.body) d = smin(d, f(x, y, z), i === B.head ? small * 1.6 : i >= B.front + 1 && i !== B.back ? small : k); return d; };
   const cell = b.cell * (detail > 0.6 ? 1 : detail > 0.35 ? 1.2 : 1.55), headZ = b.skull[2] + 0.05 * S, fine = (z: number) => (z < headZ ? cell * 0.68 : cell), P = 0.02 * S, top = b.skull[1] + 0.075 * S;
-  let m: Raw = nets(field, lines(-0.1 * S, 0.1 * S, () => cell * 0.8), lines(-P, top, y => (y > b.skull[1] - 0.05 * S ? cell * 0.75 : cell)), lines(b.skull[2] - 0.1 * S, b.tail[2] + 4 * b.link + 2 * P, fine));
-  m = settle(simplify(m, Math.round(b.tris * detail), (_x, y, z) => (z < headZ && y > b.skull[1] - 0.045 * S ? 5 : 1)), field, 0.0008 * S);
+  let m: Raw = nets(field, lines(-0.1 * S, 0.1 * S, () => cell * 0.8), lines(-P, top, y => (y > b.skull[1] - 0.05 * S ? cell * 0.75 : y < 0.034 * S ? cell * (detail > 0.35 ? 0.9 : 0.6) : cell)), lines(b.skull[2] - 0.1 * S, b.tail[2] + 4 * b.link + 2 * P, fine));
+  m = settle(simplify(m, Math.round(b.tris * detail), (_x, y, z) => (z < headZ && y > b.skull[1] - 0.045 * S ? 5 : y < 0.034 * S ? 4 : 1)), field, 0.0008 * S);
   const o: Mesh = { pos: [], nor: [], surf: [], skin: [], w: [], idx: [] }, g = [0, 0, 0], d = new Float64Array(BONES);
   const put = (r: Raw & { nor?: number[] }, zone: number, bone: number | null, flat?: (i: number) => number, f: Field = field) => {
     const base = o.pos.length / 3;
@@ -97,7 +97,7 @@ export const POSES: Record<Kind, Record<Act, Pose>> = {
   },
   dog: {
     stand: pose({ up: 0.95, curl: 0.62 }), walk: pose({ y: 0.97, neck: -0.16, up: 0.9, curl: 0.6 }), run: pose({ y: 0.95, neck: -0.42, up: 0.25, curl: 0.12, ears: -0.6 }),
-    sit: pose({ y: 0.36, pitch: 0.8, spine: -0.15, chest: 0.02, neck: 0.02, up: -0.78, curl: 0.3, wrap: 0.34, front: [0, 0, 0, 0], back: [0.03, 0, -0.1, 1.0] }),
+    sit: pose({ y: 0.36, pitch: 0.8, spine: -0.15, chest: 0, neck: -0.24, up: -0.78, curl: 0.3, wrap: 0.34, front: [0, 0, 0, 0], back: [0.03, 0, -0.1, 1.0] }),
     lie: pose({ y: 0.32, pitch: 0.05, neck: 0.1, up: -0.72, curl: 0.24, wrap: 0.35, front: [0, 0.004, -0.2, 0.1], back: [0.045, 0, -0.08, 1.0] }), sleep: pose({ y: 1, roll: 1.53, spine: -0.1, chest: -0.12, neck: -0.45, head: -0.5, up: -0.7, curl: 0.12, lids: 1, feet: [[-0.08, 0.06, -0.1, -0.7], [-0.012, 0.1, -0.03, -0.9], [-0.08, 0.05, -0.02, -0.25], [-0.012, 0.08, -0.09, -0.1]] }),
     stretch: pose({ y: 1, pitch: -0.36, spine: -0.2, chest: 0.1, neck: 0.5, head: 0.12, up: 1.1, curl: 0.5, lids: 0.6, front: [0.006, 0, -0.27, 0.05], back: [0, 0, 0.03, 0] }), groom: pose({ y: 0.36, pitch: 0.86, spine: -0.16, chest: 0.02, up: -0.78, curl: 0.3, wrap: 0.34, back: [0.03, 0, -0.1, 1.0] }),
   },
