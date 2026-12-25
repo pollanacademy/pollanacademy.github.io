@@ -325,7 +325,6 @@ export class Input implements InputModule {
     else if (e.code === 'KeyF') this.flipCut();
     else if (e.code === 'KeyV') this.swap = true;
     else if (e.code === 'Space') { this.jump = true; this.keys.add(e.code); }
-    else if (e.code === 'KeyP') this.release();
     else this.keys.add(e.code);
   }
 

@@ -27,12 +27,12 @@ export function tray(k: Kit, h: Home, lit: Light, step: number) {
   for (const s of S) { k.box(0.05, 0.09, h.d, s * (hw - 0.025), y0 - 0.045, -h.d / 2, { b: 0.012 }); k.box(h.w, 0.09, 0.05, 0, y0 - 0.045, s > 0 ? -0.025 : -h.d + 0.025, { b: 0.012 }); }
 }
 /** Porcelain slabs of 1.2 by .6 m with joints of 2 mm, no two quite alike. */
-export function slabs(k: Kit, h: Home, lit: Light, color: number, mirror = false) {
-  const r = rng(41), nx = Math.round(h.w / 1.2), nz = Math.round(h.d / 0.6), w = h.w / nx, d = h.d / nz, hw = h.w / 2, c = [color >> 16, (color >> 8) & 255, color & 255];
+export function slabs(k: Kit, h: Home, lit: Light, color: number, /** 1: the bare stone; less: polished, how rough */ rough = 1) {
+  const mirror = rough < 1, r = rng(41), nx = Math.round(h.w / 1.2), nz = Math.round(h.d / 0.6), w = h.w / nx, d = h.d / nz, hw = h.w / 2, c = [color >> 16, (color >> 8) & 255, color & 255];
   k.mat(L.plain, 0x6b655c, { weather: 0, vary: 0, rough: 0.8 }); run(k, [-hw - 0.03, hw + 0.03], [-h.d - 0.03, 0.03], -0.003, 1, lit, () => 0.7, () => 0);
   for (let j = 0; j < nz; j++) for (let i = -1; i < nx; i++) {
     const off = (j % 2) * w * 0.5, x0 = Math.max(-hw, -hw + i * w + off), x1 = Math.min(hw, -hw + (i + 1) * w + off), z1 = -j * d, z0 = z1 - d; if (x1 - x0 < 0.02) continue; const v = 1 + (r() - 0.5) * 0.05, t = (r() - 0.5) * 5; k.fresh1();
-    k.mat(mirror ? L.plain : L.stone, ((Math.min(255, c[0] * v + t) << 16) | (Math.min(255, c[1] * v) << 8) | Math.max(0, Math.min(255, c[2] * v - t))) >>> 0, { weather: 0, vary: 0, rough: mirror ? 0.26 : 0.2 }); run(k, cuts(x0 + 0.001, x1 - 0.001, 0.4), cuts(z0 + 0.001, z1 - 0.001, 0.4), 0, 1, lit, (x, z) => edge(Math.min(hw - Math.abs(x), -z, h.d + z), 0.5, 0.6), () => 0, r() * 9, mirror ? 0.0005 : 1); // stretched so far that nothing is left of the grain
+    k.mat(mirror ? L.plain : L.stone, ((Math.min(255, c[0] * v + t) << 16) | (Math.min(255, c[1] * v) << 8) | Math.max(0, Math.min(255, c[2] * v - t))) >>> 0, { weather: 0, vary: 0, rough: mirror ? rough : 0.8 }); run(k, cuts(x0 + 0.001, x1 - 0.001, 0.4), cuts(z0 + 0.001, z1 - 0.001, 0.4), 0, 1, lit, (x, z) => edge(Math.min(hw - Math.abs(x), -z, h.d + z), 0.5, 0.6), () => 0, r() * 9, mirror ? 0.0005 : 1); // stretched so far that nothing is left of the grain
   }
 }
 /** Timber fins from floor to ceiling on a dark ground, between two lines of light. In the frame of the wall. */

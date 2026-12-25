@@ -331,6 +331,7 @@ const OPEN_EDGES: [number, number, number, number][] = [[-73.4, -56.6, -3.6, -56
 export type PlaceId = 'lane' | 'gateGreen' | 'plaza' | 'lanternStreet' | 'courtyard' | 'market' | 'seafront' | 'beach' | 'pier' | 'palmRoad' | 'showroom';
 /** Named part of town the player stands in, or null in the gardens. */
 export function placeAt(x: number, z: number): PlaceId | null {
+  if (ISLAND.on && (Math.abs(x) > 77 || z > -56 || z < -212)) return 'lane'; // out on the island: src/island/underfoot.ts knows the names
   if (z > -10.4) return null;
   if (z > -56) return 'lane';
   if (z > -68.8) return 'gateGreen';

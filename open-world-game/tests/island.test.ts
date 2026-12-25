@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ISLAND } from '../src/core/config.ts';
 import { bayHeight, floorAt, heightAt } from '../src/core/ground.ts';
 import { SEA_Y } from '../src/core/town.ts';
-import { DISTRICTS, PLACES, ROADS, SHORES, SITES, along, districtAt, inside, onBridge, outside, placeNear, roadAt } from '../src/island/plan.ts';
+import { DISTRICTS, PLACES, ROADS, SHORES, SITES, along, districtAt, inside, onBridge, outside, placeNear, roadAt, ready } from '../src/island/plan.ts';
 import { rng } from '../src/core/noise.ts';
 import { canalAt } from '../src/island/height.ts';
 
@@ -41,6 +41,7 @@ test('building ground is level', () => {
   for (const l of [...DISTRICTS, ...SITES]) { let bad = 0; for (let i = 0; i < 300; i++) { const p = outside(l, (r() * 2 - 1) * l.hx, (r() * 2 - 1) * l.hz), h = heightAt(p.x, p.z); if (Math.abs(h - l.y) > 0.3 && !roadAt(p.x, p.z, 18)) bad++; } console.log(l.id, 'uneven', (bad / 3).toFixed(0) + '%'); }
 });
 test('names', () => { for (const p of PLACES) assert.ok(placeNear(p.x, p.z), p.id); assert.equal(districtAt(1110, 150)?.id, 'core'); assert.equal(placeNear(1200, 0)?.id, 'city'); });
+  ready(...PLACES.map(p => p.id)); // all of them built
 test('speed', () => { const t = performance.now(); let q = 0; for (let i = 0; i < 200000; i++) q += heightAt(r() * 4000 - 2100, r() * 2900 - 1300); console.log('height:', ((performance.now() - t) / 200).toFixed(2), 'us', q > 0); });
 test('every district and site is level inside its edge, to 5 cm', () => {
   // Not level by nature: water and its banks, and the roads with 4 m beside their verge, which climb to bridges or cross the edge.

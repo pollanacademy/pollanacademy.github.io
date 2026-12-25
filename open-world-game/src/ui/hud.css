@@ -17,7 +17,7 @@
 .aim { margin: .35em 0 0 1.25em; width: fit-content; font-size: var(--k-s); } .aim b { font-weight: 500; margin-left: .6em; white-space: nowrap; } .aim i { display: block; height: 2px; margin-top: .4em; background: linear-gradient(#fff, #fff) 0 0 / var(--p, 0%) 100% no-repeat rgb(255 255 255 / .34); }
 .go-sub:empty { display: none; } .pick { display: flex; align-items: center; gap: .5em; padding: 0; border: 0; background: none; color: inherit; } .pick.known { visibility: hidden; }
 /* a narrow window with a mouse */
-@media (max-width: 760px) { .cc:not(.is-touch) .todo { max-width: 62vw; } .cc:not(.is-touch) .todo.open .go-more { height: auto; flex-wrap: wrap; gap: .2em 1.2em; } }
+@media (max-width: 760px) { .cc:not(.is-touch) .hints { bottom: calc(var(--b) + 2.6em); } .cc:not(.is-touch) .todo { max-width: 62vw; } .cc:not(.is-touch) .todo.open .go-more { height: auto; flex-wrap: wrap; gap: .2em 1.2em; } }
 .todo.new { animation: hud-in var(--k-soft) var(--k-ease); }
 
 /* money: only when it changes, or when something costs money */
@@ -78,7 +78,7 @@
 .banner.in { animation: hud-in var(--k-soft) var(--k-ease); } .banner.out { opacity: 0; transition: opacity var(--k-soft); }
 
 /* what people say; its place and words come from styles.css */
-.cc .subs span { background: rgb(var(--k-night) / .55); color: var(--k-white); border-radius: var(--k-round); font-weight: 500; }
+.cc .subs span { background: rgb(var(--k-night) / .55); color: var(--k-white); border-radius: var(--k-round); font-weight: 500; text-wrap: wrap; }
 @media (orientation: landscape) { .is-touch .hud.driving ~ .subs { bottom: calc(132px + var(--sb)); } } @media (orientation: portrait) { .is-touch .hud.driving ~ .subs { bottom: calc(286px + var(--sb)); } }
 
 /* a short dip to dark hides the jump of the camera from the menu to the player */
@@ -108,3 +108,5 @@
 @keyframes hud-in { from { opacity: 0; transform: translateY(-6px); } }
 @keyframes hud-cut { 0%, 10% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cut { display: none; } }
+/* the job, small, while the line leads to a place of one's own choice */
+.go-job { margin: .15em 0 0 1.45em; font-size: var(--k-s); } .go-job:empty { display: none; }

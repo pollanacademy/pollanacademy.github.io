@@ -9,6 +9,7 @@ import { itemOf, owns, RACKS } from '../people/wardrobe.ts';
 import { READY } from '../vehicles/catalog.ts';
 import { groupOf, needOf, onSale, ownedOf, paintOf, VEHICLES } from '../vehicles/garage.ts';
 import { LIMITED_PAINTS } from '../vehicles/limited.ts';
+import './look.css';
 import './book.css';
 import { h, replay, svg } from './dom.ts';
 import { fishArt } from './fishart.ts';

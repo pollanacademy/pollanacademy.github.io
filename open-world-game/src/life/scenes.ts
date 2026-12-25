@@ -8,7 +8,7 @@ import type { Role } from './looks.ts';
 import type { Load } from './wares.ts';
 
 const { PI } = Math;
-/** chess: at the board, moving by turns. sip: now and then from a glass. eat: over a bowl of phở. rest: on the saddle of a parked motorbike, waiting for a fare. exercise: standing, all together. fish: standing, with a rod. serve: standing behind a desk. */
+/** chess: at the board, moving by turns. sip: now and then from a glass. eat: over a bowl of phở. rest: on the saddle of a parked motorbike, waiting for a fare. exercise: standing, each in their own time. fish: standing, with a rod. serve: standing behind a desk. */
 export interface Extra { does: 'chess' | 'sip' | 'eat' | 'rest' | 'exercise' | 'fish' | 'serve'; role: Role; x: number; z: number; yaw: number; /** the other one at the table */ mate?: 0 | 1; /** how they sound, where build and age do not say */ voice?: Voice; /** there on every level of detail */ always?: true }
 /** Seated and standing: who needs no stool. */ export const upright = (e: Extra) => e.does === 'exercise' || e.does === 'fish' || e.does === 'serve';
 /** Out at this level of detail, which shows the first `many`. */ export const isOut = (i: number, many: number) => i < many || !!EXTRAS[i]?.always;
@@ -31,10 +31,15 @@ function SCHOOL_STREET(): Extra[] { return [{ does: 'serve', role: 'elder', x: 3
 export const extraColliders = (many: number): Extract<Collider, { t: 'c' }>[] => { const e = EXTRAS.slice(0, many).map(e => { const o = upright(e) ? 0 : 0.14; return { t: 'c' as const, x: e.x - Math.sin(e.yaw) * o, z: e.z - Math.cos(e.yaw) * o, r: upright(e) ? 0.3 : 0.36 }; }); return [...e, { t: 'c', ...BOARD, r: 0.3 }]; };
 
 /** One vehicle on the road: the rider, who sits behind, whether a child sits between the two, and the goods. Never more than two grown-ups. */
-export interface Trip { id: VehicleId | 'cyclo'; role?: Role; behind?: Role; child?: true; load?: Load }
+export interface Trip { id: VehicleId | 'cyclo' | 'bus'; /** only in the old town, or only in the city */ where?: 'town' | 'city'; role?: Role; behind?: Role; child?: true; load?: Load }
 /** In the order they are sent out: `low` has the first three, `medium` six. Everyday bikes; a supercar only as the last on `high`. */
-export const TRIPS: readonly Trip[] = [
+export const TRIPS: readonly (Trip & { id: VehicleId | 'cyclo' })[] = [
   { id: 'wavealpha110', role: 'rider', load: 'crates' }, { id: 'vision110', role: 'sunny', behind: 'rider' }, { id: 'cyclo', role: 'cyclist', behind: 'aunt' },
   { id: 'vario160', role: 'rider' }, { id: 'sirius', role: 'sunny', load: 'box' }, { id: 'vision110', role: 'rider', behind: 'sunny', child: true },
   { id: 'exciter155', role: 'rider', behind: 'rider' }, { id: 'wavealpha110', role: 'sunny', load: 'bags' }, { id: 'huracan' },
+];
+/** On the island, where they drive on every road: mostly scooters. The first few are made on `low`, more on the others; there is always one more than may be out, so that the same one does not come by again and again. */
+export const FLEET: readonly Trip[] = [
+  { id: 'vision110', role: 'sunny', behind: 'rider' }, { id: 'wavealpha110', role: 'courier', load: 'meal' }, { id: 'vios', role: 'clerk' }, { id: 'bus', role: 'clerk', where: 'city' }, { id: 'cyclo', role: 'cyclist', behind: 'aunt', where: 'town' },
+  { id: 'vario160', role: 'rider' }, { id: 'vision110', role: 'rider', behind: 'sunny', child: true }, { id: 'sirius', role: 'sunny', load: 'box' }, { id: 'exciter155', role: 'rider', behind: 'rider' }, { id: 'wavealpha110', role: 'rider', load: 'crates' }, { id: 'vario160', role: 'courier', load: 'meal' },
 ];

@@ -75,7 +75,14 @@ export const HOMES: readonly Home[] = [
       { wall: 's', a: 2.6, y: 0.14, w: 1.5, h: 2.5, kind: 'open' }, { wall: 's', a: 0.35, y: 0.14, w: 1.5, h: 2.5, kind: 'open' }, { wall: 'w', a: 1.35, y: 0.14, w: 1.5, h: 2.5, kind: 'open' }, { wall: 'n', a: -3.1, y: 0.62, w: 1.4, h: 2.02, kind: 'open' }, { wall: 'n', a: 3.1, y: 0.62, w: 1.4, h: 2.02, kind: 'open' },
       { wall: 'n', a: 0, y: 0, w: 1.2, h: 2.4, kind: 'front' }, { wall: 'e', a: -2.3, y: 0, w: 0.95, h: 2.3, kind: 'inner', to: 'villa-garage' },
     ],
-    fixed: [{ x: 3.1, z: -0.31, w: 2.8, d: 0.6, yaw: 0, h: 0.9, top: [0.02, 1.36] }], fine: true, fins: { wall: 'e', a: 0.9, w: 2.9 },
+    fixed: [{ x: 3.1, z: -0.31, w: 2.8, d: 0.6, yaw: 0, h: 0.9, top: [0.02, 1.36] }], fine: true, fins: { wall: 'w', a: -1.3, w: 2.9 },
+    // the screen on the timber wall with the corner sofa before it, the island at the kitchen, and old carved chairs under the window to the street
+    comes: [
+      { id: 'bigrug', x: -2.2, z: -2.1, yaw: Math.PI / 2 }, { id: 'cinema', x: -4.4, z: -2.1, yaw: -Math.PI / 2 }, { id: 'bigsofa', x: -0.55, z: -2.5, yaw: Math.PI / 2 }, { id: 'chaise', x: -0.9, z: -1, yaw: Math.PI / 2 }, { id: 'stonetable', x: -2.2, z: -2.45, yaw: Math.PI / 2 }, { id: 'lotus', x: -2.2, z: -2.6, yaw: Math.PI / 2 },
+      { id: 'island', x: 3, z: -1.95, yaw: 0 }, { id: 'barstool', x: 2.4, z: -2.65, yaw: Math.PI }, { id: 'barstool', x: 3, z: -2.65, yaw: Math.PI }, { id: 'barstool', x: 3.6, z: -2.65, yaw: Math.PI }, { id: 'fridge', x: 1.3, z: -0.35, yaw: 0 },
+      { id: 'pearl', x: 4.45, z: -3.95, yaw: Math.PI / 2 }, { id: 'bigart', x: 4.675, z: -3.95, yaw: Math.PI / 2 }, { id: 'armchair', x: -4.2, z: -5.75, yaw: -Math.PI / 2 }, { id: 'teatable', x: -3.15, z: -5.75, yaw: 0 }, { id: 'armchair', x: -2.1, z: -5.75, yaw: Math.PI / 2 }, { id: 'teaset', x: -3.15, z: -5.75, yaw: Math.PI },
+      { id: 'areca', x: -4.25, z: -0.4, yaw: 0 }, { id: 'fiddle', x: 1.4, z: -6.35, yaw: 0 }, { id: 'aircon', x: 1.6, z: -6.695, yaw: Math.PI },
+    ],
     look: { wall: 0xe9e2d2, dado: 0xdcd3c0, line: 0xc9b996, tile: 0xcfc6b6, border: 0x8a7a66, wood: 0x7a5236, paint: 0x3f5f52 }, plate: ['1', 'Đường Vườn'], bays: [{ x: -12.8, z: -61, yaw: 0, big: true }, { x: -10.4, z: -61, yaw: 0, big: true }, { x: -25.6, z: -61, yaw: 0, big: true }, { x: -28.1, z: -61, yaw: 0, big: true }],
   },
   {
@@ -186,6 +193,17 @@ export const PIECES: readonly Piece[] = [
   p('water', 'Cây nước nóng lạnh', 'Hot and cold water dispenser', 'kitchen', 4400, 0.34, 0.42, 1.36),
   p('ceilingfan', 'Quạt trần', 'Ceiling fan', 'decor', 2800, 1.28, 1.28, 0.49, { on: 'ceiling' }),
   p('shoerack', 'Kệ giày dép', 'Shoe rack', 'decor', 900, 0.72, 0.3, 0.6),
+  p('bigsofa', 'Ghế sofa vải lớn', 'Large sofa', 'living', 56000, 2, 0.98, 0.8),
+  p('chaise', 'Ghế nằm nối góc', 'Corner piece for the sofa', 'living', 36000, 0.98, 1.72, 0.8),
+  p('stonetable', 'Bàn trà mặt đá', 'Low stone table', 'living', 24000, 1.2, 0.68, 0.34, { top: 0.34 }),
+  p('cinema', 'Kệ dài và tivi lớn', 'Long console with a large TV', 'living', 76000, 2.62, 0.46, 1.47),
+  p('island', 'Đảo bếp mặt đá', 'Kitchen island', 'kitchen', 60000, 1.9, 0.9, 0.92, { top: 0.92, legs: true }),
+  p('barstool', 'Ghế quầy đan mây', 'Rattan bar stool', 'kitchen', 2400, 0.42, 0.44, 0.88, { tuck: true }),
+  p('bigrug', 'Thảm len lớn', 'Large wool rug', 'decor', 18000, 3.4, 2.6, 0.02, { on: 'rug' }),
+  p('areca', 'Cau cảnh', 'Areca palm', 'decor', 2400, 0.8, 0.8, 2, { round: true }),
+  p('fiddle', 'Bàng Singapore', 'Fiddle-leaf fig', 'decor', 2800, 0.7, 0.7, 1.85, { round: true }),
+  p('bigart', 'Tranh lớn sông nước miền Tây', 'Large painting of the delta', 'decor', 22000, 1.7, 0.05, 1.1, { on: 'wall', y: 1.72 }),
+  p('lotus', 'Sách và bình bông sen', 'Books and a jar of lotus', 'decor', 1600, 0.48, 0.28, 0.5, { on: 'table' }),
   p('tile-lotus', 'Gạch bông sen', 'Lotus cement tiles', 'decor', 14000, 0, 0, 0, { on: 'tile' }),
   p('tile-star', 'Gạch bông sao', 'Star cement tiles', 'decor', 14000, 0, 0, 0, { on: 'tile' }),
   p('tile-vine', 'Gạch bông dây lá', 'Vine cement tiles', 'decor', 16000, 0, 0, 0, { on: 'tile' }),
@@ -327,6 +345,7 @@ interface Seating { u: number; v: number; turn: number; h: number; ahead: number
 const SEATS: Record<string, readonly Seating[]> = {
   sofa: [-0.582, 0, 0.582].map(u => ({ u, v: 0.115, turn: 0, h: 0.42, ahead: 0.665 })),
   salon: [-0.58, 0, 0.58].map(u => ({ u, v: 0.06, turn: 0, h: 0.46, ahead: 0.6 })), armchair: [{ u: 0, v: 0.05, turn: 0, h: 0.46, ahead: 0.62 }], stool: [{ u: 0, v: 0, turn: 0, h: 0.4, ahead: 0.5 }],
+  bigsofa: [-0.55, 0.35].map(u => ({ u, v: 0.12, turn: 0, h: 0.42, ahead: 0.72 })), chaise: [{ u: 0, v: 0.58, turn: 0, h: 0.42, ahead: 0.62 }],
   chair: [{ u: 0, v: 0.02, turn: 0, h: 0.495, ahead: 0.56 }],
   bed: [-1, 1].map(s => ({ u: s * 0.53, v: 0.05, turn: (-s * Math.PI) / 2, h: 0.515, ahead: 0.64 })),
 };

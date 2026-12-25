@@ -10,8 +10,12 @@ import { makeMaps } from './soil.ts';
 import { Squares } from './squares.ts';
 import { Wayside } from './wayside.ts';
 // everybody who builds a part of the island registers it when his file is loaded
+import './mountain.ts';
+import './lookout.ts';
 import '../town/academy.ts';
+import '../town/oldquarter.ts';
 import './country/index.ts';
+import './gardens.ts';
 import '../city/district.ts';
 
 /** Penguin Island round the town: land and sea, roads, and the squares that come and go. */

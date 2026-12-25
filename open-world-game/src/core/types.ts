@@ -1,4 +1,8 @@
 import type { Feat } from './feats.ts';
+import type { BankSave } from './bank.ts';
+import type { App, PhoneLink } from './link.ts';
+import type { Route, Target } from './route.ts';
+import type { Station } from '../audio/music.ts';
 import type { Paid } from './fares.ts';
 import type { Job } from './levels.ts';
 import type { BookSave } from './book.ts';
@@ -18,8 +22,10 @@ import type { GarageState } from '../vehicles/garage.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 
 export type QualityId = 'low' | 'medium' | 'high' | 'ultra';
+/** What can be picked. `phone` is the best a good phone gets: built like `medium`, drawn sharper. */
+export type Level = QualityId | 'phone';
 export interface Quality {
-  id: QualityId;
+  id: QualityId; /** only when it differs from `id` */ name?: Level;
   pixelRatio: number;      // cap on devicePixelRatio
   grassDensity: number;    // 0..1 multiplier on blades per square metre
   grassDistance: number;   // metres
@@ -28,6 +34,8 @@ export interface Quality {
   foliage: number;         // 0..1 leaf and decoration density
   particles: number;       // 0..1
   textureSize: 512 | 1024 | 2048;
+  /** Phones: the sharp shadow map is drawn again every so many frames (1 when left out), and the wide one keeps to what stands still. */
+  beat?: number;
 }
 
 /** Shared by every rendering module. Uniform objects are shared by reference: never replace them. */
@@ -130,6 +138,8 @@ export interface AudioModule {
   setTool(id: ToolId): void;
   update(dt: number, s: ToolState): void;
   setPaused(p: boolean): void;
+  /** The piece that plays; null is silence. `radio`: chosen on the phone, so it goes on without long rests. */
+  tune(id: Station | null, radio: boolean): void;
   /** Where the player stands, for sounds that belong to a place. */
   setPosition(x: number, z: number): void;
   /** Getting on or in, and off (null). Then play 'engineStart'; the engine waits for the starter. When leaving play 'engineStop', just before or after this. */
@@ -167,12 +177,14 @@ export interface InputModule {
 }
 
 export interface Settings {
-  quality: QualityId | 'auto';
+  quality: Level | 'auto';
   volume: number; music: number; sensitivity: number;
   /** Loudness of what people say, and whether it is written on the screen too. */ voice: number; subs: boolean;
   autoCut: boolean; invertY: boolean; lang: 'vi' | 'en'; fov: number;
   /** Camera behind the player or in their eyes. */
   view: 'third' | 'first';
+  /** What the phone plays. 'soft' is the quiet music of the town, now and then, as long as nobody chose. */
+  station: Station | 'soft' | 'off';
 }
 export interface GameState {
   money: number;
@@ -197,6 +209,8 @@ export interface GameState {
   book: BookSave;
   town: TownSave;
   garage: GarageState;
+  /** What came in and went out, for the bank on the phone. */
+  bank: BankSave;
 }
 export interface TownScene {
   stars: readonly number[]; pins: ({ x: number; z: number } | null)[]; carrying: boolean; rod: boolean;
@@ -218,7 +232,7 @@ export interface TownCard {
 export type Prompt =
   | { kind: 'parcel' } | { kind: 'door'; to: number; pay: number; tip: number } | { kind: 'fish'; phase: FishPhase }
   | { kind: 'sell' } | { kind: 'shop' }
-  | { kind: 'home'; id: string; price: number; owned: boolean } | { kind: 'leaveHome' } | { kind: 'decorate' } | { kind: 'closet' } | { kind: 'buyHome'; id: string; price: number; /** the level it takes, when the player is not there yet */ need: number; /** the player's own */ level: number; canAfford: boolean; /** pressed once, waiting for the second press */ sure: boolean }
+  | { kind: 'home'; id: string; price: number; owned: boolean } | { kind: 'leaveHome' } | /** the door of Pollan Academy */ { kind: 'school' } | { kind: 'decorate' } | { kind: 'closet' } | { kind: 'buyHome'; id: string; price: number; /** the level it takes, when the player is not there yet */ need: number; /** the player's own */ level: number; canAfford: boolean; /** pressed once, waiting for the second press */ sure: boolean }
   | { kind: 'stairs'; /** a further room of this home */ to: string } | { kind: 'till'; sum: number } | { kind: 'fit'; /** something for the shop below one's home */ id: string; price: number; canAfford: boolean; sure: boolean } | { kind: 'stand'; /** place in the showroom garage */ n: number; /** what comes there next */ id: VehicleId }
   | { kind: 'sit'; /** on one's own furniture */ home?: boolean } | { kind: 'rise' }
   | { kind: 'pet'; who: 'cat' | 'dog' }
@@ -260,12 +274,10 @@ export interface GameApi {
   town(): TownCard | null;
   /** For the round map: where the player is, where the camera and the body look, and the vehicle while it stands somewhere. */
   at(): { x: number; z: number; yaw: number; face: number; car: { x: number; z: number } | null } | null;
-  route(): import('./route.ts').Route | null;
-  target(): { x: number; z: number; left: number } | null;
   /** Where on the screen (0 to 1) the thing stands that the prompt is about, or null. */
   spot(): { x: number; y: number } | null;
   /** The school account, set by whoever builds its panel: the words of its line in the menus, and what opens it. Without it the line is hidden. */
-  account?: { line(): string; open(): void } | null;
+  account?: { line(): string; open(what?: 'reset'): void } | null;
   /** Buy, paint again, take out and put away. True if it happened; if not, the game calls Ui.denied when money was short. */
   buyVehicle(id: VehicleId, paint: string): boolean;
   repaintVehicle(id: VehicleId, paint: string): boolean;
@@ -290,10 +302,18 @@ export interface GameApi {
   wearItem(slot: Slot, id: string, colour?: number, trim?: number): boolean;
   setBody(build: Look['build'], skin: number): boolean;
   emote(id: Emote): void;
+  /** The way to the target, from the player on: the same array until it changes. Null without a target. */
+  route(): Route | null;
+  /** Where one is going, and the metres still to go. */
+  target(): (Target & { left: number }) | null;
+  aim(t: Target | null): void;
+  /** Takes the phone out, with one app open. Not while driving. */
+  openPhone(app?: App | null): void;
+  readonly link: PhoneLink;
   readonly hasSave: boolean;
   readonly isTouch: boolean;
 }
-export type UiScreen = 'loading' | 'title' | 'play' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor' | 'book';
+export type UiScreen = 'loading' | 'title' | 'play' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor' | 'book' | 'phone';
 /** src/ui/index.ts -> class Ui */
 /** What the game is busy with while it starts. */
 export type LoadStep = 'town' | 'trees' | 'light' | 'ready';
@@ -305,6 +325,10 @@ export interface UiModule {
   update(dt: number, prompt: Prompt, drive?: DriveHud | null): void;
   /** Part of the window left free for the live vehicle, in CSS pixels. Null when neither vehicle screen is open. */
   pictureArea(): { x: number; y: number; w: number; h: number } | null;
+  /** Which app the phone opens with the next time it is shown. */
+  phoneApp(app: App | null): void;
+  /** The phone stays in the pocket while the vehicle moves. */
+  pocket(): void;
   /** Event feedback. */
   sold(units: number, money: number): void;
   unlockedArea(id: AreaId): void;

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import type { Collider } from '../core/collide.ts';
 import { L } from '../world/bake.ts';
 import { Kit, type V3 } from '../world/kit.ts';
-import { DISTRICTS, PLACES, ROADS, SITES, SQUARE, along, districtAt, eachRoad, onBridge, placeNear, siteAt, type Place, type Road } from './plan.ts';
+import { DISTRICTS, PLACES, READY, ROADS, SITES, SQUARE, along, eachRoad, onBridge, placeNear, settledAt, type Place, type Road } from './plan.ts';
 import { claimed, register, toMouth } from './squares.ts';
 
 export const THINGS = ['rail', 'railFrom', 'railTo', 'post', 'lamp', 'legs', 'legsBig'] as const;
@@ -19,27 +19,30 @@ let made: { puts: Put[]; boards: Board[]; solid: Collider[] } | undefined;
 
 /** Is this spot free of every road, of streets that open here and of ground somebody has taken? */
 function free(r: Road, x: number, z: number, gap: number): boolean {
-  let ok = !districtAt(x, z, 4) && !siteAt(x, z, 4) && !claimed(x, z, 1) && Math.hypot(x, z + 100) > 82 && toMouth(x, z, 12) > 4;
+  let ok = !settledAt(x, z, 4) && !claimed(x, z, 1) && Math.hypot(x, z + 100) > 82 && toMouth(x, z, 12) > 4;
   if (ok) eachRoad(x, z, (o, i, t, d) => { if (d < o.half[i] + (o.half[i + 1] - o.half[i]) * t + (o === r ? 0.45 : gap)) ok = false; });
   return ok;
 }
 const bend = (r: Road, s: number): number => { const a = along(r, Math.max(0, s - 12)), b = along(r, Math.min(r.length, s + 12)); return Math.atan2(a.dx * b.dz - a.dz * b.dx, a.dx * b.dx + a.dz * b.dz) / 24; };
-const spots = PLACES.filter(p => p.kind === 'spot');
+/** Roads named after a place that is still to be built are not named on signs either. */
+const LEADS: Record<string, string> = { airport: 'airport', port: 'docks', fishing: 'fishing', beach: 'beach', mangrove: 'mangrove', oldQuarter: 'oldQuarter', avenue: 'city', snow: 'snowflake' };
+const UNBUILT = { has: (id: string) => id in LEADS && !READY.has(LEADS[id]) };
+const isSpot = (p: Place) => p.kind === 'spot' && READY.has(p.id);
 
 /** The first place one comes to along `r` from `s` in direction `way`, and how far it is. */
 function ahead(r: Road, s: number, way: 1 | -1, not: Place | undefined): { place: { vi: string; en: string }; far: number } | undefined {
   let area: { place: Place; far: number } | undefined;
   for (let q = s + way * 30; q > 0 && q < r.length; q += way * 20) {
     const p = along(r, q), far = Math.abs(q - s); let near = placeNear(p.x, p.z); if (near?.kind === 'area') { if (near !== not) area ??= { place: near, far }; near = undefined; }
-    near ??= spots.find(o => Math.hypot(o.x - p.x, o.z - p.z) < 70); if (near && near !== not) return { place: near, far };
+    near ??= PLACES.find(o => isSpot(o) && Math.hypot(o.x - p.x, o.z - p.z) < 70); if (near && near !== not) return { place: near, far };
   }
-  const end = way > 0 ? 1 : 0, on = r.joins.find(j => j.end === end); return area ?? (on ? { place: ROADS[on.to], far: way > 0 ? r.length - s : s } : undefined);
+  const end = way > 0 ? 1 : 0, on = r.joins.find(j => j.end === end); return area ?? (on && !UNBUILT.has(ROADS[on.to].id) ? { place: ROADS[on.to], far: way > 0 ? r.length - s : s } : undefined);
 }
 const metres = (m: number) => { const h = Math.max(1, Math.round(m / 100)); return h < 10 ? `${h * 100} m` : `${String(h / 10).replace('.', ',')} km`; };
 
 export function wayside() {
   if (made) return made; const puts: Put[] = [], boards: Board[] = [], solid: Collider[] = []; made = { puts, boards, solid };
-  const facing = (dx: number, dz: number) => Math.atan2(dx, dz), towns = [...DISTRICTS, ...SITES];
+  const facing = (dx: number, dz: number) => Math.atan2(dx, dz), towns = [...DISTRICTS, ...SITES].filter(t => READY.has(t.id));
   for (const r of ROADS) {
     const main = r.kind === 'main', rails: Record<string, Set<number>> = { '-1': new Set(), 1: new Set() };
     for (const side of [-1, 1] as const) {
@@ -79,7 +82,7 @@ export function wayside() {
     for (const way of [1, -1] as const) {
       for (const { o, j } of turns) {
         const s = j.s - way * (main ? 62 : 44); if (s < 8 || s > r.length - 8) continue; const here = along(r, j.s), out = along(o, j.end ? o.length - 25 : 25), right = ((out.x - here.x) * -here.dz + (out.z - here.z) * here.dx) * way > 0, at = placeNear(here.x, here.z);
-        const on = ahead(r, s, way, at); let off = ahead(o, j.end ? o.length : 0, j.end ? -1 : 1, at); if (!off || off.place.vi === on?.place.vi) off = { place: o, far: 0 };
+        const on = ahead(r, s, way, at); let off = ahead(o, j.end ? o.length : 0, j.end ? -1 : 1, at); if (!off || off.place.vi === on?.place.vi) off = UNBUILT.has(o.id) ? undefined : { place: o, far: 0 };
         const lines = [line('ahead', on), line(right ? 'right' : 'left', off, Math.abs(j.s - s))].filter(l => !!l); if (lines.length) sign(s, way, lines);
       }
       const s = way > 0 ? 34 : r.length - 34, p = along(r, way > 0 ? 0 : r.length), l = line('ahead', ahead(r, s, way, placeNear(p.x, p.z))); if (l && r.length > 160) sign(s, way, [l]);

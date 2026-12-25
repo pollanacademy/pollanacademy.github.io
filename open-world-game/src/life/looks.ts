@@ -3,21 +3,28 @@ import { folkLook, roleOf, type Area } from '../people/folk.ts';
 import type { Look } from '../people/types.ts';
 
 /** elder: at the board or at morning exercise; driver: xe ôm; rider, sunny: on a motorbike, the second wrapped up against the sun; cyclist: of the cyclo; vendor: with the carrying pole. */
-export type Role = 'elder' | 'aunt' | 'guest' | 'driver' | 'rider' | 'sunny' | 'cyclist' | 'vendor' | 'child' | 'clerk';
+export type Role = 'elder' | 'aunt' | 'guest' | 'driver' | 'rider' | 'sunny' | 'cyclist' | 'vendor' | 'child' | 'clerk' | 'courier';
 /** Role in folk.ts, which of its shapes, and what differs. */
 type Cast = [id: string, shape?: number, but?: Partial<Look>];
 const CAST: Record<Role, Cast[]> = {
   elder: [['elder', 0], ['elder', 2]], aunt: [['seller', 1], ['elder', 1]], guest: [['guest', 2], ['guest', 1, { bottom: 'chinos' }]], driver: [['xeom', 0, { hat: 'none' }]], rider: [['clerk', 0], ['clerk', 1]], sunny: [['rider', 0]],
-  cyclist: [['farmer', 0, { top: 'office', bottom: 'slacks', topColor: 0x9dbfd2, bottomColor: 0x3a4048, neck: 'none', shoes: 'honeycomb' }]], vendor: [['pole']], child: [['kid', 0]], clerk: [['clerk', 0]],
+  cyclist: [['farmer', 0, { top: 'office', bottom: 'slacks', topColor: 0x9dbfd2, bottomColor: 0x3a4048, neck: 'none', shoes: 'honeycomb' }]], vendor: [['pole']], child: [['kid', 0]], clerk: [['clerk', 0]], courier: [['courier', 0, { bag: 'none', topColor: 0x0f9a8d }]],
 };
 /** Who strolls about, in turn: neighbours never look alike. */
 const WALKERS: Record<'town', Cast[]> = { town: [['seller', 0], ['guest', 2], ['grandma'], ['clerk', 0], ['guest', 1, { bottom: 'chinos' }], ['grandpa'], ['festive', 0], ['owner', 1], ['seller', 1], ['kid', 0], ['clerk', 1]] };
 /** The seed picks the shape in folk.ts, so ask for one that gives the wanted. */
-function dress([id, shape = 0, but]: Cast, i: number, rides: boolean): Look { const area: Area = roleOf('town', id) ? 'town' : 'countryside', n = roleOf(area, id)!.shapes.length; return { ...folkLook(area, id, (i * 7 + 3) * n + shape, rides), ...but }; }
+function dress([id, shape = 0, but]: Cast, i: number, rides: boolean): Look { const area: Area = roleOf('town', id) ? 'town' : roleOf('countryside', id) ? 'countryside' : 'city', n = roleOf(area, id)!.shapes.length; return { ...folkLook(area, id, (i * 7 + 3) * n + shape, rides), ...but }; }
 /** The same number always gives the same person. */
 export const townLook = (i: number, rides = false): Look => (rides ? roleLook(i % 3 ? 'rider' : 'sunny', i, true) : dress(WALKERS.town[i % WALKERS.town.length], i, false));
 /** Somebody for a job, a different one for each number. */
 export const roleLook = (role: Role, i: number, rides = false): Look => dress(CAST[role][i % CAST[role].length], i + 40, rides);
+/** Outside the old town: offices and young people in the city, older sellers in the old quarter, parents round the school, farmers and neighbours in the country. Mostly cut like the clothes of the town, which are made already. */
+const YOUNG: Cast[] = [['clerk', 0], ['guest', 1, { bottom: 'chinos' }], ['guest', 2], ['clerk', 1]], NEW: Cast[] = [['student', 1], ['farmer', 0], ['farmer', 1]];
+const ELSEWHERE: Record<string, Cast[]> = { city: [...YOUNG, NEW[0], ['owner', 1], ['seller', 1], ['grandpa']], quarter: [['seller', 0], YOUNG[1], ['grandpa'], ['clerk', 1], ['owner', 1], YOUNG[2], ['seller', 1], ['grandma']], school: [['clerk', 1], ['owner', 1], NEW[0], YOUNG[1], ['grandma'], ['clerk', 0], ['seller', 1]], land: [NEW[1], ['owner', 1], NEW[2], ['seller', 1], ['seller', 0], NEW[0]] };
+/** Who number `i` is in a part of the island; at the school the children wear its uniform. */
+export const placeLook = (zone: string, i: number, child: boolean): Look => { const l: Cast[] = child ? (zone === 'school' ? [['pupil', i % 2]] : [['kid', 0]]) : ELSEWHERE[zone] ?? ELSEWHERE.city; return dress(l[i % l.length], i + 80, false); };
+/** One of each cut the town does not have. */
+export const newCuts = (): Look[] => [...NEW, ['pupil', 0] as Cast, ['pupil', 1] as Cast].map(c => dress(c, 80, false));
 /** Looking at their phone: two or three at a time, never the whole street. Whoever has not done so for longest is next. */
 export class Phones {
   private left: Float32Array; private last: Float64Array; private time = 0; private most: number;

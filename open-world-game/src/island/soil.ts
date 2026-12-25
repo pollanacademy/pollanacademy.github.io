@@ -4,7 +4,7 @@ import { NOISE_GLSL } from '../core/noise.ts';
 import { L, LAYERS } from '../world/bake.ts';
 import type { Shared } from '../world/materials.ts';
 import { GRID } from './data.ts';
-import { FIELD_GLSL, ROW, TRACK_W } from './fields.ts';
+import { CANAL_W, FIELD_GLSL, ROW, TRACK_W } from './fields.ts';
 import { controls, layer, type Layer } from './grid.ts';
 
 /** The town keeps its own ground inside this box; the island's is cut out there. */
@@ -103,7 +103,7 @@ export function soilMaterial(s: Shared, maps: Maps, low: boolean, hole: boolean)
         if (q.z > .5 && q.z < 1.5) { float la = abs(v - floor(v/${f1(ROW)})*${f1(ROW)} - ${f1(TRACK_W / 2)}), lane = smoothstep(blur, -blur, la - 1. + (n1 - .5)*.10*(1. - far)), jo = abs(fract(q.w/3.) - .5)*3., slab = gHash(vec2(floor(q.w/3.), 5.));
           vec3 cC = vec3(.40, .385, .35)*(.86 + .14*slab)*(.80 + .22*n0 + .16*n2); cC *= 1. - .5*smoothstep(.03 + blur*.5, .0, abs(jo - 1.5))*(1. - far); cC = mix(cC, vec3(.115, .130, .045)*(.7 + .6*n1), smoothstep(.62, 1.02, la + (n1 - .5)*.55)*.7); cC = mix(cC, aD.rgb*.9, smoothstep(.62, .78, n0*.55 + n1*.45)*.45);
           cB = mix(cB, cC, lane); }
-        cB = mix(cB, vec3(.085, .070, .042)*(.7 + .5*n1), step(1.5, q.z));
+        if (q.z > 1.5) { float cm = abs(v - floor(v/${f1(ROW)})*${f1(ROW)} - ${f1(TRACK_W + CANAL_W / 2)}); cB = mix(tint*(.92 + .3*n2), vec3(.085, .070, .042)*(.7 + .5*n1), smoothstep(${f1(CANAL_W / 2)} - .3, ${f1(CANAL_W / 2)} - .9, cm + (n1 - .5)*.5)); } // grass down to the water
         c = mix(c, mix(cB, cR, in0), wFarm); shine = max(flood, young0*.75)*(1. - cover)*in0*wFarm; nn = mix(nn, mix(nD, vec4(.5, .5, .10, 1.), max(flood, young0)*(1. - cover)), in0*wFarm); }
       if (wTerr > .01) { float lv = y/1.4, st = floor(lv), e = lv - st; vec3 cR = mix(vec3(.105, .200, .030), vec3(.335, .245, .050), smoothstep(.45, .7, gHash(vec2(st, floor(m1*3.))))); c = mix(c, mix(cR*(.8 + .4*n1), aD.rgb*.55, smoothstep(.80, .92, e)*(1. - .6*far)), wTerr*(1. - wood)); }
       if (wMud > .01) { vec3 cW = mix(vec3(.105, .082, .050), aD.rgb*.55, .5)*(.7 + .5*n1); cW = mix(cW, tint*vec3(.75, .85, .6), smoothstep(.42, .66, n0*.6 + n1*.4)*smoothstep(.25, .6, y)); c = mix(c, cW, wMud); nn = mix(nn, mix(nD, vec4(.5, .5, .74, 1.), .45), wMud); }

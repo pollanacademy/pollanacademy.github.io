@@ -8,7 +8,7 @@ const norm = (v: V3): V3 => { const l = Math.hypot(...v) || 1; return [v[0] / l,
 interface Puff { c: V3; r: V3 }
 /** Leaves on the skin of rounded masses of foliage, dark below and inside; the gaps between them let the sky through. */
 function foliage({ pl, lod, tier }: Brush, puffs: Puff[], cols: number[], len: number, wide: number, many: number, hang: number) {
-  const area = puffs.reduce((a, p) => a + p.r[0] * p.r[2] + p.r[1] * (p.r[0] + p.r[2]), 0), big = [1, 2.1, 4.6][lod], n = Math.round(many * [1, .30, .085][lod] * (lod ? 1 : [.4, .7, 1][tier])), top = Math.max(...puffs.map(p => p.c[1] + p.r[1])), low = Math.min(...puffs.map(p => p.c[1] - p.r[1]));
+  const area = puffs.reduce((a, p) => a + p.r[0] * p.r[2] + p.r[1] * (p.r[0] + p.r[2]), 0), big = [1, 2.8, 6][lod], n = Math.round(many * [1, .16, .045][lod] * (lod ? 1 : [.4, .7, 1][tier])), top = Math.max(...puffs.map(p => p.c[1] + p.r[1])), low = Math.min(...puffs.map(p => p.c[1] - p.r[1]));
   for (const p of puffs) for (let i = Math.round(n * (p.r[0] * p.r[2] + p.r[1] * (p.r[0] + p.r[2])) / area); i-- > 0;) {
     const a = pl.rnd() * 6.283, u = pl.r(-.75, 1), q = Math.sqrt(1 - u * u), o: V3 = [Math.cos(a) * q, u, Math.sin(a) * q], deep = pl.rnd() ** 2 * .45, k = 1 - deep, at: V3 = [p.c[0] + o[0] * p.r[0] * k, p.c[1] + o[1] * p.r[1] * k, p.c[2] + o[2] * p.r[2] * k]; let hidden = false;
     for (const e of puffs) if (e !== p && Math.hypot((at[0] - e.c[0]) / e.r[0], (at[1] - e.c[1]) / e.r[1], (at[2] - e.c[2]) / e.r[2]) < .62) hidden = true; if (hidden) { if (pl.rnd() < .85) continue; }
@@ -30,7 +30,7 @@ function bed({ k, lod }: Brush, r: number, lime: boolean) {
 /** Houses are at -z, the street at +z: the crown leans out over the street, where the light is. */
 function tamarind(seed: number): Model['draw'] {
   return b => { const R = rng(seed * 31 + 5), r = .19 + R() * .06, lean = R() * .3 - .1, fork: V3 = [lean, 2.7 + R() * .5, .15], puffs: Puff[] = [], n = 6; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + R(), d = 1.5 + R() * .7; puffs.push({ c: [Math.cos(a) * d, 5.1 + R() * 1.3, .75 + Math.sin(a) * d * .82], r: [1.35 + R() * .4, .85 + R() * .3, 1.2 + R() * .3] }); } puffs.push({ c: [lean, 6.8 + R() * .5, .7], r: [1.7, 1.05, 1.5] });
-    bed(b, r, true); limbs(b, fork, r, puffs, 0x7b6c5c, .55, lean); foliage(b, puffs, [0x5f8a34, 0x6e9a3c, 0x4f7a2f, 0x7fa648, 0x58812f], .34, .15, 3000, .25); };
+    bed(b, r, true); limbs(b, fork, r, puffs, 0x9a8a78, .55, lean); foliage(b, puffs, [0x5f8a34, 0x6e9a3c, 0x4f7a2f, 0x7fa648, 0x58812f], .34, .15, 3000, .25); };
 }
 function dipterocarp(seed: number): Model['draw'] {
   return b => { const R = rng(seed * 57 + 9), r = .2 + R() * .05, H = 13 + R() * 2.5, fork: V3 = [.1, H * .6, 0], puffs: Puff[] = []; for (let i = 0; i < 6; i++) { const a = i * 2.4 + seed, y = H * (.62 + .06 * i), d = 1.15 - .13 * i; puffs.push({ c: [Math.cos(a) * d, y, .3 + Math.sin(a) * d], r: [1.3 - .06 * i, 1.05, 1.25 - .06 * i] }); } puffs.push({ c: [0, H, .2], r: [.95, 1.05, .95] });

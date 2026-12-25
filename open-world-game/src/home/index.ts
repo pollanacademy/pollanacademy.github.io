@@ -18,7 +18,9 @@ import { takeOut } from '../vehicles/garage.ts';
 import type { Ride } from '../vehicles/ride.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import { Floor } from './tiles.ts';
+import { gather } from './gather.ts';
 import { buildRoom, shellMeshes, type RoomMeshes } from './room.ts';
+import type { Shape } from '../town/bands.ts';
 
 /** What a home needs of the game. */
 export interface Host {
@@ -33,18 +35,15 @@ interface Room { home: Home; tier: number; group: THREE.Group; walls: RoomMeshes
 function skylight(h: Home) {
   const g = new THREE.Group(); for (const o of h.openings) { const k = { open: 1, louvre: 0.45, vent: 0.35, front: 0, inner: 0 }[o.kind]; if (!k) continue; const q = onWall(h, o.wall, o.a, 0.1), m = new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.h), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.7 * k, 3.15 * k, 3.7 * k), side: THREE.DoubleSide })); m.position.set(q.x, o.y + o.h / 2, q.z); m.rotation.y = q.yaw; g.add(m); } return g;
 }
-/** Takes the polish off everything in a group, and gives back what restores it: the sun on a polished floor is brighter than the numbers of a light map go, and one such spot whites out the room. */
-function dulled(g: THREE.Object3D) {
-  const was = new Map<THREE.BufferAttribute, Uint8Array>(); g.traverse(o => { const a = (o as THREE.Mesh).geometry?.getAttribute('aSurf') as THREE.BufferAttribute | undefined; if (!a || was.has(a)) return; const l = a.array as Uint8Array; was.set(a, l.slice()); for (let i = 2; i < l.length; i += 4) if (l[i] < 115) l[i] = 115; a.needsUpdate = true; });
-  return () => { for (const [a, l] of was) { (a.array as Uint8Array).set(l); a.needsUpdate = true; } };
-}
 /** The building outside has rooms of its own, drawn for people in the street. Cut away what of it would stand in this one. */
 function hollow(view: THREE.Group, h: Home, front: number, north: boolean) {
+  // and what the town has hung on the front in the way of a window
+  const before = h.openings.filter(o => (o.kind === 'open' || o.kind === 'louvre') && o.wall === (north ? 'n' : 's')).map(o => { const q = onWall(h, o.wall, o.a), t = north ? -1 : 1, c = KERB + h.floor + o.y; return new THREE.Box3().setFromPoints([new THREE.Vector3(frontX(h) + q.x - o.w / 2 - 0.7, c - 0.8, front - t * 0.05), new THREE.Vector3(frontX(h) + q.x + o.w / 2 + 0.7, c + o.h + 0.3, front + t * 0.46)]); });
   const x = frontX(h), e = h.roof ? 0.35 : 0.05, z0 = north ? front + 0.02 : front - h.d, z1 = north ? front + h.d + (h.roof ? 3 : 0) : front - 0.02, y = KERB + h.floor, B = new THREE.Box3(new THREE.Vector3(x - h.w / 2 - e, y - 0.4, z0), new THREE.Vector3(x + h.w / 2 + e, y + h.h + (h.roof ? 4 : 0.1), z1)), p = new THREE.Vector3(), m = new THREE.Vector3();
   for (const o of view.children) {
-    if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh || o.geometry.userData.cut) continue; const g = o.geometry as THREE.BufferGeometry, idx = g.index, pos = g.getAttribute('position'); if (!g.boundingBox) g.computeBoundingBox(); if (!idx || !g.boundingBox!.intersectsBox(B)) continue;
+    if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh || o.geometry.userData.cut) continue; const g = o.geometry as THREE.BufferGeometry, own = g.userData.shape as Shape | undefined, at = own?.at ?? 0, idx = own?.index ?? g.index, pos = own?.position ?? g.getAttribute('position'); if (!g.boundingBox) g.computeBoundingBox(); if (!idx?.array.length || !g.boundingBox!.intersectsBox(B) && !before.some(b => g.boundingBox!.intersectsBox(b))) continue;
     o.onBeforeRender(null as never, null as never, null as never, g, null as never, null as never); const n = Math.min(idx.count, g.drawRange.count), a = idx.array, keep: number[] = [];
-    for (let i = 0; i + 2 < n; i += 3) { let hit = false; m.set(0, 0, 0); for (let j = 0; j < 3; j++) { p.fromBufferAttribute(pos, a[i + j]); m.add(p); hit ||= B.containsPoint(p); } if (!hit && !B.containsPoint(m.divideScalar(3))) keep.push(a[i], a[i + 1], a[i + 2]); }
+    for (let i = 0; i + 2 < n; i += 3) { let hit = false; m.set(0, 0, 0); if (before.some(b => { for (let j = 0; j < 3; j++) if (!b.containsPoint(p.fromBufferAttribute(pos, a[i + j]))) return false; return true; })) continue; for (let j = 0; j < 3; j++) { p.fromBufferAttribute(pos, a[i + j]); m.add(p); hit ||= B.containsPoint(p); } if (!hit && !B.containsPoint(m.divideScalar(3))) keep.push(a[i] + at, a[i + 1] + at, a[i + 2] + at); }
     if (keep.length === n) continue; const c = new THREE.BufferGeometry(); for (const k in g.attributes) c.setAttribute(k, g.attributes[k]); c.setIndex(new THREE.BufferAttribute(new Uint32Array(keep), 1)); c.boundingBox = g.boundingBox; c.boundingSphere = g.boundingSphere; c.userData.cut = true; o.geometry = c; o.onBeforeRender = () => {};
   }
 }
@@ -150,7 +149,7 @@ export class Homes {
     for (const c of scene.children) { if (c === r.group || c === camera || (c as THREE.Light).isLight || !c.visible) continue; if (c.name === 'environment') { for (const e of c.children) if (e.visible && e.name !== 'sky' && !(e as THREE.Light).isLight) { e.visible = false; this.hidden.push(e); } } else if (c === this.host.body()) body.push(c); else if (!(c as THREE.DirectionalLight).target && c.children.length + Number((c as THREE.Mesh).isMesh) > 0) { c.visible = false; this.hidden.push(c); } }
     env.indoors?.({ x: o.x, z: o.z - r.home.d / 2, half: Math.hypot(r.home.w, r.home.d) / 2 + 0.7, exposure: r.home.roof ? this.open!.exposure : 1.55 });
     if (r.home.roof) { scene.environment = this.open!.env; scene.environmentIntensity = this.open!.k; return; } // under the open sky
-    if (!r.env) { const water = r.view?.children.filter(c => ((c as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.isShaderMaterial || c.name === 'sea') ?? []; for (const w of water) w.visible = false; for (const b of body) b.visible = false; scene.environment = this.open!.env; scene.environmentIntensity = 1.8; camera.position.set(o.x, 1.5, o.z - r.home.d / 2); env.render(0); const sky = skylight(r.home), shine = dulled(r.group); r.group.add(sky); sky.updateMatrixWorld(true); const g = new THREE.PMREMGenerator(renderer); r.env = g.fromScene(scene, 0.03, 0.05, 60, { position: new THREE.Vector3(o.x, 1.5, o.z - r.home.d * 0.5) }); g.dispose(); shine(); sky.removeFromParent(); for (const m of sky.children as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[]) { m.geometry.dispose(); m.material.dispose(); } for (const b of [...body, ...water]) b.visible = true; } // its water makes no numbers for a light map
+    if (!r.env) { const water = r.view?.children.filter(c => ((c as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.isShaderMaterial || c.name === 'sea') ?? []; for (const w of water) w.visible = false; for (const b of body) b.visible = false; scene.environment = this.open!.env; scene.environmentIntensity = 1.8; camera.position.set(o.x, 1.5, o.z - r.home.d / 2); env.render(0); const sky = skylight(r.home); r.group.add(sky); sky.updateMatrixWorld(true); r.env = gather(renderer, scene, new THREE.Vector3(o.x, 1.5, o.z - r.home.d * 0.5)); sky.removeFromParent(); for (const m of sky.children as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[]) { m.geometry.dispose(); m.material.dispose(); } for (const b of [...body, ...water]) b.visible = true; } // its water makes no numbers for a light map
     scene.environment = r.env.texture; scene.environmentIntensity = 1.45;
   }
   private solidify(c: Collider[]) { const l = this.host.col.loose; for (const s of this.solid) { const i = l.indexOf(s); if (i >= 0) l.splice(i, 1); } this.solid = c; l.push(...c); }

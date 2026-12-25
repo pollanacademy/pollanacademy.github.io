@@ -1,6 +1,7 @@
 /** The parked motorbikes on screen: all in one draw, each with its own paint, finer the nearer it is; lettering and the dark under the tyres are one draw each. */
 import * as THREE from 'three';
 import { simplify } from '../people/sculpt.ts';
+import { lighten } from '../core/device.ts';
 import { floorAt } from '../core/ground.ts';
 import type { QualityId } from '../core/types.ts';
 import { BUILD } from '../vehicles/catalog.ts';
@@ -121,7 +122,7 @@ export class Rack {
     const n = Math.ceil(Math.sqrt(this.art.length)), T = Math.floor(this.plan.sheet / n), all = document.createElement('canvas'), one = document.createElement('canvas'), x = all.getContext('2d')!, y = one.getContext('2d')!; all.width = all.height = T * n; one.width = one.height = T;
     this.art.forEach((a, i) => { y.clearRect(0, 0, T, T); y.save(); a.draw(y, T, a.pale, a.body); y.restore(); x.drawImage(one, (i % n) * T, Math.floor(i / n) * T); });
     for (const g of texts) { const uv = g.attributes.uv; for (let j = 0; j < uv.count; j++) { const i = Math.floor(uv.getX(j) / 2); uv.setXY(j, (i % n + uv.getX(j) - i * 2) / n, (Math.floor(i / n) + uv.getY(j)) / n); } }
-    const t = new THREE.CanvasTexture(all); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+    const t = new THREE.CanvasTexture(all); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; lighten(t); return t;
   }
   finish() {
     const all = [...this.made.values()], geos = [...new Set(all.flatMap(m => m.lod)), ...this.going.values()], N = PARKED.length + this.riders.length, texts = all.flatMap(m => m.text.filter(t => t !== null && t !== undefined)) as Geo[], sum = (l: Geo[], k: 'v' | 'i') => l.reduce((s, g) => s + count(g)[k], 0), tint = new Float32Array(N * 2 * 4), c = new THREE.Color(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);

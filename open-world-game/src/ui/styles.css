@@ -77,7 +77,7 @@
 .is-touch .guide li:not(.now), .is-touch .guide h2 { display: none; }
 
 /* ---------- what people say ---------- */
-.subs { position: absolute; left: 50%; bottom: calc(var(--edge) + .5em + var(--sb)); transform: translateX(-50%); display: grid; gap: .3em; justify-items: center; width: max-content; max-width: min(34em, calc(100vw - 2.5em)); text-align: center; }
+.subs { position: absolute; left: 50%; bottom: calc(var(--edge) + 6.6em + var(--sb)); transform: translateX(-50%); display: grid; gap: .3em; justify-items: center; width: max-content; max-width: min(34em, calc(100vw - 2.5em)); text-align: center; }
 .subs span { display: inline-block; padding: .22em .75em .28em; border-radius: .4em; background: rgb(12 28 18 / .66); color: #fffbea; font-size: 1.02em; line-height: 1.35; text-wrap: balance; }
 .cc:not([data-screen="play"]) .subs { display: none; }
 .is-touch .subs { bottom: calc(232px + var(--sb)); }
@@ -232,3 +232,8 @@
 @media (prefers-reduced-motion: reduce) {
   .cc *, .cc *::before, .cc *::after, .tc * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+/* A shadow that follows the shape is worked out again whenever the game behind it changes: too dear on a phone. */
+.is-touch .hud-tl, .is-touch .hud-tr { filter: none; }
+/* Only with ?speed: clear of the stick and the buttons, upright and on its side. */
+#speed { position: fixed; z-index: 99; left: 10px; top: 33%; margin: 0; padding: 6px 10px; border-radius: 4px; background: rgb(0 0 0 / .78); color: #fff; font: 12px/1.4 ui-monospace, Menlo, monospace; white-space: pre; pointer-events: none; }
+@media (orientation: landscape) { #speed { left: 50%; top: auto; bottom: env(safe-area-inset-bottom, 0px); transform: translateX(-50%); } }

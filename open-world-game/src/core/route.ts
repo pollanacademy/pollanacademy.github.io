@@ -24,8 +24,8 @@ function soft(p: Pt[], r: number): Pt[] {
   });
 }
 
-const [ENTRY, PALM, SEA, SW, SE] = ROADS, X0 = SW.c, X1 = SE.c, KERB_N = -129.3, SIDE = 61.5, OUT = 69.8, F = FOUNTAIN, PZ = -140.5, SAND = PROM.z0 - STAIR_RUN - 2.9;
-const round = Array.from({ length: 13 }, (_, i): Pt => [F.x + Math.sin(i * Math.PI / 6) * (F.r + 1.1), F.z + Math.cos(i * Math.PI / 6) * (F.r + 1.1)]);
+const [ENTRY, PALM, SEA, SW, SE] = ROADS, X0 = SW.c, X1 = SE.c, KERB_N = -129.3, SIDE = 61.5, OUT = 69.8, F = FOUNTAIN, FR = F.r + 1.9, PZ = -140.5, SAND = PROM.z0 - STAIR_RUN - 2.9;
+const round = Array.from({ length: 13 }, (_, i): Pt => [F.x + Math.sin(i * Math.PI / 6) * FR, F.z + Math.cos(i * Math.PI / 6) * FR]);
 const foot = (...pts: Pt[]): Way => ({ pts, use: 'foot' });
 /** The town that stands today. */
 export const TOWN_WAYS: readonly Way[] = [
@@ -35,9 +35,9 @@ export const TOWN_WAYS: readonly Way[] = [
   foot([-SIDE, -76.4], [SIDE, -76.4], [SIDE, KERB_N], [-SIDE, KERB_N], [-SIDE, -76.4]), foot([-OUT, -68.35], [OUT, -68.35], [OUT, PZ], [-OUT, PZ], [-OUT, -68.35]), foot([0, -76.4], [0, ENTRY.b - 1]),
   foot([0, KERB_N], [1.2, -130.6], [1.2, PZ]), foot([-45, KERB_N], [-45, PZ]), foot([PIER.x, KERB_N], [PIER.x, PIER.head.z0 - 4]), foot([PIER.x - 4, PIER.head.z0 - 4], [PIER.x + 4, PIER.head.z0 - 4]),
   // the square, lantern street to the west, market street to the east, and the ways through to the sea
-  { use: 'foot', pts: round }, foot([0, -76.4], [0, F.z + F.r + 1.1]), foot([0, F.z - F.r - 1.1], [0, KERB_N]),
-  foot([-OUT, -92], [-22, -92], [-14, -90.8], [F.x - F.r - 1.1, F.z]), foot([F.x + F.r + 1.1, F.z], [9.5, -93], [18, -93], [22, -92], [OUT, -92]),
-  foot([0, -101.5], [-17, -101.5], [-18.4, -99], [-18.4, -91.4]), foot([0, -101.5], [13.5, -101.6], [18.3, -99], [18.3, -92.9]), foot([0, -80.4], [2.6, -81], [6.2, -83.4], [6.2, -88], [3.6, -89.4]),
+  { use: 'foot', pts: round }, foot([0, -76.4], [0, F.z + FR]), foot([0, F.z - FR], [0, KERB_N]),
+  foot([-OUT, -92], [-22, -92], [-14, -90.8], [F.x - FR, F.z]), foot([F.x + FR, F.z], [9.5, -93], [18, -93], [22, -92], [OUT, -92]),
+  foot([0, -101.5], [-17, -101.5], [-18.4, -99], [-18.4, -91.4]), foot([0, -101.5], [13.5, -101.6], [18.3, -99], [18.3, -92.9]), foot([0, -80.4], [2.6, -81], [6.2, -83.4], [6.2, -88], round[2]),
   foot([-22, -92], [-22.2, -104], [-22.6, -113], [-19.6, -119], [-19.6, KERB_N]), foot([19.4, -92.7], [19.9, -104], [22, -110], [21, -115.6], [19.2, -118.8], [19, KERB_N]), foot([-22.4, -116], [-37.4, -116], [-54, -116]),
   foot([19.8, -92.5], [21.6, -84.2], [59.2, -84.2], [SIDE, -84.2]), foot([MARKET.x0 - 3.4, -84.2], [21.6, -76.4]),
   // showroom: to the desk and to the workshop
@@ -185,8 +185,8 @@ export class Guide {
   tick(dt: number, at: { x: number; z: number }, going: Going): boolean {
     const t = this.target; if (!t) return false; const near = Math.hypot(t.x - at.x, t.z - at.z);
     if (t.by !== 'job' && near < (going === 'drive' ? 7 : 3)) { this.set(null); return true; }
-    this.wait -= dt; let off = 1e9, i = 0, l = this.line; if (l && going === this.going) for (let k = 0; k + 1 < l.length; k++) { const dx = l[k + 1].x - l[k].x, dz = l[k + 1].z - l[k].z, u = Math.min(1, Math.max(0, ((at.x - l[k].x) * dx + (at.z - l[k].z) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(l[k].x + dx * u - at.x, l[k].z + dz * u - at.z); if (d <= off) { off = d; i = k; } }
-    if (!l || (this.wait <= 0 && (going !== this.going || off > (going === 'drive' ? 8 : 5)))) { l = this.line = route(at, t, going); this.going = going; this.wait = 0.6; i = 0; }
+    this.wait -= dt; let off = 1e9, i = 0, nx = at.x, nz = at.z, l = this.line; if (l && going === this.going) for (let k = 0; k + 1 < l.length; k++) { const dx = l[k + 1].x - l[k].x, dz = l[k + 1].z - l[k].z, u = Math.min(1, Math.max(0, ((at.x - l[k].x) * dx + (at.z - l[k].z) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(l[k].x + dx * u - at.x, l[k].z + dz * u - at.z); if (d <= off) { off = d; i = k; nx = l[k].x + dx * u; nz = l[k].z + dz * u; } }
+    if (!l || (this.wait <= 0 && (going !== this.going || off > (going === 'drive' ? 8 : 5) || (off > 1.5 && !clear(at.x, at.z, nx, nz))))) { l = this.line = route(at, t, going); this.going = going; this.wait = 0.6; i = 0; }
     this.left = Math.hypot(l[i + 1].x - at.x, l[i + 1].z - at.z); for (let k = i + 1; k + 1 < l.length; k++) this.left += Math.hypot(l[k + 1].x - l[k].x, l[k + 1].z - l[k].z);
     return false;
   }

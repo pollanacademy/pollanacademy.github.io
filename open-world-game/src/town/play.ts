@@ -27,7 +27,7 @@ export class Play {
     const arm = (a: number) => 0.09 + 0.17 * Math.pow(Math.abs(Math.cos(a * 2.5)), 1.7);
     s.sheet(60, 6, (u, v): V3 => { const a = u * Math.PI * 2, r = arm(a) * v; return [Math.sin(a) * r, 0.075 * Math.sqrt(Math.max(0, 1 - v * v)) + 0.01, Math.cos(a) * r]; }, { two: true });
     s.mat(L.plain, 0xffd98a, { weather: 0, vary: 0, glow: 0.5 }); for (let i = 0; i < 5; i++) for (let j = 1; j < 5; j++) { const a = (i / 5) * Math.PI * 2, r = j * 0.045; s.rock(0.011, 0.009, 0.011, Math.sin(a) * r, 0.082 - j * 0.0095, Math.cos(a) * r, { det: 1, rough: 0, sq: 0 }); }
-    const star = mesh(s, true); STARS.forEach(([x, z]) => { const m = new THREE.Mesh(star.geometry, built); m.castShadow = m.receiveShadow = true; m.position.set(x, floorAt(x, z), z); this.stars.push(m); this.root.add(m); });
+    const star = mesh(s, true); STARS.forEach(([x, z]) => { const m = new THREE.Mesh(star.geometry, built); m.castShadow = !ctx.quality.beat; m.receiveShadow = true; m.position.set(x, floorAt(x, z), z); this.stars.push(m); this.root.add(m); });
     // pins
     const pm = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 0.78, 0.16), fog: false }), beam = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,

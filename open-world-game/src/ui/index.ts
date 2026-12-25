@@ -18,7 +18,10 @@ import { LINES } from '../audio/lines.ts';
 import { focusables, h, reducedMotion, replay, svg } from './dom.ts';
 import { ICON, SACK } from './icons.ts';
 import { Loading } from './loading/index.ts';
+import type { App } from '../core/link.ts';
 import { BookScreen } from './book.ts';
+import { Phone } from './phone/index.ts';
+import { WORDS } from './phone/words.ts';
 import { Closet } from './closet.ts';
 import { Decorate } from './decor.ts';
 import { controls, Hints, Hud, type HintId } from './hud.ts';
@@ -28,7 +31,7 @@ import { STRINGS, num, vnd, goalText, saveSiteLang, siteLang } from './strings.t
 import type { Lang, Strings } from './strings.ts';
 import { accountLine, paintAccount, titleScreen } from './title.ts';
 
-type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor' | 'book';
+type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor' | 'book' | 'phone';
 type Gesture = Exclude<Emote, 'pet' | 'exercise' | 'sip' | 'move'>;
 const EMOTES: Gesture[] = ['wave', 'bow', 'cheer', 'dance', 'think', 'phone'];
 /** A panel at the side with something live beside it. */
@@ -44,7 +47,7 @@ export class Ui implements UiModule {
   private from: 'title' | 'pause' = 'title';
   private t!: Strings;
   private lang!: Lang;
-  private shop!: Shop; private book!: BookScreen;
+  private shop!: Shop; private book!: BookScreen; private phone!: Phone; private app: App | null = null;
   private lots!: { dealer: Lot; garage: Lot; closet: Closet; decor: Decorate };
   private play!: Hud; private hints = new Hints();
   private el!: ReturnType<Ui['hud']>;
@@ -83,9 +86,10 @@ export class Ui implements UiModule {
     document.title = this.t.docTitle;
     this.last.clear();
     this.shop = new Shop(this.api, this.t, this.lang); this.book = new BookScreen(this.api, this.t, this.lang);
+    this.app = this.phone?.app ?? null; this.phone?.close(); this.phone = new Phone(this.api, this.t, this.lang, l => this.setLang(l));
     this.lots = { dealer: new Lot(this.api, this.t, this.lang, 'dealer'), garage: new Lot(this.api, this.t, this.lang, 'garage'), closet: new Closet(this.api, this.t, this.lang), decor: new Decorate(this.api, this.t, this.lang) };
     this.el = this.hud();
-    this.modals = { dealer: this.lots.dealer.el, garage: this.lots.garage.el, closet: this.lots.closet.el, decor: this.lots.decor.el, book: this.book.el, title: this.title(), pause: this.pauseScreen(), shop: this.shopScreen(), settings: this.settingsScreen() };
+    this.modals = { dealer: this.lots.dealer.el, garage: this.lots.garage.el, closet: this.lots.closet.el, decor: this.lots.decor.el, book: this.book.el, phone: this.phone.el, title: this.title(), pause: this.pauseScreen(), shop: this.shopScreen(), settings: this.settingsScreen() };
     this.root.replaceChildren(this.el.hud, ...Object.values(this.modals), this.el.banner, this.el.subs, this.el.live);
     this.paintBanner();
   }
@@ -197,6 +201,7 @@ export class Ui implements UiModule {
     if (screen === 'shop') { this.shop.refresh(); this.paintPurse(); }
     if (isLot(was) && was !== screen) { if (was === 'closet') this.api.showLook(null, 0); else if (was === 'decor') this.lots.decor.close(); else this.api.showVehicle(null); }
     if (screen !== 'play') this.tray(false);
+    if (was === 'phone' && screen !== 'phone') this.phone.close();
     if (screen === 'title' || screen === 'pause') paintAccount(this.api, this.modals[screen]);
     if ((was === 'play') !== (screen === 'play') || screen === 'book') this.holdBanner(screen);
     for (const [k, m] of Object.entries(this.modals)) m.hidden = k !== screen;
@@ -205,7 +210,7 @@ export class Ui implements UiModule {
     hud.inert = screen !== 'play';
     if (screen === 'play') { (document.activeElement as HTMLElement | null)?.blur?.(); if (was === 'title') this.dip(); return; }
     if (screen === 'loading') return;
-    if (isLot(screen)) this.lots[screen].open(); else if (screen === 'book') this.book.open();
+    if (isLot(screen)) this.lots[screen].open(); else if (screen === 'book') this.book.open(); else if (screen === 'phone') { this.phone.open(this.app); this.app = null; return; }
     const m = this.modals[screen];
     const first = isLot(screen) ? this.lots[screen].first : screen === 'book' ? this.book.first : m.querySelector<HTMLElement>('[data-first]') ?? m.querySelector<HTMLElement>('.buy') ?? focusables(m)[0];
     first?.focus({ preventScroll: true });
@@ -246,9 +251,13 @@ export class Ui implements UiModule {
       else if (e.code.startsWith('Shift')) u('sprint');
       else if (e.code === 'Tab') { e.preventDefault(); if (!e.repeat) this.play.allKeys(); return; }
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.code === 'KeyG') { u('emote'); this.tray(); } else if (e.code === 'KeyC') { u('closet'); this.api.openCloset(); } else if (e.code === 'KeyB') { u('book'); this.api.openBook(); } else if (e.code === 'KeyT') this.play.other();
+      if (e.code === 'KeyG') { u('emote'); this.tray(); } else if (e.code === 'KeyC') { u('closet'); this.api.openCloset(); } else if (e.code === 'KeyB') { u('book'); this.api.openBook(); } else if (e.code === 'KeyT') this.play.other(); else if (e.code === 'KeyP') { u('phone'); this.api.openPhone(); } else if (e.code === 'KeyM') { u('map'); this.api.openPhone('map'); }
       else if (/^(Digit|Numpad)[1-6]$/.test(e.code)) this.emote(EMOTES[+e.code.slice(-1) - 1]);
       return;
+    }
+    if (this.cur === 'phone' && !this.dead && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const fresh = performance.now() - this.shownAt < 250 && /^(KeyP|KeyM|Escape)$/.test(e.code); // the key that opened it
+      if (fresh || this.phone.key(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     }
     if (e.repeat || this.dead) return;
     // The key that opened this screen must not also close it.
@@ -301,7 +310,7 @@ export class Ui implements UiModule {
     if (this.changed('touch', this.touch)) this.root.classList.toggle('is-touch', this.touch);
     this.tickBanner(dt); if (this.trayLeft > 0 && (this.trayLeft -= dt) <= 0) this.tray(false);
     if (this.cur === 'shop') { this.shop.refresh(); this.paintPurse(); }
-    if (isLot(this.cur)) this.lots[this.cur].update(dt); else if (this.cur === 'book') this.book.update();
+    if (isLot(this.cur)) this.lots[this.cur].update(dt); else if (this.cur === 'book') this.book.update(); else if (this.cur === 'phone') this.phone.update();
     if (el.hud.hidden) return;
 
     const cap = s.capacity, bag = Math.min(cap, Math.floor(s.bag + 1e-6)), f = cap > 0 ? Math.min(1, s.bag / cap) : 0;
@@ -317,7 +326,7 @@ export class Ui implements UiModule {
       else el.bagNote.replaceChildren(`${t.bagWorth} ${num(lang, worth)} ${t.coins}`);
     }
 
-    if ((this.bookIn -= dt) <= 0) { this.bookIn = 0.4; const n = waiting(s).length; if (this.changed('book', n)) { el.bookN.textContent = n ? String(n) : ''; el.bookN.hidden = !n; el.book.classList.toggle('ready', n > 0); el.book.setAttribute('aria-label', t.book.open(n)); } }
+    if ((this.bookIn -= dt) <= 0) { this.bookIn = 0.4; const n = waiting(s).length; if (this.changed('book', n)) { el.bookN.textContent = n ? String(n) : ''; el.bookN.hidden = !n; el.book.classList.toggle('ready', n > 0); el.book.setAttribute('aria-label', WORDS[lang].open(n)); } }
     this.play.update(dt, drive, this.touch, this.cur === 'play');
     this.paintPrompt(prompt);
     this.paintGuide(dt);
@@ -349,6 +358,7 @@ export class Ui implements UiModule {
     else if (p.kind === 'pet') { title = t.pet[p.who]; sub = t.pet.sub; }
     else if (p.kind === 'dealer') { title = t.openDealer; sub = t.openDealerSub; } else if (p.kind === 'garage') { title = t.openGarage; sub = t.openGarageSub; }
     else if (p.kind === 'shop') { title = t.openShop; sub = t.openShopSub; }
+    else if (p.kind === 'school') { title = t.goSchool; sub = 'Anh ngữ Pollan Academy'; }
     else if (p.kind === 'home') { title = p.owned ? t.goHome : t.seeHome; sub = homeOf(p.id)![lang]; if (!p.owned) price = p.price; }
     else if (p.kind === 'leaveHome') { title = t.leaveHome; sub = t.leaveHomeSub; } else if (p.kind === 'closet') { title = t.closet.title; sub = t.closetSub; } else if (p.kind === 'decorate') { title = t.decorate; sub = t.decorateSub; }
     else if (p.kind === 'buyHome') { off = !p.canAfford; price = p.price; title = p.sure ? t.buyHomeSure : t.buyHome; sub = p.need ? t.levels.need(p.need, p.level) : off ? t.missing(vnd(lang, Math.max(1, Math.ceil(p.price - s.money)))) : p.sure ? t.buyHomeSureSub : homeOf(p.id)![lang]; }
@@ -449,6 +459,8 @@ export class Ui implements UiModule {
   foundStar(n: number, pay: number): void { this.news({ kind: 'catch', title: this.t.star(n, STARS.length), sub: n === STARS.length ? this.t.starAll : this.t.starSub, coins: pay }); }
   unlockedArea(id: AreaId): void { this.say({ kind: 'unlock', title: this.t.unlocked(this.t.areas[id]), sub: this.t.unlockedSub }); }
   clearedArea(id: AreaId, bonus: number): void { this.say({ kind: 'clear', title: this.t.cleared(this.t.areas[id]), sub: this.t.clearedSub, coins: bonus }); }
+  phoneApp(app: App | null): void { this.app = app; }
+  pocket(): void { const w = WORDS[this.lang]; if (!this.banners.some(b => b.title === w.pocket)) this.say({ kind: 'info', title: w.pocket, sub: w.pocketSub }); }
   bagFull(): void {
     if (this.fullQuiet > 0) return;
     this.fullQuiet = 12;

@@ -1,5 +1,5 @@
 /** The round map of the display. It turns with the player and is drawn from squares of a source, so the same map works for a small town and for a whole island. */
-import type { Turn } from '../core/route.ts';
+import { clear, type Turn } from '../core/route.ts';
 
 export interface Box { x0: number; z0: number; x1: number; z1: number }
 /** What the map is drawn from. Today the town (townmap.ts); any other plan of the world can take its place. */
@@ -27,6 +27,13 @@ export function ahead(way: readonly Turn[], x: number, z: number): Turn[] {
   for (let i = 0; i + 1 < way.length; i++) { const a = way[i], b = way[i + 1], dx = b.x - a.x, dz = b.z - a.z, l = dx * dx + dz * dz, t = l ? Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / l)) : 0, qx = a.x + dx * t, qz = a.z + dz * t, d = Math.hypot(qx - x, qz - z); if (d < best) { best = d; at = i; px = qx; pz = qz; } }
   const walks = way.slice(0, at + 1).some(p => p.foot), first: Turn = walks ? { x: px, z: pz, foot: true } : { x: px, z: pz };
   return [first, ...way.slice(at + 1)];
+}
+/** The same, joined to the player: it leaves the arrow at a slant and meets the way a little further on, unless a house or the fountain lies between. */
+export function hence(way: readonly Turn[], x: number, z: number): Turn[] {
+  const l = ahead(way, x, z), off = Math.hypot(l[0].x - x, l[0].z - z), me: Turn = l[0].foot ? { x, z, foot: true } : { x, z }; if (off < 0.2) return l;
+  let go = off * 1.6, i = 0; while (i + 1 < l.length - 1 && Math.hypot(l[i + 1].x - l[i].x, l[i + 1].z - l[i].z) < go) { go -= Math.hypot(l[i + 1].x - l[i].x, l[i + 1].z - l[i].z); i++; }
+  const a = l[i], b = l[i + 1]; if (!b) return [me, ...l]; const k = Math.min(1, go / (Math.hypot(b.x - a.x, b.z - a.z) || 1)), m: Turn = { ...a, x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k };
+  return clear(x, z, m.x, m.z) ? [me, m, ...l.slice(i + 1)] : [me, ...l];
 }
 /** The squares a round window needs, nearest first, as [column, row]. */
 export function squares(x: number, z: number, reach: number): [number, number][] {
@@ -73,7 +80,7 @@ export class RoundMap {
     let left = this.kept.size ? 1 : 3, all = true;
     // a hair wider than they are, or the turned squares show their seams
     for (const [i, k] of squares(p.x, p.z, reach)) { const had = this.kept.has(`${i},${k}`), c = this.square(i, k, left > 0); if (!had && c) left--; if (c) g.drawImage(c, i * SIDE - 0.06, k * SIDE - 0.06, SIDE + 0.12, SIDE + 0.12); else all = false; }
-    if (way && way.length > 1) this.way(ahead(way, p.x, p.z), u, scale);
+    if (way && way.length > 1) this.way(hence(way, p.x, p.z), u, scale);
     g.setTransform(1, 0, 0, 1, R, R); g.strokeStyle = 'rgb(12 18 16 / .85)';
     for (const m of [...marks].reverse()) { // the goal is the first one and lies on top
       const [mx, my] = project(m.x - p.x, m.z - p.z, p.yaw, scale), [x, y] = rim(mx, my, R - size * 0.055); g.beginPath();

@@ -66,10 +66,11 @@ export function basket(detail: number, colors: number[], leaves: boolean) {
   for (const [n, r, h, o] of fine ? [[13, 0.17, 0.03, 0], [8, 0.1, 0.045, 0.3], [8, 0.125, 0.085, 0.1], [4, 0.055, 0.095, 0.2], [1, 0, 0.14, 0]] : [[8, 0.155, 0.03, 0], [5, 0.08, 0.06, 0.3], [1, 0, 0.1, 0]]) ring(n, r, h, o); return geometry(k);
 }
 /** Goods on the back of a motorbike, standing on the seat at the origin: a white cool box, two crates of oranges and greens, or bags at both sides. */
-export type Load = 'box' | 'crates' | 'bags';
+export type Load = 'box' | 'crates' | 'bags' | 'meal';
 export function load(kind: Load, detail: number): THREE.BufferGeometry {
   const k = kit(detail, 9), fine = good(k), R = () => k.rnd() - 0.5;
   if (kind === 'box') { PL(k, 0xeef0ee, 0.75); k.box(0.46, 0.27, 0.36, 0, 0.145, 0, { b: 0.012 }); k.box(0.48, 0.05, 0.38, 0, 0.3, 0, { b: 0.012 }); PL(k, 0x9aa0a0, 0.5); k.box(0.5, 0.012, 0.4, 0, 0.004, 0, { b: 0 }); PL(k, 0x1d1d1f, 0.8); for (const z of [-0.09, 0.09]) { k.box(0.486, 0.004, 0.022, 0, 0.327, z, { b: 0 }); for (const s of [-1, 1]) k.box(0.004, 0.325, 0.022, s * 0.242, 0.163, z, { b: 0 }); } }
+  else if (kind === 'meal') { PL(k, 0x9aa0a0, 0.5); k.box(0.42, 0.012, 0.42, 0, 0.004, 0, { b: 0 }); PL(k, 0x0f9a8d, 0.8); k.box(0.44, 0.42, 0.44, 0, 0.22, 0, { b: fine ? 0.025 : 0 }); PL(k, 0xf3f4f0, 0.6); k.box(0.45, 0.025, 0.45, 0, 0.36, 0, { b: 0 }); PL(k, 0x0c7d73, 0.8); k.box(0.45, 0.03, 0.45, 0, 0.435, 0, { b: 0.008 }); }
   else if (kind === 'crates') for (let n = 0; n < 2; n++) {
     const y = 0.01 + n * 0.215; PL(k, n ? 0x2f6fb0 : 0xc9402f, 0.45); for (const s of [-1, 1]) for (const [h, t] of fine ? [[0.024, 0.04], [0.09, 0.04], [0.156, 0.04], [0.196, 0.02]] : [[0.05, 0.07], [0.165, 0.07]]) { k.box(0.48, t, 0.012, 0, y + h, s * 0.164, { b: 0 }); k.box(0.012, t, 0.316, s * 0.234, y + h, 0, { b: 0 }); }
     for (const a of [-1, 1]) for (const b of [-1, 1]) k.box(0.03, 0.205, 0.03, a * 0.228, y + 0.103, b * 0.158, { b: 0 }); k.box(0.46, 0.008, 0.31, 0, y + 0.006, 0, { b: 0 }); PL(k, n ? 0x3f6e2c : 0xc9761f, 0.8); k.box(0.45, 0.14, 0.3, 0, y + 0.08, 0, { b: 0 });
@@ -78,5 +79,14 @@ export function load(kind: Load, detail: number): THREE.BufferGeometry {
   else for (const s of [-1, 1]) { PL(k, s > 0 ? 0xd9808f : 0xe9e6dc, 0.45); k.push(s * 0.25, 0, 0); k.lathe([[0.001, -0.36], [0.1, -0.35], [0.135, -0.28], [0.125, -0.16], [0.07, -0.06], [0.03, 0.0], [0.045, 0.03]], fine ? 12 : 7, 0, 0, 0, 0.75, 1.2); k.pop(); k.cyl([s * 0.25, 0, 0], [s * 0.12, 0.03, 0], 0.012, 0.012, 5, false); }
   return geometry(k);
 }
+/** The name of the town's own delivery service, on the back and both sides of its box. */
+export function plate(): THREE.Mesh {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d')!; x.fillStyle = '#0f9a8d'; x.fillRect(0, 0, 256, 128); x.textAlign = 'center'; x.fillStyle = '#ffffff'; x.font = '800 50px system-ui, sans-serif'; x.fillText('CÁNH CỤT', 128, 66, 236); x.fillStyle = '#ffe27a'; x.font = '600 30px system-ui, sans-serif'; x.fillText('giao tận nhà', 128, 106, 220);
+  const P: number[] = [], U: number[] = [], I: number[] = [], N: number[] = []; for (const [nx, nz] of [[0, 1], [1, 0], [-1, 0]]) { const n = P.length / 3; for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { P.push(nx * 0.2235 + nz * a * 0.2, 0.09 + b * 0.2, nz * 0.2235 - nx * a * 0.2); U.push((a + 1) / 2, b); N.push(nx, 0, nz); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: 0.75 })); m.name = 'load'; return m;
+}
+/** Two stools side by side facing +z, the street, and a low table with iced coffee between them. */
+export function corner(detail: number): THREE.BufferGeometry { return still(detail, k => { for (const [s, c] of [[-1, 0], [1, 2]]) stool(k, s * 0.58, 0, 0, s * 0.1, PLASTIC[c]); const fine = good(k); PL(k, PLASTIC[1], 0.4); k.box(0.42, 0.022, 0.42, 0, 0.44, 0.1, { b: 0.008 }); k.box(0.38, 0.05, 0.38, 0, 0.405, 0.1, { b: 0 }); for (const a of [-1, 1]) for (const b of [-1, 1]) k.beam([a * 0.17, 0.4, 0.1 + b * 0.17], [a * 0.19, 0, 0.1 + b * 0.19], 0.035, 0.035, { b: fine ? 0.006 : 0 }); drink(k, -0.09, 0.451, 0.05); drink(k, 0.1, 0.451, 0.16, true); }); }
 /** All that stands still, merged: `draw` puts it down in place. */
 export function still(detail: number, draw: (k: Kit) => void) { const k = kit(detail); draw(k); return geometry(k); }

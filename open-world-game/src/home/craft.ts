@@ -8,7 +8,7 @@ export const S = [-1, 1] as const, BRASS = 0xc9a55c, OAK = 0xa8713f, TEAK = 0x7c
 export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 export const wood = (k: Kit, c = OAK, v = 0.05) => k.mat(L.wood, c, { weather: 0, vary: v, rough: 0.72 });
 export const cloth = (k: Kit, c: number) => k.mat(L.plain, c, { weather: 0, vary: 0.015, rough: 1.35 });
-export const metal = (k: Kit, c: number, rough = 0.6) => k.mat(L.metal, c, { weather: 0, vary: 0.02, metal: 0.85, rough });
+export const metal = (k: Kit, c: number, rough = 0.6) => k.mat(L.plain, c, { weather: 0, vary: 0.02, metal: 0.85, rough }); // the town's metal has rust in it
 /** Polished steel or brass without a spot of rust. */
 export const chrome = (k: Kit, c: number, rough = 0.4) => k.mat(L.plain, c, { weather: 0, vary: 0, metal: 0.92, rough });
 export const gloss = (k: Kit, c: number, rough = 0.32) => k.mat(L.plain, c, { weather: 0, vary: 0.02, rough });

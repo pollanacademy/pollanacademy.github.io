@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import type { Quality } from '../core/types.ts';
+import { TOUCH } from '../core/device.ts';
 import { FILM_GLSL } from './atmosphere.ts';
 
 const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
@@ -132,8 +133,12 @@ export class Post {
   }, FINAL);
 
   constructor(r: THREE.WebGLRenderer, q: Quality) { this.r = r; this.q = q; }
+  /** A phone that started on a better level: its canvas does not smooth edges, so on low a target of its own does. */
+  private get bare() { return TOUCH && this.r.getContextAttributes()?.antialias !== true; }
+  /** Are leaf edges resolved by several samples? */
+  get smooth() { return this.direct ? this.r.getContextAttributes()?.antialias === true : this.q.antialias !== 'none' || this.bare; }
   /** Low draws straight to the canvas. */
-  get direct() { return this.q.id === 'low' || (!this.q.ao && !this.q.bloom && this.q.antialias === 'none'); }
+  get direct() { return (this.q.id === 'low' && !this.bare) || (!this.q.ao && !this.q.bloom && this.q.antialias === 'none'); }
 
   /** Where the scene itself is drawn; null is the canvas. */
   get target() { return this.direct ? null : this.scene ?? null; }
@@ -153,7 +158,7 @@ export class Post {
     this.free(); this.q = q;
     if (this.direct) return;
     // MSAA is what keeps thin grass calm; SMAA then cleans what the leaf masks leave behind
-    const samples = q.antialias === 'none' ? 0 : q.id === 'medium' ? 2 : 4;
+    const samples = q.antialias === 'none' ? (this.bare ? 2 : 0) : q.id === 'medium' ? 2 : 4;
     this.scene = this.rt(w, h, { depthBuffer: true, samples });
     if (q.ao) {
       this.scene.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
@@ -164,9 +169,11 @@ export class Post {
     if (q.bloom) for (let i = 0; i < LEVELS; i++) {
       const s = 2 ** (i + 1); this.down.push(this.rt(w / s, h / s)); if (i < LEVELS - 1) this.up.push(this.rt(w / s, h / s));
     }
-    if (q.antialias === 'smaa') { this.ldr = this.rt(w, h, { type: THREE.UnsignedByteType }); this.smaa = new SMAAPass(); this.smaa.setSize(w, h); this.smaa.renderToScreen = this.smaa.clear = true; }
+    if (q.antialias === 'smaa') { this.ldr = this.rt(w, h, { type: THREE.UnsignedByteType }); this.smaa = new SMAAPass(); if (q.beat) for (const t of this.smaaTargets()) t.texture.type = THREE.UnsignedByteType; this.smaa.setSize(w, h); this.smaa.renderToScreen = this.smaa.clear = true; }
   }
 
+  /** Its edges and weights lie between 0 and 1: bytes hold them in half the memory. */
+  private smaaTargets() { const s = this.smaa as unknown as { _edgesRT: THREE.WebGLRenderTarget; _weightsRT: THREE.WebGLRenderTarget }; return [s._edgesRT, s._weightsRT]; }
   private pass(m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) { this.quad.material = m; this.r.setRenderTarget(to); this.quad.render(this.r); }
 
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, dt: number) {

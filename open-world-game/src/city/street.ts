@@ -20,21 +20,22 @@ const heads = (arm: number): [number, number, number][] => [[-arm, 5.75, .02], [
 function lampsOf(arm: number): [number, number, number, number, number][] { return heads(arm).flatMap(([x, y, z], i) => { const f = z + .172; const l: [number, number, number, number, number][] = [[x, y + HEAD, f, 0, .28], [x, y, f, 1, .28], [x, y - HEAD, f, 2, .28]]; if (i !== 1) l.push([x - (i ? 0 : .62), y + (i ? HEAD * 2.35 : 0), f, 3, .46]); if (i === 2) l.push([x, y - HEAD * 2.3, f, 4, .34]); return l; }); }
 /** Galvanised post with an arm over the lanes, three heads with visors and a countdown box. */
 export function trafficPost(k: Kit, arm = 5.2, fine = true) {
-  const o = { metal: .5, rough: .9, weather: 2, vary: .02 }; k.mat(L.stone, 0x9f9a8e, { weather: 4 }).box(.62, .14, .62, 0, .07, 0, { b: .02 }); k.mat(L.metal, STEEL, o).cyl([0, .12, 0], [0, 6.5, 0], .115, .075, 14); if (fine) { k.cyl([0, .12, 0], [0, .16, 0], .22, .22, 14); for (let i = 0; i < 4; i++) k.cyl([Math.cos(i * 1.571 + .785) * .17, .15, Math.sin(i * 1.571 + .785) * .17], [Math.cos(i * 1.571 + .785) * .17, .22, Math.sin(i * 1.571 + .785) * .17], .018, .018, 6); k.box(.13, .3, .03, 0, .95, .1, { b: .006 }); }
+  const o = { metal: .5, rough: .9, weather: 1, vary: .02 }; k.mat(L.stone, 0x9f9a8e, { weather: 4 }).box(.62, .14, .62, 0, .07, 0, { b: .02 }); k.mat(L.metal, STEEL, o).cyl([0, .12, 0], [0, 6.5, 0], .115, .075, 14); if (fine) { k.cyl([0, .12, 0], [0, .16, 0], .22, .22, 14); for (let i = 0; i < 4; i++) k.cyl([Math.cos(i * 1.571 + .785) * .17, .15, Math.sin(i * 1.571 + .785) * .17], [Math.cos(i * 1.571 + .785) * .17, .22, Math.sin(i * 1.571 + .785) * .17], .018, .018, 6); k.box(.13, .3, .03, 0, .95, .1, { b: .006 }); }
   k.tube([[0, 6.15, 0], [-arm * .2, 6.42, 0], [-arm * .55, 6.55, 0], [-arm - .3, 6.58, 0]], t => .07 - .03 * t, 10, true);
   // bands of paint low down, where bikes brush past
   if (fine) for (let i = 0; i < 6; i++) k.mat(L.plain, i % 2 ? 0xf0ede2 : 0xc6362a, { weather: 3, vary: 0 }).cyl([0, .35 + i * .22, 0], [0, .57 + i * .22, 0], .119 - i * .0012, .118 - i * .0012, 14, false);
   heads(arm).forEach(([x, y, z], i) => {
-    k.mat(L.metal, BLACK, { metal: .2, rough: .9, weather: 1, vary: .01 }).box(HEAD + .06, HEAD * 3 + .06, .22, x, y, z + .05, { b: .03 }); if (i < 2) { k.mat(L.metal, STEEL, o).box(.05, .32, .05, x, y + .68, z, flat); if (fine) k.mat(L.plain, 0xe8e4d6, { weather: 1 }).box(HEAD + .34, HEAD * 3 + .34, .015, x, y, z - .07, flat).mat(L.metal, BLACK, { weather: 1 }).box(HEAD + .26, HEAD * 3 + .26, .018, x, y, z - .066, flat); } else for (const e of [-.4, .4]) k.mat(L.metal, STEEL, o).box(.05, .05, .3, x, y + e, z - .17, flat);
-    if (fine) for (const e of [1, 0, -1]) { k.mat(L.metal, BLACK, { weather: 1 }); k.sheet(8, 1, (u, v) => { const a = Math.PI * (u * 1.24 - .12); return [x + Math.cos(a) * .155, y + e * HEAD + Math.sin(a) * .155, z + .16 + v * .2]; }, { two: true }); }
-    if (i !== 1) k.mat(L.metal, BLACK, { metal: .2, weather: 1, vary: .01 }).box(.54, .54, .2, x - (i ? 0 : .62), y + (i ? HEAD * 2.35 : 0), z + .06, { b: .02 }); if (i === 2) k.box(.42, .42, .2, x, y - HEAD * 2.3, z + .06, { b: .02 });
+    k.mat(L.plain, BLACK, { rough: .9, weather: 0, vary: .01 }).box(HEAD + .06, HEAD * 3 + .06, .22, x, y, z + .05, { b: .03 }); if (i < 2) { k.mat(L.metal, STEEL, o).box(.05, .32, .05, x, y + .68, z, flat); if (fine) k.mat(L.plain, 0xe8e4d6, { weather: 1 }).box(HEAD + .34, HEAD * 3 + .34, .015, x, y, z - .07, flat).mat(L.plain, BLACK, { weather: 0 }).box(HEAD + .26, HEAD * 3 + .26, .018, x, y, z - .066, flat); } else for (const e of [-.4, .4]) k.mat(L.metal, STEEL, o).box(.05, .05, .3, x, y + e, z - .17, flat);
+    if (fine) for (const e of [1, 0, -1]) { k.mat(L.plain, BLACK, { weather: 0 }); k.sheet(8, 1, (u, v) => { const a = Math.PI * (u * 1.24 - .12); return [x + Math.cos(a) * .155, y + e * HEAD + Math.sin(a) * .155, z + .16 + v * .2]; }, { two: true }); }
+    if (i !== 1) k.mat(L.plain, BLACK, { weather: 0, vary: .01 }).box(.54, .54, .2, x - (i ? 0 : .62), y + (i ? HEAD * 2.35 : 0), z + .06, { b: .02 }); if (i === 2) k.box(.42, .42, .2, x, y - HEAD * 2.3, z + .06, { b: .02 });
   });
 }
 /** All lamps of all posts in one draw call; the shader keeps time. */
 export class Lamps {
   readonly mesh: THREE.InstancedMesh; private room: number;
-  constructor(time: { value: number }, room = 1200) {
-    this.room = room; const g = new THREE.PlaneGeometry(1, 1); g.setAttribute('aLamp', new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3));
+  /** Shows `posts`; `set` may change them later, but not to more lamps. */
+  constructor(time: { value: number }, posts: readonly Post[]) {
+    const room = this.room = Math.max(1, posts.reduce((n, p) => n + lampsOf(p.arm ?? 5.2).length, 0)), g = new THREE.PlaneGeometry(1, 1); g.setAttribute('aLamp', new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3));
     const m = new THREE.ShaderMaterial({ uniforms: { uTime: time }, fog: false, vertexShader: /* glsl */ `attribute vec3 aLamp; varying vec2 vP; flat varying vec3 vL; void main(){ vP = uv*2. - 1.; vL = aLamp; gl_Position = projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position, 1.); }`, fragmentShader: /* glsl */ `
       uniform float uTime; varying vec2 vP; flat varying vec3 vL;
       float box(vec2 p, vec2 c, vec2 h){ vec2 d = abs(p - c) - h; return max(d.x, d.y); }
@@ -49,7 +50,7 @@ export class Lamps {
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
-    this.mesh = new THREE.InstancedMesh(g, m, room); this.mesh.count = 0; this.mesh.frustumCulled = false; this.mesh.name = 'traffic lamps';
+    this.mesh = new THREE.InstancedMesh(g, m, room); this.mesh.count = 0; this.mesh.frustumCulled = false; this.mesh.name = 'traffic lamps'; this.set(posts);
   }
   set(posts: readonly Post[]) {
     const M = new THREE.Matrix4(), P = new THREE.Matrix4(), a = this.mesh.geometry.attributes.aLamp as THREE.InstancedBufferAttribute; let n = 0;

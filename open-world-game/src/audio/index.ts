@@ -6,7 +6,7 @@ import { Birds } from './birds.ts';
 import { ENGINES, engineLoop, feltNote, pinkLoop, pluckNote, room, shredLoop, step, waterLoop, wavesLoop, type Pcm } from './dsp.ts';
 import { Kit } from './kit.ts';
 import { gritLoop, motorLoop, MOTORS, pop, squealLoop } from './motor.ts';
-import { Music } from './music.ts';
+import { Music, type Station } from './music.ts';
 import { playSfx } from './sfx.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import { Talk } from './talk.ts';
@@ -91,7 +91,7 @@ export class GameAudio implements AudioModule {
     } else if (key === 'shred') { const g = k.gain(0, k.machine), lp = k.filter('lowpass', 3000, 0.4, g); this.shred = { g, lp, src: k.loop(b, lp) }; }
     else if (key === 'water') { this.water = k.gain(0, k.amb); k.loop(b, this.water); }
     else if (key === 'waves') { const g = k.gain(0, k.amb), lp = k.filter('lowpass', 6000, 0.3, g); this.waves = { g, lp }; k.loop(b, lp); }
-    else if (key === 'p38') this.music = new Music(k);
+    else if (key === 'p38') { this.music = new Music(k); this.music.tune(this.song, this.radio); }
     if (key === this.tool + 'H') this.mount();
     if (this.ride.kind) this.ride.mount();
   }
@@ -117,6 +117,8 @@ export class GameAudio implements AudioModule {
   talk(list: readonly TalkSound[]) { if (this.paused) return; this.people.input(list); if (this.people.duck !== this.duck) { this.duck = this.people.duck; this.applyVolume(this.duck < 1 ? 0.12 : 0.6); } }
   voiceLevel(line: number) { return this.people.level(line); }
 
+  private song: Station | null = 'bay'; private radio = false;
+  tune(id: Station | null, radio: boolean) { this.song = id; this.radio = radio; this.music?.tune(id, radio); }
   setVolume(master: number, music: number, voices?: number) { this.vol = clamp(master); this.mus = clamp(music); if (voices !== undefined) this.people.volume(clamp(voices)); this.applyVolume(0.05); }
   private applyVolume(tc: number) {
     const k = this.kit; if (!k) return; const now = k.ac.currentTime, set = (p: AudioParam, v: number) => { if (tc) p.setTargetAtTime(v, now, tc); else p.value = v; };

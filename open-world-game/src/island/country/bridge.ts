@@ -15,3 +15,10 @@ export function bridge(k: Kit, near: 0 | 1 | 2) {
   k.mat(L.plain, 0xb8a65c, { weather: 1, rough: 0.5, vary: 0.05 }).tube(arc(WIDE / 2 + 0.03, 0.9), 0.034, near === 2 ? 3 : near ? 4 : 7, true); for (const z of [-LONG / 2 + 0.15, LONG / 2 - 0.15]) k.cyl([WIDE / 2 + 0.03, -0.35, z], [WIDE / 2 + 0.03, deckAt(z) + 0.98, z], 0.034, 0.03, near ? 4 : 7);
   if (!near) { k.mat(L.thatch, 0xc9a765, { weather: 0 }); for (const z of [-LONG / 2 + 0.15, -1.15, 1.15, LONG / 2 - 0.15]) for (let i = 0; i < 3; i++) k.cyl([WIDE / 2 + 0.03, deckAt(z) + 0.865 + i * 0.024, z - 0.035], [WIDE / 2 + 0.03, deckAt(z) + 0.875 + i * 0.024, z + 0.035], 0.044, 0.044, 8, false); }
 }
+/** Small concrete bridge of a hamlet, with steel rails on both sides; same length, width and arch. */
+export function slab(k: Kit, near: 0 | 1 | 2) {
+  const n = near === 2 ? 4 : near ? 8 : 18, w = WIDE / 2, P = (v: number, y: number): [number, number] => { const z = (v - 0.5) * LONG; return [deckAt(z) + y, z]; };
+  k.mat(L.stone, 0xdad6cc, { weather: 1, vary: 0 }).sheet(1, n, (u, v) => { const [y, z] = P(v, 0); return [(u - 0.5) * WIDE, y, z]; }, { two: true }); k.mat(L.stone, 0xc6c1b5, { weather: 3, vary: 0 }); for (const s of [-1, 1]) k.sheet(1, n, (u, v) => { const [y, z] = P(v, -0.2 * u + 0.02); return [s * (w + 0.03), y, z]; }, { two: true });
+  for (const z of [-1.5, 1.5]) for (const s of [-1, 1]) k.box(0.18, 1.5, 0.18, s * (w - 0.12), deckAt(z) - 0.9, z, { b: 0 });
+  k.mat(L.metal, 0x2f6f9f, { metal: 0.3, weather: 3, rough: 0.5 }); for (const s of [-1, 1]) { for (const h of near === 2 ? [0.95] : [0.5, 0.95]) k.tube(Array.from({ length: n + 1 }, (_, i): V3 => { const [y, z] = P(i / n, h); return [s * w, y, z]; }), 0.024, near === 2 ? 3 : near ? 4 : 7, true); for (let i = 0; i <= (near === 2 ? 2 : 4); i++) { const [y, z] = P(0.02 + 0.96 * i / (near === 2 ? 2 : 4), 0); k.cyl([s * w, y - 0.15, z], [s * w, y + 0.95, z], 0.024, 0.024, near ? 4 : 7, false); } }
+}

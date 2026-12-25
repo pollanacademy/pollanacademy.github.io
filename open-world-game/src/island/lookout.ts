@@ -8,8 +8,10 @@ import { L } from '../world/bake.ts';
 import { Kit, type V3 } from '../world/kit.ts';
 import { Plants } from '../world/plants.ts';
 import { addFloor } from './deck.ts';
-import { LOOKOUT, POOL, toWorld } from './peak.ts';
-import { claim, register, type Host } from './squares.ts';
+import { LOOKOUT, PEAK, POOL, peakAt, toLocal, toWorld } from './peak.ts';
+import { rng } from '../core/noise.ts';
+import { claim, dip, mouth, register, type Host } from './squares.ts';
+import { EXTRA } from './woods.ts';
 
 const Y = LOOKOUT.y, A = 36.87 * Math.PI / 180, C = Math.cos(A), S = Math.sin(A), W = LOOKOUT.hx, WALK = 2.6, KERB = 0.14, DECK = 1.05;
 /** u runs along the balcony, v away from the mountain; the balcony is at v = -13. */
@@ -35,8 +37,17 @@ function floor(x: number, z: number): number {
 }
 {
   const r = 26, [ex, ez] = out(END[0], END[1]); addFloor({ x0: Math.min(LOOKOUT.x - r, ex - 8), z0: Math.min(LOOKOUT.z - r, ez - 8), x1: Math.max(LOOKOUT.x + r, ex + 8) + 14, z1: LOOKOUT.z + r }, floor);
+  dip((x, z) => { const [u, v] = into(x, z), e = Math.min(W - Math.abs(u), 13 - Math.abs(v)); return e > 0 ? Math.min(0.5, e * 0.4) : u > 0 && u < 9.5 && v > 0 && v < 16 ? 0.25 : 0; }); mouth(...out(6, 13), 5);
   claim({ x: LOOKOUT.x, z: LOOKOUT.z, hx: W + 1.5, hz: 14, angle: LOOKOUT.angle }); claim({ x: px, z: pz, hx: POOL.r + 2, hz: POOL.r + 2 }); const [ax, az] = out(W + 9, -21); claim({ x: ax, z: az, hx: 4, hz: 13, angle: LOOKOUT.angle }); const [bx, bz] = out(W + 9, -44); claim({ x: bx, z: bz, hx: 5, hz: 13, angle: LOOKOUT.angle });
 }
+
+/** The view from the balcony stays open: no trees below it, only low green. */
+const VIEW = [[-6, -28, 21, 14], [-15, -54, 24, 13]] as const;
+for (const [u, v, hx, hz] of VIEW) { const [x, z] = out(u, v); claim({ x, z, hx, hz, angle: LOOKOUT.angle }); }
+EXTRA.push((i, j, put) => {
+  if (Math.hypot(i * 64 + 32 - LOOKOUT.x, j * 64 + 32 - LOOKOUT.z) > 130) return; const R = rng(i * 97 + j * 1181 + 3);
+  for (let n = 0; n < 620; n++) { const x = (i + R()) * 64, z = (j + R()) * 64, a = R(), k = R(), [u, v] = into(x, z); if (v > -14.5 || !VIEW.some(q => Math.abs(u - q[0]) < q[2] && Math.abs(v - q[1]) < q[3])) continue; const y = heightAt(x, z), [s, f] = toLocal(x, z); if (floor(x, z) > -1e8 || peakAt(s, y - PEAK.y, f, 0) < 1) continue; put(x, z, y - 0.05, 0.6 + a * 0.45, k < 0.5 ? 'fern' : k < 0.88 ? 'shrub' : 'bloom'); }
+});
 
 const STEEL = 0xb9bec0, DARK = 0x2f3537, GREEN: Look = { bg: '#1d5a46', ink: '#ffffff', sub: '#cfe6d8', line: '#cfe6d8' }, PALE: Look = { bg: '#f4f1e8', ink: '#1d4a3c', sub: '#5b6a62' };
 /** Rail with steel posts, cables and a wooden handrail, through points in the frame of the look-out. */
@@ -49,8 +60,8 @@ const line = (a: V3, b: V3, each = 1.6): V3[] => { const n = Math.max(1, Math.ro
 
 function* draw(k: Kit, pl: Plants, sg: Signs, fine: boolean): Generator<void> {
   k.push(LOOKOUT.x, 0, LOOKOUT.z, A); const top = Y + KERB;
-  k.mat(L.asphalt, 0xffffff, { weather: 0 }).sheet(10, 7, (u, v) => [-W + u * 2 * W, Y + 0.02, -1.5 + v * 14.5], { plan: true }); // car park
-  k.mat(L.flags, 0xd8cdb8, { weather: 1 }).sheet(10, 6, (u, v) => [-W + u * 2 * W, top, -13 + v * 11.35], { plan: true }); k.mat(L.stone, 0xbfb8a8, { weather: 2 }); for (let i = 0; i < 20; i++) k.box(1.97, 0.3, 0.16, -W + 1 + i * 2, Y + 0.01, -1.58, { b: 0.02 });
+  k.mat(L.asphalt, 0xffffff, { weather: 0 }).sheet(10, 7, (u, v) => [-W + u * 2 * W, Y + 0.02, 13 - v * 14.5], { plan: true }).sheet(3, 2, (u, v) => { const a: V3 = [3.3 + u * 6.3, Y + 0.05, 18.4 - u * 3], b: V3 = [-1 + u * 12, Y + 0.02, 12.9]; return [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v, a[2] + (b[2] - a[2]) * v]; }, { plan: true }); // car park
+  k.mat(L.flags, 0xd8cdb8, { weather: 1 }).sheet(10, 6, (u, v) => [-W + u * 2 * W, top, -1.65 - v * 11.35], { plan: true }); k.mat(L.stone, 0xbfb8a8, { weather: 2 }); for (let i = 0; i < 20; i++) k.box(1.97, 0.3, 0.16, -W + 1 + i * 2, Y + 0.01, -1.58, { b: 0.02 });
   k.mat(L.plain, 0xe9e7df, { weather: 1, vary: 0.02 }); for (let i = 0; i <= 5; i++) k.box(0.1, 0.012, 5, -W + 1.5 + i * 2.7, Y + 0.026, 1.2, { b: 0 }); for (let i = 0; i <= 2; i++) k.box(0.1, 0.012, 5, W - 7 + i * 2.7, Y + 0.026, 1.2, { b: 0 });
   k.mat(L.plain, 0x3f9d6b, { weather: 1, vary: 0.02 }); for (let i = 0; i < 2; i++) k.box(2.5, 0.01, 4.9, W - 5.65 + i * 2.7, Y + 0.024, 1.2, { b: 0 }); yield;
   // the balcony: a low wall of the mountain's own stone, rail on top of it
@@ -60,7 +71,7 @@ function* draw(k: Kit, pl: Plants, sg: Signs, fine: boolean): Generator<void> {
   low(line([-W, h, -13.1], [W, h, -13.1])); low(line([-W, h, -13], [-W, h, -1.8])); low(line([W, h, -13], [W, h, -9.7])); low(line([W, h, -6.2], [W, h, -1.8])); yield;
   // shelter with panels on its roof: benches, board, water
   k.push(-10, top, -7.6); k.mat(L.metal, DARK, { metal: 0.3, rough: 0.8, weather: 1 }); for (const x of [-4.2, 0, 4.2]) for (const z of [-1.5, 1.5]) k.box(0.12, 2.9 + z * 0.12, 0.12, x, 1.45 + z * 0.06, z, { b: 0.01 }); for (const z of [-1.5, 1.5]) k.box(9.4, 0.18, 0.1, 0, 2.86 + z * 0.12, z, { b: 0.01 });
-  k.mat(L.wood, 0xb98b5c, { weather: 1 }); for (let i = 0; i < (fine ? 24 : 9); i++) k.box(0.08, 0.12, 4.4, -4.7 + i * 9.4 / (fine ? 23 : 8), 3.0, 0, { r: [-0.12, 0, 0], b: 0 }); k.mat(L.metal, 0xd8dcdd, { metal: 0.3, weather: 1 }).box(9.8, 0.05, 4.8, 0, 3.1, 0, { r: [-0.12, 0, 0], b: 0 });
+  k.mat(L.wood, 0xb98b5c, { weather: 1 }); for (let i = 0; i < (fine ? 24 : 9); i++) k.box(0.08, 0.12, 4.4, -4.7 + i * 9.4 / (fine ? 23 : 8), 3.0, 0, { r: [-0.12, 0, 0], b: 0 }); k.mat(L.metal, 0xd8dcdd, { metal: 0.3, weather: 0 }).box(9.8, 0.05, 4.8, 0, 3.1, 0, { r: [-0.12, 0, 0], b: 0 });
   for (let i = 0; i < 5; i++) for (const z of [-1.05, 1.05]) { const x = -3.7 + i * 1.85; k.mat(L.plain, 0x15233c, { rough: 0.35, metal: 0.2, weather: 0, vary: 0.03 }).box(1.74, 0.04, 1.98, x, 3.16 + z * 0.12, z, { r: [-0.12, 0, 0], b: 0 }); if (fine) { k.mat(L.plain, 0x8d98a8, { weather: 0 }); for (let q = -2; q <= 2; q++) k.box(0.012, 0.046, 1.96, x + q * 0.34, 3.162 + z * 0.12, z, { r: [-0.12, 0, 0], b: 0 }); } }
   for (const x of [-2.2, 2.2]) { k.push(x, 0, 0.6, Math.PI); bench(k); k.pop(); } k.pop(); yield;
   // names: a slab of limestone with letters, boards, a small warning at the path
@@ -74,7 +85,7 @@ function* draw(k: Kit, pl: Plants, sg: Signs, fine: boolean): Generator<void> {
   [0x2f7f56, 0xd8a531, 0x6f7679].forEach((c, i) => { k.mat(L.plain, c, { rough: 0.7, weather: 2, vary: 0.02 }).box(0.46, 0.86, 0.46, -W + 5.4 + i * 0.52 - 1.6, top + 0.45, -2.3, { b: 0.04, top: [1.08, 1.08] }); });
   for (const [x, z, r] of [[-W + 0.9, 11.8, 2.4], [0.5, -2.2, 0], [W - 0.9, 11.8, -2.4]] as const) { k.push(x, z > 0 ? Y : top, z, r); k.mat(L.metal, DARK, { metal: 0.3, rough: 0.7, weather: 1 }).lathe([[0.001, 0], [0.13, 0], [0.13, 0.05], [0.075, 0.12], [0.05, 5], [0.001, 5.02]], fine ? 12 : 6); k.beam([0, 4.9, 0], [0, 5.1, 1.2], 0.06, 0.05, { b: 0 }); k.box(0.22, 0.05, 0.62, 0, 5.12, 1.4, { b: 0.01 }); k.mat(L.plain, 0xfff0d0, { glow: 0.6, weather: 0 }).box(0.18, 0.01, 0.54, 0, 5.09, 1.4, { b: 0 }); k.pop(); } yield;
   // planters with mai, bougainvillea and green
-  for (const [x, z, w] of [[-4.6, -3, 3], [6.2, -3, 3], [-W + 2.2, -4.6, 2]] as const) { k.mat(L.stone, 0xd9d2c4, { weather: 3 }).box(w, 0.5, 0.9, x, top + 0.25, z, { b: 0.04 }); k.mat(L.dirt, 0x6b5138, { weather: 0 }).box(w - 0.16, 0.04, 0.74, x, top + 0.5, z, { b: 0 }); if (pl.density > 0.05) for (let i = 0; i < w; i++) shrub(k, pl, x - w / 2 + 0.55 + i * 0.95, top + 0.46, z, 0.4, 0.7, [0x3f6f33, 0x4f8a3a, 0x6fa04a], 0.09, i % 2 ? 0xe0a81e : 0xc8327a, 22); }
+  for (const [x, z, w] of [[-4.6, -3, 3], [11.6, -3, 3], [-W + 2.2, -4.6, 2]] as const) { k.mat(L.stone, 0xd9d2c4, { weather: 3 }).box(w, 0.5, 0.9, x, top + 0.25, z, { b: 0.04 }); k.mat(L.dirt, 0x6b5138, { weather: 0 }).box(w - 0.16, 0.04, 0.74, x, top + 0.5, z, { b: 0 }); if (pl.density > 0.05) for (let i = 0; i < w; i++) shrub(k, pl, x - w / 2 + 0.55 + i * 0.95, top + 0.46, z, 0.4, 0.7, [0x3f6f33, 0x4f8a3a, 0x6fa04a], 0.09, i % 2 ? 0xe0a81e : 0xc8327a, 22); }
   if (pl.density > 0.05) for (const x of [-14.4, -5.6]) potPlant(k, pl, x, top, -6, 1.2, 0xb8653f); yield;
   // the path: boards on steel, rails on both sides, a deck at the pool
   const p = steps(), n = p.length, end = p[n - 1].y, plat: V3[] = [[PLAT.u - PLAT.hu, end, PLAT.v + PLAT.hv], [PLAT.u - PLAT.hu, end, PLAT.v - PLAT.hv], [PLAT.u + PLAT.hu, end, PLAT.v - PLAT.hv], [PLAT.u + PLAT.hu, end, PLAT.v + PLAT.hv]];
@@ -88,7 +99,7 @@ function* draw(k: Kit, pl: Plants, sg: Signs, fine: boolean): Generator<void> {
 function solids(): Collider[] {
   const o: Collider[] = [], rot = A, wall = (u0: number, v0: number, u1: number, v1: number, top: number, t = 0.2) => { const [x0, z0] = out(u0, v0), [x1, z1] = out(u1, v1); o.push({ t: 'b', x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: Math.hypot(x1 - x0, z1 - z0) / 2 + 0.05, hz: t, rot: -Math.atan2(z1 - z0, x1 - x0), top }); }, box = (u: number, v: number, hx: number, hz: number, top: number) => { const [x, z] = out(u, v); o.push({ t: 'b', x, z, hx, hz, rot, top }); }, T = Y + KERB;
   wall(-W, -13.1, W, -13.1, T + 1.1, 0.3); wall(-W, -13.1, -W, -1.6, T + 1.1, 0.3); wall(W, -13.1, W, -9.6, T + 1.1, 0.3); wall(W, -6.3, W, -1.6, T + 1.1, 0.3);
-  box(-4.6, -3, 1.5, 0.45, T + 0.6); box(6.2, -3, 1.5, 0.45, T + 0.6); box(-W + 2.2, -4.6, 1, 0.45, T + 0.6); box(6.5, -11.6, 2.4, 0.4, T + 1.5); box(-12.2, -7, 0.9, 0.3, T + 0.9); box(-7.8, -7, 0.9, 0.3, T + 0.9); box(W - 4.3, -2.1, 1.6, 0.2, T + 1.6); box(-W + 4.3, -2.3, 0.8, 0.25, T + 0.9);
+  box(-4.6, -3, 1.5, 0.45, T + 0.6); box(11.6, -3, 1.5, 0.45, T + 0.6); box(-W + 2.2, -4.6, 1, 0.45, T + 0.6); box(6.5, -11.6, 2.4, 0.4, T + 1.5); box(-12.2, -7, 0.9, 0.3, T + 0.9); box(-7.8, -7, 0.9, 0.3, T + 0.9); box(W - 5.65, -2.1, 0.25, 0.18, T + 1.6); box(W - 2.95, -2.1, 0.25, 0.18, T + 1.6); box(-W + 4.3, -2.3, 0.8, 0.25, T + 0.9);
   for (const x of [-14.2, -10, -5.8]) for (const z of [-9.1, -6.1]) box(x, z, 0.08, 0.08, T + 3); for (const x of [-3.2, 1.6, 12.8]) box(x, -12.2, 0.15, 0.15, T + 1.5); for (const x of [-W + 0.9, W - 0.9]) box(x, 11.8, 0.12, 0.12, Y + 5);
   const p = steps(); for (const s of [-1, 1]) for (let i = 1; i + 2 < p.length; i += 2) { const a = p[i], b = p[i + 2]; if (Math.max(Math.abs(b.u - PLAT.u) - PLAT.hu, Math.abs(b.v - PLAT.v) - PLAT.hv) < 0.2) break; wall(a.u + a.nu * s * DECK, a.v + a.nv * s * DECK, b.u + b.nu * s * DECK, b.v + b.nv * s * DECK, Math.max(a.y, b.y) + 1.1, 0.06); }
   const e = p[p.length - 1].y + 1.1, { u, v, hu, hv } = PLAT; wall(u - hu, v + hv, u - hu, v - hv, e, 0.06); wall(u - hu, v - hv, u + hu, v - hv, e, 0.06); wall(u + hu, v - hv, u + hu, v + hv, e, 0.06); wall(u - hu, v + hv, u - DECK - 0.4, v + hv, e, 0.06); wall(u + DECK + 0.4, v + hv, u + hu, v + hv, e, 0.06);

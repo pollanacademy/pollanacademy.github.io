@@ -7,6 +7,7 @@ import { floorAt } from '../src/core/ground.ts';
 import { lengthOf, route, type Turn } from '../src/core/route.ts';
 import { townColliders } from '../src/core/town.ts';
 import { roadAt } from '../src/island/plan.ts';
+import '../src/island/gardens.ts';
 import '../src/island/wayside.ts';
 import '../src/island/woods.ts';
 import { ACADEMY, HOUSES } from '../src/town/academy.ts';
@@ -37,7 +38,7 @@ test('from the town to the academy and back, on a scooter and in a car', () => {
     const col = new Collision([...townColliders(), ...plotColliders(HOUSES), ...schoolColliders(ACADEMY)]), sq = new Squares(new THREE.Group(), 'low', col), town = { x: 66.8, z: -100 }, school = { x: 432, z: 88 }, street = { x: 470, z: 200 };
     for (const [a, b] of [[town, school], [town, street], [street, town]]) {
       const w = route(a, b, 'drive'), foot = w.findIndex(p => p.foot), ride = foot < 0 ? w : w.slice(0, foot + 1); assert.ok(lengthOf(ride) > 300, `way of ${lengthOf(ride)} m`);
-      for (const [id, top] of [['vario160', 14], ['huracan', 24]] as const) { const r = follow(id, ride, top, col, sq); console.log(`# ${id}: ${lengthOf(ride).toFixed(0)} m in ${r.t.toFixed(0)} s`); assert.deepEqual(r.bad.slice(0, 8), []); assert.ok(r.k >= r.n - 5, `ends at ${r.end.x.toFixed(0)}, ${r.end.z.toFixed(0)}`); }
+      for (const [id, top] of [['vario160', 14], ['huracan', 24], ['vios', 20], ['ranger', 20]] as const) { const r = follow(id, ride, top, col, sq); console.log(`# ${id}: ${lengthOf(ride).toFixed(0)} m in ${r.t.toFixed(0)} s`); assert.deepEqual(r.bad.slice(0, 8), []); assert.ok(r.k >= r.n - 5, `ends at ${r.end.x.toFixed(0)}, ${r.end.z.toFixed(0)}`); }
     }
   } finally { ISLAND.on = false; }
 });

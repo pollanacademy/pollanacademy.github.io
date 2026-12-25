@@ -5,11 +5,12 @@ import { L } from '../world/bake.ts';
 import { Kit, type V3 } from '../world/kit.ts';
 import { pieceOf } from './home.ts';
 import { BRASS, OAK, S, TEAK, art, blanket, books, cloth, creased, cushion, frame, gloss, knob, leaf, leg, mat, metal, paper, soft, vase, wood, type P2 } from './craft.ts';
+import { GRAND } from './grand.ts';
 import { MODERN } from './modern.ts';
 import { GAUZE, SPIN, VIET } from './viet.ts';
 
 const BUILD: Record<string, (k: Kit) => void> = {
-  ...VIET, ...MODERN,
+  ...VIET, ...MODERN, ...GRAND,
   bed(k) {
     wood(k, OAK); const W = 0.8, top = 0.94;
     for (const x of S) { k.cyl([x * W, 0, -0.98], [x * W, top, -0.98], 0.032, 0.03, 12); k.rock(0.036, 0.03, 0.036, x * W, top + 0.02, -0.98, { det: 1, rough: 0, sq: 0 }); k.cyl([x * W, 0, 0.98], [x * W, 0.5, 0.98], 0.032, 0.03, 12); k.rock(0.036, 0.03, 0.036, x * W, 0.52, 0.98, { det: 1, rough: 0, sq: 0 }); k.box(0.035, 0.16, 1.96, x * W, 0.27, 0, { b: 0.01 }); }
@@ -84,7 +85,7 @@ const BUILD: Record<string, (k: Kit) => void> = {
     // one door, and the gas bottle in the open half
     k.mat(L.paint, 0x5f9a8c, { weather: 0, vary: 0.02 }).box(0.45, 0.67, 0.022, 0.24, 0.425, D / 2 - 0.002, { b: 0.008, g: 'y' }); k.box(0.34, 0.55, 0.01, 0.24, 0.425, D / 2 + 0.012, { b: 0.006, g: 'y' }); knob(k, 0.065, 0.5, D / 2 + 0.026); k.mat(L.paint, 0xd9402f, { weather: 0, rough: 0.6 }).lathe([[0.001, 0], [0.12, 0], [0.14, 0.03], [0.14, 0.3], [0.11, 0.37], [0.04, 0.395], [0.035, 0.42], [0.001, 0.42]], 20, -0.21, 0.09, 0.03); metal(k, 0x8f9694).lathe([[0.085, 0.4], [0.085, 0.47], [0.08, 0.47], [0.08, 0.4]], 16, -0.21, 0.09, 0.03); k.mat(L.plain, 0xe0823a, { weather: 0 }).tube([[-0.21, 0.54, 0.03], [-0.12, 0.62, -0.02], [-0.08, 0.7, -0.12], [-0.1, 0.8, -0.2]], 0.009, 7);
     // two burners
-    gloss(k, 0x22252a, 0.25).box(0.68, 0.05, 0.38, -0.02, 0.85, 0, { b: 0.014 }); for (const s of S) { const x = -0.02 + s * 0.17; metal(k, 0x9aa09d).lathe([[0.001, 0], [0.085, 0], [0.09, 0.006], [0.03, 0.01], [0.001, 0.01]], 22, x, 0.875, -0.02); metal(k, 0xb98a4a).lathe([[0.001, 0.02], [0.035, 0.018], [0.036, 0], [0.026, 0]], 18, x, 0.882, -0.02); k.mat(L.metal, 0x2c2d2e, { weather: 0, metal: 0.6 }); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2 + 0.785; k.tube([[x + Math.cos(a) * 0.1, 0.876, -0.02 + Math.sin(a) * 0.1], [x + Math.cos(a) * 0.1, 0.908, -0.02 + Math.sin(a) * 0.1], [x + Math.cos(a) * 0.04, 0.91, -0.02 + Math.sin(a) * 0.04]], 0.005, 5, true); } metal(k, 0xd5d9d6).cyl([x, 0.85, 0.19], [x, 0.85, 0.212], 0.022, 0.02, 14); k.box(0.006, 0.03, 0.01, x, 0.85, 0.214, { b: 0.002 }); }
+    gloss(k, 0x22252a, 0.25).box(0.68, 0.05, 0.38, -0.02, 0.85, 0, { b: 0.014 }); for (const s of S) { const x = -0.02 + s * 0.17; metal(k, 0x9aa09d).lathe([[0.001, 0], [0.085, 0], [0.09, 0.006], [0.03, 0.01], [0.001, 0.01]], 22, x, 0.875, -0.02); metal(k, 0xb98a4a).lathe([[0.001, 0.02], [0.035, 0.018], [0.036, 0], [0.026, 0]], 18, x, 0.882, -0.02); k.mat(L.plain, 0x2c2d2e, { weather: 0, metal: 0.6 }); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2 + 0.785; k.tube([[x + Math.cos(a) * 0.1, 0.876, -0.02 + Math.sin(a) * 0.1], [x + Math.cos(a) * 0.1, 0.908, -0.02 + Math.sin(a) * 0.1], [x + Math.cos(a) * 0.04, 0.91, -0.02 + Math.sin(a) * 0.04]], 0.005, 5, true); } metal(k, 0xd5d9d6).cyl([x, 0.85, 0.19], [x, 0.85, 0.212], 0.022, 0.02, 14); k.box(0.006, 0.03, 0.01, x, 0.85, 0.214, { b: 0.002 }); }
     // pot with a lid
     gloss(k, 0xe9dfca, 0.35).lathe([[0.001, 0], [0.085, 0], [0.1, 0.015], [0.104, 0.05], [0.106, 0.052], [0.001, 0.052]].map(([a, b]) => [a, b * 0.0 + b]) as P2[], 24, 0.15, 0.913 - 0.0, -0.02); k.mat(L.plain, 0x2f6b66, { weather: 0, rough: 0.35 }).lathe([[0.108, 0.05], [0.108, 0.056], [0.06, 0.07], [0.012, 0.074]], 24, 0.15, 0.905, -0.02);
   },

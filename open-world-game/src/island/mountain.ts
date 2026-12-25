@@ -10,13 +10,14 @@ import type { Ctx, QualityId } from '../core/types.ts';
 import { L, LAYERS } from '../world/bake.ts';
 import type { Shared } from '../world/materials.ts';
 import { EYES, PEAK, POOL, breast, fallAt, growRock, n3, peakAt, toLocal, toWorld, treeShare, type Rock } from './peak.ts';
+import { SQUARE } from './plan.ts';
 import { register } from './squares.ts';
 import { EXTRA } from './woods.ts';
 
 const f1 = (n: number) => { const s = n.toFixed(4); return s; };
 /** Cells of the mesh in metres (far, near), how far the near one is used, and how much of the air lies before the mountain: a landmark stays clearer than the hills. */
 const LEVEL: Record<QualityId, { far: number; near: number; fine: number; at: number; air: number; puffs: number }> = {
-  low: { far: 12, near: 7, fine: 0.3, at: 520, air: 0.5, puffs: 9 }, medium: { far: 9, near: 4.6, fine: 0.7, at: 620, air: 0.6, puffs: 16 }, high: { far: 7, near: 3.2, fine: 1, at: 800, air: 0.72, puffs: 24 }, ultra: { far: 6, near: 3, fine: 1, at: 900, air: 0.75, puffs: 28 },
+  low: { far: 12, near: 7, fine: 0.3, at: 520, air: 0.45, puffs: 8 }, medium: { far: 9, near: 4.6, fine: 0.7, at: 620, air: 0.5, puffs: 14 }, high: { far: 7, near: 3.2, fine: 1, at: 800, air: 0.55, puffs: 20 }, ultra: { far: 6, near: 3, fine: 1, at: 900, air: 0.6, puffs: 24 },
 };
 
 /** Four different noises in one small block of texture that repeats every 32 cells. */
@@ -32,7 +33,7 @@ function rockMaterial(s: Shared, block: THREE.Data3DTexture, q: QualityId): THRE
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, s, { uRock: { value: block } });
     const put = (t: string, a: string, b: string) => { if (!t.includes(a)) throw new Error('rock shader: ' + a); return t.replace(a, b); };
-    sh.vertexShader = put(put(put(sh.vertexShader, '#include <common>', '#include <common>\nattribute vec2 aLit; varying vec2 vLit; varying vec3 vWp, vWn;'), '#include <begin_vertex>', '#include <begin_vertex>\nvWp = position; vWn = normal; vLit = aLit;'), '#include <fog_vertex>', `#include <fog_vertex>\n#ifdef USE_FOG\nvFogView *= ${f1(LEVEL[q].air)};\n#endif`);
+    sh.vertexShader = put(put(put(sh.vertexShader, '#include <common>', '#include <common>\nattribute vec2 aLit; varying vec2 vLit; varying vec3 vWp, vWn;'), '#include <begin_vertex>', '#include <begin_vertex>\nvWp = position; vWn = normal; vLit = aLit;'), '#include <fog_vertex>', `#include <fog_vertex>\n#ifdef USE_FOG\nvFogView *= mix(1., ${f1(LEVEL[q].air)}, smoothstep(150., 800., length(vFogView)));\n#endif`);
     let f = put(sh.fragmentShader, '#include <common>', `#include <common>
       uniform highp sampler2DArray uAlb, uNrm; uniform vec2 uTile[${LAYERS}]; varying vec2 vLit; varying vec3 vWp, vWn; ${NOISE}`);
     f = put(f, '#include <map_fragment>', `
@@ -42,33 +43,34 @@ function rockMaterial(s: Shared, block: THREE.Data3DTexture, q: QualityId): THRE
       float w = (a.x - .5)*46. + (b.x - .5)*22.;
       // where the stone is pale: a fresh wall in front, a scar round each cave
       float k0 = length(vec2((as + w*.55)/(66. + 20.*smoothstep(150., 50., y + w*.6)), (y + w*.6 - 92.)/100.)), pale = smoothstep(1.03, .95, k0)*smoothstep(0., 20., P.z + w*.5);
-      vec2 q0 = vec2(as - ${f1(EYES[1][0])}, y - ${f1(EYES[1][1])}); float front = smoothstep(22., 34., P.z), scar = length(vec2(q0.x + 1., q0.y + 2.)/(q0.y > 0. ? vec2(18.5, 15.) : vec2(20.5, 22.))) + w*.015;
-      pale = max(pale, smoothstep(1.12, .9, scar)*front); float cave = smoothstep(1.2, .8, length(q0*vec2(1., q0.y > 0. ? 1.25 : .9))/8.)*front;
-      float bt = clamp((P.z - 40.)/62., 0., 1.), by = 226. - 13.*bt*bt, beak = smoothstep(47., 57., P.z + w*.1)*smoothstep(20.5, 16., length(vec2(P.x/1.6, y - by))), feet = smoothstep(100., 112., P.z + w*.5)*smoothstep(44., 30., y + w*.5)*.8;
+      vec2 q0 = vec2(as - ${f1(EYES[1][0])}, y - ${f1(EYES[1][1])}); float front = smoothstep(22., 34., P.z), scar = length(vec2(q0.x + 1., q0.y + 2.)/(q0.y > 0. ? vec2(18.5, 15.) : vec2(20.5, 22.))) + w*.026;
+      pale = max(pale, smoothstep(1.12, .9, scar)*front); float scar0 = smoothstep(1.12, .9, scar)*front; float cave = smoothstep(1.2, .8, length(q0*vec2(1., q0.y > 0. ? 1.25 : .9))/8.)*front;
+      float bt = clamp((P.z - 40.)/62., 0., 1.), by = 226. - 13.*bt*bt, beak = smoothstep(47., 57., P.z + w*.1)*smoothstep(20.5, 16., length(vec2(P.x/1.9, y - by))), feet = smoothstep(100., 112., P.z + w*.5)*smoothstep(44., 30., y + w*.5)*.35;
       // beds of stone, streaks where water runs, rust
       float bed = e.x*.45 + g.x*.55, k = (.50 + .88*bed)*(.82 + .36*c.x)*(.86 + .28*b.y), up = N.y + (b.z - .5)*.40 + (h.z - .5)*.22, steep = smoothstep(.78, .42, N.y);
-      vec3 dark = mix(vec3(.112, .106, .092), vec3(.195, .184, .156), b.y)*k, white = mix(vec3(.56, .53, .47), vec3(.72, .695, .64), bed)*(.50 + .50*k), rust = vec3(.46, .30, .15)*k;
-      white = mix(white, rust, smoothstep(.56, .82, c.y*.6 + b.y*.4)*.65); white = mix(white, vec3(.165, .160, .145), smoothstep(.50, .74, c.z*.68 + b.w*.32)*.62);
+      vec4 v = rk(P/vec3(9., 95., 9.) + 3.); vec3 dark = mix(vec3(.092, .090, .082), vec3(.185, .176, .152), b.y)*k, white = mix(vec3(.56, .53, .47), vec3(.72, .695, .64), bed)*(.50 + .50*k), rust = vec3(.46, .30, .15)*k;
+      white = mix(white, rust, smoothstep(.56, .82, c.y*.6 + b.y*.4)*.65); white = mix(white, vec3(.150, .148, .140), smoothstep(.50, .74, c.z*.68 + b.w*.32)*.55*(1. - scar0)); white = mix(white, vec3(.20, .20, .19), smoothstep(.52, .70, v.x)*.6*(1. - scar0));
       vec3 col = mix(dark, white, pale); col = mix(col, mix(vec3(.40, .225, .075), vec3(.56, .345, .12), bed)*k, max(beak, feet));
-      // joints: thin lines between the beds and a few cracks across them
-      float wv = a.y*2.6 + e.y*3. + b.w*.8, tb = y/4.4 + wv*1.7, qb = fract(tb), wide = clamp(dist*.0011, 0., .5), ln = (smoothstep(.15 + wide, 0., qb) + smoothstep(.95 - wide, 1., qb))*smoothstep(.40, .72, b.w*.6 + h.w*.4)*(1. - .6*wide); vec4 jv = rk(P/vec3(7., 40., 7.) + 11.);
-      float jt = smoothstep(.05 + wide*.1, 0., abs(jv.x - .5))*smoothstep(.40, .62, b.x); col *= (1. - .60*min(ln, 1.)*steep)*(1. - .50*jt*steep);
-      vec3 bump = (vec3(h.x, h.y, h.z) - .5)*.55 + (vec3(b.z, b.w, b.x) - .5)*.70 + (vec3(c.x, .5, c.w) - .5)*.35; bump.y -= (ln*.9 - .1)*.5*steep; float rough = .92;
-      if (near > 0.) { // close by: the stone itself
-        vec4 h2 = rk(P/1.3 + 7.); col *= mix(1., .80 + .40*h2.x, near); bump += (h2.yzw - .5)*.5*near; vec3 an = abs(N); vec2 R = an.x > an.z ? vWp.zy : vWp.xy, X = dFdx(R), Y = dFdy(R); if (an.y > .75) { R = vWp.xz; X = dFdx(R); Y = dFdy(R); }
-        vec2 u = R*uTile[${L.dirt}]*.55; X *= uTile[${L.dirt}]*.55; Y *= uTile[${L.dirt}]*.55; vec4 tA = textureGrad(uAlb, vec3(u, ${L.dirt}.), X, Y)${low ? '' : `, tN = textureGrad(uNrm, vec3(u, ${L.dirt}.), X, Y)`}; col *= mix(1., .60 + .75*tA.a, near);${low ? '' : ' bump += vec3((tN.x*2. - 1.)*(an.x > an.z ? 0. : 1.), tN.y*2. - 1., (tN.x*2. - 1.)*(an.x > an.z ? 1. : 0.))*.7*near;'} }
+      // height of the stone in metres: ribs and gullies worn by rain, broken beds, chips. Light and dirt both follow from it
+      float wv = a.y*2.6 + e.y*3. + b.w*.8, tb = y/9.5 + wv*1.5, qb = fract(tb), wide = clamp(dist*.0011, 0., .5), ln = (smoothstep(.15 + wide, 0., qb) + smoothstep(.95 - wide, 1., qb))*smoothstep(.48, .70, b.w*.6 + h.w*.4)*(1. - .6*wide); vec4 jv = rk(P/vec3(7., 40., 7.) + 11.);
+      float jt = smoothstep(.05 + wide*.1, 0., abs(jv.x - .5))*smoothstep(.40, .62, b.x); col *= (1. - .38*min(ln, 1.)*steep)*(1. - .45*jt*steep);
+      float px = max(length(dFdx(vWp)), length(dFdy(vWp))), w1 = 1. - smoothstep(.5, 1.7, px), w3 = 1. - smoothstep(.6, 1.9, px), w4 = 1. - smoothstep(.2, .7, px); vec4 h3 = rk(P/vec3(1.9, 2.6, 1.9) + 5.); float r1 = abs(c.x*2. - 1.), r2 = abs(b.z*2. - 1.), r3 = abs(h.y*2. - 1.), r4 = abs(h3.x*2. - 1.), Hm = r1*1.9*steep*w1 + r2*2.4*(1. - smoothstep(1.4, 5., px)) + r3*1.5*w3 + r4*.75*w4 - (min(ln, 1.)*.7 + jt*.8)*steep*w3, rough = .92;
+      float cav = smoothstep(.55, .06, r1*.35*steep + r2*.35 + r3*.3 + r4*.12); col *= 1. - .42*cav;
+      vec3 tn = vec3(0.); if (near > 0.) { // close by: the stone itself
+        vec4 h2 = rk(P/1.3 + 7.); col *= mix(1., .80 + .40*h2.x, near); Hm += (abs(h2.y*2. - 1.)*.30 + h2.z*.12)*near*(1. - smoothstep(.08, .3, px)); vec3 an = abs(N); vec2 R = an.x > an.z ? vWp.zy : vWp.xy, X = dFdx(R), Y = dFdy(R); if (an.y > .75) { R = vWp.xz; X = dFdx(R); Y = dFdy(R); }
+        vec2 u = R*uTile[${L.dirt}]*.55; X *= uTile[${L.dirt}]*.55; Y *= uTile[${L.dirt}]*.55; vec4 tA = textureGrad(uAlb, vec3(u, ${L.dirt}.), X, Y)${low ? '' : `, tN = textureGrad(uNrm, vec3(u, ${L.dirt}.), X, Y)`}; col *= mix(1., .60 + .75*tA.a, near);${low ? '' : ' tn = vec3((tN.x*2. - 1.)*(an.x > an.z ? 0. : 1.), tN.y*2. - 1., (tN.x*2. - 1.)*(an.x > an.z ? 1. : 0.))*.6*near;'} }
       // the bed of the waterfall is wet and black with algae
       float fx = P.x - (80. + 9.*sin(y/27.) + .05*(120. - y)) + w*.12, wet = exp(-fx*fx/150.)*smoothstep(174., 160., y)*smoothstep(0., 10., P.z); col = mix(col, col*.34 + vec3(.004, .006, .003), wet*.9); rough = mix(rough, .38, wet);
       // moss and bushes wherever rain stays; from afar they are the forest
       float veil = smoothstep(${low ? '260., 520.' : '900., 1900.'}, dist), gr = smoothstep(.20 - .14*veil, .54 - .16*veil, up)*(1. - .8*pale*(1. - smoothstep(.45, .72, up)))*(1. - .55*beak)*(1. - .75*feet)*(1. - cave);
-      vec3 moss = mix(vec3(.034, .056, .014), vec3(.082, .112, .026), h.x*.6 + b.x*.4)*(.7 + .6*b.y); moss = mix(moss, vec3(.026, .050, .016)*(.6 + .9*h.y), veil); col = mix(col, moss, gr); col = mix(col, vec3(.011, .011, .013), cave); bump *= 1. + gr*.6;
+      vec3 moss = mix(vec3(.034, .056, .014), vec3(.082, .112, .026), h.x*.6 + b.x*.4)*(.7 + .6*b.y); moss = mix(moss, vec3(.026, .050, .016)*(.6 + .9*h.y), veil); col = mix(col, moss, gr); col = mix(col, vec3(.011, .011, .013), cave); Hm += gr*(h.w*1.6*w3 + h3.y*.9*w4);
       diffuseColor.rgb = col;`);
     f = put(f, '#include <roughnessmap_fragment>', 'float roughnessFactor = rough;');
-    f = put(f, '#include <normal_fragment_maps>', `{ float am = mix(1., .72, smoothstep(300., 1500., dist)); vec3 bw = vec3(bump.x*${f1(PEAK.fz)} + bump.z*${f1(PEAK.fx)}, bump.y, -bump.x*${f1(PEAK.fx)} + bump.z*${f1(PEAK.fz)}); normal = normalize((viewMatrix*vec4(normalize(N + bw*am), 0.)).xyz); }`);
+    f = put(f, '#include <normal_fragment_maps>', `{ vec3 n0 = normalize((viewMatrix*vec4(normalize(N + tn), 0.)).xyz), sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), rx = cross(sy, n0), ry = cross(n0, sx); float det = dot(sx, rx); vec3 gd = sign(det)*(dFdx(Hm)*rx + dFdy(Hm)*ry); float gl = length(gd)/max(abs(det), 1e-6); gd *= min(1., 1.15/max(gl, 1e-4)); normal = normalize(abs(det)*n0 - gd*mix(1., .7, smoothstep(300., 1500., dist))); }`);
     f = put(f, '#include <aomap_fragment>', `
-      float dk = max(vLit.x, .72*smoothstep(1.12, .9, scar)*front*(1. - cave))*(1. - .45*jt*steep)*(1. - .35*min(ln, 1.)*steep); reflectedLight.indirectDiffuse *= dk; reflectedLight.indirectSpecular *= dk*mix(.25, 1., wet); reflectedLight.directDiffuse *= vLit.y*mix(.65, 1., vLit.x); reflectedLight.directSpecular *= vLit.y*mix(.3, 1., wet);
+      float dk = max(vLit.x, .95*scar0*(1. - cave))*(1. - .45*jt*steep)*(1. - .35*min(ln, 1.)*steep); reflectedLight.indirectDiffuse *= dk; reflectedLight.indirectSpecular *= dk*mix(.25, 1., wet); reflectedLight.directDiffuse *= vLit.y*mix(.65, 1., vLit.x); reflectedLight.directSpecular *= vLit.y*mix(.3, 1., wet);
       // light thrown back by the bright land in front
-      reflectedLight.indirectDiffuse += diffuseColor.rgb*vec3(.20, .19, .14)*vLit.x;`);
+      reflectedLight.indirectDiffuse += diffuseColor.rgb*(vec3(.20, .19, .14)*vLit.x + vec3(.34)*scar0 + vec3(.14)*pale);`);
     sh.fragmentShader = f;
   };
   m.customProgramCacheKey = () => `mountain-${q}`; return m;
@@ -86,12 +88,12 @@ function waterMaterial(ctx: Ctx, block: THREE.Data3DTexture, q: QualityId): THRE
     sh.fragmentShader = put(put(sh.fragmentShader, '#include <common>', `#include <common>\nvarying vec4 vWhat; varying vec3 vWp; varying vec2 vQ; uniform float uTime; ${NOISE}`), '#include <map_fragment>', `
       vec3 V = normalize(cameraPosition - vWp); float D = distance(cameraPosition, vWp);
       if (vWhat.x < .5) { // pool: green and clear, broken by rings where the water comes down
-        float r = length(vQ), foam = smoothstep(.75, .30, r + (rk(vec3(vWp.xz*.35, uTime*.5)).x - .5)*.5); vec4 n = rk(vec3(vWp.xz*.6 + uTime*.12, uTime*.35)), n2 = rk(vec3(vWp.zx*1.7 - uTime*.2, uTime*.6)); vec3 N = normalize(vec3((n.x + n2.x - 1.)*.22, 1., (n.y + n2.y - 1.)*.22)); float fr = .03 + .97*pow(1. - max(dot(N, V), 0.), 5.);
+        float r = length(vQ), foam = smoothstep(.55, .12, r + (rk(vec3(vWp.xz*.35, uTime*.5)).x - .5)*.5); vec4 n = rk(vec3(vWp.xz*.6 + uTime*.12, uTime*.35)), n2 = rk(vec3(vWp.zx*1.7 - uTime*.2, uTime*.6)); vec3 N = normalize(vec3((n.x + n2.x - 1.)*.22, 1., (n.y + n2.y - 1.)*.22)); float fr = .03 + .97*pow(1. - max(dot(N, V), 0.), 5.);
         vec3 R = reflect(-V, N); vec3 sky = mix(vec3(.62, .84, 1.05), vec3(.18, .38, .85), clamp(R.y, 0., 1.)); diffuseColor = vec4(mix(mix(vec3(.030, .135, .110), sky, fr), vec3(1.5, 1.7, 1.75), foam*(.35 + .65*n.z)), mix(.80, 1., max(fr, foam)));
       } else if (vWhat.x < 1.5) { // veils that fall and break up
         float run = vWhat.y, sp = uTime*13.; vec4 n = rk(vec3(vQ.x*3.2, (run + sp)*.055, 1.5)), n2 = rk(vec3(vQ.x*9., (run + sp*1.15)*.16, 7.5)), n3 = rk(vec3(vQ.x*2., run*.05, uTime*.1)); float s = n.x*.5 + n2.x*.5, edge = 1. - abs(vQ.x), al = smoothstep(.0, .55, edge + (s - .5)*.9)*smoothstep(.16, .46, s + .20*n3.x);
         diffuseColor = vec4(mix(vec3(.62, .84, 1.02), vec3(1.9, 2.05, 2.1), smoothstep(.3, .75, s)), al*vWhat.z);
-      } else { float r = length(vQ); vec4 n = rk(vec3(vWp.xy*.035 + vWhat.w*17., vWp.z*.035 + uTime*.05)), n2 = rk(vec3(vWp.zy*.09 - uTime*.03, vWhat.w*31.)); float al = smoothstep(1., .15, r + (n.x - .5)*.7)*smoothstep(.22, .75, n.y*.6 + n2.x*.4); diffuseColor = vec4(vec3(1.18, 1.36, 1.55), al*.55*smoothstep(12., 90., D)); }`);
+      } else { float r = length(vQ); vec4 n = rk(vec3(vWp.xy*.035 + vWhat.w*17., vWp.z*.035 + uTime*.05)), n2 = rk(vec3(vWp.zy*.09 - uTime*.03, vWhat.w*31.)); vec4 n4 = rk(vec3(vWp.x*.02 + uTime*.01, vWp.y*.09, vWp.z*.02)); float al = smoothstep(.95, .1, r + (n.x - .5)*.9)*smoothstep(.34, .80, n.y*.35 + n2.x*.25 + n4.x*.4); diffuseColor = vec4(vec3(1.10, 1.26, 1.42), al*vWhat.y*.0125*smoothstep(12., 90., D)); }`);
   };
   m.customProgramCacheKey = () => `mountain-water-${q}`; return m;
 }
@@ -115,7 +117,7 @@ function waterMesh(ctx: Ctx, block: THREE.Data3DTexture, q: QualityId): THREE.Me
   const R = rng(9), puff = (s: number, y: number, f: number, w: number, h: number) => { const k = R(), a = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([u, v]) => add(s, y, f, u, v, [2, w, h, k])); idx.push(a[0], a[1], a[2], a[2], a[1], a[3]); }, N = LEVEL[q].puffs;
   for (let i = 0; i < 4; i++) puff(fallAt(6) + (R() - 0.5) * 14, 9 + i * 6, fb + 3 + R() * 7, 13 + R() * 9, 9 + R() * 6);
   for (let i = 0; i < N; i++) { // thin clouds that hang on the shoulders and between the trees at the foot
-    const up = i % 3 !== 2, a = R() * Math.PI * 2, y = up ? 150 + R() * 45 : 28 + R() * 34, cs = Math.sin(a), cf = Math.cos(a); let d = 190; while (d > 20 && peakAt(cs * d, y, cf * d, 0) > 9) d -= 4; if (up && cf > 0.6 && Math.abs(cs) < 0.7) continue; puff(cs * d, y, cf * d, 34 + R() * 34, 9 + R() * 9);
+    const up = i % 3 !== 0, a = R() * Math.PI * 2, y = up ? 118 + R() * 40 : 28 + R() * 34, cs = Math.sin(a), cf = Math.cos(a); let d = 190; while (d > 20 && peakAt(cs * d, y, cf * d, 0) > 9) d -= 4; if (cf > (up ? -0.25 : 0.2)) continue; puff(cs * d, y, cf * d, 34 + R() * 34, 9 + R() * 9);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aWhat', new THREE.Float32BufferAttribute(what, 4)); g.setIndex(idx); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(PEAK.x, PEAK.y + 110, PEAK.z), 260);
   const o = new THREE.Mesh(g, waterMaterial(ctx, block, q)); o.name = 'mountain water'; o.renderOrder = 2; o.matrixAutoUpdate = false; return o;
@@ -127,18 +129,21 @@ function rockGeometry(r: Rock): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aLit', new THREE.BufferAttribute(lit, 2, true)); g.setIndex(r.n > 65535 ? new THREE.BufferAttribute(new Uint32Array(r.index), 1) : new THREE.BufferAttribute(new Uint16Array(r.index), 1)); g.computeBoundingSphere(); return g;
 }
 
-/** Trees on the ledges: straight down through the rock at many points, each stands where it first meets stone. */
-EXTRA.push((i, j, put) => {
-  const x0 = i * 64, z0 = j * 64; if (Math.hypot(x0 + 32 - PEAK.x, z0 + 32 - PEAK.z) > 210) return; const R = rng(i * 311 + j * 7703 + 5);
+/** Trees on the ledges: straight down through the rock at many points, each stands where it first meets stone. Worked out bit by bit after the start, so that no frame waits for it. */
+type Tree = Parameters<Parameters<(typeof EXTRA)[number]>[2]>; const grove = new Map<string, Tree[]>();
+EXTRA.push((i, j, put) => { if (Math.hypot(i * 64 + 32 - PEAK.x, j * 64 + 32 - PEAK.z) > 210) return; let l = grove.get(i + ',' + j); if (!l) { const g = plant(i, j); let r = g.next(); while (!r.done) r = g.next(); l = r.value; } for (const t of l) put(...t); });
+function* plant(i: number, j: number): Generator<void, Tree[]> {
+  const x0 = i * 64, z0 = j * 64, l: Tree[] = [], put = (...t: Tree) => { l.push(t); }, R = rng(i * 311 + j * 7703 + 5);
   for (let k = 0; k < 300; k++) {
-    const x = x0 + R() * 64, z = z0 + R() * 64, u = R(), v = R(), size = 0.62 + R() * 0.45, [s, f] = toLocal(x, z); let y = 300, d = 0; for (let n = 0; n < 60 && y > -20; n++) { d = peakAt(s, y, f, 0); if (d < 0.35) break; y -= Math.max(0.5, d * 0.7); }
-    if (y <= -20 || y + PEAK.y < heightAt(x, z) + 1) continue; const e = 2.2, a = peakAt(s + e, y, f, 0) - peakAt(s - e, y, f, 0), b = peakAt(s, y + e, f, 0) - peakAt(s, y - e, f, 0), c = peakAt(s, y, f + e, 0) - peakAt(s, y, f - e, 0), up = b / (Math.hypot(a, b, c) || 1);
-    if (u > treeShare(s, y, f, up) * Math.min(1, 0.45 / Math.max(0.1, up))) continue; const h = y + PEAK.y - 0.5 - (1 - up) * 0.8, bare = breast(s, y, f) > 0.5;
-    if (up < 0.42 || bare) put(x, z, h, size * 1.3, v < 0.7 ? 'shrub' : v < 0.85 ? 'fern' : 'birch'); else put(x, z, h, size * (y > 230 ? 0.8 : 0.95), v < 0.30 ? 'oak' : v < 0.55 ? 'lime' : v < 0.75 ? 'birch' : v < 0.95 ? (y > 110 ? 'pine' : 'lime') : 'shrub');
+    if (k % 20 === 19) yield; const x = x0 + R() * 64, z = z0 + R() * 64, u = R(), v = R(), size = 0.62 + R() * 0.45, [s, f] = toLocal(x, z); const g0 = heightAt(x, z) - PEAK.y; let y = 306, d = 0; for (let n = 0; n < 60 && y > g0; n++) { d = peakAt(s, y, f, 0); if (d < 0.5) break; y -= Math.max(0.9, d * 0.85); }
+    if (y < g0 + 1 || d >= 0.5 || u > treeShare(s, y, f, 1)) continue; const e = 2.2, a = peakAt(s + e, y, f, 0) - peakAt(s - e, y, f, 0), b = peakAt(s, y + e, f, 0) - peakAt(s, y - e, f, 0), c = peakAt(s, y, f + e, 0) - peakAt(s, y, f - e, 0), up = b / (Math.hypot(a, b, c) || 1);
+    if (u > treeShare(s, y, f, up) * Math.min(1, 0.45 / Math.max(0.1, up))) continue; let low = y - 0.4; while (low > y - 4 && peakAt(s, low, f, 1) > -0.5) low -= 0.6; if (low <= y - 4) continue; const h = low + PEAK.y, bare = breast(s, y, f) > 0.5;
+    if (up < 0.42 || bare) put(x, z, h, size * 1.3, v < 0.8 ? 'shrub' : 'fern'); else put(x, z, h, size * (y > 230 ? 0.8 : 0.95), v < 0.30 ? 'oak' : v < 0.55 ? 'lime' : v < 0.75 ? 'birch' : v < 0.95 ? (y > 110 ? 'pine' : 'lime') : 'shrub');
   }
-});
+  grove.set(i + ',' + j, l); return l;
+}
 
-let block: THREE.Data3DTexture | undefined, stone: THREE.MeshStandardMaterial | undefined, far: THREE.Mesh | undefined, near: THREE.Mesh | undefined, water: THREE.Mesh | undefined, job: Generator<void, Rock> | undefined, root: THREE.Object3D | undefined, level = LEVEL.high;
+let block: THREE.Data3DTexture | undefined, stone: THREE.MeshStandardMaterial | undefined, far: THREE.Mesh | undefined, near: THREE.Mesh | undefined, water: THREE.Mesh | undefined, job: Generator<void, Rock> | undefined, root: THREE.Object3D | undefined, trees: Generator<void> | undefined, level = LEVEL.high;
 const done = (g: Generator<void, Rock>, ms: number): Rock | undefined => { const end = performance.now() + ms; for (;;) { const r = g.next(); if (r.done) return r.value; if (performance.now() > end) return; } };
 const mesh = (r: Rock, name: string) => { const o = new THREE.Mesh(rockGeometry(r), stone); o.name = name; o.receiveShadow = true; o.matrixAutoUpdate = false; root!.add(o); return o; };
 register({
@@ -146,17 +151,19 @@ register({
   async start(host) {
     level = LEVEL[host.quality]; root = host.root; block = noiseBlock(); stone = rockMaterial(host.shared, block, host.quality); const g = growRock(level.far, 0); let r: Rock | undefined; while (!(r = done(g, 12))) await new Promise(q => setTimeout(q)); if (!root) return;
     far = mesh(r, 'mountain far'); water = waterMesh(host.ctx, block, host.quality); root.add(water);
+    trees = (function* () { for (let i = Math.floor((PEAK.x - 210) / 64); i * 64 < PEAK.x + 210; i++) for (let j = Math.floor((PEAK.z - 210) / 64); j * 64 < PEAK.z + 210; j++) if (Math.hypot(i * 64 + 32 - PEAK.x, j * 64 + 32 - PEAK.z) <= 210 && !grove.has(i + ',' + j)) yield* plant(i, j); })();
   },
   update(eye) {
-    if (!far) return; const d = Math.hypot(eye.x - PEAK.x, eye.z - PEAK.z);
+    if (!far) return; if (trees?.next().done) trees = undefined; const d = Math.hypot(eye.x - PEAK.x, eye.z - PEAK.z);
     if (!near && d < level.at + 350) { job ??= growRock(level.near, level.fine); const r = done(job, 2.5); if (r) { near = mesh(r, 'mountain near'); job = undefined; } }
     const close = !!near && d < level.at; far.visible = !close; if (near) near.visible = close;
   },
-  stop() { for (const o of [far, near, water]) if (o) { o.removeFromParent(); o.geometry.dispose(); } (water?.material as THREE.Material | undefined)?.dispose(); stone?.dispose(); block?.dispose(); far = near = water = stone = block = job = root = undefined; },
+  stop() { for (const o of [far, near, water]) if (o) { o.removeFromParent(); o.geometry.dispose(); } (water?.material as THREE.Material | undefined)?.dispose(); stone?.dispose(); block?.dispose(); far = near = water = stone = block = job = root = trees = undefined; },
   /** Nobody walks into the rock: posts along its foot. */
-  make: sq => {
-    if (Math.hypot(sq.x - PEAK.x, sq.z - PEAK.z) > 230) return null; const o: Collider[] = [], t = 4, solid = (x: number, z: number) => { const [s, f] = toLocal(x, z); return peakAt(s, heightAt(x, z) + 1.2 - PEAK.y, f, 0) < 0; };
-    for (let x = sq.x0 + t / 2; x < sq.x1; x += t) for (let z = sq.z0 + t / 2; z < sq.z1; z += t) if (solid(x, z) && !(solid(x + t, z) && solid(x - t, z) && solid(x, z + t) && solid(x, z - t))) o.push({ t: 'c', x, z, r: 2.9 });
+  *make(sq) {
+    if (Math.hypot(sq.x - PEAK.x, sq.z - PEAK.z) > 230) return null; const o: Collider[] = [], t = 4, n = SQUARE / t + 2, S = new Uint8Array(n * n);
+    for (let j = 0; j < n; j++) { for (let i = 0; i < n; i++) { const x = sq.x0 + (i - 0.5) * t, z = sq.z0 + (j - 0.5) * t, [s, f] = toLocal(x, z); S[j * n + i] = peakAt(s, heightAt(x, z) + 1.2 - PEAK.y, f, 0) < 0 ? 1 : 0; } yield; }
+    for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) { const k = j * n + i; if (S[k] && !(S[k - 1] && S[k + 1] && S[k - n] && S[k + n])) o.push({ t: 'c', x: sq.x0 + (i - 0.5) * t, z: sq.z0 + (j - 0.5) * t, r: 2.9 }); }
     return o.length ? { colliders: o } : null;
   },
 });

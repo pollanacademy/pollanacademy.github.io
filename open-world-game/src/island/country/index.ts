@@ -6,8 +6,9 @@ import { Plants } from '../../world/plants.ts';
 import { addFloor } from '../deck.ts';
 import { claim, register, type Host, type Square } from '../squares.ts';
 import { buffalo } from './beast.ts';
-import { LONG, WIDE, bridge, deckAt } from './bridge.ts';
+import { LONG, WIDE, bridge, deckAt, slab } from './bridge.ts';
 import { farm, farmFloor, farmSolids, strawStack, type Out } from './farm.ts';
+import { groundMaterial, groundOf } from './ground.ts';
 import { YARD, farms, middle, things, within, type Farm, type Thing } from './place.ts';
 import { Signs } from '../../town/signs.ts';
 import { coconut, ducks, lanePole, mango, motorSampan, nipa } from './village.ts';
@@ -31,7 +32,7 @@ class Stock {
       names.push(name);
     };
     for (const kind of ['tile', 'tin', 'tube', 'shop', 'leaf'] as const) for (let v = 0; v < (h.tier && kind !== 'leaf' ? 2 : 1); v++) await model(`${kind}${v}`, o => farm(o, kind, v));
-    await model('bridge', o => bridge(o.k, o.near)); await model('grazing', o => buffalo(o.k, o.near, true)); await model('standing', o => buffalo(o.k, o.near, false, 0x5a524b)); await model('stack', o => strawStack(o, 0, 0, 1)); await model('sampan', o => motorSampan(o.k)); await model('nipa', nipa); await model('ducks', o => ducks(o.k, o.near)); await model('coconut', coconut); await model('mango', mango); await model('pole', o => lanePole(o, true)); await model('lastPole', o => lanePole(o, false));
+    await model('bridge', o => bridge(o.k, o.near)); await model('slab', o => slab(o.k, o.near)); await model('grazing', o => buffalo(o.k, o.near, true)); await model('standing', o => buffalo(o.k, o.near, false, 0x5a524b)); await model('stack', o => strawStack(o, 0, 0, 1)); await model('sampan', o => motorSampan(o.k)); await model('nipa', nipa); await model('ducks', o => ducks(o.k, o.near)); await model('coconut', coconut); await model('mango', mango); await model('pole', o => lanePole(o, true)); await model('lastPole', o => lanePole(o, false));
     const board = await sg.build(Math.min(8, h.ctx.renderer.capabilities.getMaxAnisotropy())); if (this.gone) return; for (const [a, b] of faces) { const g = b > a ? part(board.geometry, a, b) : null; geo.sign.push(g, g, null); } board.geometry.dispose();
     const mats: Record<Layer, THREE.Material> = { built: h.built, plant: h.plant, glass: h.glass, sign: board.material as THREE.Material }, ids = {} as Record<Layer, number[]>;
     for (const n of LIST) {
@@ -55,31 +56,33 @@ function part(g: THREE.BufferGeometry, a: number, b: number): THREE.BufferGeomet
   const o = new THREE.BufferGeometry(); for (const [n, s] of [['position', 3], ['normal', 3], ['uv', 2]] as const) o.setAttribute(n, new THREE.BufferAttribute((g.attributes[n].array as Float32Array).slice(a * 4 * s, b * 4 * s), s)); o.setIndex(Array.from({ length: (b - a) * 6 }, (_, i) => [0, 1, 2, 0, 2, 3][i % 6] + Math.floor(i / 6) * 4)); return o;
 }
 const byRot = (r: number) => (-r * 180) / Math.PI, thingSolids = (t: Thing): Collider[] => {
-  if (t.kind === 'stack') return [{ t: 'c', x: t.x, z: t.z, r: 1.55, top: t.y + 3 }]; const trunk = { coconut: 0.2, mango: 0.24, pole: 0.18, lastPole: 0.18 }[t.kind as 'mango']; if (trunk) return [{ t: 'c', x: t.x, z: t.z, r: trunk, top: t.y + 4 }]; if (t.kind === 'nipa' || t.kind === 'ducks') return []; if (t.kind !== 'bridge') return [{ t: 'b', x: t.x, z: t.z, hx: t.kind === 'sampan' ? 2.8 : 1.25, hz: 0.45, rot: t.rot, top: t.y + 1.5 }];
-  const s = Math.sin(t.rot), c = Math.cos(t.rot), u = WIDE / 2 + 0.05; return [{ t: 'b', x: t.x + u * c, z: t.z - u * s, hx: 0.05, hz: LONG / 2, rot: t.rot, top: t.y + 1.2 }];
+  if (t.kind === 'stack') return [{ t: 'c', x: t.x, z: t.z, r: 1.55, top: t.y + 3 }]; const trunk = { coconut: 0.2, mango: 0.24, pole: 0.18, lastPole: 0.18 }[t.kind as 'mango']; if (trunk) return [{ t: 'c', x: t.x, z: t.z, r: trunk, top: t.y + 4 }]; if (t.kind === 'nipa' || t.kind === 'ducks') return []; if (t.kind !== 'bridge' && t.kind !== 'slab') return [{ t: 'b', x: t.x, z: t.z, hx: t.kind === 'sampan' ? 2.8 : 1.25, hz: 0.45, rot: t.rot, top: t.y + 1.5 }];
+  const s = Math.sin(t.rot), c = Math.cos(t.rot), u = WIDE / 2 + 0.05; return (t.kind === 'slab' ? [1, -1] : [1]).map(e => ({ t: 'b', x: t.x + e * u * c, z: t.z - e * u * s, hx: 0.05, hz: LONG / 2, rot: t.rot, top: t.y + 1.2 }));
 };
 for (const f of farms) {
   const [x, z] = middle(f), r = Math.hypot(YARD.w, YARD.d) / 2 + 3; claim({ x, z, hx: YARD.w / 2 + 0.6, hz: YARD.d / 2 + 1, angle: byRot(f.rot) }); addFloor({ x0: x - r, z0: z - r, x1: x + r, z1: z + r }, (a, b) => farmFloor(f, a, b));
 }
 for (const t of things) {
-  if (t.kind === 'stack') claim({ x: t.x, z: t.z, hx: 1.9, hz: 1.9 }); if (t.kind !== 'bridge') continue;
+  if (t.kind === 'stack') claim({ x: t.x, z: t.z, hx: 1.9, hz: 1.9 }); if (t.kind !== 'bridge' && t.kind !== 'slab') continue;
   addFloor({ x0: t.x - 3.2, z0: t.z - 3.2, x1: t.x + 3.2, z1: t.z + 3.2 }, (x, z) => { const [u, v] = within(t, x, z); return Math.abs(u) < WIDE / 2 + 0.05 && Math.abs(v) < LONG / 2 ? t.y + deckAt(v) : -1e9; });
 }
 
-let stock: Stock | undefined, water: THREE.BatchedMesh | undefined; const V = 900, I = 3600, free: number[] = [];
+let stock: Stock | undefined;
 register({
   id: 'country', radius: { low: 420, medium: 620, high: 900, ultra: 1100 }, start: async h => { const s = stock = new Stock(); await s.build(h); }, update: eye => stock?.update(eye), stop: () => { stock?.dispose(); stock = undefined; },
   make(sq) { const mine = stock!, f = farms.filter(o => sq.holds(...middle(o))), t = things.filter(o => sq.holds(o.x, o.z)); if (!f.length && !t.length) return null; const ones = [...f, ...t].map(o => mine.add(o)); return { colliders: [...f.flatMap(farmSolids), ...t.flatMap(thingSolids)], dispose: () => ones.forEach(o => mine.remove(o)) }; },
 });
-register({
-  id: 'field water', radius: { low: 150, medium: 230, high: 320, ultra: 380 },
-  start: h => { water = new THREE.BatchedMesh(64, 64 * V, 64 * I, waterMaterial(h.ctx)); water.name = 'field water'; water.sortObjects = false; water.receiveShadow = h.tier > 0; h.root.add(water); }, stop: () => { water?.removeFromParent(); (water?.material as THREE.Material | undefined)?.dispose(); water?.dispose(); water = undefined; free.length = 0; },
-  *make(sq: Square) { const g = yield* waterOf(sq, sq.tier ? 3 : 4.5), B = water; if (!g || !B) return null; return pour(B, g); },
-});
-
-/** Puts the water of a square into a place of fixed size in the batch, so that squares can come and go. */
-function pour(B: THREE.BatchedMesh, g: THREE.BufferGeometry) {
-  if (g.attributes.position.count > V || g.index!.count > I) { console.error('field water: square too full', g.attributes.position.count, g.index!.count); g.dispose(); return null; }
-  let id = free.pop(); if (id === undefined) { if (B.unusedVertexCount < V) { B.setGeometrySize(B.geometry.attributes.position.count * 2, B.geometry.index!.count * 2); B.setInstanceCount(B.maxInstanceCount * 2); } id = B.addGeometry(g, V, I); } else B.setGeometryAt(id, g);
-  const one = B.addInstance(id), slot = id; B.setMatrixAt(one, new THREE.Matrix4()); g.dispose(); return { dispose: () => { if (water !== B) return; B.deleteInstance(one); free.push(slot); } };
+/** A sheet of ground cut into squares that come and go, all in one batch: every square has a place of fixed size. */
+class Sheet {
+  readonly batch: THREE.BatchedMesh; private free: number[] = []; private gone = false; private v: number; private i: number; private own: boolean;
+  constructor(h: Host, name: string, mat: THREE.Material, own: boolean, v: number, i: number) { this.v = v; this.i = i; this.own = own; const B = this.batch = new THREE.BatchedMesh(64, 64 * v, 64 * i, mat); B.name = name; B.sortObjects = false; B.receiveShadow = true; h.root.add(B); }
+  put(g: THREE.BufferGeometry | null) {
+    if (!g || this.gone) return null; const B = this.batch; if (g.attributes.position.count > this.v || g.index!.count > this.i) { console.error(`${B.name}: square too full`, g.attributes.position.count, g.index!.count); g.dispose(); return null; }
+    let id = this.free.pop(); if (id === undefined) { if (B.unusedVertexCount < this.v) { const n = B.maxInstanceCount * 2; B.setGeometrySize(n * this.v, n * this.i); B.setInstanceCount(n); } id = B.addGeometry(g, this.v, this.i); } else B.setGeometryAt(id, g);
+    const one = B.addInstance(id), slot = id; B.setMatrixAt(one, new THREE.Matrix4()); g.dispose(); return { dispose: () => { if (this.gone) return; B.deleteInstance(one); this.free.push(slot); } };
+  }
+  dispose() { this.gone = true; this.batch.removeFromParent(); if (this.own) (this.batch.material as THREE.Material).dispose(); this.batch.dispose(); }
 }
+let water: Sheet | undefined, banks: Sheet | undefined; const NEAR = { low: 150, medium: 230, high: 320, ultra: 380 };
+register({ id: 'field water', radius: NEAR, start: h => { water = new Sheet(h, 'field water', waterMaterial(h.ctx), true, 900, 3600); }, stop: () => { water?.dispose(); water = undefined; }, *make(sq: Square) { const s = water, g = yield* waterOf(sq, sq.tier ? 3 : 4.5); return s?.put(g) ?? null; } });
+register({ id: 'country ground', radius: { low: 420, medium: 620, high: 900, ultra: 1100 }, start: h => { banks = new Sheet(h, 'country ground', groundMaterial(h.shared), true, h.tier ? 2300 : 1200, h.tier ? 12000 : 6000); }, stop: () => { banks?.dispose(); banks = undefined; }, *make(sq: Square) { const s = banks, g = yield* groundOf(sq, farms.filter(f => sq.holds(...middle(f)))); return s?.put(g) ?? null; } });

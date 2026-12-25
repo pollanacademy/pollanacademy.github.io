@@ -1,5 +1,5 @@
 /** The whole island as a map, the town included. Drawn from src/island/plan.ts; reads well from a few hundred metres up to the whole island in one picture. */
-import { CIRCUIT, DISTRICTS, HALF, RAILWAY, RIVERS, ROADS, SHORES, SITES, STACKS, type District, type Level } from '../island/plan.ts';
+import { CIRCUIT, DISTRICTS, HALF, RAILWAY, READY, RIVERS, ROADS, SHORES, SITES, STACKS, type District, type Level } from '../island/plan.ts';
 import type { Box, MapSource } from './hudmap.ts';
 import { C, TOWN_MAP } from './townmap.ts';
 
@@ -32,10 +32,10 @@ export const ISLAND_MAP: MapSource = {
     line(L.land, SHALLOW, wide(70, 5)); g.fillStyle = C.park; g.fill(L.stacks);
     g.save(); g.clip(L.land, 'evenodd'); g.fillStyle = C.land; g.fillRect(b.x0, b.z0, b.x1 - b.x0, b.z1 - b.z0); line(L.land, C.sand, wide(28, 2)); g.restore();
     for (const [p, half] of L.rivers) line(p, SHALLOW, wide(half * 2, 1.2));
-    for (const s of SITES) if (meets(s, b)) block(g, s, C.park);
-    for (const d of DISTRICTS) if (meets(d, b)) district(g, d, dot);
-    if (dot < 6) { g.setLineDash([wide(3, 2), wide(3, 2)]); line(L.rail, C.kerb, wide(1.6, 0.8)); g.setLineDash([]); }
-    line(L.circuit, C.kerb, wide(14, 2)); line(L.circuit, STREET, wide(11.5, 1.2));
+    for (const s of SITES) if (READY.has(s.id) && meets(s, b)) block(g, s, C.park);
+    for (const d of DISTRICTS) if (READY.has(d.id) && meets(d, b)) district(g, d, dot);
+    if (READY.has('railway') && dot < 6) { g.setLineDash([wide(3, 2), wide(3, 2)]); line(L.rail, C.kerb, wide(1.6, 0.8)); g.setLineDash([]); }
+    if (READY.has('circuit')) line(L.circuit, C.kerb, wide(14, 2)); if (READY.has('circuit')) line(L.circuit, STREET, wide(11.5, 1.2));
     line(L.minor, C.kerb, wide(HALF.minor * 2 + 1.8, 2.4)); line(L.main, C.kerb, wide(HALF.main * 2 + 2.4, 3.8));
     line(L.minor, C.road, wide(HALF.minor * 2, 1.1)); line(L.main, C.road, wide(HALF.main * 2, 2.2));
     if (b.x1 > TOWN.x0 && b.x0 < TOWN.x1 && b.z1 > TOWN.z0 && b.z0 < TOWN.z1) {

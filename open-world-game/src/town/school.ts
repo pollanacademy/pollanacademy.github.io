@@ -3,6 +3,7 @@
  * by the drive is at (W, 0), the long side runs back from it to z = -D and faces +X. Nothing here places it in the town.
  */
 import * as THREE from 'three';
+import { lighten } from '../core/device.ts';
 import type { Ctx } from '../core/types.ts';
 import type { Collider } from '../core/collide.ts';
 import { rng } from '../core/noise.ts';
@@ -101,7 +102,7 @@ async function art(aniso: number): Promise<THREE.Texture> {
   box(SLOT.hall, '#1d4a36'); penguin(g, 560, 170, 124); text('ANH NGỮ', 560, 350, 62, '#f2c53d', F1, 380); text('Pollan Academy', 560, 425, 58, '#ffffff', F1, 430); text('Place of language learners and nature', 560, 485, 24, '#dfeee4', F2, 430);
   box(SLOT.plate, '#2b3036'); g.strokeStyle = '#e9ecec'; g.lineWidth = 5; g.strokeRect(320, 580, 240, 130); text('339', 440, 648, 92, '#ffffff', F1);
   box(SLOT.note, '#f7f6f0'); g.fillStyle = '#9aa3a6'; for (let i = 0; i < 9; i++) g.fillRect(598, 624 + i * 16, 60 + ((i * 37) % 55), 5); text('THÔNG BÁO', 655, 600, 19, '#c0392f', F2); box(SLOT.logo, '#ffffff'); penguin(g, 880, 710, 136); box(SLOT.post, '#c9ced0'); text('THƯ', 440, 775, 44, '#3a4246', F2);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; lighten(t); return t;
 }
 class Decals {
   pos: number[] = []; nor: number[] = []; uv: number[] = []; idx: number[] = [];
@@ -232,8 +233,8 @@ function yard(o: Out, far: boolean) {
   k.push(-5, 0, 0, PI / 2); { const l0 = -G, l1 = -Q.z0, h = 2.05, K = 0x9a9c9b; for (const s of [1, -1]) { k.mat(L.plain, K, { weather: 4, vary: 0 }); k.quad(k.v(s > 0 ? l0 : l1, 0, s * 0.1, 0, 0, s, 0, 0, 0.8), k.v(s > 0 ? l1 : l0, 0, s * 0.1, 0, 0, s, 30, 0, 0.8), k.v(s > 0 ? l1 : l0, h, s * 0.1, 0, 0, s, 30, 2), k.v(s > 0 ? l0 : l1, h, s * 0.1, 0, 0, s, 0, 2)); } k.mat(L.stone, 0xc9c8c0, { weather: 4 }); boxy(k, l0, l1, h, h + 0.08, -0.14, 0.14, 0.012);
     if (!far) { f.m.copy(k.m); f.lean = true; f.mat(L.plain, 0x7b7d7d, { weather: 0, vary: 0 }); for (let y = 0.205; y < h; y += 0.205) f.box(l1 - l0, 0.014, 0.004, (l0 + l1) / 2, y, 0.101, { b: 0 }); for (let r = 0; r < 10; r++) for (let x = l0 + (r % 2) * 0.21; x < 1.2; x += 0.42) f.box(0.012, 0.2, 0.004, x, r * 0.205 + 0.1, 0.101, { b: 0 }); f.lean = false; } } k.pop(); f.m.copy(k.m);
   white(k, 3); boxy(k, 8.05, Q.x1, 0, 2.0, G - 0.1, G + 0.1, 0.012); boxy(k, 8.0, Q.x1, 2.0, 2.06, G - 0.14, G + 0.14, 0.012); k.mat(L.turf, 0x86a852, { weather: 0, vary: 0 }); slab(k, 8.35, Q.z0, Q.x1, G - 0.1, 0.03, 3); k.mat(L.stone, 0xdedbd1, { weather: 4 }); boxy(k, 8.2, 8.36, -0.1, 0.1, Q.z0, G - 0.1, 0.015);
-  gatePost(o, 3.5, 1.25, true); gatePost(o, -4.35, 0.95, false); white(k, 2); boxy(k, 7.95, 8.35, 0, 2.15, G - 0.2, G + 0.2, 0.012);
-  k.push(7.82, 0, G - 0.1, PI / 2 + 0.06); leaf(k, 3.3); k.pop(); k.push(7.6, 0, G - 0.35, PI / 2 + 0.12); leaf(k, 3.1); k.pop();
+  gatePost(o, 7.3, 1.25, true); /* well to the side: the opening frames the door */ gatePost(o, -4.35, 0.95, false); white(k, 2); boxy(k, 7.95, 8.35, 0, 2.15, G - 0.2, G + 0.2, 0.012);
+  k.push(7.82, 0, G - 0.22, PI / 2 + 0.06); leaf(k, 3.3); k.pop(); k.push(7.6, 0, G - 0.35, PI / 2 + 0.12); leaf(k, 3.1); k.pop();
   if (far) return;
   parasol(k, -2.7, 3.1); f.mat(L.wood, 0x5a4636, { weather: 2 }); for (let i = 0; i < 4; i++) f.box(1.7, 0.04, 0.11, -3.4, 0.42, 1.55 + i * 0.125, { b: 0.006 }); for (const x of [-4.1, -2.7]) f.box(0.07, 0.4, 0.42, x, 0.2, 1.74, { b: 0.008 });
   // small coloured chairs and a table in the porch
@@ -275,7 +276,7 @@ function pools(): THREE.BufferGeometry {
 const SOLID: Collider[] = [
   ...((): Collider[] => { const E = [0, ...ARCHES.slice(0, 3).flatMap(a => [a.c - a.r, a.c + a.r]), BAY.a, BAY.b, ARCHES[3].c - ARCHES[3].r, ARCHES[3].c + ARCHES[3].r, D], o: Collider[] = []; for (let i = 0; i < E.length; i += 2) o.push({ t: 'b', x: W - 0.21, z: -(E[i] + E[i + 1]) / 2, hx: 0.23, hz: (E[i + 1] - E[i]) / 2, rot: 0 }); return o; })(),
   { t: 'b', x: (W - IN - W) / 2, z: -(SCHOOL.porch + D) / 2, hx: W - IN / 2, hz: (D - SCHOOL.porch) / 2, rot: 0 }, { t: 'b', x: -W + 0.02, z: -SCHOOL.porch / 2, hx: 0.05, hz: SCHOOL.porch / 2, rot: 0 }, { t: 'b', x: -W + 0.16, z: -0.21, hx: 0.17, hz: 0.22, rot: 0 }, { t: 'b', x: 1.15, z: -0.16, hx: 0.17, hz: 0.17, rot: 0 },
-  { t: 'b', x: 3.5, z: G, hx: 0.65, hz: 0.18, rot: 0 }, { t: 'b', x: -4.35, z: G, hx: 0.5, hz: 0.18, rot: 0 }, { t: 'b', x: -5, z: (G + SCHOOL.site.z0) / 2, hx: 0.13, hz: (G - SCHOOL.site.z0) / 2, rot: 0 }, { t: 'b', x: 8.2, z: G, hx: 0.26, hz: 0.22, rot: 0 }, { t: 'b', x: (8.05 + SCHOOL.site.x1) / 2, z: G + 0.6, hx: (SCHOOL.site.x1 - 8.05) / 2, hz: 0.75, rot: 0 }, { t: 'b', x: 7.72, z: G - 1.8, hx: 0.28, hz: 1.7, rot: 0 },
+  { t: 'b', x: 7.3, z: G, hx: 0.65, hz: 0.18, rot: 0 }, { t: 'b', x: -4.35, z: G, hx: 0.5, hz: 0.18, rot: 0 }, { t: 'b', x: -5, z: (G + SCHOOL.site.z0) / 2, hx: 0.13, hz: (G - SCHOOL.site.z0) / 2, rot: 0 }, { t: 'b', x: 8.2, z: G, hx: 0.26, hz: 0.22, rot: 0 }, { t: 'b', x: (8.05 + SCHOOL.site.x1) / 2, z: G + 0.6, hx: (SCHOOL.site.x1 - 8.05) / 2, hz: 0.75, rot: 0 }, { t: 'b', x: 7.72, z: G - 1.8, hx: 0.28, hz: 1.7, rot: 0 },
   { t: 'c', x: -2.7, z: 3.1, r: 0.32, top: 0.3 }, { t: 'b', x: -3.4, z: 1.74, hx: 0.85, hz: 0.27, rot: 0, top: 0.45 }, { t: 'c', x: -3.05, z: -1.35, r: 0.4, top: 0.7 }, ...POTS.map((p): Collider => ({ t: 'c', x: p[0], z: p[2], r: 0.27 * p[3], top: 0.9 })),
 ];
 export interface Place { x: number; y?: number; z: number; /** turn about Y; 0 = front looks down +Z */ rot: number }

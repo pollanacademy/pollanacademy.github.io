@@ -1,12 +1,16 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { Kit } from '../src/world/kit.ts';
+import { Plants } from '../src/world/plants.ts';
 import { Signs } from '../src/town/signs.ts';
-import { FOOT, lotColliders, raise, type CityKind, type Lot } from '../src/city/index.ts';
+import { COLS, COUNT, FOOT, lotColliders, raise, type CityKind, type Lot } from '../src/city/index.ts';
 import { plan } from '../src/city/layout.ts';
-import { BIG, KINDS as ORDER, SMALL } from '../src/city/lots.ts';
+import { BIG, BIKES, KINDS as ORDER, SMALL } from '../src/city/lots.ts';
+import { gables } from '../src/city/gables.ts';
+import { furnish } from '../src/city/furnish.ts';
+import { THINGS } from '../src/city/things.ts';
 import { squeeze } from '../src/city/squeeze.ts';
-import { beyond, kerb } from '../src/city/grid.ts';
+import { beyond, cityDeck, kerb } from '../src/city/grid.ts';
 import { CYCLE, HALF, signal, trafficPost, busStop } from '../src/city/street.ts';
 
 const KINDS = Object.keys(FOOT) as CityKind[], LIMIT: Record<CityKind, [number, number, number]> = { office: [2e4, 5000, 700], 'chung cư': [9e4, 12000, 2200], 'shop block': [8e4, 4000, 1200], mall: [2e4, 4000, 900], hotel: [2e4, 3000, 500], 'khu tập thể': [8e4, 5000, 2000] };
@@ -33,3 +37,24 @@ test('the two streets of a crossing never have green together', () => {
   for (let t = 0; t < CYCLE * 2; t += .25) { const a = signal(t, 0, .3), b = signal(t, 1, .3); assert.ok(a.lamp === 'red' || b.lamp === 'red', `${t}`); assert.ok(a.left > 0 && a.left <= CYCLE - 24); } assert.equal(signal(0, 0).lamp, 'green'); assert.equal(signal(HALF + .1, 0).lamp, 'red');
 });
 test('post and bus stop build', () => { const k = new Kit(() => 0, 1, 1), g = new Kit(() => 0, 1, 2); trafficPost(k); assert.ok(k.ni / 3 < 5000, `${k.ni / 3}`); const n = k.ni; busStop(k, g, new Signs(2048), 'Hoa Phượng', '01 · 05 · 19'); assert.ok((k.ni - n) / 3 < 4000 && g.ni > 0); });
+test('trees, lamps and bikes stand on the pavement, never on the road or in a house', () => {
+  const { lots, houses } = plan(), s = furnish(lots), B = [...lots.map(l => ({ ...l, ...FOOT[l.kind] })), ...houses.map(h => ({ ...h, d: 12 }))]; assert.ok(s.posts.length > 40 && s.bikes.length > 200 && s.spots.length > 1000);
+  assert.equal(squeeze(s.bikes.map(b => [b.x, b.z, b.rot, 0])), BIKES);
+  for (const p of [...s.spots.filter(p => p.id !== 'wires'), ...s.bikes.map(b => ({ ...b, id: 'bike' }))]) { assert.ok(kerb(p.x, p.z) < -.3 && beyond(p.x, p.z) < 0, `${p.id} ${p.x} ${p.z} ${kerb(p.x, p.z)}`); for (const b of B) { const dx = p.x - b.x, dz = p.z - b.z; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue; const c = Math.cos(b.rot), q = Math.sin(b.rot), u = dx * c - dz * q, v = dx * q + dz * c; assert.ok(!(Math.abs(u) < b.w / 2 && v < 0 && v > -b.d), `${p.id} in ${b.x} ${b.z}`); } }
+  for (const p of s.spots) assert.ok(THINGS[p.id], p.id); assert.equal(new Set(s.posts.map(p => `${p.x} ${p.z}`)).size, s.posts.length);
+});
+test('the pavement is a hand higher than the asphalt', () => { assert.ok(Math.abs(cityDeck(904 + 6, 20) - cityDeck(904, 20) - .16) < .001); assert.equal(cityDeck(600, 0), -1e9); });
+test('the city stays away until the address asks for it', async () => {
+  const { floorAt } = await import('../src/core/ground.ts'), { ISLAND } = await import('../src/core/config.ts'), { READY } = await import('../src/island/plan.ts');
+  await import('../src/city/district.ts'); assert.ok(!ISLAND.parts.includes('city') && !READY.has('city') && !READY.has('core')); const was = ISLAND.on; ISLAND.on = true; try { assert.ok(Math.abs(floorAt(910, 20) - 2.6) < .06, `${floorAt(910, 20)}`); } finally { ISLAND.on = was; }
+});
+test('all signs of the city fit on their two sheets', () => {
+  for (const tier of [0, 1, 2]) {
+    const a = new Signs(4096, COLS), b = new Signs(2048, 7), z = () => 0; for (const [kind, n] of Object.entries(COUNT)) for (let i = 0; i < n[tier]; i++) raise(kind as CityKind, i, tier ? 0 : 1, .45, .1, a);
+    for (const m of Object.values(THINGS)) for (const lod of [0, 1, 2] as const) m.draw({ k: new Kit(z, .45, 1), gl: new Kit(z, .45, 1), pl: new Plants(z, .1, 1), sg: b, lod, tier });
+  }
+});
+test('painted side walls hang on corner houses, towards a street', () => {
+  const { lots, houses } = plan(), g = gables(houses, lots); assert.ok(g.length > 30 && g.length < 200, `${g.length}`);
+  for (const o of g) assert.ok([4, 8, 13].some(u => kerb(o.x + Math.sin(o.rot) * u, o.z + Math.cos(o.rot) * u) > -1.5), `${o.x} ${o.z}`);
+});

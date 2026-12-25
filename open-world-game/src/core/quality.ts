@@ -1,24 +1,34 @@
-import type { Quality, QualityId } from './types.ts';
+import type { Level, Quality } from './types.ts';
 
-export const QUALITY: Record<QualityId, Quality> = {
+export const QUALITY: Record<Level, Quality> = {
   low: { id: 'low', pixelRatio: 1, grassDensity: 0.24, grassDistance: 22, shadowMap: 1024, ao: false, bloom: false, antialias: 'none', foliage: 0.45, particles: 0.4, textureSize: 512 },
   medium: { id: 'medium', pixelRatio: 1.25, grassDensity: 0.5, grassDistance: 38, shadowMap: 1536, ao: false, bloom: true, antialias: 'smaa', foliage: 0.7, particles: 0.7, textureSize: 1024 },
+  phone: { id: 'medium', name: 'phone', pixelRatio: 2, grassDensity: 0.5, grassDistance: 38, shadowMap: 1536, ao: false, bloom: true, antialias: 'smaa', foliage: 0.85, particles: 0.7, textureSize: 1024, beat: 3 },
   high: { id: 'high', pixelRatio: 1.5, grassDensity: 0.8, grassDistance: 55, shadowMap: 2048, ao: true, bloom: true, antialias: 'smaa', foliage: 1, particles: 1, textureSize: 1024 },
   ultra: { id: 'ultra', pixelRatio: 2, grassDensity: 1, grassDistance: 75, shadowMap: 4096, ao: true, bloom: true, antialias: 'smaa', foliage: 1, particles: 1, textureSize: 2048 },
 };
 
-/** What a device may choose. A phone's browser closes the page when it takes the memory of a computer. */
-export const choices = (touch: boolean): QualityId[] => (touch ? ['low', 'medium'] : ['low', 'medium', 'high', 'ultra']);
-/** The saved choice, made safe. `died`: the page was cut off in the middle of the game last time. */
-export function safeQuality(q: QualityId | 'auto', touch: boolean, died: boolean): QualityId | 'auto' { return touch && died ? 'low' : q === 'auto' || choices(touch).includes(q) ? q : 'auto'; }
+export const nameOf = (q: Quality): Level => q.name ?? q.id;
 
-/** First guess from the hardware. The game then lowers it if frames are slow. */
-export function guessQuality(gl: WebGL2RenderingContext | WebGLRenderingContext): QualityId {
+/** What a device may choose. A phone's browser closes the page when it takes the memory of a computer. */
+export const choices = (touch: boolean): Level[] => (touch ? ['low', 'medium', 'phone'] : ['low', 'medium', 'high', 'ultra']);
+/** The saved choice, made safe. `died`: the page was cut off in the middle of the game last time, so a phone gets one step less. */
+export function safeQuality(q: Level | 'auto', touch: boolean, died: boolean): Level | 'auto' { return q === 'auto' || !choices(touch).includes(q) ? 'auto' : touch && died ? lower(q) : q; }
+/** One step less of what a phone may have, `n` times. */
+export function lower(q: Level, n = 1): Level { const c = choices(true); return c[Math.max(0, c.indexOf(q) - n)]; }
+/** A level as this device gets it. A phone's screen has very small dots: too few pixels look blurred there, and what holds a good one up is the number of things drawn. */
+export function levelFor(id: Level, touch: boolean, strong: boolean): Quality {
+  const q = QUALITY[id]; if (!touch || id === 'phone') return q;
+  return id === 'medium' ? { ...q, pixelRatio: 1.75, beat: 4, antialias: 'msaa' } : id === 'low' && strong ? { ...q, pixelRatio: 2 } : q;
+}
+
+/** First guess from the hardware. If frames are slow, a phone then draws fewer pixels and a computer takes a lower level. */
+export function guessQuality(gl: WebGL2RenderingContext | WebGLRenderingContext): Level {
   const ext = gl.getExtension('WEBGL_debug_renderer_info');
   const gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
   const touch = matchMedia('(pointer: coarse)').matches;
   if (/swiftshader|llvmpipe|software/i.test(gpu)) return 'low';
-  if (touch) return /Apple GPU|Adreno \(TM\) [78]\d\d|Mali-G7[1-9]\d|Immortalis|Xclipse/i.test(gpu) ? 'medium' : 'low';
+  if (touch) return /Apple GPU|Adreno \(TM\) [78]\d\d|Mali-G7[1-9]\d|Immortalis|Xclipse/i.test(gpu) ? 'phone' : 'low';
   if (/RTX [345]\d{3}|RX [679]\d{3}|Apple M\d+ (Pro|Max|Ultra)/i.test(gpu)) return 'ultra';
   if (/RTX|GTX 1[06]\d\d|RX 5|Apple M\d|Arc/i.test(gpu)) return 'high';
   return 'medium';

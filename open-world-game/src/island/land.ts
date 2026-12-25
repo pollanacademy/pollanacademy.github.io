@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { SEA_Y } from '../core/town.ts';
 import { heightAt } from '../core/ground.ts';
+import { fitStreams } from './height.ts';
+import { dipAt } from './squares.ts';
 import { seaMaterial } from '../town/sea.ts';
 import type { Ctx, QualityId } from '../core/types.ts';
 import type { Shared } from '../world/materials.ts';
@@ -51,7 +53,7 @@ export class Land {
     for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) {
       if (!i && j % 12 === 11) yield; const k = j * w + i, q = (j + 1) * W + i + 1, h = H[q], x = t.x + i * c, z = t.z + j * c; lo = Math.min(lo, h); hi = Math.max(hi, h); if (h > SEA_Y - 7.5) deep = false;
       const dx = (H[q + 1] - H[q - 1]) / (2 * e), dz = (H[q + W] - H[q - W]) / (2 * e), m = 127 / Math.hypot(dx, 1, dz);
-      pos[k * 3] = x; pos[k * 3 + 1] = h - (h > SEA_Y - 1 ? sunk(x, z, c) : 0); pos[k * 3 + 2] = z; nor[k * 4] = -dx * m; nor[k * 4 + 1] = m; nor[k * 4 + 2] = -dz * m;
+      pos[k * 3] = x; pos[k * 3 + 1] = h - (h > SEA_Y - 1 ? Math.max(sunk(x, z, c), dipAt(x, z)) : 0); pos[k * 3 + 2] = z; nor[k * 4] = -dx * m; nor[k * 4 + 1] = m; nor[k * 4 + 2] = -dz * m;
       dep[k] = SEA_Y - h; wet[k] = h < SEA_Y + 0.35 ? 1 : 0; fresh[k] = h < SEA_Y + 1 ? 255 * amount('fresh', x, z) : 0;
     }
     const drop = c * 0.9 + 0.4, hang = (at: number, k: number) => { const p = n + at; pos[p * 3] = pos[k * 3]; pos[p * 3 + 1] = pos[k * 3 + 1] - drop; pos[p * 3 + 2] = pos[k * 3 + 2]; for (let a = 0; a < 3; a++) nor[p * 4 + a] = nor[k * 4 + a]; };
@@ -102,12 +104,13 @@ export class Land {
   }
   /** The rivers that run down from the mountain lie above the sea: a strip of water each, as wide as its bed. */
   private streams() {
+    fitStreams(); const inside = (o: (typeof RIVERS)[number], x: number, z: number) => { for (let i = 0; i < o.n; i++) if (Math.hypot(o.x[i] - x, o.z[i] - z) < o.half[i] + 0.6) return true; return false; }; // where two meet, only one is drawn
     for (const r of RIVERS) if (r.falls) {
       const pos: number[] = [], dep: number[] = [], fresh: number[] = [], nor: number[] = [], idx: number[] = [], S = [-1, -0.62, 0, 0.62, 1]; let rows = 0;
       for (let i = 0; i < r.n; i++) {
         const a = Math.max(0, i - 1), b = Math.min(r.n - 1, i + 1), dx = r.x[b] - r.x[a], dz = r.z[b] - r.z[a], l = Math.hypot(dx, dz) || 1, fall = (r.y[b] - r.y[a]) / l, w = r.half[i] + 1.6; if (r.y[i] < SEA_Y + 0.03 && rows) break;
-        for (const s of S) { const x = r.x[i] - dz / l * s * w, z = r.z[i] + dx / l * s * w; pos.push(x, r.y[i], z); dep.push(Math.max(-0.2, r.y[i] - heightAt(x, z))); fresh.push(1); const n = Math.hypot(1, fall); nor.push(-fall * dx / l / n, 1 / n, -fall * dz / l / n); }
-        if (rows++) for (let k = 0; k < 4; k++) { const q = pos.length / 3 - 10 + k; idx.push(q, q + 5, q + 1, q + 1, q + 5, q + 6); }
+        for (const s of S) { const x = r.x[i] - dz / l * s * w, z = r.z[i] + dx / l * s * w; pos.push(x, r.y[i], z); const into = RIVERS.some(o => o !== r && o.falls && RIVERS.indexOf(o) < RIVERS.indexOf(r) && inside(o, x, z)); dep.push(into ? -0.2 : Math.max(-0.2, r.y[i] - heightAt(x, z))); fresh.push(1); const n = Math.hypot(1, fall); nor.push(-fall * dx / l / n, 1 / n, -fall * dz / l / n); }
+        if (rows++) for (let k = 0; k < 4; k++) { const q = pos.length / 3 - 10 + k; idx.push(q, q + 1, q + 5, q + 1, q + 6, q + 5); }
       }
       const g = new THREE.BufferGeometry(), f = (n: string, v: number[], k: number) => g.setAttribute(n, new THREE.Float32BufferAttribute(v, k)); f('position', pos, 3); f('normal', nor, 3); f('aDepth', dep, 1); f('aFresh', fresh, 1); g.setIndex(idx); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, this.sea); m.name = 'river'; m.renderOrder = 1; m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; m.receiveShadow = this.shadow; this.group.add(m); this.rivers.push(m);

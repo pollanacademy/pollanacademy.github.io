@@ -31,7 +31,7 @@ export function bodyAt(s: number, y: number, f: number): number {
   d = join(d, limb(m, y, f, [80, 134, 2], [121, 30, 20], 24, 10, 1.1), 9 + 24 * ss(80, 140, y)); // flippers
   d = join(d, limb(m, y, f, [44, 4, 86], [64, 0, 146], 30, 21, 0.8), 14); // feet
   d = join(d, limb(s, y, f, [0, 20, -84], [0, -6, -150], 34, 14, 0.8), 40); // tail
-  const t = Math.min(1, Math.max(0, (f - 40) / 62)); d = join(d, Math.max(Math.hypot(s / (1.65 - 0.5 * t), y - beakAt(f)) - (15.5 - 12.5 * t ** 1.1), f - 100, 10 - f), 12); // beak
+  const t = Math.min(1, Math.max(0, (f - 40) / 62)); d = join(d, Math.max(Math.hypot(s / (2 - 0.5 * t), y - beakAt(f)) - (15.5 - 11.5 * t ** 1.3), f - 95, 10 - f), 12); // beak
   for (const q of EYES) d = -join(-d, Math.hypot(s - q[0], (y - q[1]) * (y > q[1] ? 1.25 : 0.9), f - q[2]) - 8.5, 5); // caves for eyes
   return d;
 }
@@ -47,7 +47,7 @@ export const fallAt = (y: number): number => 80 + 9 * Math.sin(y / 27) + 0.05 * 
 export function peakAt(s: number, y: number, f: number, fine = 1): number {
   const d = bodyAt(s, y, f); if (d > 20 || d < -20) return d;
   const head = ss(178, 205, y), calm = 1 - 0.45 * head, b = breast(s, y, f), beak = ss(56, 70, f) * head;
-  let o = ((n3(s / 62 + 7, y / 80, f / 62) - 0.5) * 24 + (n3(s / 30 + 40, y / 34, f / 30) - 0.5) * 13) * calm;
+  let o = ((n3(s / 62 + 7, y / 80, f / 62) - 0.5) * 24 - blocks(s / 25 + 5, y / 46, f / 25) * 7.5) * calm;
   const wave = n3(s / 48, y / 60 + 9, f / 48), t = y / 23 + wave * 1.5 + s * 0.0016, q = t - Math.floor(t), crown = ss(262, 280, y), ledge = q < 0.82 ? q / 0.82 : (1 - q) / 0.18; // slabs that lean out and break off
   o += (ledge - 0.5) * (4 + 8 * n3(s / 40 + 3, y / 30, f / 40)) * (1 - 0.2 * b) * calm * (1 - crown);
   if (f > 0 && y < 176) o += 10 * Math.exp(-(((s - fallAt(y)) / 7) ** 2)) * ss(176, 160, y); // the bed of the waterfall
@@ -59,8 +59,11 @@ export function peakAt(s: number, y: number, f: number, fine = 1): number {
 /** Blocks of rock between their joints: each stands out a little more or less than the next. */
 function blocks(x: number, y: number, z: number): number {
   const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z); let a = 9, b = 9, v = 0;
-  for (let c = -1; c <= 1; c++) for (let d = -1; d <= 1; d++) for (let e = -1; e <= 1; e++) { const p = i + c, q = j + d, r = k + e, h = H(p, q, r), g = H(p + 57, q + 13, r + 91), u = p + 0.15 + 0.7 * h - x, w = q + 0.15 + 0.7 * g - y, t = r + 0.15 + 0.7 * ((h * 7.3 + g * 3.1) % 1) - z, l = u * u + w * w + t * t; if (l < a) { b = a; a = l; v = (h * 13.7) % 1; } else if (l < b) b = l; }
-  return (v - 0.5) * Math.min(1, (Math.sqrt(b) - Math.sqrt(a)) * 5) - 0.35 * (1 - Math.min(1, (Math.sqrt(b) - Math.sqrt(a)) * 6));
+  for (let p = i - 1; p <= i + 1; p++) for (let q = j - 1; q <= j + 1; q++) { // whole columns that lie too far off are not looked at
+    const ax = p > x ? p + 0.15 - x : x - p - 0.85, ay = q > y ? q + 0.15 - y : y - q - 0.85, m = (ax > 0 ? ax * ax : 0) + (ay > 0 ? ay * ay : 0); if (m >= b) continue;
+    for (let r = k - 1; r <= k + 1; r++) { const az = r > z ? r + 0.15 - z : z - r - 0.85; if (m + (az > 0 ? az * az : 0) >= b) continue; const h = H(p, q, r), g = H(p + 57, q + 13, r + 91), u = p + 0.15 + 0.7 * h - x, w = q + 0.15 + 0.7 * g - y, t = r + 0.15 + 0.7 * ((h * 7.3 + g * 3.1) % 1) - z, l = u * u + w * w + t * t; if (l < a) { b = a; a = l; v = (h * 13.7) % 1; } else if (l < b) b = l; }
+  }
+  const e = Math.sqrt(b) - Math.sqrt(a); return (v - 0.5) * Math.min(1, e * 5) - 0.35 * (1 - Math.min(1, e * 6));
 }
 
 export interface Grid { x: number; z: number; w: number; h: number; step: number }
@@ -91,7 +94,7 @@ const SUN = (() => { const e = 31 * Math.PI / 180, c = Math.cos(e), x = -0.8 * c
 /** The rock as triangles with cells of `cell` metres (surface nets). A generator, so that it can be spread over many frames. */
 export interface Rock { pos: Float32Array; nor: Float32Array; /** light lost in hollows, 0..1 */ ao: Float32Array; /** 0 in the great shadow of the mountain itself */ sun: Float32Array; index: number[]; n: number }
 export function* growRock(cell: number, fine: number): Generator<void, Rock> {
-  const lo = [-165, -40, -175], nx = Math.ceil(330 / cell), ny = Math.ceil(350 / cell), nz = Math.ceil(345 / cell), X = nx + 1, Y = ny + 1, at = (i: number, j: number, k: number) => (k * Y + j) * X + i;
+  const lo = [-165, -40, -175], nx = Math.ceil(330 / cell), ny = Math.ceil(350 / cell), nz = Math.ceil(362 / cell), X = nx + 1, Y = ny + 1, at = (i: number, j: number, k: number) => (k * Y + j) * X + i;
   const D = new Float32Array(X * Y * (nz + 1)).fill(1e3), B = 6, reach = B * cell * 0.87 + 14; let work = 0;
   for (let k = 0; k <= nz; k += B) { for (let j = 0; j <= ny; j += B) for (let i = 0; i <= nx; i += B) {
     const c = bodyAt(lo[0] + (i + B / 2) * cell, lo[1] + (j + B / 2) * cell, lo[2] + (k + B / 2) * cell), far = Math.abs(c) > reach;
@@ -119,7 +122,7 @@ export function* growRock(cell: number, fine: number): Generator<void, Rock> {
     const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2], gx = (x - lo[0]) / cell, gy = (y - lo[1]) / cell, gz = (z - lo[2]) / cell, h = 0.55;
     let a = 0, b = 0, c = 0, l = 1; if (gx > 1 && gy > 1 && gz > 1 && gx < nx - 1 && gy < ny - 1 && gz < nz - 1) { a = val(gx + h, gy, gz) - val(gx - h, gy, gz); b = val(gx, gy + h, gz) - val(gx, gy - h, gz); c = val(gx, gy, gz + h) - val(gx, gy, gz - h); l = Math.hypot(a, b, c) || 1; } else b = 1;
     a /= l; b /= l; c /= l; nor[v * 3] = a; nor[v * 3 + 1] = b; nor[v * 3 + 2] = c;
-    let o = 0; for (const r of [7, 18]) o += Math.max(0, r - bodyAt(x + a * r, y + b * r + r * 0.3, z + c * r)) / r; ao[v] = Math.max(0.1, 1 - o * 0.55);
+    let o = 0; for (const r of [7, 18]) o += Math.max(0, r - bodyAt(x + a * r, y + b * r + r * 0.3, z + c * r)) / r; ao[v] = Math.max(0.24, 1 - o * 0.5);
     let s = 1; for (let t = 16; t < 150; t *= 1.5) s = Math.min(s, (bodyAt(x + a * 7 + SUN[0] * t, y + b * 7 + SUN[1] * t, z + c * 7 + SUN[2] * t) + 3) / (t * 0.11)); sun[v] = Math.min(1, Math.max(0, s)); if (v % 250 === 0) yield;
   }
   return { pos: new Float32Array(pos), nor, ao, sun, index, n };
@@ -127,7 +130,7 @@ export function* growRock(cell: number, fine: number): Generator<void, Rock> {
 /** How likely a tree stands here on the rock; `up` is how far the ground there looks up. */
 export function treeShare(s: number, y: number, f: number, up: number): number {
   if (y < -14 || up < 0.12) return 0; const b = breast(s, y, f), head = ss(196, 212, y), beak = ss(54, 64, f) * head, face = head * ss(14, 34, f) * ss(276, 262, y), feet = ss(100, 116, f) * ss(40, 20, y);
-  return ss(0.12, 0.5, up) * (1 - b * (1 - 0.8 * ss(0.5, 0.75, up))) * (1 - beak) * (1 - face) * (Math.abs(s - fallAt(y)) < 7 && f > 0 && y < 170 ? 0 : 1) * (1 - 0.6 * feet);
+  return ss(0.12, 0.5, up) * (1 - b * (1 - 0.85 * ss(0.4, 0.66, up))) * (1 - beak) * (1 - face) * (Math.abs(s - fallAt(y)) < 7 && f > 0 && y < 170 ? 0 : 1) * (1 - 0.6 * feet);
 }
 /** How much of a kind of ground there is, 0..1, instead of `v`: no snow in the south, forest right up to the walls. */
 export function kindAt(name: string, x: number, z: number, v: number): number {

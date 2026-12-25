@@ -3,6 +3,7 @@ import { BUILDS, coloursFor, itemOf, owns, RACKS, SKINS, tryOn, worn, type Item,
 import type { Look } from '../people/types.ts';
 import './look.css';
 import './room.css';
+import './closet.css';
 import { h, replay, svg } from './dom.ts';
 import { ICON } from './icons.ts';
 import { num, vnd, vndShort } from './strings.ts';

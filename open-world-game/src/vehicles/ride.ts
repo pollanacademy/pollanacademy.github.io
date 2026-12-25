@@ -6,7 +6,9 @@ import type { Ctx, Quality } from '../core/types.ts';
 import { floorAt } from '../core/ground.ts';
 import type { Motion } from '../people/types.ts';
 import { BUILD } from './catalog.ts';
+import { PASSES, type Pass } from '../env/sun.ts';
 import { Drive, type Pedals } from './drive.ts';
+import { coarse } from '../life/parked.ts';
 import { paintOf as findPaint, sizeOf, VEHICLES, type GarageState, type Size } from './garage.ts';
 import { Model, release, shape, tread, type Shape } from './model.ts';
 import type { Seat, VehicleId } from './types.ts';
@@ -27,9 +29,15 @@ export class Ride {
   turned = 0; gone = 0;
   onEvent: (e: RideEvent) => void = () => {};
   private t = 0; private from = { x: 0, z: 0 }; private leave = false; private lean = 0; private solid: Collider | null = null;
-  private shapes = new Map<VehicleId, Shape>(); private displays: Partial<Record<Size, { id: VehicleId; model: Model; yaw: number; reach: number; top: number }>> = {}; private stands?: Record<Size, Spot>;
+  private shapes = new Map<VehicleId, Shape>(); private displays: Partial<Record<Size, { id: VehicleId; model: Model; plain?: { model: Model; shape: Shape }; yaw: number; reach: number; top: number }>> = {}; private stands?: Record<Size, Spot>;
   private ctx: Ctx; private col: Collision; private rich = true; private axis: [number, number, number] = [0, 1, 0]; private at: [number, number, number] = [0, 0, 0];
-  constructor(ctx: Ctx, col: Collision) { this.ctx = ctx; this.col = col; }
+  constructor(ctx: Ctx, col: Collision) { this.ctx = ctx; this.col = col; PASSES.add(this.pass); }
+  /** A phone leaves them out of the wide shadow map: too many triangles for a few dots of shade. */
+  private pass = (w: Pass) => { if (!this.ctx.quality.beat) return; const on = w !== 'far'; if (this.model) this.model.root.visible = on; for (const k in this.displays) this.lod(this.displays[k as Size]!, on); };
+  private lod(d: { model: Model; plain?: { model: Model } }, on: boolean) {
+    const c = this.ctx.camera.position, p = d.model.root.position, far = !!d.plain && Math.hypot(c.x - p.x, c.z - p.z) > 26; d.model.root.visible = on && !far;
+    if (d.plain) { const o = d.plain.model; if (far && !o.root.visible) { o.paint(d.model.mat.look.paint.value.getHex(), d.model.mat.look.accent.value.getHex()); o.root.position.copy(p); o.root.rotation.copy(d.model.root.rotation); o.tilt.rotation.copy(d.model.tilt.rotation); } o.root.visible = on && far; }
+  }
 
   /** Shape these ahead of time, with a pause for the page after each. All others are shaped when they are first shown or taken out; copies share it. */
   async init(ids: VehicleId[] = [], progress: (p: number) => void = () => {}) {
@@ -49,14 +57,17 @@ export class Ride {
 
   /** The platforms of the showroom, and what stands on them until something else is picked. */
   show(stands: Record<Size, Spot>, ids: VehicleId[]) {
-    for (const d of Object.values(this.displays)) d.model.dispose(); this.displays = {}; this.stands = stands; for (const id of ids) if (BUILD[id]) this.exhibit(id);
+    for (const d of Object.values(this.displays)) { d.model.dispose(); this.unplain(d); } this.displays = {}; this.stands = stands; for (const id of ids) if (BUILD[id]) this.exhibit(id);
   }
   private exhibit(id: VehicleId) {
-    const k = sizeOf(id), was = this.displays[k]; if (was?.id === id) return was;
+    const k = sizeOf(id), was = this.displays[k]; if (was?.id === id) return was; if (was) this.unplain(was);
     const m = this.build(id, ''), b = new THREE.Box3().setFromObject(m.root); this.stand(m, id, this.stands![k]); was?.model.dispose(); // the new one first, so that the shaders stay in use
     const mid = (b.min.z + b.max.z) / 2; for (const o of m.root.children) o.position.z -= mid; // the middle of its length over the middle of the platform: a pickup has far more behind its origin than in front
-    const d = this.displays[k] = { id, model: m, yaw: m.root.rotation.y, reach: (b.max.z - b.min.z) / 2, top: b.max.y }; this.trim(); return d;
+    const d = this.displays[k] = { id, model: m, yaw: m.root.rotation.y, reach: (b.max.z - b.min.z) / 2, top: b.max.y, plain: this.ctx.quality.beat ? this.plainer(id, mid) : undefined }; this.trim(); return d;
   }
+  /** What a phone shows of it from across the street. */
+  private plainer(id: VehicleId, mid: number) { const b = BUILD[id]!, o = this.shapeOf(id), c = (g: THREE.BufferGeometry) => coarse(g, 0.045), s: Shape = { ...o, body: c(o.body), glass: c(o.glass), steer: o.steer && c(o.steer), stand: o.stand && c(o.stand), doors: o.doors.map(([d, g]) => [c(d), c(g)]), wheel: o.wheel.map(c), decals: [] }, m = new Model(s, b.wheels, b.radius, this.rich); for (const o of m.root.children) o.position.z -= mid; m.root.visible = false; this.ctx.scene.add(m.root); return { model: m, shape: s }; }
+  private unplain(d: { plain?: { model: Model; shape: Shape } }) { if (d.plain) { d.plain.model.dispose(); release(d.plain.shape); d.plain = undefined; } }
   /** Put one on its platform, in a colour and turned by hand; it stays there until another is picked. Gives how far it reaches from the middle and how high. Null puts colours and turns back. */
   pose(v: { id: VehicleId; paint: string; turn: number } | null) {
     const d = v && this.exhibit(v.id); for (const o of Object.values(this.displays)) { const on = o === d, p = paintOf(o.id, on ? v!.paint : ''); o.model.paint(p.body, p.accent); o.model.root.rotation.y = o.yaw + (on ? v!.turn : 0); }

@@ -36,5 +36,5 @@ for (const [x, z, many, yaw] of ROWS) for (let i = 0; i < many; i++) {
   times.set(id, n + 1); PARKED.push({ id, paint: n * 2 + (n >> 2), x: x + (i - (many - 1) / 2) * 0.84 + s * 0.06, z: z + t * 0.16, yaw: yaw + s * 0.16, lean: t * 0.03 });
 }
 // on the pavements of Pollan City, see src/city/furnish.ts
-if (ISLAND.on) for (const [x, z, yaw] of unfold(BIKES)) { const k = PARKED.length, id = RIDDEN[(k * 3 + (k >> 3)) % RIDDEN.length], n = times.get(id) ?? 0; times.set(id, n + 1); PARKED.push({ id, paint: n * 2 + (n >> 2), x, z, yaw, lean: (rnd(k + 90) - 0.5) * 0.03 }); }
+if (ISLAND.parts.includes('city')) for (const [x, z, yaw] of unfold(BIKES)) { const k = PARKED.length, id = RIDDEN[(k * 3 + (k >> 3)) % RIDDEN.length], n = times.get(id) ?? 0; times.set(id, n + 1); PARKED.push({ id, paint: n * 2 + (n >> 2), x, z, yaw, lean: (rnd(k + 90) - 0.5) * 0.03 }); }
 export const parkedColliders = (): Collider[] => PARKED.map(p => ({ t: 'b', x: p.x, z: p.z, hx: HALF.x, hz: HALF.z, rot: p.yaw, top: TOP }));

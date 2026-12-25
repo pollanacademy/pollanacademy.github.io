@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { heightAt } from '../core/ground.ts';
+import { streamGap } from './height.ts';
 import { NOISE_GLSL, rng, vnoise } from '../core/noise.ts';
 import { SEA_Y } from '../core/town.ts';
 import type { Ctx, QualityId } from '../core/types.ts';
 import { SWAY_GLSL } from '../env/foliage.ts';
 import { plotAt } from './fields.ts';
 import { amount } from './grid.ts';
-import { districtAt, roadAt, siteAt } from './plan.ts';
+import { atCorner, roadAt, settledAt } from './plan.ts';
 import { HOLE } from './soil.ts';
 import { claimed } from './squares.ts';
 
@@ -61,7 +62,7 @@ export class Grass {
         if (sand + red > 0.35 && r3 < 0.82 + 0.4 * (sand + red)) continue; if (rock > 0.4 || amount('tea', x, z) > 0.4) continue; if (wood > 0.45) { if (r3 < 0.30) continue; H *= 1.2; }
         const bare = vnoise(x * 0.23, z * 0.23), rise = vnoise(x * 0.019 + 8, z * 0.019); if (bare > 0.72 && r3 < 0.7) continue; if (sand + red > 0.35 || rise > 0.66 && r4 < 0.6) kind = DRY; else if (wood < 0.4 && vnoise(x * 0.06 + 40, z * 0.06) > 0.56 && r4 < 0.16) kind = FLOWER; else if (amount('wet', x, z) > 0.4 && r4 < 0.5) { kind = REED; H = 0.6 + 0.6 * r2; } if (amount('fresh', x, z) > 0.45 && r4 < 0.62 && vnoise(x * 0.12 + 9, z * 0.12) > 0.36) { kind = REED; H = 0.7 + 0.75 * r2; }
       }
-      const beside = roadAt(x, z, 1.7); if (beside) { if (kind >= RICE && kind !== REED || roadAt(x, z, 0.35) || districtAt(x, z, 4) || siteAt(x, z) || !!roadAt(x, z, 1) && r3 < 0.5) continue; H *= 0.75; } if (claimed(x, z)) continue;
+      const beside = roadAt(x, z, 1.7); if (beside) { if (kind >= RICE && kind !== REED || roadAt(x, z, 0.35) || settledAt(x, z, 4) || !!roadAt(x, z, 1) && r3 < 0.5) continue; H *= 0.75; } if (atCorner(x, z)) continue; if (claimed(x, z)) continue; const wet = streamGap(x, z); if (wet < 0.7) { if (wet < -0.5 || r4 > 0.5) continue; kind = REED; H = 0.5 + 0.5 * r2; }
       const u = (x - x0) / PATCH * 2, v = (z - z0) / PATCH * 2, a = Math.min(1, Math.max(0, Math.floor(u))), b = Math.min(1, Math.max(0, Math.floor(v))), fu = u - a, fv = v - b, rough = h[b][a] + h[b][a + 1] + h[b + 1][a] + h[b + 1][a + 1], y = (h[b][a] * (1 - fu) + h[b][a + 1] * fu) * (1 - fv) + (h[b + 1][a] * (1 - fu) + h[b + 1][a + 1] * fu) * fv;
       if (rough / 4 < SEA_Y + 0.7 && kind < RICE && kind !== REED) continue; if (y < SEA_Y + (kind === REED ? -0.3 : 0.1)) continue; const dx = (h[b][a + 1] - h[b][a]) / 4, dz = (h[b + 1][a] - h[b][a]) / 4; if (Math.hypot(dx, dz) > 0.6) continue;
       const w = (o + k) * 4; A[w] = x; A[w + 1] = (Math.abs(dx) + Math.abs(dz) > 0.12 || beside ? heightAt(x, z) : y) - 0.02; A[w + 2] = z; A[w + 3] = H; B[w] = kind; B[w + 1] = r2 * 255; B[w + 2] = 127.5 - Math.max(-1, Math.min(1, dx)) * 127; B[w + 3] = 127.5 - Math.max(-1, Math.min(1, dz)) * 127;

@@ -90,6 +90,12 @@ export function roadAt(x: number, z: number, reach = 0): OnRoad | undefined {
   });
   return best;
 }
+/** Is this on the asphalt that rounds the corner between two roads? */
+export function atCorner(x: number, z: number): boolean {
+  let a = 9, b = 9; eachRoad(x, z, (r, i, t, d) => { const g = Math.max(0, d - r.half[i] - (r.half[i + 1] - r.half[i]) * t); if (r === cornerOf) a = Math.min(a, g); else if (g < a) { b = a; a = g; cornerOf = r; } else b = Math.min(b, g); }); cornerOf = undefined;
+  return a < 6 && b < 6 && (6 - a) ** 2 + (6 - b) ** 2 > 33;
+}
+let cornerOf: Road | undefined;
 /** The point at `s` metres along a road, `side` metres to the right of its middle. */
 export function along(r: Road, s: number, side = 0): { x: number; y: number; z: number; dx: number; dz: number; half: number } {
   let a = 0, b = r.n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (r.s[m] <= s) a = m; else b = m; }
@@ -148,6 +154,12 @@ const holds = (l: Level, x: number, z: number, more: number) => { const p = insi
 export function districtAt(x: number, z: number, more = 0): District | undefined { return holds(DISTRICTS[1], x, z, more) ? DISTRICTS[1] : DISTRICTS.find(l => holds(l, x, z, more)); }
 export function siteAt(x: number, z: number, more = 0): Level | undefined { return SITES.find(l => holds(l, x, z, more)); }
 
+/** Districts, sites and places that can be visited. Until its builder calls ready('…') a place is open country: no name, no sign, no kerb, not on the map, and trees grow there. */
+export const READY = new Set<string>(['town', 'academy', 'lookout', /* land that needs nobody to build it */ 'pass', 'egg', 'rocks', 'lastStep', 'terraces', 'mountain', 'delta', 'lake', 'keys', 'hills']);
+export function ready(...ids: string[]): void { for (const i of ids) READY.add(i); }
+/** The finished district or site a point lies in. */
+export function settledAt(x: number, z: number, more = 0): Level | undefined { const l = districtAt(x, z, more) ?? siteAt(x, z, more); return l && READY.has(l.id) ? l : undefined; }
+
 export interface River { x: Float64Array; z: Float64Array; /** height of the water */ y: Float64Array; half: Float64Array; n: number; /** runs down from the mountain; the others lie at sea level */ falls: boolean }
 export const RIVERS: readonly River[] = RIVER_LINES.map((l, k) => {
   const p = steps(l, 4).map(q => q.map(v => v / 10));
@@ -173,6 +185,6 @@ export const PLACES: readonly Place[] = [
 /** The name to show for a point: the spot it is in, else the wider area, else nothing (open country). */
 export function placeNear(x: number, z: number): Place | undefined {
   let best: Place | undefined, b = 1;
-  for (const p of PLACES) { const q = Math.hypot(x - p.x, z - p.z) / p.r + (p.kind === 'area' ? 1 : 0); if (q < (p.kind === 'area' ? 2 : 1) && (!best || q < b)) { best = p; b = q; } }
+  for (const p of PLACES) { if (!READY.has(p.id)) continue; const q = Math.hypot(x - p.x, z - p.z) / p.r + (p.kind === 'area' ? 1 : 0); if (q < (p.kind === 'area' ? 2 : 1) && (!best || q < b)) { best = p; b = q; } }
   return best;
 }

@@ -3,6 +3,7 @@ import { escooter } from '../island/country/village.ts';
 import { item } from '../town/bits.ts';
 import { L } from '../world/bake.ts';
 import type { Kit, V3 } from '../world/kit.ts';
+import { GABLES } from './gables.ts';
 import { STREETS } from './grid.ts';
 import type { Brush, Model } from './library.ts';
 import { busStop, namePlates, roadSign, trafficPost, type RoadSign } from './street.ts';
@@ -32,6 +33,10 @@ function scooters(b: Brush) {
   k.mat(L.metal, 0xeceeed, { metal: .2, rough: .6, weather: 1, vary: 0 }).box(.5, 1.75, .26, 2.05, .875, -.95, lod ? flat : { b: .02 }); k.mat(L.plain, 0x10181d, { weather: 0, rough: .2, vary: 0 }).box(.34, .24, .01, 2.05, 1.42, -.815, flat); if (lod < 2) sg.face(k, .44, .2, 2.05, 1.12, -.815, 'SẠC XE ĐIỆN', '', { bg: '#23a566', ink: '#ffffff' });
   [0x9fd0cc, 0xe9e6dc, 0xc8453a].forEach((c, i) => { const x = -1.2 + i * .85; if (i === 1) { k.mat(L.plain, 0x1b1c1c, { weather: 0 }); if (!lod) k.tube([[x, .7, -.86], [x + .06, .3, -.8], [x, .1, -.7]], .013, 5); return; } k.push(x, 0, 0, Math.PI / 2 + .04 * i); if (lod < 2) escooter(k, c); else k.mat(L.plain, c, { weather: 0, vary: 0 }).box(1.1, .35, .24, 0, .52, 0, flat).box(.2, .6, .3, .5, .7, 0, flat); k.pop(); });
 }
+/** Two delivery scooters waiting for orders, each with an insulated box of the town's own service on the carrier. */
+function delivery({ k, sg, lod }: Brush) {
+  [0xf0f1ee, 0x2b2f33].forEach((c, i) => { k.push((i - .5) * 1.0, 0, -.1, Math.PI / 2 + .07 * (i ? 1 : -1)); if (lod < 2) escooter(k, c); else k.mat(L.plain, c, { weather: 0, vary: 0 }).box(1.1, .35, .24, 0, .52, 0, flat).box(.2, .6, .3, .5, .7, 0, flat); k.mat(L.plain, 0x0f9a8d, { weather: 1, vary: 0, rough: .8 }).box(.44, .44, .44, -.62, 1.06, 0, lod ? flat : { b: .025 }); if (lod < 2) { k.mat(L.plain, 0xf3f4f0, { weather: 0, vary: 0 }).box(.45, .025, .45, -.62, 1.2, 0, flat); k.push(-.844, 1.05, 0, -Math.PI / 2); sg.face(k, .4, .2, 0, 0, 0, 'CÁNH CỤT', 'giao tận nhà', { bg: '#0f9a8d', ink: '#ffffff', sub: '#ffe27a' }); k.pop(); } k.pop(); });
+}
 /** Charging post for a car at the kerb. */
 function charge({ k, sg, lod }: Brush) {
   k.mat(L.stone, 0x9f9a8e, { weather: 4 }).box(.6, .1, .5, 0, .05, 0, flat); k.mat(L.metal, 0xf1f3f2, { metal: .2, rough: .5, weather: 1, vary: 0 }).box(.44, 1.6, .28, 0, .9, 0, lod ? flat : { b: .03 }); k.mat(L.plain, 0x1f7fd0, { weather: 0, vary: 0, glow: .3 }).box(.45, .05, .29, 0, 1.55, 0, flat); if (lod === 2) return; k.mat(L.plain, 0x10181d, { weather: 0, rough: .2, vary: 0 }).box(.28, .2, .01, 0, 1.32, .143, flat); sg.face(k, .4, .18, 0, .98, .144, 'SẠC XE HƠI', '', { bg: '#1f7fd0', ink: '#ffffff' });
@@ -45,12 +50,12 @@ function planter({ k, pl, lod }: Brush) {
 }
 const far: Model['reach'] = [22, 70, 190];
 export const THINGS: Record<string, Model> = {
-  ...TREES,
+  ...TREES, ...GABLES,
   post: { draw: b => { if (b.lod < 2) trafficPost(b.k, 5.2, b.lod === 0); else { b.k.mat(L.metal, 0xb9bcb8, steel).cyl([0, 0, 0], [0, 6.5, 0], .1, .08, 4, false).beam([0, 6.3, 0], [-5.4, 6.58, 0], .08, .08, flat); b.k.mat(L.metal, 0x1d2022, { weather: 0 }); for (const [x, y] of [[-5.2, 5.75], [-2.7, 5.75]]) b.k.box(.4, 1.08, .22, x, y, .05, flat); b.k.box(.4, 1.6, .22, 0, 2.9, .38, flat); } }, reach: [24, 80, 320] },
   lamp: { draw: lamp, reach: [22, 80, 320] },
   pole: { draw: b => { b.k.push(0, 0, 94.3); if (b.lod < 2) item(b.k, b.k, b.pl, b.sg, { kind: 'lamp', x: 0, z: -94.3, rot: 0, r: .18, zone: 'east' }, 0); else b.k.mat(L.stone, 0xb9b7b0, { weather: 4 }).cyl([0, 0, -94.3], [0, 8.3, -94.3], .17, .1, 5, false).box(1.5, .08, .08, 0, 7.75, -94.18, flat); b.k.pop(); }, reach: [22, 70, 260] },
   wires: { draw: wires, reach: [34, 90, 190] },
-  scooters: { draw: scooters, reach: [16, 60, 150] }, charge: { draw: charge, reach: far }, bins: { draw: bins, reach: [16, 50, 120] }, planter: { draw: planter, reach: [16, 55, 150] },
+  scooters: { draw: scooters, reach: [16, 48, 150] }, delivery: { draw: delivery, reach: [16, 48, 150] }, charge: { draw: charge, reach: far }, bins: { draw: bins, reach: [16, 50, 120] }, planter: { draw: planter, reach: [16, 55, 150] },
   ...Object.fromEntries(STOPS.map((n, i) => [`stop ${i}`, { draw: (b: Brush) => busStop(b.k, b.gl, b.sg, n, LINES[i], b.lod === 0), reach: [24, 90, 260] }])),
   ...Object.fromEntries((['speed', 'parking', 'crossing'] as RoadSign[]).map(n => [n, { draw: (b: Brush) => roadSign(b.k, b.sg, n), reach: far }])),
   corner: { draw: b => { b.k.mat(L.metal, 0xb9bcb8, steel).cyl([0, 0, 0], [0, 3.1, 0], .038, .038, b.lod ? 5 : 10); }, reach: far },

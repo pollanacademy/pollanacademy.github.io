@@ -11,6 +11,7 @@ import { claim, register, type Square } from '../island/squares.ts';
 import { L } from '../world/bake.ts';
 import { Kit, type V3 } from '../world/kit.ts';
 import { GREEN, Plants } from '../world/plants.ts';
+import { at, beside as from, paving, turned, type Side } from './street.ts';
 import { bench, bicycle, lamp, lowTable, plasticStool, pole } from './bits.ts';
 import { Quarter, plotColliders, type Plot } from './quarter.ts';
 import { SCHOOL, School, pavement, schoolColliders, schoolDoors, type Place } from './school.ts';
@@ -18,10 +19,7 @@ import { SCHOOL, School, pavement, schoolColliders, schoolDoors, type Place } fr
 const WHITE = 0xf3f1ea, R = ROADS.find(r => r.id === 'school')!, EDGE = along(R, 60).half + VERGE, WALK = 2.6, LINE = EDGE + WALK, UP = 0.05, PI = Math.PI;
 /** Metres along the road: the school's middle, the square's, and where the straight pieces run. */
 const AT = 58, MID = AT + 6.4, HALF = 12, DEEP = 21, FIRST = [25, 98], SECOND = [146, 232], GATE = 14.3;
-type Side = 1 | -1;
-/** A place beside the road looking at it: `out` metres from its middle line. */
-const beside = (s: number, side: Side, out: number) => { const p = along(R, s, side * out); return { x: p.x, y: p.y, z: p.z, rot: Math.atan2(side * p.dz, -side * p.dx) }; };
-const at = (p: Place, x: number, z: number) => { const c = Math.cos(p.rot), s = Math.sin(p.rot); return { x: p.x + x * c + z * s, z: p.z - x * s + z * c }; };
+const beside = (s: number, side: Side, out: number) => from(R, s, side, out);
 
 export const ACADEMY: Place = (p => ({ ...p, y: p.y + 0.06 }))(beside(AT, -1, EDGE + GATE)); // clear of the meadow under it
 export const ACADEMY_DOORS = schoolDoors(ACADEMY);
@@ -98,10 +96,7 @@ let quarter: Quarter | undefined, school: School | undefined, street: THREE.Grou
 const holds = (sq: Square, p: Place) => sq.holds(p.x, p.z);
 /** Pavements, square, poles and what stands on them, all in world space. */
 function* furnish(k: Kit, f: Kit, pl: Plants, fp: Plants): Generator<void> {
-  const strip = (s0: number, s1: number, a: number, b: number, y: number) => { const n = Math.max(1, Math.round((s1 - s0) / 3)), st = k.n; for (let i = 0; i <= n; i++) for (const e of [Math.min(a, b), Math.max(a, b)]) { const p = along(R, s0 + ((s1 - s0) * i) / n, e); k.v(p.x, p.y + y, p.z, 0, 1, 0, p.x, p.z); } for (let i = 0; i < n; i++) { const q = st + i * 2; k.quad(q, q + 1, q + 3, q + 2); } };
-  const kerb = (s0: number, s1: number, side: Side) => { for (let s = s0; s < s1 - 0.1; s += 4) { const p = along(R, s, side * (EDGE + 0.08)), q = along(R, Math.min(s1, s + 4), side * (EDGE + 0.08)); k.mat(L.stone, 0xcfcac0, { weather: 4 }).beam([p.x, p.y - 0.02, p.z], [q.x, q.y - 0.02, q.z], 0.18, 0.16, { b: 0.015 }); } };
-  /** The pavement does not stop with a cut: its corner is rounded, with the kerb going round it. */
-  const round = (s: number, dir: number, side: Side) => { const R0 = LINE + 0.4 - EDGE, n = k.detail > 0.6 ? 10 : 6, P = (a: number, q: number) => { const o = along(R, s + dir * Math.sin(a) * q, side * (EDGE + R0 - Math.cos(a) * q)); return [o.x, o.y + UP, o.z] as V3; }, c = k.v(...P(0, 0), 0, 1, 0, ...([P(0, 0)[0], P(0, 0)[2]] as [number, number])), flip = dir * side < 0; let was = -1; for (let i = 0; i <= n; i++) { const a = (i / n) * PI / 2, p = P(a, R0), v = k.v(...p, 0, 1, 0, p[0], p[2]); if (was >= 0) { if (flip) k.tri(c, was, v); else k.tri(c, v, was); } was = v; } k.mat(L.stone, 0xcfcac0, { weather: 4 }); for (let i = 0; i < n; i++) { const p = P((i / n) * PI / 2, R0 + 0.02), q = P(((i + 1) / n) * PI / 2, R0 + 0.02); p[1] -= 0.07; q[1] -= 0.07; k.beam(p, q, 0.18, 0.16, { b: 0 }); } };
+  const { strip, kerb, round } = paving(k, R, EDGE, LINE, UP);
   for (const [s0, s1] of [[FIRST[0] - 4, 240]]) for (const side of [-1, 1] as Side[]) { k.mat(L.flags, 0xd9cdb8, { weather: 3, vary: 0 }); round(s0, -1, side); round(s1, 1, side); k.mat(L.flags, 0xd9cdb8, { weather: 3, vary: 0 }); const gap: number[][] = side < 0 ? [[s0, AT - 5.6], [AT + 18.4, s1]] : [[s0, s1]]; for (const [a, b] of gap) { strip(a, b, side * EDGE, side * (LINE + 0.4), UP); kerb(a, b, side); } } yield;
   const Q = SQUARE_AT; for (const [q, w] of [[k, pl], [f, fp]] as const) { q.push(Q.x, Q.y!, Q.z, Q.rot); if (q === k) { const local = new Plants(() => 0, w.density, 91); square(k, turned(local, Q, w), (x0, z0, x1, z1, y) => { const n = 6, s = k.n; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) k.v(x0 + ((x1 - x0) * i) / n, y, z0 + ((z1 - z0) * j) / n, 0, 1, 0, x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * j) / n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = s + j * (n + 1) + i; k.quad(a, a + n + 1, a + n + 2, a + 1); } }); } q.pop(); } yield;
   // poles down the north side, cables between them
@@ -109,13 +104,13 @@ function* furnish(k: Kit, f: Kit, pl: Plants, fp: Plants): Generator<void> {
   for (let i = 0; i + 1 < P.length; i++) for (let j = 0; j < (k.detail > 0.9 ? 5 : k.detail > 0.6 ? 3 : 2); j++) { const [a, b] = [P[i], P[i + 1]], h = j < 2 ? 7.94 : 6.3 - j * 0.09, o = j < 2 ? (j ? 0.5 : -0.5) : 0.16; k.tube(Array.from({ length: m + 1 }, (_, n): V3 => { const t = n / m; return [a[0] + (b[0] - a[0]) * t, a[1] + h - (0.5 + j * 0.12) * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t + o * 0.4]; }), 0.014, 4); } yield;
   // what neighbours have put out: tables, bicycles, plants
   const r = rng(77); HOUSES.forEach((h, i) => { const t = r(); if (t > (f.detail < 0.6 ? 0.4 : 0.62) || (f.detail < 0.6 && i % 2)) return; f.push(h.x, h.y!, h.z, h.rot); if (t < 0.2) { f.push(-h.w * 0.2, 0, 1.3); lowTable(f, i % 2 ? 0xc9402f : 0x2f6fb0); f.pop(); for (let j = 0; j < 3; j++) { const a = j * 2.1 + r(); plasticStool(f, -h.w * 0.2 + Math.cos(a) * 0.62, 1.3 + Math.sin(a) * 0.55, [0xc9402f, 0x2f6fb0, 0x2f8f6a][(i + j) % 3]); } } else if (t < 0.42) { f.push(h.w * 0.2, 0, 1.55, 0.12); bicycle(f, [0xc9503a, 0x3f7f8a, 0x3f8a55, 0xe0b04a][i % 4]); f.pop(); } else { const c = at({ x: h.x, z: h.z, rot: h.rot }, h.w * 0.36, 0.62); f.mat(L.tile, [0xb5643c, 0x4f7a86, 0xd9cbb0][i % 3], { weather: 3 }).lathe([[0.001, 0], [0.17, 0], [0.24, 0.34], [0.26, 0.42], [0.22, 0.42], [0.001, 0.38]], 14, h.w * 0.36, 0, 0.62); fp.bushy(c.x, c.z, 0.34, 0.75, 120, [GREEN.deep, GREEN.mid, 0x5a8f34], 0.09, h.y! + 0.36); } f.pop(); }); yield;
-  // end walls nobody has built against: old paint to the neighbour's roof line, rain streaks, small barred windows and some bricked up
+  // end walls nobody has built against: old paint to the neighbour's roof line, rain streaks, small barred windows and one bricked up
   ENDS.forEach(([s, side, e], n) => {
     const p = beside(s, side, LINE), q = rng(900 + n), art = n === MURAL, X = 5.7, TOP = 9.9; k.push(p.x, p.y + UP, p.z, p.rot); k.push(0, 0, -6, e * PI / 2);
     const painted = art || n % 3 !== 1; if (painted) { k.mat(L.plaster, [0xe3cf9f, 0, 0xa9c7ba, 0xdcb8a4, 0, 0xb4c6cf][n % 6] || 0xe9ddb8, { weather: 7, vary: 0, glow: TOP / 25.5 }); k.quad(k.v(-X, 0, 0.025, 0, 0, 1, 0, 0), k.v(X, 0, 0.025, 0, 0, 1, 2 * X, 0), k.v(X, TOP, 0.025, 0, 0, 1, 2 * X, TOP), k.v(-X, TOP, 0.025, 0, 0, 1, 0, TOP)); }
     if (painted) k.mat(L.stone, 0xc9c2b2, { weather: 6 }).box(X * 2 + 0.1, 0.1, 0.12, 0, TOP + 0.03, 0.05, { b: 0 }); const pipe = art ? -5.35 : 5.1; k.mat(L.plain, 0xb9bdb6, { weather: 3 }).cyl([pipe, 0.1, 0.1], [pipe, TOP, 0.1], 0.05, 0.05, 7, false); for (const y of [1.5, 5, 8.5]) k.box(0.16, 0.05, 0.12, pipe, y, 0.07, { b: 0 });
-    const off = art ? 0 : (q() - 0.5) * 1.2, turn = n % 2 ? -1 : 1; for (const [x0, y, w, h, kind] of (art ? [[-3.6, 9.0, 0.7, 0.6, 1], [3.4, 9.0, 0.7, 0.6, 1], [0.2, 9.0, 0.7, 0.6, 0]] : [[-3.4, 5.1, 0.95, 1.2, 0], [0.9, 5.3, 0.6, 0.6, 1], [3.5, 5.1, 0.95, 1.2, 1], [-3.4, 8.2, 0.95, 1.2, 1], [0.9, 8.4, 0.6, 0.6, 0], [3.5, 8.2, 0.95, 1.2, 0], [-1.4, 2.0, 1.0, 1.3, 0]]) as [number, number, number, number, number][]) { const x = x0 * turn + off; if (!art && q() < 0.22) continue;
-      k.mat(L.stone, 0xd6cfbf, { weather: 5 }); k.box(w + 0.24, 0.07, 0.2, x, y - h / 2 - 0.03, 0.1, { b: 0 }); if (!kind) { k.mat(L.brick, 0xd09a80, { weather: 3 }).box(w, h, 0.02, x, y, 0.025, { b: 0, uv: 'local' }); continue; } k.box(w + 0.3, 0.06, 0.36, x, y + h / 2 + 0.08, 0.2, { b: 0 });
+    const shut = art ? 2 : [0, 5, 4, 6][n % 4]; let w0 = -1; const off = art ? 0 : (q() - 0.5) * 1.2, turn = n % 2 ? -1 : 1; for (const [x0, y, w, h, kind] of (art ? [[-3.6, 9.0, 0.7, 0.6, 1], [3.4, 9.0, 0.7, 0.6, 1], [0.2, 9.0, 0.7, 0.6, 0]] : [[-3.4, 5.1, 0.95, 1.2, 0], [0.9, 5.3, 0.6, 0.6, 1], [3.5, 5.1, 0.95, 1.2, 1], [-3.4, 8.2, 0.95, 1.2, 1], [0.9, 8.4, 0.6, 0.6, 0], [3.5, 8.2, 0.95, 1.2, 0], [-1.4, 2.0, 1.0, 1.3, 0]]) as [number, number, number, number, number][]) { const x = x0 * turn + off, skip = q() < 0.22; w0++; if (kind ? !art && skip : w0 !== shut) continue;
+      k.mat(L.stone, 0xd6cfbf, { weather: 5 }); k.box(w + 0.24, 0.07, 0.2, x, y - h / 2 - 0.03, 0.1, { b: 0 }); if (!kind) { k.mat(L.brick, 0x9b8b80, { weather: 5 }).box(w, h, 0.02, x, y, 0.025, { b: 0, uv: 'local' }); k.mat(L.stone, 0xa9a498, { weather: 5 }); for (const e of [-1, 1]) { k.box(0.1, h + 0.1, 0.05, x + e * (w / 2 + 0.04), y, 0.03, { b: 0 }); if (e > 0) k.box(w + 0.18, 0.1, 0.05, x, y + h / 2 + 0.04, 0.03, { b: 0 }); } if (k.detail > 0.6) { k.mat(L.plain, 0x9a958a, { weather: 0, vary: 0 }); for (let j = 1; j * 0.15 < h; j++) k.box(w, 0.016, 0.006, x, y - h / 2 + j * 0.15, 0.036, { b: 0 }); } continue; } k.box(w + 0.3, 0.06, 0.36, x, y + h / 2 + 0.08, 0.2, { b: 0 });
       k.mat(L.plain, 0x2f393d, { weather: 0, rough: 0.35, vary: 0 }).box(w, h, 0.02, x, y, 0.03, { b: 0 }); k.mat(L.plain, 0xe4e6e2, { weather: 3, vary: 0 }); k.box(0.05, h, 0.05, x, y, 0.05, { b: 0 }); k.box(w, 0.05, 0.05, x, y + h * 0.12, 0.05, { b: 0 }); if (k.detail > 0.9) for (let i = 0; i <= 5; i++) k.box(0.016, h, 0.016, x - w / 2 + (i * w) / 5, y, 0.12, { b: 0 });
     }
     if (!art) { k.mat(L.metal, 0xe6e6de, { weather: 3 }).box(0.8, 0.55, 0.3, 0.9, 4.2, 0.2, { b: 0.02 }); k.mat(L.plain, 0x4a4e4c, { weather: 0 }).box(0.42, 0.42, 0.01, 0.78, 4.2, 0.352, { b: 0 }); } k.pop(); k.pop();
@@ -126,11 +121,6 @@ function* furnish(k: Kit, f: Kit, pl: Plants, fp: Plants): Generator<void> {
 /** The end wall that carries the school's painting. */
 const MURAL = ENDS.findIndex(([q, side]) => side > 0 && q > MID && q < MID + HALF + 2);
 const POLES = [18, 44, 80, 112, 146, 178, 210, 240];
-/** Plants are written in world space: this one turns what is written in a place's frame. */
-function turned(l: Plants, p: Place, to: Plants): Plants {
-  const c = Math.cos(p.rot), s = Math.sin(p.rot), P = (v: V3): V3 => [p.x + v[0] * c + v[2] * s, (p.y ?? 0) + v[1], p.z - v[0] * s + v[2] * c], D = (v: V3): V3 => [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c];
-  l.leaf = (a, d, up, ...o) => to.leaf(P(a), D(d), D(up), ...o); l.flower = (a, d, ...o) => to.flower(P(a), D(d), ...o); return l;
-}
 export const streetSolids = (): Collider[] => {
   const Q = SQUARE_AT, b = (x: number, z: number, hx: number, hz: number, top?: number): Collider => ({ t: 'b', ...at(Q, x, z), hx, hz, rot: Q.rot, ...(top ? { top } : {}) }), y = Q.y!;
   return [{ t: 'c', ...at(Q, 0, CENTRE), r: 1.75 }, ...TREES.map(([x, z]): Collider => ({ t: 'c', ...at(Q, x, z), r: 1, top: y + 0.5 })), ...TREES.map(([x, z, s]): Collider => ({ t: 'c', ...at(Q, x, z), r: 0.24 * s })), ...SEATS.map(([x, z, ry]) => b(x, z, ry === PI ? 0.92 : 0.36, ry === PI ? 0.36 : 0.92, y + 0.55)), ...LAMPS.map(([x, z]): Collider => ({ t: 'c', ...at(Q, x, z), r: 0.17 })),

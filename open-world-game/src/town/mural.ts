@@ -1,5 +1,6 @@
 /** The big painting on the shop wall beside the plaza: the bay at sunset, in flat sign-painter colours. */
 import * as THREE from 'three';
+import { lighten } from '../core/device.ts';
 import { BUILDINGS, KERB } from '../core/town.ts';
 import { rng } from '../core/noise.ts';
 
@@ -23,7 +24,7 @@ export function mural(size: number, aniso: number): THREE.Mesh | null {
   // worn paint: the wall shows through a little
   for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(236,222,196,${0.05 + R() * 0.16})`; const x = R() * W, y = Math.pow(R(), i % 2 ? 0.4 : 1) * H, r = S(1 + R() * R() * 9); g.beginPath(); g.ellipse(x, y, r, r * (0.4 + R()), R() * 3, 0, 7); g.fill(); }
   g.strokeStyle = '#f4ead2'; g.lineWidth = S(14); g.strokeRect(S(7), S(7), W - S(14), H - S(14));
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; const h = 5.0, w = 10;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; lighten(t); const h = 5.0, w = 10;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.92 })); m.name = 'mural'; m.receiveShadow = true;
   m.position.set(b.x - b.w / 2 - 0.02, KERB + 0.75 + h / 2, b.z - ((b.face === 's' ? 1 : -1) * b.d) / 2); m.rotation.y = -Math.PI / 2; m.updateMatrix(); m.matrixAutoUpdate = false; return m;
 }

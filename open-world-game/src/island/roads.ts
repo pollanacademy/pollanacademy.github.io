@@ -6,7 +6,7 @@ import { Kit, type V3 } from '../world/kit.ts';
 import type { Shared } from '../world/materials.ts';
 import { GRID } from './data.ts';
 import { DECK_KERB, DECK_SIDE } from './deck.ts';
-import { ROADS, VERGE, along, districtAt, eachRoad, onBridge, siteAt, type Road } from './plan.ts';
+import { ROADS, VERGE, along, eachRoad, onBridge, settledAt, type Road } from './plan.ts';
 import { groundGLSL, layerGLSL, type Maps } from './soil.ts';
 import { toMouth } from './squares.ts';
 
@@ -24,7 +24,7 @@ function rows(r: Road): Row[] {
     const p = along(r, Math.min(s, r.length)), gap = toOther(r, p.x, p.z), nearEnd = s < 40 ? 0 : s > r.length - 40 ? 1 : -1;
     if (!(gap < -0.6 && nearEnd >= 0 && cut[nearEnd])) {
       const f = nearEnd >= 0 && cut[nearEnd] && gap < FLARE ? FLARE - Math.sqrt(Math.max(0, FLARE * FLARE - (FLARE - Math.max(0, gap)) ** 2)) : 0, h = p.half + f, side = (q: number) => toMouth(p.x - p.dz * q, p.z + p.dx * q, h) < 0 || toOther(r, p.x - p.dz * q, p.z + p.dx * q) < (f > 0 ? -0.2 : 3) ? 1 : 0;
-      o.push({ s: Math.min(s, r.length), x: p.x, y: p.y, z: p.z, dx: p.dx, dz: p.dz, half: h, gap: Math.min(gap, 30), left: side(-h), right: side(h), bridge: onBridge(r, s), town: districtAt(p.x, p.z, 4) || siteAt(p.x, p.z) ? 1 : 0 });
+      o.push({ s: Math.min(s, r.length), x: p.x, y: p.y, z: p.z, dx: p.dx, dz: p.dz, half: h, gap: Math.min(gap, 30), left: side(-h), right: side(h), bridge: onBridge(r, s), town: settledAt(p.x, p.z, 4) ? 1 : 0 });
     }
     if (s >= r.length) break; s = Math.min(r.length, s + (gap < 22 || toMouth(p.x, p.z, 24) < 12 ? 2 : 5));
   }
@@ -55,7 +55,7 @@ export function roadMaterial(s: Shared, maps: Maps, low: boolean): THREE.MeshSta
       // where wheels run it is darker and smoother; here and there it was mended
       float lane = mix(abs(abs(side) - 1.6), min(abs(abs(side) - 1.75), abs(abs(side) - 5.2)), wide), track = smoothstep(.55, .1, abs(lane - .72))*step(gap, 90.); c *= 1. - .16*track*(.6 + .6*n1);
       float mend = smoothstep(.70, .73, gNoise(vec2(along*.09, floor(side/3.5 + 40.)*7.)) + .02*n2); c *= 1. - .10*mend; float seam = abs(gNoise(P*.37 + 60. + .5*vec2(n1, n2)) - .5), crack = smoothstep(.007 + .25*wx, .0, seam)*smoothstep(.62, .76, gNoise(P*.07 + 21.)); c *= 1. - .16*crack*(1. - far);
-      c = mix(c, vec3(.20, .175, .125), smoothstep(-.55, .1, e + (n1 - .5)*.5)*.55); // sand blown to the edge
+      c = mix(c, vec3(.20, .175, .125), smoothstep(-.55, .1, e + (n1 - .5)*.5)*.55*(1. - step(.5, side < 0. ? vMark.x : vMark.y))); // sand blown to the edge
       // painted lines: yellow in the middle, white for lanes and edges, none where roads meet
       float meet = smoothstep(1.2, 2.2, gap), worn = smoothstep(.78, .55, n1*.45 + n2*.55), as = abs(side), y2 = band(as, .10, .22, wx)*meet, y1 = band(side, -.07, .07, wx)*dash(along, 2., 4.2, wy)*meet;
       float open = 1. - step(.5, side < 0. ? vMark.x : vMark.y), w2 = band(as, 3.55, 3.69, wx)*dash(along, 3., 9., wy)*meet, we = band(as, h - mix(.30, .42, wide), h - mix(.18, .29, wide), wx)*open*meet*max(wide, 1. - step(.5, vMark.z)), stop = band(gap, 1.4, 1.75, wx + wy)*step(.15, side)*step(side, h)*vMark.w*step(as, 3.4 + wide*4.);
@@ -67,7 +67,7 @@ export function roadMaterial(s: Shared, maps: Maps, low: boolean): THREE.MeshSta
         float sd = smoothstep(.40, .62, kA.a + (n0 - .5)*.3); if (sd > .01) { layer(${L.sand}, P, dPx, dPy, far, aF, nF); vec3 cS = aF.rgb*(.84 + .26*n0)*(.92 + .14*n1), tf = landTint(P, m1)*1.15; cS = mix(cS, vec3(.60, .47, .305)*(.80 + .30*n0 + .16*(n2 - .5)), .6*smoothstep(.34, .60, gNoise(P*vec2(.16, .22) + 4.)*.7 + n1*.3)); cS = mix(cS, tf, smoothstep(.52, .70, n1*.6 + n0*.4)*.75); g = mix(g, cS, sd); nG = mix(nG, nF, sd); } g = mix(g, vec3(.44, .15, .055)*(.8 + .3*n0), smoothstep(.40, .62, kB.b));
         g = mix(g, aD.rgb*vec3(.80, .74, .62)*(.7 + .5*n1), smoothstep(.45, .55, kA.g)*smoothstep(.85, 1.35, e + (n1 - .5)*.7)*.9); // the dyke of the paddies
         vec3 b = mix(aD.rgb*vec3(1.15, 1.1, 1.0)*(.8 + .4*n2), g, smoothstep(.15, .85, e + (n1 - .5)*1.1 + (n2 - .5)*.6 - .25)); vec4 nb = mix(nD, nG, smoothstep(.15, .85, e + (n1 - .5)*1.1 - .25)); vg = 1.;
-        if (vMark.z > .5) { layer(${L.flags}, P, dPx, dPy, far, aF, nF); vec3 k = aF.rgb*vec3(.94, .89, .82); k = mix(vec3(.46, .44, .40)*(.8 + .3*n1), k, smoothstep(.20, .24, e)); b = mix(k, g, smoothstep(${(VERGE - 0.25).toFixed(2)}, ${(VERGE + 0.15).toFixed(2)}, e + (n1 - .5)*.3)); nb = nF; }
+        if (vMark.z > .02) { float vw = ${VERGE.toFixed(1)}*sqrt(min(1., vMark.z*1.15)); layer(${L.flags}, P, dPx, dPy, far, aF, nF); vec3 k = aF.rgb*vec3(.94, .89, .82); k = mix(vec3(.46, .44, .40)*(.8 + .3*n1), k, smoothstep(.20, .24, e)); b = mix(k, g, smoothstep(vw - .25, vw + .15, e + (n1 - .5)*.3)); if (e < vw) nb = nF; }
         float t = smoothstep(-.03, .03, e); c = mix(c, b, t); nn = mix(nn, nb, t); }
       diffuseColor.rgb = c;`);
     f = rep(f, '#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(nn.b, .55, 1.);');

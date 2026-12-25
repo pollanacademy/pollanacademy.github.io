@@ -16,14 +16,17 @@ import { toNext, Tracker } from './objective.ts';
 import { vnd, vndShort } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
 import { ISLAND_MAP } from './islandmap.ts';
+import { whereAt } from '../island/underfoot.ts';
+import { targetName } from './phone/names.ts';
+import { WORDS } from './phone/words.ts';
 import { TOWN_MAP } from './townmap.ts';
 
-type WalkKey = 'move' | 'look' | 'cut' | 'sprint' | 'jump' | 'view' | 'stop' | 'emote' | 'closet' | 'book';
+type WalkKey = 'move' | 'look' | 'cut' | 'sprint' | 'jump' | 'view' | 'stop' | 'emote' | 'closet' | 'book' | 'phone' | 'map';
 type RideKey = 'gas' | 'steer' | 'brake' | 'hand' | 'horn';
 export type HintId = WalkKey | RideKey | 'track' | 'keys' | 'out';
 const HINT_KEY = 'bennang-hints';
 /** Shown to new players in this order, two at a time. */
-const WALK: readonly HintId[] = ['move', 'look', 'sprint', 'jump', 'emote', 'book', 'closet', 'view', 'stop'], RIDE: readonly HintId[] = ['gas', 'steer', 'brake', 'hand', 'horn', 'view'];
+const WALK: readonly HintId[] = ['move', 'look', 'sprint', 'jump', 'phone', 'map', 'emote', 'book', 'closet', 'view', 'stop'], RIDE: readonly HintId[] = ['gas', 'steer', 'brake', 'hand', 'horn', 'view'];
 /** Seconds a hint may stand there unused before it steps aside for the next one. */
 const PATIENCE = 20;
 
@@ -50,7 +53,7 @@ export function controls(t: Strings): HTMLElement {
   const block = (title: string, ...rows: HTMLElement[]) => h('section', {}, h('h3', {}, title), h('ul', {}, ...rows)), walk = ['W', 'A', 'S', 'D'];
   return h('div', { class: 'controls' },
     h('div', { class: 'by-keys' },
-      block(x.walk, row(walk.map(k), g.move), row([h('span', { class: 'kw' }, t.keys.mouse)], g.look), row([k('Shift')], g.sprint), row([k('Space')], g.jump), row([k('E')], x.use), row([k('T')], x.other), row([k('G')], g.emote), row([k('C')], g.closet), row([k('B')], g.book), row([k('V')], g.view), row([k('Tab')], x.keys)),
+      block(x.walk, row(walk.map(k), g.move), row([h('span', { class: 'kw' }, t.keys.mouse)], g.look), row([k('Shift')], g.sprint), row([k('Space')], g.jump), row([k('E')], x.use), row([k('T')], x.other), row([k('P')], g.phone), row([k('M')], g.map), row([k('G')], g.emote), row([k('C')], g.closet), row([k('B')], g.book), row([k('V')], g.view), row([k('Tab')], x.keys)),
       block(x.ride, row([k('W')], r.gas), row([k('S')], r.brake), row([k('A'), k('D')], r.steer), row([k('Space')], r.hand), row([k('H')], r.horn), row([k('E')], x.out))),
     h('div', { class: 'by-touch' }, block(x.controls, ...x.fingers.map(([a, b]) => h('li', {}, h('b', {}, a), h('span', {}, b))))));
 }
@@ -64,7 +67,7 @@ export class Hud {
   private map = new RoundMap(ISLAND.on ? ISLAND_MAP : TOWN_MAP); private track = new Tracker();
   private mini: HTMLElement; private me: HTMLElement; private lv = h('b'); private lvBar = h('i'); private you: HTMLElement;
   private area: HTMLElement; private areaName = h('strong'); private areaSub = h('span', { class: 'area-sub' }); private rank = h('p', { class: 'todo-rank', hidden: true });
-  private todo: HTMLElement; private goName = h('h2'); private goFar = h('b', { class: 'k-num' }); private goSub = h('p', { class: 'go-sub' }); private pick: HTMLElement; private aim: HTMLElement; private aimName = h('span'); private aimSum = h('b', { class: 'k-num' });
+  private todo: HTMLElement; private goName = h('h2'); private goFar = h('b', { class: 'k-num' }); private goSub = h('p', { class: 'go-sub' }); private goJob = h('p', { class: 'go-job', hidden: true }); private pick: HTMLElement; private aim: HTMLElement; private aimName = h('span'); private aimSum = h('b', { class: 'k-num' });
   private money = h('span', { class: 'n', 'aria-hidden': 'true' }); private delta = h('div', { class: 'delta', 'aria-hidden': 'true' });
   private drive: HTMLElement; private face = h('div', { class: 'face', html: ARC }); private kph = h('b'); private gear = h('span', { class: 'gear' }); private who = h('div', { class: 'who' }); private leaveTxt = h('span');
   private now = this.face.querySelector<SVGElement>('.d-now')!; private outTip: HTMLElement;
@@ -86,12 +89,12 @@ export class Hud {
     this.you = h('div', { class: 'you' }, this.lv, h('span', { class: 'lv-bar' }, this.lvBar), this.rank);
 
     this.pick = h('button', { class: 'pick', type: 'button', tabindex: -1, 'aria-label': x.other, onclick: () => this.other() }, k('T'), h('span', {}, x.other));
-    this.todo = h('div', { class: 'todo', hidden: true }, h('div', { class: 'go-line' }, h('i', { class: 'go-dot', 'aria-hidden': 'true' }), this.goName, this.goFar), h('div', { class: 'go-more' }, this.goSub, this.pick, h('span', { class: 'tap', 'aria-hidden': 'true' }, x.tap)), this.aim = h('div', { class: 'aim', hidden: true }, this.aimName, this.aimSum, h('i')));
+    this.todo = h('div', { class: 'todo', hidden: true }, h('div', { class: 'go-line' }, h('i', { class: 'go-dot', 'aria-hidden': 'true' }), this.goName, this.goFar), this.goJob, h('div', { class: 'go-more' }, this.goSub, this.pick, h('span', { class: 'tap', 'aria-hidden': 'true' }, x.tap)), this.aim = h('div', { class: 'aim', hidden: true }, this.aimName, this.aimSum, h('i')));
 
     this.purse = h('div', { class: 'purse', role: 'img' }, this.money);
     const round = (cls: string, label: string, icon: string, go: () => void, ...more: Node[]) => h('button', { class: `hud-btn ${cls}`, type: 'button', 'aria-label': label, onclick: go }, svg(icon), ...more);
-    this.book = round('hud-book', t.book.open(0), ICON.book, () => api.openBook(), this.bookN, k('B'));
-    const row = h('div', { class: 'hud-row' }, this.book, round('hud-smile', t.hint.emote, ICON.smile, act.tray), round('hud-pause', t.pause, ICON.pause, () => dispatchEvent(new CustomEvent('catco:pause'))));
+    this.book = round('hud-book', WORDS[lang].open(0), ICON.phone, () => api.openPhone(), this.bookN, k('P'));
+    const row = h('div', { class: 'hud-row' }, this.book, round('hud-pause', t.pause, ICON.pause, () => dispatchEvent(new CustomEvent('catco:pause'))));
 
     this.prompt = h('button', { class: 'prompt', type: 'button', hidden: true, tabindex: -1, onclick: () => api.interact() }, h('span', { class: 'p-key' }, k('E')), h('span', { class: 'p-txt' }, this.pTitle, this.pSub), this.pPrice);
     this.emotes = h('div', { class: 'emotes', role: 'group', 'aria-label': t.hint.emote, hidden: true }, ...act.emotes);
@@ -100,7 +103,7 @@ export class Hud {
     this.drive = h('div', { class: 'drive', hidden: true }, this.who, this.face, h('div', { class: 'kph', role: 'img' }, this.kph, h('small', {}, 'km/h')), this.gear, this.outTip);
 
     this.look = h('span', { class: 'kw' }, t.keys.mouse);
-    const keysOf: Record<HintId, Node[]> = { move: ['W', 'A', 'S', 'D'].map(k), look: [this.look], cut: [k('F')], sprint: [k('Shift')], jump: [k('Space')], view: [k('V')], emote: [k('G')], closet: [k('C')], book: [k('B')], stop: [k('Esc')], gas: [k('W')], steer: [k('A'), k('D')], brake: [k('S')], hand: [k('Space')], horn: [k('H')], track: [k('T')], keys: [k('Tab')], out: [k('E')] };
+    const keysOf: Record<HintId, Node[]> = { move: ['W', 'A', 'S', 'D'].map(k), look: [this.look], cut: [k('F')], sprint: [k('Shift')], jump: [k('Space')], view: [k('V')], emote: [k('G')], closet: [k('C')], book: [k('B')], phone: [k('P')], map: [k('M')], stop: [k('Esc')], gas: [k('W')], steer: [k('A'), k('D')], brake: [k('S')], hand: [k('Space')], horn: [k('H')], track: [k('T')], keys: [k('Tab')], out: [k('E')] };
     const name = (id: HintId) => (id === 'keys' ? x.keys : id === 'track' ? x.other : id === 'out' ? x.out : id in t.hint ? t.hint[id as WalkKey] : t.driveHint[id as RideKey]);
     const line = (id: HintId) => h('li', {}, h('span', { class: 'ks' }, ...keysOf[id].map(n => n.cloneNode(true))), h('span', {}, name(id)));
     for (const id of [...new Set([...WALK, ...RIDE, 'keys' as const])]) this.tip.set(id, line(id));
@@ -114,7 +117,7 @@ export class Hud {
 
   private changed(k: string, v: unknown): boolean { if (this.last.get(k) === v) return false; this.last.set(k, v); return true; }
   /** The next thing to do from the list. */
-  other(): void { if (this.card) { this.hints.use('track'); this.track.next(this.card.rows); this.goalOpen = 6; this.goalFor = 12; } }
+  other(): void { if (this.card) { this.hints.use('track'); this.track.next(this.card.rows); const n = this.track.look(this.card.rows), r = n.list[n.at], to = !r ? null : r.id === 'parcel' || r.id === 'fish' || r.id === 'stars' ? { x: r.x, z: r.z, by: 'place' as const, id: r.id === 'parcel' ? 'post' : r.id } : this.api.link.job(); if (to) this.api.aim(to); this.goalOpen = 6; this.goalFor = 12; } }
   /** All keys at once, for a while. */
   allKeys(on = this.keys.hidden): void { this.keys.hidden = !on; this.keysLeft = on ? 15 : 0; if (on) this.hints.use('keys'); this.showAll(on ? 15 : 0); }
   /** Task, money and level once more, for somebody who wants to look. */
@@ -149,7 +152,7 @@ export class Hud {
     const pays = !this.prompt.hidden && !!this.pPrice.textContent && this.prompt.dataset.kind !== 'door', money = all || pays || this.moneyFor > 0;
     if (this.changed('sMoney', money)) this.purse.classList.toggle('on', money);
     // a job in hand keeps its line; an idea of what one could do goes after a while, but not before the first job is done
-    const line = all || busy || this.goalFor > 0 || s.runs + (s.fares ?? 0) < (this.aiming ? 5 : 1), more = all || this.goalOpen > 0, you = all || this.youFor > 0;
+    const line = all || busy || !!this.own || this.goalFor > 0 || s.runs + (s.fares ?? 0) < (this.aiming ? 5 : 1), more = !this.own && (all || this.goalOpen > 0), you = all || this.youFor > 0;
     if (this.changed('sGoal', line)) this.todo.classList.toggle('on', line);
     if (this.changed('sMore', more)) this.todo.classList.toggle('open', more);
     if (this.changed('sYou', you)) this.you.classList.toggle('on', you);
@@ -159,7 +162,7 @@ export class Hud {
     const o = this.spotAt;
     if (touch || this.prompt.hidden) { if (this.changed('spot', '')) this.prompt.style.translate = ''; o.x = -1; o.side = 0; return; }
     const q = this.api.spot(); let x = 0.5, y = 0.74, side = 0;
-    if (q && q.x > 0.04 && q.x < 0.96) { side = q.x < (o.side < 0 ? 0.54 : o.side > 0 ? 0.46 : 0.5) ? -1 : 1; y = Math.min(0.72, Math.max(0.24, q.y)); x = side > 0 ? Math.min(0.8, Math.max(0.565, q.x)) : Math.max(0.2, Math.min(0.435, q.x)); }
+    if (q && q.x > 0.04 && q.x < 0.96) { side = q.x < (o.side < 0 ? 0.54 : o.side > 0 ? 0.46 : 0.5) ? -1 : 1; y = Math.min(0.72, Math.max(0.24, q.y)); x = side > 0 ? Math.min(0.8, Math.max(0.585, q.x)) : Math.max(0.2, Math.min(0.41, q.x)); }
     if (o.side === side && o.x >= 0) { x = o.x + (x - o.x) * 0.3; y = o.y + (y - o.y) * 0.3; }
     o.x = x; o.y = y; o.side = side; const px = Math.round(x * innerWidth), py = Math.round(y * innerHeight);
     if (this.changed('spot', `${px},${py},${side}`)) this.prompt.style.translate = `calc(${px}px - ${side > 0 ? 0 : side < 0 ? 100 : 50}%) calc(${py}px - 50%)`;
@@ -172,10 +175,10 @@ export class Hud {
 
   // ---------- where one is ----------
   private paintPlace(dt: number, playing: boolean): void {
-    const { api, t, lang } = this, place = api.place(), room = api.indoors(), mine = !!room && api.state.home.owned.includes(room), here = api.state.here, key = room ? room + mine : here ?? place ?? '';
+    const { api, t, lang } = this, place = api.place(), room = api.indoors(), mine = !!room && api.state.home.owned.includes(room), here = api.state.here, at = ISLAND.on && !room && !here && place === 'lane' ? api.at() : null, out = at && whereAt(at.x, at.z, lang), key = out ? out.join('|') : room ? room + mine : here ?? place ?? '';
     if (this.changed('place', key)) {
-      this.areaName.textContent = room ? homeOf(room)![lang] : here ? t.areas[here] : place ? t.places[place][0] : t.yard;
-      this.areaSub.textContent = room ? (mine ? t.yourHome : t.forSale) : here ? '' : place ? t.places[place][1] : t.yardSub;
+      this.areaName.textContent = out ? out[0] : room ? homeOf(room)![lang] : here ? t.areas[here] : place ? t.places[place][0] : t.yard;
+      this.areaSub.textContent = out ? out[1] : room ? (mine ? t.yourHome : t.forSale) : here ? '' : place ? t.places[place][1] : t.yardSub;
       for (const e of [this.el, document.body]) e.classList.toggle('in-town', !!(place || room)); this.placeNow = key; this.placeFor = 0;
     }
     if (!playing) return;
@@ -195,15 +198,21 @@ export class Hud {
   }
   /** A house by its sign, or by number when it is somebody's home. */
   house(i: number): string { const b = BUILDINGS[i]; return b.sign ? b.sign[this.lang === 'en' ? 1 : 0] : this.t.homeNo(BUILDINGS.slice(0, i + 1).filter(x => !x.sign).length); }
+  private metres(d: number): string { const m = d < 1000 ? Math.round(d) : Math.round(d / 100) * 100; return m < 0 ? '' : m < 1000 ? `${m} m` : `${(m / 1000).toLocaleString(this.lang)} km`; }
+  /** The place the player chose; without one the top line is the job's. */ private own: ReturnType<GameApi['target']> = null;
   private paintGoal(): void {
-    const v = this.card = this.api.town(), { t, lang } = this, now = v && this.track.look(v.rows), r = now?.list[now.at];
-    if (this.changed('todo', !!r)) this.todo.hidden = !r;
+    const v = this.card = this.api.town(), { t, lang } = this, now = v && this.track.look(v.rows), r = now?.list[now.at], q = this.api.target(), own = this.own = q && q.by !== 'job' && !this.api.indoors() && !(r && Math.hypot(r.x - q.x, r.z - q.z) < 3) ? q : null;
+    if (this.changed('todo', !!r || !!own)) this.todo.hidden = !r && !own;
+    if (this.changed('own', own ? `${own.id}|${own.x}|${own.z}` : '')) { if (own) { this.goName.textContent = WORDS[lang].map.to(targetName(own, this.api.state, t, lang)); replay(this.todo, 'new'); } for (const k of ['goal', 'goalD', 'ownD', 'ownJ']) this.last.delete(k); this.goJob.hidden = !own; }
     if (this.slow <= 0) this.paintAim(!!(v?.fare ?? v?.carry));
     if (this.slow <= 0) { const me = titleNow(this.api.state); if (this.changed('rank', me)) { this.rank.textContent = me ? t.book.titles[me] : ''; this.rank.hidden = !me; } }
-    if (!v || !now || !r) return;
+    if (own) { const d = this.metres(own.left); if (this.changed('ownD', d)) this.goFar.textContent = d; }
+    if (!v || !now || !r) { if (own && this.changed('ownJ', '')) this.goJob.textContent = ''; return; }
+    const said = (name: string, d: number) => { if (this.changed('ownJ', `${name}  ${this.metres(d)}`)) this.goJob.textContent = this.last.get('ownJ') as string; };
     const job = v.fare ?? v.carry, to = job && now.at === 0 ? job.to : -1;
+    const name = to < 0 ? t.todoRow[r.id] : v.fare ? t.taxi.to(this.house(to)) : t.deliverTo(this.house(to)); if (own) { said(name, r.id === 'stars' && r.dist > 25 ? -1 : r.dist); return; }
     if (this.changed('goal', `${r.id}${to}`)) {
-      this.goName.textContent = to < 0 ? t.todoRow[r.id] : v.fare ? t.taxi.to(this.house(to)) : t.deliverTo(this.house(to)); this.goalOpen = 7; this.goalFor = 14; replay(this.todo, 'new');
+      this.goName.textContent = name; this.goalOpen = 7; this.goalFor = 14; replay(this.todo, 'new');
     }
     const sub = to >= 0 ? t.payTip(vnd(lang, job!.pay), vnd(lang, job!.tip)) : r.id === 'parcel' ? t.hud.post : r.id === 'stars' ? t.hud.stars(v.stars, STARS.length) : '';
     if (this.changed('goalS', sub)) this.goSub.textContent = sub;

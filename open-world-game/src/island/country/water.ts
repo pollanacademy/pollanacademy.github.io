@@ -9,7 +9,7 @@ import { CANAL, canalAt } from '../height.ts';
 import { claimed, type Square } from '../squares.ts';
 
 /** Metres of the water in a canal below its banks. */
-export const LOW = 0.25;
+export const LOW = 0.14;
 /** How deep the water stands in a plot. */
 const STAND = 0.05;
 export const waterMaterial = (ctx: Ctx): THREE.MeshStandardMaterial => {

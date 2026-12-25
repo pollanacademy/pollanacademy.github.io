@@ -15,7 +15,7 @@ test('the faces of the rock look outwards', () => {
 });
 test('it has a head on narrower shoulders and a beak in front', () => {
   const wide = (y: number) => { let s = 170; while (s > 0 && bodyAt(s, y, 0) > 0) s--; return s; }; assert.ok(wide(70) > wide(150) && wide(150) > wide(236) + 15);
-  assert.ok(bodyAt(0, 214, 92) < 0 && bodyAt(0, 190, 92) > 20 && bodyAt(0, 226, -90) > 10);
+  assert.ok(bodyAt(0, 215, 88) < 0 && bodyAt(0, 190, 92) > 15 && bodyAt(0, 226, -90) > 10);
 });
 test('places turn there and back, and the land far away is left alone', () => {
   const [x, z] = toWorld(POOL.s, POOL.f), [s, f] = toLocal(x, z); assert.ok(Math.hypot(s - POOL.s, f - POOL.f) < 1e-9); assert.ok(Math.abs(landAt(x, z, 80) - (POOL.y - 2.6)) < 0.3);

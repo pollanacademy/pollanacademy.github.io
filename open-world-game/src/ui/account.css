@@ -1,0 +1,32 @@
+/* The school account, in the shared look (look.css): words on the picture, thin lines, one accent. */
+.acc { z-index: 40; font-family: var(--k-font); color: var(--k-white); text-shadow: var(--k-edge); pointer-events: auto; background: linear-gradient(90deg, rgb(var(--k-night) / .9), rgb(var(--k-night) / .8) 34%, rgb(var(--k-night) / .4) 62%, rgb(var(--k-night) / .12)); animation: acc-in var(--k-soft) var(--k-ease); }
+@keyframes acc-in { from { opacity: 0; } }
+/* the menus step back while it is open */
+#ui { transition: opacity var(--k-fast); } .with-account #ui { opacity: 0; }
+.acc .acc-page { position: absolute; left: calc(max(5vw, 28px) + var(--sl)); top: var(--y, 0px); width: min(27em, calc(100vw - 2 * max(5vw, 28px))); height: var(--h, 100%); max-height: none; padding: calc(var(--k-6) + var(--st)) 4px calc(var(--k-6) + var(--sb)); display: flex; flex-direction: column; background: none; border-radius: 0; box-shadow: none; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: var(--k-hair) transparent; }
+.acc .acc-page > header { display: flex; align-items: center; min-height: 0; margin-top: auto; padding: 0; background: none; color: inherit; box-shadow: none; } .acc .acc-page > div { overflow: visible; } .acc-page > :last-child { margin-bottom: auto; }
+.acc .acc-page h2 { margin-right: auto; font: 700 var(--k-xl)/1.2 var(--k-font); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; min-width: 0; outline: 0; }
+.acc-x { flex: none; width: 48px; height: 48px; margin-right: -12px; padding: 12px; border: 0; background: none; border-radius: var(--k-round); } .acc-x svg { display: block; } .acc-x:hover { background: rgb(255 255 255 / .1); }
+.acc-sub { margin-top: .5em; color: var(--k-dim); font-size: var(--k-m); line-height: 1.45; text-wrap: pretty; }
+.acc-page form { margin-top: 1.7em; } .acc-field { margin-bottom: .5em; scroll-margin: 12px; } .acc-field label { display: block; font-size: var(--k-s); color: var(--k-dim); }
+.acc-in { display: flex; align-items: center; border-bottom: 1px solid var(--k-line); transition: border-color var(--k-fast); } .acc-in:focus-within { border-color: var(--k-accent); box-shadow: 0 1px 0 var(--k-accent); }
+.acc-in input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; border-radius: 0; outline: 0 !important; background: none; font: 500 max(16px, var(--k-m))/1.3 var(--k-font); color: var(--k-white); caret-color: var(--k-accent); user-select: text; -webkit-user-select: text; pointer-events: auto; }
+.acc-in input:-webkit-autofill { -webkit-text-fill-color: #fff; transition: background-color 1e6s; }
+.acc-in:has([aria-invalid="true"]) { border-color: var(--k-bad); box-shadow: 0 1px 0 var(--k-bad); }
+.acc-eye { min-width: 48px; min-height: 44px; padding: 0 0 0 12px; border: 0; background: none; color: var(--k-dim); font: 500 var(--k-s)/1 var(--k-font); text-align: right; } .acc-eye:is(:hover, :focus-visible) { color: var(--k-white); }
+.acc-err { min-height: 1.5em; padding-top: .3em; color: var(--k-bad); font-size: var(--k-s); line-height: 1.4; }
+.acc-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5em 1.5em; margin-top: 1.4em; } form .acc-row { margin-top: .6em; } .acc .k-go { text-shadow: none; } .acc .acc-link { font-size: 1em; } .acc button:disabled { cursor: default; } .acc .acc-link:disabled { color: var(--k-off); }
+.acc .acc-bad { background: none; color: var(--k-bad); box-shadow: inset 0 0 0 1px var(--k-bad); text-shadow: var(--k-edge); } .acc .acc-bad:is(:hover, :focus-visible) { background: rgb(255 171 154 / .16); }
+.acc-foot, .acc-out { margin-top: 2em; padding-top: 1em; border-top: 1px solid var(--k-hair); color: var(--k-dim); font-size: var(--k-s); } .acc-foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--k-white); text-underline-offset: .25em; } .acc-out .k-item { font-size: 1.1em; } .acc-out small { font-size: 1em; }
+.acc-sides { display: grid; grid-template-columns: 1fr 1fr; gap: var(--k-3); margin-top: 1.6em; }
+.acc-side { display: grid; justify-items: start; gap: .25em; padding: 1em 1.1em; border: 0; border-radius: var(--k-round); background: rgb(255 255 255 / .1); color: inherit; text-align: left; font: 500 var(--k-m)/1.35 var(--k-font); transition: background-color var(--k-fast); } .acc-side:is(:hover, :focus-visible) { background: rgb(255 255 255 / .2); }
+.acc-side b { font-size: 1.35em; font-weight: 700; } .acc-side small { font-size: .82em; color: var(--k-dim); } .acc-side > small:last-child { margin-top: .5em; }
+.cc.acc .sheet :is(button, a):focus-visible { outline: 2px solid var(--k-white); outline-offset: 3px; }
+.acc-sign { position: fixed; z-index: 19; left: 50%; top: calc(8px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); margin: 0; font: 500 12.5px/1.4 var(--k-font); color: var(--k-dim); text-shadow: var(--k-edge); pointer-events: none; white-space: nowrap; } .acc-sign[hidden] { display: none; }
+@media (max-width: 700px) { .acc { background: rgb(var(--k-night) / .82); } }
+@media (max-width: 420px) { .acc .acc-page h2 { font-size: 2em; } }
+@media (max-height: 480px) {
+  .acc .acc-page { width: min(40em, calc(100vw - 2 * max(5vw, 28px))); padding-block: calc(8px + var(--st)) calc(8px + var(--sb)); } .acc .acc-page h2 { font-size: 1.5em; } .acc-sub { margin-top: .1em; font-size: 1em; } .acc-page form { margin-top: .6em; } .acc-field { margin-bottom: 0; } .acc-in input { height: 40px; } .acc-foot, .acc-out { margin-top: .8em; padding-top: .3em; } .acc-row, .acc-sides { margin-top: .9em; }
+  .acc-page[data-view="login"] form { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.6em; } .acc-page[data-view="login"] .acc-row { grid-column: 1 / -1; margin-top: 0; }
+}
+@media (max-height: 480px) and (min-width: 700px) { .acc { background: linear-gradient(90deg, rgb(var(--k-night) / .9), rgb(var(--k-night) / .8) 50%, rgb(var(--k-night) / .3)); } }

@@ -35,7 +35,7 @@ export function hall(h: Home, tier: number): Shell {
   const t = kits.top, g = t.glowFn; t.mat(L.plain, 0x35393d, { weather: 0, vary: 0, rough: 1.2 }); { const n = Math.round(h.w / 1.2), m = Math.round(h.d / 1.2), q = t.n; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) t.v(-hw - 0.03 + ((h.w + 0.06) * i) / n, H, 0.03 - ((h.d + 0.06) * j) / m, 0, -1, 0, i, j); for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = q + j * (n + 1) + i; t.quad(a, a + n + 1, a + n + 2, a + 1); } }
   for (const b of h.stands!) { t.push(b.x, H, b.z, b.yaw); const w = b.big ? 1.15 : 0.3, d = b.big ? 4.3 : 1.9; t.glowFn = g; t.mat(L.plain, 0x15171a, { weather: 0, rough: 0.8 }).box(w + 0.07, 0.06, d + 0.07, 0, -0.02, 0, { b: 0.008 }); t.glowFn = null; lamp(t, 0xf6f8ff, 0.98).box(w, 0.03, d, 0, -0.045, 0, { b: 0.012 }); t.pop(); }
   t.glowFn = null; t.mat(L.plain, 0xffdca0, { weather: 0, vary: 0, glow: 0.8 }); for (const s of S) { t.box(h.w - 0.5, 0.02, 0.025, 0, H - 0.015, s > 0 ? -0.24 : -h.d + 0.24, { b: 0 }); t.box(0.025, 0.02, h.d - 0.5, s * (hw - 0.24), H - 0.015, -h.d / 2, { b: 0 }); } t.glowFn = g;
-  const b = kits.base; slabs(b, h, lit, h.look.tile, true);
+  const b = kits.base; slabs(b, h, lit, h.look.tile, 0.26);
   h.stands!.forEach((p, i) => mark(b, p, i + 1));
   props(b, plants, h);
   // nothing gets in from outside

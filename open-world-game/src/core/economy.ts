@@ -1,3 +1,4 @@
+import { newBank, parseBank } from './bank.ts';
 import { FISH, STARS, newTown } from './jobs.ts';
 import { CLEAR_BONUS, ISLAND, MAX_LEVEL, PRICES, LUSH_MAX, STATS, UPGRADE_IDS, lushValue, toolForWidth, type UpgradeId } from './config.ts';
 import { AREAS, AREA_BY_ID, type AreaId } from './layout.ts';
@@ -16,7 +17,7 @@ export function newState(): GameState {
     money: 0, bag: 0, bagValue: 0, capacity: STATS.storage[0],
     levels: { speed: 0, width: 0, storage: 0, efficiency: 0 },
     unlocked: { ...per(false), garden: true }, progress: per(0), cleared: per(false), rounds: per(0),
-    here: null, tool: 'trimmer', totalEarned: 0, totalCut: 0, town: newTown(), garage, home: newHomes(), wardrobe: newWardrobe(), book: newBook(),
+    here: null, tool: 'trimmer', totalEarned: 0, totalCut: 0, town: newTown(), garage, home: newHomes(), wardrobe: newWardrobe(), book: newBook(), bank: newBank(),
   };
 }
 export function priceOf(s: GameState, id: UpgradeId): number | null {
@@ -87,10 +88,10 @@ export function parseSave(raw: string | null): SaveData | null {
     refresh(s);
     s.bag = num(d.s.bag, 0, 0, s.capacity); s.bagValue = num(d.s.bagValue, 0, 0, 1e9);
     for (const a of AREAS) { s.unlocked[a.id] = a.price === 0 || d.s.unlocked?.[a.id] === true; s.cleared[a.id] = d.s.cleared?.[a.id] === true; s.rounds[a.id] = Math.floor(num(d.s.rounds?.[a.id], 0, 0, LUSH_MAX)); }
-    s.totalEarned = num(d.s.totalEarned, 0, 0, 1e12); s.totalCut = num(d.s.totalCut, 0, 0, 1e12);
+    s.totalEarned = Math.max(s.money, num(d.s.totalEarned, 0, 0, 1e12)); s.totalCut = num(d.s.totalCut, 0, 0, 1e12);
     const w = d.s.town, whole = (v: unknown) => Math.floor(num(v, 0, 0, 1e9));
     if (w && typeof w === 'object') { s.town.runs = whole(w.runs); s.town.fares = whole(w.fares); s.town.happy = Math.min(s.town.fares * 5, whole(w.happy)); for (const f of FISH) { const n = whole(w.fish?.[f.id]); if (n) s.town.fish[f.id] = n; } if (Array.isArray(w.stars)) s.town.stars = [...new Set(w.stars)].filter(i => Number.isInteger(i) && i >= 0 && i < STARS.length); }
-    s.wardrobe = parseWardrobe(d.s.wardrobe); s.book = parseBook(d.s.book);
+    s.wardrobe = parseWardrobe(d.s.wardrobe); s.book = parseBook(d.s.book); s.bank = parseBank(d.s.bank);
     s.home = parseHomes(d.s.home);
     s.garage = parseGarage(d.s.garage, (x, z) => allowedSpot(x, z) && (ISLAND.on || Math.abs(x) < 73 && z > -205));
     const gift = giveFirst(s.garage, SHOWROOM.spawn), p = Array.isArray(d.pos) ? d.pos : [];

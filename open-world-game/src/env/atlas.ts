@@ -1,5 +1,6 @@
 /** Leaf-cluster atlas (colour + alpha, normal + thinness), painted with canvas 2D. Original art, no files. */
 import * as THREE from 'three';
+import { lighten } from '../core/device.ts';
 import { rng } from '../core/noise.ts';
 
 export const TILES = 4;
@@ -275,7 +276,7 @@ export function makeAtlas(size: number, aniso: number, draw: (c: G, n: G, s: num
     const t = new THREE.DataTexture(out, size, size, THREE.RGBAFormat);
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
-    t.anisotropy = aniso; t.needsUpdate = true;
+    t.anisotropy = aniso; t.needsUpdate = true; lighten(t);
     return t;
   };
   return { map: tex(d, true), normal: tex(n.getImageData(0, 0, size, size).data, false), size };

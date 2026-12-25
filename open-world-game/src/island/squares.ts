@@ -45,6 +45,10 @@ export interface Area { x: number; z: number; hx: number; hz: number; /** degree
 const areas: (Area & { angle: number; r: number })[] = [];
 /** Keep trees, bushes, grass and crops of the open country off a piece of ground. A district nobody has claimed stays a meadow. */
 export function claim(a: Area): void { areas.push({ ...a, angle: a.angle ?? 0, r: Math.hypot(a.hx, a.hz) }); }
+const dips: ((x: number, z: number) => number)[] = [];
+/** Lower the drawn land under ground of your own, so that grass never shows through it: metres to take off at a point. Feet and wheels keep the true height. */
+export function dip(f: (x: number, z: number) => number): void { dips.push(f); }
+export function dipAt(x: number, z: number): number { let d = 0; for (const f of dips) d = Math.max(d, f(x, z)); return d; }
 const mouths: { x: number; z: number; half: number }[] = [];
 /** A street of yours meets one of the ROADS here (a point on its middle line or its edge): kerb, edge line and flagstones stay open over `half` metres to both sides. Call it when the module loads. */
 export function mouth(x: number, z: number, half: number): void { mouths.push({ x, z, half }); }

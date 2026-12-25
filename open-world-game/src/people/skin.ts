@@ -106,7 +106,7 @@ export function personMaterial(rich: boolean): THREE.MeshStandardMaterial & { to
       if (vZ == ${Z.skin}) { float nl = dot(normal, directLight.direction), s = saturate(nl); reflectedLight.directDiffuse += directLight.color*diffuseColor.rgb*RECIPROCAL_PI*vec3(.30, .075, .035)*smoothstep(-.05, .3, nl)*(1. - smoothstep(.2, .75, nl)); }
       #endif`);
     swap('#include <emissivemap_fragment>', 'totalEmissiveRadiance += pE;');
-    swap('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= vS.x; reflectedLight.indirectSpecular *= vS.x*(vZ == 0 ? .7 : 1.); reflectedLight.directDiffuse *= mix(.45, 1., vS.x);');
+    swap('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= vS.x; reflectedLight.indirectSpecular *= vS.x*(vZ == 0 ? .7 : 1.); reflectedLight.directDiffuse *= mix(.45, 1., vS.x); if (vZ == 3) reflectedLight.directSpecular *= .45;');
     sh.fragmentShader = f;
   };
   m.customProgramCacheKey = () => 'person' + (rich ? 1 : 0);

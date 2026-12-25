@@ -1,5 +1,6 @@
-/** Painted signs: every text is drawn once into one shared picture, so all signs in town are one draw call. */
+/** Painted signs: every text is drawn once into one shared picture, so all signs in town are one draw call. The picture is only as wide as the signs need. */
 import * as THREE from 'three';
+import { lighten } from '../core/device.ts';
 import type { Kit } from '../world/kit.ts';
 
 export interface Look { bg: string; ink: string; sub?: string; line?: string; chalk?: boolean; /** Plate to pay by phone, for a face 3 wide and 4 high: a made-up pattern. */ qr?: boolean; /** Printed shop board: colour of the strip along its foot, and a cross before the name. */ band?: string; mark?: boolean; /** 0..1, bleached by the sun */ fade?: number }
@@ -11,14 +12,15 @@ export class Signs {
   private jobs: { x: number; y: number; w: number; h: number; a: string; b: string; look: Look }[] = [];
   private seen = new Map<string, Slot>();
   private used = 0;
-  private size: number;
+  private size: number; private cols: number;
   get faces() { return this.pos.length / 12; }
-  constructor(size: number) { this.size = size; }
+  /** `cols`: at most so many times 16 signs; the picture grows wider with them. */
+  constructor(size: number, cols = COLS) { this.size = size; this.cols = cols; }
   private slot(a: string, b: string, look: Look, tall: boolean): Slot {
     const key = `${a}|${b}|${look.bg}|${tall}`; let s = this.seen.get(key); if (s) return s;
     const W = this.size / COLS, H = this.size / ROWS, n = tall ? 3 : 1;
     if (this.used % ROWS + n > ROWS) this.used += ROWS - this.used % ROWS;
-    const c = Math.floor(this.used / ROWS), r = this.used % ROWS; this.used += n; if (c >= COLS) throw new Error('too many signs');
+    const c = Math.floor(this.used / ROWS), r = this.used % ROWS; this.used += n; if (c >= this.cols) throw new Error('too many signs');
     this.jobs.push({ x: c * W, y: r * H, w: W, h: H * n, a, b, look });
     s = { u0: (c * W + 3) / this.size, u1: (c * W + W - 3) / this.size, v1: 1 - (r * H + 3) / this.size, v0: 1 - ((r + n) * H - 3) / this.size };
     this.seen.set(key, s); return s;
@@ -30,7 +32,7 @@ export class Signs {
     this.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
   async build(aniso: number): Promise<THREE.Mesh> {
-    const c = document.createElement('canvas'); c.width = c.height = this.size; const g = c.getContext('2d')!;
+    const c = document.createElement('canvas'); const wide = Math.ceil(Math.max(1, this.used) / ROWS) * this.size / COLS, k = this.size / wide; c.width = wide; c.height = this.size; const g = c.getContext('2d')!;
     await Promise.all([document.fonts.load('700 40px "Bricolage Grotesque Variable"', 'Đèn Lồng Phở'), document.fonts.load('600 20px "Be Vietnam Pro"', 'Đèn')]).catch(() => {});
     const F1 = getComputedStyle(document.documentElement).getPropertyValue('--display') || '"Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif', F2 = '"Be Vietnam Pro", sans-serif';
     for (const { x, y, w, h, a, b, look } of this.jobs) {
@@ -57,8 +59,8 @@ export class Signs {
       }
       g.restore();
     }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); geo.setIndex(this.idx); geo.computeBoundingSphere();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; lighten(t);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv.map((v, i) => (i % 2 ? v : v * k)), 2)); geo.setIndex(this.idx); geo.computeBoundingSphere();
     const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, roughness: 0.62 })); mesh.name = 'signs'; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; return mesh;
   }
 }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { heightAt } from '../core/ground.ts';
+import { streamGap } from './height.ts';
 import { rng, vnoise } from '../core/noise.ts';
 import { SEA_Y } from '../core/town.ts';
 import type { Collider } from '../core/collide.ts';
@@ -7,7 +8,7 @@ import type { Ctx, QualityId } from '../core/types.ts';
 import type { Atlas } from '../env/atlas.ts';
 import { foliageDepthMaterial, foliageMaterial } from '../env/foliage.ts';
 import { BARK, type Trees } from '../env/trees.ts';
-import { BOUNDS, SQUARE, districtAt, roadAt, siteAt } from './plan.ts';
+import { BOUNDS, SQUARE, districtAt, roadAt, settledAt, siteAt } from './plan.ts';
 import { amount } from './grid.ts';
 import { plotAt } from './fields.ts';
 import { HOLE } from './soil.ts';
@@ -37,13 +38,13 @@ export function growthAt(i: number, j: number): Float32Array {
   if (x0 < BOUNDS.x1 && x0 + SQUARE > BOUNDS.x0 && z0 < BOUNDS.z1 && z0 + SQUARE > BOUNDS.z0) for (let a = 0; a < G; a++) for (let b = 0; b < G; b++) {
     const x = x0 + (a + 0.5 + (R() - 0.5) * 0.9) * c, z = z0 + (b + 0.5 + (R() - 0.5) * 0.9) * c, w = R(), u = R(), s = 0.74 + R() * 0.5; // always the same draws
     if (x > HOLE.x0 - 3 && x < HOLE.x1 + 3 && z > HOLE.z0 && z < HOLE.z1 + 3) continue;
-    const forest = amount('forest', x, z), sand = amount('sand', x, z), farm = amount('farm', x, z), clump = vnoise(x * 0.021 + 7, z * 0.021), fine = vnoise(x * 0.09, z * 0.09 + 5), built = !!(districtAt(x, z) ?? siteAt(x, z));
-    let dens = forest > 0.35 ? 0.62 + 0.38 * forest - (fine < 0.24 ? 0.5 : 0) : clump > 0.7 ? 0.42 * fine : 0.035 + 0.10 * Math.max(0, clump - 0.45) * 4; if (built) dens *= 0.45;
+    const forest = amount('forest', x, z), sand = amount('sand', x, z), farm = amount('farm', x, z), clump = vnoise(x * 0.021 + 7, z * 0.021), fine = vnoise(x * 0.09, z * 0.09 + 5), built = !!settledAt(x, z), field = !built && !!(districtAt(x, z) ?? siteAt(x, z));
+    let dens = forest > 0.35 ? 0.62 + 0.38 * forest - (fine < 0.24 ? 0.5 : 0) : clump > 0.7 ? 0.42 * fine : 0.035 + 0.10 * Math.max(0, clump - 0.45) * 4; if (built) dens *= 0.45; else if (field) dens = Math.max(dens, clump > 0.5 ? 0.5 * fine : 0.09);
     if (farm > 0.45) { const p = plotAt(x, z); dens = p.edge > -0.3 || p.track || p.canal > -0.6 ? 0 : 0.10; }
     let floor = false; const palms = (sand > 0.25 && sand < 0.85) || amount('wet', x, z) > 0.3; if (sand > 0.6 || amount('red', x, z) > 0.45) dens *= 0.16; else if (palms) dens = Math.min(dens, 0.075) + 0.03 * clump;
     const bush = w > dens && u < (forest > 0.2 && forest < 0.75 ? 0.42 : forest >= 0.75 ? 0.62 : built ? 0.02 : 0.05); if (w > dens && !bush) continue;
     const y = heightAt(x, z); if (y < SEA_Y + 1.0 || amount('terr', x, z) > 0.4 || amount('tea', x, z) > 0.4) continue;
-    const tall = !bush; if (roadAt(x, z, tall ? 5.2 : 3) || claimed(x, z, tall ? 3 : 1)) continue;
+    const tall = !bush, wet = streamGap(x, z); if (wet < (tall ? 3.5 : 0.8) || roadAt(x, z, tall ? 5.2 : 3) || claimed(x, z, tall ? 3 : 1)) continue;
     const slope = Math.hypot(heightAt(x + 1.5, z) - y, heightAt(x, z + 1.5) - y) / 1.5; if (slope > 1.15) continue; floor = forest > 0.55 && u > 0.14;
     if (bush) { put(x, z, y, (0.8 + R() * 0.9) * (forest > 0.7 ? 1.1 : 1), floor ? K.fern : R() < 0.16 && y < 60 ? K.bloom : SHRUB); continue; }
     const pine = amount('pines', x, z), larch = amount('larch', x, z); let kind: number;
@@ -58,7 +59,7 @@ export function growthAt(i: number, j: number): Float32Array {
   // the shade under the trees: ferns and taro
   if (o.length) for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++) {
     const x = x0 + (a + R()) * 8, z = z0 + (b + R()) * 8, w = R(), s = 0.75 + R() * 0.75; if (amount('forest', x, z) < 0.5 || w > 0.35 + vnoise(x * 0.06 + 3, z * 0.06) * 0.9) continue; if (x > HOLE.x0 - 3 && x < HOLE.x1 + 3 && z > HOLE.z0 && z < HOLE.z1 + 3) continue;
-    const y = heightAt(x, z); if (y < SEA_Y + 1.2 || amount('sand', x, z) > 0.4 || districtAt(x, z) || siteAt(x, z) || roadAt(x, z, 2.2) || claimed(x, z, 1)) continue; put(x, z, y - 0.05, s, K.fern);
+    const y = heightAt(x, z); if (y < SEA_Y + 1.2 || amount('sand', x, z) > 0.4 || streamGap(x, z) < 0.6 || settledAt(x, z) || roadAt(x, z, 2.2) || claimed(x, z, 1)) continue; put(x, z, y - 0.05, s, K.fern);
   }
   for (const g of EXTRA) g(i, j, (x, z, y, s, kind) => put(x, z, y, s, K[kind]));
   const f = new Float32Array(o); if (cells.size > 2600) cells.delete(cells.keys().next().value!); cells.set(k, f); return f;
