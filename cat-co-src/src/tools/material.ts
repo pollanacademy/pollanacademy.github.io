@@ -78,22 +78,40 @@ vec3 bumpN(vec3 N, vec3 P, float h){
     c *= .8 + .45 * n2; c += .012 * n1;
     gBump = pore * .00025 * smoothstep(.0018, .0005, px);
     dirtA = 1.1; sapA = .8;
-  } else if (kind == 4) { // knitted glove
-    vec2 k = vec2(vOP.x * 420., vOP.z * 300. + vOP.y * 300.);
-    float rib = sin(k.x) * .5 + .5, st = sin(k.y + rib * 3.14) * .5 + .5;
-    float f = smoothstep(.0035, .0009, px);
-    c *= mix(1., .62 + .5 * rib * (.6 + .4 * st), f) * (.82 + .3 * n1);
-    gBump = (rib * .00045 + st * .00025) * f;
-    dirtA = .5; sapA = .4;
-  } else if (kind == 5) { // checked flannel sleeve, uv in metres
-    vec2 u = vTuv; float w = .024;
-    vec2 s1 = smoothstep(.5, .56, abs(fract(u / w) - .5) * 2.), s2 = smoothstep(.90, .95, 1. - abs(fract(u / w + .25) - .5) * 2.);
-    vec3 a = c, b = c * vec3(.28, .33, .42), l = vec3(.55, .50, .40);
-    c = mix(a, b, s1.x * .55); c = mix(c, b, s1.y * .55); c = mix(c, l, (s2.x + s2.y) * .17);
-    float f = smoothstep(.0011, .0004, px);
-    float tw = sin((u.x + u.y) * 2600.) * .5 + .5;
-    c *= (.86 + .28 * n2) * mix(1., .8 + .35 * tw, f); gBump = tw * .00018 * f + n2 * .0006;
-    dirtA = .25; sapA = .12;
+  } else if (kind == 4) { // leather work glove, uv = across the knuckles, along the hand
+    float f = smoothstep(.0022, .0006, px), u = vTuv.x, v = vTuv.y;
+    float peb = tN(vOP * 560.), wr = smoothstep(.55, .85, tN(vOP * vec3(150., 170., 420.)));
+    float back = smoothstep(.048, .054, v) * smoothstep(.090, .084, v);
+    // three raised seams down the back, two rows of stitches at the cuff
+    float du = min(min(abs(u + .0212), abs(u)), abs(u - .0206));
+    float seam = smoothstep(.0021, .0007, du) * back;
+    float hem = smoothstep(.0011, .0004, min(abs(v - .1055), abs(v - .1335)));
+    float dash = step(.38, fract(v * 210.)), dashU = step(.38, fract(u * 160.));
+    float thread = (smoothstep(.0008, .0003, abs(du - .0002)) * back * dash + hem * dashU) * f;
+    // folds in the leather over each finger joint
+    float j1 = exp(-pow((v + .0185) / .0055, 2.)), j2 = exp(-pow((v + .069) / .005, 2.)), j0 = exp(-pow((v - .036) / .005, 2.));
+    float fold = (sin(v * 2300. + n2 * 5.) * .5 + .5) * max(max(j1, j2), j0 * .7);
+    c *= .70 + .46 * n1 + .16 * n2;
+    c = mix(c, c * 1.35 + vec3(.02, .013, .006), smoothstep(.52, .8, n2) * .45);     // rubbed pale
+    c *= 1. - .16 * wr * fine - .30 * fold * f - .38 * smoothstep(.0034, .0016, du) * back * (1. - seam);
+    c = mix(c, vec3(.46, .37, .23), clamp(thread, 0., 1.) * .75);
+    gRough = .66 + .18 * peb - .10 * n2;
+    gBump = (peb * .00010 - wr * .00022) * fine + seam * .0007 - fold * .0005 * f + thread * .0003;
+    dirtA = .55; sapA = .45;
+    float cf = smoothstep(.1020, .1030, v); // elastic knit cuff
+    float rib = sin(u * 1500.) * .5 + .5; c *= mix(1., .72 + .55 * rib, cf * f); gBump += rib * .0006 * cf * f; gRough = mix(gRough, .95, cf);
+  } else if (kind == 5) { // washed denim sleeve, uv in metres; the segment with the cuff has uv.y below 1
+    vec2 u = vTuv; float f = smoothstep(.0013, .0004, px), g = smoothstep(.0035, .001, px);
+    float tw = sin((u.x * 1.0 + u.y * .62) * 3600.) * .5 + .5, slub = tN(vec3(u.x * 900., u.y * 260., 3.));
+    c *= .80 + .26 * n1 + .22 * n2;
+    c = mix(c, c * 1.28 + vec3(.022, .026, .032), smoothstep(.45, .8, n2 * .75 + n1 * .25) * .28); // faded high spots
+    c *= mix(1., .78 + .36 * tw, f) * mix(1., .93 + .14 * slub, g);
+    float seam = abs(u.x - .118), st = 0., groove = smoothstep(.0014, .0004, seam);
+    st = smoothstep(.0008, .0003, abs(seam - .0042)) * step(.35, fract(u.y * 260.));
+    if (u.y < .9) { st = max(st, smoothstep(.0009, .0003, min(abs(u.y - .005), abs(u.y - .0335))) * step(.35, fract(u.x * 260.))); }
+    c *= 1. - .45 * groove * g; c = mix(c, vec3(.40, .27, .12), st * g * .8);
+    gBump = tw * .00012 * f + slub * .00012 * g + n2 * .0004 - groove * .0008 + st * .0003;
+    dirtA = .22; sapA = .10;
   } else if (kind == 6) { // canvas grass bag, uv 0..1 round and along: bound corners, stitching
     vec2 u = vTuv * vec2(1500., 520.); float f = smoothstep(.0028, .0008, px);
     float wv = (sin(u.x) * sin(u.y)) * .5 + .5;

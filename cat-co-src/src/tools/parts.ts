@@ -8,7 +8,7 @@ export const M = {
   black: surf(0x1d1e1f, 0.52, 0, K.plastic), grey: surf(0x4a4c4c, 0.6, 0, K.plastic), blackPaint: surf(0x1b1c1d, 0.42, 0, K.paint),
   rubber: surf(0x1f1f1e, 0.88, 0, K.rubber), foam: surf(0x232221, 0.95, 0, K.rubber), cable: surf(0x141414, 0.5, 0, K.plastic),
   red: surf(0xb3271c, 0.45, 0, K.plastic), cream: surf(0xe0d6bb, 0.5, 0, K.plastic),
-  skin: surf(0xffffff, 0.82, 0, K.knit), sleeve: surf(0x8d3a2c, 0.93, 0, K.cloth),
+  skin: surf(0xffffff, 0.82, 0, K.knit), sleeve: surf(0x3f4a57, 0.92, 0, K.cloth),
 };
 
 /** Pneumatic or moulded wheel with tread blocks, axle along X, centred on the origin. */

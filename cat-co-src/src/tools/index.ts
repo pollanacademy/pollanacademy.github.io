@@ -18,11 +18,11 @@ const BUILD: Record<ToolId, () => MachineParts> = { trimmer: buildTrimmer, mower
 /** Where each machine touches the ground, for following slopes: rear and front contact z. */
 const STANCE: Record<ToolId, [rear: number, front: number]> = { trimmer: [0, -TOOL_SHAPE.trimmer.reach], mower: [0.25 - TOOL_SHAPE.mower.reach, -0.23 - TOOL_SHAPE.mower.reach], pro: [0.8 - TOOL_SHAPE.pro.reach, -0.53 - TOOL_SHAPE.pro.reach] };
 /** Tessellation, glove cell and shadow cell per preset. */
-const LOD: Record<Quality['id'], [detail: number, glove: number, shadow: number]> = { low: [0.34, 0.0074, 0.09], medium: [0.6, 0.0056, 0.05], high: [0.7, 0.0047, 0.045], ultra: [0.85, 0.004, 0.04] };
+const LOD: Record<Quality['id'], [detail: number, glove: number, shadow: number]> = { low: [0.34, 0.0062, 0.09], medium: [0.6, 0.0046, 0.05], high: [0.7, 0.0038, 0.045], ultra: [0.85, 0.0033, 0.04] };
 const damp = (a: number, b: number, k: number, dt: number) => b + (a - b) * Math.exp(-k * dt);
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const ss = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const FORE = 0.275, UPPER = 0.3;
+const FORE = 0.275, UPPER = 0.32;
 
 interface Rig {
   id: ToolId; p: MachineParts;
@@ -75,7 +75,7 @@ export class Tools implements ToolsModule {
       im.receiveShadow = true; im.frustumCulled = false; // the player's own body casts no shadow, so neither do loose arms
       return im;
     };
-    const fore = seg(FORE, 0.0345, 0.049, 3, true), upper = seg(UPPER, 0.052, 0.064, 8, false);
+    const fore = seg(FORE, 0.0325, 0.043, 3, true), upper = seg(UPPER, 0.0438, 0.051, 8, false);
     for (let i = 0; i < IDS.length; i++) {
       setDetail(dt); const p = BUILD[IDS[i]](); setDetail(1);
       made.push(await this.makeRig(IDS[i], p, glove, q.shadowMap < 1536 ? 0 : sh, pause)); // small shadow maps redraw only now and then, a held tool would leave a stale shadow
@@ -103,7 +103,7 @@ export class Tools implements ToolsModule {
       const M4 = gripMatrix(gr, i ? 1 : -1), baked = glove.clone().applyMatrix4(M4);
       if (!i) { const ix = baked.index!; for (let k = 0; k < ix.count; k += 3) { const a = ix.getX(k + 1); ix.setX(k + 1, ix.getX(k + 2)); ix.setX(k + 2, a); } }
       hands.add(baked, M.skin); baked.dispose();
-      return new THREE.Vector3(0, 0.0125, 0.118).applyMatrix4(M4);
+      return new THREE.Vector3(0, 0.0125, 0.134).applyMatrix4(M4);
     }) as [THREE.Vector3, THREE.Vector3];
     const handGeo = hands.build();
     const seat = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...(p.engineRot ?? [0, 0, 0]), 'YXZ')).setPosition(...p.engineAt);
@@ -289,11 +289,11 @@ export class Tools implements ToolsModule {
   private arms(r: Rig, eye: number, slide: number, lower: number) {
     for (let i = 0; i < 2; i++) {
       const sd = i ? 1 : -1, W = this.v.copy(r.wrist[i]).applyQuaternion(r.group.quaternion).add(r.group.position);
-      const S = this.v2.set(sd * 0.215, eye - 0.27 - 0.1 * lower, 0.07 - slide * 0.85);
+      const S = this.v2.set(sd * 0.205, eye - 0.27 - 0.1 * lower, 0.03 - slide * 0.85);
       const d = this.v3.subVectors(W, S), D = d.length(); d.divideScalar(D);
       const k = Math.max(1, D / (UPPER + FORE) * 1.015), U = UPPER * k, F = FORE * k;
       const a = (U * U - F * F + D * D) / (2 * D), h = Math.sqrt(Math.max(0, U * U - a * a));
-      this.pole.set(sd * 0.75, -1, 0.35); this.pole.addScaledVector(d, -this.pole.dot(d)).normalize();
+      this.pole.set(sd * 1.1, -1, 0.3); this.pole.addScaledVector(d, -this.pole.dot(d)).normalize();
       const E = this.pole.multiplyScalar(h).addScaledVector(d, a).add(S);
       this.bone(this.fore!, i, W, E, FORE); this.bone(this.upper!, i, E, S, UPPER);
     }
