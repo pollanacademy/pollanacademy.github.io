@@ -18,7 +18,7 @@ interface Plan { people: number; cars: number; far: number; near: number; shade:
 const HIGH: Plan = { people: 26, cars: 5, far: 120, near: 13, shade: 34, fine: 0.65, plain: 0.25, ride: 0.45 };
 const PLAN: Record<QualityId, Plan> = { low: { people: 6, cars: 1, far: 55, near: 0, shade: 0, fine: 0.25, plain: 0.25, ride: 0.2 }, medium: { people: 14, cars: 3, far: 80, near: 0, shade: 18, fine: 0.5, plain: 0.5, ride: 0.3 }, high: HIGH, ultra: HIGH };
 /** What is on the road, in the order it is sent out: `medium` sees the first three. Everyday bikes; a supercar only as the last on `high`. */
-const TRAFFIC: VehicleId[] = ['vario160', 'vision110', 'vario160', 'vision110', 'huracan'];
+const TRAFFIC: VehicleId[] = ['wavealpha110', 'vision110', 'vario160', 'wavealpha110', 'huracan'];
 const BRAKE = { brake: 1 }, COAST = { brake: 0 };
 /** The bench as somebody of this height, drawn that much larger or smaller, meets it. */
 const benchFor = (tall: number): Seat => { const f = ([x, y, z]: [number, number, number]): [number, number, number] => [x, y / tall, z / tall]; return { ...BENCH, hip: f(BENCH.hip), door: f(BENCH.door), hands: [f(BENCH.hands[0]), f(BENCH.hands[1])], feet: [f(BENCH.feet[0]), f(BENCH.feet[1])] }; };
