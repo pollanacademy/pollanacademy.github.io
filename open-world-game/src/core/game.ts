@@ -9,16 +9,17 @@ import { AREAS, AREA_BY_ID, STATIONS, YARD, areaAt, inRect, pathDist, type AreaI
 import { Fares, STOPS } from './fares.ts';
 import { jobLevel, JOBS, playerLevel, type Job } from './levels.ts';
 import { Book, claim as claimGift, stamp as spendStamps } from './book.ts';
+import { goBy as goByTitle } from './feats.ts';
 import { FISH_SPOT, Jobs, STARS, STARS_BONUS, STAR_PAY, door } from './jobs.ts';
 import { Player } from './player.ts';
 import { View } from './view.ts';
-import { buyVehicle, ownedOf, repaint, sizeOf, store as putAway, takeOut } from '../vehicles/garage.ts';
+import { buyVehicle, FIRST, groupOf, ownedOf, repaint, sizeOf, store as putAway, takeOut } from '../vehicles/garage.ts';
 import type { Homes, Host } from '../home/index.ts';
 import { Ride, detailFor } from '../vehicles/ride.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import type { Emote, Look, Motion } from '../people/types.ts';
-import { QUALITY, guessQuality } from './quality.ts';
-import { Bench } from './bench.ts';
+import { QUALITY, guessQuality, safeQuality } from './quality.ts';
+import { Bench, PLACES } from './bench.ts';
 import { Passenger, type Under } from '../life/passenger.ts';
 import { BUILD } from '../vehicles/catalog.ts';
 import { BENCH } from '../people/human.ts';
@@ -26,7 +27,7 @@ import { body as setBody, buy as buyItem, wear as wearItem, type Slot } from '..
 import type { AudioModule, Ctx, EnvironmentModule, FxModule, DriveHud, GameApi, GameModule, GameState, InputModule, LoadStep, Prompt, Quality, QualityId, TrafficSound, TownCard, TownScene, Settings, ToolState, ToolsModule, UiModule, VehicleShow, WorldModule } from './types.ts';
 
 // The town keeps its own save. The first time, it picks up what was earned while the two games were one, and leaves that save alone.
-const SAVE = 'bennang-save-v1', PREFS = 'bennang-settings-v1', OLD_SAVE = 'catco-save-v1', OLD_PREFS = 'catco-settings-v1';
+const SAVE = 'bennang-save-v1', PREFS = 'bennang-settings-v1', OLD_SAVE = 'catco-save-v1', OLD_PREFS = 'catco-settings-v1', OPEN = 'pollan-world-open';
 const store = {
   get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* private mode or full: play on without saving */ } },
@@ -48,7 +49,7 @@ const NOBODY: TrafficSound[] = [];
 const HELD = { gas: 0, steer: 0, hand: true };
 const SEATED: NonNullable<Motion['seat']> = { kind: 'bench', seat: BENCH, t: 0, steer: 0, axisAt: [0, 0, 0], axis: [0, 1, 0], speed: 0 };
 /** What the game needs of src/life. `on` is the vehicle under the player, from getting on until they are off again. */
-export interface Townsfolk { /** somebody sits there or is on the way */ seatTaken?(p: { x: number; z: number }): boolean; /** the player makes a gesture */ greet?(emote: Emote): number[] | void; /** soft shadow under the player's feet, 0 to 1 */ ground?(x: number, y: number, z: number, strength: number, yaw?: number, speed?: number): void; readonly solids: Collider[]; /** Vehicles out on the road. */ readonly traffic: readonly { i: number; id: VehicleId; x: number; z: number; v: number; braking: boolean }[]; onHorn: (x: number, z: number) => void; init(progress?: (p: number) => void): Promise<void>; update(dt: number, player: { x: number; z: number; y: number; vx: number; vz: number }, on?: { x: number; z: number; yaw: number; v: number; r: number } | null, seat?: { x: number; z: number } | null): void; setQuality(q: Quality): void }
+export interface Townsfolk { /** somebody sits there or is on the way */ seatTaken?(p: { x: number; z: number }): boolean; /** a cat or dog within reach that can be petted, and to begin it */ petNear?(x: number, z: number): { kind: 'cat' | 'dog'; x: number; z: number } | null; pet?(x: number, z: number): { kind: 'cat' | 'dog'; x: number; z: number; /** a dog on its feet */ tall?: boolean } | null; /** the player makes a gesture */ greet?(emote: Emote): number[] | void; /** soft shadow under the player's feet, 0 to 1 */ ground?(x: number, y: number, z: number, strength: number, yaw?: number, speed?: number): void; readonly solids: Collider[]; /** Vehicles out on the road. */ readonly traffic: readonly { i: number; id: VehicleId; x: number; z: number; v: number; braking: boolean }[]; onHorn: (x: number, z: number) => void; init(progress?: (p: number) => void): Promise<void>; update(dt: number, player: { x: number; z: number; y: number; vx: number; vz: number }, on?: { x: number; z: number; yaw: number; v: number; r: number } | null, seat?: { x: number; z: number } | null): void; setQuality(q: Quality): void }
 /** What the game needs of src/people/human.ts. */
 export interface Body { readonly root: THREE.Object3D; readonly parcelAt: THREE.Object3D; readonly rodAt: THREE.Object3D; /** the gesture going on */ readonly emote: Emote | null; setLook(l: Look): void; update(dt: number, m: Motion): void; dispose(): void }
 
@@ -67,6 +68,8 @@ function loadSettings(): Settings {
   } catch { /* defaults */ }
   if (s.view !== 'first') s.view = 'third';
   if (s.quality !== 'auto' && !QUALITY[s.quality]) s.quality = 'auto';
+  const safe = safeQuality(s.quality, matchMedia('(pointer: coarse)').matches, store.get(OPEN) === '1');
+  if (safe !== s.quality) { s.quality = safe; store.set(PREFS, JSON.stringify(s)); }
   // language is shared with the rest of the Pollan site
   const q = new URLSearchParams(location.search).get('lang');
   s.lang = (q === 'en' || q === 'vi' ? q : store.get('pollan-lang')) === 'en' ? 'en' : 'vi';
@@ -95,23 +98,32 @@ export class Game implements GameApi {
   private prompt: Prompt = null;
   private saveIn = 10; private fullTold = false; private idle = 0; private progIn = 0;
   private calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private auto: QualityId;
+  private auto: QualityId; private strong = false;
   private perf = { t: 0, n: 0, bad: 0, wait: 4 };
   private last = 0; private titleT = 0; private readied: Ride['id'] = null;
 
+  /** A good phone has pixels to spare on every level: what holds it up is the number of things drawn. */
+  private level(id: QualityId) { return this.strong ? { ...QUALITY[id], pixelRatio: id === 'low' ? 2 : 1.75 } : QUALITY[id]; }
+  /** Set while the page is in front, gone when it is left in the ordinary way: still there at the next start, it was cut off. */
+  private watchOpen() { const mark = () => (document.hidden ? store.del(OPEN) : store.set(OPEN, '1')); mark(); document.addEventListener('visibilitychange', mark); addEventListener('pageshow', mark); addEventListener('pagehide', () => store.del(OPEN)); }
+
   constructor(canvas: HTMLCanvasElement) {
+    this.watchOpen();
     // 'low' draws straight to the screen, where phones smooth edges almost for free. The rest do it in post.
     const low = (this.settings.quality === 'auto' ? guessQuality(probe()) : this.settings.quality) === 'low';
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: low, powerPreference: 'high-performance', stencil: false });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: low || this.isTouch, powerPreference: 'high-performance', stencil: false });
+    // Safari rewrites the index list of every draw that has flat values, unless told that they come from the first corner. All ours are alike on every corner.
+    const pv = renderer.getContext().getExtension('WEBGL_provoking_vertex') as { FIRST_VERTEX_CONVENTION_WEBGL: number; provokingVertexWEBGL(mode: number): void } | null;
+    pv?.provokingVertexWEBGL(pv.FIRST_VERTEX_CONVENTION_WEBGL);
     renderer.shadowMap.enabled = true;
-    this.auto = guessQuality(renderer.getContext());
+    this.auto = guessQuality(renderer.getContext()); this.strong = this.isTouch && this.auto !== 'low';
     const camera = new THREE.PerspectiveCamera(this.settings.fov, innerWidth / innerHeight, 0.05, 900);
     const scene = new THREE.Scene();
     scene.add(camera);
     const V = (v: THREE.Vector3) => ({ value: v });
     this.ctx = {
       renderer, scene, camera, mask: new CutMask(),
-      quality: QUALITY[this.settings.quality === 'auto' ? this.auto : this.settings.quality],
+      quality: this.level(this.settings.quality === 'auto' ? this.auto : this.settings.quality),
       uniforms: { uTime: { value: 0 }, uWind: { value: new THREE.Vector2(0.4, 0.2) }, uSunDir: V(new THREE.Vector3(0, 1, 0)), uSunColor: { value: new THREE.Color(3, 2.8, 2.4) }, uPlayer: V(new THREE.Vector3()), uBlade: V(new THREE.Vector3()) },
     };
     this.saved = eco.parseSave(store.get(SAVE) ?? store.get(OLD_SAVE));
@@ -122,7 +134,7 @@ export class Game implements GameApi {
   async start(parts: Parts, ui: UiModule, extra: Collider[]) {
     this.parts = parts; this.ui = ui;
     this.col = new Collision(extra);
-    this.player = new Player(this.col); this.jobs = new Jobs(this.state.town); this.fares = new Fares(this.state.town); this.levels(); this.book = new Book(() => this.state); this.book.onDone = (m, week) => { parts.audio.play('clear', 0.4); ui.missionDone(m, week); }; this.book.open();
+    this.player = new Player(this.col); this.jobs = new Jobs(this.state.town); this.fares = new Fares(this.state.town); this.levels(); this.book = new Book(() => this.state); this.book.onDone = (m, week) => { parts.audio.play('clear', 0.4); ui.missionDone(m, week); }; this.book.onFeat = q => { parts.audio.play('clear', 0.5); ui.featDone(q); }; this.book.open();
     this.view = new View(this.col); this.ride = new Ride(this.ctx, this.col);
     this.ride.onEvent = e => {
       const a = parts.audio, car = this.ride.drive?.spec.kind === 'car';
@@ -148,7 +160,7 @@ export class Game implements GameApi {
     }
     await this.ride.init([...new Set<VehicleId>(['vario160', 'huracan', ...(this.state.garage.out ? [this.state.garage.out.id] : [])])]); this.ride.show(SHOWROOM.display, ['vario160', 'huracan']);
     this.embody();
-    this.home = parts.home?.({ ctx: this.ctx, col: this.col, player: this.player, env: parts.env, body: () => this.body?.root ?? null, state: () => this.state, play: s => parts.audio.play(s), short: () => ui.denied('money'), save: () => this.save(), screen: s => { if (s === 'closet') this.openCloset(); else this.open(s); }, cut: () => { this.view.cut(); this.view.ceil = this.home?.inside ? this.home.inside.h - 0.32 : Infinity; } });
+    this.home = parts.home?.({ ctx: this.ctx, col: this.col, player: this.player, env: parts.env, body: () => this.body?.root ?? null, state: () => this.state, play: s => parts.audio.play(s), short: () => ui.denied('money'), save: () => this.save(), screen: s => { if (s === 'closet') this.openCloset(); else this.open(s); }, cut: () => { this.view.cut(); this.view.ceil = this.home?.inside ? this.home.inside.h - 0.32 : Infinity; }, seats: l => { this.bench.places = l ?? PLACES; }, ride: this.ride });
     if (parts.life) { this.life = parts.life(this.ctx, this.col); this.passenger = new Passenger(this.ctx); this.life.onHorn = (x, z) => { const c = this.ctx.camera.position, m = this.life!.traffic.find(t => t.x === x && t.z === z); parts.audio.honk(m?.id ?? 'vario160', ...this.toView(x - c.x, z - c.z)); }; await this.life.init(p => ui.setLoading(done + (1 - done) * 0.97 * p, 'light')); this.col.loose.push(...this.life.solids); }
     this.restore();
     if (GARDEN) parts.tools.setTool(this.state.tool, STATS.width[this.state.levels.width], true);
@@ -197,6 +209,7 @@ export class Game implements GameApi {
     if (!GARDEN) this.player.pitch = -0.08;
     this.ride.sync(s.garage);
     if (d) {
+      this.jobs.resume(d.carry);
       if (!m.deserialize(d.mask)) for (const a of AREAS) s.cleared[a.id] = false;
       if (isFinite(d.pos[0]) && isFinite(d.pos[1]) && allowedSpot(d.pos[0], d.pos[1])) { const p = { x: d.pos[0], z: d.pos[1] }; this.col.resolve(p, 0.32); this.player.place(p.x, p.z, d.pos[2]); }
     }
@@ -213,7 +226,7 @@ export class Game implements GameApi {
     if (!this.player || !this.started) return;
     this.keepSpot();
     const at = this.home?.street, p = at ?? this.player.pos;
-    const d: eco.SaveData = { v: 1, s: this.state, mask: this.ctx.mask.serialize(), pos: [p.x, p.z, at?.yaw ?? this.player.yaw] };
+    const d: eco.SaveData = { v: 1, s: this.state, mask: this.ctx.mask.serialize(), pos: [p.x, p.z, at?.yaw ?? this.player.yaw] }, c = this.jobs.carry; if (c) d.carry = { to: c.to, left: c.left };
     store.set(SAVE, JSON.stringify(d));
     this.hasSave = true; this.saveIn = 15;
   }
@@ -236,7 +249,7 @@ export class Game implements GameApi {
   leaveVehicle() { this.ride.exit(); }
   openCloset() { if (this.ride.busy || this.bench.at || !this.body || this.jobs.phase !== 'off') { if (this.ui.screen === 'pause') this.resume(); this.parts.audio.play('denied'); return; } this.open('closet'); }
   showLook(look: Look | null, turn: number) {
-    if (!look) { if (this.mirror) { this.mirror = null; this.body?.setLook(this.state.wardrobe.look); this.ctx.camera.clearViewOffset(); this.resize(); this.view.cut(); } return; }
+    if (!look) { if (this.mirror) { this.mirror = null; this.dress(); this.ctx.camera.clearViewOffset(); this.resize(); this.view.cut(); } return; }
     const m = (this.mirror ??= { turn: 0, yaw: this.openSide(), key: '' }), key = JSON.stringify(look); m.turn = turn; if (key !== m.key) { m.key = key; this.body?.setLook(look); }
   }
   buyItem(slot: Slot, id: string): boolean {
@@ -248,8 +261,9 @@ export class Game implements GameApi {
   emote(id: Emote) { if (this.ui.screen !== 'play' || this.ride.busy || this.jobs.phase !== 'off' || this.jobs.carry || this.player.air !== null) return; this.motion.emote = id; this.book.greet(this.life?.greet?.(id) || []); }
   openBook() { if (this.jobs.phase !== 'off') { this.parts.audio.play('denied'); return; } this.book.open(); this.open('book'); }
   claim(key: string) { const g = claimGift(this.state, key); if (g) { this.parts.audio.play('sell', 0.5); this.save(); } return g; }
+  goBy(id: string | null) { const ok = goByTitle(this.state, id); if (ok) this.save(); return ok; }
   stamp(key: string): boolean {
-    const ok = spendStamps(this.state, key) === 'ok'; this.parts.audio.play(ok ? 'buy' : 'denied'); if (ok) { if (key.startsWith('paint')) this.ride.sync(this.state.garage); else this.body?.setLook(this.state.wardrobe.look); this.save(); } return ok;
+    const ok = spendStamps(this.state, key) === 'ok'; this.parts.audio.play(ok ? 'buy' : 'denied'); if (ok) { if (key.startsWith('paint')) this.ride.sync(this.state.garage); else this.dress(); this.save(); } return ok;
   }
   /** The side on which there is most room for somebody looking at the player: where the camera is, or else the next free one. */
   private under(): Under | null { const r = this.ride, d = r.drive; return r.busy && d && r.model && d.spec.kind === 'bike' ? { tilt: r.model.tilt, build: BUILD[r.id!]!, x: d.x, z: d.z, yaw: d.yaw, v: d.v } : null; }
@@ -270,6 +284,7 @@ export class Game implements GameApi {
     return true;
   }
   setSetting<K extends keyof Settings>(key: K, value: Settings[K]) {
+    if (key === 'quality') value = safeQuality(value as Settings['quality'], this.isTouch, false) as Settings[K];
     this.settings[key] = value;
     store.set(PREFS, JSON.stringify(this.settings));
     if (key === 'lang') store.set('pollan-lang', String(value));
@@ -295,16 +310,19 @@ export class Game implements GameApi {
     for (const m of list) { const dx = m.x - c.x, dz = m.z - c.z, d2 = dx * dx + dz * dz; if (d2 > 3600) continue; const e = (this.pool[n] ??= { id: m.id, key: 0, dx: 0, dz: 0, v: 0, load: 0 }); n++; const [a, b] = this.toView(dx, dz); e.id = m.id; e.key = m.i; e.dx = a; e.dz = b; e.v = Math.abs(m.v); e.load = m.braking ? 0 : Math.min(1, 0.25 + Math.abs(m.v) / 14); near.push(e); }
     near.sort((a, b) => a.dx * a.dx + a.dz * a.dz - b.dx * b.dx - b.dz * b.dz); this.parts.audio.traffic(near);
   }
-  private body?: Body; private bodyDetail = 0;
+  private body?: Body; private bodyDetail = 0; private barefoot = false;
+  /** Shoes come off at the door. */
+  private get worn() { const l = this.state.wardrobe.look; return (this.barefoot = !!this.home?.inside) ? { ...l, shoes: 'bare' as const } : l; }
+  private dress() { this.body?.setLook(this.worn); }
   /** The player's body, made again when the graphics setting asks for another level of detail. */
   private embody() {
     const d = detailFor(this.ctx.quality); if (!this.parts.human || d === this.bodyDetail) return;
-    const old = this.body; this.body = this.parts.human(d, this.state.wardrobe.look); this.bodyDetail = d;
+    const old = this.body; this.body = this.parts.human(d, this.worn); this.bodyDetail = d;
     if (old) { old.root.parent?.add(this.body.root); this.body.root.position.copy(old.root.position); this.body.root.rotation.copy(old.root.rotation); this.body.root.visible = old.root.visible; old.dispose(); } else this.ctx.scene.add(this.body.root);
   }
   private setQuality(id: QualityId) {
     if (this.ctx.quality.id === id) return;
-    const q = (this.ctx.quality = QUALITY[id]);
+    const q = (this.ctx.quality = this.level(id));
     for (const m of [this.parts.world, this.parts.env, ...(GARDEN ? [this.parts.grass, this.parts.tools] : []), this.parts.fx]) m.setQuality?.(q);
     if (this.started) this.embody(); this.life?.setQuality(q);
     this.perf = { t: 0, n: 0, bad: 0, wait: 3 };
@@ -359,7 +377,7 @@ export class Game implements GameApi {
   private known: Partial<Record<Job, number>> = {};
   /** Somebody on the back of the motorbike. */
   private taxiStep(dt: number) {
-    const f = this.fares, { ride } = this, d = ride.drive, on = ride.riding && d?.spec.kind === 'bike' && !this.jobs.carry && this.handsFree, e = f.tick(dt, on ? { x: d!.x, z: d!.z, v: d!.v, hit: d!.hit } : null), { audio, fx } = this.parts;
+    const f = this.fares, { ride } = this, d = ride.drive, on = ride.riding && groupOf(ride.id!) === 'bike' && !this.jobs.carry && this.handsFree, e = f.tick(dt, on ? { x: d!.x, z: d!.z, v: d!.v, hit: d!.hit } : null), { audio, fx } = this.parts;
     if (e === 'calls') { audio.play('open', 0.5); this.ui.taxi('calls'); } else if (e === 'lost') { audio.play('denied'); this.ui.taxi('lost'); }
     else if (e === 'off') { const p = f.paid!, at = STOPS[p.to]; eco.earn(this.state, p.pay); audio.play('sell', 0.5); fx.burst('upgrade', at.x, floorAt(at.x, at.z) + 1.6, at.z); this.ui.taxi({ ...p, by: at.by }); this.book.fare(p); this.levels(); this.save(); }
   }
@@ -374,7 +392,7 @@ export class Game implements GameApi {
   }
   private townUse(p: NonNullable<Prompt>): boolean {
     const j = this.jobs, q = this.player.pos, { audio, fx } = this.parts;
-    if (p.kind === 'parcel') { j.take(); audio.play('open'); }
+    if (p.kind === 'parcel') { j.take(); audio.play('open'); this.save(); }
     else if (p.kind === 'door') { const to = j.carry!.to, r = j.hand()!; eco.earn(this.state, r.pay); audio.play('sell', 0.45); const d = door(to); fx.burst('upgrade', d.x, q.y + 1.2, d.z); this.ui.delivered(to, r.pay, r.tip); this.book.parcel(r); this.levels(); this.save(); }
     else if (p.kind === 'fish') {
       if (j.phase === 'off') { if (j.throwLine(q.x, q.z, this.player.yaw)) audio.play('splash', 0.6); return true; }
@@ -393,8 +411,9 @@ export class Game implements GameApi {
     if (this.ride.busy) return this.ride.exit();
     if (this.bench.at) return this.bench.leave();
     if (!p) return;
-    if (p.kind === 'sit') { const q = this.player, at = this.bench.near(q.pos.x, q.pos.z, s => !!this.life?.seatTaken?.(s)); if (at) this.bench.sit(at, q.pos.x, q.pos.z, q.body); return; }
-    if (p.kind === 'ride') { if (this.jobs.phase === 'off') this.ride.enter(this.player.pos.x, this.player.pos.z); return; }
+    if (p.kind === 'sit') { const q = this.player, at = this.bench.near(q.pos.x, q.pos.z, s => !!this.life?.seatTaken?.(s), q.yaw); if (at) this.bench.sit(at, q.pos.x, q.pos.z, q.body); return; }
+    if (p.kind === 'pet') { const q = this.player, a = this.ui.screen === 'play' && q.air === null ? this.life?.pet?.(q.pos.x, q.pos.z) : null; if (a) { q.body = Math.atan2(q.pos.x - a.x, q.pos.z - a.z); this.motion.emote = 'pet'; this.motion.tall = a.tall; } return; }
+    if (p.kind === 'ride') { if (this.jobs.phase !== 'off') return; if (this.home?.use(p)) this.parts.audio.prepareVehicle(this.ride.id!); else this.ride.enter(this.player.pos.x, this.player.pos.z); return; }
     if (p.kind === 'dealer' || p.kind === 'garage') return this.open(p.kind);
     if (this.home?.use(p) || this.townUse(p)) return;
     if (p.kind === 'shop') return this.open('shop');
@@ -421,16 +440,18 @@ export class Game implements GameApi {
     const near = (a: { x: number; z: number }, r: number) => Math.hypot(x - a.x, z - a.z) < r;
     if (this.ride?.busy) return null;
     if (this.bench.at) return this.bench.seated ? { kind: 'rise' } : null;
-    const h = this.home?.prompt(x, z); if (h || this.home?.inside) return h ?? null;
+    const h = this.home?.prompt(x, z); if (this.home?.inside && (!h || h.kind === 'decorate') && this.bench.near(x, z, undefined, this.player.yaw)) return { kind: 'sit', home: true }; if (h || this.home?.inside) return h ?? null;
     if (this.handsFree) {
       const j = this.jobs, ride: Prompt = this.ride.near(x, z) ? { kind: 'ride', id: this.ride.id! } : null;
       if (ride && this.readied !== this.ride.id) { this.readied = this.ride.id; this.parts.audio.prepareVehicle(this.ride.id!); } // its engine is worked out before it is started
       if (j.carry) return j.atDoor(x, z) ? { kind: 'door', to: j.carry.to, pay: j.carry.pay, tip: j.tipNow } : ride;
+      if (j.phase === 'off' && j.nearPost(x, z)) return { kind: 'parcel' }; // also with the bike left right beside the desk
       if (ride && j.phase === 'off') return ride;
       if (near(SHOWROOM.dealer, SHOWROOM.dealer.r)) return { kind: 'dealer' };
       if (near(SHOWROOM.garage, SHOWROOM.garage.r)) return { kind: 'garage' };
       if (j.phase !== 'off' || j.cast(x, z, this.player.yaw)) return { kind: 'fish', phase: j.phase };
-      return j.nearPost(x, z) ? { kind: 'parcel' } : this.bench.near(x, z, s => !!this.life?.seatTaken?.(s)) ? { kind: 'sit' } : null;
+      if (j.nearPost(x, z)) return { kind: 'parcel' }; if (this.bench.near(x, z, s => !!this.life?.seatTaken?.(s))) return { kind: 'sit' };
+      const a = this.fares.phase === 'none' || this.fares.phase === 'calls' ? this.life?.petNear?.(x, z) : null; return a ? { kind: 'pet', who: a.kind } : null;
     }
     if (near(STATIONS.sell.at, STATIONS.sell.radius)) return { kind: 'sell' };
     if (near(STATIONS.shop.at, STATIONS.shop.radius)) return { kind: 'shop' };
@@ -535,17 +556,17 @@ export class Game implements GameApi {
     const { player: p, ride, view, motion: m, ctx, settings } = this, cam = ctx.camera, d = ride.drive, sat = ride.busy ? null : this.bench.at, base = innerWidth < innerHeight ? Math.min(88, settings.fov * 1.18) : settings.fov, first = settings.view === 'first' && !m.emote && !sat, body = this.body;
     if (this.home?.decor) { this.home.decor.view(this.ui.pictureArea(), dt || 1 / 60); if (body) body.root.visible = false; return; }
     if (this.shown) { this.showCamera(this.shown); if (body) body.root.visible = false; this.life?.ground?.(0, 0, 0, 0); return; }
-    if (this.mirror && body) return this.mirrorCamera(dt, body);
-    const seat = ride.seat(), j = this.jobs, fishing = j.phase !== 'off'; m.seat = seat; m.speed = seat ? 0 : p.along; m.side = seat ? 0 : p.across; m.air = p.air; m.helmet = seat?.kind === 'bike' && seat.t > 0.35;
+    if (this.mirror && body) { this.mirrorCamera(dt, body); this.home?.clear(cam.position); return; } this.home?.clear(null);
+    const seat = ride.seat(), j = this.jobs, fishing = j.phase !== 'off'; m.seat = seat; m.speed = seat ? 0 : p.along; m.side = seat ? 0 : p.across; m.air = p.air; m.helmet = seat?.kind === 'bike' && seat.t > 0.35 && groupOf(ride.id!) !== 'bicycle';
     m.hold = seat ? null : j.carry ? 'parcel' : this.place() === 'pier' && p.pos.z < -172 ? 'rod' : null;
     if (!ride.busy) p.turnBody(dt, first || fishing);
     if (seat && d) {
       const aim = { yaw: p.yaw, pitch: p.pitch }, y = d.y; view.chase(cam, { x: d.x, y, z: d.z, yaw: d.yaw, speed: d.v, turned: ride.turned, car: seat.kind === 'car' }, aim, this.looked, base, calm, dt); p.yaw = aim.yaw; p.pitch = aim.pitch;
       if (first) { ride.eyes(cam.position); cam.rotation.set(p.pitch + d.pitch + 0.08, p.yaw, seat.kind === 'bike' ? d.roll * 0.5 : d.roll, 'YXZ'); view.eyes(cam, base, dt); }
     } else if (first) { view.eyes(cam, base, dt); p.applyTo(cam, calm); }
-    else view.walk(cam, sat ? { x: p.pos.x, y: p.pos.y - 0.32 * this.bench.t, z: p.pos.z } : p.pos, p.yaw, p.pitch, Math.min(1, Math.max(0, p.speed - 3) / 4), base, dt);
+    else view.walk(cam, sat ? { x: p.pos.x, y: p.pos.y - 0.32 * this.bench.t, z: p.pos.z } : p.pos, p.yaw, p.pitch, Math.min(1, Math.max(0, p.speed - 2.4) / 2.8), base, dt);
     if (!body) return;
-    if (sat && this.bench.t > 0) { SEATED.t = this.bench.t; m.seat = SEATED; }
+    if (sat && this.bench.t > 0) { SEATED.t = this.bench.t; SEATED.seat = sat.own?.seat ?? BENCH; m.seat = SEATED; }
     body.root.visible = !first && view.dist > (seat ? 1.4 : 0.75);
     if (seat) { if (body.root.parent !== ride.model!.tilt) { ride.model!.tilt.add(body.root); body.root.position.set(0, 0, 0); body.root.rotation.set(0, 0, 0); } }
     else { if (body.root.parent !== ctx.scene) { ctx.scene.add(body.root); p.body = d?.yaw ?? p.body; } body.root.position.copy(p.pos); if (m.seat && sat) body.root.position.set(sat.x, floorAt(sat.x, sat.z), sat.z); body.root.rotation.set(0, p.body, 0); }
@@ -558,11 +579,11 @@ export class Game implements GameApi {
     const dt = Math.min(0.05, Math.max(0, raw)), { parts, ctx, ui } = this;
     ctx.uniforms.uTime.value += dt;
     const playing = ui.screen === 'play';
-    this.home?.update(dt);
+    this.home?.update(dt); if (this.barefoot !== !!this.home?.inside && !this.mirror) this.dress();
     if (playing) { if (!this.home?.fading) this.step(dt); this.watchSpeed(raw); }
     else { this.tool.running = this.tool.blocked = false; this.tool.load = this.tool.speed = this.tool.forward = this.tool.lookDX = this.tool.lookDY = 0; this.bar.on = false; ctx.uniforms.uBlade.value.z = 0; }
     const title = ui.screen === 'title' || (ui.screen === 'settings' && !this.started);
-    if (playing) this.started = true;
+    if (playing && !this.started) { this.started = true; const d = this.saved; if (d && this.place() && !this.jobs.carry && !this.ride.busy) this.home?.wake?.(); if (!d || d.gift) this.ui.firstRide(!d ? 'square' : this.state.garage.out?.id === FIRST.id ? 'yard' : 'garage'); }
     if (this.body && title) this.body.root.visible = false;
     if (title) this.titleCamera(dt); else this.camera(playing || this.mirror ? dt : 0, this.calm);
     ctx.camera.updateMatrixWorld(true);
@@ -595,7 +616,8 @@ export class Game implements GameApi {
     if (i > 0) { this.auto = order[i - 1]; this.setQuality(this.auto); return; }
     // already on the lowest setting: draw fewer pixels instead
     const q = this.ctx.quality;
-    if (q.pixelRatio > 0.65) { this.ctx.quality = { ...q, pixelRatio: q.pixelRatio * 0.8 }; this.parts.env.setQuality?.(this.ctx.quality); this.perf.wait = 2; }
+    if (q.pixelRatio * 0.8 > (this.strong ? 1.5 : 0.52)) { // a good phone is not held up by the number of pixels: a blurred picture would win nothing
+      this.ctx.quality = { ...q, pixelRatio: q.pixelRatio * 0.8 }; this.parts.env.setQuality?.(this.ctx.quality); this.perf.wait = 2; }
   }
 
   private resize = () => {

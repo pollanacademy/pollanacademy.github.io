@@ -7,7 +7,7 @@ import { add, badge, bolt, type Box, chain, cross, curve, DARK, draw, label, lay
 import type { Built, Seat } from './types.ts';
 
 const RF = 0.288, RR = 0.3, FZ = -0.645, RZ = 0.645, RAKE = (25.83 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, 0.9, -0.296];
-const seat: Seat = { hip: [0, 0.862, 0.24], hands: [[0.255, 1.035, -0.205], [-0.255, 1.035, -0.205]], feet: [[0.175, 0.292, 0.12], [-0.175, 0.292, 0.12]], lean: 0.2, door: [-0.6, 0, 0.1] };
+const seat: Seat = { hip: [0, 0.862, 0.24], hands: [[0.255, 1.035, -0.205], [-0.255, 1.035, -0.205]], feet: [[0.175, 0.25, 0.12], [-0.175, 0.25, 0.12]], lean: 0.2, door: [-0.6, 0, 0.1] };
 export const EXCITER = { wheels: [[0, RF, FZ], [0, RR, RZ]] as V3[], radius: [RF, RR] as [number, number], seat, ratio: 1 };
 
 /** Every point is given as [distance back from the middle, height, half width], in metres. */

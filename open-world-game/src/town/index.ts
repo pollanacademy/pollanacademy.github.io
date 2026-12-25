@@ -18,6 +18,8 @@ import { pits } from './pits.ts';
 import { fronts } from './fronts.ts';
 import { showroom } from './showroom.ts';
 import { borders, ground, shore, trade } from './wear.ts';
+import { flags, powerLines } from './power.ts';
+import { distant } from './distant.ts';
 import { shade, share, slice, upTo, type Slice } from './bands.ts';
 import { PASSES, type Pass } from '../env/sun.ts';
 
@@ -49,7 +51,7 @@ export class Town {
     this.tier = tier; const detail = [0.45, 0.8, 1][tier], dens = [0.16, 0.55, 1][tier], g = sampled(), ctx = this.ctx;
     const K = (seed: number, d = detail) => new Kit(g, d, seed), sg = new Signs(tier ? 4096 : 2048), base = K(301), gl = K(302);
     const Z = Object.fromEntries(ZONES.map((z, i) => [z, { k: K(310 + i), f: K(320 + i), pl: new Plants(g, dens, 330 + i) }])) as Record<Zone, { k: Kit; f: Kit; pl: Plants }>;
-    const houses: { b: (typeof BUILDINGS)[number]; near: Kit; far: Kit; pl: Plants }[] = [];
+    const houses: { b: (typeof BUILDINGS)[number]; near: Kit; far: Kit; box: Kit; pl: Plants }[] = [];
     const jobs: (() => void)[] = [
       () => { roads(base); paving(base); pits(base); }, () => { plaza(Z.plaza.k, Z.plaza.f, Z.plaza.pl, sg); beds(Z.plaza.k, Z.plaza.pl, 'plaza'); },
       () => { market(Z.east.k, Z.east.f, Z.east.pl); beds(Z.east.k, Z.east.pl, 'east'); walls(Z.east.k, Z.east.pl, 'east'); }, () => { beds(Z.west.k, Z.west.pl, 'west'); walls(Z.west.k, Z.west.pl, 'west'); },
@@ -58,7 +60,7 @@ export class Town {
       ...BUILDINGS.map((b, i) => () => {
         const near = K(400 + i), far = K(400 + i), pl = new Plants(g, dens, 440 + i); near.lean = far.lean = far.far = true;
         for (const k of [near, far]) { const o: Out = k === near ? { k, f: Z[b.zone].f, gl, pl, sg } : { k, f: K(1), gl: K(1), pl: new Plants(g, 0.01, 1), sg: new Signs(4096) }; house(o, b); if (b.zone === 'green') garden(k, o.pl, b); }
-        houses.push({ b, near, far, pl });
+        const box = K(400 + i, 0.45); box.lean = true; distant(box, b); houses.push({ b, near, far, box, pl });
       }),
       ...ZONES.map(z => () => { for (const i of ITEMS) if (i.zone === z) item(Z[z].k, Z[z].f, Z[z].pl, sg, i, i.z < -143.6 ? heightAt(i.x, i.z) - 0.04 : z === 'green' && !(i.kind === 'lamp') ? heightAt(i.x, i.z) : KERB); }),
       () => this.dress(Z),
@@ -75,10 +77,10 @@ export class Town {
       await pause();
     }
     if (this.floor) { for (const s of slice(this.floor.build(), this.floor.marks, 20, 0.7)) this.add(s, this.plant, 'litter', 0, 55, 0, true); this.floor = undefined; }
-    const swap = [15, 20, 30][tier];
+    const swap = [15, 20, 30][tier], boxed = [40, 50, 75][tier];
     for (const h of houses) {
       const far = h.far.build(), [a] = slice(h.near.build(), h.near.marks, 0), [b] = slice(far, h.far.marks, 0); big.push({ geo: far, marks: h.far.marks });
-      this.add(a, built, `house-${h.b.seed}`, 1, swap); this.add(b, built, 'house-far', 1, 400, swap).box = a.box;
+      this.add(a, built, `house-${h.b.seed}`, 1, swap); this.add(b, built, 'house-far', 1, boxed, swap).box = a.box; this.add(slice(h.box.build(), h.box.marks, 0)[0], built, 'house-box', 1, 400, boxed).box = a.box;
       if (h.pl.n) for (const s of slice(h.pl.build(), h.pl.marks, 0, 0.7)) this.add(s, this.plant, 'house-plants', tier > 1 ? 1 : 0, leafNear, 0, true); await pause();
     }
     for (const s of slice(gl.build(), gl.marks, 40)) this.add(s, this.glass, 'town-glass', 0, [60, 120, 200][tier]).mesh.renderOrder = 2;
@@ -101,7 +103,7 @@ export class Town {
 
   /** Strings of lights, lanterns over the street, creepers on the fronts, boats on the water. */
   private dress(Z: Record<Zone, { k: Kit; f: Kit; pl: Plants }>) {
-    const { west, plaza: pz, east, front } = Z, r = rng(88);
+    const { west, plaza: pz, east, front } = Z, r = rng(88); powerLines(east.f); flags(east.f);
     for (let i = 0; i < 7; i++) { const x = -23.4 - i * 5.6, y = 5.3 + (i % 2) * 0.25; lights(west.f, [x, y, -95.5], [x - 0.9, y, -88.5], 0.55, 0.4, 5); }
     for (let i = 0; i < 6; i++) { const x = 25.6 + i * 6.2; lights(east.f, [x, 5.6, -95.5], [x + 0.6, 3.24, -89.3], 0.5, 0.42); }
     for (const [a, b] of [[[-15.6, 4.6, -107.5], [-10.6, 5.4, -94.6]], [[-8, 4.8, -107.5], [-10.4, 5.4, -94.6]], [[8, 4.8, -107.5], [11.6, 5.2, -97.6]], [[15.6, 4.6, -107.5], [11.8, 5.2, -97.6]], [[-4.4, 5.6, -107.8], [4.4, 5.6, -107.8]]] as [number, number, number][][]) lights(pz.f, a as [number, number, number], b as [number, number, number], 0.5, 0.42);
@@ -147,6 +149,21 @@ export class Town {
     } else for (const q of this.tops) q.near.visible = q.near.castShadow = w === 'near' && q.near.count > 0;
   };
 
+  /** The seafront once more, for the windows of a home whose room stands elsewhere: the same meshes in their own places, at the detail they need from x, y, z. Borrowed: leaves its parent when this town goes. */
+  outlook(x: number, y: number, z: number): THREE.Group {
+    const g = new THREE.Group(), eye = new THREE.Vector3(x, y, z), t = this.tier; g.name = 'outlook'; this.lent.push(g);
+    const put = (m: THREE.Mesh, order = 0) => { m.matrixAutoUpdate = false; m.receiveShadow = true; m.renderOrder = order; g.add(m); return m; };
+    for (const p of this.parts) {
+      const s = p.s, d = p.box.distanceToPoint(eye); if (!s || p.box.min.z > z - 0.5 && p.mesh.name !== 'house-far' || d > 90 || !/^(town-front(-plants)?|town-ground|palm-trunks|house-far)$/.test(p.mesh.name)) continue;
+      if (p.mesh.name === 'house-far' && (d < 0.5 || d > 45 || p.box.min.z > z || p.box.max.z < z - 12)) continue;
+      const n = p.leaf ? share(s, 0.6) : upTo(s, Math.max(0.02, d * SEE[t])); if (!n) continue; put(new THREE.Mesh(s.geo, p.mesh.material)).onBeforeRender = () => { s.geo.drawRange.count = n; };
+    }
+    for (const c of this.group.children) if (c instanceof THREE.Mesh && (c.name === 'sea' || c.name === 'islands')) put(new THREE.Mesh(c.geometry, c.material), c.renderOrder);
+    this.tops.forEach((q, i) => { const l = i % 3, list = this.crowns.filter(c => c.v === (i - l) / 3 && l === (c.at.distanceTo(eye) < 34 ? 1 : 2) && c.at.z < z && c.at.distanceTo(eye) < 90); if (!list.length) return; const m = new THREE.InstancedMesh(q.main.geometry, this.plant, list.length); list.forEach((c, j) => m.setMatrixAt(j, c.m)); m.computeBoundingSphere(); put(m); });
+    return g;
+  }
+  private lent: THREE.Group[] = [];
+
   /** Hide what is too far to matter. From inside the gardens the wood hides the whole town. */
   update() {
     const c = this.ctx.camera.position, away = c.z > -12; this.group.visible = !away; if (away) return;
@@ -156,5 +173,5 @@ export class Town {
     const near = [9, 20, 34][t], mid = [22, 40, 64][t]; for (const p of this.crowns) { const d = p.at.distanceTo(c); p.l = d < near ? 0 : d < mid ? 1 : 2; }
     this.pass('main');
   }
-  dispose() { PASSES.delete(this.pass); this.lawn?.dispose(); this.lawn = undefined; this.group.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (o.name === 'signs' || o.name === 'mural') { (o.material as THREE.MeshStandardMaterial).map?.dispose(); (o.material as THREE.Material).dispose(); } if (o.name === 'sea' || o.name === 'fountain' || o.name === 'islands') (o.material as THREE.Material).dispose(); } }); this.group.removeFromParent(); this.group.clear(); this.parts = []; this.crowns = []; this.tops = []; }
+  dispose() { for (const g of this.lent) g.removeFromParent(); PASSES.delete(this.pass); this.lawn?.dispose(); this.lawn = undefined; this.group.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (o.name === 'signs' || o.name === 'mural') { (o.material as THREE.MeshStandardMaterial).map?.dispose(); (o.material as THREE.Material).dispose(); } if (o.name === 'sea' || o.name === 'fountain' || o.name === 'islands') (o.material as THREE.Material).dispose(); } }); this.group.removeFromParent(); this.group.clear(); this.parts = []; this.crowns = []; this.tops = []; }
 }

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { Kit } from '../world/kit.ts';
 
-export interface Look { bg: string; ink: string; sub?: string; line?: string; chalk?: boolean }
+export interface Look { bg: string; ink: string; sub?: string; line?: string; chalk?: boolean; /** Printed shop board: colour of the strip along its foot, and a cross before the name. */ band?: string; mark?: boolean; /** 0..1, bleached by the sun */ fade?: number }
 interface Slot { u0: number; v0: number; u1: number; v1: number }
 const COLS = 4, ROWS = 16;
 
@@ -12,6 +12,7 @@ export class Signs {
   private seen = new Map<string, Slot>();
   private used = 0;
   private size: number;
+  get faces() { return this.pos.length / 12; }
   constructor(size: number) { this.size = size; }
   private slot(a: string, b: string, look: Look, tall: boolean): Slot {
     const key = `${a}|${b}|${look.bg}|${tall}`; let s = this.seen.get(key); if (s) return s;
@@ -38,6 +39,11 @@ export class Signs {
       for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(${i % 2 ? '255,255,255' : '0,0,0'},${0.012 + 0.02 * ((i * 37) % 7) / 7})`; g.fillRect(x, y + ((i * 53) % 97) / 97 * h, w, h * 0.02 + (i % 5)); }
       if (look.line) { g.strokeStyle = look.line; g.lineWidth = Math.max(1.5, h * (h > w * 0.5 ? 0.008 : 0.03)); g.strokeRect(x + m, y + m, w - 2 * m, h - 2 * m); }
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = look.ink;
+      if (look.band) {
+        const y1 = h * 0.7, mk = look.mark ? h * 0.62 : 0; g.fillStyle = look.band; g.fillRect(x, y + y1, w, h - y1); if (mk) { g.fillRect(x + h * 0.32, y + h * 0.08, h * 0.19, h * 0.55); g.fillRect(x + h * 0.14, y + h * 0.26, h * 0.55, h * 0.19); }
+        let s = h * 0.56; g.fillStyle = look.ink; do { g.font = `800 ${s}px ${F1}`; s *= 0.97; } while (g.measureText(a).width > (w - mk) * 0.93); g.fillText(a, x + (w + mk) / 2, y + h * 0.385);
+        s = h * 0.2; g.fillStyle = look.sub ?? look.ink; do { g.font = `600 ${s}px ${F2}`; s *= 0.96; } while (g.measureText(b).width > w * 0.95); g.fillText(b, x + w / 2, y + h * 0.855); if (look.fade) { g.fillStyle = `rgba(232,224,206,${look.fade * 0.62})`; g.fillRect(x, y, w, h); for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(120,100,78,${0.05 + 0.05 * (i % 3)})`; g.fillRect(x + ((i * 61) % 97) / 97 * w, y, 1 + (i % 4), h * (0.25 + ((i * 29) % 50) / 80)); } } g.restore(); continue;
+      }
       if (look.chalk) {
         const L = a.split('\n'); L.forEach((t, i) => { let s = i ? h * 0.075 : h * 0.12; g.font = `${i ? 600 : 700} ${s}px ${i ? F2 : F1}`; while (g.measureText(t).width > w * 0.78) { s *= 0.94; g.font = `${i ? 600 : 700} ${s}px ${i ? F2 : F1}`; } g.fillText(t, x + w / 2, y + h * (0.22 + i * 0.17)); });
       } else {

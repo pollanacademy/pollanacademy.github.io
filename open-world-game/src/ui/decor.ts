@@ -1,8 +1,10 @@
 import type { GameApi } from '../core/types.ts';
 import { KINDS, PIECES, ROOM_MAX, countOf, furnishing, homeOf, pieceOf, stored, type Kind, type Piece } from '../home/home.ts';
+import './look.css';
+import './room.css';
 import { h, replay, svg } from './dom.ts';
 import { ICON } from './icons.ts';
-import { num } from './strings.ts';
+import { num, vnd, vndShort } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
 
 /** Furnishing a home: the list of furniture at the side, and the room itself in the free part of the window, where pieces are dragged. */
@@ -23,7 +25,7 @@ export class Decorate {
     for (const p of PIECES) { const input = h('input', { type: 'radio', name: 'decor-item', value: p.id, onchange: () => { this.id = p.id; this.told = ''; this.refresh(); } }), note = h('span', { class: 'lot-tagline' }), art = h('span', { class: 'decor-art' }); this.cards[p.id] = { input, note, art, label: h('label', { class: 'lot-car' }, input, h('span', { class: 'lot-card' }, art, h('span', {}, h('b', {}, p[lang]), note))) }; }
     this.list.setAttribute('aria-label', x.title); this.main = h('button', { class: 'buy lot-main', type: 'button', onclick: () => this.act() }); this.body = h('div', { class: 'lot-body' }, seg, this.list);
     this.el = h('section', { class: 'screen lot decor', hidden: true }, this.stage, h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'decor-h' },
-      h('header', {}, h('h2', { id: 'decor-h' }, x.title), h('span', { class: 'shop-purse' }, svg(ICON.coin, 'ico coin'), this.purse), h('button', { class: 'x', type: 'button', 'aria-label': t.close, onclick: () => api.resume() }, svg(ICON.close))),
+      h('header', {}, h('h2', { id: 'decor-h' }, x.title), h('span', { class: 'shop-purse' }, this.purse), h('button', { class: 'x', type: 'button', 'aria-label': t.close, onclick: () => api.resume() }, svg(ICON.close))),
       this.body, h('footer', {}, this.note, h('div', { class: 'lot-go' }, this.main))));
   }
   /** One finger moves a piece or turns the room, two bring it closer, and so does the wheel. */
@@ -42,17 +44,17 @@ export class Decorate {
   private get piece(): Piece { return pieceOf(this.id)!; }
 
   refresh(force = false): void {
-    const { api, t, lang } = this, x = t.decor, d = api.decor, s = api.state, sel = d?.selected ?? null, money = Math.floor(s.money), key = `${money}|${this.id}|${this.told}|${sel?.id}${sel?.x}${sel?.z}|${d?.fit}|${d?.turns}|${JSON.stringify(s.home.store)}|${s.home.pieces.length}`; if (!force && key === this.key) return; this.key = key;
-    this.purse.textContent = num(lang, money);
-    for (const p of PIECES) if (p.kind === this.kind) { const c = this.cards[p.id], n = stored(s.home, p.id), all = countOf(s.home, p.id); c.note.classList.toggle('mine', n > 0); c.note.replaceChildren(...(n ? [x.inStore(n)] : [svg(ICON.coin, 'ico coin'), num(lang, p.price), all ? h('span', { class: 'decor-own' }, x.have(all)) : ''])); }
+    const { api, t, lang } = this, x = t.decor, d = api.decor, s = api.state, sel = d?.selected ?? null, money = Math.floor(s.money), key = `${money}|${this.id}|${this.told}|${sel?.id}${sel?.x}${sel?.z}|${d?.fit}|${d?.turns}|${JSON.stringify(s.home.store)}${JSON.stringify(s.home.floors)}|${s.home.pieces.length}`; if (!force && key === this.key) return; this.key = key;
+    this.purse.textContent = vnd(lang, money);
+    for (const p of PIECES) if (p.kind === this.kind) { const c = this.cards[p.id], n = stored(s.home, p.id), all = countOf(s.home, p.id); c.note.classList.toggle('mine', n > 0); c.note.replaceChildren(...(n ? [p.on !== 'tile' ? x.inStore(n) : s.home.floors[api.indoors() ?? ''] === p.id ? x.laid : x.yours] : [vndShort(lang, p.price), all ? h('span', { class: 'decor-own' }, x.have(all)) : ''])); }
     this.hint.hidden = !!sel; this.hint.textContent = s.home.pieces.some(q => q.home === api.indoors()) ? x.hint : x.empty; this.bar.hidden = !sel; if (sel) { this.held.textContent = pieceOf(sel.id)![lang]; for (const b of this.spin) b.hidden = !d!.turns; }
-    const p = this.piece, own = stored(s.home, p.id), can = own > 0 || s.money >= p.price; this.main.className = `buy lot-main${can ? ' can' : ''}`; this.main.setAttribute('aria-disabled', String(!can)); this.main.replaceChildren(...(own ? [x.put] : [x.buy, svg(ICON.coin, 'ico coin'), num(lang, p.price)]));
-    const bad = d && d.fit !== 'ok' ? x.no[d.fit] : ''; this.note.textContent = bad || this.told || (can ? x.about[p.on] : `${t.missing(num(lang, Math.max(1, Math.ceil(p.price - s.money))))}. ${t.lot.earn}`); this.note.classList.toggle('warn', !!bad || !can);
+    const p = this.piece, own = stored(s.home, p.id), can = own > 0 || s.money >= p.price; this.main.className = `buy lot-main${can ? ' can' : ''}`; this.main.setAttribute('aria-disabled', String(!can)); this.main.replaceChildren(...(own ? [p.on !== 'tile' ? x.put : s.home.floors[api.indoors() ?? ''] === p.id ? x.lift : x.lay] : [x.buy, h('span', { class: 'sum' }, vnd(lang, p.price))]));
+    const bad = d && d.fit !== 'ok' ? x.no[d.fit] : ''; this.note.textContent = bad || this.told || (can ? x.about[p.on] : `${t.missing(vnd(lang, Math.max(1, Math.ceil(p.price - s.money))))}. ${t.lot.earn}`); this.note.classList.toggle('warn', !!bad || !can);
   }
   private act(): void {
     if (performance.now() - this.fresh < 450) return; const { api, lang } = this, x = this.t.decor, d = api.decor, p = this.piece, home = api.indoors(); if (!d || !home) return; const got = stored(api.state.home, p.id) > 0;
     if (!got && !d.buy(p.id)) return; this.fresh = performance.now(); const full = furnishing(api.state.home, homeOf(home)!.id).length >= ROOM_MAX;
-    this.told = d.add(p.id) ? (got ? x.placed : x.bought(p[lang])) : full ? x.full : x.noRoom; if (!got) replay(this.cards[p.id].label, 'won'); this.refresh();
+    this.told = d.add(p.id) ? (p.on === 'tile' ? '' : got ? x.placed : x.bought(p[lang])) : full ? x.full : p.on === 'table' ? x.noTable : x.noRoom; if (!got) replay(this.cards[p.id].label, 'won'); this.refresh();
   }
   /** The pictures on the cards are taken one a frame, so that nothing stutters. */
   update(_dt: number): void { const i = this.late.shift(); if (i) { const c = this.api.picture(i); if (c) { const v = h('canvas', { width: c.width, height: c.height, 'aria-hidden': 'true' }); v.getContext('2d')!.drawImage(c, 0, 0); this.cards[i].art.replaceChildren(v); } } this.refresh(); }

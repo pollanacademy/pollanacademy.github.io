@@ -56,10 +56,11 @@ export class Jobs {
     const all = BUILDINGS.map((_, i) => i).filter(i => !this.recent.includes(i)), d = (i: number) => { const p = door(i); return Math.hypot(p.x - POST.x, p.z - POST.z); };
     // the first run is a short one, so nobody gets lost
     const pool = this.save.runs === 0 ? all.filter(i => d(i) > 14 && d(i) < 30) : all.filter(i => d(i) > 14), to = pool[Math.min(pool.length - 1, Math.floor(this.rnd() * pool.length))];
-    this.recent = [...this.recent, to].slice(-6);
-    const m = d(to), par = Math.round(16 + m * 0.55), pay = Math.round((18 + m * 0.7) * bonus(jobLevel(this.save, 'parcel')));
-    return (this.carry = { to, pay, tip: Math.round(pay * 0.6), left: par, par });
+    this.recent = [...this.recent, to].slice(-6); return (this.carry = this.parcel(to));
   }
+  private parcel(to: number): Carry { const p = door(to), m = Math.hypot(p.x - POST.x, p.z - POST.z), par = Math.round(18 + m * 0.72), pay = Math.round((18 + m * 0.7) * bonus(jobLevel(this.save, 'parcel'))); return { to, pay, tip: Math.round(pay * 0.6), left: par, par }; }
+  /** The parcel in hand when the page was closed. What it pays is worked out anew, never read. */
+  resume(c: unknown) { const { to, left } = (c ?? {}) as Carry; if (!Number.isInteger(to) || to < 0 || to >= BUILDINGS.length || typeof left !== 'number' || !(left >= 0)) return; const p = this.parcel(to); p.left = Math.min(p.par, left); this.carry = p; }
   atDoor(x: number, z: number) { if (!this.carry) return false; const p = door(this.carry.to); return Math.hypot(x - p.x, z - p.z) < 2.3; }
   /** Coins for being quick right now: all of it at first, then melting away. */
   get tipNow() { const c = this.carry; return c ? Math.ceil(c.tip * Math.max(0, c.left / c.par)) : 0; }

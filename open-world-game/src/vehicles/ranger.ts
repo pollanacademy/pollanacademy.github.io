@@ -2,7 +2,7 @@
 import { Kit, type V3 } from '../world/kit.ts';
 import { lerp } from './body.ts';
 import { mirror, steering, unit } from './carparts.ts';
-import { alloy, badge, bench, chair, comb, console, dash, drawn, flat, handle, lining, liners, pol, shell, strokes, sweep, tyre, wipers } from './everyday.ts';
+import { alloy, badge, bench, chair, comb, console, dash, drawn, flat, handle, liners, lining, pol, scuttle, shell, strokes, sweep, tyre, wipers } from './everyday.ts';
 import { BLACK, GLOSS, on, STEEL, Z } from './paint.ts';
 import { CELLS, rangerLettering } from './rangerbadge.ts';
 import { ARCH, carve, FOG, FZ, gaps, GRILLE, INTAKE, R, rangerSkin, RZ } from './rangerbody.ts';
@@ -10,20 +10,21 @@ import { type P2, sink, type Skin } from './skin.ts';
 import type { Built } from './types.ts';
 import { brake } from './wheel.ts';
 
-export const RANGER = { wheels: [[-.81, R, FZ], [.81, R, FZ], [-.81, R, RZ], [.81, R, RZ]] as V3[], radius: [R, R] as [number, number], seat: [-.40, .83, .04] as V3 };
+export const RANGER = { wheels: [[-.81, R, FZ], [.81, R, FZ], [-.81, R, RZ], [.81, R, RZ]] as V3[], radius: [R, R] as [number, number], seat: [-.40, .83, -.11] as V3 };
 const ORANGE = 0xc4571b;
 
 function cabin(k: Kit, s: Skin, roof: (x: number, z: number) => number) {
   const low = k.detail < .6, X = -.40;
-  dash(k, [[-1.12, 1.285], [-.94, 1.290], [-.76, 1.280], [-.69, 1.255], [-.67, 1.20], [-.69, 1.12], [-.68, 1.02], [-.70, .92], [-.78, .80], [-.88, .60]], .74, .80, { x: X, w: .22, h: .04, at: 2.6 });
-  on(k, Z.plain, ORANGE, .7).tube([[.17, 1.165, -.676], [.40, 1.168, -.676], [.76, 1.160, -.690]], .0028, 4); STEEL(k, .4, 0x7b7f84).box(.52, .016, .02, .46, 1.075, -.676, { b: .003 });
+  scuttle(k, [-1.12, 1.285], .66, roof);
+  dash(k, [[-1.12, 1.285], [-.94, 1.290], [-.86, 1.280], [-.79, 1.255], [-.77, 1.20], [-.79, 1.12], [-.78, 1.02], [-.80, .92], [-.88, .80], [-.96, .60]], .74, .80, { x: X, w: .22, h: .04, at: 2.6 });
+  k.push(0, 0, -.10); on(k, Z.plain, ORANGE, .7).tube([[.17, 1.165, -.676], [.40, 1.168, -.676], [.76, 1.160, -.690]], .0028, 4); STEEL(k, .4, 0x7b7f84).box(.52, .016, .02, .46, 1.075, -.676, { b: .003 });
   BLACK(k, .3).box(.235, .335, .03, 0, 1.095, -.655, { b: .008, r: [-.14, 0, 0] }); k.push(X, 1.20, -.665, 0, -.14); k.box(.34, .135, .02, 0, 0, -.006, { b: .005 }); k.pop();
   BLACK(k, .5).box(.05, .20, .03, -.155, 1.10, -.672, { b: .008 }).box(.05, .20, .03, .155, 1.10, -.672, { b: .008 }).box(.07, .16, .03, .72, 1.12, -.695, { b: .008 }).box(.07, .16, .03, -.72, 1.12, -.695, { b: .008 }); if (!low) { STEEL(k, .4, 0x5c6065); for (const x of [-.155, .155, .72, -.72]) for (let i = 0; i < 5; i++) k.box(.042, .003, .01, x, 1.045 + i * .028, Math.abs(x) > .5 ? -.678 : -.655, { b: 0 }); }
   console(k, [[-.72, .90, .14], [-.52, .86, .14], [-.32, .81, .13], [.02, .80, .125], [.10, .895, .125], [.38, .90, .125], [.45, .80, .12]], .52);
   STEEL(k, .3, 0x8f9297).cyl([0, .83, -.36], [0, .90, -.365], .011, .011, 8); BLACK(k, .35).box(.052, .075, .06, 0, .93, -.368, { b: .014 });
-  shell(k, { roof, z: [-.42, .97], w: .50, floor: .505, fz: [-1.05, 1.06], fw: .80, mirror: [0, 1.585, -.535] });
-  if (!low) STEEL(k, .4, 0x7d8084).box(.05, .08, .012, -.28, .66, -.86, { r: [-.5, 0, 0], b: .003 }).box(.09, .055, .012, -.42, .68, -.84, { r: [-.5, 0, 0], b: .003 });
-  BLACK(k, .5).cyl([X, 1.07, -.47], [X, 1.12, -.70], .04, .058, 12);
+  k.pop(); shell(k, { roof, z: [-.42, .97], w: .50, floor: .505, fz: [-1.05, 1.06], fw: .80, mirror: [0, 1.585, -.535] });
+  if (!low) STEEL(k, .4, 0x7d8084).box(.05, .08, .012, -.28, .66, -.95, { r: [-.5, 0, 0], b: .003 }).box(.09, .055, .012, -.42, .68, -.93, { r: [-.5, 0, 0], b: .003 });
+  BLACK(k, .5).cyl([X, 1.07, -.57], [X, 1.12, -.80], .04, .058, 12);
   for (const x of [X, -X]) chair(k, [x, RANGER.seat[1], RANGER.seat[2] - .02], 0x1d1e21, ORANGE); bench(k, .84, .655, .70, 0x1d1e21, .98);
   lining(k, s, [.16, .97], [.60, 1.30], ['side', 'cup2', 'gap', 'hole', 'lip']); BLACK(k, .85); for (const m of [-1, 1]) k.beam([m * .80, .54, .13], [m * .765, 1.32, .13], .10, .06, { b: .005 }).beam([m * .745, 1.31, .115], [m * .610, 1.70, .125], .04, .08, { b: .005 });
   on(k, Z.plain, 0x1a1b1e, .95).sheet(4, 2, (u, v) => [lerp(-.76, .76, u), lerp(.50, 1.40, v), 1.055], { flip: true }); on(k, Z.tail, 0xb01217, .3).box(.17, .018, .02, 0, 1.79, 1.075, { b: .003 });
@@ -94,6 +95,6 @@ export function ranger(detail: number): Built {
   const B = K(); if (low) drawn(B, CELLS.comb, GRILLE, (x, y) => front(x, y, ['grille', 'mask']) + .001);
   const T: P2 = [2.6, 3], gate = ['gate', 'gap', 'pull', 'rail'];
   flat(B, CELLS.oval, -1, 0, .998, -2.5035, .235, .094); badge(B, s, CELLS.oval, 'front', 1, 0, 1.165, .250, .100, .003, gate, T); badge(B, s, CELLS.ranger, 'front', 1, 0, .942, 1.16, .066, .0015, gate, T); badge(B, s, CELLS.wild, 'front', 1, .50, 1.248, .30, .028, .002, gate, T);
-  flat(B, CELLS.long, -1, 0, .757, -2.5025, .465, .106); flat(B, CELLS.short, 1, 0, .712, 2.818, .325, .145); flat(B, CELLS.screen, 1, -.40, 1.20, -.6575, .30, .11, .14); flat(B, CELLS.touch, 1, 0, 1.10, -.6365, .205, .268, .14);
-  return { body, glass, doors, decals: [{ kit: B, draw: rangerLettering }], steer: { kit: st, at: [-.40, 1.085, -.435], axis: unit([0, .42, .91]) }, wheel: [w, w] };
+  flat(B, CELLS.long, -1, 0, .757, -2.5025, .465, .106); flat(B, CELLS.short, 1, 0, .712, 2.818, .325, .145); flat(B, CELLS.screen, 1, -.40, 1.20, -.7575, .30, .11, .14); flat(B, CELLS.touch, 1, 0, 1.10, -.7365, .205, .268, .14);
+  return { body, glass, doors, decals: [{ kit: B, draw: rangerLettering }], steer: { kit: st, at: [-.40, 1.085, -.535], axis: unit([0, .42, .91]) }, wheel: [w, w] };
 }

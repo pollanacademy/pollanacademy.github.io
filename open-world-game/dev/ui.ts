@@ -4,11 +4,12 @@
  * &here=garden|orchard|pond|estate|none &p=0..1 &open=orchard,pond &cleared=garden &prompt=sell|shop|gate|regrow &area= &save &cut= &earned=
  * &all puts every vehicle of the price list on sale, drawn from the ones that are ready
  * &own=vario160:do,huracan:mars &out=huracan &drive=<km/h> (screen=dealer|garage, prompt=dealer|garage|ride)
- * &book=<0..1> fills the notebook that far, with &stamps= and &page=today|fish|vehicles|clothes (screen=book)
+ * &book=<0..1> fills the notebook that far, with &stamps= and &page=today|fish|vehicles|clothes|feats (screen=book)
  * &event=sold|full|unlock|clear|money|max|two &fatal=webgl|other &auto &dbg &sim (walking near things is simulated by keys 1-5)
  */
 import { Book, claim, newBook, stamp } from '../src/core/book.ts';
-import { FISH } from '../src/core/jobs.ts';
+import { goBy } from '../src/core/feats.ts';
+import { FISH, STARS } from '../src/core/jobs.ts';
 import { goalOf } from '../src/core/missions.ts';
 import { newHomes } from '../src/home/home.ts';
 import * as W from '../src/people/wardrobe.ts';
@@ -64,7 +65,7 @@ const fresh = (): GameState => ({
 let state = fresh();
 if (q.has('book')) {
   const k = Number(q.get('book')), s = state; FISH.slice(0, Math.round(k * FISH.length)).forEach((f, i) => { s.town.fish[f.id] = Math.ceil(400 / (i + 1) ** 1.7); s.book.best[f.id] = f.kg[1] * 0.9; }); s.book.stamps = Number(q.get('stamps') ?? 34); s.town.runs = s.town.fares = Math.round(k * 200);
-  s.wardrobe.owned = W.RACKS.flatMap(r => r.items.filter(i => i.price).map(i => `${r.slot}:${i.id}`)).filter((_, i) => (i * 0.618) % 1 < k); const b = new Book(() => s, () => 20815); b.open(); const m = s.book.missions; b.add(m.day[0].id, goalOf(m.day[0])); b.add(m.day[1].id, goalOf(m.day[1]) * 0.6); b.add(m.week!.id, goalOf(m.week!, true) * 0.35); m.streak = Math.round(k * 7); if (q.has('due')) m.due = { coins: 260, stamps: 2 };
+  s.wardrobe.owned = W.RACKS.flatMap(r => r.items.filter(i => i.price).map(i => `${r.slot}:${i.id}`)).filter((_, i) => (i * 0.618) % 1 < k); const b = new Book(() => s, () => 20815); b.open(); const m = s.book.missions; b.add(m.day[0].id, goalOf(m.day[0])); b.add(m.day[1].id, goalOf(m.day[1]) * 0.6); b.add(m.week!.id, goalOf(m.week!, true) * 0.35); m.streak = Math.round(k * 7); s.book.life = { walk: k * 4e5, ride: k * 9e5, greet: k * 1800, rest: k * 5000, small: k * 600, week: k * 40, quick: k * 1500, perfect: k * 700, kilo: k * 4000, placed: k * 30 }; if (k > 0.5) { s.town.runs = 6400; s.book.marks = ['runs1', 'runs2', 'runs3', 'runs4', 'walk1', 'fares1', 'star1', 'star2'].map(x => `feat:${x}`); s.town.stars = STARS.map((_, i) => i); s.book.title = 'runs4'; } if (q.has('due')) m.due = { coins: 260, stamps: 2 };
 }
 const settings: Settings = { quality: 'auto', volume: 0.8, music: 0.5, sensitivity: 1, autoCut: q.has('auto'), invertY: false, lang: 'vi', fov: 70, view: 'third' };
 const area = (q.get('area') ?? 'orchard') as AreaId;
@@ -93,7 +94,7 @@ const api: GameApi = {
   setSetting(k, v) { settings[k] = v; if (k === 'sensitivity') input.setSensitivity(v as number); if (k === 'autoCut') input.setAutoCut(v as boolean); log.push(`set ${k}=${v}`); },
   resume() { log.push('resume'); go('play'); },
   openCloset() { log.push('closet'); go('closet'); }, showLook(look, turn) { log.push(look ? `look ${turn.toFixed(2)}` : 'look off'); }, emote(id) { log.push(`emote ${id}`); },
-  openBook() { log.push('book'); go('book'); }, claim: key => claim(state, key), stamp: key => stamp(state, key) === 'ok',
+  openBook() { log.push('book'); go('book'); }, claim: key => claim(state, key), stamp: key => stamp(state, key) === 'ok', goBy: id => goBy(state, id),
   buyItem(slot, id) { const d = W.buy(state, slot, id); if (d === 'money') ui.denied('money'); log.push(`item ${id} ${d}`); return d === 'ok'; }, wearItem: (slot, id, c, t) => W.wear(state.wardrobe, slot, id, c, t) === 'ok', setBody: (b, k) => W.body(state.wardrobe, b, k) === 'ok',
   interact() {
     log.push('interact');

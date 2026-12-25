@@ -7,7 +7,7 @@ import { AMBER, belt, caliper, CHROME, controls, fork, headed, hugger, lined, ma
 import type { Built, Seat } from './types.ts';
 
 const RF = 0.25, RR = 0.258, FZ = -0.64, RZ = 0.64, RAKE = (26.5 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, 0.89, -0.321], FH: V3 = [0, RF, FZ], RH: V3 = [0, RR, RZ];
-const seat: Seat = { hip: [0, 0.85, 0.17], hands: [[0.255, 0.992, -0.212], [-0.255, 0.992, -0.212]], feet: [[0.115, 0.335, -0.12], [-0.115, 0.335, -0.12]], lean: 0.08, door: [-0.6, 0, 0.05] };
+const seat: Seat = { hip: [0, 0.85, 0.17], hands: [[0.255, 0.992, -0.212], [-0.255, 0.992, -0.212]], feet: [[0.115, 0.326, -0.12], [-0.115, 0.326, -0.12]], lean: 0.08, door: [-0.6, 0, 0.05] };
 export const VARIO125 = { wheels: [FH, RH], radius: [RF, RR] as [number, number], seat, ratio: 1 };
 
 /** Every point is given as [distance back from the middle, height, half width], in metres. */
@@ -27,7 +27,7 @@ const EYE = net([
 const FAIR = net([
   [[-.39, .918, .172], [-.446, .847, .188], [-.512, .792, .174], [-.56, .736, .162], [-.602, .685, .134], [-.645, .652, .098], [-.565, .627, .13], [-.5, .585, .155], [-.468, .54, .16], [-.43, .468, .155]], [[-.365, .913, .198], [-.405, .85, .211], [-.455, .79, .209], [-.49, .735, .205], [-.51, .68, .199], [-.515, .64, .193], [-.495, .6, .191], [-.465, .56, .191], [-.445, .51, .187], [-.424, .462, .17]],
   [[-.33, .91, .204], [-.365, .85, .213], [-.41, .795, .215], [-.435, .735, .214], [-.44, .68, .211], [-.435, .63, .208], [-.425, .59, .206], [-.415, .55, .202], [-.41, .505, .195], [-.418, .459, .177]], [[-.3, .903, .197], [-.338, .852, .204], [-.366, .803, .206], [-.285, .765, .206], [-.28, .72, .206], [-.302, .66, .205], [-.322, .615, .204], [-.34, .57, .2], [-.364, .51, .193], [-.414, .457, .176]],
-], { flip: true, fold: [1], corner: [[2, 3], [5, 0]], rs: 4, cs: 4 });
+], { fold: [1], corner: [[2, 3], [5, 0]], rs: 4, cs: 4 });
 const INNER = net([
   [[-.25, .87, 0], [-.25, .8, 0], [-.262, .73, 0], [-.277, .66, 0], [-.281, .6, 0], [-.257, .54, 0], [-.235, .44, 0], [-.205, .306, 0]], [[-.265, .88, .09], [-.255, .8, .115], [-.264, .73, .12], [-.279, .66, .125], [-.283, .6, .125], [-.26, .54, .125], [-.237, .44, .125], [-.206, .306, .13]],
   [[-.284, .892, .15], [-.3, .82, .172], [-.292, .75, .177], [-.282, .69, .178], [-.294, .625, .178], [-.299, .555, .174], [-.295, .445, .17], [-.268, .303, .165]], [[-.3, .903, .197], [-.35, .836, .204], [-.32, .775, .206], [-.281, .72, .206], [-.303, .655, .205], [-.336, .575, .2], [-.356, .45, .19], [-.345, .3, .178]],
@@ -40,7 +40,7 @@ const SILL = net([
   [[-.355, .22, .15], [-.2, .2, .174], [-.02, .212, .178], [.11, .228, .178], [.2, .31, .174], [.28, .375, .172], [.345, .435, .17]], [[-.362, .152, .115], [-.2, .134, .132], [-.01, .137, .142], [.125, .148, .15], [.18, .27, .16], [.25, .32, .162], [.32, .4, .165]],
 ], { flip: true, fold: [1], rs: 4, cs: 4 });
 const SHIN = net([[[-.04, .627, 0], [-.058, .58, 0], [-.037, .478, 0], [-.05, .334, 0]], [[-.036, .627, .06], [-.052, .58, .07], [-.031, .478, .084], [-.046, .334, .11]], [[-.018, .627, .096], [-.033, .58, .107], [-.011, .478, .127], [-.03, .334, .178]]], { middle: true, rs: 4, cs: 4 });
-const BOX = net([[[-.018, .627, .096], [-.033, .58, .107], [-.011, .478, .127], [-.03, .334, .178]], [[.08, .627, .126], [.07, .56, .137], [.07, .465, .157], [.06, .322, .184]], [[.2, .627, .146], [.19, .565, .157], [.21, .44, .172], [.2, .376, .178]]], { flip: true, rs: 4, cs: 4 });
+const BOX = net([[[-.018, .627, .096], [-.033, .58, .107], [-.011, .478, .127], [-.03, .334, .178]], [[.08, .627, .126], [.07, .56, .137], [.07, .465, .157], [.06, .322, .184]], [[.2, .627, .146], [.19, .565, .157], [.21, .44, .172], [.2, .376, .178]]], { rs: 4, cs: 4 });
 /** Arrow under the seat with its two creases. */
 const FLANK = net([
   [[.014, .476, .147], [.1, .521, .154], [.198, .575, .162], [.268, .666, .163], [.33, .698, .166], [.42, .731, .167], [.522, .769, .161], [.61, .775, .148], [.702, .777, .13], [.78, .798, .108], [.849, .824, .08]], [[.016, .472, .152], [.1, .52, .167], [.2, .554, .18], [.282, .587, .189], [.35, .642, .192], [.43, .674, .191], [.525, .702, .184], [.61, .718, .17], [.7, .737, .149], [.775, .771, .124], [.846, .816, .089]],
@@ -68,7 +68,7 @@ const NECK = net([
 ], { middle: true, flip: true, rs: 3, cs: 4 });
 
 function wheel(k: Kit, r: number, h: number, rear: boolean) {
-  const f = .18, fine = !low(k), P = polar, rim = () => on(k, Z.accent, 0xffffff, .42, .3); tyre(k, r, f, h, rim, .022); k.push(0, 0, 0, 0, 0, -Math.PI / 2);
+  const f = .18, fine = !low(k), P = polar, rim = () => on(k, Z.accent, 0xffffff, .7, .15); tyre(k, r, f, h, rim, .022); k.push(0, 0, 0, 0, 0, -Math.PI / 2);
   if (rear) on(k, Z.plain, 0x7f8388, .5, .5).lathe([[.001, -.055], [.05, -.055], [.072, -.046], [.077, -.028], [.077, .01], [.06, .026], [.03, .036], [.001, .036]], fine ? 30 : 14); else rim().lathe([[.001, -.042], [.032, -.042], [.038, -.02], [.043, 0], [.038, .02], [.032, .04], [.001, .04]], fine ? 24 : 12);
   k.pop(); rim(); const a = rear ? .07 : .035; for (let i = 0; i < 5; i++) for (const s of fine ? [1, -1] : [0]) { const o = i * 72 + 36; spoke(k, [P(a, o + s * 8, 0), P(.1, o + s * 7.5, 0), P(f - .01, o + s * 9.5, 0)], fine ? [.0085, .0062, .0095] : [.02, .016, .03], [.018, .013, .013]); }
   if (!rear) rotor(k, h, 1, .097);
@@ -78,7 +78,7 @@ function wheel(k: Kit, r: number, h: number, rear: boolean) {
 const CELL = { name: [.01, .01, .99, .23], honda: [.01, .26, .66, .4], small: [.01, .42, .4, .5], dial: [.01, .52, .8, .99] } satisfies Record<string, Box>;
 function letters(g: CanvasRenderingContext2D, size: number, pale: boolean) {
   g.clearRect(0, 0, size, size); const cell = (b: Box, w: number, f: (h: number) => void) => { g.save(); g.translate(b[0] * size, b[1] * size); const k = ((b[2] - b[0]) * size) / w; g.scale(k, k); f(((b[3] - b[1]) * size) / k); g.restore(); };
-  cell(CELL.name, 100, () => { for (const [c, d] of [['rgba(0,0,0,.5)', .9], [pale ? '#6d7379' : '#d5d9dc', 0]] as [string, number][]) { g.strokeStyle = c; word(g, 'VARIO', 1 + d * .4, 2 + d, 16, 19.4, 3, .35); } });
+  cell(CELL.name, 100, () => { for (const [c, d] of [['rgba(0,0,0,.5)', .9], [pale ? '#6d7379' : '#d5d9dc', 0]] as [string, number][]) { g.strokeStyle = c; word(g, 'VARIO', 2 + d * .4, 2 + d, 16, 16.4, 2.8, .35); } });
   cell(CELL.honda, 100, () => { g.strokeStyle = pale ? '#25272a' : '#f0f2f4'; word(g, 'HONDA', 3, 2.4, 15, 16.2, 3.6, 0, 2.2); }); cell(CELL.small, 100, () => { g.strokeStyle = pale ? '#33363a' : '#e4e7ea'; word(g, 'HONDA', 3, 2, 14, 16.2, 3.4, 0, 2.2); });
   cell(CELL.dial, 100, h => { g.fillStyle = '#07090b'; g.fillRect(0, 0, 100, h); g.fillStyle = '#101a20'; g.fillRect(8, 8, 84, h - 16); g.fillStyle = '#dfe9ee'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 26px Arial, sans-serif'; g.fillText('0', 50, h * .46); g.font = '600 6px Arial, sans-serif'; g.fillText('km/h', 74, h * .52); g.fillText('00015', 50, h * .78); for (let i = 0; i < 12; i++) { g.fillStyle = i < 7 ? '#3f8fd0' : '#2a3a43'; g.fillRect(14 + i * 6.1, 12, 4.4, 4); } g.fillStyle = '#37c871'; g.fillRect(12, h * .4, 7, 4); g.fillRect(81, h * .4, 7, 4); });
 }
@@ -87,8 +87,8 @@ export function vario125(detail: number): Built {
   const K = (seed: number) => new Kit(() => 0, detail, seed), k = K(121), glass = K(122), fine = detail > .6, shade = (y: number) => lerp(.42, 1, Math.min(1, Math.max(0, (y - .08) / .42)));
   k.aoFn = (_, y) => shade(y); bodywork(k, fine); rear(k, fine); const st = K(123); st.aoFn = (_, y) => shade(y + .9); headed(st, HEAD, UPA, () => steering(st));
   const D = K(126), E = K(127); for (const q of [D, E]) q.mat(Z.plain, 0xffffff, { weather: 0, vary: 0, rough: .3 });
-  label(D, surface(FLANK), CELL.name, [.432, .626], [.61, .7], .04, 10, .0028); label(D, surface(FAIR), CELL.honda, [-.572, .668], [-.47, .708], .022, 8, .0016);
-  const on = seen(COVER); headed(E, HEAD, UPA, () => { badge(E, CELL.dial, (u, v) => screen(u, v, .001), 1, 1); badge(E, CELL.small, (u, v) => { const x = (u - .5) * .062, q = on(Math.abs(x), 1.066 - v * .0125), p = COVER.at(...q), n = COVER.normal(...q); return [(p[0] + n[0] * .0035) * Math.sign(-x || 1), p[1] + n[1] * .0035, p[2] + n[2] * .0035]; }, 6, 1); });
+  label(D, surface(FLANK), CELL.name, [.43, .632], [.6, .694], .036, 12, .0024); label(D, surface(FAIR), CELL.honda, [-.572, .668], [-.47, .708], .022, 14, .0022);
+  const on = seen(COVER); headed(E, HEAD, UPA, () => { badge(E, CELL.dial, (u, v) => screen(u, v, .001), 1, 1); badge(E, CELL.small, (u, v) => { const x = (u - .5) * .062, q = on(Math.abs(x), 1.066 - v * .0125), p = COVER.at(...q), n = COVER.normal(...q); return [(p[0] + n[0] * .0052) * Math.sign(-x || 1), p[1] + n[1] * .0052, p[2] + n[2] * .0052]; }, 6, 1); });
   const w = [K(124), K(125)]; wheel(w[0], RF, .045, false); wheel(w[1], RR, .05, true);
   return { body: k, glass, stand: sideStand(K(128), [-.115, .17, .12], -.24, .09, [-.2, -.08, 1]), steer: { kit: st, at: HEAD, axis: UPA }, wheel: w, decals: [{ kit: D, draw: letters }, { kit: E, steer: true, draw: letters }] };
 }
@@ -100,7 +100,7 @@ function bodywork(k: Kit, fine: boolean) {
   GLOSS(k); draw(k, UPPER); on(k, Z.plain, 0xb4bbc2, .12, .35); lay(k, UPPER, [[.1, .12], [.1, 2.1], [.9, 1.95], [.9, .12]], .001, [6, 3]); AMBER(k); lay(k, UPPER, [[.2, .3], [.2, 1.55], [.7, 1.35], [.72, .3]], .0024, [4, 2]); WHITE(k); lay(k, UPPER, [[.74, .4], [.74, 1.75], [.88, 1.75], [.88, .4]], .0026, [5, 1]); lay(k, UPPER, [[.35, 2.4], [.35, 4.3], [.65, 4.3], [.65, 2.4]], .0022, [7, 1]);
   GLOSS(k); draw(k, EYE); on(k, Z.plain, 0xb9c0c7, .12, .3); lay(k, EYE, [[1.35, .75], [3.3, .7], [3.3, 2.3], [1.35, 2.55]], .0014, [8, 4]); for (let i = 0; i < (fine ? 9 : 4); i++) { on(k, i % 2 ? Z.plain : Z.head, i % 2 ? 0x858e96 : 0xf2f6fb, .12); const a = 1.45 + i * (fine ? .2 : .45), b = a + (fine ? .15 : .34); lay(k, EYE, [[a, .9], [b, .9], [b, 1.5], [a, 1.5]], .0028, [1, 1]); lay(k, EYE, [[a, 1.6], [b, 1.6], [b, 2.3], [a, 2.3]], .0028, [1, 1]); } DARK(k); line(k, EYE, [[2.35, .7], [2.3, 1.6], [2.25, 2.5]], .005, .0036); line(k, EYE, [[1.4, 1.56], [3.3, 1.52]], .0025, .0036);
   // --- slot in the side, notch in the arrow
-  { const f = seen(FAIR, 2), at = (n: Net, g: ReturnType<typeof seen>, p: [number, number][]) => p.map(([z, y]) => g(z, y)) as [number, number][], g = seen(FLANK, 2); BLACK(k, .5); lay(k, FAIR, at(FAIR, f, [[-.417, .728], [-.391, .717], [-.452, .58], [-.482, .564]]), .0016, [2, 8]); lay(k, FAIR, at(FAIR, f, [[-.417, .728], [-.441, .704], [-.49, .582], [-.482, .564]]), .0016, [2, 8]); STEEL(k, .4, 0x3a3d41); line(k, FAIR, at(FAIR, f, [[-.441, .704], [-.489, .584]]), .003, .003); MATT(k); lay(k, FLANK, at(FLANK, g, [[.694, .77], [.673, .77], [.622, .672], [.636, .676]]), .0016, [2, 7]); }
+  { const f = seen(FAIR, 2), at = (n: Net, g: ReturnType<typeof seen>, p: [number, number][]) => p.map(([z, y]) => g(z, y)) as [number, number][], g = seen(FLANK, 2); BLACK(k, .5); lay(k, FAIR, at(FAIR, f, [[-.417, .728], [-.391, .717], [-.452, .58], [-.482, .564]]), .003, [2, 10]); lay(k, FAIR, at(FAIR, f, [[-.417, .728], [-.441, .704], [-.49, .582], [-.482, .564]]), .003, [2, 10]); STEEL(k, .4, 0x3a3d41); line(k, FAIR, at(FAIR, f, [[-.441, .704], [-.489, .584]]), .003, .003); MATT(k); lay(k, FLANK, at(FLANK, g, [[.694, .77], [.673, .77], [.622, .672], [.636, .676]]), .0016, [2, 7]); }
   // --- wheel house, dark chin, top under the bar, floor
   DARK(k).sheet(12, 12, (u, v) => { const s = u * 2 - 1, q = v * 8.9, e = q < 5 ? FAIR.at(0, 5 + q * .8) : LEG.at(0, q - 5), m: V3 = [0, lerp(.64, .16, v), lerp(-.58, -.33, Math.min(1, v * 1.6))], t = Math.pow(Math.abs(s), 2.4); return [e[0] * s * .985, lerp(m[1], e[1], t), lerp(m[2], e[2] + .004, t)]; }, { two: true });
   MATT(k).sheet(12, 4, (u, v) => { const s = u * 2 - 1, q = Math.abs(s), e = EYE.at(q * 3, 3), b: V3 = [q * .13, .632 - .006 * q, -.6 + .03 * q], p = mix3(e, b, v); return [p[0] * Math.sign(s || 1), p[1] - .01 * Math.sin(v * Math.PI), p[2]]; }, { two: true });
@@ -110,7 +110,7 @@ function bodywork(k: Kit, fine: boolean) {
   // --- key, hook, seat, filler
   { const p = INNER.at(1.35, 1), m = INNER.normal(1.35, 1); BLACK(k, .3).cyl(p, add(p, m, .014), .024, .021, 18); STEEL(k, .3).cyl(add(p, m, .014), add(p, m, .017), .012, .012, 14); } BLACK(k, .4).tube(curve([[0, .7, -.27], [0, .712, -.245], [0, .73, -.232], [0, .748, -.23]], k), .0055, 8, true); DARK(k); line(k, INNER, [[0, 3.9], [1.4, 3.9], [1.8, 4.3], [1.9, 5.6], [1.5, 6.2], [0, 6.2]], .0035, .001);
   on(k, Z.plain, 0x1a1b1d, .8); draw(k, SEAT); lip(k, SEAT, 'b', .02, .004); on(k, Z.plain, 0x0c0c0d, .85); line(k, SEAT, [[2.3, 2], [2.35, 4], [2.4, 6], [2.35, 8], [2.4, 10.8]], .003, .0005); line(k, SEAT, [[.02, 7.8], [1, 7.7], [2, 7.5], [2.9, 7.3]], .003, .0005);
-  DARK(k); bar(k, [[.05, .56, 0, .11, .05], [.2, .58, 0, .145, .05], [.35, .64, 0, .155, .045], [.52, .7, 0, .15, .045], [.68, .745, 0, .12, .035], [.8, .79, 0, .09, .02]], 12, .5); bar(k, [[.1, .42, 0, .15, .05], [.25, .46, 0, .16, .05], [.38, .53, 0, .165, .045], [.52, .61, 0, .16, .035], [.7, .7, 0, .13, .025]], 12, .5);
+  DARK(k); bar(k, [[.09, .57, 0, .11, .04], [.2, .58, 0, .145, .05], [.35, .64, 0, .155, .045], [.52, .7, 0, .15, .045], [.68, .745, 0, .12, .035], [.8, .79, 0, .09, .02]], 12, .5); bar(k, [[.1, .42, 0, .15, .05], [.25, .46, 0, .16, .05], [.38, .53, 0, .165, .045], [.52, .61, 0, .16, .035], [.7, .7, 0, .13, .025]], 12, .5);
 }
 
 function rear(k: Kit, fine: boolean) {

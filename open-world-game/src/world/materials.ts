@@ -78,7 +78,11 @@ export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
       flat varying int vLayer; flat varying float vWeather;`);
     sh.vertexShader = patch(sh.vertexShader, '#include <project_vertex>', `#include <project_vertex>
       vCol = vec4(aCol.rgb*aCol.rgb, aCol.a); vSurf = aSurf.yzw/255.; vLayer = int(mod(aSurf.x + .5, 32.)); vWeather = floor((aSurf.x + .5)/32.)/7.;
-      vH = aH; vBuv = uv; vWp = (modelMatrix*vec4(transformed, 1.)).xyz; vWn = mat3(modelMatrix)*objectNormal;`);
+      vH = aH; vBuv = uv; vec4 wq = vec4(transformed, 1.); vec3 wn = objectNormal;
+      #ifdef USE_BATCHING
+        wq = batchingMatrix*wq; wn = mat3(batchingMatrix)*wn;
+      #endif
+      vWp = (modelMatrix*wq).xyz; vWn = mat3(modelMatrix)*wn;`);
     let f = sh.fragmentShader;
     f = patch(f, '#include <common>', `#include <common>
       uniform highp sampler2DArray uAlb, uNrm; uniform vec2 uTile[${LAYERS}];
@@ -137,6 +141,9 @@ export function plantMaterial(ctx: Ctx): THREE.MeshStandardMaterial {
         #ifdef USE_INSTANCING
           wp = (instanceMatrix*vec4(position, 1.)).xyz;
         #endif
+        #ifdef USE_BATCHING
+          wp = (batchingMatrix*vec4(position, 1.)).xyz;
+        #endif
         wp = (modelMatrix*vec4(wp, 1.)).xyz; vClear = clearOf(wp, uPlayer); float ph = dot(wp.xz, vec2(.35, .27));
         float g = .55 + .45*sin(uTime*.7 + ph*1.3); float q = sin(uTime*2.3 + ph*4.) + .5*sin(uTime*5.1 + wp.x*7. + wp.z*5.);
         vec2 mv = uWind*(g*.55 + q*.22)*aSway; transformed.xz += mv; transformed.y -= dot(mv, mv)*.6; }`);
@@ -158,7 +165,7 @@ export function glassMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: 0x0c1412, roughness: 0.06, transparent: true, depthWrite: false });
   m.onBeforeCompile = sh => {
     sh.vertexShader = patch(sh.vertexShader, '#include <common>', '#include <common>\nvarying vec3 vWp;');
-    sh.vertexShader = patch(sh.vertexShader, '#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix*vec4(transformed, 1.)).xyz;');
+    sh.vertexShader = patch(sh.vertexShader, '#include <project_vertex>', '#include <project_vertex>\nvec4 wq = vec4(transformed, 1.);\n#ifdef USE_BATCHING\nwq = batchingMatrix*wq;\n#endif\nvWp = (modelMatrix*wq).xyz;');
     let f = patch(sh.fragmentShader, '#include <common>', `#include <common>\nvarying vec3 vWp;\n${NOISE_GLSL}`);
     // old glass: each pane leans a little differently and ripples
     f = patch(f, '#include <normal_fragment_maps>', `

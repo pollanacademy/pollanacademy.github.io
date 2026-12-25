@@ -6,6 +6,12 @@ import type { AreaId } from './layout.ts';
  */
 export const GARDEN: boolean = false;
 
+/**
+ * Penguin Island all round the town (src/island). Until it is finished it is only there with ?island in the address; without it nothing changes.
+ * Read `ISLAND.on` when it is needed, not once at the top of a file.
+ */
+export const ISLAND = { on: typeof location !== 'undefined' && new URLSearchParams(location.search).has('island') };
+
 export type UpgradeId = 'speed' | 'width' | 'storage' | 'efficiency';
 export type ToolId = 'trimmer' | 'mower' | 'pro';
 

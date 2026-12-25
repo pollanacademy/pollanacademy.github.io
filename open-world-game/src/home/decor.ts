@@ -1,8 +1,10 @@
 /** Arranging a home: the room seen from above with its near walls open, and pieces that are dragged about in it. */
 import * as THREE from 'three';
 import type { Host } from './index.ts';
-import { GRID, TURN, WALLS, buyPiece, fits, freeSpot, furnishing, move, pieceOf, place, restAt, roomAt, settle, stored, takeBack, type Fit, type Home, type Placed, type Wall } from './home.ts';
-import { modelOf, type Standing } from './placed.ts';
+import { GRID, TURN, WALLS, buyPiece, lay, fits, freeSpot, furnishing, move, pieceOf, place, restAt, roomAt, settle, stored, takeBack, type Fit, type Home, type Placed, type Wall } from './home.ts';
+import { extrasOf } from './furniture.ts';
+import { modelOf, paintOf, type Standing } from './placed.ts';
+import { sheetOf, type Floor } from './tiles.ts';
 import { DARK, type RoomMeshes } from './room.ts';
 
 type Area = { x: number; y: number; w: number; h: number };
@@ -12,16 +14,16 @@ const GOOD = new THREE.Color(0x7be08a), BAD = new THREE.Color(0xff5a3c), wrap = 
 export class Decor {
   /** The piece in hand, and whether it could stay where it is shown now. */
   selected: Placed | null = null; fit: Fit = 'ok'; dragging = false;
-  private host: Host; private home: Home; private standing: Standing; private walls: RoomMeshes; private paint: THREE.Material; private root = new THREE.Group();
+  private host: Host; private home: Home; private standing: Standing; private walls: RoomMeshes; private paint: THREE.Material; private floor: Floor; private root = new THREE.Group();
   private yaw = 0.62; private pitch = 0.86; private zoom = 1; private seen = { yaw: 0.62, pitch: 0.86, zoom: 1, x: 0, z: 0 };
   private ghost: Spot = { x: 0, z: 0, yaw: 0 }; private drawn = { x: 0, z: 0, yaw: 0, lift: 0 }; private grab: { y: number; dx: number; dz: number } | null = null; private last: [number, number] | null = null; private moved = 0;
   private cam: THREE.PerspectiveCamera; private ray = new THREE.Raycaster(); private back: THREE.Scene['background']; private sky: THREE.Object3D | undefined;
   private fill: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; private rim: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
 
-  constructor(host: Host, home: Home, group: THREE.Group, standing: Standing, walls: RoomMeshes, paint: THREE.Material) {
-    this.host = host; this.home = home; this.standing = standing; this.walls = walls; this.paint = paint; this.cam = host.ctx.camera; const m = (o: number) => new THREE.MeshBasicMaterial({ transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 });
+  constructor(host: Host, home: Home, group: THREE.Group, standing: Standing, walls: RoomMeshes, paint: THREE.Material, floor: Floor) {
+    this.floor = floor; this.host = host; this.home = home; this.standing = standing; this.walls = walls; this.paint = paint; this.cam = host.ctx.camera; const m = (o: number) => new THREE.MeshBasicMaterial({ transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 });
     this.fill = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m(0.3)); this.rim = new THREE.Mesh(new THREE.BufferGeometry(), m(0.95)); this.fill.renderOrder = this.rim.renderOrder = 3; this.root.add(this.fill, this.rim); this.root.visible = false; group.add(this.root);
-    const { scene } = host.ctx; this.back = scene.background; scene.background = new THREE.Color(0x24382c); this.sky = scene.getObjectByName('sky'); if (this.sky) this.sky.visible = false; walls.glass.visible = walls.plants.visible = walls.by.out.visible = false; walls.by.top.material = DARK;
+    const { scene } = host.ctx; this.back = scene.background; scene.background = new THREE.Color(0x24382c); this.sky = scene.getObjectByName('sky'); if (this.sky) this.sky.visible = false; walls.glass.visible = walls.plants.visible = walls.by.out.visible = false; walls.by.top.material = walls.by.mid.material = DARK;
   }
   close() {
     this.drop(); this.root.removeFromParent(); this.fill.geometry.dispose(); this.rim.geometry.dispose(); this.fill.material.dispose(); this.rim.material.dispose(); this.host.ctx.scene.background = this.back; if (this.sky) this.sky.visible = true; this.selected = null; this.sync(); this.cam.clearViewOffset();
@@ -41,11 +43,12 @@ export class Decor {
   }
   /** Take one from the store and put it where there is room, near the middle. */
   add(id: string): boolean {
-    this.drop(); const s = this.state, at = stored(s, id) > 0 && freeSpot(s, this.home, id, { x: 0, z: -this.home.d / 2, yaw: Math.PI }); if (!at || place(s, this.home.id, id, at) !== 'ok') { this.host.play('denied'); return false; }
+    this.drop(); const s = this.state; if (pieceOf(id)?.on === 'tile') { const ok = lay(s, this.home.id, s.floors[this.home.id] === id ? null : id); this.floor.set(s.floors[this.home.id]); this.select(null); this.host.play(ok ? 'stand' : 'denied'); if (ok) this.host.save(); return ok; }
+    const at = stored(s, id) > 0 && freeSpot(s, this.home, id, { x: 0, z: -this.home.d / 2, yaw: Math.PI }); if (!at || place(s, this.home.id, id, at) !== 'ok') { this.host.play('denied'); return false; }
     this.select(s.pieces[s.pieces.length - 1]); this.drawn.lift = 0.35; this.host.play('stand'); this.host.save(); return true;
   }
   /** Can this one be turned? Pictures and the rice cooker face the way their place does. */
-  get turns() { const o = this.selected && pieceOf(this.selected.id)!.on; return o === 'floor' || o === 'rug'; }
+  get turns() { const o = this.selected && pieceOf(this.selected.id)!.on; return o === 'floor' || o === 'rug' || o === 'table' || o === 'ceiling'; }
   turn(d: number): boolean {
     const t = this.selected; if (!t || !this.turns) return false; const yaw = wrap(t.yaw + d * TURN), s = this.state;
     for (const r of [0, 1, 2, 3, 4, 5, 6]) for (let i = 0; i < (r ? 8 : 1); i++) { const a = (i * Math.PI) / 4, at = settle(this.home, t.id, { x: t.x + Math.cos(a) * r * GRID, z: t.z + Math.sin(a) * r * GRID, yaw }); if (fits(s, this.home, t.id, at, t) === 'ok') { move(s, t, at); this.ghost = { ...at }; this.host.save(); return true; } }
@@ -64,9 +67,9 @@ export class Decor {
   /** What is under a finger: the boxes around the pieces, a little larger than they are, rugs last. */
   private under(r: THREE.Ray): { t: Placed; y: number } | null {
     let best: { t: Placed; y: number } | null = null, near = 1e9; const inv = new THREE.Matrix4(), box = new THREE.Box3(), hit = new THREE.Vector3(), q = new THREE.Ray();
-    for (const t of furnishing(this.state, this.home.id)) {
-      const p = pieceOf(t.id); if (!p) continue; const wall = p.on === 'wall', y = restAt(this.home, p), pad = 0.04; if (wall && !this.shown(t)) continue;
-      box.min.set(-p.w / 2 - pad, wall ? y - p.h / 2 - pad : y, -p.d / 2 - pad); box.max.set(p.w / 2 + pad, y + (wall ? p.h / 2 : p.h), p.d / 2 + pad); inv.makeRotationY(t.yaw).setPosition(t.x, 0, t.z).invert(); q.copy(r).applyMatrix4(inv); if (!q.intersectBox(box, hit)) continue;
+    const list = furnishing(this.state, this.home.id); for (const t of list) {
+      const p = pieceOf(t.id); if (!p) continue; const wall = p.on === 'wall', top = p.on === 'ceiling', y = restAt(this.home, p, list, t), pad = p.on === 'table' ? 0.07 : 0.04; if (wall && !this.shown(t)) continue;
+      box.min.set(-p.w / 2 - pad, wall ? y - p.h / 2 - pad : top ? y - p.h : y, -p.d / 2 - pad); box.max.set(p.w / 2 + pad, y + (wall ? p.h / 2 : top ? 0 : p.h), p.d / 2 + pad); inv.makeRotationY(t.yaw).setPosition(t.x, 0, t.z).invert(); q.copy(r).applyMatrix4(inv); if (!q.intersectBox(box, hit)) continue;
       const d = hit.distanceTo(q.origin) + (p.on === 'rug' ? 50 : 0); if (d < near) { near = d; best = { t, y: hit.y }; }
     }
     return best;
@@ -102,7 +105,7 @@ export class Decor {
   update(dt: number): void {
     const t = this.selected; if (!t) return; const d = this.drawn, g = this.ghost, k = 1 - Math.exp(-dt * 22), wall = pieceOf(t.id)!.on === 'wall', up = this.dragging && !wall ? 0.07 : 0; let turn = wrap(g.yaw - d.yaw); if (wall && Math.abs(turn) > 0.1) { d.x = g.x; d.z = g.z; d.yaw = g.yaw; turn = 0; }
     d.x += (g.x - d.x) * k; d.z += (g.z - d.z) * k; d.yaw += turn * k; d.lift += (up - d.lift) * k * 0.7; this.sync();
-    const q = pieceOf(t.id)!, c = this.fit === 'ok' ? GOOD : BAD; this.fill.material.color.copy(c); this.rim.material.color.copy(c); this.root.position.set(g.x, restAt(this.home, q) + (wall ? 0 : 0.02), g.z); this.root.rotation.set(wall ? 0 : -Math.PI / 2, wall ? g.yaw : 0, wall ? 0 : g.yaw); if (wall) { this.root.position.x += Math.sin(g.yaw) * (q.d / 2 - 0.006); this.root.position.z += Math.cos(g.yaw) * (q.d / 2 - 0.006); }
+    const q = pieceOf(t.id)!, c = this.fit === 'ok' ? GOOD : BAD; this.fill.material.color.copy(c); this.rim.material.color.copy(c); this.root.position.set(g.x, restAt(this.home, q, furnishing(this.state, this.home.id), g) + (wall ? 0 : q.on === 'ceiling' ? -q.h : 0.02), g.z); this.root.rotation.set(wall ? 0 : -Math.PI / 2, wall ? g.yaw : 0, wall ? 0 : g.yaw); if (wall) { this.root.position.x += Math.sin(g.yaw) * (q.d / 2 - 0.006); this.root.position.z += Math.cos(g.yaw) * (q.d / 2 - 0.006); }
   }
   /** The camera over the open room, filling the free part of the window. */
   view(a: Area | null, dt: number): void {
@@ -119,9 +122,9 @@ export class Decor {
 /** Small pictures of the furniture for the list, taken once with the room's own light. */
 const shots = new Map<string, HTMLCanvasElement>();
 export function thumb(id: string, host: Host, home: Home, tier: number, paint: THREE.Material): HTMLCanvasElement {
-  const old = shots.get(id); if (old) return old;
-  const { renderer: r, scene } = host.ctx, n = 192, m = 96, q = pieceOf(id)!, o = roomAt(home), rt = new THREE.WebGLRenderTarget(n, n, { type: THREE.HalfFloatType }), mesh = new THREE.Mesh(modelOf(id, tier), paint), cam = new THREE.PerspectiveCamera(20, 1, 0.1, 40), flat = q.on === 'rug', wall = q.on === 'wall', mid = new THREE.Vector3(o.x, 60 + (wall ? 0 : q.h / 2), o.z), yaw = wall ? 0.35 : 0.6, pitch = flat ? 0.95 : wall ? 0.05 : 0.36;
-  mesh.position.set(o.x, 60, o.z); mesh.rotation.y = Math.PI; const D = ((Math.hypot(q.w, q.h, wall ? 0 : q.d) / 2) * (flat ? 0.95 : 1.06)) / Math.sin(Math.PI / 18); cam.position.set(mid.x + Math.sin(yaw) * Math.cos(pitch) * D, mid.y + Math.sin(pitch) * D, mid.z + Math.cos(yaw) * Math.cos(pitch) * D); cam.lookAt(mid);
+  const old = shots.get(id); if (old) return old; if (pieceOf(id)?.on === 'tile') { const cv = sheetOf(id, 96, 2); shots.set(id, cv); return cv; }
+  const { renderer: r, scene } = host.ctx, n = 192, m = 96, q = pieceOf(id)!, o = roomAt(home), rt = new THREE.WebGLRenderTarget(n, n, { type: THREE.HalfFloatType }), mesh = new THREE.Mesh(modelOf(id, tier), paint), cam = new THREE.PerspectiveCamera(20, 1, 0.1, 40), flat = q.on === 'rug', wall = q.on === 'wall', mid = new THREE.Vector3(o.x, 60 + (wall ? 0 : q.on === 'ceiling' ? -q.h / 2 : q.h / 2), o.z), yaw = wall ? 0.35 : 0.6, pitch = flat ? 0.95 : wall ? 0.05 : q.on === 'ceiling' ? -0.3 : 0.36;
+  for (const part of extrasOf(id)) mesh.add(new THREE.Mesh(modelOf(id, tier, part), paintOf(part, paint))); mesh.position.set(o.x, 60, o.z); mesh.rotation.y = Math.PI; const D = ((Math.hypot(q.w, q.h, wall ? 0 : q.d) / 2) * (flat ? 0.95 : 1.06)) / Math.sin(Math.PI / 18); cam.position.set(mid.x + Math.sin(yaw) * Math.cos(pitch) * D, mid.y + Math.sin(pitch) * D, mid.z + Math.cos(yaw) * Math.cos(pitch) * D); cam.lookAt(mid);
   const hid = scene.children.filter(c => c.visible && !(c as THREE.Light).isLight && c.name !== 'environment'), back = scene.background, was = r.getRenderTarget(), clear = r.getClearColor(new THREE.Color()), alpha = r.getClearAlpha(), auto = r.shadowMap.autoUpdate, sky = scene.getObjectByName('sky'), skyOn = !!sky?.visible, seen = r.autoClear; for (const c of hid) c.visible = false; if (sky) sky.visible = false; scene.background = null; r.shadowMap.autoUpdate = false; r.autoClear = true;
   scene.add(mesh); r.setRenderTarget(rt); r.setClearColor(0x000000, 0); r.render(scene, cam); const px = new Uint16Array(n * n * 4); r.readRenderTargetPixels(rt, 0, 0, n, n, px); r.setRenderTarget(was); r.setClearColor(clear, alpha); r.autoClear = seen; r.shadowMap.autoUpdate = auto; scene.background = back; if (sky) sky.visible = skyOn; for (const c of hid) c.visible = true; mesh.removeFromParent(); rt.dispose();
   const cv = document.createElement('canvas'); cv.width = cv.height = m; const g = cv.getContext('2d')!, img = g.createImageData(m, m), F = THREE.DataUtils.fromHalfFloat, tone = (v: number) => 255 * Math.min(1, (v * 0.62) / (1 + v * 0.22)) ** (1 / 2.2);

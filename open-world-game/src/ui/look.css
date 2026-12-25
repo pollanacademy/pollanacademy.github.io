@@ -1,0 +1,34 @@
+/* The look every screen shares. The world fills the picture and the words sit on it: no boxes, no gradients on letters, no thick outlines.
+   One typeface (Be Vietnam Pro, already in the game), two weights (500, 700), sentence case, five sizes, white, and one accent that marks one thing at a time. */
+:root {
+  /* letters */
+  --k-font: 'Be Vietnam Pro', system-ui, sans-serif;
+  --k-white: #fff; --k-dim: rgb(255 255 255 / .74); --k-off: rgb(255 255 255 / .45);
+  --k-accent: #f0bf4c; /* where to go, or what is chosen; never two at once */
+  --k-good: #a9e6b0; --k-bad: #ffab9a; /* money in, money out or not enough */
+  /* five sizes, in em of the interface (14 to 18 px) */
+  --k-xs: .8em; --k-s: .92em; --k-m: 1.12em; --k-l: 1.6em; --k-xl: 2.6em;
+  /* lines and grounds */
+  --k-hair: rgb(255 255 255 / .22); --k-line: rgb(255 255 255 / .85);
+  --k-night: 10 15 14; /* for rgb(var(--k-night) / a) */
+  --k-veil: rgb(var(--k-night) / .72); /* behind a whole sheet; the world stays visible */
+  --k-glass: rgb(var(--k-night) / .34); /* round buttons on a phone */
+  /* just enough edge for white letters on a white wall */
+  --k-edge: 0 0 1px rgb(var(--k-night) / .55), 0 1px 3px rgb(var(--k-night) / .55), 0 0 14px rgb(var(--k-night) / .32);
+  /* spacing: steps of 4 px, and one margin round the whole screen */
+  --k-1: 4px; --k-2: 8px; --k-3: 12px; --k-4: 16px; --k-6: 24px; --k-8: 32px;
+  --k-margin: clamp(14px, 3.4vmin, 44px);
+  --k-round: 4px;
+  /* one short, soft movement at a time */
+  --k-fast: 160ms; --k-soft: 240ms; --k-ease: cubic-bezier(.2, .7, .2, 1);
+}
+.k-title { font: 700 var(--k-l)/1.25 var(--k-font); letter-spacing: -.01em; }
+.k-num { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: 'tnum', 'lnum'; }
+/* a key: flat, white, small */
+.k-key { display: inline-grid; place-items: center; min-width: 1.75em; height: 1.75em; padding: 0 .45em; border: 0; border-radius: var(--k-round); font: 700 .8em/1 var(--k-font); color: #14201b; background: #fff; box-shadow: 0 1px 4px rgb(var(--k-night) / .35); text-shadow: none; }
+/* a line one can choose: a thin rule grows under or beside it, nothing else changes shape */
+.k-item { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--k-dim); font: 500 var(--k-m)/1.3 var(--k-font); text-align: left; text-decoration: none; transition: color var(--k-fast); }
+.k-item:is(:hover, :focus-visible, [aria-selected="true"], [aria-pressed="true"]) { color: var(--k-white); }
+/* the one main action of a screen */
+.k-go { min-height: 48px; padding: 0 1.6em; border: 0; border-radius: var(--k-round); font: 700 var(--k-m)/1 var(--k-font); color: #14201b; background: #fff; transition: background-color var(--k-fast); } .k-go:is(:hover, :focus-visible) { background: var(--k-accent); } .k-go[aria-disabled="true"], .k-go:disabled { color: var(--k-dim); background: rgb(255 255 255 / .16); }
+@media (prefers-reduced-motion: reduce) { :root { --k-fast: 0ms; --k-soft: 0ms; } }

@@ -1,5 +1,8 @@
 import { fbm, vnoise } from './noise.ts';
 import { INDOORS, LANE, deckAt, seaCut, townGround, townWeight } from './town.ts';
+import { ISLAND } from './config.ts';
+import { floorsAt } from '../island/deck.ts';
+import { islandHeight } from '../island/height.ts';
 import { COTTAGE, STATIONS, WATER_Y, YARD, pondDist } from './layout.ts';
 
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -16,11 +19,16 @@ function laneLevel(x: number, z: number, h: number): number {
   return h - 0.07 * (1 - ss(0.6, 1.8, d)) * ss(-28, -34, z);
 }
 /** What the feet rest on: the ground, or a pavement, stair or pier above it. */
-export function floorAt(x: number, z: number): number { const h = heightAt(x, z); return z < -56 ? Math.max(h, deckAt(x, z)) : h; }
+export function floorAt(x: number, z: number): number {
+  const h = heightAt(x, z);
+  if (ISLAND.on && x < INDOORS) return Math.max(h, floorsAt(x, z), z < -56 && Math.abs(x) < 76 && z > -210 ? deckAt(x, z) : -1e9);
+  return z < -56 ? Math.max(h, deckAt(x, z)) : h;
+}
 
 /** Ground height at any point, inside the playable world or beyond it. */
-export function heightAt(x: number, z: number): number {
-  if (x > INDOORS) return 0;
+export function heightAt(x: number, z: number): number { return x > INDOORS ? 0 : ISLAND.on ? islandHeight(x, z) : bayHeight(x, z); }
+/** The town, its bay and the old countryside behind it; far from the town the island has its own height (src/island/height.ts). */
+export function bayHeight(x: number, z: number): number {
   let h = (fbm(x * 0.035 + 3, z * 0.035 + 8, 3) - 0.5) * 2.4 + (vnoise(x * 0.22, z * 0.22) - 0.5) * 0.16;
   // level ground around the yard and the cottage
   const d = Math.min(

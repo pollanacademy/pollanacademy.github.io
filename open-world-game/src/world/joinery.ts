@@ -48,8 +48,8 @@ export function windowUnit(k: Kit, gl: Kit, w: number, h: number, o: WinOpts = {
   // curtains with folds
   if (o.curtain) {
     k.mat(L.plain, o.curtain, { weather: 0, vary: 0.02, glow: 0.05 }); k.ao = 0.7;
-    for (const s of [-1, 1]) k.sheet(18, 3, (u, v) => { const tie = 1 - 0.45 * Math.sin(Math.min(1, v * 1.5) * Math.PI) * 0.6, ww = w * 0.27 * tie; const x = s * (w / 2 - 0.02) - s * u * ww; return [x, h - v * h, dz - 0.10 + Math.sin(u * 26) * 0.014 * (0.5 + v)]; }, { two: true });
-    k.sheet(26, 1, (u, v) => [(u - 0.5) * w, h - v * h * 0.15, dz - 0.085 + Math.sin(u * 60) * 0.01], { two: true }); k.ao = 1;
+    for (const s of [-1, 1]) k.sheet(k.detail > 0.9 ? 18 : k.detail > 0.6 ? 12 : 6, k.detail > 0.6 ? 3 : 2, (u, v) => { const tie = 1 - 0.45 * Math.sin(Math.min(1, v * 1.5) * Math.PI) * 0.6, ww = w * 0.27 * tie; const x = s * (w / 2 - 0.02) - s * u * ww; return [x, h - v * h, dz - 0.10 + Math.sin(u * 26) * 0.014 * (0.5 + v)]; }, { flip: s > 0 });
+    k.sheet(k.detail > 0.6 ? 26 : 8, 1, (u, v) => [(u - 0.5) * w, h - v * h * 0.15, dz - 0.085 + Math.sin(u * 60) * 0.01], { flip: true }); k.ao = 1;
   }
   if (o.pot) {
     k.mat(L.plain, 0xa65a36, { weather: 0 }).lathe([[0.001, 0], [0.045, 0], [0.06, 0.09], [0.066, 0.09], [0.066, 0.11], [0.05, 0.11], [0.05, 0.1], [0.001, 0.1]], 12, w * 0.17, 0.03, dz - 0.1);
@@ -119,7 +119,9 @@ export function tiledSlope(k: Kit, O: V3, U: V3, V: V3, W: number, len: number, 
       const a = rnd(), kC = cols[Math.floor(rnd() * cols.length)], q = 0.86 + 0.26 * a; k.setTint([kC[0] * q, kC[1] * q, kC[2] * q]);
       const dv = -0.03 + (rnd() - 0.5) * 0.014, tw = (rnd() - 0.5) * 0.007, lift = 0.030 + rnd() * 0.007, v0 = v + dv, v1 = Math.min(len + 0.02, v + L3), cam = 0.007, th = 0.017, up = 0.007, ju = rnd() * 9, jv = rnd() * 9;
       const nl: V3 = [N[0] - U[0] * 0.16, N[1] - U[1] * 0.16, N[2] - U[2] * 0.16], nr: V3 = [N[0] + U[0] * 0.16, N[1] + U[1] * 0.16, N[2] + U[2] * 0.16];
-      if (k.far) { k.quad(k.v(...P(u0, v0 - tw, lift + tw), ...nl, ju, jv), k.v(...P(u1, v0 + tw, lift - tw), ...nr, ju + w, jv), k.v(...P(u1, v1, up), ...nr, ju + w, jv + L3, 0.6), k.v(...P(u0, v1, up), ...nl, ju, jv + L3, 0.6)); continue; }
+      if (k.far || k.detail < 0.9) { // phones: one flat tile, with its thick front edge where it can be told
+        if (!k.far && (r === 0 || k.detail > 0.6)) { const f: V3 = [-V[0], -V[1], -V[2]]; k.quad(k.v(...P(u0, v0, lift + tw - th), ...f, ju, jv + th, 0.6), k.v(...P(u1, v0, lift - tw - th), ...f, ju + w, jv + th, 0.6), k.v(...P(u1, v0 + tw, lift - tw), ...f, ju + w, jv), k.v(...P(u0, v0 - tw, lift + tw), ...f, ju, jv)); }
+        k.quad(k.v(...P(u0, v0 - tw, lift + tw), ...nl, ju, jv), k.v(...P(u1, v0 + tw, lift - tw), ...nr, ju + w, jv), k.v(...P(u1, v1, up), ...nr, ju + w, jv + L3, 0.6), k.v(...P(u0, v1, up), ...nl, ju, jv + L3, 0.6)); continue; }
       const A = k.v(...P(u0, v0 - tw, lift + tw), ...nl, ju, jv), B = k.v(...P(um, v0, lift + cam), ...N, ju + w / 2, jv), C = k.v(...P(u1, v0 + tw, lift - tw), ...nr, ju + w, jv);
       const D = k.v(...P(u0, v1, up), ...nl, ju, jv + L3, 0.6), E = k.v(...P(um, v1, up + cam), ...N, ju + w / 2, jv + L3, 0.6), F = k.v(...P(u1, v1, up), ...nr, ju + w, jv + L3, 0.6);
       k.quad(A, B, E, D); k.quad(B, C, F, E);
@@ -134,7 +136,7 @@ export function ridge(k: Kit, a: V3, b: V3, r = 0.13) {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(len / 0.42)), d = [(b[0] - a[0]) / len, (b[1] - a[1]) / len, (b[2] - a[2]) / len], s: V3 = [-d[2], 0, d[0]];
   for (let i = 0; i < n; i++) {
     const t0 = (len * i) / n - 0.02, t1 = (len * (i + 1)) / n, c = CLAY[Math.floor(k.rnd() * CLAY.length)], j = k.rnd() * 0.012, R = r + (k.rnd() - 0.5) * 0.008;
-    k.mat(L.tile, c, { weather: 6 }).sheet(8, 1, (u, v) => { const an = Math.PI * (u * 1.24 - 0.12), t = t0 + (t1 - t0) * v, rr = R * (v < 0.5 ? 1.06 : 0.97); const h = Math.sin(an) * rr + j, q = Math.cos(an) * rr; return [a[0] + d[0] * t + s[0] * q, a[1] + d[1] * t + h - r * 0.35, a[2] + d[2] * t + s[2] * q]; }, { flip: false, two: true });
+    k.mat(L.tile, c, { weather: 6 }).sheet(k.detail > 0.9 ? 8 : 5, 1, (u, v) => { const an = Math.PI * (u * 1.24 - 0.12), t = t0 + (t1 - t0) * v, rr = R * (v < 0.5 ? 1.06 : 0.97); const h = Math.sin(an) * rr + j, q = Math.cos(an) * rr; return [a[0] + d[0] * t + s[0] * q, a[1] + d[1] * t + h - r * 0.35, a[2] + d[2] * t + s[2] * q]; }, { flip: false, two: true });
   }
   k.mat(L.plaster, 0xb9ad98, { weather: 5 }).beam([a[0], a[1] - 0.03, a[2]], [b[0], b[1] - 0.03, b[2]], r * 1.75, 0.07, { b: 0 }); k.cyl([a[0] + d[0] * 0.0, a[1] - r * 0.3, a[2] + d[2] * 0.0], [b[0], b[1] - r * 0.3, b[2]], r * 0.93, r * 0.93, 12);
 }

@@ -55,9 +55,9 @@ export class Drive {
     else if (gas > 0.02) { a = s.brake * gas; this.braking = true; }
     else if (gas < -0.02 && this.v > 0.4) { a = s.brake * gas; this.braking = true; }
     else if (gas < -0.02) a = s.accel * 0.55 * gas * Math.max(0, 1 + this.v / s.reverse);
-    const drag = 0.35 + sp * 0.035 + (Math.abs(gas) < 0.02 ? 0.9 : 0) + (i.hand ? s.brake * 0.62 : 0); if (i.hand && sp > 0.3) this.braking = true;
+    const roll = 0.35 + sp * 0.035 + (Math.abs(gas) < 0.02 ? 0.9 : 0), hand = i.hand ? s.brake * 0.62 : 0, drag = roll * (s.ease ?? 1) + hand; if (i.hand && sp > 0.3) this.braking = true;
     this.v += a * dt; const slow = drag * dt; this.v = Math.abs(this.v) <= slow && Math.abs(a) < drag ? 0 : this.v - Math.sign(this.v) * slow;
-    if (this.v !== 0 || Math.abs(down) > drag + 0.6) this.v -= down * dt;
+    if (this.v !== 0 || Math.abs(down) > roll + hand + 0.6) this.v -= down * dt;
     this.reversing = this.v < -0.15 || (gas < -0.02 && this.v <= 0.4);
 
     // turning: the body turns, the tyres pull the movement after it

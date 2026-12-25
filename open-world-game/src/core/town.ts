@@ -13,12 +13,12 @@
 import type { Rect, TreeDef } from './layout.ts';
 import type { Collider } from './collide.ts';
 import { rng } from './noise.ts';
-import { GARDEN } from './config.ts';
+import { GARDEN, ISLAND } from './config.ts';
 import type { Size } from '../vehicles/garage.ts';
 
 export const SEA_Y = -1.9;
 /** East of here lie no land and no town, only the rooms of homes, each with its floor at height 0 (src/home). */
-export const INDOORS = 500;
+export const INDOORS = 3500;
 /** Height of pavements and squares above the road. */
 export const KERB = 0.14;
 export const TOWN: Rect = { x0: -74, z0: -186, x1: 74, z1: -52 };
@@ -290,7 +290,7 @@ export function townColliders(): Collider[] {
   o.push({ t: 'c', x: FOUNTAIN.x, z: FOUNTAIN.z, r: FOUNTAIN.r }, { t: 'c', x: BIG_TREE.x, z: BIG_TREE.z, r: BIG_TREE.r });
   for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832 + Math.PI / 6; o.push({ t: 'c', x: BANDSTAND.x + Math.sin(a) * 2.55, z: BANDSTAND.z + Math.cos(a) * 2.55, r: 0.12 }); }
   for (const s of [-1, 1]) o.push(box(s * 3.55, TOWN_GATE.z, 0.42, 0.42));
-  if (!GARDEN) o.push(box(0, TOWN_GATE.z, 3.6, 0.14)); // the gate is shut
+  if (!GARDEN && !ISLAND.on) o.push(box(0, TOWN_GATE.z, 3.6, 0.14)); // the gate is shut
   for (const [a0, b0, a1, b1] of SHOWROOM_SOLID) { const p = SHOWROOM.at((a0 + a1) / 2, (b0 + b1) / 2); o.push(box(p.x, p.z, (b1 - b0) / 2, (a1 - a0) / 2)); }
   for (const d of Object.values(SHOWROOM.display)) o.push({ t: 'c', x: d.x, z: d.z, r: d.r });
   for (const q of [-1, 1]) o.push(box(SHOWROOM.gateX, SHOWROOM.z + q * (SHOWROOM.gate / 2 + 0.05), 0.3, 0.3));
@@ -305,7 +305,7 @@ export function townColliders(): Collider[] {
   }
   o.push(low(box(P.x, H.z1, H.w / 2, 0.08), P.y + 1.2));
   // edges
-  for (const [ax, az, bx, bz] of EDGES) { const l = Math.hypot(bx - ax, bz - az); o.push(box((ax + bx) / 2, (az + bz) / 2, l / 2, 0.2, -Math.atan2(bz - az, bx - ax))); }
+  for (const [ax, az, bx, bz] of ISLAND.on ? OPEN_EDGES : EDGES) { const l = Math.hypot(bx - ax, bz - az); o.push(box((ax + bx) / 2, (az + bz) / 2, l / 2, 0.2, -Math.atan2(bz - az, bx - ax))); }
   return o;
 }
 /** Garden walls inside the block: x0, z0, x1, z1. */
@@ -324,6 +324,9 @@ for (const f of LANE_FENCES) for (let i = 0; i + 1 < f.length; i++) EDGES.push([
 EDGES.push([-73.4, -56.6, -3.6, -56.6], [3.6, -56.6, 73.4, -56.6], [-73.4, -56.6, -73.4, -188], [73.4, -56.6, 73.4, -188], [-73.4, -143.4, PROM.x0, -143.4], [PROM.x1, -143.4, 73.4, -143.4]);
 // wading stops when the water is about 80 cm deep; the pier runs on over it
 { const deep = (x: number) => shoreZ(x) - 11.5, xs = [-73.4, -60, -48, -36, -24, -12, 0, 12, 24, PIER.x - 1.8, PIER.x + 1.8, 48, 60, 73.4]; for (let i = 0; i + 1 < xs.length; i++) if (xs[i] !== PIER.x - 1.8) EDGES.push([xs[i], deep(xs[i]), xs[i + 1], deep(xs[i + 1])]); }
+/** With the island round the town the hedge has gaps where the sea road and the palm road run on, and the beach has no end. */
+export const HEDGE_GAPS: readonly (readonly [number, number])[] = [[-56.6, -66.9], [-77.1, -127.9], [-138.1, -141.5]];
+const OPEN_EDGES: [number, number, number, number][] = [[-73.4, -56.6, -3.6, -56.6], [3.6, -56.6, 73.4, -56.6], ...[-73.4, 73.4].flatMap(x => HEDGE_GAPS.map(([a, b]): [number, number, number, number] => [x, a, x, b]))];
 
 export type PlaceId = 'lane' | 'gateGreen' | 'plaza' | 'lanternStreet' | 'courtyard' | 'market' | 'seafront' | 'beach' | 'pier' | 'palmRoad' | 'showroom';
 /** Named part of town the player stands in, or null in the gardens. */
@@ -361,4 +364,4 @@ export function cleared(x: number, z: number, room = 0): boolean {
 }
 
 /** A place a saved game may put the player back in: gardens, lane or town, never the woods between. */
-export const allowedSpot = (x: number, z: number) => (!GARDEN && z > TOWN_GATE.z - 0.5 ? false : z > -10.4 ? x > -46 && x < 42 : z > -56 ? laneDist(x, z) < 3 : true);
+export const allowedSpot = (x: number, z: number) => ISLAND.on ? x > -2300 && x < 2300 && z > -1400 && z < 1900 : Math.abs(x) < 76 && (!GARDEN && z > TOWN_GATE.z - 0.5 ? false : z > -10.4 ? x > -46 && x < 42 : z > -56 ? laneDist(x, z) < 3 : true);

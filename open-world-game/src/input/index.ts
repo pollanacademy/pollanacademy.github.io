@@ -276,7 +276,7 @@ export class Input implements InputModule {
       const m = Math.min(1, d / STICK), live = Math.max(0, (m - 0.14) / 0.86);
       s.x = d ? (dx / d) * live : 0;
       s.y = d ? (-dy / d) * live : 0;
-      s.sprint = d > STICK * 1.45 && dy < 0;
+      s.sprint = d > STICK * (s.sprint ? 0.9 : 1.08) && dy < d * 0.5; // pushed to the edge
       const c = Math.min(d, STICK);
       this.drawStick(d ? (dx / d) * c : 0, d ? (dy / d) * c : 0);
     } else if (e.pointerId === this.look.id && e.pointerType !== 'mouse') {

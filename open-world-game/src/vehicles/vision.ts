@@ -7,7 +7,7 @@ import { add, badge, bolt, type Box, curve, DARK, draw, lay, line, lip, low, MAT
 import type { Built, Seat } from './types.ts';
 
 const RF = 0.275, RR = 0.259, FZ = -0.6385, RZ = 0.6385, RAKE = (26.5 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, 0.9, -0.261];
-const seat: Seat = { hip: [0, 0.872, 0.15], hands: [[0.27, 1.022, -0.2], [-0.27, 1.022, -0.2]], feet: [[0.11, 0.35, -0.1], [-0.11, 0.35, -0.1]], lean: 0.06, door: [-0.6, 0, 0.05] };
+const seat: Seat = { hip: [0, 0.872, 0.15], hands: [[0.27, 1.022, -0.2], [-0.27, 1.022, -0.2]], feet: [[0.11, 0.334, -0.1], [-0.11, 0.334, -0.1]], lean: 0.06, door: [-0.6, 0, 0.05] };
 export const VISION = { wheels: [[0, RF, FZ], [0, RR, RZ]] as V3[], radius: [RF, RR] as [number, number], seat, ratio: 1 };
 
 /** Every point is given as [distance back from the middle, height, half width], in metres. */

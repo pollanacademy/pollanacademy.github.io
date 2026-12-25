@@ -4,7 +4,8 @@ import { rng } from '../core/noise.ts';
 import { L } from '../world/bake.ts';
 import type { Kit, V3 } from '../world/kit.ts';
 import { GREEN, type Plants } from '../world/plants.ts';
-import { at, pot, potPlant, silkLantern } from './bits.ts';
+import { at, plasticStool, pot, potPlant, silkLantern } from './bits.ts';
+import { TUBES, kindOf, type Unit } from './tube.ts';
 import { aircon, awning } from './house.ts';
 
 const H0 = 3.6, H1 = 3.2, CLOTH = [0xf2ece0, 0xd9604f, 0x3b7fa0, 0xe9c25a, 0x7fae8a, 0xe9a8b0, 0x40566f, 0xf4f0e6], LANTERN = [0xd9402f, 0xf0b63a, 0x3f9a78, 0xe0723a, 0x3f7fb0, 0xd0496a];
@@ -99,10 +100,30 @@ function goods(f: Kit, pl: Plants, b: Building, r: R, z: number, w: number) {
     default: plantsAlong(f, pl, -w / 2 + 0.2, -0.85, r); plantsAlong(f, pl, 0.85, w / 2 - 0.1, r);
   }
 }
+/** What a shop of today sets out under its awning, `w` wide, z = 0 at the shop front. Stays against the walls: people walk here. */
+function pavement(f: Kit, pl: Plants, u: Unit, w: number, r: R) {
+  const e = w / 2 - 0.34, C = [0xc9402f, 0x2f6fb0, 0x2f8f6a, 0xf0b63a, 0xe85a92, 0xf4f0e6];
+  const kumquat = (x: number, z: number) => { f.push(x, 0, z); f.mat(L.metal, pick(r, [0xe9e6dc, 0x3f7fb0, 0xc9503a]), { metal: 0.3, weather: 4 }).lathe([[0.001, 0], [0.16, 0], [0.16, 0.34], [0.14, 0.34], [0.001, 0.3]], 14); f.mat(L.bark, 0x7a6248, { weather: 0 }).cyl([0, 0.3, 0], [0, 0.62, 0], 0.018, 0.014, 6, false); f.pop(); const p = at(f, x, 0.5, z); pl.bushy(p[0], p[2], 0.25, 0.62, 150, [GREEN.deep, GREEN.mid, 0x5a8f34], 0.075, p[1]); for (let i = 0; i < 16; i++) { const a = i * 2.4, q = 0.17 + 0.1 * Math.sin(i * 1.7); f.mat(L.plain, 0xf0932a, { weather: 0, rough: 0.6 }).rock(0.026, 0.026, 0.026, x + Math.cos(a) * q, 0.62 + (i % 6) * 0.085, z + Math.sin(a) * q, { det: 0, rough: 0, sq: 0 }); } };
+  if (u.trade === 'minimart' && !u.glass) {
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const c = pick(r, C); for (let j = 0; j < 9; j++) { const x = s * e + (i - 1.5) * 0.15, y = 2.1 - j * 0.185, z = 0.42 + (j % 2) * 0.02; f.mat(L.plain, c, { weather: 0, vary: 0.05, rough: 0.6 }).rock(0.062, 0.085, 0.022, x, y, z, { det: 1, rough: 0, sq: 0.6 }); f.mat(L.plain, c === 0xf4f0e6 ? 0xc9402f : 0xf6f2e6, { weather: 0 }).box(0.09, 0.05, 0.006, x, y + 0.01, z + 0.021, { b: 0 }); } }
+    for (const s of [-1, 1]) { f.mat(L.plain, 0xf0ece2, { weather: 1 }).box(0.6, 0.38, 0.4, s * (e - 0.02), 0.2, 0.46, { b: 0.01 }); for (let i = 0; i < 6; i++) f.mat(L.plain, pick(r, C), { weather: 0 }).lathe([[0.001, 0], [0.034, 0], [0.036, 0.15], [0.014, 0.2], [0.014, 0.23], [0.001, 0.23]], 8, s * e - 0.22 + i * 0.088, 0.39, 0.46); }
+    for (let i = 0; i < 3; i++) { f.mat(L.thatch, 0xe9dcb8, { weather: 0 }).rock(0.2, 0.15, 0.15, e - 0.66, 0.1 + i * 0.17, 0.4, { det: 2, rough: 0.08, sq: 0.4 }); } plasticStool(f, -e + 0.62, 0.55, C[1]);
+  } else if (u.trade === 'minimart') { kumquat(-e, 0.42); kumquat(e, 0.42); f.push(e - 0.62, 0, 0.36); f.mat(L.plain, 0x2f8f6a, { weather: 0 }).box(0.32, 0.9, 0.3, 0, 0.45, 0, { b: 0.012 }); f.pop(); }
+  else if (u.trade === 'clothes') { for (const s of [-1, 1]) { f.mat(L.metal, 0xc9cdcc, { metal: 0.7, weather: 0 }); f.cyl([s * e - 0.36, 1.5, 0.5], [s * e + 0.3, 1.5, 0.5], 0.014, 0.014, 6, false); for (const q of [-0.34, 0.28]) f.cyl([s * e + q, 0, 0.5], [s * e + q, 1.5, 0.5], 0.014, 0.014, 6, false); for (let i = 0; i < 5; i++) shirt(f, s * e - 0.28 + i * 0.13, 1.47, 0.42 + i * 0.045, pick(r, CLOTH), r); } kumquat(e - 0.75, 0.4); }
+  else if (u.trade === 'bikes') {
+    for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { f.push(s * e, 1.05 + i * 0.27, 0.34, 0, 0.12); f.mat(L.plain, 0x1d1c1a, { weather: 0 }).tube(Array.from({ length: 17 }, (_, j): V3 => { const a = (j / 16) * 6.2832; return [Math.cos(a) * 0.27, Math.sin(a) * 0.27, 0]; }), 0.028, 6); f.pop(); }
+    f.mat(L.metal, 0xc8372c, { metal: 0.3, weather: 1 }).box(0.55, 0.62, 0.34, e - 0.05, 0.33, 0.42, { b: 0.015 }); f.mat(L.metal, 0x2a2c2e, { metal: 0.4, weather: 1 }); for (let i = 0; i < 3; i++) f.box(0.5, 0.012, 0.01, e - 0.05, 0.18 + i * 0.16, 0.595, { b: 0 }); f.mat(L.plain, 0x2f6fb0, { weather: 1 }).lathe([[0.001, 0], [0.2, 0], [0.26, 0.16], [0.24, 0.16], [0.001, 0.1]], 14, -e + 0.1, 0, 0.62); plasticStool(f, -e + 0.62, 0.6, C[0]);
+  } else { // the kitchen stands at the front: a steel counter with its glass case and two steaming pots
+    const s = r() < 0.5 ? -1 : 1, x = s * (w / 2 - 0.72); f.mat(L.metal, 0xd3d8d7, { metal: 0.75, weather: 1, rough: 0.7 }); f.box(1.3, 0.8, 0.55, x, 0.42, 0.42, { b: 0.012 }); f.box(1.36, 0.03, 0.6, x, 0.84, 0.42, { b: 0 }); for (const q of [-0.62, 0.02]) f.box(0.025, 0.55, 0.025, x + q, 1.12, 0.66, { b: 0 }); f.box(0.68, 0.025, 0.34, x - 0.3, 1.4, 0.52, { b: 0 }); f.box(0.62, 0.015, 0.3, x - 0.3, 1.12, 0.52, { b: 0 });
+    for (let i = 0; i < 8; i++) f.mat(L.plain, pick(r, [0xd9a07a, 0xf0e0c0, 0x7faa4a, 0xc9503a, 0xf2ead8]), { weather: 0 }).rock(0.06, 0.035, 0.07, x - 0.54 + (i % 4) * 0.155, 0.89 + Math.floor(i / 4) * 0.27, 0.52, { det: 1, rough: 0.12, sq: 0 });
+    for (const q of [0.24, 0.52]) f.mat(L.metal, 0xc6cccb, { metal: 0.85, weather: 0, rough: 0.5 }).lathe([[0.001, 0.86], [0.13, 0.86], [0.135, 1.16], [0.145, 1.17], [0.1, 1.2], [0.001, 1.23]], 16, x + q, 0, 0.44); f.mat(L.plain, 0x2f6fb0, { weather: 0 }); for (let i = 0; i < 6; i++) { f.mat(L.plain, C[i < 3 ? 0 : 1], { weather: 0 }).lathe([[0.1, 0], [0.135, 0], [0.11, 0.24], [0.135, 0.26], [0.001, 0.265]], 10, -s * (e + 0.05 - (i > 2 ? 0.3 : 0)), (i % 3) * 0.075, 0.4); }
+  }
+}
 export function fronts(Z: Record<string, { f: Kit; pl: Plants }>) {
   const r = rng(2024);
   for (const b of BUILDINGS) {
     const { f, pl } = Z[b.zone], sgn = b.face === 's' ? 1 : -1, y = b.zone === 'green' ? 0.02 : KERB, top = H0 + H1 * (b.floors - 1); f.push(b.x, y, b.z, sgn > 0 ? 0 : Math.PI);
+    if (kindOf(b.id) === 'nhà ống') { for (const u of TUBES[b.id]) { f.push((u.x0 + u.x1) / 2, 0, -ARCADE); pavement(f, pl, u, u.x1 - u.x0 - 0.3, r); f.pop(); } f.pop(); continue; }
     if (b.style === 'arcade' || b.style === 'hoian') { for (const s of [-1, 1]) if (exposed(b, s)) side(f, pl, b, s, r); back(f, pl, b, r); if (b.style === 'hoian') { goods(f, pl, b, r, 0.24, b.w - 0.3); f.push(0, 0, -0.12); shopWalls(f, b.w - 0.8, 2.5, r); f.pop(); } else { f.push(0, 0, -ARCADE); goods(f, pl, b, r, 0.26, b.w - 0.8); f.pop(); } } else if (b.style === 'modern') { back(f, pl, b, r); for (let i = 0; i < 3; i++) { crate(f, -b.w / 2 + 0.75 + i * 0.62, 0.12, 0.27, 0.56, 0.3, 0.36, 0, 0xb5553f); heap(f, -b.w / 2 + 0.75 + i * 0.62, 0.36, 0.27, 0.2, [0xe8913a, 0x8fb54a, 0xd9c03f][i], 0.058, r); } }
     // wires stapled along the front, sagging between their brackets
     if (b.style !== 'villa') { const yy = b.style === 'hoian' ? H0 + 2.38 : H0 + 0.02; for (let j = 0; j < 3; j++) { f.mat(L.plain, j ? 0x1d1d1b : 0x3a3a36, { weather: 0 }); const n = 2; for (let i = 0; i < n; i++) cable(f, [-b.w / 2 + (i * b.w) / n, yy + j * 0.035, 0.12 + j * 0.02], [-b.w / 2 + ((i + 1) * b.w) / n, yy + j * 0.035, 0.12 + j * 0.02], 0.05 + 0.05 * r(), 0.01); } if (r() < 0.6) { const x = (r() - 0.5) * b.w * 0.1; f.mat(L.plain, 0xb9bcb2, { weather: 3 }).box(0.26, 0.2, 0.12, x, yy - 0.12, 0.08, { b: 0.01 }); } }

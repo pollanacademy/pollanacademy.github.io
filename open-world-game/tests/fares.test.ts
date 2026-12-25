@@ -26,7 +26,7 @@ test('a hundred rides: called, picked up, brought there, paid and rated', () => 
     const v = f.goal; go(); assert.equal(f.goal, v); f.tick(0.1, b); assert.equal(f.phase, 'boards'); assert.ok(f.hold); f.seated(); assert.equal(f.phase, 'rides');
     go(); assert.equal(f.tick(0.1, b), 'off'); const p = f.paid!; coins += p.pay; assert.ok(p.pay >= g.pay && p.pay <= g.pay + g.tip && p.stars >= 1 && p.stars <= 5); f.gone(); assert.equal(f.phase, 'none');
   }
-  assert.equal(s.fares, 100); assert.equal(jobLevel(s, 'taxi'), 11); assert.ok(coins / sec > 0.8 && coins / sec < 4, `${(coins / sec).toFixed(2)} coins a second`); console.log(`taxi: ${Math.round(coins / 100)} coins a ride, ${Math.round((coins / sec) * 60)} a minute`);
+  assert.equal(s.fares, 100); assert.equal(jobLevel(s, 'taxi'), 6); assert.ok(coins / sec > 0.8 && coins / sec < 4, `${(coins / sec).toFixed(2)} coins a second`); console.log(`taxi: ${Math.round(coins / 100)} coins a ride, ${Math.round((coins / sec) * 60)} a minute`);
 });
 
 test('a rough or slow ride earns less, and getting off loses the fare', () => {

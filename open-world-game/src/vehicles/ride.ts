@@ -8,8 +8,8 @@ import type { Motion } from '../people/types.ts';
 import { BUILD } from './catalog.ts';
 import { Drive, type Pedals } from './drive.ts';
 import { paintOf as findPaint, sizeOf, VEHICLES, type GarageState, type Size } from './garage.ts';
-import { Model, release, shape, type Shape } from './model.ts';
-import type { VehicleId } from './types.ts';
+import { Model, release, shape, tread, type Shape } from './model.ts';
+import type { Seat, VehicleId } from './types.ts';
 
 export interface Spot { x: number; z: number; yaw: number; /** height of the platform it stands on */ y?: number }
 export type RideEvent = 'open' | 'shut' | 'start' | 'stop' | 'stand' | 'seated' | 'left';
@@ -76,6 +76,8 @@ export class Ride {
   } };
   private unsolid(c: Collider | null) { const i = c ? this.col.loose.indexOf(c) : -1; if (i >= 0) this.col.loose.splice(i, 1); }
 
+  /** One more of the player's vehicles, standing somewhere else (src/home), and what is solid of it. */
+  put(id: VehicleId, paint: string, s: Spot) { const model = this.build(id, paint); this.stand(model, id, s); return { model, solid: this.box(id, s) }; }
   /** Bring the world in line with what is owned: call after loading, buying, painting, taking out or putting away. */
   sync(g: GarageState) {
     const o = g.out; if (o && !g.owned.some(v => v.id === o.id)) return;
@@ -126,10 +128,17 @@ export class Ride {
     }
     this.draw(dt);
   }
+  /** Is there a wall or a house between the vehicle and this spot? */
+  private walled(q: { x: number; z: number }) { const d = this.drive!, n = Math.ceil(Math.hypot(q.x - d.x, q.z - d.z) / 0.12); for (let i = 1; i <= n; i++) if (this.col.blocks(d.x + ((q.x - d.x) * i) / n, d.z + ((q.z - d.z) * i) / n, 0.04)) return true; return false; }
   /** Stand the player next to it, on whichever side there is room. */
   private release(p: { x: number; z: number }) {
     let best = 1e9; const d = this.drive!, y = floorAt(d.x, d.z);
-    for (const side of [1, -1]) { const q = this.door(side), w = { ...q }; this.col.resolve(w, 0.32); const off = Math.hypot(w.x - q.x, w.z - q.z) + (Math.abs(floorAt(w.x, w.z) - y) > 0.5 ? 3 : 0) + (side < 0 ? 0.35 : 0); if (off < best) { best = off; p.x = w.x; p.z = w.z; } }
+    for (const side of [1, -1]) { const q = this.door(side), w = { ...q }; this.col.resolve(w, 0.32); const off = Math.hypot(w.x - q.x, w.z - q.z) + (Math.abs(floorAt(w.x, w.z) - y) > 0.5 ? 3 : 0) + (this.walled(w) ? 9 : 0) + (side < 0 ? 0.35 : 0); if (off < best) { best = off; p.x = w.x; p.z = w.z; } }
+    // no room at either door: the nearest free ground round it that no wall cuts off
+    if (best > 0.8) for (let k = 1; k < 9; k++) for (let i = 0; i < 16; i++) {
+      const a = d.yaw + (i * Math.PI) / 8, r = 0.8 + k * 0.4, q = { x: d.x + Math.cos(a) * r, z: d.z - Math.sin(a) * r }, w = { ...q }; this.col.resolve(w, 0.32); const off = 0.5 + k * 0.1;
+      if (off < best && Math.hypot(w.x - q.x, w.z - q.z) < 0.02 && Math.abs(floorAt(q.x, q.z) - y) < 0.5 && !this.walled(q)) { best = off; p.x = q.x; p.z = q.z; }
+    }
   }
   /** Brake and reversing lamps from what it does; an indicator blinks by itself in a slow turn. Everything is off when nobody is on it. */
   private lights(dt: number) {
@@ -142,14 +151,29 @@ export class Ride {
   private draw(dt: number) {
     this.lights(dt);
     const m = this.model!, d = this.drive!, b = BUILD[this.id!]!, bike = d.spec.kind === 'bike'; m.root.position.set(d.x, d.y, d.z); m.root.rotation.y = d.yaw;
-    m.tilt.rotation.set(d.pitch, 0, d.roll + (bike ? this.lean : 0), 'YXZ'); if (!this.riding && bike) d.steer = this.lean / LEAN * 0.35; m.stand(this.leg()); m.pose(d.steer, d.rolled, b.ratio, d.v);
+    m.tilt.rotation.set(d.pitch, 0, d.roll + (bike ? this.lean : 0), 'YXZ'); const f = this.shapes.get(this.id!)?.built.fork; if (f) m.dip(this.spring(dt, f.travel)); if (!this.riding && bike) d.steer = this.lean / LEAN * 0.35; m.stand(this.leg()); const c = this.pedals(); if (c && this.riding && d.wantGas > 0 && !d.braking && d.rolled > 0) this.crank += d.rolled / (b.radius[1] * c.gear); m.pose(d.steer, d.rolled, b.ratio, d.v, c && this.crank);
+  }
+  /** Travel of a sprung front fork: it sinks a little under the rider, dives under the brake and swallows kerbs and rough ground. */
+  private dive = { x: 0, v: 0, step: 0, was: 0 };
+  private spring(dt: number, max: number) {
+    const s = this.dive, d = this.drive!, L = d.spec.wheelbase / 2, on = this.busy && this.state !== 'walk' ? this.t0() : 0; if (dt <= 0) return s.x;
+    const rise = floorAt(d.x - Math.sin(d.yaw) * L, d.z - Math.cos(d.yaw) * L) - d.y; s.step += (rise - s.step) * (1 - Math.exp(-dt * 9)); const slow = (s.was - d.v) / dt; s.was = d.v;
+    const want = max * 0.2 * on + (d.braking ? Math.min(6, Math.max(0, slow)) * max * 0.09 : 0) + (rise - s.step) * 0.8 + Math.sin(this.gone * 7) * 0.0022 * Math.min(1, Math.abs(d.v) / 4);
+    for (let left = Math.min(dt, 0.1); left > 1e-6; left -= 1 / 120) { const h = Math.min(left, 1 / 120); s.v += ((want - s.x) * 420 - s.v * 24) * h; s.x += s.v * h; if (s.x < 0 || s.x > max) { s.x = Math.min(max, Math.max(0, s.x)); s.v = 0; } } return s.x;
+  }
+  /** How far the cranks of a bicycle have turned: with the road while the legs push, not while it coasts or stands. */
+  private crank = 0; private tread?: Seat; private treads?: Seat;
+  private pedals() { return this.id ? this.shapes.get(this.id)?.built.crank : undefined; }
+  /** The rider's seat, with the feet on the pedals of a bicycle. */
+  private feet(): Seat {
+    const s = BUILD[this.id!]!.seat, c = this.pedals(); if (!c) return s; if (this.treads !== s) { this.treads = s; this.tread = undefined; } return this.tread = tread(s, c, this.crank, this.tread);
   }
   /** The side stand folds once the bike is upright, and is down before it leans over again. */
   private leg() { return this.state === 'on' ? 1 - span(this.t, 0.78, 1) : this.state === 'ride' ? 0 : this.state === 'off' ? span(1 - this.t, 0.02, 0.32) : 1; }
   /** What the rider's body should be doing. */
   seat(): Motion['seat'] {
     const s = this.model && this.id ? this.shapes.get(this.id)!.built.steer : undefined, d = this.drive; if (!d || !this.id || this.state === 'foot' || this.state === 'walk') return null; const b = BUILD[this.id]!;
-    if (s) { this.at = s.at; this.axis = s.axis; } return { kind: d.spec.kind, seat: b.seat, t: this.t0(), steer: d.steer * b.ratio, axisAt: this.at, axis: this.axis, speed: d.v };
+    if (s) { this.at = s.at; this.axis = s.axis; } return { kind: d.spec.kind, seat: this.feet(), t: this.t0(), steer: d.steer * b.ratio, axisAt: this.at, axis: this.axis, speed: d.v };
   }
   private t0() { return this.state === 'ride' ? 1 : this.t; }
   setQuality() { this.rich = this.ctx.quality.id !== 'low'; }

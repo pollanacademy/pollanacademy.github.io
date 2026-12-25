@@ -25,6 +25,22 @@ export function roundTable(k: Kit, x: number, z: number, r: number, color: numbe
 export function stool(k: Kit, x: number, z: number, color: number, glow = 0.1) {
   k.mat(L.wood, color, { weather: 0, glow }).lathe([[0.001, 0.43], [0.16, 0.43], [0.165, 0.46], [0.001, 0.465]], 12, x, 0, z); for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.78; k.cyl([x + Math.sin(a) * 0.16, 0, z + Math.cos(a) * 0.16], [x + Math.sin(a) * 0.1, 0.43, z + Math.cos(a) * 0.1], 0.014, 0.016, 5, false); }
 }
+/** The plastic stool and low table of every pavement. */
+export function plasticStool(k: Kit, x: number, z: number, c: number) {
+  k.mat(L.plain, c, { weather: 0, vary: 0.02, rough: 0.6 }).lathe([[0.001, 0.262], [0.115, 0.27], [0.135, 0.255], [0.138, 0.235], [0.118, 0.232]].reverse() as [number, number][], 4 * 4, x, 0, z);
+  for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.785, s = Math.sin(a), q = Math.cos(a); k.beam([x + s * 0.165, 0, z + q * 0.165], [x + s * 0.125, 0.25, z + q * 0.125], 0.05, 0.016, { b: 0 }); }
+}
+function lowTable(k: Kit, c: number) {
+  k.mat(L.plain, c, { weather: 0, vary: 0.02, rough: 0.6 }).box(0.56, 0.025, 0.56, 0, 0.438, 0, { b: 0.008 }); k.box(0.52, 0.05, 0.52, 0, 0.405, 0, { b: 0 }); for (const s of [-1, 1]) for (const q of [-1, 1]) k.beam([s * 0.26, 0, q * 0.26], [s * 0.235, 0.41, q * 0.235], 0.045, 0.045, { b: 0 });
+  for (const [x, z] of [[-0.13, 0.05], [0.14, -0.06]]) { k.mat(L.plain, 0xf6f4ee, { weather: 0, rough: 0.4 }).lathe([[0.001, 0.45], [0.05, 0.455], [0.095, 0.52], [0.088, 0.52], [0.001, 0.49]], 14, x, 0, z); k.mat(L.plain, 0xc9803a, { weather: 0, rough: 0.3 }).lathe([[0.084, 0.508], [0.001, 0.51]], 12, x, 0, z); k.mat(L.wood, 0xb98a55, { weather: 0 }); for (const e of [0, 0.02]) k.beam([x - 0.08, 0.526, z - 0.03 + e], [x + 0.13, 0.53, z + 0.02 + e], 0.006, 0.006, { b: 0 }); }
+  k.mat(L.metal, 0xcfd4d3, { metal: 0.8, weather: 0 }).lathe([[0.001, 0.45], [0.04, 0.45], [0.04, 0.56], [0.001, 0.55]], 10, 0.02, 0, 0.19); k.mat(L.wood, 0xc79a60, { weather: 0 }); for (let i = 0; i < 5; i++) k.beam([0.02 + (i - 2) * 0.009, 0.5, 0.19], [0.02 + (i - 2) * 0.02, 0.67, 0.19 + (i % 2) * 0.02], 0.006, 0.006, { b: 0 }); k.mat(L.plain, 0xb5281e, { weather: 0, rough: 0.4 }).lathe([[0.001, 0.45], [0.026, 0.45], [0.026, 0.56], [0.012, 0.6], [0.001, 0.62]], 9, -0.2, 0, -0.19);
+}
+/** Concrete pole with its street lamp, cross-arm and coils of spare cable; front of the arm faces +Z. */
+function pole(k: Kit) {
+  k.mat(L.stone, 0xb9b7b0, { weather: 4, vary: 0.02 }).cyl([0, 0, 0], [0, 8.3, 0], 0.17, 0.1, k.detail > 0.6 ? 12 : 7); k.mat(L.metal, 0x7a7f7c, { metal: 0.4, weather: 4 }); k.box(1.5, 0.08, 0.08, 0, 7.75, 0.12, { b: 0 }); for (const x of [-0.65, -0.25, 0.25, 0.65]) k.mat(L.tile, 0x6a3b2a, { weather: 0, rough: 0.4 }).lathe([[0.02, 0], [0.05, 0.03], [0.035, 0.07], [0.05, 0.1], [0.001, 0.15]], 7, x, 7.79, 0.12);
+  k.mat(L.metal, 0x8a908d, { metal: 0.5, weather: 2 }).tube([[0, 6.7, 0.1], [0, 7.05, 0.5], [0, 7.15, 1.3]], 0.03, 6); k.mat(L.plain, 0xdfe2e0, { weather: 1 }).box(0.22, 0.09, 0.55, 0, 7.15, 1.5, { b: 0.02 }); k.mat(L.plain, 0xfff2d8, { weather: 0, glow: 0.3 }).box(0.16, 0.01, 0.4, 0, 7.1, 1.52, { b: 0 });
+  k.mat(L.plain, 0x9da3a0, { weather: 3 }).box(0.34, 0.46, 0.2, 0.02, 2.05, 0.22, { b: 0.015 }); if (k.detail > 0.6) for (let j = 0; j < 5; j++) k.mat(L.plain, 0x1d1d1b, { weather: 0 }).tube(Array.from({ length: 13 }, (_, i): V3 => { const a = (i / 12) * 6.2832; return [Math.cos(a) * (0.26 + j * 0.02) + 0.05, 5.72 + Math.sin(a) * (0.3 + j * 0.015), 0.17 + (j % 3) * 0.02]; }), 0.012, 4);
+}
 function chair(k: Kit, color: number) { // cane bistro chair
   k.mat(L.wood, 0x9a6b42, { weather: 1 }); for (const s of [-1, 1]) { k.tube([[s * 0.17, 0, 0.19], [s * 0.18, 0.44, 0.17]], 0.014, 6); k.tube([[s * 0.19, 0, -0.21], [s * 0.18, 0.44, -0.17], [s * 0.17, 0.7, -0.2], [s * 0.1, 0.86, -0.23], [0, 0.89, -0.235]], 0.014, 6); }
   k.mat(L.plain, color, { weather: 1 }).lathe([[0.001, 0.43], [0.2, 0.435], [0.21, 0.455], [0.001, 0.47]], 16, 0, 0, 0, 1, 0.95); k.sheet(4, 4, (u, v) => { const x = (u - 0.5) * 0.3 * (1 - v * 0.25); return [x, 0.55 + v * 0.29, -0.205 - 0.03 * v + 0.05 * (u - 0.5) ** 2]; }, { two: true });
@@ -42,7 +58,7 @@ export function bicycle(k: Kit, color: number) {
 }
 /** A full, leafy bush in the kit's frame: a dark leafy heart so nothing shows through, then real leaves all round it. */
 export function shrub(k: Kit, pl: Plants, x: number, y: number, z: number, r: number, h: number, cols: number[], len = 0.085, bloom = 0, n = 0) {
-  k.mat(L.leafy, 0x4a5e2c, { weather: 0, vary: 0.1 }).rock(r * 0.72, h * 0.36, r * 0.72, x, y + h * 0.48, z, { det: 2, rough: 0.28, sq: 0 });
+  k.mat(L.leafy, 0x4a5e2c, { weather: 0, vary: 0.1 }).rock(r * 0.72, h * 0.36, r * 0.72, x, y + h * 0.48, z, { det: k.detail < 0.9 && r < 0.7 ? 1 : 2, rough: 0.28, sq: 0 });
   const p = at(k, x, y, z), a = 4.6 * r * (r + h * 0.8); pl.bushy(p[0], p[2], r, h, Math.round((a / (len * len)) * (pl.density < 1 ? 1.15 : 1.5)), cols, len, p[1], { low: pl.density < 1 ? 0.15 : 0.6 }); if (bloom) blooms(pl, p[0], p[1] + h * 0.42, p[2], Math.max(r, h * 0.55), n || Math.round(a * 42), bloom);
 }
 export const pot = (k: Kit, r: number, h: number, c: number) => k.mat(L.tile, c, { weather: 5 }).lathe([[0.001, 0], [r * 0.68, 0], [r * 0.95, h * 0.72], [r * 0.97, h * 0.8], [r * 1.08, h * 0.82], [r * 1.08, h], [r * 0.93, h], [r * 0.9, h * 0.88], [0.001, h * 0.88]], 18);
@@ -129,25 +145,27 @@ function thung(k: Kit) { // woven basket boat, turned over to dry or right way u
 const PALETTE = { fruit: [[0xe8913a, 0.055], [0xd9c03f, 0.06], [0xc9402f, 0.05], [0x8fb54a, 0.065], [0xc93a6a, 0.075]], veg: [[0x5f8f3a, 0.09], [0xe07a35, 0.05], [0xd0402f, 0.045], [0x7a4a7a, 0.06], [0x9ab85a, 0.08]], fish: [[0xb9c6cc, 0.09], [0xd98a78, 0.08], [0x8fa3ad, 0.1], [0xe0b0a0, 0.05], [0xc9d3d6, 0.07]] } as const;
 export function stall(k: Kit, pl: Plants, goods: (typeof STALLS)[number]['goods'], n: number) {
   k.mat(L.wood, 0xa97e52, { weather: 2 }); for (const x of [-1.35, 1.35]) for (const z of [-0.6, 0.6]) k.box(0.06, 0.78, 0.06, x, 0.39, z); k.box(2.8, 0.05, 1.4, 0, 0.8, 0, { b: 0.008 }); k.box(2.7, 0.04, 1.2, 0, 0.25, 0, { b: 0 });
-  k.mat(L.plain, [0x3f8a6a, 0xc9503a, 0x3f7fa0, 0xe0a33a][n % 4], { weather: 1 }).sheet(14, 1, (u, v) => [-1.4 + 2.8 * u, 0.8 - 0.42 * v, 0.71 + 0.02 * Math.sin(u * 60) * v], { two: true });
-  const r = k.rnd; for (let i = 0; i < 5; i++) for (const row of [0, 1]) {
+  k.mat(L.plain, [0x3f8a6a, 0xc9503a, 0x3f7fa0, 0xe0a33a][n % 4], { weather: 1 }).sheet(k.detail > 0.9 ? 14 : 8, 1, (u, v) => [-1.4 + 2.8 * u, 0.8 - 0.42 * v, 0.71 + 0.02 * Math.sin(u * 60) * v], { two: true });
+  const r = k.rnd, fine = k.detail > 0.9, seg = fine ? 14 : k.detail > 0.6 ? 9 : 7, m = fine ? 12 : k.detail > 0.6 ? 11 : 7, det = fine ? 1 : 0, big = fine ? 1 : k.detail > 0.6 ? 1.08 : 1.3; for (let i = 0; i < 5; i++) for (const row of [0, 1]) {
     const x = -1.1 + i * 0.55, z = 0.32 - row * 0.62, y = 0.83 + row * 0.12; k.push(x, y, z, 0, 0.22);
-    k.mat(L.thatch, 0xd9b888, { weather: 0 }).lathe([[0.001, 0], [0.2, 0], [0.255, 0.12], [0.235, 0.12], [0.001, 0.07]], 14);
-    if (goods === 'fruit' || goods === 'veg' || goods === 'fish') { const [c, s] = PALETTE[goods][(i + row * 2 + n) % 5]; for (let j = 0; j < 12; j++) { const a = j * 2.4, q = Math.sqrt(j / 12) * 0.17; if (goods === 'fish') k.mat(L.metal, c, { metal: 0.35, weather: 0, vary: 0.1 }).rock(0.13, 0.025, 0.035, Math.cos(a) * q * 0.4, 0.1 + j * 0.006, Math.sin(a) * q, { det: 1, rough: 0, sq: 0, ry: 0.3 * r() }); else k.mat(L.plain, c, { weather: 0, vary: 0.14 }).rock(s, s * 0.92, s, Math.cos(a) * q, 0.1 + (0.17 - q) * 0.55, Math.sin(a) * q, { det: 1, rough: 0.06, sq: 0 }); } }
-    else if (goods === 'spice') k.mat(L.dirt, [0xe0a030, 0xb5402a, 0x8a5a30, 0xd9c090, 0x7a8a40][(i + row) % 5], { weather: 0, vary: 0.05 }).lathe([[0.22, 0.09], [0.12, 0.19], [0.001, 0.26]], 14);
-    else if (goods === 'baskets') { k.mat(L.thatch, [0xe0c090, 0xc99c62, 0xb5703f][(i + row) % 3], { weather: 0 }).lathe([[0.001, 0.06], [0.13, 0.06], [0.2, 0.2], [0.19, 0.34], [0.13, 0.42]], 14); k.tube([[-0.12, 0.42, 0], [0, 0.56, 0], [0.12, 0.42, 0]], 0.01, 5); }
+    k.mat(L.thatch, 0xd9b888, { weather: 0 }).lathe([[0.001, 0], [0.2, 0], [0.255, 0.12], [0.235, 0.12], [0.001, 0.07]], seg);
+    if (goods === 'fruit' || goods === 'veg' || goods === 'fish') { const [c, s] = PALETTE[goods][(i + row * 2 + n) % 5]; for (let j = 0; j < m; j++) { const a = j * 2.4, q = Math.sqrt(j / m) * 0.17; if (goods === 'fish') k.mat(L.metal, c, { metal: 0.35, weather: 0, vary: 0.1 }).rock(0.13, 0.025, 0.035, Math.cos(a) * q * 0.4, 0.1 + j * 0.006, Math.sin(a) * q, { det, rough: 0, sq: 0, ry: 0.3 * r() }); else k.mat(L.plain, c, { weather: 0, vary: 0.14 }).rock(s * big, s * 0.92 * big, s * big, Math.cos(a) * q, 0.1 + (0.17 - q) * 0.55, Math.sin(a) * q, { det, rough: 0.06, sq: 0 }); } }
+    else if (goods === 'spice') k.mat(L.dirt, [0xe0a030, 0xb5402a, 0x8a5a30, 0xd9c090, 0x7a8a40][(i + row) % 5], { weather: 0, vary: 0.05 }).lathe([[0.22, 0.09], [0.12, 0.19], [0.001, 0.26]], seg);
+    else if (goods === 'baskets') { k.mat(L.thatch, [0xe0c090, 0xc99c62, 0xb5703f][(i + row) % 3], { weather: 0 }).lathe([[0.001, 0.06], [0.13, 0.06], [0.2, 0.2], [0.19, 0.34], [0.13, 0.42]], seg); k.tube([[-0.12, 0.42, 0], [0, 0.56, 0], [0.12, 0.42, 0]], 0.01, 5); }
     else { shrub(k, pl, 0, 0.08, 0, 0.18, 0.28, [GREEN.mid, GREEN.fresh], 0.06, [0xe85a7a, 0xf3d04a, 0xf6f1e6, 0xb57ad0, 0xe8803f][(i + row) % 5], 16); }
     k.pop();
   }
 }
+/** Low plastic table instead of a bistro one: noodles, coffee on the pavement and market street. */
+const pavementTable = (i: Item) => i.zone === 'east' || (i.zone === 'plaza' && (i.x === -9.6 || i.x === -6.7 || i.x === -17));
 /** Draw one item. `k` holds big pieces, `f` the small ones that disappear with distance. */
 export function item(k: Kit, f: Kit, pl: Plants, sg: Signs, i: Item, y: number) {
   const t = ['lamp', 'umbrella', 'boat', 'thung', 'cart', 'planter'].includes(i.kind) ? k : f, c = i.c ?? 0xffffff; t.push(i.x, y, i.z, i.rot);
   switch (i.kind) {
-    case 'lamp': lamp(t); break; case 'bench': bench(t); break; case 'umbrella': umbrella(t, c); break; case 'cart': cart(t, sg, c); break; case 'boat': fishingBoat(t, c); break; case 'thung': thung(t); break;
+    case 'lamp': if (i.zone === 'east' && i.z === -94.3) pole(t); else lamp(t); break; case 'bench': bench(t); break; case 'umbrella': umbrella(t, c); break; case 'cart': cart(t, sg, c); break; case 'boat': fishingBoat(t, c); break; case 'thung': thung(t); break;
     case 'bicycle': t.push(0, 0, 0, 0, 0.1); bicycle(t, c); t.pop(); break;
-    case 'table': roundTable(t, 0, 0, 0.38, c); for (let j = 0; j < 2; j++) t.mat(L.plain, 0xf4f0e6, { weather: 0, rough: 0.5 }).lathe([[0.001, 0], [0.03, 0], [0.04, 0.07], [0.034, 0.07], [0.001, 0.05]], 10, 0.14 - j * 0.3, 0.735, 0.1 - j * 0.16); t.mat(L.plain, 0x3f7f8a, { weather: 0, rough: 0.4 }).lathe([[0.001, 0], [0.035, 0], [0.045, 0.05], [0.02, 0.11], [0.024, 0.13], [0.001, 0.13]], 10, 0.02, 0.735, -0.14); break;
-    case 'chairs': for (let j = 0; j < 3; j++) { const a = j * 2.094 + 0.5; t.push(Math.sin(a) * 0.74, 0, Math.cos(a) * 0.74, a + Math.PI); chair(t, [0xf0e2c4, 0xc9503a, 0x3f7f8a][Math.abs(Math.round(i.x)) % 3]); t.pop(); } break;
+    case 'table': if (pavementTable(i)) { t.push(0, 0, 0, -i.rot); lowTable(t, i.x < 0 ? 0x2f6fb0 : 0xc9402f); t.pop(); break; } roundTable(t, 0, 0, 0.38, c); for (let j = 0; j < 2; j++) t.mat(L.plain, 0xf4f0e6, { weather: 0, rough: 0.5 }).lathe([[0.001, 0], [0.03, 0], [0.04, 0.07], [0.034, 0.07], [0.001, 0.05]], 10, 0.14 - j * 0.3, 0.735, 0.1 - j * 0.16); t.mat(L.plain, 0x3f7f8a, { weather: 0, rough: 0.4 }).lathe([[0.001, 0], [0.035, 0], [0.045, 0.05], [0.02, 0.11], [0.024, 0.13], [0.001, 0.13]], 10, 0.02, 0.735, -0.14); break;
+    case 'chairs': if (pavementTable(i)) { if (i.x !== -9.6 && i.x !== -17) for (let j = 0; j < 4; j++) { const a = j * 1.5708 - i.rot + 0.1 * (j - 1.5); plasticStool(t, Math.sin(a) * 0.56, Math.cos(a) * 0.56, [0xc9402f, 0x2f6fb0, 0x2f8f6a][(j + Math.abs(Math.round(i.x))) % 3]); } break; } for (let j = 0; j < 3; j++) { const a = j * 2.094 + 0.5; t.push(Math.sin(a) * 0.74, 0, Math.cos(a) * 0.74, a + Math.PI); chair(t, [0xf0e2c4, 0xc9503a, 0x3f7f8a][Math.abs(Math.round(i.x)) % 3]); t.pop(); } break;
     case 'planter': { t.mat(L.stone, 0xe9dcc6, { weather: 6 }).lathe([[0.001, 0], [0.34, 0], [0.34, 0.08], [0.2, 0.18], [0.2, 0.26], [0.5, 0.56], [0.55, 0.72], [0.55, 0.78], [0.47, 0.78], [0.44, 0.7], [0.001, 0.68]], 22); shrub(t, pl, 0, 0.62, 0, 0.56, 0.86, [GREEN.deep, GREEN.mid, 0x5f8f3a], 0.085, i.x < 0 ? 0xd9307a : 0xe8603a, 90); break; }
     case 'pots': potPlant(t, pl, 0, 0, 0, 1.25, 0xb5643c, Math.abs(Math.round(i.z * 1.3)) % 4); potPlant(t, pl, 0.42, 0, 0.12, 0.8, 0x4f7a86, 1); potPlant(t, pl, -0.36, 0, 0.18, 0.7, 0xd9cbb0, 3); break;
     case 'bollard': t.mat(L.stone, 0xd9cfbd, { weather: 5 }).lathe([[0.001, 0], [0.13, 0], [0.11, 0.08], [0.095, 0.66], [0.12, 0.7], [0.12, 0.76], [0.08, 0.86], [0.001, 0.89]], 14); break;

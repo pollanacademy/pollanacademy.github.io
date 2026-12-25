@@ -1,4 +1,6 @@
-import { LANE_GAP } from './town.ts';
+import { ISLAND } from './config.ts';
+import { ashore } from '../island/shore.ts';
+import { INDOORS, LANE_GAP } from './town.ts';
 import { AREAS, TREES, YARD, pondDist, type AreaId, type Rect } from './layout.ts';
 
 /** `top`: height of something one can look over, like a railing. Without it, nobody sees past. */
@@ -38,7 +40,7 @@ function fenceBoxes(): Collider[] {
   return out;
 }
 
-const cell = (i: number, j: number) => (i + 500) * 1000 + j + 500, NONE: Collider[] = [];
+const cell = (i: number, j: number) => (i + 2048) * 4096 + j + 2048, NONE: Collider[] = [];
 
 export class Collision {
   /** Solid things filed by 4 m squares, so a whole town costs no more per step than one garden. */
@@ -49,17 +51,25 @@ export class Collision {
   /** Of those, the ones a view cannot pass: wardrobes in a home. */
   tall: Collider[] = [];
   constructor(extra: Collider[]) {
-    const solid: Collider[] = [...fenceBoxes(), ...TREES.map((t): Collider => ({ t: 'c', x: t.x, z: t.z, r: t.trunk * 1.15 })), ...extra];
-    for (const c of solid) {
-      const e = 1.05, co = c.t === 'b' ? Math.abs(Math.cos(c.rot)) : 0, si = c.t === 'b' ? Math.abs(Math.sin(c.rot)) : 0;
-      const ex = (c.t === 'c' ? c.r : c.hx * co + c.hz * si) + e, ez = (c.t === 'c' ? c.r : c.hx * si + c.hz * co) + e;
-      for (let j = Math.floor((c.z - ez) / 4); j <= Math.floor((c.z + ez) / 4); j++) for (let i = Math.floor((c.x - ex) / 4); i <= Math.floor((c.x + ex) / 4); i++) { const k = cell(i, j), l = this.near.get(k); if (l) l.push(c); else this.near.set(k, [c]); }
-    }
-    for (const a of AREAS) if (a.gate) {
+    this.wild = ISLAND.on;
+    this.add(this.wild ? extra : [...fenceBoxes(), ...TREES.map((t): Collider => ({ t: 'c', x: t.x, z: t.z, r: t.trunk * 1.15 })), ...extra]);
+    for (const a of AREAS) if (a.gate && !this.wild) {
       const g = a.gate, h = g.width / 2;
       this.gates.set(a.id, { t: 'b', x: g.x, z: g.z, hx: g.axis === 'x' ? h : POST, hz: g.axis === 'x' ? POST : h, rot: 0 });
     }
   }
+  /** The gardens are gone and the island lies there: its water is what stops people. */
+  private wild: boolean;
+  private each(list: readonly Collider[], f: (k: number, c: Collider) => void) {
+    for (const c of list) {
+      const e = 1.05, co = c.t === 'b' ? Math.abs(Math.cos(c.rot)) : 0, si = c.t === 'b' ? Math.abs(Math.sin(c.rot)) : 0;
+      const ex = (c.t === 'c' ? c.r : c.hx * co + c.hz * si) + e, ez = (c.t === 'c' ? c.r : c.hx * si + c.hz * co) + e;
+      for (let j = Math.floor((c.z - ez) / 4); j <= Math.floor((c.z + ez) / 4); j++) for (let i = Math.floor((c.x - ex) / 4); i <= Math.floor((c.x + ex) / 4); i++) f(cell(i, j), c);
+    }
+  }
+  /** Solid things that come with a piece of the island, and go again with it. */
+  add(list: readonly Collider[]) { this.each(list, (k, c) => { const l = this.near.get(k); if (l) l.push(c); else this.near.set(k, [c]); }); }
+  remove(list: readonly Collider[]) { this.each(list, (k, c) => { const l = this.near.get(k), i = l ? l.indexOf(c) : -1; if (i < 0) return; if (l!.length === 1) this.near.delete(k); else l!.splice(i, 1); }); }
   /** True where a view from (x, z), at height y, would be inside something as big as a house or a wall. Posts, pots and benches do not count. */
   blocks(x: number, z: number, r: number, y = 0): boolean {
     for (const c of this.near.get(cell(Math.floor(x / 4), Math.floor(z / 4))) ?? NONE) {
@@ -80,7 +90,8 @@ export class Collision {
       for (const c of this.near.get(cell(Math.floor(p.x / 4), Math.floor(p.z / 4))) ?? NONE) if (push(c, p, r)) hit = true;
       for (const c of this.gates.values()) if (push(c, p, r)) hit = true;
       for (const c of this.loose) if (push(c, p, r)) hit = true;
-      if (pondDist(p.x, p.z) < 1.06) {
+      if (this.wild) { if (p.x < INDOORS && ashore(p)) hit = true; }
+      else if (pondDist(p.x, p.z) < 1.06) {
         const e = 0.05, d = pondDist(p.x, p.z);
         const gx = pondDist(p.x + e, p.z) - d, gz = pondDist(p.x, p.z + e) - d, l = Math.hypot(gx, gz) || 1;
         const step = Math.min(0.3, ((1.06 - d) * e) / l);

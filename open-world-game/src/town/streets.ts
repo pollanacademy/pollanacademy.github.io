@@ -1,5 +1,5 @@
 /** Everything flat, and everything built between the houses: roads, paving, plaza, market hall, sea wall, pier, gate. */
-import { BANDSTAND, BEDS, BIG_TREE, BLOCK, BUILDINGS, FOUNTAIN, KERB, LANE_FENCES, POST, MARKET, PIER, PLAZA, PROM, ROADS, STAIRS, STAIR_RUN, STAIR_W, STALLS, TOWN_GATE, WALLS } from '../core/town.ts';
+import { BANDSTAND, BEDS, BIG_TREE, BLOCK, BUILDINGS, FOUNTAIN, HEDGE_GAPS, KERB, LANE_FENCES, POST, MARKET, PIER, PLAZA, PROM, ROADS, STAIRS, STAIR_RUN, STAIR_W, STALLS, TOWN_GATE, WALLS } from '../core/town.ts';
 import type { Building } from '../core/town.ts';
 import { rng } from '../core/noise.ts';
 import { L } from '../world/bake.ts';
@@ -10,7 +10,7 @@ import { rusticFence, stoneWall } from '../world/fences.ts';
 import { shrub, bananaPlant, silkLantern, stall } from './bits.ts';
 import type { Signs } from './signs.ts';
 import { awning } from './house.ts';
-import { GARDEN } from '../core/config.ts';
+import { GARDEN, ISLAND } from '../core/config.ts';
 
 type R4 = [number, number, number, number];
 /** Contact shade where walls meet the paving. */
@@ -39,10 +39,11 @@ export function roads(k: Kit) {
   const zebra = (cx: number, cz: number, along: boolean) => { for (let i = -4; i <= 4; i++) flat(k, along ? [cx + i * 0.62 - 0.17, cz - 2.7, cx + i * 0.62 + 0.17, cz + 2.7] : [cx - 2.7, cz + i * 0.62 - 0.17, cx + 2.7, cz + i * 0.62 + 0.17], 0.037, 6); };
   zebra(0, -72, true); zebra(0, -133, true); zebra(-45, -133, true); zebra(PIER.x, -133, true); zebra(-66, -92, false); zebra(66, -92, false);
   k.mat(L.metal, 0x55524c, { metal: 0.6, weather: 3 }); for (const [x, z] of [[-24, -71], [31, -73], [-9, -134], [48, -132], [0.6, -64]]) k.lathe([[0.33, 0.031], [0.32, 0.045], [0.001, 0.046]], 20, x, 0, z);
-  // walks on the green side and the outer edge
+  // walks on the green side and the outer edge, which opens where a road runs on into the island
+  const outer = ISLAND.on ? [[-129.8, -75.2]] : [[-136.4, -68.8]];
   k.mat(L.flags, 0xf0e6d6, { weather: 3, vary: 0 }); for (const s of [-1, 1]) {
-    const a = s < 0 ? -69 : 2.8, b = s < 0 ? -2.8 : 69; flat(k, [a, -68.8, b, -66.6], KERB); flat(k, s < 0 ? [-5, -66.6, -2.8, -57.6] : [2.8, -66.6, 5, -57.6], KERB); flat(k, s < 0 ? [-71, -136.4, -69.2, -68.8] : [69.2, -136.4, 71, -68.8], KERB);
-    kerb(k, a, -68.8, b, -68.8); kerb(k, s * 2.8, -68.8, s * 2.8, -57.6); kerb(k, s * 5, -66.6, s * 5, -57.6); kerb(k, s < 0 ? -69 : 5, -66.6, s < 0 ? -5 : 69, -66.6); kerb(k, s * 69.2, -68.8, s * 69.2, -136.4); kerb(k, s * 71, -68.8, s * 71, -136.4);
+    const a = s < 0 ? -69 : 2.8, b = s < 0 ? -2.8 : 69; flat(k, [a, -68.8, b, -66.6], KERB); flat(k, s < 0 ? [-5, -66.6, -2.8, -57.6] : [2.8, -66.6, 5, -57.6], KERB); for (const [z0, z1] of outer) flat(k, s < 0 ? [-71, z0, -69.2, z1] : [69.2, z0, 71, z1], KERB);
+    kerb(k, a, -68.8, b, -68.8); kerb(k, s * 2.8, -68.8, s * 2.8, -57.6); kerb(k, s * 5, -66.6, s * 5, -57.6); kerb(k, s < 0 ? -69 : 5, -66.6, s < 0 ? -5 : 69, -66.6); for (const [z0, z1] of outer) { kerb(k, s * 69.2, z1, s * 69.2, z0); kerb(k, s * 71, z1, s * 71, z0); }
     k.mat(L.flags, 0xf0e6d6, { weather: 3, vary: 0 });
   }
 }
@@ -120,7 +121,7 @@ export function beds(k: Kit, pl: Plants, zone: string) {
 }
 export function walls(k: Kit, pl: Plants, zone: string) {
   const r = rng(31); for (const [x0, z0, x1, z1] of WALLS) { if ((x0 < 0 ? 'west' : 'east') !== zone) continue; const l = Math.hypot(x1 - x0, z1 - z0), a = -Math.atan2(z1 - z0, x1 - x0);
-    k.push((x0 + x1) / 2, KERB, (z0 + z1) / 2, a); k.mat(L.plaster, 0xeab65e, { weather: 7 }).box(l, 2.2, 0.26, 0, 1.1, 0, { uv: 'local', g: 'x', b: 0.01 }); k.mat(L.tile, 0x8d5a45, { weather: 7 }); for (let x = -l / 2 + 0.1; x < l / 2; x += 0.21) for (const s of [-1, 1]) k.box(0.19, 0.04, 0.3, x, 2.27, s * 0.12, { r: [s * 0.5, 0, 0], b: 0.008 }); k.pop();
+    k.push((x0 + x1) / 2, KERB, (z0 + z1) / 2, a); k.mat(L.plaster, 0xeab65e, { weather: 7 }).box(l, 2.2, 0.26, 0, 1.1, 0, { uv: 'local', g: 'x', b: 0.01 }); k.mat(L.tile, 0x8d5a45, { weather: 7 }); const cap = k.detail > 0.9 ? 0.21 : 0.42; for (let x = -l / 2 + cap / 2; x < l / 2; x += cap) for (const s of [-1, 1]) k.box(cap - 0.02, 0.04, 0.3, x, 2.27, s * 0.12, { r: [s * 0.5, 0, 0], b: k.detail > 0.9 ? 0.008 : 0 }); k.pop();
     const nx = (z1 - z0) / l, nz = -(x1 - x0) / l; pl.climber(l * 110, 0, () => { const t = r() * l, h = 2.45 - Math.pow(r(), 1.6) * 1.5; const s = r() < 0.5 ? 1 : -1; return { p: [x0 + ((x1 - x0) * t) / l + nx * s * 0.14, KERB + h, z0 + ((z1 - z0) * t) / l + nz * s * 0.14], n: [nx * s, 0.3, nz * s] }; }, [GREEN.mid, GREEN.deep, 0x5f9040], [0], 0.085);
     for (let i = pl.count(l * 34); i--;) { const t = r() * l, h = 2.5 - Math.pow(r(), 1.5) * 1.2, s = r() < 0.5 ? 1 : -1; pl.flower([x0 + ((x1 - x0) * t) / l + nx * s * (0.2 + r() * 0.12), KERB + h, z0 + ((z1 - z0) * t) / l + nz * s * (0.2 + r() * 0.12)], [nx * s, 0.4, nz * s], 0.05, 3, Math.sin(t * 0.8) > 0 ? 0xd9307a : 0xe0559a, 0xf6f0d8, { cup: 0.5, sway: 0.08 }); } }
 }
@@ -174,11 +175,11 @@ export function entrance(k: Kit, f: Kit, pl: Plants, sg: Signs) {
     k.mat(L.tile, 0x8d5a45, { weather: 6 }); k.box(1.35, 0.1, 1.35, 0, 4.58, 0, { b: 0.02 }); k.box(1.25, 0.5, 1.25, 0, 4.88, 0, { top: [0.12, 0.12] }); k.lathe([[0.12, 5.05], [0.16, 5.16], [0.06, 5.26], [0.1, 5.36], [0.001, 5.56]], 12); k.pop(); silkLantern(f, s * 2.7, 3.15, 0.55, 0.24, 0xd9402f, 0.55, 3.75); silkLantern(f, s * 2.7, 3.15, -0.55, 0.24, 0xf0b63a, 0.55, 3.75); }
   k.mat(L.wood, 0x6b2f22, { weather: 3 }); k.box(6.5, 0.26, 0.34, 0, 3.92, 0); k.box(6.5, 0.2, 0.3, 0, 4.92, 0); for (let i = -9; i <= 9; i++) k.box(0.07, 0.8, 0.08, i * 0.34, 4.42, 0, { b: 0 });
   const T = 0.6, S = Math.hypot(1, T); for (const s of [0, Math.PI]) { k.push(0, 0, 0, s); tiledSlope(k, [-3.6, 5.02, 1.0], [1, 0, 0], [0, T / S, -1 / S], 7.2, 1.0 * S, { w: 0.2, ex: 0.24, colors: [0x8d5a45, 0x7a4c3c, 0x9a6650], moss: 6 }); k.mat(L.wood, 0x8a5a3c, { weather: 1 }); k.ao = 0.6; k.sheet(6, 1, (u, v) => [-3.6 + 7.2 * u, 5.56 - v * 0.6, v * 1.0], { two: true }); k.ao = 1; k.mat(L.wood, 0x6b2f22, { weather: 2 }); for (let i = -9; i <= 9; i++) k.beam([i * 0.38, 5.5, 0.03], [i * 0.38, 4.93, 0.97], 0.06, 0.09, { b: 0 }); k.box(7.2, 0.1, 0.07, 0, 4.92, 0.95, { b: 0.01 }); k.mat(L.wood, 0x4a2a1e, { weather: 1 }).box(3.9, 0.86, 0.08, 0, 4.42, 0.2, { b: 0.02 }); sg.face(k, 3.7, 0.72, 0, 4.42, 0.245, s && GARDEN ? 'Vườn Cỏ' : 'Bến Nắng', s ? (GARDEN ? 'Gardens and countryside' : 'The town by the sea') : 'Welcome to town', { bg: '#7d2f22', ink: '#f6d27c', sub: '#f3e3c0', line: '#d9a850' }); k.pop(); } ridge(k, [-3.7, 5.72, 0], [3.7, 5.72, 0], 0.12); for (const s of [-1, 1]) k.mat(L.tile, 0x7a4c3c, { weather: 4 }).tube([[s * 3.5, 5.74, 0], [s * 3.9, 5.84, 0], [s * 4.15, 6.14, 0]], t => 0.11 * (1 - 0.75 * t), 7);
-  if (!GARDEN) gateDoors(k);
-  k.pop(); const r = rng(5); for (const F of LANE_FENCES) for (let i = 0; i + 1 < F.length; i++) rusticFence(k, F[i], F[i + 1], r);
-  for (const s of [-1, 1]) { stoneWall(k, [s * 4.1, -56.6], [s * 73.4, -56.6], 1.15); stoneWall(k, [s * 73.4, -56.6], [s * 73.4, -141.5], 1.15); bougain(pl, s * 6.4, 0.5, -56.9, 3.6, 1.6, -1, 0xd9307a, 40 + s); bougain(pl, s * 6.4, 0.6, -56.3, 3.6, 1.5, 1, 0xd9307a, 44 + s); }
+  if (!GARDEN && !ISLAND.on) gateDoors(k);
+  k.pop(); const r = rng(5), fences = ISLAND.on ? [] : LANE_FENCES; for (const F of fences) for (let i = 0; i + 1 < F.length; i++) rusticFence(k, F[i], F[i + 1], r);
+  for (const s of [-1, 1]) { stoneWall(k, [s * 4.1, -56.6], [s * 73.4, -56.6], 1.15); for (const [a, b] of ISLAND.on ? HEDGE_GAPS : [[-56.6, -141.5]]) stoneWall(k, [s * 73.4, a], [s * 73.4, b], 1.15); bougain(pl, s * 6.4, 0.5, -56.9, 3.6, 1.6, -1, 0xd9307a, 40 + s); bougain(pl, s * 6.4, 0.6, -56.3, 3.6, 1.5, 1, 0xd9307a, 44 + s); }
   // flowers and long grass along the lane
-  const g = pl.ground; for (const F of LANE_FENCES) for (let i = 0; i + 1 < F.length; i++) { const [ax, az] = F[i], [bx, bz] = F[i + 1], l = Math.hypot(bx - ax, bz - az); for (let t = 0; t < l; t += 0.36 + r() * 0.3) { const x = ax + ((bx - ax) * t) / l + (r() - 0.5) * 1.1, z = az + ((bz - az) * t) / l + (r() - 0.5) * 0.7; if (z > -10.3) continue; const y = g(x, z); if (r() < 0.14) pl.daisies(x, z, 1.1, [0xf6f3e8, 0xf0c84a, 0xe88fb0][Math.floor(r() * 3)], 0xe0a821, y); else pl.tuft(x, z, 0.4 + r() * 0.5, 16, [GREEN.mid, GREEN.fresh, GREEN.olive, 0x9aa84f], { y, wid: 0.016, spread: 0.2, tilt: 0.5, sway: 0.3 }); } }
+  const g = pl.ground; for (const F of fences) for (let i = 0; i + 1 < F.length; i++) { const [ax, az] = F[i], [bx, bz] = F[i + 1], l = Math.hypot(bx - ax, bz - az); for (let t = 0; t < l; t += 0.36 + r() * 0.3) { const x = ax + ((bx - ax) * t) / l + (r() - 0.5) * 1.1, z = az + ((bz - az) * t) / l + (r() - 0.5) * 0.7; if (z > -10.3) continue; const y = g(x, z); if (r() < 0.14) pl.daisies(x, z, 1.1, [0xf6f3e8, 0xf0c84a, 0xe88fb0][Math.floor(r() * 3)], 0xe0a821, y); else pl.tuft(x, z, 0.4 + r() * 0.5, 16, [GREEN.mid, GREEN.fresh, GREEN.olive, 0x9aa84f], { y, wid: 0.016, spread: 0.2, tilt: 0.5, sway: 0.3 }); } }
 }
 /** Gardens round the four houses on the green. */
 export function garden(k: Kit, pl: Plants, b: Building) {

@@ -1,18 +1,20 @@
-/** What townspeople wear. Eight cuts, any colours: the cuts decide the meshes, the colours cost nothing. */
-import { rng } from '../core/noise.ts';
+/** Which of the people in people/folk.ts goes where. The cuts decide the meshes, so the casts are short lists; colours, faces and years are free. */
+import { folkLook, roleOf, type Area } from '../people/folk.ts';
 import type { Look } from '../people/types.ts';
 
-type Cut = Pick<Look, 'build' | 'hair' | 'top' | 'bottom' | 'shoes' | 'hat'>;
-const cut = (build: Cut['build'], hair: Cut['hair'], top: Cut['top'], bottom: Cut['bottom'], shoes: Cut['shoes'], hat?: Cut['hat']): Cut => ({ build, hair, top, bottom, shoes, hat });
-/** All tops have a collar: they then share one head for each build, by far the slowest piece to make. It also means that nobody wears a tee, which is what the player starts in. */
-export const CUTS: Cut[] = [
-  cut('a', 'short', 'shirt', 'chinos', 'sneakers'), cut('b', 'long', 'linen', 'skirt', 'sandals'), cut('a', 'curly', 'polo', 'shorts', 'sneakers'), cut('b', 'bun', 'linen', 'wide', 'sandals', 'nonla'),
-  cut('a', 'curtain', 'shirt', 'chinos', 'sneakers'), cut('b', 'bob', 'polo', 'shorts', 'sandals'), cut('a', 'short', 'polo', 'shorts', 'sneakers'), cut('b', 'ponytail', 'linen', 'wide', 'sandals'),
-];
-const SKIN = [0xe3b48c, 0xd9a47c, 0xc98f66, 0xb87d55, 0x9c6844], HAIR = [0x14100e, 0x1d1613, 0x2b1d15, 0x3d281a, 0x8d8780];
-const TOP = [0xb8483a, 0x2f7f78, 0xe0a33a, 0x35566f, 0xd98c9a, 0x6f8f5a, 0xf0d98a, 0x7a4a6a, 0x9dbfd2], LOW = [0x2a2f38, 0x8a7a62, 0x4a5a48, 0x6a4a3a, 0xd9cdb8], SHOE = [0xf1efe9, 0x2a2826, 0x7a5a3e, 0xb04a3a];
-/** The same number always gives the same clothes; neighbours share neither cut nor colours. Riders go without a hat, for the helmet. */
-export function townLook(i: number, rides = false): Look {
-  const r = rng(i * 13 + 5), pick = (a: number[]) => a[Math.floor(r() * a.length)], grey = r() < 0.16, c = CUTS[i % CUTS.length];
-  return { ...c, hat: rides ? undefined : c.hat, skin: pick(SKIN), hairColor: grey ? HAIR[4] : HAIR[Math.floor(r() * 4)], topColor: TOP[(i * 4 + Math.floor(i / 9)) % TOP.length], trim: 0xe9e4d8, bottomColor: LOW[(i * 2 + Math.floor(i / 5)) % LOW.length], shoeColor: pick(SHOE) };
-}
+/** elder: at the board or at morning exercise; driver: xe ôm; rider, sunny: on a motorbike, the second wrapped up against the sun; cyclist: of the cyclo; vendor: with the carrying pole. */
+export type Role = 'elder' | 'aunt' | 'guest' | 'driver' | 'rider' | 'sunny' | 'cyclist' | 'vendor' | 'child';
+/** Role in folk.ts, which of its shapes, and what differs. */
+type Cast = [id: string, shape?: number, but?: Partial<Look>];
+const CAST: Record<Role, Cast[]> = {
+  elder: [['elder', 0], ['grandpa']], aunt: [['seller', 1], ['grandma']], guest: [['guest', 2], ['guest', 1]], driver: [['xeom', 0, { hat: 'none' }]], rider: [['clerk', 0], ['clerk', 1]], sunny: [['rider', 0]],
+  cyclist: [['farmer', 0, { neck: 'none', shoes: 'honeycomb' }]], vendor: [['pole']], child: [['kid', 0]],
+};
+/** Who strolls about, in turn: neighbours never look alike. */
+const WALKERS: Record<'town', Cast[]> = { town: [['seller', 0], ['guest', 2], ['grandma'], ['clerk', 0], ['guest', 1], ['grandpa'], ['festive', 0], ['owner', 1], ['seller', 1], ['kid', 0], ['clerk', 1]] };
+/** The seed picks the shape in folk.ts, so ask for one that gives the wanted. */
+function dress([id, shape = 0, but]: Cast, i: number, rides: boolean): Look { const area: Area = roleOf('town', id) ? 'town' : 'countryside', n = roleOf(area, id)!.shapes.length; return { ...folkLook(area, id, (i * 7 + 3) * n + shape, rides), ...but }; }
+/** The same number always gives the same person. */
+export const townLook = (i: number, rides = false): Look => (rides ? roleLook(i % 3 ? 'rider' : 'sunny', i, true) : dress(WALKERS.town[i % WALKERS.town.length], i, false));
+/** Somebody for a job, a different one for each number. */
+export const roleLook = (role: Role, i: number, rides = false): Look => dress(CAST[role][i % CAST[role].length], i + 40, rides);

@@ -7,7 +7,7 @@ import { add, badge, bolt, type Box, curve, DARK, draw, front, label, lay, line,
 import type { Built, Seat } from './types.ts';
 
 const RF = 0.25, RR = 0.258, FZ = -0.643, RZ = 0.643, RAKE = (26 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, 0.88, -0.27];
-const seat: Seat = { hip: [0, 0.865, 0.17], hands: [[0.25, 1.01, -0.225], [-0.25, 1.01, -0.225]], feet: [[0.155, 0.3, -0.14], [-0.155, 0.3, -0.14]], lean: 0.08, door: [-0.6, 0, 0.05] };
+const seat: Seat = { hip: [0, 0.865, 0.17], hands: [[0.25, 1.01, -0.225], [-0.25, 1.01, -0.225]], feet: [[0.155, 0.264, -0.14], [-0.155, 0.264, -0.14]], lean: 0.08, door: [-0.6, 0, 0.05] };
 export const AIRBLADE = { wheels: [[0, RF, FZ], [0, RR, RZ]] as V3[], radius: [RF, RR] as [number, number], seat, ratio: 1 };
 
 /** Every point is given as [distance back from the middle, height, half width], in metres. */

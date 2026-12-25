@@ -7,7 +7,7 @@ import { AMBER, belt, caliper, CHROME, controls, fork, headed, hugger, lens, lin
 import type { Built, Seat } from './types.ts';
 
 const RF = 0.233, RR = 0.217, FZ = -0.6365, RZ = 0.6365, RAKE = (26.5 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, 0.9, -0.304], FH: V3 = [0, RF, FZ], RH: V3 = [0, RR, RZ];
-const seat: Seat = { hip: [0, 0.838, 0.2], hands: [[0.285, 1.012, -0.205], [-0.285, 1.012, -0.205]], feet: [[0.12, 0.352, -0.12], [-0.12, 0.352, -0.12]], lean: 0.05, door: [-0.62, 0, 0.05] };
+const seat: Seat = { hip: [0, 0.838, 0.2], hands: [[0.285, 1.012, -0.205], [-0.285, 1.012, -0.205]], feet: [[0.12, 0.342, -0.12], [-0.12, 0.342, -0.12]], lean: 0.05, door: [-0.62, 0, 0.05] };
 export const LEAD = { wheels: [FH, RH], radius: [RF, RR] as [number, number], seat, ratio: 1 };
 
 /** Every point is given as [distance back from the middle, height, half width], in metres. */
@@ -95,7 +95,7 @@ function wheel(k: Kit, r: number, h: number, rear: boolean) {
 
 // --- lettering -----------------------------------------------------------------------------------------------------------------------
 const CELL = { lead: [.01, .01, .99, .19], honda: [.01, .21, .49, .29], sp: [.51, .21, .99, .35], cover: [.01, .31, .49, .4], dial: [.01, .42, .8, .99] } satisfies Record<string, Box>;
-const METAL: Record<number, string> = { 0x8f8a86: '#3d3a38', 0x1d1b1a: '#a8804e', 0x1e2a44: '#a8804e' };
+const METAL: Record<number, string> = { 0x898a8e: '#3d3a38', 0x1d1b1a: '#a8804e', 0x1e2a44: '#a8804e' };
 function letters(g: CanvasRenderingContext2D, size: number, pale: boolean, body: number) {
   g.clearRect(0, 0, size, size); const cell = (b: Box, w: number, f: (h: number) => void) => { g.save(); g.translate(b[0] * size, b[1] * size); const k = ((b[2] - b[0]) * size) / w; g.scale(k, k); f(((b[3] - b[1]) * size) / k); g.restore(); };
   cell(CELL.lead, 100, h => {
@@ -115,7 +115,7 @@ export function lead(detail: number): Built {
   const K = (seed: number) => new Kit(() => 0, detail, seed), k = K(101), glass = K(102), fine = detail > .6, shade = (y: number) => lerp(.42, 1, Math.min(1, Math.max(0, (y - .08) / .42)));
   k.aoFn = (_, y) => shade(y); bodywork(k, fine); rear(k, fine); const st = K(103); st.aoFn = (_, y) => shade(y + .9); headed(st, HEAD, UPA, () => steering(st));
   const D = K(106), E = K(107); for (const q of [D, E]) q.mat(Z.plain, 0xffffff, { weather: 0, vary: 0, rough: .3 });
-  label(D, surface(FLANK), CELL.lead, [.528, .642], [.702, .668], .032, 10, .003); badge(D, CELL.honda, (u, v) => { const x = (u - .5) * .074, q = onNose(Math.abs(x), .918 - v * .0115), p = NOSE.at(...q), n = NOSE.normal(...q); return [(p[0] + n[0] * .0052) * Math.sign(-x || 1), p[1] + n[1] * .0052, p[2] + n[2] * .0052]; }, 6, 1);
+  label(D, surface(FLANK), CELL.lead, [.528, .642], [.702, .668], .032, 10, .003); badge(D, CELL.honda, (u, v) => { const x = (u - .5) * .074, q = onNose(Math.abs(x), .918 - v * .0115), p = NOSE.at(...q), n = NOSE.normal(...q); return [(p[0] + n[0] * .0078) * Math.sign(-x || 1), p[1] + n[1] * .0078, p[2] + n[2] * .0078]; }, 6, 1);
   badge(D, CELL.sp, (u, v) => [-.2505, lerp(.482, .464, v), lerp(.5, .562, u)], 1, 1); badge(D, CELL.cover, (u, v) => [-.1912, lerp(.32, .303, v), lerp(.44, .53, u)], 1, 1); headed(E, HEAD, UPA, () => badge(E, CELL.dial, (u, v) => screen(u, v, .001), 1, 1));
   const w = [K(104), K(105)]; wheel(w[0], RF, .045, false); wheel(w[1], RR, .05, true);
   return { body: k, glass, stand: sideStand(K(108), [-.115, .165, .13], -.24, .1, [-.2, -.08, 1]), steer: { kit: st, at: HEAD, axis: UPA }, wheel: w, decals: [{ kit: D, each: true, draw: letters }, { kit: E, steer: true, draw: letters }] };
@@ -136,7 +136,7 @@ function bodywork(k: Kit, fine: boolean) {
   DARK(k); line(k, INNER, [[2.1, 5], [2.15, 5.6], [2.1, 6.2], [1, 6.3], [0, 6.3]], .004, .001); line(k, INNER, [[2.1, 5], [1, 4.75], [0, 4.7]], .004, .001); { const p = INNER.at(1.35, 1.2), m = INNER.normal(1.35, 1.2); BLACK(k, .3).cyl(p, add(p, m, .014), .024, .021, 18); STEEL(k, .3).cyl(add(p, m, .014), add(p, m, .017), .012, .012, 14); } BLACK(k, .4).tube(curve([[0, .71, -.25], [0, .722, -.225], [0, .74, -.212], [0, .758, -.21]], k), .0055, 8, true);
   // --- seat, filler
   on(k, Z.plain, 0x1a1b1d, .8); draw(k, SEAT); lip(k, SEAT, 'b', .02, .004); on(k, Z.plain, 0x6b6e72, .8); line(k, SEAT, [[2.05, 2], [2.4, 4], [2.5, 5.2], [2.3, 6.2], [1.7, 7.4], [.8, 8], [.02, 8.05]], .0022, .0006); line(k, SEAT, [[2.5, 7], [2.2, 8], [2.3, 10.6]], .0022, .0006);
-  DARK(k); bar(k, [[.02, .48, 0, .09, .05], [.1, .5, 0, .11, .06], [.2, .56, 0, .13, .06], [.35, .62, 0, .145, .05], [.52, .67, 0, .15, .045], [.68, .71, 0, .135, .04], [.8, .71, 0, .11, .035]], 12, .5); bar(k, [[.02, .36, 0, .14, .05], [.12, .38, 0, .15, .05], [.24, .41, 0, .155, .04], [.4, .47, 0, .16, .035], [.56, .52, 0, .155, .04], [.7, .57, 0, .14, .035]], 12, .5);
+  DARK(k); bar(k, [[.07, .49, 0, .09, .04], [.12, .51, 0, .11, .05], [.2, .56, 0, .13, .06], [.35, .62, 0, .145, .05], [.52, .67, 0, .15, .045], [.68, .71, 0, .135, .04], [.8, .71, 0, .11, .035]], 12, .5); bar(k, [[.06, .37, 0, .13, .04], [.12, .38, 0, .15, .05], [.24, .41, 0, .155, .04], [.4, .47, 0, .16, .035], [.56, .52, 0, .155, .04], [.7, .57, 0, .14, .035]], 12, .5);
 }
 
 function rear(k: Kit, fine: boolean) {
@@ -162,7 +162,7 @@ function steering(k: Kit) {
   fork(k, FH, UPA, HEAD, .088, .235, .46); GLOSS(k); panel(k, FENDER, 'fbr', .008); lined(k, FENDER); caliper(k, -.53, .245, 1, () => RIM(k));
   PAINT(k); panel(k, COVER, 'r', .01); draw(k, NECK); lip(k, COVER, 'b', .012);
   // --- headlamp: a shield of glass in two storeys under a chrome V
-  const L = lens(k, COVER, [[0, 1.082], [.043, 1.094], [.084, 1.106], [.113, 1.07], [.104, 1.035], [.082, .999], [.062, .972], [.03, .962], [0, .96]], 1.03); GLOSS(k); L(1.03, .02, .001, 24, 5); CHROME(k); L(1, .86, .0026, 24, 1, 0, .42); on(k, Z.plain, 0xb9c0c7, .12, .3); L(.84, .02, .0022, 24, 5); WHITE(k); L(.7, .3, .0038, 6, 2, .06, .3); L(.66, .36, .0038, 5, 2, .6, .92); STEEL(k, .2, 0x6d757c);
+  const L = lens(k, COVER, [[0, 1.082], [.043, 1.094], [.084, 1.106], [.113, 1.07], [.104, 1.035], [.082, .999], [.062, .972], [.03, .962], [0, .96]], 1.03); GLOSS(k); L(1.03, .02, .001, 24, 5); CHROME(k); L(1, .86, .0026, 24, 1, 0, .42); on(k, Z.plain, 0xb9c0c7, .12, .3); L(.84, .02, .0022, 24, 5); { const f = seen(COVER); WHITE(k); lay(k, COVER, [f(.004, 1.056), f(.072, 1.07), f(.078, 1.045), f(.004, 1.034)], .0038, [8, 2]); lay(k, COVER, [f(.004, 1.02), f(.07, 1.028), f(.048, .985), f(.004, .98)], .0038, [8, 3]); } STEEL(k, .2, 0x6d757c);
   { const f = seen(COVER); line(k, COVER, [f(0, 1.028), f(.045, 1.032), f(.092, 1.04)], .004, .0048); for (const x of [.02, .042, .064]) line(k, COVER, [f(x, 1.062), f(x * .92, 1.03), f(x * .75, .985)], .0022, .0046); }
   DARK(k).sheet(12, 5, (u, v) => { const s = u * 2 - 1, q = Math.abs(s) * 4, p = mix3(COVER.at(q, 6), NECK.at(q, 4), v); return [p[0] * Math.sign(s || 1) * .99, p[1] + .004, p[2]]; }, { two: true }); pair(k, () => { const ring = (u: number): V3 => (u < .55 ? COVER.at(4, (u / .55) * 6) : NECK.at(4, 3 - ((u - .55) / .45) * 3)); DARK(k).sheet(18, 2, (u, v) => mix3(ring(u), [.18, 1.02, -.25], v), { two: true }); });
   // --- black field round the dial

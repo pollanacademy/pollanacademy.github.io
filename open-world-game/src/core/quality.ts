@@ -7,6 +7,11 @@ export const QUALITY: Record<QualityId, Quality> = {
   ultra: { id: 'ultra', pixelRatio: 2, grassDensity: 1, grassDistance: 75, shadowMap: 4096, ao: true, bloom: true, antialias: 'smaa', foliage: 1, particles: 1, textureSize: 2048 },
 };
 
+/** What a device may choose. A phone's browser closes the page when it takes the memory of a computer. */
+export const choices = (touch: boolean): QualityId[] => (touch ? ['low', 'medium'] : ['low', 'medium', 'high', 'ultra']);
+/** The saved choice, made safe. `died`: the page was cut off in the middle of the game last time. */
+export function safeQuality(q: QualityId | 'auto', touch: boolean, died: boolean): QualityId | 'auto' { return touch && died ? 'low' : q === 'auto' || choices(touch).includes(q) ? q : 'auto'; }
+
 /** First guess from the hardware. The game then lowers it if frames are slow. */
 export function guessQuality(gl: WebGL2RenderingContext | WebGLRenderingContext): QualityId {
   const ext = gl.getExtension('WEBGL_debug_renderer_info');

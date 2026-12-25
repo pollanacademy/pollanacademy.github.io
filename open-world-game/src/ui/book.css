@@ -32,6 +32,11 @@
 .book-racks { display: grid; grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: .6em; } .book-racks section { padding: .6em .8em .7em; border-radius: .45em; box-shadow: inset 0 0 0 1.5px #b9ab82; } .book-racks h3 { display: flex; justify-content: space-between; } .book-racks small { font: 700 .82em/1.6 var(--text); color: var(--muted); }
 .book-racks li { display: flex; align-items: center; gap: .5em; padding: .12em 0; font-size: .92em; color: var(--muted); } .book-racks li .ico { width: 1.15em; height: 1.15em; opacity: .7; } .book-racks li.on { color: var(--ink); font-weight: 700; } .book-racks li.on .ico { color: var(--leaf); opacity: 1; }
 
+/* achievements */
+.book-me { display: grid; gap: .6em; grid-template-columns: 1fr auto; align-items: center; } .book-me > p { display: flex; flex-wrap: wrap; gap: .1em .9em; align-items: baseline; margin: 0; } .book-me > p span { color: var(--muted); } .book-road.book-me > .buy { padding: 0 1em !important; } .book-titles { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .45em; } .book-titles > span { font-weight: 700; font-size: .92em; margin-right: .2em; }
+.book-chip-btn { min-height: 38px; padding: 0 .85em; border: 0; border-radius: 2em; background: var(--paper); color: var(--ink); font: 700 .9em/1.2 var(--text); box-shadow: inset 0 0 0 1.5px #8d8059; cursor: pointer; } .book-chip-btn.on { background: var(--deep); color: var(--paper); box-shadow: none; } .book-chip-btn:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+.book-feats { display: grid; gap: .5em; } .book-feats > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(24em, 1fr)); gap: .5em; } .book-job.feat { padding: .55em .8em; } .book-job.feat .book-ico { width: 1.8em; height: 1.8em; } .book-job.feat h3 { font-size: 1em; } .book-what .book-gives { font-weight: 700; color: #94540a; } .book-job.feat .book-gift .stamp { margin-left: 0; }
+
 /* the button on the playing screen: always there by touch, with a keyboard only while something waits */
 .hud-book { position: relative; pointer-events: auto; } .hud-book kbd { display: none; } .hud-book .book-dot { position: absolute; right: -5px; top: -5px; font-size: .78em; box-shadow: 0 0 0 2px var(--deep); }
 .cc:not(.is-touch) .hud-book.ready { display: flex; width: auto; align-items: center; gap: .45em; padding: 0 .75em; } .cc:not(.is-touch) .hud-book.ready kbd { display: inline-grid; font-size: .72em; }
@@ -41,6 +46,7 @@
 @media (max-width: 860px) and (orientation: portrait) {
   .book.veil { padding: calc(8px + var(--st)) 0 0; place-items: end stretch; } .book .sheet { height: 100%; border-radius: 10px 10px 0 0; } .book .sheet h2 { font-size: 1.15em; } .book .sheet header { gap: .7em; padding-left: 1em; }
   .book-bar { padding: .7em .9em .3em; } .book .book-tabs span { padding: 0 .3em; } .sheet > .book-body { padding: .5em .9em 1em; } .book-body[data-page="today"] { grid-template-columns: minmax(0, 1fr); } .book .book-foot { padding: .55em 1em calc(.7em + var(--sb)); }
+  .book-tabs label { flex: 1 1 auto; } .book .book-tabs span { font-size: .86em; padding: 0 .2em; } .book-tabs .book-dot { position: absolute; right: -2px; top: -7px; font-size: .8em; box-shadow: 0 0 0 2px var(--paper); } .book-feats > div { grid-template-columns: minmax(0, 1fr); } .book-me { grid-template-columns: minmax(0, 1fr); }
   .book-road ol { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(6.8em, 1fr)); } .book-road li { padding-inline: .3em; } .book-road .book-gift { font-size: .9em; gap: .2em; } .book-road .book-gift .stamp { margin-left: .25em; } .book-cards { grid-template-columns: repeat(auto-fill, minmax(8.8em, 1fr)); gap: .5em; } .book-dyes { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-height: 480px) {

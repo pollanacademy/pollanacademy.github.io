@@ -1,8 +1,8 @@
 import { FISH, STARS, newTown } from './jobs.ts';
-import { CLEAR_BONUS, MAX_LEVEL, PRICES, LUSH_MAX, STATS, UPGRADE_IDS, lushValue, toolForWidth, type UpgradeId } from './config.ts';
+import { CLEAR_BONUS, ISLAND, MAX_LEVEL, PRICES, LUSH_MAX, STATS, UPGRADE_IDS, lushValue, toolForWidth, type UpgradeId } from './config.ts';
 import { AREAS, AREA_BY_ID, type AreaId } from './layout.ts';
-import { allowedSpot } from './town.ts';
-import { newGarage, parseGarage } from '../vehicles/garage.ts';
+import { allowedSpot, SHOWROOM } from './town.ts';
+import { FIRST, giveFirst, newGarage, parseGarage } from '../vehicles/garage.ts';
 import { newHomes, parseHomes } from '../home/home.ts';
 import { newWardrobe, parseWardrobe } from '../people/wardrobe.ts';
 import { newBook, parseBook } from './book.ts';
@@ -11,11 +11,12 @@ import type { GameState } from './types.ts';
 export function earn(s: GameState, n: number) { s.money += n; s.totalEarned += n; }
 export function newState(): GameState {
   const per = <T>(v: T) => Object.fromEntries(AREAS.map(a => [a.id, v])) as Record<AreaId, T>;
+  const garage = newGarage(); giveFirst(garage, FIRST);
   return {
     money: 0, bag: 0, bagValue: 0, capacity: STATS.storage[0],
     levels: { speed: 0, width: 0, storage: 0, efficiency: 0 },
     unlocked: { ...per(false), garden: true }, progress: per(0), cleared: per(false), rounds: per(0),
-    here: null, tool: 'trimmer', totalEarned: 0, totalCut: 0, town: newTown(), garage: newGarage(), home: newHomes(), wardrobe: newWardrobe(), book: newBook(),
+    here: null, tool: 'trimmer', totalEarned: 0, totalCut: 0, town: newTown(), garage, home: newHomes(), wardrobe: newWardrobe(), book: newBook(),
   };
 }
 export function priceOf(s: GameState, id: UpgradeId): number | null {
@@ -72,7 +73,7 @@ export function regrow(s: GameState, id: AreaId): boolean {
 }
 export const regrowGain = (s: GameState, id: AreaId) => lushValue(s.rounds[id] + 1) / lushValue(s.rounds[id]);
 
-export interface SaveData { v: 1; s: GameState; mask: string; pos: [number, number, number] }
+export interface SaveData { v: 1; s: GameState; mask: string; pos: [number, number, number]; /** an older game that was given the first bicycle just now */ gift?: boolean; /** the parcel in hand */ carry?: { to: number; left: number } }
 const num = (v: unknown, d: number, lo: number, hi: number) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
 /** Read a saved game defensively: anything odd falls back to a default. */
 export function parseSave(raw: string | null): SaveData | null {
@@ -91,8 +92,8 @@ export function parseSave(raw: string | null): SaveData | null {
     if (w && typeof w === 'object') { s.town.runs = whole(w.runs); s.town.fares = whole(w.fares); s.town.happy = Math.min(s.town.fares * 5, whole(w.happy)); for (const f of FISH) { const n = whole(w.fish?.[f.id]); if (n) s.town.fish[f.id] = n; } if (Array.isArray(w.stars)) s.town.stars = [...new Set(w.stars)].filter(i => Number.isInteger(i) && i >= 0 && i < STARS.length); }
     s.wardrobe = parseWardrobe(d.s.wardrobe); s.book = parseBook(d.s.book);
     s.home = parseHomes(d.s.home);
-    s.garage = parseGarage(d.s.garage, (x, z) => Math.abs(x) < 73 && z > -205 && allowedSpot(x, z));
-    const p = Array.isArray(d.pos) ? d.pos : [];
-    return { v: 1, s, mask: d.mask, pos: [num(p[0], NaN, -73, 73), num(p[1], NaN, -205, 56), num(p[2], 0, -1e4, 1e4)] };
+    s.garage = parseGarage(d.s.garage, (x, z) => allowedSpot(x, z) && (ISLAND.on || Math.abs(x) < 73 && z > -205));
+    const gift = giveFirst(s.garage, SHOWROOM.spawn), p = Array.isArray(d.pos) ? d.pos : [];
+    return { v: 1, s, mask: d.mask, carry: d.carry, pos: [num(p[0], NaN, -73, 73), num(p[1], NaN, -205, 56), num(p[2], 0, -1e4, 1e4)], ...(gift && { gift }) };
   } catch { return null; }
 }

@@ -23,6 +23,11 @@ export function buildSea(ctx: Ctx, low: boolean): THREE.Mesh {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aDepth', new THREE.BufferAttribute(dep, 1));
   g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(pos, (_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx); g.computeBoundingSphere();
+  const mesh = new THREE.Mesh(g, seaMaterial(ctx)); mesh.name = 'sea'; mesh.receiveShadow = !low; mesh.renderOrder = 1; mesh.matrixAutoUpdate = false;
+  return mesh;
+}
+/** Water by depth below its surface (`aDepth`). `wide`: for the whole island, with lakes and rivers (`aFresh`), waves that calm down with distance and nothing showing through deep water. */
+export function seaMaterial(ctx: Ctx, wide = false): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: 0, roughness: 0.09, transparent: true, depthWrite: false });
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { uTime: ctx.uniforms.uTime });
@@ -57,11 +62,21 @@ export function buildSea(ctx: Ctx, low: boolean): THREE.Mesh {
       { float nv = saturate(dot(normal, normalize(vViewPosition))), fr = .02 + .98*pow(1. - nv, 5.); float murk = 1. - exp(-dp*1.35);
         diffuseColor.a = max(mix(mix(.22, .97, murk), 1., fr), foam*.95)*smoothstep(-.012, .03, vDepth); }
       #include <opaque_fragment>`);
+    if (wide) {
+      sh.vertexShader = rep(sh.vertexShader, 'attribute float aDepth;', 'attribute float aDepth, aFresh; varying float vFresh;');
+      sh.vertexShader = rep(sh.vertexShader, 'transformed.y += lift;', 'vFresh = aFresh; lift *= (1. - aFresh)*(1. - smoothstep(35., 110., distance(cameraPosition, position))); transformed.y += lift;');
+      f = rep(f, 'varying float vDepth;', 'varying float vDepth, vFresh;');
+      f = rep(f, 'float patchy =', `// lakes and rivers: green over mud, no surf
+      shal = mix(shal, vec3(.125, .175, .085), vFresh); mid = mix(mid, vec3(.040, .110, .072), vFresh); deep = mix(deep, vec3(.016, .062, .056), vFresh);
+      float patchy =`);
+      f = rep(f, 'foam = clamp(foam, 0., 1.);', 'foam = clamp(foam, 0., 1.)*(1. - .93*vFresh)*(1. - smoothstep(350., 900., dist)); body *= .86 + .28*gNoise(P*.006 + uTime*.004);');
+      f = rep(f, 'float t = uTime, e = .12 + dist*.0025, amp = .20*', 'float t = uTime*mix(1., .45, vFresh), e = .12 + dist*.0025, amp = mix(.20, .085, vFresh)*');
+      f = rep(f, 'foam*.95)*smoothstep(-.012, .03, vDepth);', 'max(foam*.95, smoothstep(3., 5.5, dp)))*smoothstep(-.012, .03, vDepth);');
+    }
     sh.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => 'town-sea';
-  const mesh = new THREE.Mesh(g, m); mesh.name = 'sea'; mesh.receiveShadow = !low; mesh.renderOrder = 1; mesh.matrixAutoUpdate = false;
-  return mesh;
+  m.customProgramCacheKey = () => wide ? 'island-sea' : 'town-sea';
+  return m;
 }
 
 /** Water in the fountain: the basin, the two bowls, and what spills over their rims. */

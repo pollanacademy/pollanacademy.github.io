@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Book, canStamp, claim, giftOf, have, MARKS, newBook, parseBook, SHELVES, stamp, STAMPS_IN_ALL, waiting } from '../src/core/book.ts';
+import { ableOf, Book, canStamp, claim, giftOf, have, MARKS, newBook, parseBook, SHELVES, stamp, STAMPS_IN_ALL, waiting } from '../src/core/book.ts';
+import { featDone, featOf, FEATS, FEAT_KINDS, FEAT_STAMPS, featsFor, goBy, reached, titleNow, titlesOf } from '../src/core/feats.ts';
 import { newState, parseSave } from '../src/core/economy.ts';
 import { FISH, hooked, newTown, oneIn, STARS, type FishId } from '../src/core/jobs.ts';
 import { rng } from '../src/core/noise.ts';
 import * as M from '../src/core/missions.ts';
+import { PIECES } from '../src/home/home.ts';
 import { LIMITED_COLOURS, colourKey } from '../src/people/limited.ts';
 import { coloursFor, itemOf, parseWardrobe, RACKS, tryOn, wear } from '../src/people/wardrobe.ts';
 import { LIMITED_PAINTS } from '../src/vehicles/limited.ts';
@@ -69,11 +71,15 @@ test('fish: the book takes weeks, its last pages months', () => {
 });
 test('milestones: in order, within reach, once each', () => {
   for (const k of SHELVES) MARKS[k].forEach((x, i, l) => { assert.ok(!i || (x.at > l[i - 1].at && x.coins > l[i - 1].coins && x.stamps > l[i - 1].stamps)); }); assert.ok(MARKS.fish.at(-1)!.at === FISH.length); assert.ok(MARKS.clothes.at(-1)!.at <= RACKS.flatMap(x => x.items).filter(x => x.price).length); assert.ok(MARKS.vehicles.at(-1)!.at <= G.LADDER.length);
-  const { s } = play(); s.town.fish = Object.fromEntries(FISH.slice(0, 12).map(f => [f.id, 2])); assert.equal(have(s, 'fish'), 12); assert.deepEqual(waiting(s), ['fish:8', 'fish:12']); assert.deepEqual(claim(s, 'fish:12'), { coins: 800, stamps: 10 }); assert.equal(claim(s, 'fish:12'), null); assert.equal(claim(s, 'fish:14'), null); s.garage.owned.push({ id: 'rocket' as never, paint: '' }); assert.equal(have(s, 'vehicles'), 0, 'only what this version knows');
+  const { s } = play(); s.town.fish = Object.fromEntries(FISH.slice(0, 12).map(f => [f.id, 2])); assert.equal(have(s, 'fish'), 12); assert.deepEqual(waiting(s), ['fish:8', 'fish:12']); assert.deepEqual(claim(s, 'fish:12'), { coins: 800, stamps: 10 }); assert.equal(claim(s, 'fish:12'), null); assert.equal(claim(s, 'fish:14'), null); s.garage.owned.push({ id: 'rocket' as never, paint: '' }); assert.equal(have(s, 'vehicles'), 1, 'the first bicycle, and only what this version knows');
+});
+test('the bicycle everybody starts with is no reward, and carries no passengers', () => {
+  const { s } = play(); s.garage.owned = [{ id: 'bicycle', paint: '' }]; assert.deepEqual(waiting(s), []); assert.deepEqual([ableOf(s).bike, ableOf(s).wheels], [false, true]); assert.equal(reached(s, 'bikes'), 0); for (let d = 0; d < 300; d++) for (const m of [...M.daily(d, ableOf(s)), M.weekly(d, ableOf(s))]) assert.ok(m.id !== 'fare' && m.id !== 'smiles');
+  s.garage.owned.push({ id: 'wavealpha110', paint: 'do' }); assert.deepEqual(waiting(s), ['vehicles:2']); assert.ok(ableOf(s).bike); assert.equal(have(s, 'vehicles'), 2);
 });
 test('stamps buy a colour for something one has, once, and it can be used where colours are chosen', () => {
   const { s } = play(), P = LIMITED_PAINTS.find(p => p.vehicle === 'vario160')!, key = `paint:vario160:${P.id}`; s.money = 5e4; assert.equal(stamp(s, key), 'first'); s.garage.owned.push({ id: 'vario160', paint: 'do' }); assert.equal(stamp(s, key), 'stamps'); s.book.stamps = P.stamps + 3; assert.equal(G.canRepaint(s, 'vario160', P.id), 'paint', 'the workshop does not sell it'); assert.equal(G.buyVehicle(s, 'vario160', P.id), 'paint');
-  assert.equal(stamp(s, key), 'ok'); assert.equal(s.book.stamps, 3); assert.equal(s.money, 5e4); assert.equal(s.garage.owned[0].paint, P.id); assert.equal(stamp(s, key), 'owned'); assert.equal(G.paintsFor(s.garage, 'vario160').length, G.VEHICLES.vario160.paints.length + 1); assert.equal(G.repaint(s, 'vario160', 'do'), 'ok'); assert.equal(G.repaint(s, 'vario160', P.id), 'ok');
+  assert.equal(stamp(s, key), 'ok'); assert.equal(s.book.stamps, 3); assert.equal(s.money, 5e4); assert.equal(G.ownedOf(s.garage, 'vario160')!.paint, P.id); assert.equal(stamp(s, key), 'owned'); assert.equal(G.paintsFor(s.garage, 'vario160').length, G.VEHICLES.vario160.paints.length + 1); assert.equal(G.repaint(s, 'vario160', 'do'), 'ok'); assert.equal(G.repaint(s, 'vario160', P.id), 'ok');
   const Q = LIMITED_COLOURS.find(c => c.item === 'hoodie')!, ck = `colour:${colourKey(Q)}`; s.book.stamps = 200; assert.equal(stamp(s, ck), 'first'); s.wardrobe.owned.push('top:hoodie'); assert.equal(tryOn(s.wardrobe.look, 'top', 'hoodie', Q.hex).topColor, Q.hex); assert.equal(wear(s.wardrobe, 'top', 'hoodie', Q.hex), 'colour'); assert.equal(stamp(s, ck), 'ok'); assert.equal(s.wardrobe.look.topColor, Q.hex); assert.equal(wear(s.wardrobe, 'top', 'hoodie'), 'same'); assert.ok(coloursFor(s.wardrobe, 'top', itemOf('top', 'hoodie')!).some(c => c.hex === Q.hex)); assert.equal(have(s, 'clothes'), 1, 'a colour is not another piece');
   for (const bad of ['', 'paint', 'paint:vario160:do', 'colour:top:tee', 'colour:x:y:z', 'paint:rocket:x']) assert.equal(canStamp(s, bad), 'missing'); const t = save(s); assert.deepEqual(t.garage, s.garage); assert.deepEqual(t.wardrobe, s.wardrobe); assert.deepEqual(t.book, s.book);
   for (const p of LIMITED_PAINTS) { assert.ok(G.VEHICLES[p.vehicle].paints.every(x => x.id !== p.id && x.body !== p.body)); assert.ok(p.stamps > 0 && p.vi && p.en); } for (const c of LIMITED_COLOURS) assert.ok(itemOf(c.slot, c.item)!.colours.every(x => x.hex !== c.hex), c.vi); console.log('stamps for everything:', STAMPS_IN_ALL);
@@ -84,4 +90,32 @@ test('saves: old ones start an empty page and lose nothing, good ones come back 
   const { s, clock, b, q } = play(); finish(b, q.day.slice(1)); claim(s, 'day:1'); s.book.best = { tuna: 17.2 }; s.book.marks = ['fish:8']; clock.day++; b.open(); b.add(q.day[2].id, 0.5); assert.deepEqual(save(s).book, s.book);
   for (const bad of [null, 5, 'x', [], {}, { missions: 4, stamps: 'a', best: [], marks: {} }, { missions: { day: [null, 3, { id: 'toString', size: 1 }, { id: 'nope' }], week: { id: 'scad' }, days: 7, due: null }, stamps: -5, best: { tuna: 9000, crab: 'x' }, marks: ['fish:7', 'toString:1'] }]) assert.deepEqual(parseBook(bad), newBook(), JSON.stringify(bad));
   const odd = parseBook({ missions: { days: { at: D0, used: ['x', D0 - 1, 1.5, D0 - 1] }, day: [{ id: 'fish', size: 9, n: 1e9, got: 'yes' }, { id: 'fish', size: 1, n: 1, got: true }, { id: 'walk', size: 0, n: NaN, got: true }], streak: 99, due: { coins: 1e12, stamps: 3 } }, stamps: 12.7 }).missions; assert.deepEqual(odd.days, { at: D0, used: [D0 - 1, D0] }); assert.equal(odd.streak, M.CALM); assert.equal(odd.due.coins, 1e5); assert.deepEqual(odd.day, [{ id: 'fish', size: 2, n: 18, got: false }, { id: 'walk', size: 0, n: 0, got: false }]);
+});
+
+test('achievements: once each, in stamps only, and only what the shop and the town have', () => {
+  assert.ok(FEATS.length >= 38 && FEATS.length <= 46, String(FEATS.length)); assert.equal(new Set(FEATS.map(q => q.id)).size, FEATS.length); assert.deepEqual(new Set(FEATS.map(q => q.kind)), new Set(FEAT_KINDS)); const ts = FEATS.flatMap(q => q.title ?? []); assert.equal(new Set(ts).size, ts.length);
+  for (const q of FEATS) { const next = FEATS.find(x => x.of === q.of && x.at > q.at); assert.ok(!next || next.stamps > q.stamps, q.id); }
+  const some = (l: string[]) => featsFor(l).map(q => q.of); assert.ok(!some(['wavealpha110']).some(m => m === 'sport' || m === 'car' || m === 'bikes')); assert.ok(some(['vios']).includes('car') && !some(['vios']).includes('sport')); assert.equal(featsFor(['wavealpha110', 'sirius', 'vario160', 'gt3']).length, FEATS.length);
+  const { s, b } = play(); assert.ok(FEATS.every(q => !featDone(s, q))); s.town.runs = 10; const before = s.money; assert.deepEqual(waiting(s), ['feat:runs1']); assert.deepEqual(claim(s, 'feat:runs1'), { coins: 0, stamps: featOf('runs1')!.stamps }); assert.equal(s.money, before); assert.equal(claim(s, 'feat:runs1'), null); assert.equal(claim(s, 'feat:runs2'), null); for (const k of ['feat:', 'feat:toString', 'feat:runs9']) assert.equal(claim(s, k), null); void b;
+});
+test('achievements: what the player does is counted for good, and told once', () => {
+  const { s, b } = play(), told: string[] = []; b.onFeat = q => { told.push(q.id); }; s.town.runs = 300; b.tick(2, 0, 0, 0); assert.deepEqual(told, [], 'reached before the game was opened'); for (let i = 0; i < 40; i++) b.tick(0.1, 300, 1500, 100); b.tick(2, 0, 0, 0); assert.deepEqual(told.sort(), ['rest1', 'ride1', 'walk1'].sort()); assert.equal(Math.round(s.book.life.walk!), 12000);
+  b.greet([1, 2]); b.fare({ tip: 5, stars: 5 }); b.fare({ tip: 5, stars: 4 }); b.parcel({ pay: 160, tip: 60 }); assert.equal(s.book.life.greet, 2); assert.equal(s.book.life.perfect, 1); assert.equal(s.book.life.quick, 1); const m = s.book.missions.day[0]; b.add(m.id, 1e6); assert.ok(s.book.life.small! >= 1);
+  s.home.pieces = Array.from({ length: 12 }, () => ({ id: 'chair', x: 0, z: 0, yaw: 0, home: 'lantern' })); b.tick(2, 0, 0, 0); s.home.pieces = []; b.tick(2, 0, 0, 0); assert.equal(reached(s, 'placed'), 12, 'putting furniture away takes nothing back'); assert.equal(reached(s, 'pieces'), 0); for (const q of PIECES) s.home.store[q.id] = 1; assert.equal(reached(s, 'pieces'), PIECES.length);
+  s.town.fish = { sandal: 60 }; assert.equal(reached(s, 'fish'), 0, 'a sandal is no fish'); s.town.fish = { sailfish: 1, oarfish: 2 }; assert.equal(reached(s, 'legend'), 2);
+});
+test('titles: earned, chosen, and kept in the save', () => {
+  const { s } = play(); s.town.runs = 6000; assert.equal(goBy(s, 'runs4'), false, 'not before it is collected'); claim(s, 'feat:runs1'); assert.equal(titleNow(s), null); claim(s, 'feat:runs4'); assert.equal(titleNow(s), 'post', 'the first one is put on'); s.town.fares = 3000; claim(s, 'feat:fares3'); assert.equal(titleNow(s), 'post'); assert.ok(goBy(s, 'fares3')); assert.equal(titleNow(s), 'driver'); assert.equal(titlesOf(s).length, 2); s.book.life = { walk: 12.5, rest: 3 };
+  assert.deepEqual(save(s).book, s.book); assert.ok(goBy(s, null)); assert.equal(titleNow(s), null); assert.deepEqual(save(s).book, s.book); assert.equal(goBy(s, 'runs1'), false);
+  const odd = parseBook({ marks: ['feat:runs4', 'feat:runs4', 'feat:nope'], title: 'fares3', life: { walk: -4, ride: 'x', toString: 5, greet: 1e99, rest: 7 } }); assert.deepEqual(odd.marks, ['feat:runs4']); assert.equal(odd.title, undefined); assert.deepEqual(odd.life, { greet: 1e9, rest: 7 });
+});
+test('achievements take months: an hour a day', () => {
+  const r = rng(11), s = newState(), days: Record<string, number> = {}, clock = { day: 0 }, b = new Book(() => s, () => D0 + clock.day); let pulls = 0, spent = 0;
+  for (let d = 1; d <= 900; d++) {
+    clock.day = d; b.open(); s.town.runs += 22; s.town.fares += 12; for (let i = 0; i < 12; i++) b.fare({ tip: 5, stars: r() < 0.6 ? 5 : 4 }); for (let i = 0; i < 8; i++) b.parcel({ pay: 160, tip: 60 }); b.tick(2, 3500, 7000, 30); b.greet([1, 2, 3, 4, 5, 6, 7, 8]); b.tick(100, 0, 0, 0);
+    for (pulls += 47.6; pulls >= 1; pulls--) { const f = hooked(r, !pulls), kg = f.kg[0] + (f.kg[1] - f.kg[0]) * r() ** 2; s.town.fish[f.id] = (s.town.fish[f.id] ?? 0) + 1; const c = { id: f.id, kg, pay: 1, first: false }; b.weigh(c); b.caught(c); }
+    if (d % 7 === 0) s.town.stars = STARS.map((_, i) => i).slice(0, d / 7 * 2); finish(b, s.book.missions.day); if (d % 7 === 0) b.add(s.book.missions.week!.id, 1e6);
+    for (const k of waiting(s)) { claim(s, k); if (k.startsWith('feat:')) days[k.slice(5)] = d; } if (!spent && s.book.stamps >= STAMPS_IN_ALL) spent = d;
+  }
+  console.log('achievements by day', JSON.stringify(days), `${FEATS.length} of them give ${FEAT_STAMPS} stamps; enough stamps for every colour on day ${spent}`); const l = Object.values(days); assert.ok(l.filter(d => d <= 7).length >= 4, 'something in the first week'); assert.ok(l.filter(d => d > 90).length >= 10, 'and long ones'); for (const q of FEATS) if (q.kind !== 'vehicles' && q.kind !== 'home') assert.ok(days[q.id], `${q.id} within 900 days`);
 });
