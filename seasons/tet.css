@@ -344,11 +344,14 @@ h3 { line-height: 1.3; }
 
 /* ---------- parents, games ---------- */
 .feature-list { border-top-color: #C78A2A; }
-.feature-list .ico, .play-card .game-ico, .games-menu svg { box-shadow: inset 0 0 0 2px #A5181B, inset 0 0 0 3px #E8B84A; }
+.feature-list .ico { box-shadow: inset 0 0 0 2px #A5181B, inset 0 0 0 3px #E8B84A; }
+.play-card .game-ico { box-shadow: 0 0 0 1px #E8B84A, 0 0 0 4px #A5181B, 0 0 0 5px #E8B84A; }
+.games-menu img { box-shadow: 0 0 0 2px #A5181B, 0 0 0 3px #E8B84A; }
 .games-title { text-align: center; font-size: clamp(1.4rem, 1.2rem + .8vw, 1.75rem); }
 .play-card { border-color: #C78A2A; box-shadow: inset 0 0 0 5px #FFFBF2, inset 0 0 0 6px #E8CF96; }
 .play-card:hover { border-color: #A5181B; background: #FFF6DD; }
 .play-card strong { font-weight: 400; }
+@media (max-width: 700px) { .play-card strong { font-size: 1.25rem; } }
 
 /* ---------- fees: lì xì envelopes with the price list inside ---------- */
 .fee-gate { border: 1px solid #C78A2A; border-radius: var(--r); box-shadow: inset 0 0 0 5px #FFFBF2, inset 0 0 0 6px #E8CF96; padding: 1.5rem 1.75rem; }

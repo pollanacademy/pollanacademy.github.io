@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,400..500,0..100&amp;display=swap">
   <!-- ?v= changes with every update so phones fetch the new files instead of an old saved copy -->
-  <link rel="stylesheet" href="site.css?v=20261225b">
+  <link rel="stylesheet" href="site.css?v=20261225c">
   <script>document.documentElement.classList.add('js');</script>
   <!-- Seasonal theme, before the first paint: ?theme= or the last known one; only known names. First visit: wait 0.7 s at most for season.js to ask. -->
   <script id="season-loader">
@@ -40,14 +40,14 @@
     if (ok.test(f)) {
       r.setAttribute('data-fest', f);
       window.seasonFail = function (l) { r.removeAttribute('data-fest'); l.remove(); };
-      d.write('<link class="season-css" rel="stylesheet" media="screen" href="seasons/' + f + '.css?v=20261225a" onerror="seasonFail(this)">');
+      d.write('<link class="season-css" rel="stylesheet" media="screen" href="seasons/' + f + '.css?v=20261225c" onerror="seasonFail(this)">');
     } else if (f !== 'none' && q === null) {
       r.classList.add('fest-wait');
       setTimeout(function () { r.classList.remove('fest-wait'); }, 700);
     }
   })(document);
   </script>
-  <script src="season.js?v=20261225a" async></script>
+  <script src="season.js?v=20261225c" async></script>
 </head>
 <body class="page-about">
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Bỏ qua, đến nội dung chính</a>
@@ -71,9 +71,9 @@
             <button class="nav-games-btn" type="button" aria-expanded="false" aria-controls="games-menu"><span data-i18n="nav.games">Trò chơi</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
             <p class="nav-games-label" aria-hidden="true" data-i18n="nav.games">Trò chơi</p>
             <ul class="games-menu" id="games-menu">
-              <li><a href="garden.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-7"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/></svg><span data-i18n="nav.garden">Nông trại từ vựng</span></a></li>
-              <li><a href="aquarium.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-4.5 8-5.5 12-3l4-3v12l-4-3c-4 2.5-9 1.5-12-3z"/><circle cx="8" cy="11" r=".9" fill="currentColor"/></svg><span data-i18n="nav.aquarium">Bể cá</span></a></li>
-              <li><a href="/lan-sau/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6c1.5-2 3-2 4.5 0s3 2 4.5 0 3-2 4.5 0 3 2 4.5 0"/><path d="M12 10v10M7 15.5l5 5 5-5"/></svg><span lang="vi">Lặn Sâu</span></a></li>
+              <li><a href="garden.html"><img src="img/game-farm.svg" width="32" height="32" alt=""><span data-i18n="nav.garden">Nông trại từ vựng</span></a></li>
+              <li><a href="aquarium.html"><img src="img/game-aquarium.svg" width="32" height="32" alt=""><span data-i18n="nav.aquarium">Bể cá</span></a></li>
+              <li><a href="/lan-sau/"><img src="img/game-lan-sau.svg" width="32" height="32" alt=""><span lang="vi">Lặn Sâu</span></a></li>
             </ul>
           </li>
         </ul>

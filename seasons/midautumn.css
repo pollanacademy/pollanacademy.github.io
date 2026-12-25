@@ -333,7 +333,7 @@ h3 { line-height: 1.25; }
 .feature-list li:last-child::before { bottom: auto; height: 2.5rem; }
 .feature-list .ico { position: relative; width: 60px; height: 60px; padding: 15px; border-radius: 46%; background: radial-gradient(circle at 50% 55%, #FFF3C4, #FFC765 50%, #F0803A); stroke: #6A1F10; stroke-width: 2; box-shadow: 0 0 26px rgba(255, 170, 80, .5); }
 .play-card { min-height: 132px; }
-.play-card .game-ico { background: radial-gradient(circle, #FFF3C4, #FFC765 60%, #F79A3E); box-shadow: 0 0 0 1px #C98A3E; }
+.play-card .game-ico { box-shadow: 0 0 0 3px #FFC765, 0 0 0 4px #C98A3E, 0 0 20px 4px rgba(240, 128, 58, .45); }
 .play-card .arrow { font-size: 1.5rem; }
 .play-card strong, .event-day { color: var(--ink); }
 .play-card small { color: var(--muted); }

@@ -33,6 +33,8 @@ Note: `hero-480.webp`, `teacher-480.webp`, `wall-480.webp`, `halloween-480.webp`
 **Logo and icons**
 - `logo-mark-128.png` – penguin logo, 128 × 128
 - `apple-touch-icon-180.png` – icon when saved to an iPhone home screen, 180 × 180
+- `game-farm.svg`, `game-aquarium.svg`, `game-lan-sau.svg` – the three games' pixel-art icons (menu, home page cards, browser tab), 32 × 32 grid: show them at 32, 64, 96… px so they stay sharp
+- `aquarium-icon-180.png` – the aquarium icon when saved to a phone home screen, 180 × 180
 - `icon-512.png` – large app icon, 512 × 512
 - `../favicon.png` – browser tab icon (unchanged)
 

@@ -274,7 +274,8 @@ button { font: inherit; }
   color: var(--ink); font-weight: 500; text-decoration: none;
 }
 .games-menu a:hover, .games-menu a:focus-visible { background: var(--paper-2); color: var(--ink); }
-.games-menu svg { width: 34px; height: 34px; flex: none; padding: 7px; border-radius: 50%; background: var(--icon-bg, var(--mint)); fill: none; stroke: var(--icon-ink, var(--leaf)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Game icons are pixel art on a 32 grid: show them only at 32px, 64px… */
+.games-menu img { flex: none; width: 32px; height: 32px; border-radius: 7px; }
 .nav-lang { display: none; }
 
 .header-actions { display: flex; align-items: center; gap: .75rem; }
@@ -657,7 +658,7 @@ button { font: inherit; }
   transition: transform var(--dur-ui) var(--ease), border-color var(--dur-ui) ease;
 }
 .play-card:hover { color: var(--ink); border-color: var(--leaf); transform: translateY(-2px); }
-.play-card .game-ico { flex: none; width: 60px; height: 60px; padding: 15px; border-radius: 50%; background: var(--icon-bg, var(--mint)); fill: none; stroke: var(--icon-ink, var(--leaf)); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.play-card .game-ico { flex: none; width: 64px; height: 64px; border-radius: 14px; }
 .play-card > span { flex: 1; min-width: 0; }
 .play-card strong { display: block; font: 600 1.3125rem/1.25 var(--font-display); }
 .play-card small { display: block; margin-top: .25rem; color: var(--muted); font-size: .9375rem; line-height: 1.45; }
@@ -669,7 +670,7 @@ button { font: inherit; }
   .play-card > span:not(.arrow) { order: 1; flex-basis: 100%; }
 }
 @media (max-width: 899px) { .games-links { grid-template-columns: 1fr; } }
-@media (max-width: 700px) { .play-card { padding: 1.25rem; gap: 1rem; } .play-card .game-ico { width: 52px; height: 52px; padding: 13px; } }
+@media (max-width: 700px) { .play-card { padding: 1.25rem; gap: 1rem; } }
 
 /* Christmas parcels with the icon on top: the ribbon stops at the icon, so it never runs through the words */
 @media (min-width: 900px) { :root[data-fest="christmas"] .play-card { background-position: 47px 0, 0 0; background-size: 18px 48px, auto; } }
