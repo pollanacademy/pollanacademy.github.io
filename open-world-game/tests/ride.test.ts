@@ -10,11 +10,15 @@ import { BUILD } from '../src/vehicles/catalog.ts';
 import type { Ctx } from '../src/core/types.ts';
 import type { VehicleId } from '../src/vehicles/types.ts';
 
+// the lettering is drawn on a canvas, which node does not have
+const pen: unknown = new Proxy(function () {}, { get: (_, k) => (k === 'width' ? 10 : k === Symbol.toPrimitive ? () => 0 : pen), apply: () => pen, set: () => true });
+Object.assign(globalThis, { Path2D: class { constructor() { return pen as object; } }, document: { createElement: () => ({ width: 0, height: 0, style: {}, getContext: () => pen }) } });
+
 const none = { gas: 0, steer: 0, hand: false };
 for (const id of Object.keys(BUILD) as VehicleId[]) test(`${id}: walk up, get on, drive out of the yard, get off, remembered`, async () => {
   const col = new Collision(townColliders()), ride = new Ride({ scene: new THREE.Scene(), quality: { id: 'low' } } as unknown as Ctx, col), g = newGarage(), seen: string[] = []; ride.onEvent = e => seen.push(e);
   await ride.init(); g.owned.push({ id, paint: 'x' }); takeOut(g, id, SHOWROOM.spawn); ride.sync(g);
-  const p = { x: SHOWROOM.spawn.x - 1, z: SHOWROOM.spawn.z + (id === 'huracan' ? 1.6 : 1.1) }; assert.ok(ride.near(p.x, p.z)); assert.ok(!ride.near(p.x, p.z + 4));
+  const p = { x: SHOWROOM.spawn.x - 1, z: SHOWROOM.spawn.z + 1.7 }; assert.ok(ride.near(p.x, p.z)); assert.ok(!ride.near(p.x, p.z + 4));
   const q = { x: SHOWROOM.spawn.x, z: SHOWROOM.spawn.z }; col.resolve(q, 0.3); assert.ok(Math.hypot(q.x - SHOWROOM.spawn.x, q.z - SHOWROOM.spawn.z) > 0.2, 'a parked vehicle is solid');
   ride.enter(p.x, p.z); for (let k = 0; k < 200 && !ride.riding; k++) ride.update(1 / 60, none, p); assert.ok(ride.riding); assert.equal(ride.seat()!.t, 1);
   for (let k = 0; k < 60 * 6 && ride.drive!.x < 64.5; k++) ride.update(1 / 60, { gas: 0.45, steer: 0, hand: false }, p); assert.ok(ride.drive!.x > 64, `reached the road, ${ride.drive!.x}`); assert.ok(Math.abs(p.x - ride.drive!.x) < 1e-9);
@@ -22,4 +26,12 @@ for (const id of Object.keys(BUILD) as VehicleId[]) test(`${id}: walk up, get on
   assert.ok(Math.hypot(p.x - o.x, p.z - o.z) > 0.45, 'stands beside it'); const w = { ...p }; col.resolve(w, 0.3); assert.ok(Math.hypot(w.x - p.x, w.z - p.z) < 0.05, 'not inside anything'); assert.ok(Math.abs(floorAt(p.x, p.z)) < 1);
   assert.deepEqual(seen.filter(e => ['start', 'seated', 'stop', 'left'].includes(e)), ['start', 'seated', 'stop', 'left']); assert.ok(ride.near(p.x, p.z), 'can get on again');
   g.out = null; ride.sync(g); assert.equal(ride.spot(), null); assert.equal(col.loose.length, 0);
+});
+
+test('a car cannot be driven into the showroom', async () => {
+  const col = new Collision(townColliders()), ride = new Ride({ quality: { id: 'low' }, scene: new THREE.Scene() } as never, col); await ride.init();
+  const g = newGarage(); g.owned.push({ id: 'huracan', paint: 'inti' }); g.out = { id: 'huracan', x: 56, z: -111.9, yaw: Math.PI / 2 }; ride.sync(g);
+  const p = { x: 57, z: -110.2 }; ride.enter(p.x, p.z); for (let k = 0; k < 400 && !ride.riding; k++) ride.update(1 / 60, none, p); assert.ok(ride.riding);
+  const d = ride.drive!; for (let i = 0; i < 300; i++) ride.update(1 / 60, { gas: 1, steer: 0, hand: false }, p);
+  assert.ok(d.x > 54 && d.x < 56, `stopped at x ${d.x.toFixed(2)}`);
 });

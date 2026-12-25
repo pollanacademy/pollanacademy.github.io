@@ -115,8 +115,8 @@ float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
   return mix(mix(mix(hh(i), hh(i + vec3(1,0,0)), f.x), mix(hh(i + vec3(0,1,0)), hh(i + vec3(1,1,0)), f.x), f.y), mix(mix(hh(i + vec3(0,0,1)), hh(i + vec3(1,0,1)), f.x), mix(hh(i + vec3(0,1,1)), hh(i + vec3(1,1,1)), f.x), f.y), f.z); }
 float line(float d, float w){ float a = fwidth(d) + 1e-6; return (1. - smoothstep(w - a*.5, w + a, abs(d)))*min(1., 2.*w/a + .15); }
 float stitch(float d, float along){ float a = fwidth(along)/.0032; return line(d, .0005)*mix(smoothstep(.12, .25, abs(fract(along/.0032) - .5)), .7, smoothstep(.25, .7, a)); }
-float lipTop(float x){ x = abs(x); return .0548 - x*x*12. - .0022*exp(-x*x/.000012) + .0006*exp(-pow(x - .006, 2.)/.00001); }
-float lipLow(float x){ x = abs(x); return .0366 + x*x*22.; }
+float lipTop(float x){ x = abs(x); return .0550 - x*x*7. - .0022*exp(-x*x/.000012) + .0006*exp(-pow(x - .006, 2.)/.00001); }
+float lipLow(float x){ x = abs(x); return .0366 + x*x*27.; }
 vec3 paint(vec3 F, inout float R, inout vec3 E){
   vec3 c = uPal[vZ], P = vRest; float ax = abs(F.x);
   if (vZ == ${Z.skin}) {
@@ -125,11 +125,11 @@ vec3 paint(vec3 F, inout float R, inout vec3 E){
     if (face > 0.) {
       c = mix(c, c*vec3(1.10, .78, .74), .55*exp(-(pow(ax - .042, 2.) + pow(F.y - .085, 2.))/.00035)); // cheeks
       c = mix(c, c*vec3(1.07, .82, .78), .5*exp(-(F.x*F.x + pow(F.y - .078, 2.))/.0002)*smoothstep(.075, .09, F.z)); // nose
-      float a = max(fwidth(F.y), .0002)*1.2, lip = smoothstep(-a, a, lipTop(F.x) - F.y)*smoothstep(-a, a, F.y - lipLow(F.x))*smoothstep(.0245, .0215, ax)*step(.055, F.z);
+      float a = max(fwidth(F.y), .0002)*1.2, lip = smoothstep(-a, a, lipTop(F.x) - F.y)*smoothstep(-a, a, F.y - lipLow(F.x))*smoothstep(.0252, .0222, ax)*step(.055, F.z);
       vec3 lc = c*mix(vec3(.93, .60, .56), vec3(.98, .50, .50), uKind.z); lc *= 1. - .10*smoothstep(.0, .008, F.y - .0465);
       c = mix(c, lc, lip*mix(.8, .95, uKind.z)); R = mix(R, .38, lip);
-      float seam = .0464 + ax*ax*5. - .0008*exp(-ax*ax/.00001); c *= 1. - .62*smoothstep(.0011 + a*.6, .0, abs(F.y - seam))*smoothstep(.0245, .018, ax)*step(.055, F.z);
-      c *= 1. - .93*smoothstep(1.5, .5, length(vec2((ax - .0064)/.0038, (F.y - .0708)/.0034)))*step(.08, F.z); // nostrils
+      float seam = .0464 + ax*ax*9. - .0008*exp(-ax*ax/.00001); c *= 1. - .62*smoothstep(.0011 + a*.6, .0, abs(F.y - seam))*smoothstep(.0256, .019, ax)*step(.055, F.z);
+      c = mix(c, c*vec3(.42, .25, .20), .85*smoothstep(1.4, .5, length(vec2((ax - .0060)/.0029, (F.y - .0716)/.0022)))*step(.066, F.z)); // nostrils
       // brows: hairs lean outward along the arch
       float bx = (ax - .0115)/.0375, by = .1335 + .0062*sin(clamp(bx, 0., 1.)*2.25) - .0052*bx*bx, th = mix(.0044, .0038, uKind.z)*smoothstep(-.06, .16, bx)*(1. - .72*smoothstep(.45, 1.04, bx)), bd = (F.y - by)/max(th, 1e-4);
       float hs = n3(vec3((F.x*(F.x > 0. ? 1. : -1.)*.75 - F.y*mix(1.5, .35, clamp(bx*1.6, 0., 1.)))*2100., ax*90., 3.)); hs = mix(hs, .5, smoothstep(.0002, .0009, fwidth(F.y)));
@@ -139,14 +139,14 @@ vec3 paint(vec3 F, inout float R, inout vec3 E){
   } else if (vZ == ${Z.eye}) {
     vec2 e = vec2(F.x - sign(F.x)*${E[0]}, F.y - ${E[1]}); float r = length(e), a = atan(e.y, e.x), w = max(fwidth(r), .0002); vec3 iris = uPal[1];
     float fib = n3(vec3(cos(a)*9., sin(a)*9., r*500.)), fi = n3(vec3(cos(a)*24., sin(a)*24., 2.));
-    iris *= .55 + .75*fib + .35*fi; iris = mix(iris, iris*1.9 + vec3(.03, .015, .0), smoothstep(.0044, .0022, r)*.55); iris *= mix(1., .18, smoothstep(.0050, .0064, r)); iris = mix(iris, vec3(.004), smoothstep(.0024 + w, .0024 - w, r)); iris *= 1.25 - 60.*e.y;
-    vec3 wht = mix(vec3(.70, .665, .63), vec3(.60, .40, .36), smoothstep(.008, .0145, abs(e.x))*.7);
-    c = mix(wht, iris, smoothstep(.0063 + w, .0063 - w, r)); c *= mix(.30, 1., smoothstep(.0052, -.0004, e.y))*mix(.75, 1., smoothstep(-.0062, -.003, e.y)); R = .07;
-    vec2 s = e - vec2(-.0021, .0026); E = vec3(.9, .92, .95)*smoothstep(.00105 + w, .00075 - w*.3, length(s)) + vec3(.10, .11, .13)*smoothstep(.0011, .0003, length(e - vec2(.0021, -.0024)));
+    iris *= .55 + .75*fib + .35*fi; iris = mix(iris, iris*1.9 + vec3(.03, .015, .0), smoothstep(.0050, .0026, r)*.55); iris *= mix(1., .18, smoothstep(.0061, .0077, r)); iris = mix(iris, vec3(.004), smoothstep(.0031 + w, .0031 - w, r)); iris *= 1.25 - 60.*e.y;
+    vec3 wht = mix(vec3(.66, .625, .595), vec3(.60, .40, .36), smoothstep(.008, .0145, abs(e.x))*.7);
+    c = mix(wht, iris, smoothstep(.0076 + w, .0076 - w, r)); c *= mix(.52, 1., smoothstep(.0068, .0016, e.y))*mix(.75, 1., smoothstep(-.0062, -.003, e.y)); R = .07;
+    vec2 s = e - vec2(-.0023, .0028); E = vec3(.9, .92, .95)*smoothstep(.00130 + w, .00095 - w*.3, length(s)) + vec3(.10, .11, .13)*smoothstep(.0011, .0003, length(e - vec2(.0021, -.0024)));
   } else if (vZ == ${Z.lash}) { c = uPal[3]*.35; R = .8; }
   else if (vZ == ${Z.hair}) {
-    float s = n3(vec3(vQ.x*46., vQ.y*7., vS.z*40.)), t = n3(vec3(vQ.x*130., vQ.y*13., vS.z*60. + 9.)), k = mix(s, t, .45); k = mix(k, .5, smoothstep(.006, .03, fwidth(vQ.x)));
-    c *= (.48 + 1.0*k)*mix(.62, 1.25, vS.y); R = .44 + .2*k;
+    float s = n3(vec3(vQ.x*80., vQ.y*7., vS.z*40.)), t = n3(vec3(vQ.x*240., vQ.y*13., vS.z*60. + 9.)), k = mix(s, t, .45); k = mix(k, .5, smoothstep(.003, .016, fwidth(vQ.x)));
+    c *= (.62 + .76*k)*mix(.62, 1.3, vS.y); R = .46 + .2*k;
   } else if (vZ == ${Z.top} || vZ == ${Z.rib}) {
     R = .88; c *= .94 + .12*n3(P*vec3(26., 14., 26.));
     if (vZ == ${Z.rib}) { float rb = sin(vQ.x*mix(1900., 1400., step(1.5, uKind.x))); c *= 1. - .16*smoothstep(-.2, .9, rb)*(1. - smoothstep(.0008, .002, fwidth(vQ.x))); }
@@ -160,7 +160,7 @@ vec3 paint(vec3 F, inout float R, inout vec3 E){
     if (uKind.y < .5) { // denim: diagonal weave, worn where it rubs, orange thread
       float d = n3(vec3(vQ.x*220., vQ.y*220., 1.)), tw = sin((vQ.x + vQ.y)*2600.)*(1. - smoothstep(.0003, .0009, fwidth(vQ.x))); c *= .86 + .22*d + .10*tw; c *= .9 + .22*n3(vec3(P.x*60., P.y*9., P.z*60.));
       c = mix(c, c*1.75 + vec3(.030, .036, .042), vS.y*.75); if (P.z < -.04 && P.y > .8) { vec2 k = vec2(abs(abs(P.x) - .078) - .044, abs(P.y - .885) - .056 + .5*max(0., abs(abs(P.x) - .078) - .0)*step(P.y, .885)); float b = max(k.x, k.y); c *= 1. - .35*line(b, .0009); c = mix(c, vec3(.36, .17, .05), stitch(b + .0035, P.x + P.y)*.7); }
-      float st = stitch(abs(se) - .0035, P.y); c *= 1. - .4*line(se, .0009); c = mix(c, vec3(.36, .17, .05), st*.7); c = mix(c, vec3(.36, .17, .05), stitch(vQ.y - .018, vQ.x)*step(.0, vQ.y)*.7);
+      float st = stitch(abs(se) - .0035, P.y); c *= 1. - .4*line(se, .0009); c = mix(c, vec3(.36, .17, .05), st*.22); c = mix(c, vec3(.36, .17, .05), stitch(vQ.y - .018, vQ.x)*step(.0, vQ.y)*.7);
     } else { c *= .95 + .1*n3(P*vec3(30., 16., 30.)); c *= 1. - .3*line(se, .0008); c *= 1. - .22*line(vQ.y - .026, .0006); c *= 1. - .2*vS.y; }
   } else if (vZ == ${Z.shoe}) { R = .6; c *= .95 + .1*n3(P*70.); float sx = abs(vQ.x), z = vQ.y;
     if (vQ.x < .9) { // panels of the upper: toe cap, eyelet stay, heel, a stripe on the side
@@ -178,7 +178,7 @@ vec3 paint(vec3 F, inout float R, inout vec3 E){
 /** Height in metres of the small relief. */
 float bump(vec3 P, vec2 q){
   if (vZ == ${Z.top} || vZ == ${Z.bottom}) { float k = vZ == ${Z.top} && uKind.x > 1.5 ? 1.5 : 1.; vec3 a = P*vec3(12., 8., 12.) + n3(P*7.)*1.2; return (abs(n3(a) - .5) + .4*abs(n3(a*2.3 + 7.) - .5))*.0030*k; }
-  if (vZ == ${Z.hair}) return (n3(vec3(q.x*46., q.y*7., vS.z*40.)) + .4*n3(vec3(q.x*130., q.y*13., vS.z*60. + 9.)))*.0011;
+  if (vZ == ${Z.hair}) return (n3(vec3(q.x*80., q.y*7., vS.z*40.)) + .4*n3(vec3(q.x*240., q.y*13., vS.z*60. + 9.)))*.00045*(1. - smoothstep(.004, .012, fwidth(q.x)));
   if (vZ == ${Z.rib}) return sin(q.x*mix(1900., 1400., step(1.5, uKind.x)))*.0002;
   if (vZ == ${Z.skin}) return n3(P*420.)*.00006;
   return 0.;

@@ -115,9 +115,35 @@ export class Skin {
         if (!has(from, t.tag) || u1 <= box[0] || u0 >= box[1] || v1 <= box[2] || v0 >= box[3] || zz < z[0] || zz > z[1]) { next.push(t); continue; }
         let rem: Piece | null = t; const outs: Piece[] = [];
         for (let i = 0; i < q.length && rem; i++) { const a = q[i], b = q[(i + 1) % q.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1e-7) continue; const [inn, out]: [Piece | null, Piece | null] = split(rem, p => ((b[0] - a[0]) * (p[V] - a[1]) - (b[1] - a[1]) * (p[U] - a[0])) / l, o[i] ? name : 0); if (out) outs.push(out); rem = inn; }
-        if (!rem) next.push(t); else next.push(...outs, { ...rem, tag: name });
+        if (!rem) { next.push(t); continue; }
+        for (const p of outs) p.e = p.e.map(e => (e === name ? 0 : e)); // only the part itself keeps the outline
+        next.push(...outs, { ...rem, tag: name });
       }
       this.t = next;
+    }
+    return this;
+  }
+  /** Where one bit of skin ends halfway along the edge of another, give that edge a point there too, so no light shows through. */
+  weld() {
+    const S = .02, key = (a: number, b: number, c: number) => `${a},${b},${c}`, grid = new Map<string, V3[]>(), seen = new Set<string>(), cell = (x: number) => Math.floor(x / S);
+    // points a hair apart become one, and bits that vanish are dropped
+    const near = new Map<string, V3[]>(), G = 2e-4, one = (p: V3): V3 => {
+      const c = p.map(x => Math.floor(x / G)); for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) for (const o of near.get(key(c[0] + x, c[1] + y, c[2] + z)) ?? []) if (Math.hypot(...sub(o, p)) < 1.2e-4) return o;
+      const q = key(c[0], c[1], c[2]), l = near.get(q); if (l) l.push(p); else near.set(q, [p]); return p;
+    };
+    this.t = this.t.filter(t => { const v = t.v.map(a => ({ p: one(a.p), n: a.n })), keep = v.map((a, i) => a.p !== v[(i + 1) % v.length].p); t.e = t.e.filter((_, i) => keep[i]); t.v = v.filter((_, i) => keep[i]); return t.v.length > 2; });
+    for (const t of this.t) for (const { p } of t.v) { const q = key(Math.round(p[0] * 1e5), Math.round(p[1] * 1e5), Math.round(p[2] * 1e5)); if (seen.has(q)) continue; seen.add(q); const c = key(cell(p[0]), cell(p[1]), cell(p[2])), l = grid.get(c); if (l) l.push(p); else grid.set(c, [p]); }
+    for (const t of this.t) {
+      const v: Vtx[] = [], e: Piece['e'] = [];
+      t.v.forEach((a, i) => {
+        v.push(a); e.push(t.e[i]); const b = t.v[(i + 1) % t.v.length], d = sub(b.p, a.p), L = Math.hypot(...d); if (L < 1e-4) return; const hit: [number, V3][] = [], lo = [0, 1, 2].map(k => cell(Math.min(a.p[k], b.p[k]) - 5e-5)), hi = [0, 1, 2].map(k => cell(Math.max(a.p[k], b.p[k]) + 5e-5));
+        for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) for (const p of grid.get(key(x, y, z)) ?? []) { const w = sub(p, a.p), s = (w[0] * d[0] + w[1] * d[1] + w[2] * d[2]) / L; if (p !== a.p && p !== b.p && s > 0 && s < L && Math.hypot(w[0] - d[0] * s / L, w[1] - d[1] * s / L, w[2] - d[2] * s / L) < 6e-5) hit.push([s / L, p]); }
+        hit.sort((x, y) => x[0] - y[0]); for (const [s, p] of hit) { v.push({ p, n: unit(mix(a.n, b.n, s)) }); e.push(t.e[i]); }
+      });
+      if (v.length === t.v.length) continue;
+      // start the fan at a corner whose two edges were left whole
+      const n = v.length, bent = (i: number) => { const a = v[(i + n - 1) % n].p, b = v[i].p, c = v[(i + 1) % n].p; return Math.hypot(...cross(unit(sub(b, a)), unit(sub(c, b)))) > 1e-3; }; let k = v.findIndex((_, i) => bent(i) && bent((i + 1) % n) && bent((i + n - 1) % n)); if (k < 0) k = v.findIndex((_, i) => bent(i) && (bent((i + 1) % n) || bent((i + n - 1) % n))); if (k > 0) { v.push(...v.splice(0, k)); e.push(...e.splice(0, k)); }
+      t.v = v; t.e = e;
     }
     return this;
   }

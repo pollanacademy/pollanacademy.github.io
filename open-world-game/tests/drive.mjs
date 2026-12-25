@@ -23,9 +23,15 @@ check('the dealer can be talked to', await until(() => document.body.dataset.pro
 await use(); check('the dealer screen opens', await until(() => __game.ui.screen === 'dealer', 4000)); await wait(300); await shot('2dealer');
 const before = (await at()).money; check('buying takes the money once', await p.evaluate(id => { const g = __game, paint = id === 'huracan' ? 'inti' : 'xanh', a = g.buyVehicle(id, paint), b = g.buyVehicle(id, paint); return a && !b; }, id) && (await at()).money < before, JSON.stringify(await at()));
 check('taken out onto the forecourt', await p.evaluate(id => __game.takeOutVehicle(id), id)); await on(() => { __game.resume(); const d = __game.ride.drive; __game.player.place(d.x + 1, d.z + 1.7, 0); });
-check('offers a ride', await until(() => document.body.dataset.prompt === 'ride', 5000), JSON.stringify(await at())); await shot('3beside');
+const offered = await until(() => document.body.dataset.prompt === 'ride', 5000); check('offers a ride', offered, JSON.stringify(await at())); if (!offered) { console.log('stopping: nothing after this can work'); await b.close(); process.exit(1); } await shot('3beside');
 await use(); check('getting on', await until(() => __game.ride.state === 'on', 5000)); await until(() => __game.ride.seated > 0.45); await shot('4mount'); check('seated', await until(() => __game.ride.riding, 9000));
-await wait(400); await shot('5seated'); await hold('w', 1); const moved = await until(() => __game.ride.drive.x > 63, 15000); await hold('w', 0); check('drives out of the gate', moved, JSON.stringify(await at()));
+await wait(400); await shot('5seated');
+if (touch) {
+  const r = await on(() => { const o = {}; for (const c of ['t-gas', 't-brake', 't-horn', 'drive', 'stick']) { const e = document.querySelector('.' + c), b = e?.getBoundingClientRect(); o[c] = !b ? null : c === 'stick' ? [b.x - 52, b.y - 52, b.x + 52, b.y + 52] : [b.x, b.y, b.right, b.bottom]; } return { o, w: innerWidth, h: innerHeight }; });
+  const all = Object.entries(r.o), inside = all.every(([, b]) => b && b[0] >= 0 && b[1] >= 0 && b[2] <= r.w && b[3] <= r.h && b[2] - b[0] >= 44), apart = all.every(([, a], i) => all.slice(i + 1).every(([, b]) => a && b && (a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1])));
+  check('pedals, horn, stick and exit are on screen and apart', inside && apart, inside && apart ? '' : JSON.stringify(r));
+}
+ await hold('w', 1); const moved = await until(() => __game.ride.drive.x > 63, 15000); await hold('w', 0); check('drives out of the gate', moved, JSON.stringify(await at()));
 // along the side road, north to south, steering with the real controls
 const turn = await p.evaluate(() => new Promise(r => { const g = __game, d = g.ride.drive; d.place(66.8, -118, Math.PI); g.view.cut(); g.player.yaw = Math.PI; r(true); })); await hold('w', 1); await until(() => __game.ride.drive.v > 6, 9000); await shot('6drive'); const v = (await at()).v; await hold('w', 0); check('picks up speed', turn && v > 5, String(v));
 await hold('s', 1); check('brakes and then reverses', await until(() => __game.ride.drive.v < -0.4, 9000)); await hold('s', 0);

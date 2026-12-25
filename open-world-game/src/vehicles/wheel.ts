@@ -1,6 +1,6 @@
 /** Wheels, drawn with the axle along X and the outer face toward +X. */
 import type { Kit, V3 } from '../world/kit.ts';
-import { BLACK, on, RUBBER, STEEL, Z } from './paint.ts';
+import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
 
 export interface WheelSpec { r: number; w: number; rim: number; spokes: number; kind: 'sport' | 'scooter' }
 export function wheel(k: Kit, s: WheelSpec) {
@@ -8,9 +8,9 @@ export function wheel(k: Kit, s: WheelSpec) {
   k.push(0, 0, 0, 0, 0, -Math.PI / 2); // lathe axis Y -> +X
   const round = s.kind === 'scooter';
   RUBBER(k).lathe(round ? [[rim - 0.004, -h * 0.62], [rim + 0.012, -h * 0.8], [r * 0.86, -h], [r * 0.95, -h * 0.72], [r * 0.992, -h * 0.34], [r, 0], [r * 0.992, h * 0.34], [r * 0.95, h * 0.72], [r * 0.86, h], [rim + 0.012, h * 0.8], [rim - 0.004, h * 0.62]]
-    : [[rim - 0.004, -h * 0.86], [rim + 0.012, -h * 0.98], [r * 0.9, -h], [r * 0.965, -h * 0.94], [r * 0.99, -h * 0.84], [r, -h * 0.66], [r, h * 0.66], [r * 0.99, h * 0.84], [r * 0.965, h * 0.94], [r * 0.93, h * 0.99], [r * 0.88, h], [rim + 0.012, h * 0.97], [rim - 0.004, h * 0.86]], 56);
+    : [[rim - 0.004, -h * 0.86], [rim + 0.012, -h * 0.98], [r * 0.9, -h], [r * 0.965, -h * 0.94], [r * 0.99, -h * 0.84], [r, -h * 0.66], [r, h * 0.66], [r * 0.99, h * 0.84], [r * 0.965, h * 0.94], [r * 0.93, h * 0.99], [r * 0.88, h], [rim + 0.012, h * 0.97], [rim - 0.004, h * 0.86]], k.detail < .6 ? 34 : 56);
   // tread grooves
-  on(k, Z.plain, 0x0c0c0d, 1); for (const y of round ? [-0.2, 0.2] : [-0.42, 0, 0.42]) k.lathe([[r + 0.0008, y * h - 0.004], [r + 0.0008, y * h + 0.004]], 44);
+  on(k, Z.plain, 0x0c0c0d, 1); if (k.detail > .6) for (const y of round ? [-0.2, 0.2] : [-0.42, 0, 0.42]) k.lathe([[r + 0.0008, y * h - 0.004], [r + 0.0008, y * h + 0.004]], 44);
   if (!round) { forged(k, s, h); k.pop(); return; }
   // rim: lip, barrel, hub
   const lip = h * 0.62;
@@ -30,30 +30,40 @@ export function wheel(k: Kit, s: WheelSpec) {
     k.pop();
   }
 }
-/** Forged rim with twin spokes: flat bevelled faces, a stepped lip and a dished hub. Drawn with the axle along Y. */
+/** Forged rim: a thin bright lip, and pairs of slim arms that part at a knee and meet the lip close together. Drawn with the axle along Y. */
 function forged(k: Kit, s: WheelSpec, h: number) {
-  const { rim } = s, lip = h * 0.9, hub = 0.066, metal = () => on(k, Z.accent, 0xffffff, 0.3, 0.7), P = Math.PI;
-  metal().lathe([[rim - 0.004, lip - 0.003], [rim + 0.004, lip + 0.002], [rim + 0.002, lip + 0.007], [rim - 0.010, lip + 0.007], [rim - 0.014, lip - 0.002], [rim - 0.024, lip - 0.008], [rim - 0.028, lip - 0.03]], 56);
-  on(k, Z.accent, 0x9a9a9a, 0.42, 0.7).lathe([[rim - 0.028, lip - 0.03], [rim - 0.042, lip * 0.35], [rim - 0.046, -lip * 0.5], [rim - 0.012, -lip]], 40);
-  const top = lip - 0.016, dish = 0.026, at = (r: number) => top - dish * Math.pow(1 - Math.min(1, Math.max(0, (r - hub) / (rim - hub))), 1.6);
-  metal().lathe([[hub + 0.012, at(hub) - 0.05], [hub + 0.012, at(hub) - 0.012], [hub, at(hub) + 0.002], [0.036, at(hub) + 0.002], [0.034, at(hub) - 0.002]], 30);
-  on(k, Z.plain, 0x0b0c0e, 0.2).lathe([[0.034, at(hub) - 0.002], [0.033, at(hub) + 0.006], [0.028, at(hub) + 0.009], [0.001, at(hub) + 0.009]], 24);
-  for (let i = 0; i < 5; i++) { const t = ((i + 0.5) / 5) * P * 2, c = Math.sin(t) * 0.051, q = Math.cos(t) * 0.051; BLACK(k, 0.9).cyl([c, at(hub) + 0.0025, q], [c, at(hub) + 0.003, q], 0.0105, 0.0105, 8); STEEL(k, 0.3, 0x6d6f73).cyl([c, at(hub) - 0.002, q], [c, at(hub) + 0.006, q], 0.0075, 0.0065, 6); }
-  metal();
+  const low = k.detail < .6, n = (q: number) => (low ? q * .55 : q), { rim: R } = s, lip = h * 0.92, P = Math.PI, metal = () => STEEL(k, 0.3, 0xd3d6da), hub = lip - 0.052, cap = R * 0.118;
+  metal().lathe([[R - 0.004, lip - 0.004], [R + 0.005, lip + 0.003], [R + 0.003, lip + 0.008], [R - 0.007, lip + 0.007], [R - 0.012, lip - 0.002]], n(56));
+  STEEL(k, 0.42, 0x8f9296).lathe([[R - 0.012, lip - 0.002], [R - 0.021, lip - 0.018], [R - 0.024, lip - 0.040]], n(56)); on(k, Z.plain, 0x1f2124, 0.6, 0.4).lathe([[R - 0.024, lip - 0.040], [R - 0.030, lip * 0.35], [R - 0.034, -lip * 0.5], [R - 0.012, -lip]], n(44));
+  // height of the face: dished at the hub, rising to the lip
+  const face = (r: number) => hub + (lip - 0.010 - hub) * Math.pow(Math.min(1, Math.max(0, (r / R - 0.2) / 0.76)), 0.75);
+  metal().lathe([[R * 0.27, hub - 0.045], [R * 0.255, hub - 0.012], [R * 0.235, hub - 0.004], [cap + 0.006, hub - 0.002], [cap + 0.004, hub + 0.006], [cap, hub + 0.007]], n(40));
+  BLACK(k, 0.9).lathe([[R * 0.44, hub - 0.05], [0.001, hub - 0.046]], n(24));
+  // centre cap: black, a gold shield with the bull standing on it
+  GLOSS(k).lathe([[cap, hub + 0.007], [cap - 0.003, hub + 0.011], [0.001, hub + 0.012]], n(28));
+  k.push(0, hub + 0.0125, 0, P, -P / 2, 0, cap * 1.5 / 120); on(k, Z.plain, 0xd9a93a, 0.35, 0.6);
+  k.poly([[-42, -44], [0, -52], [42, -44], [39, 12], [24, 40], [0, 57], [-24, 40], [-39, 12]].map(([x, y]) => [x, -y] as [number, number]).reverse(), 6, { b: 0, back: false }); GLOSS(k).poly([[-36, -38], [0, -45], [36, -38], [33, 10], [20, 34], [0, 49], [-20, 34], [-33, 10]].map(([x, y]) => [x, -y] as [number, number]).reverse(), 10, { b: 0, back: false });
+  on(k, Z.plain, 0xe6b94a, 0.35, 0.6).poly([[-27, 4], [-20, -10], [-24, -17], [-13, -13], [4, -21], [24, -14], [30, -25], [31, -9], [25, 6], [28, 21], [22, 22], [14, 8], [10, 26], [5, 25], [4, 7], [-9, 9], [-19, 22], [-24, 18], [-15, 6], [-25, 8]].map(([x, y]) => [x, -y] as [number, number]).reverse(), 13, { b: 0, back: false }); k.pop();
+  for (let i = 0; i < 5 && !low; i++) { // bolts in dark wells, one between the arms of each pair
+    const t = (i / 5) * P * 2, c = Math.sin(t) * R * 0.193, q = Math.cos(t) * R * 0.193; BLACK(k, 1).lathe([[0.0145, hub - 0.0025], [0.0001, hub - 0.0025]], 12, c, 0, q); STEEL(k, 0.4, 0x54575b).lathe([[0.0085, hub - 0.003], [0.0085, hub + 0.004], [0.007, hub + 0.0055], [0.0001, hub + 0.0055]], 6, c, 0, q);
+  }
+  metal(); const D = P / 180;
   for (let i = 0; i < s.spokes; i++) for (const q of [-1, 1]) {
-    const a0 = (i / s.spokes) * P * 2, r0 = hub - 0.004, r1 = rim - 0.018, n = 6;
-    // half angle between the twins and half width of one spoke, hub to rim
-    const an = (v: number) => a0 + q * (v < 0.55 ? 0.16 + 0.03 * (v / 0.55) : 0.19 + 0.10 * ((v - 0.55) / 0.45)), wd = (v: number) => 0.0125 - 0.0035 * Math.sin(P * Math.min(1, v * 1.1)) + 0.009 * Math.max(0, v - 0.8) / 0.2;
-    const p = (v: number, side: number, y: number): V3 => { const r = r0 + (r1 - r0) * v, t = an(v), w = side * wd(v) * Math.min(1, 0.6 + v * 3); return [r * Math.sin(t) + w * Math.cos(t), at(r) + y, r * Math.cos(t) - w * Math.sin(t)]; };
-    const strip = (a: number, ya: number, b: number, yb: number) => k.sheet(1, n, (u, v) => p(v, a + (b - a) * u, ya + (yb - ya) * u), { flip: false });
-    strip(-1.25, -0.034, -1, -0.004); strip(-1, -0.004, -0.62, 0.001); strip(-0.62, 0.001, 0.62, 0.001); strip(0.62, 0.001, 1, -0.004); strip(1, -0.004, 1.25, -0.034);
+    const a0 = (i / s.spokes) * P * 2, key: [number, number, number][] = [[0.185, 37, 0.030], [0.30, 29.5, 0.036], [0.44, 23.5, 0.040], [0.50, 21.4, 0.040], [0.66, 15.6, 0.034], [0.82, 11.6, 0.035], [0.93, 9.7, 0.042], [0.99, 8.9, 0.060]]; if (low) key.splice(5, 1), key.splice(3, 1), key.splice(1, 1);
+    const mid = key.map(([r, a]): [number, number] => [r * R * Math.sin(a0 + q * a * D), r * R * Math.cos(a0 + q * a * D)]);
+    const p = (v: number, side: number, y: number): V3 => { const j = Math.round(v * (key.length - 1)), a = mid[Math.max(0, j - 1)], b = mid[Math.min(key.length - 1, j + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), w = side * key[j][2] * R * 0.5; return [mid[j][0] + ((b[1] - a[1]) / l) * w, face(key[j][0] * R) + y, mid[j][1] - ((b[0] - a[0]) / l) * w]; };
+    const strip = (a: number, ya: number, b: number, yb: number) => tape(k, key.length - 1, (u, v) => p(v, a + (b - a) * u, ya + (yb - ya) * u));
+    if (low) { strip(-1.2, -0.038, -.85, 0); strip(-.85, 0, .85, 0); strip(.85, 0, 1.2, -0.038); continue; }
+    strip(-1.35, -0.038, -1, -0.007); strip(-1, -0.007, -0.5, 0.001); strip(-0.5, 0.001, 0.5, 0.001); strip(0.5, 0.001, 1, -0.007); strip(1, -0.007, 1.35, -0.038);
   }
 }
+/** A strip whose cross-section must keep its number of steps at any detail. */
+function tape(k: Kit, n: number, f: (u: number, v: number) => V3) { const d = k.detail; k.detail = 1; k.sheet(1, n, f); k.detail = d; }
 /** Brake disc and caliper: they sit still while the wheel turns. `ang` turns the caliper round the axle. */
 export function brake(k: Kit, x: number, y: number, z: number, r: number, s: 1 | -1, ang: number, color: number) {
   k.push(x, y, z, 0, 0, s > 0 ? -Math.PI / 2 : Math.PI / 2);
   STEEL(k, 0.38, 0x8d8f93).lathe([[r * 0.45, -0.008], [r, -0.008], [r, 0.008], [r * 0.45, 0.008], [r * 0.45, -0.008]], 36); BLACK(k, 0.5).lathe([[0.001, 0.012], [r * 0.46, 0.012], [r * 0.46, -0.012]], 20);
-  BLACK(k, 1); for (let i = 0; i < 30; i++) { const t = (i / 30) * Math.PI * 2, q = r * (0.58 + 0.13 * (i % 3)); k.cyl([Math.sin(t) * q, 0.0078, Math.cos(t) * q], [Math.sin(t) * q, 0.0086, Math.cos(t) * q], 0.004, 0.004, 5); }
+  BLACK(k, 1); for (let i = 0; i < 30 && k.detail > .6; i++) { const t = (i / 30) * Math.PI * 2, q = r * (0.58 + 0.13 * (i % 3)); k.cyl([Math.sin(t) * q, 0.0078, Math.cos(t) * q], [Math.sin(t) * q, 0.0086, Math.cos(t) * q], 0.004, 0.004, 5); }
   // caliper: a fat arc hugging the disc, narrower at its ends
   const a = 0.46, sec: [number, number][] = [[0.60, 0.026], [0.66, 0.036], [1.02, 0.036], [1.10, 0.024], [1.10, -0.024], [1.02, -0.034], [0.60, -0.03], [0.60, 0.026]], q = s > 0 ? Math.PI / 2 + ang : Math.PI / 2 + ang, pt = (i: number, u: number): V3 => { const t = q + (u * 2 - 1) * a, e = 1 - 0.35 * Math.pow(Math.abs(u * 2 - 1), 6); return [Math.sin(t) * r * sec[i][0] * (sec[i][0] > 0.9 ? 1 - 0.05 * (1 - e) : 1), sec[i][1] * e, Math.cos(t) * r * sec[i][0]]; };
   on(k, Z.plain, color, 0.3); for (let i = 0; i + 1 < sec.length; i++) k.sheet(8, 1, (u, v) => { const A = pt(i, u), B = pt(i + 1, u); return [A[0] + (B[0] - A[0]) * v, A[1] + (B[1] - A[1]) * v, A[2] + (B[2] - A[2]) * v]; }, { two: true });

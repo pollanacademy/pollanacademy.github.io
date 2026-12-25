@@ -28,14 +28,14 @@ export async function vehicles(p, base, out) {
   await p.route('**/__blank', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body>' })); await p.goto(new URL('/__blank', base).href);
   const slices = await p.evaluate(async () => {
     const { GameAudio } = await import('/src/audio/index.ts'), { Drive } = await import('/src/vehicles/drive.ts'), { VEHICLES } = await import('/src/vehicles/garage.ts');
-    Object.assign(window, { Drive, VEHICLES });
+    Object.assign(window, { Drive, VEHICLES }); let ready; // worked out once, shared by every render
     window.hear = async o => { // f(t, dt, audio, store) is called 60 times a second and returns what the vehicle does
-      const sr = 48000, ac = new OfflineAudioContext(2, o.dur * sr, sr), au = new GameAudio(); au.flush(); au.attach(ac); au.setVolume(0.8, 0); if (!o.town) { au.kit.amb.disconnect(); au.birds = undefined; }
+      const sr = 48000, ac = new OfflineAudioContext(2, o.dur * sr, sr), au = new GameAudio(); au.jobs = []; au.pcm = new Map(ready); au.attach(ac); au.setVolume(0.8, 0); if (!o.town) { au.kit.amb.disconnect(); au.birds = undefined; }
       const f = (0, eval)(`(${o.f})`), keep = {}, still = { running: false, cutting: false, load: 0, speed: 0, blocked: false }; let err; au.setPosition(0, -100); window.last = { au, keep };
       for (let i = 0; i < o.dur * 60 - 1; i++) ac.suspend(i / 60).then(() => { try { if (!i && o.kind) au.setVehicle(o.kind); const s = f(i / 60, 1 / 60, au, keep); if (s) au.vehicle({ rpm: 0, load: 0, speed: 0, slip: 0, braking: false, reverse: false, horn: false, surface: 'stone', ...s }); au.update(1 / 60, still); } catch (e) { err ??= e; } ac.resume(); });
       const b = await ac.startRendering(); if (err) throw err; let s = ''; const u = new Uint8Array(Float32Array.from([...b.getChannelData(0), ...b.getChannelData(1)]).buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s);
     };
-    const a = new GameAudio(); let max = 0, sum = 0, n = 0; while (a.jobs.length) { const j = a.jobs[0], t = performance.now(), d = j.run(), e = performance.now() - t; if (/^(vario|hura|grit|sque|pop)/.test(j.k)) { max = Math.max(max, e); sum += e; n++; } if (d) a.jobs.shift(); }
+    const a = new GameAudio(); let max = 0, sum = 0, n = 0; while (a.jobs.length) { const j = a.jobs[0], t = performance.now(), d = j.run(), e = performance.now() - t; if (/^(vario|hura|grit|sque|pop)/.test(j.k)) { max = Math.max(max, e); sum += e; n++; } if (d) a.jobs.shift(); } ready = a.pcm;
     return { max, sum, n };
   });
   console.log(`     preparation: ${slices.n} slices, ${slices.sum.toFixed(0)} ms in all, longest ${slices.max.toFixed(1)} ms`);
@@ -61,6 +61,8 @@ export async function vehicles(p, base, out) {
     const c = await hear(kind, 4.4, `(t, dt, a, s) => { if (t > 1.5 && !s.p) { s.p = 1; a.setPaused(true); } if (t > 2 && !s.q) { s.q = 1; a.setPaused(false); } if (t > 3.2 && !s.r) { s.r = 1; a.setVehicle(null); } return { rpm: 0.35, load: 0.4 }; }`), run = corner(c[0], 0.8, 1.5);
     say(corner(c[0], 0, 0.6) < run * 1.3 && corner(c[0], 1.5, 2.6) < run * 1.3 && corner(c[0], 3.15, 4.3) < run * 1.3 && peak(c, 1.75, 1.98) < 2e-3 && peak(c, 4.1, 4.3) < 2e-3, kind, `no clicks: corner ${run.toFixed(4)} running, ${corner(c[0], 0, 0.6).toFixed(4)} getting on, ${corner(c[0], 1.5, 2.6).toFixed(4)} pausing, ${corner(c[0], 3.15, 4.3).toFixed(4)} getting off`);
 
+    const k = await hear(kind, 3, `(t, dt, a, s) => { if (t > 1.3 && !s.k) { s.k = 1; a.setVehicle(null); a.ride.cut(a.kit.ac.currentTime); } return { rpm: 0.2 }; }`), before = corner(k[0], 0.8, 1.3), off = corner(k[0], 1.28, 3);
+    say(off < before * 1.5 && lufs(k, 1.35, 1.6) > lufs(k, 2.2, 2.4) + 12 && peak(k, 2.9, 3) < 3e-3, kind, `key off runs down without a click: corner ${before.toFixed(4)} then ${off.toFixed(4)}`);
     if (out) {
       save(kind + '-idle', await hear(kind, 6, `(t, dt, a, s) => { if (!s.a) { s.a = 1; a.play('engineStart'); } if (t > 5 && !s.b) { s.b = 1; a.play('engineStop'); } return {}; }`));
       save(kind + '-sweep', await hear(kind, 9, `t => { const u = t < 1 ? 0 : t < 6 ? (t - 1) / 5 : Math.max(0, 1 - (t - 6) / 2.4); return { rpm: u, load: t > 1 && t < 6 ? 1 : 0 }; }`));
@@ -78,4 +80,18 @@ export async function vehicles(p, base, out) {
   say(Object.values(each).every(([q]) => q > 0.01 && q < 0.95), 'one-off sounds, peak:', Object.entries(each).map(([k, v]) => `${k} ${v[0].toFixed(2)}`).join(', '));
   for (const [kind] of [['vario160'], ['huracan']]) { const r = await hear(kind, 1.5, `t => ({ horn: t > 0.6 && t < 1 })`); say(peak(r, 0.6, 1) > 0.1 && peak(r) < 0.9 && corner(r[0], 1.3, 1.5) < corner(r[0], 0.65, 0.95), kind, `horn ${lufs(r, 0.65, 0.98).toFixed(1)} LUFS, peak ${peak(r).toFixed(2)}`); save(kind + '-horn', r); }
   const g = {}; for (const s of ['stone', 'gravel', 'mown', 'grass', 'sand', 'wood']) { const r = await hear('vario160', 1.6, `() => ({ speed: 9, rpm: 0, surface: '${s}' })`), q = await hear('huracan', 1.6, `() => ({ speed: 15, rpm: 0.3, slip: 0.9, surface: '${s}' })`); g[s] = `${lufs(r, 0.8, 1.5).toFixed(0)}/${lufs(q, 0.8, 1.5).toFixed(0)}`; } console.log('     tyres, scooter rolling / car sliding, LUFS:', JSON.stringify(g));
+
+  // other people's vehicles, going past from the left at arm's length of a road
+  const rolls = `(t, dt, a, s) => { const x = -40 + 10 * t; a.traffic(Math.abs(x) < 41 ? [{ id: ID, key: 1, dx: x, dz: 4, v: 10, load: 0.4 }] : []); return OWN; }`, by = (id, own = 'null', kind = null) => hear(kind, 9.5, rolls.replace('ID', `'${id}'`).replace('OWN', own));
+  const own = {}; for (const id of ['vario160', 'huracan']) own[id] = { still: lufs(await hear(id, 2.5, '() => ({})'), 1.3, 2.4), going: lufs(await hear(id, 2.5, '() => ({ speed: 10, rpm: 0.5, load: 0.4 })'), 1.3, 2.4) };
+  for (const id of ['vario160', 'huracan']) {
+    const r = await by(id), left = await p.evaluate(() => last.au.others.voices.length), loud = lufs(r, 3.5, 4.5), start = lufs(r, 0.3, 1), f0 = repeat(r[0], 1 * SR, id === 'vario160' ? 53 : 165), f1 = repeat(r[1], 5.4 * SR, id === 'vario160' ? 50 : 155), bal = t => 10 * Math.log10(r[0].slice(t * SR, (t + 0.5) * SR).reduce((s, v) => s + v * v, 0) / r[1].slice(t * SR, (t + 0.5) * SR).reduce((s, v) => s + v * v, 0));
+    say(loud < own[id].going - 3 && loud > start + 6 && peak(r) < 0.5, id, `goes past: ${start.toFixed(1)} far, ${loud.toFixed(1)} beside, ${lufs(r, 7, 7.7).toFixed(1)} LUFS far; the player's own is ${own[id].still.toFixed(1)} standing, ${own[id].going.toFixed(1)} going`);
+    say(Math.abs(f1 / f0 - 0.945) < 0.012, id, `pitch falls to ${(f1 / f0).toFixed(3)} (sound itself: ${((343 - 9.7) / (343 + 9.7)).toFixed(3)})`); say(bal(1) > 3 && bal(6) < -3, id, `moves from left to right: ${bal(1).toFixed(1)} to ${bal(6).toFixed(1)} dB`);
+    const run = corner(r[0], 3.6, 4.4); say(left === 0 && peak(r, 9.3, 9.5) === 0 && corner(r[0], 0, 1) < run && corner(r[0], 7.8, 9.4) < run, id, `comes and goes without a click, and leaves nothing behind: ${left} voices, peak ${peak(r, 9.3, 9.5)}`); save('traffic-' + id, r);
+    const h = lufs(await hear(null, 1, `(t, dt, a, s) => { if (t > 0.2 && !s.a) { s.a = 1; a.honk('${id}', 1, 5); } }`), 0.25, 0.45), mine = lufs(await hear(id, 1.2, 't => ({ horn: t > 0.6 })'), 0.7, 1.1); say(h < mine - 4 && h > -36, id, `horn at the player ${h.toFixed(1)}, the player's own ${mine.toFixed(1)} LUFS`);
+  }
+  const three = `[{ id: 'huracan', key: 0, dx: 3, dz: 4, v: 6, load: 0.4 }, { id: 'vario160', key: 1, dx: -3, dz: 5, v: 6, load: 0.4 }, { id: 'vario160', key: 2, dx: 0, dz: -7, v: 6, load: 0.4 }]`;
+  const crowd = await hear(null, 2.5, `(t, dt, a) => { if (!t) { const u = a.others.update.bind(a.others); a.others.update = (d, n) => u(d, n, true); } a.traffic(${three}); }`), all = lufs(crowd, 1.3, 2.4); say(all < own.vario160.still && peak(crowd) < 0.5, `three close at once, as heard while riding: ${all.toFixed(1)} LUFS, under the quietest engine of the player's`);
+  const stop = await hear(null, 2.5, `(t, dt, a) => { if (t < 1) a.traffic(${three}); }`); say(peak(stop, 2.3, 2.5) === 0, 'falls silent when nobody reports traffic any more');
 }

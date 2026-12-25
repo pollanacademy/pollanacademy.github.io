@@ -26,7 +26,7 @@ export const MOTORS: Record<MotorId, MotorSpec> = {
   vario160: {
     idle: 1700, limit: 9000, bands: [1700, 3300, 5600, 8200], sec: 2.2, sr: 24000, fire: [[0, 0]], width: 11, ms: 0.28,
     pipes: [[[92, 1.5, 0.75], [178, 1.8, 0.9], [330, 2.0, 0.9], [610, 2.0, 0.85], [1080, 1.8, 0.6], [1850, 1.8, 0.2]]], intake: [[260, 1.6, 0.8], [520, 1.8, 0.7], [980, 2, 0.35]],
-    jitter: [0.010, 0.003], vary: [0.16, 0.05], tick: 0.05, breath: 0.07, rush: 0.5, soft: [2200, 3200],
+    jitter: [0.010, 0.003], vary: [0.16, 0.05], tick: 0.09, breath: 0.07, rush: 0.5, soft: [3200, 3300],
   },
   // 5.2 V10: 90 degrees between the banks on shared crank pins, so firings come 90 and 54 degrees apart, bank after bank
   huracan: {
@@ -34,18 +34,18 @@ export const MOTORS: Record<MotorId, MotorSpec> = {
     fire: [[0, 0], [90, 1], [144, 0], [234, 1], [288, 0], [378, 1], [432, 0], [522, 1], [576, 0], [666, 1]],
     pipes: [[[74, 1.5, 0.95], [150, 1.8, 1], [292, 2.0, 0.85], [560, 1.7, 0.95], [1020, 1.8, 0.66], [1900, 1.8, 0.3]], [[80, 1.5, 0.95], [163, 1.8, 0.95], [318, 2.0, 0.8], [625, 1.7, 0.88], [1150, 1.8, 0.6], [2150, 1.8, 0.27]]],
     intake: [[190, 1.8, 0.8], [390, 2.2, 1], [820, 2, 0.55], [1500, 2, 0.2]],
-    jitter: [0.030, 0.008], vary: [0.22, 0.06], tick: 0.03, breath: 0.10, rush: 0.32, soft: [3000, 5000],
+    jitter: [0.030, 0.008], vary: [0.22, 0.09], tick: 0.05, breath: 0.13, rush: 0.32, soft: [4200, 5000],
   },
 };
 /** Samples worked on between two pauses, so one slice stays short on a phone. */
 const SLICE = 9000;
 
-/** Seamless loop at one crank speed. Left channel: exhaust. Right: intake, valve gear and belt. Yields between slices. */
+/** Seamless loop at one crank speed. Left channel: exhaust. Right: intake, valve gear and belt. Slow turning gets more of the high rings, or a phone would play nothing. Yields between slices. */
 export function* motorLoop(m: MotorSpec, band: number, seed: number): Generator<void, Pcm> {
   const rpm = m.bands[band], sr = m.sr, count = Math.round(m.sec * rpm / 120), n = Math.round(count * sr * 120 / rpm), cyc = n / count, deg = cyc / 720;
   const R = rng(seed), u = (rpm - m.idle) / (m.limit - m.idle), mix = (a: [number, number]) => a[0] + (a[1] - a[0]) * u, gap = cyc / m.fire.length;
   const a = (m.width / (6 * rpm) + m.ms / 1000) * sr, L = Math.min(n, Math.ceil(a * 10)), jit = mix(m.jitter), vary = mix(m.vary);
-  const ex = m.pipes.map(() => new Float32Array(n)), air = new Float32Array(n), own = m.fire.map(() => 1 + (R() - 0.5) * 0.09); // no two cylinders quite alike
+  const ex = m.pipes.map(() => new Float32Array(n)), air = new Float32Array(n), own = m.fire.map(() => 1 + (R() - 0.5) * 0.15); // no two cylinders quite alike
   let todo = 0;
   for (let c = 0; c < count; c++) for (let f = 0; f < m.fire.length; f++) {
     const [at, pipe] = m.fire[f], t0 = Math.round(c * cyc + at * deg + (R() - 0.5) * gap * jit * 2), amp = own[f] * (1 + (R() - 0.5) * vary), nz = onePole(sr, 1900), na = onePole(sr, 1100), e = ex[pipe], ta = t0 + Math.round(gap * 0.46);
@@ -57,7 +57,7 @@ export function* motorLoop(m: MotorSpec, band: number, seed: number): Generator<
     if ((todo += L) > SLICE) { todo = 0; yield; }
   }
   const ring = function* (src: Float32Array, body: Body, top: number, out: Float32Array): Generator<void, void> {
-    const f = body.map(([hz, q, g]) => ({ r: reso(sr, hz, q), g })), lp = onePole(sr, top), lp2 = onePole(sr, top * 1.4), dc = onePole(sr, 48), dc2 = onePole(sr, 48);
+    const f = body.map(([hz, q, g]) => ({ r: reso(sr, hz, q), g: hz > 500 ? g * (2.3 - 1.3 * u) : g })), lp = onePole(sr, top), lp2 = onePole(sr, top * 1.4), dc = onePole(sr, 48), dc2 = onePole(sr, 48);
     const warm = Math.min(n, sr * 0.3 | 0); let prev = src[(n - warm - 1 + n) % n]; // run in on the end of the loop, so the seam is silent
     for (let j = -warm; j < n; j++) {
       const i = j < 0 ? j + n : j, d = src[i] - 0.97 * prev; prev = src[i];
@@ -98,7 +98,7 @@ export function squealLoop(seed = 43): Pcm {
 }
 /** Unburnt fuel going off in a hot pipe. */
 export function pop(seed: number): Pcm {
-  const sr = 24000, n = sr * 0.13 | 0, R = rng(seed + 60), b = new Float32Array(n), rs = [[165, 2, 1], [420, 2, 0.9], [870, 2, 0.55], [1700, 1.6, 0.22]].map(([f, q, g]) => ({ r: reso(sr, f * (0.9 + 0.25 * R()), q), g })), d = 0.0022 + 0.002 * R();
-  for (let i = 0; i < n; i++) { const t = i / sr, x = ((R() * 2 - 1) * 1.2 + 0.8) * Math.min(1, i / 12) * Math.exp(-t / d); let y = 0; for (const f of rs) y += f.r(x) * f.g; b[i] = y * Math.min(1, (n - i) / 500); }
+  const sr = 24000, n = sr * 0.13 | 0, R = rng(seed + 60), b = new Float32Array(n), rs = [[190, 2, 0.45], [430, 2, 0.8], [900, 1.8, 1], [1900, 1.5, 0.75]].map(([f, q, g]) => ({ r: reso(sr, f * (0.9 + 0.25 * R()), q), g })), d = 0.0022 + 0.002 * R();
+  for (let i = 0; i < n; i++) { const t = i / sr, x = ((R() * 2 - 1) * 1.4 + 0.45) * Math.min(1, i / 12) * Math.exp(-t / d); let y = 0; for (const f of rs) y += f.r(x) * f.g; b[i] = y * Math.min(1, (n - i) / 500); }
   return { sr, ch: norm([b], 1, 0.8) };
 }

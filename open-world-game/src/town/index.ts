@@ -17,11 +17,11 @@ import { Lawn } from './lawn.ts';
 import { pits } from './pits.ts';
 import { fronts } from './fronts.ts';
 import { showroom } from './showroom.ts';
-import { ground, shore, trade } from './wear.ts';
+import { borders, ground, shore, trade } from './wear.ts';
 
 const ZONES: Zone[] = ['green', 'plaza', 'west', 'east', 'front'];
 /** Drawn between `from` and `near` metres away. */
-interface Part { mesh: THREE.Object3D; near: number; from?: number; box: THREE.Box3 }
+interface Part { mesh: THREE.Object3D; near: number; from?: number; /** too small to be missed in the far shadows */ shy?: boolean; box: THREE.Box3 }
 const pause = () => new Promise<void>(r => setTimeout(r));
 
 export class Town {
@@ -30,7 +30,7 @@ export class Town {
   private ctx: Ctx;
   private plant: THREE.MeshStandardMaterial;
   private glass = glassMaterial();
-  private lawn?: Lawn;
+  private lawn?: Lawn; private floor?: Plants;
   constructor(ctx: Ctx) { this.ctx = ctx; this.group.name = 'town'; this.plant = plantMaterial(ctx); }
 
   /** `tier` 0 phones, 1 medium, 2 high. */
@@ -52,18 +52,19 @@ export class Town {
       ...ZONES.map(z => () => { for (const i of ITEMS) if (i.zone === z) item(Z[z].k, Z[z].f, Z[z].pl, sg, i, i.z < -143.6 ? heightAt(i.x, i.z) - 0.04 : z === 'green' && !(i.kind === 'lamp') ? heightAt(i.x, i.z) : KERB); }),
       () => this.dress(Z),
       () => showroom(Z.east.k, Z.east.f, gl, Z.east.pl, sg),
-      ...(tier > 1 ? [() => fronts(Z), () => ground(Z), () => trade(Z), () => shore(Z)] : []),
+      ...(tier > 1 ? [() => fronts(Z), () => ground(Z, this.floor = new Plants(g, 1, 777)), () => trade(Z), () => shore(Z), () => borders(Z)] : []),
     ];
     for (let i = 0; i < jobs.length; i++) { jobs[i](); step((i / jobs.length) * 0.85); await pause(); }
     const add = (geo: THREE.BufferGeometry, mat: THREE.Material, name: string, cast: boolean, near: number) => {
-      const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = cast; m.receiveShadow = true; m.matrixAutoUpdate = false; if (!geo.boundingBox) geo.computeBoundingBox(); this.group.add(m); this.parts.push({ mesh: m, near, box: geo.boundingBox! }); return m;
+      const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = cast; m.receiveShadow = true; m.matrixAutoUpdate = false; if (!geo.boundingBox) geo.computeBoundingBox(); this.group.add(m); this.parts.push({ mesh: m, near, shy: cast && tier > 1 && near < 200 && name !== 'house' && !name.startsWith('house-f'), box: geo.boundingBox! }); return m;
     };
     add(base.build(), built, 'town-ground', false, 400);
-    for (const z of ZONES) { const p = Z[z]; add(p.k.build(), built, `town-${z}`, true, 400); if (p.f.n) add(p.f.build(), built, `town-${z}-small`, tier > 0, [34, 60, 90][tier]); if (p.pl.n) add(p.pl.build(), this.plant, `town-${z}-plants`, tier > 1, [46, 80, 130][tier]); await pause(); }
+    for (const z of ZONES) { const p = Z[z]; add(p.k.build(), built, `town-${z}`, true, 400); if (p.f.n) add(p.f.build(), built, `town-${z}-small`, tier > 0, [34, 60, 75][tier]); if (p.pl.n) add(p.pl.build(), this.plant, `town-${z}-plants`, tier > 1, [46, 80, 95][tier]); await pause(); }
+    if (this.floor) { add(this.floor.build(), this.plant, 'litter', false, 70); this.floor = undefined; }
     const swap = [16, 24, 34][tier];
     for (const h of houses) {
       const m = add(h.near.build(), built, 'house', true, swap), i = this.parts.length - 1; add(h.far.build(), built, 'house-far', true, 400); this.parts[i + 1].box = this.parts[i].box; this.parts[i + 1].from = swap; m.name = `house-${h.b.seed}`;
-      if (h.pl.n) add(h.pl.build(), this.plant, 'house-plants', tier > 1, [46, 80, 130][tier]); await pause();
+      if (h.pl.n) add(h.pl.build(), this.plant, 'house-plants', tier > 1, [46, 80, 95][tier]); await pause();
     }
     add(gl.build(), this.glass, 'town-glass', false, [60, 120, 200][tier]).renderOrder = 2;
     const s = await sg.build(Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy())); this.group.add(s); this.parts.push({ mesh: s, near: 160, box: (s.geometry.computeBoundingBox(), s.geometry.boundingBox!) });
@@ -101,7 +102,7 @@ export class Town {
   update() {
     const c = this.ctx.camera.position, away = c.z > -12; this.group.visible = !away; if (away) return;
     this.lawn?.update();
-    for (const p of this.parts) { const d = p.near > 5000 ? 0 : p.box.distanceToPoint(c); p.mesh.visible = d < p.near && d >= (p.from ?? 0); }
+    for (const p of this.parts) { const d = p.near > 5000 ? 0 : p.box.distanceToPoint(c); p.mesh.visible = d < p.near && d >= (p.from ?? 0); if (p.shy) p.mesh.castShadow = d < 26; }
   }
   dispose() { this.lawn?.dispose(); this.lawn = undefined; this.group.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (o.name === 'signs' || o.name === 'mural') { (o.material as THREE.MeshStandardMaterial).map?.dispose(); (o.material as THREE.Material).dispose(); } if (o.name === 'sea' || o.name === 'islands') (o.material as THREE.Material).dispose(); } }); this.group.removeFromParent(); this.group.clear(); this.parts = []; }
 }

@@ -1,5 +1,6 @@
 /** The player's vehicle in the world: standing where it was left, being got on, driven and left again. Also the ones in the showroom. */
 import * as THREE from 'three';
+import { SHOWROOM } from '../core/town.ts';
 import type { Collider, Collision } from '../core/collide.ts';
 import type { Ctx, Quality } from '../core/types.ts';
 import { floorAt } from '../core/ground.ts';
@@ -51,15 +52,20 @@ export class Ride {
   /** Where the rider's eyes are. */
   eyes(out: THREE.Vector3) { const m = this.model, s = this.id && BUILD[this.id]!.seat; if (!m || !s) return; m.root.updateMatrixWorld(true); const lean = s.lean; out.set(s.hip[0], s.hip[1] + 0.68 * Math.cos(lean), s.hip[2] - 0.68 * Math.sin(lean) - 0.08).applyMatrix4(m.tilt.matrixWorld); }
   private stand(m: Model, id: VehicleId, s: Spot) {
-    const d = new Drive(VEHICLES[id].drive, this.col, floorAt); d.place(s.x, s.z, s.yaw); m.root.position.set(d.x, d.y + (s.y ?? 0), d.z); m.root.rotation.y = d.yaw;
+    const d = new Drive(VEHICLES[id].drive, this.walls, floorAt); d.place(s.x, s.z, s.yaw); m.root.position.set(d.x, d.y + (s.y ?? 0), d.z); m.root.rotation.y = d.yaw;
     m.tilt.rotation.set(d.pitch, 0, VEHICLES[id].kind === 'bike' ? LEAN : d.roll, 'YXZ'); m.pose(VEHICLES[id].kind === 'bike' ? 0.35 : 0, 0, BUILD[id]!.ratio); this.ctx.scene.add(m.root);
   }
+  /** What stops a vehicle: everything that stops a person, and the open doors of the showroom. */
+  private readonly walls = { resolve: (p: { x: number; z: number }, r: number) => {
+    this.col.resolve(p, r); const S = SHOWROOM, x = S.x + 0.1 + r, half = S.w / 2 + r;
+    if (p.x < x && p.x > S.x - S.d && Math.abs(p.z - S.z) < half) p.x = x;
+  } };
   private unsolid(c: Collider | null) { const i = c ? this.col.loose.indexOf(c) : -1; if (i >= 0) this.col.loose.splice(i, 1); }
 
   /** Bring the world in line with what is owned: call after loading, buying, painting, taking out or putting away. */
   sync(g: GarageState) {
     const o = g.out; if (o && !g.owned.some(v => v.id === o.id)) return;
-    if (!o || o.id !== this.id) { this.clear(); if (!o || !this.shapes.has(o.id)) return; this.id = o.id; this.model = this.build(o.id, g.owned.find(v => v.id === o.id)!.paint); this.drive = new Drive(VEHICLES[o.id].drive, this.col, floorAt); this.ctx.scene.add(this.model.root); this.lean = VEHICLES[o.id].kind === 'bike' ? LEAN : 0; }
+    if (!o || o.id !== this.id) { this.clear(); if (!o || !this.shapes.has(o.id)) return; this.id = o.id; this.model = this.build(o.id, g.owned.find(v => v.id === o.id)!.paint); this.drive = new Drive(VEHICLES[o.id].drive, this.walls, floorAt); this.ctx.scene.add(this.model.root); this.lean = VEHICLES[o.id].kind === 'bike' ? LEAN : 0; }
     else { const p = paintOf(o.id, g.owned.find(v => v.id === o.id)!.paint); this.model!.paint(p.body, p.accent); }
     if (this.state === 'foot') { this.unsolid(this.solid); this.solid = null; this.drive!.place(o.x, o.z, o.yaw); this.draw(0); this.park(); }
   }
@@ -71,7 +77,7 @@ export class Ride {
   private door(mirror = 1) { const d = this.drive!, s = BUILD[this.id!]!.seat.door, sn = Math.sin(d.yaw), cs = Math.cos(d.yaw), x = s[0] * mirror; return { x: d.x + cs * x + sn * s[2], z: d.z - sn * x + cs * s[2] }; }
   near(x: number, z: number): boolean {
     const d = this.drive; if (!d || this.state !== 'foot') return false; const sn = Math.sin(d.yaw), cs = Math.cos(d.yaw), dx = x - d.x, dz = z - d.z, car = d.spec.kind === 'car';
-    return Math.abs(dx * cs - dz * sn) < (car ? 2 : 1.35) && Math.abs(dx * sn + dz * cs) < (car ? 2.5 : 1.6);
+    return Math.abs(dx * cs - dz * sn) < (car ? 2.2 : 1.8) && Math.abs(dx * sn + dz * cs) < (car ? 2.7 : 1.8);
   }
   get busy() { return this.state !== 'foot'; }
   get riding() { return this.state === 'ride'; }

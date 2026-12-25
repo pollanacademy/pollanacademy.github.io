@@ -17,7 +17,8 @@ const sky = new Sky(), sun = new Sun(scene), post = new Post(r, q); scene.backgr
 sky.bake(r, scene, q); scene.environmentIntensity = 0.9; sun.setQuality(q); ctx.uniforms.uSunDir.value.copy(SUN_DIR); ctx.uniforms.uSunColor.value.copy(SUN_COLOR).multiplyScalar(SUN_INTENSITY);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6b6a66, roughness: 0.95 })); floor.receiveShadow = true; scene.add(floor);
 const grid = new THREE.GridHelper(40, 160, 0x55544f, 0x5c5b57); grid.position.y = 0.001; 
-interface Cell { grid?: boolean; at?: [number, number]; view: number[]; fov?: number; look?: Partial<Look>; detail?: number; m?: Partial<Motion>; time?: number; script?: [number, Partial<Motion>][]; id?: string; seat?: Seat; axisAt?: [number, number, number]; axis?: [number, number, number]; kind?: 'bike' | 'car'; ratio?: number; t?: number; steer?: number; yaw?: number; follow?: boolean; turn?: number }
+const crate = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.26, 0.3), new THREE.MeshStandardMaterial({ color: 0xa9824f, roughness: 0.9 })), stick = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.011, 1.9, 8).rotateX(-Math.PI / 2).translate(0, 0, -0.75), new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 0.5 })); crate.castShadow = stick.castShadow = true;
+interface Cell { prop?: boolean; grid?: boolean; at?: [number, number]; view: number[]; fov?: number; look?: Partial<Look>; detail?: number; m?: Partial<Motion>; time?: number; script?: [number, Partial<Motion>][]; id?: string; seat?: Seat; axisAt?: [number, number, number]; axis?: [number, number, number]; kind?: 'bike' | 'car'; ratio?: number; t?: number; steer?: number; yaw?: number; follow?: boolean; turn?: number }
 const people = new Map<string, Human>(), out = document.createElement('canvas'), pen = out.getContext('2d')!;
 let car: { root: THREE.Object3D; pose(s: number, d: number, k: number): void; door(i: number, o: number): void } | null = null, carId = '';
 const show = async (o: { w: number; h: number; cols?: number; rows?: number; cells: Cell[] }) => {
@@ -41,7 +42,8 @@ const show = async (o: { w: number; h: number; cols?: number; rows?: number; cel
       }
     };
     for (const [time, bits] of c.script ?? [[c.time ?? (s ? 0.4 : 0.5), c.m ?? {}] as [number, Partial<Motion>]]) run(bits, time);
-    if (c.grid) scene.add(grid); else grid.removeFromParent(); const p = h.root.position, f = c.follow === false ? [0, 0] : [p.x, p.z], v = c.view; camera.aspect = W / H; camera.fov = c.fov ?? 30; camera.near = 0.05; camera.updateProjectionMatrix();
+    if (c.grid) scene.add(grid); else grid.removeFromParent(); if (c.prop) { h.parcelAt.add(crate); h.rodAt.add(stick); crate.visible = c.m?.hold === 'parcel'; stick.visible = c.m?.hold === 'rod'; } else { crate.removeFromParent(); stick.removeFromParent(); }
+    const p = h.root.position, f = c.follow === false ? [0, 0] : [p.x, p.z], v = c.view; camera.aspect = W / H; camera.fov = c.fov ?? 30; camera.near = 0.05; camera.updateProjectionMatrix();
     camera.position.set(v[0] + f[0], v[1], v[2] + f[1]); camera.lookAt(v[3] + f[0], v[4], v[5] + f[1]); camera.updateMatrixWorld(true); sky.update(0); sun.update(1, camera); post.exposure = 1.12; for (let i = 0; i < 2; i++) post.render(scene, camera, 0.016);
     const [x, y] = c.at ?? [n % (o.cols ?? 1), Math.floor(n / (o.cols ?? 1))]; pen.drawImage(r.domElement, x * W, y * H); n++; h.root.removeFromParent(); if (s) car?.root.removeFromParent();
   }

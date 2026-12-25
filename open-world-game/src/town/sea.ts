@@ -85,7 +85,7 @@ export function islands(low: boolean): THREE.Mesh {
       const green = Math.min(1, Math.max(0, (ny * 1.5 + wild * 1.5 + hy * 0.34 - 1.12) * 5)) * (hy > 0.09 ? 1 : 0), bump = green * r * 0.085 * (0.4 + 1.5 * fbm(a * 0.75 + s, p.y * 0.42, 2)), out = new THREE.Vector3(p.x - x, 0, p.z - z).normalize();
       const streak = 0.72 + 0.42 * fbm(a * (110 / nu) * 0.55 + s, p.y * 0.035, 3) - 0.22 * (hy < 0.03 ? 1 : 0), leaf = 0.55 + 0.9 * fbm(a * 0.9 + s * 2, p.y * 0.5, 2);
       pos.push(p.x + out.x * bump, p.y + bump * 0.8, p.z + out.z * bump);
-      const rock = [0.60 * streak, 0.545 * streak, 0.44 * streak], tree = [0.085 * leaf, 0.155 * leaf, 0.040 * leaf]; for (let c = 0; c < 3; c++) col.push(rock[c] + (tree[c] - rock[c]) * green);
+      const layer = 0.80 + 0.34 * fbm(p.y * 0.55 + s, a * 0.05, 2), wet = 0.42 + 0.58 * Math.min(1, Math.max(0, (hy - 0.02) * 14)), sk = Math.pow(streak, 1.9) * layer * wet, rock = [0.40 * sk, 0.355 * sk, 0.285 * sk], tree = [0.085 * leaf, 0.155 * leaf, 0.040 * leaf]; for (let c = 0; c < 3; c++) col.push(rock[c] + (tree[c] - rock[c]) * green);
       if (i < nu && j < nv) { const b = start + j * (nu + 1) + i; idx.push(b, b + nu + 1, b + 1, b + 1, b + nu + 1, b + nu + 2); }
     }
   });

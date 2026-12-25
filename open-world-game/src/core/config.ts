@@ -49,3 +49,6 @@ export const TOOL_SHAPE: Record<ToolId, { reach: number; depth: number; walk: nu
 export const CLEAR_AT = 0.93;
 export const CLEAR_BONUS: Record<AreaId, number> = { garden: 150, orchard: 600, pond: 1800, estate: 5000 };
 export const PLAYER = { eye: 1.66, radius: 0.32, walk: 3.6 };
+
+/** Real names, logos and lettering on the vehicles. Set to false to take all of them off at once. */
+export const BADGES: boolean = true;

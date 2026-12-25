@@ -98,6 +98,8 @@ export type Sfx = 'splash' | 'bite' | 'coin' | 'sell' | 'buy' | 'denied' | 'gate
   | 'engineStart' | 'engineStop' | 'doorOpen' | 'doorShut' | /** side stand */ 'stand' | /** a knock, by strength */ 'bump' | 'jump' | 'land';
 /** What the vehicle being ridden is doing, for its sound. rpm 0..1 from idle to the limiter, load is the gas 0..1, speed in m/s, slip 0..1. */
 export interface VehicleSound { rpm: number; load: number; speed: number; slip: number; braking: boolean; reverse: boolean; horn: boolean; surface: Surface }
+/** Somebody else's vehicle as the listener has it: dx to the right and dz ahead, metres, in the camera's frame; v in m/s; load is the gas 0..1. `key` tells two of a kind apart (Mover.i). */
+export interface TrafficSound { id: 'vario160' | 'huracan'; key?: number; dx: number; dz: number; v: number; load: number }
 /** src/audio/index.ts -> class GameAudio. All sound is synthesised; no files. */
 export interface AudioModule {
   /** Must be called from a user gesture. Safe to call again. */
@@ -110,10 +112,14 @@ export interface AudioModule {
   setPaused(p: boolean): void;
   /** Where the player stands, for sounds that belong to a place. */
   setPosition(x: number, z: number): void;
-  /** Getting on or in, and off (null). Then play 'engineStart'; the engine waits for the starter. Before leaving play 'engineStop'. */
+  /** Getting on or in, and off (null). Then play 'engineStart'; the engine waits for the starter. When leaving play 'engineStop', just before or after this. */
   setVehicle(kind: 'vario160' | 'huracan' | null): void;
   /** Every frame while riding or driving. */
   vehicle(s: VehicleSound): void;
+  /** Every frame: the nearest vehicles of others, three at most are heard. The array may be used again. */
+  traffic(list: readonly TrafficSound[]): void;
+  /** A driver sounds the horn at the player. */
+  honk(id: 'vario160' | 'huracan', dx: number, dz: number): void;
 }
 
 /** src/input/index.ts -> class Input */
@@ -160,6 +166,8 @@ export interface TownScene {
   fish: { phase: FishPhase; x: number; z: number } | null;
   /** Walk cycle and speed, for things held in the arms. */
   step: number; speed: number;
+  /** Where the player's own hands hold things, or null when seen through their eyes. */
+  hands: { parcel: THREE.Object3D; rod: THREE.Object3D } | null;
 }
 /** The to-do card in town. `turn` is clockwise from straight ahead, in radians. */
 export interface TownCard {

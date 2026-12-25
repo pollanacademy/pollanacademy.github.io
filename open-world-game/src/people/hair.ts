@@ -15,64 +15,77 @@ export function hair(s: Shape, look: Look, d: number): Pack {
   const out = new Pack(), kind = look.hair, r = rng(kind.length * 31 + (s.build === 'a' ? 3 : 8)), long = kind === 'long', bob = kind === 'bob', short = kind === 'short', curly = kind === 'curly', bun = kind === 'bun';
   // the skull without ears and nose, so hair lies smoothly
   const skull: Field = (x, y, z) => smin(ell(x, y, z, 0, 0.156, -0.014, 0.0755, 0.081, 0.0955), smin(ell(x, y, z, 0, 0.115, 0.004, 0.0675, 0.075, 0.070), ell(x, y, z, 0, 0.05, -0.035, 0.050, 0.06, 0.045), 0.03), 0.02);
-  const st: Style = short ? { cap: (y, a) => mix(0.0045, 0.017, ss(0.10, 0.185, y)) * mix(1.15, 1, a / Math.PI), low: () => 0 } : curly ? { cap: (y) => mix(0.012, 0.030, ss(0.08, 0.17, y)), low: () => 0 } : bun ? { cap: () => 0.0065, low: () => 0 } : { cap: (y) => mix(0.013, 0.013, y), low: () => 0 };
-  const part = short ? -0.026 : long || bob ? 0.018 : 0, rows = tier(d, 15, 9, 6), cols = tier(d, 36, 22, 14);
+  const st: Style = short ? { cap: (y) => mix(0.0016, 0.0125, ss(0.105, 0.180, y)), low: () => 0 } : curly ? { cap: (y) => mix(0.006, 0.022, ss(0.07, 0.17, y)), low: () => 0 } : bun ? { cap: () => 0.0050, low: () => 0 } : { cap: (y) => mix(0.013, 0.013, y), low: () => 0 };
+  const part = short ? -0.026 : long || bob ? 0.018 : 0, rows = tier(d, curly ? 20 : 14, curly ? 11 : 9, 6), cols = tier(d, curly ? 50 : 34, curly ? 28 : 22, 14);
   // close layer: from the crown down to the hairline
-  const edge = (a: number) => { let lo = 0.02, hi = 0.2; const q = Math.abs(a); for (let i = 0; i < 12; i++) { const y = (lo + hi) / 2, t = hit(skull, 0, y, -0.012, Math.sin(q), 0, Math.cos(q), 0.13); if (hairline(Math.sin(q) * t, y, -0.012 + Math.cos(q) * t) > 0.5) hi = y; else lo = y; } return (lo + hi) / 2 - (short || curly ? 0.004 : 0.002); };
+  const edge = (a: number) => { let lo = 0.02, hi = 0.2; const q = Math.abs(a); for (let i = 0; i < 12; i++) { const y = (lo + hi) / 2, t = hit(skull, 0, y, -0.012, Math.sin(q), 0, Math.cos(q), 0.13); if (hairline(Math.sin(q) * t, y, -0.012 + Math.cos(q) * t) > 0.5) hi = y; else lo = y; } return Math.max((lo + hi) / 2 - (short || curly ? 0.004 : 0.002), short ? 0.092 * ss(1.7, 2.0, q) : 0); };
   const E = Array.from({ length: cols }, (_, j) => { const a = j / cols * TAU; return edge(a > Math.PI ? a - TAU : a); });
   const capAt = (u: number, a: number, e: number, extra = 0): V3 => {
     const el = mix(Math.PI / 2, Math.asin(clamp((e - C[1]) / 0.092, -0.98, 0.98)), u), ca = Math.cos(el), dx = Math.sin(a) * ca, dy = Math.sin(el), dz = Math.cos(a) * ca, t = hit(skull, C[0], C[1], C[2], dx, dy, dz, 0.16), y = C[1] + dy * t, x = dx * t, back = Math.abs(a > Math.PI ? a - TAU : a);
-    let th = st.cap(y, back) * ss(1.02, 0.86, u) + 0.0012; if (curly) th *= 0.72 + 0.6 * noise3(x * 55 + 9, y * 55, dz * t * 55); if (short) th *= 1 + 0.22 * ss(0.03, 0.08, C[2] + dz * t) * ss(0.17, 0.2, y); if (!curly && !bun) th -= 0.0045 * bell(x - part, 0.006) * ss(-0.05, 0.02, C[2] + dz * t);
+    let th = st.cap(y, back) * ss(1.02, curly ? 0.86 : 0.62, u) + 0.0012; if (curly) { const n = Math.abs(noise3(x * 62 + 9, y * 62, dz * t * 62) * 2 - 1); th = th * 0.86 + (0.5 - n) * 0.014 * ss(1.02, 0.86, u); } if (!curly && !bun) th -= 0.0045 * bell(x - part, 0.006) * ss(-0.05, 0.02, C[2] + dz * t);
     return [x + dx * (th + extra), y + dy * (th + extra) + UP, C[2] + dz * (t + th + extra) + HEAD_F];
   };
   const cap = sheet(rows, cols, true, (i, j, uv) => { const a = j % cols / cols * TAU, u = i / (rows - 1); uv[0] = j / cols * (bun ? 5 : 4); uv[1] = u * 0.4; return capAt(Math.max(0.02, u), a, E[j % cols]); });
   out.add(cap, { zone: Z.hair, weigh: (_x, _y, _z, b) => b.add(J.head, 1), brush: (_x, _y, _z, _a, ny, _c, p, i) => { const u = Math.floor(i / (cols + 1)) / (rows - 1); p.ao = curly || short ? 0.72 : 0.85; p.tint = 0.42 + 0.2 * ny + 0.1 * bell(u - 0.35, 0.2); p.more = 0.3; } });
 
   /** One lock along points; `up` lifts its back away from the head. */
-  const lock = (line: V3[], wide: number, fat: number, weigh: Weigh, dark = 0, tip = 0.12) => {
-    const M = tier(d, 5, 4, 3), n = line.length, seed = r(); let len = 0; const N: V3[] = [], c = (p: V3): V3 => unit([p[0] - 0, (p[1] - UP - 0.12) * 0.7, p[2] - HEAD_F + 0.02]);
+  const lock = (line: V3[], wide: number, fat: number, weigh: Weigh, dark = 0, tip = 0.05, root = 0.0045) => {
+    const M = tier(d, 4, 4, 3), n = line.length, seed = r(); let len = 0; const N: V3[] = [], c = (p: V3): V3 => unit([p[0] - 0, (p[1] - UP - 0.12) * 0.7, p[2] - HEAD_F + 0.02]);
     out.add(sheet(n, M, false, (i, j, uv) => {
-      const a = line[Math.max(0, i - 1)], b = line[Math.min(n - 1, i + 1)], p = line[i], t = i / (n - 1), dir = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), sd = unit(cross(dir, c(p))), up = N[i] ??= cross(sd, dir), w = wide * Math.min(1, 0.45 + t * 2.4) * mix(1, tip, ss(0.5, 1, t) ** 1.3), q = j / (M - 1) * 2 - 1, h = fat * (1 - q * q) * (1 - 0.55 * t) - 0.0008;
+      const a = line[Math.max(0, i - 1)], b = line[Math.min(n - 1, i + 1)], p = line[i], t = i / (n - 1), dir = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), sd = unit(cross(dir, c(p))), up = N[i] ??= cross(sd, dir), w = wide * Math.min(1, 0.45 + t * 2.4) * mix(1, tip, ss(0.4, 1, t) ** 1.2), q = j / (M - 1) * 2 - 1, h = fat * (1 - q * q) * (1 - 0.55 * t) * ss(-0.1, 0.3, t) - 0.0008 - root * (1 - ss(0, 0.28, t));
       if (j === 0 && i) len += Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1], p[2] - line[i - 1][2]); uv[0] = seed * 7 + q * w * 9; uv[1] = len * 3 + seed; return [p[0] + sd[0] * q * w + up[0] * h, p[1] + sd[1] * q * w + up[1] * h, p[2] + sd[2] * q * w + up[2] * h];
     }, [0, UP + 0.11, HEAD_F - 0.02]), { zone: Z.hair, weigh, brush: (_x, _y, _z, _a, ny, _c, p, i) => { const t = Math.floor(i / M) / (n - 1), q = Math.abs(i % M / (M - 1) * 2 - 1); p.ao = mix(1, 0.6, q ** 2) * mix(0.82, 1, ss(0, 0.35, t)) * (1 - dark); p.tint = clamp(0.36 + 0.26 * ny + 0.2 * t + (seed - 0.5) * 0.24); p.more = seed; } });
   };
   const head: Weigh = (_x, _y, _z, b) => b.add(J.head, 1), dense = tier(d, 1, 0.5, 0.3), seg = tier(d, 7, 5, 4), G = (a: number) => { const f = (a % TAU + TAU) % TAU / TAU * cols, i = Math.floor(f); return mix(E[i % cols], E[(i + 1) % cols], f - i); };
-  /** Follows the skull from one place of the layer (u, angle) to another. */
-  const over = (u0: number, a0: number, u1: number, a1: number, lift: (t: number) => number, n = seg) => Array.from({ length: n }, (_, i) => { const t = i / (n - 1), a = mix(a0, a1, ss(0, 1, t)); return capAt(mix(u0, u1, t), a, G(a), lift(t)); });
+  /** Over the skull along the shortest way between two directions, `lift` above it. */
+  const arch = (g0: V3, g1: V3, lift: (t: number) => number, n: number, to = 1) => Array.from({ length: n }, (_, j): V3 => { const t = j / (n - 1) * to, g = unit([mix(g0[0], g1[0], t), mix(g0[1], g1[1], t) + 0.25 * Math.sin(Math.PI * t) * 0.4, mix(g0[2], g1[2], t)]), h = hit(skull, C[0], C[1], C[2], g[0], g[1], g[2], 0.16) + lift(t); return [C[0] + g[0] * h, C[1] + UP + g[1] * h, C[2] + HEAD_F + g[2] * h]; });
+  const toward = (x: number, y: number, z: number): V3 => unit([x - C[0], y - C[1], z - C[2]]);
+
+  /** Grows from a direction on the skull along `flow`, riding `lift` above the skin. */
+  const grow = (from: V3, flow: (p: V3) => V3, len: number, n: number, lift: (t: number, y: number) => number): V3[] => {
+    let g = from; const o: V3[] = [];
+    for (let j = 0; j < n; j++) { const h = hit(skull, C[0], C[1], C[2], g[0], g[1], g[2], 0.16), p: V3 = [C[0] + g[0] * h, C[1] + g[1] * h, C[2] + g[2] * h], k = h + lift(j / (n - 1), p[1]); o.push([C[0] + g[0] * k, C[1] + UP + g[1] * k, C[2] + HEAD_F + g[2] * k]); const f = flow(p), dt = f[0] * g[0] + f[1] * g[1] + f[2] * g[2], q = unit([f[0] - g[0] * dt, f[1] - g[1] * dt, f[2] - g[2] * dt]), s = len / (n - 1); g = unit([g[0] * h + q[0] * s, g[1] * h + q[1] * s, g[2] * h + q[2] * s]); }
+    return o;
+  };
+  /** Evenly spread places on the head above the line where hair starts. */
+  const sow = (n: number, low: number, f: (g: V3, p: V3, i: number) => void) => { for (let i = 0; i < n; i++) { const y = 1 - (i + 0.5) / n * 1.62, a = i * 2.39996 + r() * 0.35, k = Math.sqrt(Math.max(0, 1 - y * y)), g: V3 = [Math.sin(a) * k, y, Math.cos(a) * k], h = hit(skull, C[0], C[1], C[2], g[0], g[1], g[2], 0.16), p: V3 = [C[0] + g[0] * h, C[1] + g[1] * h, C[2] + g[2] * h]; if (p[1] > low && hairline(p[0], p[1], p[2]) > 0.4) f(g, p, i); } };
+  const whorl: V3 = [-0.012, 0.222, -0.052];
 
   if (short) {
-    const sweep = 1; // side part, top combed over and up from the forehead, sides down
-    for (let ring = 0; ring < 5; ring++) { const n = Math.round([7, 13, 18, 22, 24][ring] * dense); for (let i = 0; i < n; i++) { const a = (i + r() * 0.7 + ring * 0.4) / n * TAU, u0 = 0.05 + ring * 0.155 + r() * 0.06, fr = ss(1.1, 0.2, Math.min(a, TAU - a)), len = 0.30 + r() * 0.12; lock(over(u0, a, Math.min(1.0 + r() * 0.05, u0 + len * mix(1, 0.75, fr)), a + sweep * (0.30 * fr + 0.12) * (r() + 0.4), t => 0.0015 + fr * 0.010 * Math.sin(t * 2.6) * ss(0.35, 0.8, u0 + 0.2) + 0.002 * t), 0.0135 * (0.8 + 0.4 * r()), 0.0042, head); } }
-    const F = Math.round(11 * Math.max(dense, 0.5)); for (let i = 0; i < F; i++) { const a = mix(-0.62, 0.62, i / (F - 1)) + (r() - 0.5) * 0.08; lock(over(0.97, a, 0.42, a * 0.8 + 0.42, t => 0.001 + 0.0145 * Math.sin(Math.min(1, t * 1.35) * Math.PI * 0.62)), 0.0125, 0.0052, head); } // quiff
+    // a textured crop: everything grows out of the whorl, the top forward and to one side over the brow, sides and nape clipped close
+    const flow = (w: number) => (p: V3): V3 => { const d = unit([p[0] - whorl[0], p[1] - whorl[1], p[2] - whorl[2]]), fr = ss(-0.02, 0.06, p[2]) * ss(0.15, 0.19, p[1]); return [d[0] + fr * 0.55 + w * 0.6, d[1] - 0.25, d[2] + fr * 0.1 - (1 - fr) * 0.25 * ss(0.19, 0.14, p[1])]; };
+    sow(Math.round(250 * tier(d, 1, 0.42, 0.24)), 0.092, (g, p) => {
+      const topp = ss(0.150, 0.195, p[1]), w = (r() - 0.5) * 1.3, big = r(), front = ss(0.03, 0.065, p[2]) * topp, len = mix(0.030, 0.054 + 0.018 * big, topp) * (1 - 0.30 * front), flick = (r() - 0.35) * 0.006 * topp, up = mix(0.0008, 0.0035 + 0.004 * big, topp);
+      lock(grow(g, flow(w), len, tier(d, 6, 4, 3), (t, y) => st.cap(y, 0) + up * Math.sin(Math.PI * Math.min(1, t * 1.05 + 0.1)) + flick * t * t + 0.0012 + 0.003 * front * t), mix(0.0056, 0.0078, topp) * (0.75 + 0.55 * r()) * tier(d, 1, 1.4, 1.8), mix(0.0011, 0.0038, topp), head, 0.12 * (1 - topp), 0.04, 0.003);
+    });
+    const n = tier(d, 17, 9, 6); for (let i = 0; i < n; i++) { const x = mix(-0.054, 0.050, (i + r() * 0.7) / n), l = 0.030 + 0.014 * r(); lock(grow(toward(x - 0.012, 0.199 - 0.22 * Math.abs(x) * 0.5, 0.062), q => [0.45 + (r() - 0.5) * 0.2, -0.55, 0.65 - q[2]], l, tier(d, 6, 4, 3), t => mix(0.0125, 0.0045, t) + 0.0055 * Math.sin(Math.PI * Math.min(1, t * 0.95 + 0.05))), 0.0078 * (0.7 + 0.6 * r()) * tier(d, 1, 1.5, 2), 0.0036, head, 0, 0.03, 0.002); } // loose fringe
   } else if (curly) {
-    const n = Math.round(120 * tier(d, 1, 0.5, 0.3));
-    for (let i = 0; i < n; i++) { // springs scattered evenly over the layer
-      const k = (i + 0.5) / n, u = Math.acos(1 - k * 1.05 > -1 ? 1 - k * 1.05 : -1) / (Math.PI / 2) * 0.98, a = i * 2.39996 + r() * 0.3, e = G(a), p = capAt(Math.min(u, 1.0), a, e, -0.004), q = unit([p[0], p[1] - UP - 0.13, p[2] - HEAD_F]), rad = 0.0065 + r() * 0.0035, turns = 1.5 + r() * 0.6, sd = unit(cross(q, [0.2, 1, 0.1])), tp = cross(sd, q), m = tier(d, 8, 6, 4), ph = r() * TAU, drop = 0.010 * ss(0.4, 1, u);
-      const line = Array.from({ length: m }, (_, j): V3 => { const t = j / (m - 1), an = ph + t * turns * TAU, R = rad * (1 - 0.3 * t), o = t * 0.018; return [p[0] + q[0] * o + (sd[0] * Math.cos(an) + tp[0] * Math.sin(an)) * R, p[1] + q[1] * o + (sd[1] * Math.cos(an) + tp[1] * Math.sin(an)) * R - drop * t, p[2] + q[2] * o + (sd[2] * Math.cos(an) + tp[2] * Math.sin(an)) * R]; });
-      const seed = r(); out.add(cord(line, t => 0.0062 * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.15 + 0.1))), tier(d, 5, 3, 3), q), { zone: Z.hair, weigh: head, brush: (_x, _y, _z, a1, b1, c1, w) => { w.u *= 0.25; w.u += seed * 7; w.ao = 0.45 + 0.55 * clamp(0.4 + (a1 * q[0] + b1 * q[1] + c1 * q[2]) * 0.8); w.tint = 0.35 + 0.35 * clamp(b1 * 0.5 + 0.5) + (seed - 0.5) * 0.2; w.more = seed; } });
-    }
+    // loose waves: overlapping locks that wander from side to side, all over the head
+    sow(Math.round(215 * tier(d, 1, 0.42, 0.26)), 0.055, (g, p) => {
+      const tp = ss(0.10, 0.19, p[1]), ph = r() * TAU, w = (r() - 0.5) * 1.5, turns = 1.5 + r() * 0.7, n = tier(d, 8, 5, 4), len = mix(0.030, 0.046, tp) * (0.8 + 0.4 * r()), amp = 0.0062 * (0.7 + 0.6 * r()), hi = r() * 0.007 * tp;
+      const l = grow(g, q => { const e = unit([q[0] - whorl[0], q[1] - whorl[1] - 0.01, q[2] - whorl[2]]); return [e[0] + w * (1 - Math.abs(e[0])), e[1] - 0.3, e[2] + w * 0.4 * e[0] + 0.25 * ss(0.17, 0.2, q[1])]; }, len, n, (t, y) => st.cap(y, 0) + 0.002 + hi + 0.0060 * tp * Math.sin(Math.PI * t) + amp * 0.75 * Math.sin(ph + t * turns * TAU));
+      for (let j = 0; j < n; j++) { const a = l[Math.max(0, j - 1)], b = l[Math.min(n - 1, j + 1)], q = l[j], sd = unit(cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [q[0], q[1] - UP - C[1], q[2] - HEAD_F])), k = amp * Math.cos(ph + j / (n - 1) * turns * TAU); l[j] = [q[0] + sd[0] * k, q[1] + sd[1] * k, q[2] + sd[2] * k]; }
+      lock(l, 0.0092 * (0.75 + 0.5 * r()) * tier(d, 1, 1.45, 1.8), 0.0056, head, 0.15 * (1 - tp), 0.12, 0.002);
+    });
   } else if (bun) {
-    const n = Math.round(44 * dense), B: V3 = [0, UP + 0.192, HEAD_F - 0.098]; // drawn back into a knot
-    for (let i = 0; i < n; i++) { const a = (i + r() * 0.5) / n * TAU, e = G(a), p0 = capAt(0.99, a, e, 0.0005), line = Array.from({ length: seg }, (_, j): V3 => { const t = j / (seg - 1), q: V3 = [mix(p0[0], B[0], t), mix(p0[1], B[1], t), mix(p0[2], B[2], t)], g = unit([q[0] - C[0], q[1] - UP - C[1], q[2] - HEAD_F - C[2]]), h = hit(skull, C[0], C[1], C[2], g[0], g[1], g[2], 0.16) + 0.0055; return [C[0] + g[0] * h, C[1] + UP + g[1] * h, C[2] + HEAD_F + g[2] * h]; }); lock(line, 0.0125, 0.0034, head, 0, 0.7); }
+    const n = Math.round(66 * dense), B: V3 = [0, UP + 0.192, HEAD_F - 0.098]; // drawn back into a knot
+    for (let i = 0; i < n; i++) { const a = (i + r() * 0.5) / n * TAU, e = G(a), p0 = capAt(0.985, a, e, 0.0005), hi = 0.0064 + r() * 0.0022, line = Array.from({ length: seg }, (_, j): V3 => { const t = j / (seg - 1), q: V3 = [mix(p0[0], B[0], t), mix(p0[1], B[1], t), mix(p0[2], B[2], t)], g = unit([q[0] - C[0], q[1] - UP - C[1], q[2] - HEAD_F - C[2]]), h = hit(skull, C[0], C[1], C[2], g[0], g[1], g[2], 0.16) + mix(0.0035, hi, ss(0, 0.2, t)) + 0.0012 * Math.sin(t * Math.PI); return [C[0] + g[0] * h, C[1] + UP + g[1] * h, C[2] + HEAD_F + g[2] * h]; }); lock(line, 0.0088 * (0.75 + 0.6 * r()), 0.0036, head, 0, 0.55, 0.0015); }
     const R = 0.031, m = tier(d, 9, 6, 4); for (let i = 0; i < m; i++) { const a0 = i / m * TAU, t0 = 0.5 + r() * 0.35, q = tier(d, 11, 8, 6); lock(Array.from({ length: q }, (_, j): V3 => { const t = j / (q - 1), a = a0 + t * 3.6, k = Math.cos(t0 * (1 - t * 1.4)), h = Math.sin(t0 * (1 - t * 1.4)); return [B[0] + Math.cos(a) * R * k, B[1] + 0.012 + Math.sin(a) * R * k * 0.95, B[2] - 0.010 - h * R * 0.9 + 0.012]; }), 0.017, 0.006, head, 0, 0.5); }
     out.add(sheet(tier(d, 9, 6, 5), tier(d, 14, 9, 7), true, (i, j, uv): V3 => { const M = tier(d, 14, 9, 7), t = i / (tier(d, 9, 6, 5) - 1) * Math.PI, a = j / M * TAU; uv[0] = i * 0.3; uv[1] = a * 0.3; return [B[0] + Math.sin(t) * Math.cos(a) * R, B[1] + 0.012 + Math.sin(t) * Math.sin(a) * R, B[2] - 0.006 - Math.cos(t) * R * 0.85]; }), { zone: Z.hair, weigh: head, brush: (_x, _y, _z, _a, ny, _c, p) => { p.ao = 0.8; p.tint = 0.4 + 0.2 * ny; } });
     for (const m2 of [-1, 1]) for (let i = 0; i < 2; i++) lock(Array.from({ length: seg }, (_, j): V3 => { const t = j / (seg - 1); return [m2 * (0.0655 + 0.008 * Math.sin(t * 2.6) + i * 0.002), UP + 0.158 - t * (0.082 - i * 0.02), HEAD_F + 0.028 - 0.010 * t + 0.006 * Math.sin(t * 5 + i)]; }), 0.0042, 0.0018, head, 0, 0.05);
   } else {
-    // falls from the parting over the ears; the long one rests on the back
-    const n = Math.round((long ? 48 : 48) * dense), end = long ? -0.150 : 0.012, torso = s.torso;
+    // falls from the parting over the ears; the long one rests on the shoulders and the back
+    const n = Math.round(38 * dense), end = long ? -0.155 : 0.028, torso = s.torso, g = [0, 0, 0], q0 = tier(d, 8, 5, 3), q1 = tier(d, long ? 9 : 6, long ? 5 : 4, 3), A0 = 1.00;
+    const clear = (p: V3, off: number) => { off += 0.018 * bell(p[1] - UP + 0.045, 0.045); if (p[1] < UP + 0.02) for (let i = 0; i < 4; i++) { const e = torso(p[0], p[1], p[2]) - off; if (e >= 0) break; grad(torso, p[0], p[1], p[2], 0.004, g); p[0] -= g[0] * e; p[2] -= g[2] * e * 1.2; } return p; };
+    /** Down from ear height: angle, depth below, distance from the head. */
+    const drape = (a: number, t: number, len: number, w: number, y0: number): V3 => { const y = mix(y0, len, t), sw = ss(0.075, -0.025, y) * (long ? 0.95 : 0.3), b = Math.min(a, TAU - a), b1 = mix(b, b > 1.45 ? mix(2.5, Math.PI, (b - 1.45) / (Math.PI - 1.45)) : mix(0.40, 0.70, (b - A0) / (1.45 - A0)), sw); a = a < Math.PI ? b1 : TAU - b1; const f = ss(1.7, 1.1, Math.min(a, TAU - a)), h = hit(skull, 0, Math.max(y, 0.062), -0.012, Math.sin(a), 0, Math.cos(a), 0.14), low = ss(0.075, 0.0, y), k = h + w + (bob ? 0.010 * bell(y - 0.070, 0.045) - 0.016 * low * t : 0.003 * t); return clear([Math.sin(a) * k * (1 - 0.12 * low * (long ? f : 0.6)), y + UP, -0.012 + Math.cos(a) * k - f * (0.010 + 0.012 * low) + HEAD_F], w + 0.011); };
+    const K = tier(d, 26, 15, 10), m = tier(d, 7, 5, 4); // a dark layer underneath closes the gaps
+    out.add(sheet(m, K, false, (i, j, uv) => { const a = mix(A0 + 0.18, TAU - A0 - 0.18, j / (K - 1)), t = i / (m - 1); uv[0] = j / K * 5; uv[1] = t; return drape(a, t, end + 0.022, 0.0085, 0.125); }, [0, UP, HEAD_F - 0.02]), { zone: Z.hair, weigh: hang, brush: (_x, _y, _z, _a, _b, _c, p) => { p.ao = 0.55; p.tint = 0.25; } });
     for (let layer = 0; layer < 2; layer++) for (let i = 0; i < n; i++) {
-      const k = (i + 0.5 * layer + r() * 0.35) / n, a = mix(0.52, TAU - 0.52, k), sn = a < Math.PI ? 1 : -1, back = Math.abs(a - Math.PI), front = ss(1.5, 2.6, back), a0 = mix(a, sn > 0 ? 0.9 : TAU - 0.9, 0.35 * front), sx = part + sn * 0.004, top: V3 = capAt(0.04 + 0.42 * front * (1 - layer * 0.2) + 0.1 * layer, sx > part ? mix(0.25, a0, 0.7) : mix(TAU - 0.25, a0, 0.7), 0.1, 0.002), line: V3[] = [], q = tier(d, long ? 12 : 9, 7, 5);
-      const len = end + 0.018 * (r() - 0.5) * (long ? 2.4 : 1) + 0.03 * front * (long ? 0.4 : -0.3) - (layer ? 0 : 0.010), out0 = 0.017 - layer * 0.006 + 0.004 * r(), wave = r() * TAU;
-      for (let j = 0; j < q; j++) {
-        const t = j / (q - 1), y = mix(top[1] - UP, len, t ** 1.12), aa = mix(a0, a, ss(0, 0.45, t)), yy = Math.max(y, 0.075);
-        if (j === 0) { line.push([sx + sn * 0.003, top[1] + 0.0, top[2]]); continue; }
-        const h = hit(skull, 0, Math.min(yy, 0.21), -0.012, Math.sin(aa), 0, Math.cos(aa), 0.14), low = ss(0.085, 0.0, y), w = out0 + 0.004 * Math.sin(t * 6 + wave) * t + (bob ? 0.012 * bell(y - 0.075, 0.05) - 0.012 * low : 0.006 * bell(y - 0.09, 0.05)) + 0.004 * front;
-        let x = Math.sin(aa) * (h + w), z = -0.012 + Math.cos(aa) * (h + w); z -= front * 0.012 * ss(0.17, 0.08, y); x *= 1 - 0.10 * low * (long ? 0.4 : 1);
-        if (y < 0.03 && long) { const g = [0, 0, 0]; for (let it = 0; it < 3; it++) { const dd = torso(x, y + UP, z + HEAD_F) - 0.021; if (dd < 0) { grad(torso, x, y + UP, z + HEAD_F, 0.004, g); x -= g[0] * dd; z -= g[2] * dd * 1.2; } } }
-        line.push([x, y + UP, z + HEAD_F]);
-      }
-      const p1 = line[1]; line[0] = [mix(line[0][0], p1[0], 0.1), Math.max(line[0][1], p1[1] + 0.002), mix(line[0][2], p1[2], 0.3)];
-      lock(line, long ? 0.0165 : 0.0155, 0.0048, hang, layer * 0.28, long ? 0.25 : 0.55);
+      const k = clamp((i + 0.5 * layer + r() * 0.5) / n), a = mix(A0, TAU - A0, k), sn = a < Math.PI ? 1 : -1, back = 1 - Math.abs(a - Math.PI) / (Math.PI - A0), w = 0.0125 + layer * 0.0045 + 0.003 * r(), len = end + (r() - 0.5) * (long ? 0.05 : 0.014) + (layer ? 0.012 : 0), wave = r() * TAU, amp = 0.003 + 0.003 * r();
+      const from = toward(part + sn * 0.004, 0.226 - 0.035 * ss(0.35, 0, back), mix(0.066, -0.072, back ** 0.8) - layer * 0.006), y0 = 0.112, e0 = drape(a, 0, len, w, y0), line = arch(from, toward(e0[0], e0[1] - UP, e0[2] - HEAD_F), t => mix(0.0105 + layer * 0.003, w, t) + 0.004 * Math.sin(Math.PI * t), q0 + 1).slice(0, q0);
+      for (let j = 0; j <= q1; j++) { const t = j / q1; line.push(drape(a + Math.sin(t * 5 + wave) * amp * 6 * t, t, len, w + Math.sin(t * 7 + wave) * amp * t, y0)); }
+      lock(line, 0.0145 * (0.75 + 0.5 * r()), 0.0040, hang, (1 - layer) * 0.2, long ? 0.28 : 0.5);
     }
   }
   return out;

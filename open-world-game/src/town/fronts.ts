@@ -72,6 +72,15 @@ function back(f: Kit, pl: Plants, b: Building, r: R) {
   for (let fl = 1; fl < b.floors; fl++) aircon(f, W * 0.02 + (fl % 2) * 0.3, H0 + (fl - 1) * H1 + 1.5, 0.02); creeper(f, pl, -W * 0.44, 1.2, top * 0.7, r, r() < 0.5 ? 0xd9307a : 0); plantsAlong(f, pl, -W * 0.38, -0.5, r); plantsAlong(f, pl, 0.5, W * 0.36, r);
   crate(f, W * 0.4, 0, 0.3, 0.5, 0.32, 0.36, 0.1); crate(f, W * 0.41, 0.32, 0.29, 0.46, 0.3, 0.34, -0.15, 0xa98a62); basket(f, W * 0.31, 0, 0.27, 0.19, 0.3); f.pop();
 }
+/** Pictures, scrolls and a laden shelf on the side walls of an open shop, w wide and d deep. */
+function shopWalls(f: Kit, w: number, d: number, r: R) {
+  const G = { weather: 0, glow: 0.17 }; for (const s of [-1, 1]) {
+    f.push(s * (w / 2 - 0.02), 0, -d / 2, (-s * Math.PI) / 2); f.mat(L.wood, 0x8a6242, G).box(d - 0.5, 0.035, 0.22, 0, 1.36, 0.12, { b: 0 });
+    for (let x = -d / 2 + 0.36; x < d / 2 - 0.34;) { const q = 0.6 + r() * 0.7; f.mat(L.tile, pick(r, [0xb5643c, 0x4f7a86, 0xd9c7a2, 0x6f7f5a, 0xe9e0cf]), G).lathe([[0.001, 0], [0.05 * q, 0], [0.095 * q, 0.09 * q], [0.085 * q, 0.19 * q], [0.04 * q, 0.25 * q], [0.055 * q, 0.28 * q], [0.001, 0.27 * q]], 10, x, 1.38, 0.12); x += 0.2 * q + 0.05; }
+    for (const x of [-0.55, 0.1, 0.72]) { const pw = 0.3 + r() * 0.2, ph = 0.4 + r() * 0.24, y = 2.12 + r() * 0.12, c = pick(r, [0xd9604f, 0x3b7fa0, 0xe0b04a, 0x5f8f6a, 0x7a4a5a]); f.mat(L.wood, 0x4a2f20, G).box(pw + 0.07, ph + 0.07, 0.03, x, y, 0.02, { b: 0.006 }); f.mat(L.plain, 0xf0e6d0, G).box(pw, ph, 0.01, x, y, 0.036, { b: 0 }); f.mat(L.plain, c, G); f.push(x, y + ph * 0.1, 0.044, 0, Math.PI / 2); f.lathe([[0.001, 0.004], [pw * 0.26, 0.003], [pw * 0.27, 0]], 16); f.pop(); f.mat(L.plain, 0x4f6a52, G).box(pw * 0.8, ph * 0.18, 0.006, x, y - ph * 0.3, 0.042, { b: 0 }); }
+    f.pop();
+  }
+}
 /** Goods set out against the shopfront and hung under its canopy, `z` metres in front of the house line. */
 function goods(f: Kit, pl: Plants, b: Building, r: R, z: number, w: number) {
   const x = (i: number, n: number) => -w / 2 + ((i + 0.5) * w) / n, end = (s: number, d = 0.26) => s * (w / 2 - d);
@@ -94,7 +103,7 @@ export function fronts(Z: Record<string, { f: Kit; pl: Plants }>) {
   const r = rng(2024);
   for (const b of BUILDINGS) {
     const { f, pl } = Z[b.zone], sgn = b.face === 's' ? 1 : -1, y = b.zone === 'green' ? 0.02 : KERB, top = H0 + H1 * (b.floors - 1); f.push(b.x, y, b.z, sgn > 0 ? 0 : Math.PI);
-    if (b.style === 'arcade' || b.style === 'hoian') { for (const s of [-1, 1]) if (exposed(b, s)) side(f, pl, b, s, r); back(f, pl, b, r); if (b.style === 'hoian') goods(f, pl, b, r, 0.24, b.w - 0.3); else { f.push(0, 0, -ARCADE); goods(f, pl, b, r, 0.26, b.w - 0.8); f.pop(); } } else if (b.style === 'modern') { back(f, pl, b, r); for (let i = 0; i < 3; i++) { crate(f, -b.w / 2 + 0.75 + i * 0.62, 0.12, 0.27, 0.56, 0.3, 0.36, 0, 0xb5553f); heap(f, -b.w / 2 + 0.75 + i * 0.62, 0.36, 0.27, 0.2, [0xe8913a, 0x8fb54a, 0xd9c03f][i], 0.058, r); } }
+    if (b.style === 'arcade' || b.style === 'hoian') { for (const s of [-1, 1]) if (exposed(b, s)) side(f, pl, b, s, r); back(f, pl, b, r); if (b.style === 'hoian') { goods(f, pl, b, r, 0.24, b.w - 0.3); f.push(0, 0, -0.12); shopWalls(f, b.w - 0.8, 2.5, r); f.pop(); } else { f.push(0, 0, -ARCADE); goods(f, pl, b, r, 0.26, b.w - 0.8); f.pop(); } } else if (b.style === 'modern') { back(f, pl, b, r); for (let i = 0; i < 3; i++) { crate(f, -b.w / 2 + 0.75 + i * 0.62, 0.12, 0.27, 0.56, 0.3, 0.36, 0, 0xb5553f); heap(f, -b.w / 2 + 0.75 + i * 0.62, 0.36, 0.27, 0.2, [0xe8913a, 0x8fb54a, 0xd9c03f][i], 0.058, r); } }
     // wires stapled along the front, sagging between their brackets
     if (b.style !== 'villa') { const yy = b.style === 'hoian' ? H0 + 2.38 : H0 + 0.02; for (let j = 0; j < 3; j++) { f.mat(L.plain, j ? 0x1d1d1b : 0x3a3a36, { weather: 0 }); const n = 2; for (let i = 0; i < n; i++) cable(f, [-b.w / 2 + (i * b.w) / n, yy + j * 0.035, 0.12 + j * 0.02], [-b.w / 2 + ((i + 1) * b.w) / n, yy + j * 0.035, 0.12 + j * 0.02], 0.05 + 0.05 * r(), 0.01); } if (r() < 0.6) { const x = (r() - 0.5) * b.w * 0.1; f.mat(L.plain, 0xb9bcb2, { weather: 3 }).box(0.26, 0.2, 0.12, x, yy - 0.12, 0.08, { b: 0.01 }); } }
     f.pop(); void top;

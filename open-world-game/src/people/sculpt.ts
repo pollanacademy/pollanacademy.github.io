@@ -75,8 +75,8 @@ export function simplify(m: Raw, target: number, gain?: Field): Raw {
   }
   let hc = new Float64Array(1 << 17), hi = new Int32Array(1 << 17), n = 0; const ea: number[] = [], eb: number[] = [], es: number[] = [];
   const cost = (a: number, b: number, x: number, y: number, z: number) => {
-    const p = a * 10, q = b * 10, g = (i: number) => Q[p + i] + Q[q + i];
-    return g(0) * x * x + 2 * g(1) * x * y + 2 * g(2) * x * z + 2 * g(3) * x + g(4) * y * y + 2 * g(5) * y * z + 2 * g(6) * y + g(7) * z * z + 2 * g(8) * z + g(9);
+    const p = a * 10, q = b * 10;
+    return x * (x * (Q[p] + Q[q]) + 2 * (y * (Q[p + 1] + Q[q + 1]) + z * (Q[p + 2] + Q[q + 2]) + Q[p + 3] + Q[q + 3])) + y * (y * (Q[p + 4] + Q[q + 4]) + 2 * (z * (Q[p + 5] + Q[q + 5]) + Q[p + 6] + Q[q + 6])) + z * (z * (Q[p + 7] + Q[q + 7]) + 2 * (Q[p + 8] + Q[q + 8])) + Q[p + 9] + Q[q + 9];
   };
   const best = [0, 0, 0];
   const place = (a: number, b: number) => {
@@ -94,28 +94,27 @@ export function simplify(m: Raw, target: number, gain?: Field): Raw {
   const rim = new Uint8Array(nv);
   for (const [k, c] of edges) if (c === 1) { rim[Math.floor(k / nv)] = 1; rim[k % nv] = 1; }
   for (const k of edges.keys()) { const a = Math.floor(k / nv), b = k % nv; if (!rim[a] && !rim[b]) push(a, b); }
-  const near = new Set<number>(), gone = new Uint8Array(nv);
+  const mark = new Int32Array(nv); let tick = 0; const gone = new Uint8Array(nv);
   const flips = (v: number, o: number) => {
     for (const f of of[v]) {
       if (dead[f]) continue; const i = F[f * 3] === v ? 0 : F[f * 3 + 1] === v ? 1 : 2, s = F[f * 3 + (i + 1) % 3], t = F[f * 3 + (i + 2) % 3]; if (s === o || t === o) continue;
       const S = s * 3, T = t * 3, V = v * 3, ex = P[T] - P[S], ey = P[T + 1] - P[S + 1], ez = P[T + 2] - P[S + 2];
-      const nrm = (x: number, y: number, z: number) => { const px = x - P[S], py = y - P[S + 1], pz = z - P[S + 2]; return [ey * pz - ez * py, ez * px - ex * pz, ex * py - ey * px]; };
-      const a = nrm(P[V], P[V + 1], P[V + 2]), b = nrm(best[0], best[1], best[2]), la = Math.hypot(a[0], a[1], a[2]), lb = Math.hypot(b[0], b[1], b[2]);
-      if (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < 0.35 * la * lb || lb < 1e-9) return true;
+      let px = P[V] - P[S], py = P[V + 1] - P[S + 1], pz = P[V + 2] - P[S + 2]; const ax = ey * pz - ez * py, ay = ez * px - ex * pz, az = ex * py - ey * px;
+      px = best[0] - P[S]; py = best[1] - P[S + 1]; pz = best[2] - P[S + 2]; const bx = ey * pz - ez * py, by = ez * px - ex * pz, bz = ex * py - ey * px, dot = ax * bx + ay * by + az * bz, lb = bx * bx + by * by + bz * bz;
+      if (dot < 0 || dot * dot < 0.12 * (ax * ax + ay * ay + az * az) * lb || lb < 1e-18) return true;
     }
     return false;
   };
   while (live > target && n) {
     const e = pop(), a = ea[e], b = eb[e]; if (gone[a] || gone[b] || stamp[a] + stamp[b] !== es[e]) continue;
-    near.clear(); let shared = 0;
-    for (const f of of[a]) if (!dead[f]) for (let i = 0; i < 3; i++) near.add(F[f * 3 + i]);
-    const seen = new Set<number>(); for (const f of of[b]) if (!dead[f]) for (let i = 0; i < 3; i++) { const v = F[f * 3 + i]; if (v !== a && v !== b && near.has(v) && !seen.has(v)) { seen.add(v); shared++; } }
+    let shared = 0; tick += 2;
+    for (const f of of[a]) if (!dead[f]) for (let i = 0; i < 3; i++) mark[F[f * 3 + i]] = tick;
+    for (const f of of[b]) if (!dead[f]) for (let i = 0; i < 3; i++) { const v = F[f * 3 + i]; if (v !== a && v !== b && mark[v] === tick) { mark[v] = tick + 1; shared++; } }
     if (shared > 2) continue; place(a, b); if (flips(a, b) || flips(b, a)) continue;
     P[a * 3] = best[0]; P[a * 3 + 1] = best[1]; P[a * 3 + 2] = best[2]; for (let i = 0; i < 10; i++) Q[a * 10 + i] += Q[b * 10 + i]; G[a] = Math.max(G[a], G[b]);
     gone[b] = 1; stamp[a]++;
     for (const f of of[b]) { if (dead[f]) continue; let has = false; for (let i = 0; i < 3; i++) if (F[f * 3 + i] === a) has = true; if (has) { dead[f] = 1; live--; } else { for (let i = 0; i < 3; i++) if (F[f * 3 + i] === b) F[f * 3 + i] = a; of[a].push(f); } }
-    of[a] = of[a].filter(f => !dead[f]); near.clear(); for (const f of of[a]) for (let i = 0; i < 3; i++) near.add(F[f * 3 + i]); near.delete(a);
-    for (const v of near) if (!rim[v]) push(a, v);
+    of[a] = of[a].filter(f => !dead[f]); of[b] = []; tick += 2; mark[a] = tick; for (const f of of[a]) for (let i = 0; i < 3; i++) { const v = F[f * 3 + i]; if (mark[v] !== tick) { mark[v] = tick; if (!rim[v]) push(a, v); } }
   }
   const map = new Int32Array(nv).fill(-1), pos: number[] = [], idx: number[] = [];
   for (let f = 0; f < dead.length; f++) if (!dead[f]) for (let i = 0; i < 3; i++) { const v = F[f * 3 + i]; if (map[v] < 0) { map[v] = pos.length / 3; pos.push(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); } idx.push(map[v]); }

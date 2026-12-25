@@ -95,11 +95,11 @@ const FLANK = net([[[318, 407, .187], [362, 365, .199], [425, 327, .21], [500, 2
 /** Fairing: lamp edge to front crease, then the broad side. */
 const CHEEK = net([[[299, 414, .178], [265, 462, .156], [231, 511, .128]], [[330, 400, .206], [297, 465, .195], [280, 536, .162]], [[361, 389, .227], [330, 476, .222], [334, 571, .19]]], { rs: 4, cs: 5 });
 const FAIR = net([
-  [[362, 381, .214], [432, 379, .221], [506, 383, .217]],
-  [[361, 389, .227], [436, 389, .239], [517, 394, .233]],
-  [[330, 476, .222], [430, 466, .237], [543, 441, .231]],
-  [[334, 571, .19], [416, 533, .206], [503, 484, .211]],
-], { fold: [1, 2], rs: 4, cs: 7, flip: true });
+  [[362, 381, .214], [432, 379, .221], [470, 380, .22], [506, 383, .217]],
+  [[361, 389, .227], [436, 389, .239], [477, 391, .238], [517, 394, .233]],
+  [[330, 476, .222], [430, 466, .237], [486, 455, .236], [543, 441, .231]],
+  [[334, 571, .19], [412, 526, .206], [462, 515, .211], [503, 484, .211]],
+], { fold: [1, 2], corner: [[1, 3], [2, 3]], rs: 4, cs: 4, flip: true });
 /** Lamp unit between the mask and the chin. */
 const LAMP = new Net([
   [[0, .688, -.722], [.048, .706, -.706], [.105, .731, -.672], [.176, .765, -.606]],
@@ -114,12 +114,13 @@ const SCREEN = new Net([
 ], { corner: [[1, 99]], fold: [1], middle: true, flip: true, rs: 3, cs: 4 });
 /** Shell behind the front, facing the rider. */
 const INNER = net([
-  [[552, 298, 0], [584, 345, 0], [562, 440, 0], [560, 560, 0], [592, 748, 0]],
-  [[550, 298, .06], [582, 345, .06], [558, 440, .06], [557, 565, .07], [592, 748, .08]],
-  [[540, 297, .12], [580, 345, .115], [545, 440, .125], [552, 580, .14], [592, 748, .15]],
-  [[512, 294, .19], [566, 350, .165], [530, 440, .18], [548, 590, .19], [591, 749, .19]],
+  [[552, 298, 0], [584, 345, 0], [562, 440, 0], [560, 560, 0], [592, 757, 0]],
+  [[550, 298, .06], [582, 345, .06], [558, 440, .06], [557, 565, .07], [592, 757, .08]],
+  [[540, 297, .12], [580, 345, .115], [545, 440, .125], [552, 580, .14], [592, 757, .15]],
+  [[512, 294, .19], [566, 350, .165], [530, 440, .18], [548, 590, .19], [591, 757, .19]],
   [[500, 292, .217], [540, 365, .2], [515, 440, .208], [536, 588, .209], [580, 751, .204]],
 ], { rs: 3, cs: 5, flip: true });
+const LINER = net([[[350, 410, .19], [440, 400, .19], [528, 385, .192]], [[360, 500, .188], [430, 480, .192], [508, 450, .197]], [[372, 600, .186], [450, 600, .198], [528, 596, .202]]], { rs: 2, cs: 2, flip: true });
 const BLADE = net([[[480, 478, .214], [494, 520, .216], [512, 566, .218]], [[508, 470, .21], [530, 535, .211], [550, 592, .208]]], { rs: 2, cs: 4 });
 const COWL = net([
   [[338, 570, .186], [388, 545, .208], [440, 525, .222], [478, 540, .223], [513, 565, .221]],
@@ -190,15 +191,15 @@ const DECKTOP = net([[[1205, 348, 0], [1290, 337, 0], [1345, 330, 0], [1388, 322
 // --- front fender, drawn round the wheel
 const wrap = (deg: number, r: number, x: number): V3 => { const a = (deg * Math.PI) / 180; return [x, R + Math.cos(a) * r, FZ + Math.sin(a) * r]; };
 const FENDER = new Net([
-  [wrap(-55, .273, 0), wrap(-35, .283, 0), wrap(-13, .289, 0), wrap(9, .29, 0), wrap(32, .284, 0)],
-  [wrap(-53, .272, .01), wrap(-34, .281, .033), wrap(-13, .287, .048), wrap(9, .288, .053), wrap(32, .281, .054)],
-  [wrap(-49, .266, .02), wrap(-33, .268, .052), wrap(-13, .274, .07), wrap(9, .277, .076), wrap(32, .274, .084)],
-  [S(134, 652, .024), S(190, 646, .056), S(240, 643, .076), S(290, 641, .086), S(366, 628, .094)],
-], { fold: [2], middle: true, flip: true, rs: 3, cs: 5 });
+  [wrap(-50, .273, 0), wrap(-34, .276, 0), wrap(-14, .279, 0), wrap(8, .28, 0), wrap(32, .28, 0)],
+  [wrap(-49, .2715, .003), wrap(-34, .2735, .02), wrap(-14, .2765, .037), wrap(8, .278, .046), wrap(32, .278, .05)],
+  [wrap(-48, .269, .006), wrap(-34, .265, .034), wrap(-14, .264, .058), wrap(8, .266, .071), wrap(32, .271, .083)],
+  [wrap(-47, .2665, .008), wrap(-34, .2525, .045), S(222, 635, .062), S(286, 640, .082), S(366, 628, .094)],
+], { fold: [1, 2], middle: true, flip: true, rs: 3, cs: 4 });
 const STRUT = net([
-  [[244, 641, .077], [274, 664, .09], [298, 694, .104], [312, 733, .113]],
-  [[306, 622, .09], [316, 654, .101], [320, 692, .111], [320, 738, .117]],
-  [[372, 596, .092], [362, 646, .101], [345, 694, .11], [328, 733, .114]],
+  [[244, 638, .069], [274, 664, .087], [298, 694, .104], [312, 733, .113]],
+  [[306, 622, .09], [316, 654, .106], [320, 692, .114], [320, 738, .117]],
+  [[382, 590, .092], [378, 642, .105], [358, 694, .112], [334, 734, .114]],
 ], { fold: [1], rs: 3, cs: 4 });
 
 // --- handlebar cover
@@ -228,7 +229,7 @@ function rim(k: Kit, w: number, disc: 1 | -1, discR: number) {
   k.push(0, 0, 0, 0, 0, -Math.PI / 2);
   RUBBER(k).lathe([...tyre.map(([a, b]): [number, number] => [a, -b]), [r, 0], ...tyre.slice().reverse()], seg);
   if (fine) on(k, Z.plain, 0x2a2a2b, 0.8); if (fine) for (const s of [-1, 1]) k.lathe(s < 0 ? [[f + .022, -h * .965], [f + .025, -h * .985]] : [[f + .025, h * .985], [f + .022, h * .965]], 40);
-  const L = h * .66; alloy().lathe(!fine ? [[f - .028, -L * .35], [f, -L], [f - .02, -L * .5], [f - .02, L * .5], [f, L], [f - .028, L * .35], [f - .028, -L * .35]] : [[f - .012, -L], [f, -L - .001], [f + .001, -L + .005], [f - .004, -L + .01], [f - .02, -L * .5], [f - .022, 0], [f - .02, L * .5], [f - .004, L - .01], [f + .001, L - .005], [f, L + .001], [f - .012, L], [f - .022, L - .012], [f - .028, L * .35], [f - .028, -L * .35], [f - .022, -L + .012], [f - .012, -L]], seg);
+  const L = h * .74; alloy().lathe(!fine ? [[f - .028, -L * .35], [f, -L], [f - .02, -L * .5], [f - .02, L * .5], [f, L], [f - .028, L * .35], [f - .028, -L * .35]] : [[f - .012, -L], [f, -L - .001], [f + .001, -L + .005], [f - .004, -L + .01], [f - .02, -L * .5], [f - .022, 0], [f - .02, L * .5], [f - .004, L - .01], [f + .001, L - .005], [f, L + .001], [f - .012, L], [f - .022, L - .012], [f - .028, L * .35], [f - .028, -L * .35], [f - .022, -L + .012], [f - .012, -L]], seg);
   alloy().lathe([[.001, -.05], [.036, -.05], [.04, -.03], [.046, -.014], [.046, .014], [.04, .03], [.036, .045], [.026, .052], [.001, .052]], fine ? 24 : 14);
   // disc on a dark carrier
   const y = disc * (h * .9 > .055 ? .056 : h * .9 + .008);
@@ -258,7 +259,7 @@ const ART: { nets: Net[]; px: Box; l: Box; r: Box }[] = [
   { nets: [CHEEK, FAIR], px: [228, 376, 546, 576], l: [.67, .002, .998, .208], r: [.67, .212, .998, .418] },
   { nets: [TAIL], px: [784, 342, 1302, 596], l: [.002, .002, .662, .326], r: [.002, .33, .662, .654] },
 ];
-const TAG = { honda: [.67, .43, .99, .49], dash: [.67, .5, .99, .65], wing: [.01, .67, .37, .97], esp: [.4, .67, .66, .75], abs: [.4, .77, .6, .84], number: [.4, .86, .66, .97] } satisfies Record<string, Box>;
+const TAG = { honda: [.67, .43, .99, .49], dash: [.67, .5, .99, .65], esp: [.4, .67, .66, .75], abs: [.4, .77, .6, .84] } satisfies Record<string, Box>;
 /** The side graphics follow the panels exactly: same mesh a hair further out, pictured from the side. */
 function wrapArt(k: Kit) {
   const [X, Y, ZZ] = [M, 975, 740]; for (const a of ART) for (const s of ['l', 'r'] as const) for (const n of a.nets) {
@@ -287,13 +288,22 @@ function word(g: CanvasRenderingContext2D, t: string, x: number, y: number, h: n
   g.restore();
 }
 const poly = (g: CanvasRenderingContext2D, p: number[][], c: string) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
-function wing(g: CanvasRenderingContext2D, x: number, y: number, w: number, c: string) {
-  g.save(); g.translate(x, y); g.scale(w / 100, w / 100); g.fillStyle = c; g.beginPath(); g.moveTo(100, 0); g.bezierCurveTo(74, 4, 38, 16, 22, 30); g.lineTo(14, 27); g.bezierCurveTo(6, 25, 3, 30, 6, 34); g.lineTo(0, 38); g.lineTo(8, 41); g.bezierCurveTo(12, 50, 22, 56, 34, 60); g.lineTo(30, 72); g.lineTo(44, 72); g.bezierCurveTo(48, 64, 54, 58, 64, 54); g.lineTo(58, 51); g.bezierCurveTo(68, 47, 76, 42, 80, 37); g.lineTo(72, 36); g.bezierCurveTo(82, 31, 88, 26, 91, 20); g.lineTo(83, 20); g.bezierCurveTo(92, 14, 97, 8, 100, 0); g.fill();
-  g.globalCompositeOperation = 'destination-out'; g.lineWidth = 2.2; g.beginPath(); for (const [a, b, m, n, o, p] of [[84, 11, 60, 18, 40, 32], [78, 24, 60, 29, 45, 40], [68, 39, 58, 42, 50, 49]]) { g.moveTo(a, b); g.quadraticCurveTo(m, n, o, p); } g.stroke(); g.restore();
+/** The wing and the name under it as thin plates, x to the right and y up, `w` wide, in one plain red so that low sun does not bleach them. */
+function wing(k: Kit, w: number) {
+  const o: [number, number][] = [[100, 0]], q = w / 100, n = low(k) ? 3 : 7, X = (x: number) => (x - 50) * q, Y = (y: number) => (48 - y) * q; let [a, b] = o[0];
+  for (const c of [[70, 5, 34, 16, 9, 31], [1, 36, 1, 43, 9, 45], [23, 48], [28, 54, 27, 61, 20, 68], [53, 68], [53, 60, 58, 55, 67, 52], [58, 49], [69, 48, 77, 44, 82, 38], [71, 36], [81, 34, 88, 29, 92, 22], [82, 22], [91, 16, 98, 8, 100, 0]]) {
+    const [x1, y1, x2, y2, x, y] = c; if (c.length < 3) o.push([a = x1, b = y1]); else { for (let i = 1; i <= n; i++) { const t = i / n, m = 1 - t; o.push([m ** 3 * a + 3 * m * m * t * x1 + 3 * m * t * t * x2 + t ** 3 * x, m ** 3 * b + 3 * m * m * t * y1 + 3 * m * t * t * y2 + t ** 3 * y]); } a = x; b = y; }
+  }
+  o.pop(); on(k, Z.plain, 0x860710, 1); k.poly(o.map(([x, y]): [number, number] => [X(x), Y(y)]), .0016, { b: .0004, back: false });
+  [...'HONDA'].forEach((ch, i) => { for (const s of GLYPH[ch]) for (let j = 1; j < s.length; j++) {
+    const P = s.slice(j - 1, j + 1).map(([u, v]) => [X(15 + i * 15 + u * 10.4), Y(77 + v * 9)]), d = [P[1][0] - P[0][0], P[1][1] - P[0][1]], l = Math.hypot(d[0], d[1]), e = 1.4 * q, dx = (d[0] / l) * e, dy = (d[1] / l) * e, V = (p: number[], f: number, g: number) => k.v(p[0] + dx * f - dy * g, p[1] + dy * f + dx * g, .0006, 0, 0, 1, 0, 0);
+    k.quad(V(P[0], -1, -1), V(P[1], 1, -1), V(P[1], 1, 1), V(P[0], -1, 1));
+  } });
 }
 /** The whole lettering picture. */
-function letters(g: CanvasRenderingContext2D, size: number) {
-  g.clearRect(0, 0, size, size); const white = '#eef1f4', dark = '#101216', grey = '#8d939b';
+function letters(g: CanvasRenderingContext2D, size: number, pale = false) {
+  // on pale paint: graphite lettering with a red accent, and no outline round the words
+  g.clearRect(0, 0, size, size); const white = pale ? '#1d1f23' : '#eef1f4', dark = pale ? '#a30c15' : '#101216', edge = pale ? 'transparent' : dark, grey = pale ? '#6b6f75' : '#8d939b';
   const side = (a: (typeof ART)[0], right: boolean, art: () => void, text: (turn: (x: number, y: number, deg: number, len: number, f: () => void) => void) => void) => {
     const c = right ? a.r : a.l, k = ((c[2] - c[0]) * size) / (a.px[2] - a.px[0]), ky = ((c[3] - c[1]) * size) / (a.px[3] - a.px[1]);
     g.save(); g.beginPath(); g.rect(c[0] * size, c[1] * size, (c[2] - c[0]) * size, (c[3] - c[1]) * size); g.clip(); g.translate((right ? c[2] : c[0]) * size, c[1] * size); g.scale(right ? -k : k, ky); g.translate(-a.px[0], -a.px[1]); art();
@@ -301,29 +311,27 @@ function letters(g: CanvasRenderingContext2D, size: number) {
     text((x, y, deg, len, f) => { const t = (deg * Math.PI) / 180; g.save(); g.translate(x, y); g.rotate(-t); if (right) { g.translate(len, 0); g.scale(-1, 1); } f(); g.restore(); }); g.restore();
   };
   for (const right of [false, true]) {
-    const lean = right ? -.25 : .25;
+    const lean = .25;
     side(ART[0], right, () => {
       poly(g, [[262, 502], [322, 470], [350, 468], [496, 397], [500, 400], [352, 473], [308, 502]], white); poly(g, [[312, 502], [356, 476], [502, 404], [504, 409], [360, 482], [326, 503]], dark);
       poly(g, [[318, 512], [410, 511], [474, 474], [476, 469], [408, 504], [336, 504]], white);
     }, turn => {
-      turn(364, 444, 24, 70, () => { g.strokeStyle = white; word(g, 'HONDA', 0, 0, 9.5, 11.6, 2.4, 0, 1.4); });
-      turn(376, 480, 26, 112, () => { g.lineJoin = 'miter'; g.strokeStyle = dark; word(g, '160', -1, -1, 27, 36, 9.6, lean); g.strokeStyle = white; word(g, '160', 0, 0, 25, 35, 7.2, lean); });
+      turn(364, 444, 24, 70, () => { g.strokeStyle = edge; word(g, 'HONDA', -.7, -.7, 10.9, 11.9, 3.8, 0, 1.6); g.strokeStyle = white; word(g, 'HONDA', 0, 0, 9.5, 11.6, 2.4, 0, 1.4); });
+      turn(376, 480, 26, 98, () => { g.lineJoin = 'miter'; g.strokeStyle = edge; word(g, '160', -1, -1, 27, 36, 9.6, lean); g.strokeStyle = white; word(g, '160', 0, 0, 25, 35, 7.2, lean); });
     });
     side(ART[1], right, () => {
       poly(g, [[812, 531], [896, 484], [962, 452], [1052, 450], [1262, 366], [1264, 370], [1056, 458], [1040, 471], [958, 473], [902, 492]], white);
       poly(g, [[904, 497], [960, 478], [1036, 476], [1004, 497]], dark); poly(g, [[872, 507], [900, 501], [986, 501], [976, 512], [880, 512]], grey);
       poly(g, [[1006, 534], [1046, 532], [1232, 437], [1240, 426], [1040, 524], [1014, 526]], white);
     }, turn => {
-      turn(990, 499, 25.5, 158, () => { g.strokeStyle = dark; word(g, 'VARIO', -1, -1, 27, 35, 8.4, lean); g.strokeStyle = white; word(g, 'VARIO', 0, 0, 25, 34.4, 6, lean); });
-      turn(1164, 422, 25.5, 62, () => { g.strokeStyle = dark; word(g, '160', -1, 0, 18, 21, 6, lean); g.strokeStyle = white; word(g, '160', 0, 1, 16, 20.4, 3.8, lean); });
+      turn(...(right ? [1058, 467] : [990, 499]) as [number, number], 25.5, 156, () => { g.strokeStyle = edge; word(g, 'VARIO', -1, -1, 27, 31, 8.4, lean); g.strokeStyle = white; word(g, 'VARIO', 0, 0, 25, 30.4, 6, lean); });
+      turn(...(right ? [990, 505] : [1164, 422]) as [number, number], 25.5, 56, () => { g.strokeStyle = edge; word(g, '160', -1, 0, 18, 21, 6, lean); g.strokeStyle = white; word(g, '160', 0, 1, 16, 20.4, 3.8, lean); });
     });
   }
   const cell = (b: Box, w: number, f: (h: number) => void) => { g.save(); g.translate(b[0] * size, b[1] * size); const k = ((b[2] - b[0]) * size) / w; g.scale(k, k); f(((b[3] - b[1]) * size) / k); g.restore(); };
   cell(TAG.honda, 100, () => { g.strokeStyle = '#d5d9de'; word(g, 'HONDA', 3, 2, 14, 16.4, 3.6, 0, 2); });
-  cell(TAG.wing, 100, () => wing(g, 6, 3, 86, '#c4161c'));
   cell(TAG.esp, 100, () => { g.fillStyle = '#5f9be8'; g.font = 'italic 900 27px Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText('eSP+', 8, 16); });
-  cell(TAG.abs, 100, () => { g.fillStyle = '#c9ced4'; g.font = 'italic 900 27px Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText('ABS', 12, 18); });
-  cell(TAG.number, 100, () => { g.strokeStyle = '#c9ced4'; word(g, 'HONDA', 6, 6, 12, 15, 3, 0, 1.8); });
+  cell(TAG.abs, 100, () => { g.fillStyle = pale ? '#1d1f23' : '#c9ced4'; g.font = 'italic 900 27px Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText('ABS', 12, 18); });
   cell(TAG.dash, 100, h => {
     g.fillStyle = '#0a1118'; g.fillRect(0, 0, 100, h); g.fillStyle = '#132430'; g.fillRect(5, 4, 90, h - 8); g.strokeStyle = '#d9f1ff'; word(g, '0', 43, 10, 22, 14, 3.4, .08); g.fillStyle = '#bfe6f8'; g.font = '700 6px Arial, sans-serif'; g.fillText('km/h', 62, 31); g.fillText('07:30', 9, 13); g.fillText('ECO', 78, 13); g.fillStyle = '#5fd07a'; for (let i = 0; i < 6; i++) g.fillRect(9 + i * 4.4, 32 - i * .8, 3.2, 4 + i * .8); g.fillStyle = '#d9f1ff'; for (let i = 0; i < 5; i++) g.fillRect(70 + i * 4.6, 34, 3.4, 4);
   });
@@ -335,13 +343,13 @@ export function vario(detail: number): Built {
 
   // --- front
   const blue = (r: number, c: number) => (r === 2 && c === 0) || (r === 3 && c < 3);
-  PAINT(k); panel(k, MASK, 'br'); panel(k, FLANK, 'r'); panel(k, CHEEK, 'tb', .02); panel(k, FAIR, 'tbr', .024); panel(k, BLADE, 'tr', .012);
+  PAINT(k); panel(k, MASK, 'br'); panel(k, FLANK, 'r'); panel(k, CHEEK, 't', .02); pair(k, () => k.tube(Array.from({ length: 13 }, (_, i) => { const p = CHEEK.at(2, i / 6); return [p[0] - .0027, p[1], p[2] + .0012]; }), .0033, 6, true)); panel(k, FAIR, 'tr', .024); lip(k, FAIR, 'b', .024, .0012); panel(k, BLADE, 'tr', .012);
   draw(k, INNER, { cell: blue }); MATT(k); draw(k, INNER, { cell: (r, c) => !blue(r, c) }); compartment(k);
   lip(k, CHEEK, 'r', .01);
   SATIN(k); panel(k, SCREEN, 'tbfr', .03);
   // ledge between the fairing and the narrower flank
-  PAINT(k); pair(k, () => k.sheet(12, 1, (u, v) => { const p = FAIR.at(0, u * 2), q = FLANK.at(2, u * 3); return [lerp(p[0], q[0] - .004, v), lerp(p[1], p[1] - .006, v), lerp(p[2], q[2], v)]; }));
-  DARK(k); pair(k, () => k.sheet(8, 6, (u, v) => { const a = mix3(S(350, 410, .19), S(552, 385, .192), u), b = mix3(S(372, 600, .186), S(550, 600, .198), u); return mix3(a, b, v); }));
+  PAINT(k); pair(k, () => k.sheet(12, 1, (u, v) => { const p = FAIR.at(0, u * 3), q = FLANK.at(2, u * 3); return [lerp(p[0], q[0] - .004, v), lerp(p[1], p[1] - .006, v), lerp(p[2], q[2], v)]; }));
+  DARK(k); draw(k, LINER);
   BLACK(k, .4).cyl([.03, .598, -.585], [.03, .598, -.615], .026, .03, 16); STEEL(k, .3).cyl([.03, .598, -.615], [.03, .598, -.618], .018, .017, 14);
   PAINT(k); pair(k, () => k.sheet(6, 1, (u, v) => { const p = CHEEK.at(u * 2, 0); return [p[0] - .034 * v, p[1] - .003 * v, p[2] + .006 * v]; }));
   DARK(k); line(k, INNER, [[.9, .1], [1.05, 1], [1.1, 2], [1.25, 3], [1.3, 3.9]], .003, .001); line(k, INNER, [[3, 3.02], [2, 3.05], [1.18, 2.6]], .003, .001);
@@ -365,7 +373,7 @@ export function vario(detail: number): Built {
   // --- box under the seat, silver panel, tail, seat
   MATT(k); draw(k, BODY); DARK(k).sheet(6, 4, (u, v) => { const p = BODY.at(v * 3, 7); return [p[0] * (u * 2 - 1), p[1], p[2] - .004]; });
   SILVER(k); panel(k, PLATE, 'tbfr', .012);
-  BLACK(k, .4); for (const [a, b] of [[[822, 662], [838, 662]], [[838, 662], [812, 700]]] as const) { const p = rc(PLATE, a[0], a[1]), q = rc(PLATE, b[0], b[1]); if (p && q) line(k, PLATE, [p, q], .009, .001); }
+  { const c = [[822, 662], [838, 664], [816, 702], [802, 699]].map(([x, y]) => rc(PLATE, x, y)!) as [number, number][]; DARK(k); lay(k, PLATE, c, .0008, [2, 6]); MATT(k); line(k, PLATE, [c[0], c[3]], .004, .0015); }
   PAINT(k); panel(k, TAIL, 'tbr', .02); SATIN(k); panel(k, RED, 't', .01);
   on(k, Z.plain, 0x6a070d, .1); lay(k, RED, [[.26, .22], [.2, 2.98], [1.66, 2.98], [1.62, .16]], .002, [14, 5]); on(k, Z.tail, 0x8c0a10, .15); line(k, RED, [[.62, .4], [.7, 1.1], [.8, 1.8], [.85, 2.3]], .007, .0035); line(k, RED, [[1.25, .4], [1.28, 1.1], [1.25, 1.7]], .004, .0035);
   MATT(k); draw(k, TUB); panel(k, DECK, 't', .012); draw(k, DECKTOP); DARK(k); bar(k, [[700, 545, 0, .09, .03], [800, 530, 0, .13, .035], [960, 490, 0, .165, .045], [1100, 455, 0, .145, .04], [1230, 395, 0, .1, .03], [1330, 360, 0, .05, .012]], 12, .5);
@@ -376,11 +384,11 @@ export function vario(detail: number): Built {
   st.aoFn = (_, y) => shade(y + .9); st.pushM(inv); steering(st, fine); st.pop();
   // --- lettering
   const D = K(8), E = K(9), badges = (q: Kit) => q.mat(Z.plain, 0xffffff, { weather: 0, vary: 0, rough: .35 }); badges(D); badges(E); wrapArt(D);
-  const [PA, PB] = PLATE_Z; badge(D, TAG.wing, (u, v) => [lerp(-.078, .078, u), lerp(PA[1], PB[1], .06 + v * .86) + PN[1] * .0135, lerp(PA[2], PB[2], .06 + v * .86) + PN[2] * .0135], 1, 1);
+  { const [a, b] = PLATE_Z, y = unit(sub(a, b)), c = add(mix3(a, b, .5), PN, .0168); k.pushM(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(...y), new THREE.Vector3(...PN)).setPosition(...c)); wing(k, .125); k.pop(); }
   badge(D, TAG.esp, (u, v) => S(1128 + u * 78, 650 + v * 24 - u * 2, -.2572), 1, 1);
-  E.pushM(inv); badge(E, TAG.honda, (u, v) => { const x = (.5 - u) * 2, p = VISOR.at(Math.abs(x) * .72, 2.42 - v * .4), n = VISOR.normal(Math.abs(x) * .72, 2.42 - v * .4); return [(p[0] + n[0] * .0016) * Math.sign(x), p[1] + n[1] * .0016, p[2] + n[2] * .0016]; }, 6, 2);
+  E.pushM(inv); badge(E, TAG.honda, (u, v) => { const x = (.5 - u) * 2, p = VISOR.at(Math.abs(x) * .92, 2.46 - v * .5), n = VISOR.normal(Math.abs(x) * .92, 2.46 - v * .5); return [(p[0] + n[0] * .0016) * Math.sign(x), p[1] + n[1] * .0016, p[2] + n[2] * .0016]; }, 6, 2);
   badge(E, TAG.dash, (u, v) => { const p = dial(lerp(.13, .87, u), lerp(.11, .85, v)); return [p[0], p[1] + .0035, p[2]]; }, 6, 3);
-  badge(E, TAG.abs, (u, v) => S(332 + u * 32, 612 + v * 11 - u * 9, -.1035), 1, 1); badge(E, TAG.abs, (u, v) => S(364 - u * 32, 603 + v * 11 + u * 9, .1035), 1, 1); E.pop();
+  for (const q of [1, -1]) badge(E, TAG.abs, (u, v) => { const t = q > 0 ? 1 - u : u, x = 328 + t * 34, y = 628 + v * 11 - t * 6, c = rc(STRUT, x, y) ?? [1.5, .5], p = STRUT.at(...c), n = STRUT.normal(...c); return [(p[0] + n[0] * .0016) * q, p[1] + n[1] * .0016, p[2] + n[2] * .0016]; }, 3, 1); E.pop();
   const w = [K(6), K(7)]; rim(w[0], .1, -1, .11); rim(w[1], .124, 1, .1);
   return { body, glass, steer: { kit: st, at: HEAD, axis: UPA }, wheel: w, decals: [{ kit: D, draw: letters }, { kit: E, steer: true, draw: letters }] };
 }
@@ -412,12 +420,12 @@ const dial = (u: number, v: number, o = 0): V3 => { const p = S(lerp(511, 566, v
 function steering(k: Kit, fine: boolean) {
   const leg = (x: number, t: number): V3 => add([x, R, FZ], UPA, t);
   pair(k, () => {
-    BLACK(k, .38).cyl(leg(.088, -.035), leg(.088, .2), .022, .0195, 16); k.cyl(leg(.088, .2), leg(.088, .212), .0225, .021, 16); STEEL(k, .3, 0x4a4d52).cyl(leg(.088, .21), leg(.088, .4), .0135, .0135, 12);
+    BLACK(k, .38).cyl(leg(.077, -.035), leg(.077, .2), .02, .0185, 16); k.cyl(leg(.077, .2), leg(.077, .212), .021, .0195, 16); STEEL(k, .3, 0x4a4d52).cyl(leg(.077, .21), leg(.077, .4), .0135, .0135, 12);
     PAINT(k); panel(k, FENDER_R, 'fb', .008); panel(k, STRUT_R, 'fbr', .008); DARK(k); draw(k, FENDER_R, { off: -.007 }); draw(k, STRUT_R, { off: -.007 });
     STEEL(k, .3); bolt(k, S(318, 716, .118), [1, 0, 0], .007); STEEL(k, .3); k.cyl([.1, R, FZ], [.118, R, FZ], .011, .01, 6);
   });
-  BLACK(k, .5); k.cyl([-.112, R, FZ], [.112, R, FZ], .009, .009, 8); k.tube([leg(-.092, .4), leg(.092, .4)], .021, 12, true);
-  k.cyl(add(HEAD, UPA, -.33), add(HEAD, UPA, .1), .03, .034, 14);
+  BLACK(k, .5); k.cyl([-.112, R, FZ], [.112, R, FZ], .009, .009, 8); k.tube([leg(-.082, .4), leg(.082, .4)], .021, 12, true);
+  k.cyl(add(HEAD, UPA, -.33), add(HEAD, UPA, .1), .03, .022, 14);
   DARK(k).sheet(6, 10, (u, v) => wrap(lerp(26, 74, v), .284, (u * 2 - 1) * .066)); 
   // caliper and hose on the left
   BLACK(k, .4); bar(k, [[322, 742, -.074, .024, .022], [346, 772, -.074, .026, .026], [352, 806, -.074, .022, .02]], 12, .45); STEEL(k, .3); bolt(k, S(340, 760, -.1), [-1, 0, 0], .006); bolt(k, S(350, 794, -.096), [-1, 0, 0], .006);
@@ -435,7 +443,7 @@ function steering(k: Kit, fine: boolean) {
     BLACK(k, .3).box(.05, .032, .044, .128, 1.075, -.292, { b: .007, r: [.35, -.2, 0] }); on(k, Z.plain, 0x26282c, .4).box(.044, .006, .038, .129, 1.0925, -.298, { b: .002, r: [.35, -.2, 0] });
     BLACK(k, .35); const L = new Net([[[.135, 1.046, -.3], [.165, 1.03, -.315], [.24, 1.008, -.298], [.326, .985, -.252]]]); k.tube(curve(L.P[0], k), t => lerp(.0085, .005, t), 8); k.cyl(add(L.at(0, 3), [-.004, .001, -.002]), add(L.at(0, 3), [.004, -.001, .002]), .0085, .0085, 8);
     // mirror: ball joint, bent stalk, tapering head
-    BLACK(k, .45).cyl([.143, 1.055, -.288], [.1445, 1.1, -.284], .0095, .0085, 10); k.tube(curve([[.143, 1.06, -.288], [.146, 1.12, -.282], [.158, 1.145, -.278], [.2, 1.172, -.272], [.238, 1.19, -.268]], k), .0055, 8);
+    BLACK(k, .45).cyl([.143, 1.055, -.288], [.1445, 1.1, -.284], .0095, .0085, 10); k.tube(curve([[.143, 1.06, -.288], [.146, 1.12, -.282], [.158, 1.146, -.278], [.205, 1.177, -.268], [.24, 1.197, -.257], [.272, 1.212, -.248]], k), .0055, 8);
     const rimP: [number, number][] = [[.226, 1.176], [.268, 1.179], [.312, 1.192], [.338, 1.202], [.353, 1.238], [.357, 1.268], [.345, 1.276], [.29, 1.269], [.246, 1.255], [.232, 1.222]], mc: [number, number] = [.292, 1.226];
     const loop = new Net([[...rimP, rimP[0]].map(([x, y]): V3 => [x, y, 0])]), zAt = (x: number, y: number) => -.236 + (x - mc[0]) * -.12 + (y - mc[1]) * -.18, on2 = (u: number, s: number, d: number): V3 => { const p = loop.at(0, u * 10), x = lerp(mc[0], p[0], s), y = lerp(mc[1], p[1], s); return [x, y, zAt(x, y) + d]; };
     const prof: [number, number][] = [[.93, 0], [1, -.003], [.98, -.014], [.86, -.028], [.6, -.037], [.3, -.041], [.001, -.042]];

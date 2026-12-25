@@ -22,7 +22,7 @@ function slab(out: Pack, rows: [number, number, number][], n: number, zone: numb
 }
 
 export function shoes(s: Shape, look: Look, d: number): Pack {
-  const out = new Pack(), k = s.build === 'a' ? 1 : 0.95, n = tier(d, 30, 18, 12), c = tier(d, 1, 1.5, 2.2);
+  const out = new Pack(), k = s.build === 'a' ? 1 : 0.95, n = tier(d, 26, 16, 12), c = tier(d, 1, 1.5, 2.2);
   if (look.shoes === 'sneakers') {
     const f: Field = (wx, y, wz) => {
       const [x, z] = local(wx, wz), yy = y - spring(z) * 0.9;
@@ -40,7 +40,7 @@ export function shoes(s: Shape, look: Look, d: number): Pack {
     slab(out, tier<[number, number, number][]>(d, [[0, 0.09, 1], [0, 0.006, 1], [0.0025, 0.001, 0.8], [0.0065, 0, 0.8], [0.0070, 0.0016, 0.9], [0.0080, -0.0005, 0], [0.018, -0.0015, 0], [0.0255, -0.0005, 0], [0.028, 0.0025, 0], [0.027, 0.009, 0.3]], [[0, 0.09, 1], [0, 0.004, 1], [0.007, 0, 0.8], [0.009, 0, 0], [0.026, 0, 0], [0.027, 0.009, 0.3]], [[0, 0.004, 1], [0.008, 0, 0], [0.026, 0, 0], [0.027, 0.009, 0.3]]), n, Z.sole);
     if (d > 0.35) for (let i = 0; i < 6; i++) { // laces
       const z0 = 0.018 + i * 0.0125, up = 0.7, on = (x: number): V3 => { const p = place([x, 0.03, z0]), q = [0, 0.8, 0.6 * up], l = Math.hypot(q[1], q[2]), t = hit(f, p[0], p[1], p[2], 0, q[1] / l, q[2] / l, 0.13); return [p[0], p[1] + q[1] / l * (t + 0.0018), p[2] + q[2] / l * (t + 0.0018)]; };
-      const L = [-0.0225, -0.019, -0.009, 0, 0.009, 0.019, 0.0225].map((x, j) => { const p = on(x); if (j === 0 || j === 6) p[1] -= 0.004; return p; }); out.add(cord(d > 0.7 ? L : [L[0], L[1], L[3], L[5], L[6]], () => 0.0031, d > 0.7 ? 6 : 4, [0, 1, 0.6], 0.5), { zone: Z.lace, twin: true, weigh: walk, brush: (_x, _y, _z, _a, _b, _c, p) => { p.ao = 0.95; } });
+      const L = [-0.0225, -0.019, -0.009, 0, 0.009, 0.019, 0.0225].map((x, j) => { const p = on(x); if (j === 0 || j === 6) p[1] -= 0.004; return p; }); out.add(cord(d > 0.7 ? L : [L[0], L[1], L[3], L[5], L[6]], () => 0.0031, 4, [0, 1, 0.6], 0.5), { zone: Z.lace, twin: true, weigh: walk, brush: (_x, _y, _z, _a, _b, _c, p) => { p.ao = 0.95; } });
     }
     return out;
   }

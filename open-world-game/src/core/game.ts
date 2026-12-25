@@ -11,11 +11,11 @@ import { Player } from './player.ts';
 import { View } from './view.ts';
 import { BUILD } from '../vehicles/catalog.ts';
 import { buyVehicle, ownedOf, repaint, store as putAway, takeOut } from '../vehicles/garage.ts';
-import { Ride } from '../vehicles/ride.ts';
+import { Ride, detailFor } from '../vehicles/ride.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import type { Motion } from '../people/types.ts';
 import { QUALITY, guessQuality } from './quality.ts';
-import type { AudioModule, Ctx, EnvironmentModule, FxModule, DriveHud, GameApi, GameModule, GameState, InputModule, LoadStep, Prompt, QualityId, TownCard, TownScene, Settings, ToolState, ToolsModule, UiModule, VehicleShow, WorldModule } from './types.ts';
+import type { AudioModule, Ctx, EnvironmentModule, FxModule, DriveHud, GameApi, GameModule, GameState, InputModule, LoadStep, Prompt, Quality, QualityId, TownCard, TownScene, Settings, ToolState, ToolsModule, UiModule, VehicleShow, WorldModule } from './types.ts';
 
 // The town keeps its own save. The first time, it picks up what was earned while the two games were one, and leaves that save alone.
 const SAVE = 'bennang-save-v1', PREFS = 'bennang-settings-v1', OLD_SAVE = 'catco-save-v1', OLD_PREFS = 'catco-settings-v1';
@@ -28,11 +28,15 @@ const store = {
 export interface Parts {
   world: WorldModule; env: EnvironmentModule; grass: GameModule; tools: ToolsModule; fx: FxModule;
   audio: AudioModule; input: InputModule;
-  /** The player's own body. */
-  human?: Body;
+  /** Makes the player's own body, at a level of detail. */
+  human?: (detail: number) => Body;
+  /** Townspeople and traffic. */
+  life?: (ctx: Ctx, col: Collision) => Townsfolk;
 }
+/** What the game needs of src/life. `on` is the vehicle under the player, from getting on until they are off again. */
+export interface Townsfolk { readonly solids: Collider[]; init(progress?: (p: number) => void): Promise<void>; update(dt: number, player: { x: number; z: number; y: number; vx: number; vz: number }, on?: { x: number; z: number; yaw: number; v: number; r: number } | null): void; setQuality(q: Quality): void }
 /** What the game needs of src/people/human.ts. */
-export interface Body { readonly root: THREE.Object3D; readonly parcelAt?: THREE.Object3D; readonly rodAt?: THREE.Object3D; update(dt: number, m: Motion): void }
+export interface Body { readonly root: THREE.Object3D; readonly parcelAt: THREE.Object3D; readonly rodAt: THREE.Object3D; update(dt: number, m: Motion): void; dispose(): void }
 
 /** A throwaway context, only to ask which graphics chip this is before the real one is made. */
 function probe(): WebGL2RenderingContext {
@@ -128,7 +132,8 @@ export class Game implements GameApi {
       await new Promise(r => setTimeout(r)); // let the bar repaint
     }
     await this.ride.init(); this.ride.show(Object.fromEntries((Object.keys(BUILD) as VehicleId[]).filter(id => SHOWROOM.display[id]).map(id => [id, SHOWROOM.display[id]])));
-    if (parts.human) this.ctx.scene.add(parts.human.root);
+    this.embody();
+    if (parts.life) { this.life = parts.life(this.ctx, this.col); await this.life.init(p => ui.setLoading(done + (1 - done) * 0.97 * p, 'light')); this.col.loose.push(...this.life.solids); }
     this.restore();
     if (GARDEN) parts.tools.setTool(this.state.tool, STATS.width[this.state.levels.width], true);
     parts.audio.setTool(this.state.tool);
@@ -239,10 +244,24 @@ export class Game implements GameApi {
     this.parts.input.setAutoCut(s.autoCut);
     this.resize();
   }
+  private life?: Townsfolk; private lastAt = { x: 0, z: 0 };
+  /** People and traffic see where the player is, how fast they come, and what they drive. */
+  private folk(dt: number) {
+    if (!this.life || dt <= 0) return; const p = this.player.pos, l = this.lastAt, d = this.ride.busy ? this.ride.drive : null, x = d?.x ?? p.x, z = d?.z ?? p.z, far = Math.hypot(x - l.x, z - l.z) > 3, vx = far ? 0 : (x - l.x) / dt, vz = far ? 0 : (z - l.z) / dt; l.x = x; l.z = z;
+    this.life.update(dt, { x, z, y: p.y, vx, vz }, d && { x: d.x, z: d.z, yaw: d.yaw, v: d.v, r: d.spec.kind === 'car' ? 1 : 0.4 });
+  }
+  private body?: Body; private bodyDetail = 0;
+  /** The player's body, made again when the graphics setting asks for another level of detail. */
+  private embody() {
+    const d = detailFor(this.ctx.quality); if (!this.parts.human || d === this.bodyDetail) return;
+    const old = this.body; this.body = this.parts.human(d); this.bodyDetail = d;
+    if (old) { old.root.parent?.add(this.body.root); this.body.root.position.copy(old.root.position); this.body.root.rotation.copy(old.root.rotation); this.body.root.visible = old.root.visible; old.dispose(); } else this.ctx.scene.add(this.body.root);
+  }
   private setQuality(id: QualityId) {
     if (this.ctx.quality.id === id) return;
     const q = (this.ctx.quality = QUALITY[id]);
     for (const m of [this.parts.world, this.parts.env, ...(GARDEN ? [this.parts.grass, this.parts.tools] : []), this.parts.fx]) m.setQuality?.(q);
+    if (this.started) this.embody(); this.life?.setQuality(q);
     this.perf = { t: 0, n: 0, bad: 0, wait: 3 };
     this.resize();
   }
@@ -279,7 +298,7 @@ export class Game implements GameApi {
   }
   private scene(): TownScene | null {
     if (!this.started || !this.handsFree) return null; const j = this.jobs, p = this.player;
-    return { stars: j.save.stars, pins: j.carry ? [door(j.carry.to), null, null] : [POST, j.phase === 'off' && this.place() !== 'pier' ? FISH_SPOT : null, null], carrying: !!j.carry, rod: !j.carry && this.place() === 'pier' && p.pos.z < -172, fish: this.lastFloat && { phase: j.phase, ...this.lastFloat }, step: p.bob, speed: p.speed };
+    return { stars: j.save.stars, pins: j.carry ? [door(j.carry.to), null, null] : [POST, j.phase === 'off' && this.place() !== 'pier' ? FISH_SPOT : null, null], carrying: !!j.carry, rod: !j.carry && this.place() === 'pier' && p.pos.z < -172, fish: this.lastFloat && { phase: j.phase, ...this.lastFloat }, step: p.bob, speed: p.speed, hands: this.body && this.settings.view === 'third' ? { parcel: this.body.parcelAt, rod: this.body.rodAt } : null };
   }
   private lastFloat: { x: number; z: number } | null = null;
   /** Parcels, fishing and starfish: one tick of life in town. */
@@ -432,7 +451,7 @@ export class Game implements GameApi {
   }
   /** Camera and body, for walking, riding and menus over the game. */
   private camera(dt: number, calm: boolean) {
-    const { player: p, ride, view, motion: m, ctx, settings } = this, cam = ctx.camera, d = ride.drive, base = innerWidth < innerHeight ? Math.min(88, settings.fov * 1.18) : settings.fov, first = settings.view === 'first', body = this.parts.human;
+    const { player: p, ride, view, motion: m, ctx, settings } = this, cam = ctx.camera, d = ride.drive, base = innerWidth < innerHeight ? Math.min(88, settings.fov * 1.18) : settings.fov, first = settings.view === 'first', body = this.body;
     if (this.shown) { this.showCamera(this.shown); if (body) body.root.visible = false; return; }
     const seat = ride.seat(), j = this.jobs, fishing = j.phase !== 'off'; m.seat = seat; m.speed = seat ? 0 : p.along; m.side = seat ? 0 : p.across; m.air = p.air; m.helmet = seat?.kind === 'bike' && seat.t > 0.35;
     m.hold = seat ? null : j.carry ? 'parcel' : this.place() === 'pier' && p.pos.z < -172 ? 'rod' : null;
@@ -458,9 +477,10 @@ export class Game implements GameApi {
     else { this.tool.running = this.tool.blocked = false; this.tool.load = this.tool.speed = this.tool.forward = this.tool.lookDX = this.tool.lookDY = 0; this.bar.on = false; ctx.uniforms.uBlade.value.z = 0; }
     const title = ui.screen === 'title' || (ui.screen === 'settings' && !this.started);
     if (playing) this.started = true;
-    if (parts.human && title) parts.human.root.visible = false;
+    if (this.body && title) this.body.root.visible = false;
     if (title) this.titleCamera(dt); else this.camera(playing ? dt : 0, this.calm);
     ctx.camera.updateMatrixWorld(true);
+    this.folk(playing || title ? dt : 0);
     ctx.mask.tick(dt);
     if (GARDEN) parts.tools.setState(this.tool);
     this.showTool(!title && !this.handsFree);

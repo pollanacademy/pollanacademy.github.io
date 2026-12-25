@@ -15,7 +15,7 @@ export class Lot {
   readonly el: HTMLElement;
   readonly stage: HTMLElement;
   private api: GameApi; private t: Strings; private lang: Lang; private kind: 'dealer' | 'garage';
-  private id: VehicleId = 'vario160'; private paint = ''; private turn = 0; private touched = false; private key = ''; private fresh = 0; private told = '';
+  private id: VehicleId = 'vario160'; private paint = ''; private turn = 0; private touched = false; private key = ''; private fresh = -1e4; private told = '';
   private cars = {} as Record<VehicleId, { label: HTMLElement; input: HTMLInputElement; note: HTMLElement }>;
   private purse = h('b'); private stats = h('dl', { class: 'lot-stats' }); private paintName = h('b'); private swatches = h('div', { class: 'swatches', role: 'radiogroup' });
   private note = h('p', { class: 'lot-note', role: 'status' }); private main: HTMLButtonElement; private side: HTMLButtonElement; private body: HTMLElement; private empty: HTMLElement; private foot: HTMLElement;

@@ -1,11 +1,11 @@
 /* On-screen jump button and pedals. */
 .t-jump { right: calc(env(safe-area-inset-right) + 24px); bottom: calc(env(safe-area-inset-bottom) + 26px); width: 60px; height: 60px; }
 .t-pedals { display: none; }
-.tc.drive .t-jump, .tc.drive .t-cut { display: none; }
-.tc.drive .t-pedals { display: block; }
+.tc.pedals-on .t-jump, .tc.pedals-on .t-cut { display: none; }
+.tc.pedals-on .t-pedals { display: block; }
 .t-gas { right: calc(env(safe-area-inset-right) + 22px); bottom: calc(env(safe-area-inset-bottom) + 24px); width: 78px; height: 96px; border-radius: 22px; }
 .t-brake { right: calc(env(safe-area-inset-right) + 114px); bottom: calc(env(safe-area-inset-bottom) + 24px); width: 78px; height: 66px; border-radius: 20px; }
 .t-horn { right: calc(env(safe-area-inset-right) + 36px); bottom: calc(env(safe-area-inset-bottom) + 136px); width: 50px; height: 50px; }
 .t-gas:active, .t-brake:active { background: #e6bd6b; color: #1c2b1c; }
-.tc.drive .t-use { right: calc(env(safe-area-inset-right) + 126px); bottom: calc(env(safe-area-inset-bottom) + 108px); }
+.tc.pedals-on .t-use { right: calc(env(safe-area-inset-right) + 126px); bottom: calc(env(safe-area-inset-bottom) + 108px); }
 @media (max-height: 430px) { .t-horn { right: calc(env(safe-area-inset-right) + 210px); bottom: calc(env(safe-area-inset-bottom) + 28px); } }

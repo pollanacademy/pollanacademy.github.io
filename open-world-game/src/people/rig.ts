@@ -33,7 +33,7 @@ export const fromArm = (sho: number, t: number, q: number, o: number): V3 => [sh
 
 export function shapeOf(build: Build): Shape {
   const old = made[build]; if (old) return old;
-  const A = build === 'a', sho = A ? 0.172 : 0.153, k = A ? 1 : 0.85;
+  const A = build === 'a', sho = A ? 0.163 : 0.147, k = A ? 1 : 0.85;
   const R = curve([[0, 0.052], [0.05, 0.0535], [0.12, 0.0475], [0.2, 0.043], [0.26, 0.0385], [0.285, 0.0385], [0.32, 0.041], [0.37, 0.0385], [0.44, 0.0315], [0.5, 0.0265], [0.535, 0.0255], [0.6, 0.028]].map(([a, b]) => [a, b * (a > 0.48 ? mix(1, k, 0.75) : k)] as [number, number]));
   const flat = curve([[0, 1], [0.25, 1], [0.34, 1.05], [0.45, 1.12], [0.52, 1.24], [0.6, 1.3]]);
   const v = [0, 0, 0];
@@ -64,7 +64,7 @@ export function shapeOf(build: Build): Shape {
       d = smin(d, rod(x, y, z, 0, 1.375, -0.018, 0.115, 1.388, -0.018, 0.055, 0.042), 0.05); d = smin(d, ell(x, y, z, 0.062, 1.262, 0.058, 0.062, 0.058, 0.044), 0.035);
       d = smin(d, rod(x, y, z, 0.018, 1.475, -0.033, 0.125, 1.415, -0.02, 0.030, 0.029), 0.045);
     }
-    return d;
+    return smin(d, rod(x, y, z, 0, 1.33, -0.062, 0, 1.468, -0.044, 0.045, A ? 0.043 : 0.036), 0.04);
   };
   const rest = new Float64Array(COUNT * 3), put = (j: number, x: number, y: number, z: number) => { rest[j * 3] = x; rest[j * 3 + 1] = y; rest[j * 3 + 2] = z; };
   put(J.hips, 0, 0.935, -0.005); put(J.spine, 0, 1.01, -0.015); put(J.waist, 0, 1.125, -0.025); put(J.chest, 0, 1.235, -0.03); put(J.neck, 0, 1.455, -0.028); put(J.head, 0, 1.532, -0.006);
@@ -95,22 +95,22 @@ export type Weigh = (x: number, y: number, z: number, b: Bind) => void;
 const chain = (b: Bind, js: number[], x: number, m: number) => { x = clamp(x, 0, js.length - 1); const i = Math.min(js.length - 2, Math.floor(x)), f = x - i; b.add(js[i], (1 - f) * m); b.add(js[i + 1], f * m); };
 const SPINE = [J.hips, J.spine, J.waist, J.chest], AT = [0.95, 1.07, 1.18, 1.29];
 /** Torso and arms, by place alone, so that sheets that overlap move as one. */
-export function upper(s: Shape): Weigh {
-  const v = [0, 0, 0];
+export function upper(s: Shape, loose = 0): Weigh {
+  const v = [0, 0, 0], below = lower(s, loose);
   return (x, y, z, b) => {
     const h = x >= 0 ? 0 : 1, ax = Math.abs(x); toArm(s.sho, ax, y, z, v); const t = v[0];
     const w = Math.max(ss(0, 1, (s.torso(x, y, z) - s.arm(x, y, z)) / 0.12 + 0.5) * ss(-0.05, 0.03, t), ss(0.18, 0.26, t) * ss(0, 0.05, v[2] + 0.08));
     const up = 1 - w, c = Math.max(0, 1 - 2 * w), half = 1 - Math.abs(2 * w - 1), full = Math.max(0, 2 * w - 1);
-    if (up > 0 && c > 0) { const cl = 0.85 * ss(0.045, 0.14, ax) * ss(1.27, 1.39, y); b.add(side(h, S.clav), c * cl); let i = 0; while (i < 2 && y > AT[i + 1]) i++; const nk = ss(1.435, 1.485, y) * ss(0.1, 0.05, ax), m = c * (1 - cl); chain(b, SPINE, i + ss(AT[i], AT[i + 1], y), m * (1 - nk)); b.add(J.neck, m * nk); }
+    if (up > 0 && c > 0) { const cl = 0.85 * ss(0.045, 0.14, ax) * ss(1.27, 1.39, y); b.add(side(h, S.clav), c * cl); let i = 0; while (i < 2 && y > AT[i + 1]) i++; const nk = ss(1.435, 1.485, y) * ss(0.1, 0.05, ax), m = c * (1 - cl); if (y < AT[0] + 0.02) below(x, y, z, b); else chain(b, SPINE, i + ss(AT[i], AT[i + 1], y), m * (1 - nk)); b.add(J.neck, m * nk); }
     b.add(side(h, S.sho), half); if (full <= 0) return;
     const e = t > UPPER + 0.055 ? 2 + (t < 0.35 ? 0 : t < 0.47 ? ss(0.35, 0.47, t) : 1 + ss(0.505, 0.56, t)) : (t - UPPER) / 0.055 + 1;
     chain(b, [S.arm, S.elb, S.fore, S.twist, S.hand].map(k => side(h, k)), e, full);
   };
 }
 /** Hips, legs and the cuff of the trousers. `loose` widens the bend at the hip for skirts. */
-export function lower(s: Shape, loose = 0): Weigh {
+export function lower(_s: Shape, loose = 0): Weigh {
   return (x, y, z, b) => {
-    const r = ss(-1, 1, x / (0.004 + (0.034 + loose) * (loose ? 1 : ss(0.72, 0.82, y)))), mid = 0.885 + clamp(z, -0.08, 0.08) * 0.35, h = clamp((mid + 0.085 - y) / 0.17);
+    const r = ss(-1, 1, x / (0.004 + (0.034 + loose) * (loose ? 1 : ss(0.72, 0.82, y)) + 0.045 * ss(0.79, 0.86, y))), mid = 0.885 + clamp(z, -0.08, 0.08) * 0.35, h = clamp((mid + 0.085 - y) / 0.17);
     const body = Math.max(0, 1 - 2 * h), half = 1 - Math.abs(2 * h - 1), full = Math.max(0, 2 * h - 1);
     if (body > 0) { if (y > AT[0]) { let i = 0; while (i < 2 && y > AT[i + 1]) i++; chain(b, SPINE, i + ss(AT[i], AT[i + 1], y), body); } else b.add(J.hips, body); }
     for (const q of [0, 1] as const) {

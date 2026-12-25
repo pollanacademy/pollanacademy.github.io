@@ -30,7 +30,7 @@ void townGround(int la, vec2 p, float cav, inout vec3 alb, inout float wet){
   float a = gFbm(p*.23)*1.067, b = gFbm(p*.9 + 20.)*1.067, c = gNoise(p*3.7 + 5.), ax = abs(p.x); vec3 dust = vec3(.36, .285, .185);
   if (la == ${L.asphalt}) {
     float rd = min(min(abs(p.y + 72.), abs(p.y + 133.)), abs(ax - 66.)); if (p.y > -68.8) rd = ax*1.14;
-    alb *= mix(.70, 1.42, a)*mix(.84, 1.16, b); alb = mix(alb, alb*vec3(1.10, 1.0, .86), .7);
+    alb *= mix(.78, 1.65, a)*mix(.84, 1.2, b); alb = mix(alb, alb*vec3(1.10, 1.0, .86), .7);
     float lane = abs(rd - 1.6); alb *= 1. + .26*smoothstep(.42, .08, abs(lane - .76))*(.5 + b); alb *= 1. - .34*smoothstep(.46, .0, lane)*smoothstep(.3, .7, b);
     vec2 g = vec2(9.3, 5.7), i = floor(p/g), q = p - (i + .5)*g; float h = gHash(i + 3.), h2 = gHash(i + 47.), h3 = gHash(i + 91.);
     if (h > .52) { q -= (vec2(h2, h3) - .5)*vec2(4., 2.4); vec2 e = abs(q) - vec2(.6 + 2.*h3, .45 + 1.1*h2); float d = max(e.x, e.y) + (c - .5)*.06; float ins = smoothstep(.02, -.02, d); alb = mix(alb, vec3(dot(alb, vec3(.33)))*mix(.52, .74, h2)*(.9 + .2*c), ins*.85); alb *= 1. - .62*smoothstep(.05, .015, abs(d)); }
@@ -38,7 +38,7 @@ void townGround(int la, vec2 p, float cav, inout vec3 alb, inout float wet){
     float gut = smoothstep(2.35, 3.15, rd); alb = mix(alb, dust*(.55 + .5*c), gut*.55*smoothstep(.25, .75, b + .25*gut));
     alb = mix(alb, dust*.8, .25*smoothstep(.58, .82, a*.6 + b*.4));
     float oil = smoothstep(.76, .86, gNoise(p*1.9 + 71.))*smoothstep(1.1, .3, lane); alb *= 1. - .5*oil;
-    wet = smoothstep(.655, .70, gFbm(p*.47 + 60.)*1.067 + .06*gut + .03*(c - .5));
+    wet = smoothstep(.655, .70, gNoise(p*.47 + 60.)*.62 + gNoise(p*1.05 + 8.)*.32 + .07*gut + .05*c);
   } else {
     alb *= mix(.76, 1.22, a)*mix(.86, 1.14, b); alb = mix(alb, alb*mix(vec3(1.10, .98, .84), vec3(.90, .98, 1.02), gNoise(p*.4 + 3.)), .75);
     float stain = smoothstep(.54, .74, gFbm(p*.55 + 43.)*1.067); alb *= 1. - .30*stain;

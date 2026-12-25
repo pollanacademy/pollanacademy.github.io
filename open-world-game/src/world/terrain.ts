@@ -132,7 +132,10 @@ export class Terrain {
         cM = mix(cM, grassTint(P*.3)*(.55 + .85*aM.r)*(.85 + .3*n1), smoothstep(6., 40., outD));
         diffuseColor.rgb = cG*W.x + cD*W.y + cT*W.z + cM*W.w;
         vec4 aS = vec4(0.), nS = vec4(.5,.5,.9,1.); float damp = 0.;
-        if (wS > .004) { layer(${L.sand}, P, dPx, dPy, aS, nS); damp = smoothstep(${f1(SEA_Y + 0.42)}, ${f1(SEA_Y + 0.10)}, vWp.y + (n0 - .5)*.22); vec3 cS = aS.rgb*(.84 + .26*n0)*(.92 + .14*n1); cS = mix(cS, cS*vec3(.46, .42, .38), damp); diffuseColor.rgb = mix(diffuseColor.rgb, cS, wS); }
+        if (wS > .004) { layer(${L.sand}, P, dPx, dPy, aS, nS); damp = smoothstep(${f1(SEA_Y + 0.42)}, ${f1(SEA_Y + 0.10)}, vWp.y + (n0 - .5)*.22); vec3 cS = aS.rgb*(.84 + .26*n0)*(.92 + .14*n1);
+          ${low ? '' : `// ripples only lie here and there; the rest is trodden smooth, with footprints
+          float sm = smoothstep(.34, .60, gNoise(P*vec2(.16, .22) + 4.)*.7 + n1*.3); cS = mix(cS, vec3(.60, .47, .305)*(.80 + .30*n0 + .16*(n2 - .5) + .14*(n3 - .5)), .82*sm); nS.xy = mix(nS.xy, vec2(.5) + (vec2(n2, n3) - .5)*.10, .82*sm);
+          vec2 tr = vec2(P.x*.45 + sin(P.y*.23)*1.3, P.y*.45 + sin(P.x*.31)*1.5); for (int k = 0; k < 2; k++) { vec2 fp = (k == 0 ? P : P.yx + 3.7)*vec2(1.45, 2.7), fi = floor(fp), fq = fract(fp) - .5 - (vec2(gHash(fi), gHash(fi + 8.)) - .5)*.35; float an = (gHash(fi + 21.) - .5)*1.6; fq = mat2(cos(an), -sin(an), sin(an), cos(an))*(fq/vec2(1.45, 2.7)); float tread = step(.62, gHash(fi + 55.))*smoothstep(.45, .62, gNoise(tr + float(k)*9.)); float e = length(fq/vec2(.135, .058)); float dent = tread*smoothstep(1.25, .7, e), rim = tread*smoothstep(.35, .0, abs(e - 1.2)); cS *= 1. - .26*dent + .10*rim; nS.xy += dent*fq*vec2(2.2, 3.6); }`} cS = mix(cS, cS*vec3(.46, .42, .38), damp); diffuseColor.rgb = mix(diffuseColor.rgb, cS, wS); }
         float hd = rectD(P, vec4(${f1(COTTAGE.x - COTTAGE.w / 2)}, ${f1(COTTAGE.z - COTTAGE.d / 2)}, ${f1(COTTAGE.x + COTTAGE.w / 2)}, ${f1(COTTAGE.z + COTTAGE.d / 2)}));
         float gAo = mix(.35, 1., smoothstep(-.1, .9, hd))*mix(1., .55, under);
         vec4 nn = mix(nG*W.x + nD*W.y + nT*W.z + nM*W.w, mix(nS, vec4(.5, .5, .30, 1.), damp*.85), wS);

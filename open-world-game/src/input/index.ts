@@ -72,7 +72,7 @@ export class Input implements InputModule {
     this.pedals = document.createElement('div'); this.pedals.className = 't-pedals';
     for (const k of ['horn', 'brake', 'gas'] as const) {
       const b = btn(`t-btn t-${k}`, PEDAL[k]); this.pedals.append(b); let id = -1;
-      b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.seeTouch(e); id = e.pointerId; this.pedal[k] = true; b.setPointerCapture?.(id); });
+      b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.seeTouch(e); id = e.pointerId; this.pedal[k] = true; try { b.setPointerCapture(id); } catch { /* the finger is already gone; its release still comes */ } });
       for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) b.addEventListener(n, e => { if (e.pointerId === id) { this.pedal[k] = false; id = -1; } });
     }
     touchRoot.append(this.base, this.useBtn, this.cutBtn, this.jumpBtn, this.pedals);
@@ -149,7 +149,7 @@ export class Input implements InputModule {
     this.paint();
   }
   /** Swaps walking controls for pedals. */
-  setDriving(on: boolean): void { if (on === this.driving) return; this.driving = on; this.pedal.gas = this.pedal.brake = this.pedal.horn = false; this.touchRoot.classList.toggle('drive', on); }
+  setDriving(on: boolean): void { if (on === this.driving) return; this.driving = on; this.pedal.gas = this.pedal.brake = this.pedal.horn = false; this.touchRoot.classList.toggle('pedals-on', on); }
   setSensitivity(v: number): void { this.sens = v; }
   setAutoCut(on: boolean): void {
     if (on === this.autoCut) return;

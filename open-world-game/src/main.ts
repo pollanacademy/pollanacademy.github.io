@@ -9,6 +9,8 @@ import { Fx } from './fx/index.ts';
 import { GameAudio } from './audio/index.ts';
 import { Input } from './input/index.ts';
 import { Ui } from './ui/index.ts';
+import { DEFAULT_LOOK, Human } from './people/human.ts';
+import { Life } from './life/index.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 const canvas = $('view') as HTMLCanvasElement;
@@ -19,7 +21,7 @@ try {
   ui.show('loading');
   const c = game.ctx;
   await game.start(
-    { world: new World(c), env: new Environment(c), grass: new Grass(c), tools: new Tools(c), fx: new Fx(c), audio: new GameAudio(), input: new Input(canvas, $('touch')) },
+    { world: new World(c), env: new Environment(c), grass: new Grass(c), tools: new Tools(c), fx: new Fx(c), audio: new GameAudio(), input: new Input(canvas, $('touch')), human: d => new Human(DEFAULT_LOOK, d), life: (ctx, col) => new Life(ctx, col) },
     ui, [...COLLIDERS, ...BUSH_COLLIDERS.map(b => ({ t: 'c' as const, ...b })), ...townColliders()],
   );
   if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __game: game });

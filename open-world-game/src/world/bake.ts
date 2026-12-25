@@ -173,9 +173,9 @@ const SURF: string[] = [
   float n = fb(uv*vec2(5.) + an*0., vec2(5.)); vec3 g = mix(vec3(.55,.66,.42), vec3(.95,.98,.72), id*1.2); c = mix(g, vec3(1.,.82,.50), smoothstep(.72, .85, id))*(.13 + .95*z)*(.70 + .6*n);
   a = z*.65 + n*.35; h = z*.014 + n*.010; r = .88; k = .2 + .8*z;`,
   /* asphalt: worn, with pale stone showing */ `
-  vec2 d; vec4 q = vor(uv*130., vec2(130.), .9, d); float n = fb(uv*vec2(4.), vec2(4.)), m = fb(uv*vec2(13.) + 3., vec2(13.)), f = vn(uv*vec2(420.), vec2(420.));
+  vec2 d; vec4 q = vor(uv*190., vec2(190.), .9, d); float n = fb(uv*vec2(4.), vec2(4.)), m = fb(uv*vec2(13.) + 3., vec2(13.)), f = vn(uv*vec2(420.), vec2(420.));
   float id = hs(q.zw + 3.), st = smoothstep(.46, .22, q.x)*step(.30, id); vec2 ci; float ed = edge(uv*vec2(3.) + .5*vec2(fb3(uv*6., vec2(6.)), fb3(uv*6. + 3., vec2(6.))), vec2(3.), .95, ci); float cr = smoothstep(.009, .0, ed)*smoothstep(.50, .60, m);
-  c = mix(vec3(.060,.060,.064), mix(vec3(.13,.125,.12), vec3(.25,.235,.21), id), st*.75)*(.72 + .55*n)*(.86 + .28*f); c *= 1. - .6*cr;
+  c = mix(vec3(.060,.060,.064), mix(vec3(.085,.083,.082), vec3(.175,.165,.15), id*id), st*.7)*(.72 + .55*n)*(.86 + .28*f); c *= 1. - .6*cr;
   h = st*.0022 + n*.004 - cr*.006; r = .90 - .12*smoothstep(.55, .75, n); k = (.55 + .45*st)*(1. - .5*cr); a = 1.;`,
   /* flags: sawn granite paving in running bond, neutral so it takes a tint */ `
   float row = floor(uv.y*6.), fy = fract(uv.y*6.), x = uv.x*4. + mod(row, 2.)*.5, co = floor(x), fx = fract(x); vec2 id = vec2(mod(co, 4.), row), rd = hs2(id + 5.);

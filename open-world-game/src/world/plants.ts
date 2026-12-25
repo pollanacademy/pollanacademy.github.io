@@ -58,12 +58,12 @@ export class Plants {
       const a = (i / n) * 6.283 + this.r(-0.06, 0.06), q = (b: number, r: number, h: number): V3 => add(add(add(p, x, Math.cos(b) * r), y, Math.sin(b) * r), d, h);
       const nn = norm(add(d, q(a, 1, 0).map((v, j) => v - p[j]) as V3, -cup));
       const l = this.v(q(a - w, rad * 0.72, rad * cup * 0.6), nn, c, k * 0.96, 1, s), r = this.v(q(a + w, rad * 0.72, rad * cup * 0.6), nn, c, k * 0.9, 1, s), t = this.v(q(a, rad * this.r(0.94, 1.06), rad * cup), nn, c, k * 1.04, 1, s);
-      if (this.density < 1) { this.idx.push(mid, l, t, mid, t, r); continue; }
+      if (this.density < 1 || rad < 0.032) { this.idx.push(mid, l, t, mid, t, r); continue; }
       const l2 = this.v(q(a - w * 0.55, rad * 0.97, rad * cup * 0.9), nn, c, k * 1.02, 1, s), r2 = this.v(q(a + w * 0.55, rad * 0.97, rad * cup * 0.9), nn, c, k * 0.97, 1, s); this.idx.push(mid, l, l2, mid, l2, t, mid, t, r2, mid, r2, r);
     }
-    const er = rad * (o.eyeR ?? 0.24), b0 = this.v(add(p, d, er * 0.8), d, e, 1, 1, s); const ring: number[] = [];
-    for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283, off = add(add([0, 0, 0], x, Math.cos(a)), y, Math.sin(a)); ring.push(this.v(add(p, off, er), norm(add(d, off, 0.7)), e, 0.85, 1, s)); }
-    for (let i = 0; i < 5; i++) this.idx.push(b0, ring[i], ring[(i + 1) % 5]);
+    const er = rad * (o.eyeR ?? 0.24), b0 = this.v(add(p, d, er * 0.8), d, e, 1, 1, s); const ring: number[] = [], en = this.density < 1 || rad > 0.055 ? 5 : 3;
+    for (let i = 0; i < en; i++) { const a = (i / en) * 6.283, off = add(add([0, 0, 0], x, Math.cos(a)), y, Math.sin(a)); ring.push(this.v(add(p, off, er), norm(add(d, off, 0.7)), e, 0.85, 1, s)); }
+    for (let i = 0; i < en; i++) this.idx.push(b0, ring[i], ring[(i + 1) % en]);
   }
   /** Full rose or peony: three whorls of cupped petals. */
   rose(p: V3, d: V3, rad: number, color: number, sway = 0.25) {
@@ -80,7 +80,7 @@ export class Plants {
   }
   /** One big paddle leaf (banana, canna) on an arching rib: an unbroken surface with a few tears down to the rib. */
   paddle(p: V3, a: number, up: number, len: number, wid: number, color: number, o: { stalk?: number; sway?: number; arch?: number; tears?: number } = {}) {
-    const c = hex(color), rib = hex(0x9bb35c), dir: V3 = [Math.cos(a), 0, Math.sin(a)], side: V3 = [-Math.sin(a), 0, Math.cos(a)], m = this.density < 0.5 ? 6 : 12, st = len / m, stalk = o.stalk ?? 0.22, k0 = this.r(0.88, 1.1), sw = o.sway ?? 0.14; let e = up, row: number[] = [];
+    const c = hex(color), rib = hex(0x9bb35c), dir: V3 = [Math.cos(a), 0, Math.sin(a)], side: V3 = [-Math.sin(a), 0, Math.cos(a)], m = this.density < 0.5 || len < 0.7 ? 6 : this.density < 1 || len < 1.1 ? 8 : 12, st = len / m, stalk = o.stalk ?? 0.22, k0 = this.r(0.88, 1.1), sw = o.sway ?? 0.14; let e = up, row: number[] = [];
     for (let j = 0; j <= m; j++) {
       const t = j / m, d: V3 = [dir[0] * Math.cos(e), Math.sin(e), dir[2] * Math.cos(e)], u: V3 = [-dir[0] * Math.sin(e), Math.cos(e), -dir[2] * Math.sin(e)], q = (t - stalk) / (1 - stalk), w = q < 0 ? 0.013 : wid * 0.5 * Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, 0.05 + q * 0.95))), 0.55) + 0.006, s = sw * t * t + 0.01, now: number[] = [];
       for (const g of [-1, -0.4, 0, 0.4, 1]) { const x = w * g, ed = Math.abs(g), nk = o.tears && ed === 1 && q > 0 && (j * 7 + Math.round(a * 9)) % 5 < o.tears ? 0.55 : 1, lift = w * (0.42 * ed - 0.55 * ed * ed) * (q < 0 ? 0 : 1) - (nk < 1 ? w * 0.12 : 0), back = -w * 0.25 * ed * ed * (q < 0 ? 0 : 1);
@@ -106,10 +106,10 @@ export class Plants {
       this.spindle(t, norm(add(d, UP, 0.4)), this.r(0.06, 0.1) * s, 0.013 * s, [0x7a63b8, 0x8b72c8, 0x6a56a6, 0x9a86d2][Math.floor(this.rnd() * 4)], 0.17);
     }
   }
-  bushy(x: number, z: number, rx: number, h: number, leaves: number, color: number[], len = 0.06, y = this.ground(x, z), o: { rz?: number; sway?: number } = {}) {
-    const rz = o.rz ?? rx;
+  bushy(x: number, z: number, rx: number, h: number, leaves: number, color: number[], len = 0.06, y = this.ground(x, z), o: { rz?: number; sway?: number; low?: number } = {}) {
+    const low = o.low ?? 0.15, rz = o.rz ?? rx;
     for (let i = this.count(leaves); i--;) {
-      const a = this.rnd() * 6.283, u = this.rnd() * 1.15 - 0.15, q = Math.sqrt(Math.max(0, 1 - u * u)), rr = 0.72 + 0.32 * Math.sqrt(this.rnd()), o3: V3 = [Math.cos(a) * q, u, Math.sin(a) * q];
+      const a = this.rnd() * 6.283, u = this.rnd() * (1 + low) - low, q = Math.sqrt(Math.max(0, 1 - u * u)), rr = 0.72 + 0.32 * Math.sqrt(this.rnd()), o3: V3 = [Math.cos(a) * q, u, Math.sin(a) * q];
       const p: V3 = [x + o3[0] * rx * rr, y + h * 0.42 + u * h * 0.58 * rr, z + o3[2] * rz * rr], out = norm([o3[0], o3[1] + 0.35, o3[2]]);
       const d = norm([o3[0] + this.r(-0.8, 0.8), this.r(-0.35, 0.6), o3[2] + this.r(-0.8, 0.8)]);
       this.leaf(p, d, out, len * this.r(0.8, 1.35), len * 0.55, color[Math.floor(this.rnd() * color.length)], { ao: 0.45 + 0.55 * Math.min(1, (u + 0.3) * 1.1) * (rr > 0.86 ? 1 : 0.7), sway: (o.sway ?? 0.1) * (u + 0.4), soft: out });

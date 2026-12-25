@@ -1,13 +1,14 @@
 import type { ToolId } from '../core/config.ts';
 import { pondDist, POND } from '../core/layout.ts';
 import { shoreZ } from '../core/town.ts';
-import type { AudioModule, Sfx, Surface, ToolState, VehicleSound } from '../core/types.ts';
+import type { AudioModule, Sfx, Surface, ToolState, TrafficSound, VehicleSound } from '../core/types.ts';
 import { Birds } from './birds.ts';
 import { ENGINES, engineLoop, feltNote, pinkLoop, pluckNote, room, shredLoop, step, waterLoop, wavesLoop, type Pcm } from './dsp.ts';
 import { Kit } from './kit.ts';
 import { gritLoop, motorLoop, MOTORS, pop, squealLoop, type MotorId } from './motor.ts';
 import { Music } from './music.ts';
 import { playSfx } from './sfx.ts';
+import { Traffic } from './traffic.ts';
 import { Ride } from './vehicle.ts';
 
 const TOOLS: ToolId[] = ['trimmer', 'mower', 'pro'];
@@ -22,7 +23,7 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x));
 interface Engine { id: ToolId; soft: GainNode; hard: GainNode; src: AudioBufferSourceNode[]; out: GainNode; lp: BiquadFilterNode }
 
 export class GameAudio implements AudioModule {
-  private ac?: AudioContext; private kit?: Kit; private pcm = new Map<string, Pcm>(); private jobs: { k: string; /** true when there is nothing left to do */ run: () => boolean }[] = []; private ride = new Ride();
+  private ac?: AudioContext; private kit?: Kit; private pcm = new Map<string, Pcm>(); private jobs: { k: string; /** true when there is nothing left to do */ run: () => boolean }[] = []; private ride = new Ride(); private others = new Traffic();
   private vol = 0.8; private mus = 0.5; private paused = false; private broken = false; private pauseTimer = 0;
   private tool: ToolId = 'trimmer'; private eng?: Engine;
   private shred?: { g: GainNode; lp: BiquadFilterNode; src: AudioBufferSourceNode };
@@ -64,7 +65,7 @@ export class GameAudio implements AudioModule {
   attach(ac: BaseAudioContext) {
     this.kit = new Kit(ac);
     for (const k of [...this.pcm.keys()]) this.ready(k);
-    this.birds = new Birds(this.kit); this.applyVolume(0); this.ride.attach(this.kit);
+    this.birds = new Birds(this.kit); this.applyVolume(0); this.ride.attach(this.kit); this.others.attach(this.kit);
   }
   private ready(key: string) {
     const k = this.kit, p = this.pcm.get(key); if (!k || !p) return;
@@ -97,6 +98,8 @@ export class GameAudio implements AudioModule {
     this.ride.set(kind);
   }
   vehicle(s: VehicleSound) { this.ride.input(s); }
+  traffic(list: readonly TrafficSound[]) { this.others.input(list); }
+  honk(id: MotorId, dx: number, dz: number) { if (!this.paused) this.others.honk(id, dx, dz, !!this.ride.kind); }
 
   setVolume(master: number, music: number) { this.vol = clamp(master); this.mus = clamp(music); this.applyVolume(0.05); }
   private applyVolume(tc: number) {
@@ -112,7 +115,7 @@ export class GameAudio implements AudioModule {
     else { if (ac) void ac.resume().catch(() => {}); g.linearRampToValueAtTime(this.vol ** 1.6 * 1.25, now + 0.22); }
   }
   play(s: Sfx, strength = 1) { const k = this.kit; if (!k || this.paused && this.ac?.state !== 'running') return; try {
-    const now = k.ac.currentTime, kind = this.ride.kind; let wait = 0; if (s === 'engineStart') wait = this.ride.crank(now); else if (s === 'engineStop') this.ride.cut(now);
+    const now = k.ac.currentTime; let kind = this.ride.kind, wait = 0; if (s === 'engineStart') wait = this.ride.crank(now); else if (s === 'engineStop') kind = this.ride.cut(now) ?? kind;
     playSfx(k, s, Math.min(1.5, Math.max(0.1, strength)), kind, wait); } catch { /* a missed sound must never stop the game */ } }
   footstep(surface: Surface) {
     const k = this.kit; if (!k) return; this.foot ^= 1;
@@ -145,7 +148,7 @@ export class GameAudio implements AudioModule {
       for (const q of e.src) to(q.playbackRate, Math.max(0.05, this.rate * hunt), 0.03);
       to(e.out.gain, this.level * F.gain); to(e.hard.gain, 0.12 * rn + 0.62 * this.load); to(e.soft.gain, 1 - 0.45 * this.load); to(e.lp.frequency, F.lp * (0.42 + 0.58 * rn + 0.75 * this.load));
     }
-    this.ride.update(dt, now);
+    this.ride.update(dt, now); this.others.update(dt, now, !!this.ride.kind);
     if (this.shred) {
       const L = this.load; this.bump += (L - this.bump) * Math.min(1, dt * 2.5);
       const lively = clamp(0.8 + 1.4 * (L - this.bump)); // entering a thick patch bites a little harder

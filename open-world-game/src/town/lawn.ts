@@ -18,10 +18,10 @@ function site(x: number, z: number, o: number[]) {
     if (ax < 5.18) return;
     let wall = 9; for (const b of green) { const dx = Math.abs(x - b.x), hw = b.w / 2; if (dx < hw + 0.12 && z > b.z - 0.12) return; if (dx < 2.15 && z > b.z - 2.25) return; if (dx < 1.02 && z < b.z) return; wall = Math.min(wall, Math.hypot(Math.max(0, dx - hw), Math.max(0, b.z - z)), dx > 1 ? Math.hypot(dx - 1.02, 0) + 0.15 : 9); }
     const a = vnoise(x * 0.9 + 5, z * 0.9), rough = ss(0.5, 0.72, fbm(x * 0.17 + 31, z * 0.21, 2)), back = ss(-59.2, -57.4, z), edge = Math.min(ax - 5.18, z + 66.42 + 0.02);
-    let h = 0.085 + 0.055 * a + 0.13 * rough + 0.30 * back * (0.6 + 0.6 * a) + 0.10 * ss(0.35, 0.05, wall) + 0.05 * ss(0.22, 0.04, edge), dens = 1;
+    let h = 0.10 + 0.075 * a + 0.17 * rough + 0.30 * back * (0.6 + 0.6 * a) + 0.10 * ss(0.35, 0.05, wall) + 0.09 * ss(0.3, 0.04, edge), dens = 1;
     for (const t of TOWN_TREES) if (t.z > -70) { const d = Math.hypot(x - t.x, z - t.z); if (d < t.trunk * 0.9) return; h += 0.16 * ss(t.trunk + 0.5, t.trunk + 0.1, d); dens *= 1 - 0.45 * ss(3.4, 0.8, d) * (d > t.trunk + 0.5 ? 1 : 0); }
     for (const i of ITEMS) if (i.zone === 'green' && i.kind === 'bench') { const d = Math.hypot(x - i.x, z - i.z + 0.55); dens *= 0.12 + 0.88 * ss(0.35, 1.15, d + 0.3 * (a - 0.5)); h *= 0.5 + 0.5 * ss(0.3, 1.2, d); }
-    o[0] = h; o[1] = Math.max(0, heightAt(x, z)); o[2] = dens; o[3] = 0.16 + 0.7 * rough + 0.75 * back; return;
+    o[0] = h; o[1] = Math.max(0, heightAt(x, z)); o[2] = dens; o[3] = 0.34 + 0.75 * rough + 0.75 * back; return;
   }
   // verge between Palm Road and the kerb of the town block
   if (z > -75.86 && z < -75.24 && ax > 3.3 && ax < 61.8) { const a = vnoise(x * 0.8, 3), g = ss(0.3, 0.5, vnoise(x * 0.35 + 9, 1)); o[0] = (0.12 + 0.15 * a) * (0.55 + 0.45 * g) * ss(3.3, 3.7, ax); o[1] = 0.012; o[2] = 0.5 + 0.5 * g; o[3] = 0.9 * g; return; }

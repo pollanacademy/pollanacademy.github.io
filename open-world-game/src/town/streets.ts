@@ -51,7 +51,7 @@ export function roads(k: Kit) {
 export function paving(k: Kit) {
   const B = BLOCK, P = PLAZA, F = FOUNTAIN, tone = { walk: 0xf2e7d6, plaza: 0xfff2de, street: 0xe2cdb4, yard: 0xe9d9c2 };
   k.mat(L.flags, tone.walk, { weather: 3, vary: 0 }); flat(k, [B.x0, P.z1, B.x1, B.z1], KERB); flat(k, [B.x0, B.z0, B.x1, -118], KERB, 1.6); flat(k, [B.x0, -118, -59.2, P.z1], KERB); flat(k, [59.2, -118, B.x1, P.z1], KERB);
-  k.mat(L.setts, tone.street, { weather: 4, vary: 0 }); flat(k, [-59.2, -95.4, P.x0, -88.6], KERB, 1.7); flat(k, [P.x1, -95.4, 59.2, -88.6], KERB, 1.7); flat(k, [-4.2, -118, 4.2, P.z0], KERB, 1.7); flat(k, [-24.4, -118, -19.6, -95.4], KERB, 1.7); flat(k, [19.6, -118, 24.4, -95.4], KERB, 1.7);
+  k.mat(L.setts, tone.street, { weather: 4, vary: 0 }); flat(k, [-59.2, -95.4, P.x0, -88.6], KERB, 1.7); flat(k, [P.x1, -95.4, 59.2, -88.6], KERB, 1.7); flat(k, [-4.2, -118, 4.2, P.z0], KERB, 1.7); flat(k, [-24.4, -118, -19.5, -95.4], KERB, 1.7); flat(k, [19.5, -118, 24.4, -95.4], KERB, 1.7);
   k.mat(L.flags, tone.yard, { weather: 5, vary: 0 }); flat(k, [-59.2, -88.6, P.x0, P.z1], KERB); flat(k, [P.x1, -88.6, 59.2, P.z1], KERB); flat(k, [-59.2, -118, -24.4, -95.4], KERB, 1.7); flat(k, [24.4, -118, 59.2, -95.4], KERB, 1.7); flat(k, [-19.6, -118, -4.2, P.z0], KERB); flat(k, [4.2, -118, 19.6, P.z0], KERB);
   // plaza: a square of paving with a round hole for the fountain court
   const R = 8.4, n = 56; k.mat(L.flags, tone.plaza, { weather: 3, vary: 0 });
@@ -127,7 +127,7 @@ export function walls(k: Kit, pl: Plants, zone: string) {
 /** Bougainvillea spilling over a wall top or balcony, world space. */
 export function bougain(pl: Plants, x: number, y: number, z: number, w: number, h: number, nz: number, c: number, seed: number) {
   const r = rng(seed), wob = (v: number) => Math.sin(v * 5.2 + seed) * 0.22 * w * Math.min(1, h / 2); pl.climber(w * h * 230, 0, () => { const u = r() * 2 - 1, v = Math.pow(r(), 0.8); return { p: [x + wob(v) + u * w * 0.62 * (0.3 + 0.7 * Math.abs(Math.sin(v * 3.6 + seed * 1.7))), y + v * h, z + nz * (0.05 + 0.2 * r())], n: [u * 0.3, 0.2, nz] }; }, [GREEN.mid, GREEN.deep, 0x5f9040], [0], 0.085);
-  for (let i = pl.count(w * h * (pl.density < 1 ? 95 : 150)); i--;) { const u = r() * 2 - 1, v = Math.pow(r(), 0.55); pl.flower([x + wob(v) + u * w * 0.6 * (0.3 + 0.7 * Math.abs(Math.sin(v * 3.6 + seed * 1.7))), y + v * h, z + nz * (0.16 + 0.26 * r())], [u * 0.4 + r() * 0.6 - 0.3, r() * 1.1 - 0.2, nz], pl.density < 1 ? 0.065 : 0.036 + r() * 0.018, 3, r() < 0.8 ? c : 0xf07ab0, 0xf6f0d8, { cup: 0.75, sway: 0.1, wide: 1.15, eyeR: 0.13 }); }
+  for (let i = pl.count(w * h * (pl.density < 1 ? 95 : 120)); i--;) { const u = r() * 2 - 1, v = Math.pow(r(), 0.55); pl.flower([x + wob(v) + u * w * 0.6 * (0.3 + 0.7 * Math.abs(Math.sin(v * 3.6 + seed * 1.7))), y + v * h, z + nz * (0.16 + 0.26 * r())], [u * 0.4 + r() * 0.6 - 0.3, r() * 1.1 - 0.2, nz], pl.density < 1 ? 0.065 : 0.036 + r() * 0.018, 3, r() < 0.8 ? c : 0xf07ab0, 0xf6f0d8, { cup: 0.75, sway: 0.1, wide: 1.15, eyeR: 0.13 }); }
 }
 export function seafront(k: Kit, f: Kit) {
   const P = PROM, r = rng(12); k.mat(L.flags, 0xf6e8d2, { weather: 3, vary: 0 }); flat(k, [P.x0, -141.6, P.x1, P.z1], KERB, 1.9); k.mat(L.deco, 0x35708a, { weather: 3, vary: 0 }); flat(k, [P.x0, -142.6, P.x1, -141.6], KERB, 2.5); k.mat(L.flags, 0xe2cdb4, { weather: 3, vary: 0 }); flat(k, [P.x0, P.z0, P.x1, -142.6], KERB); kerb(k, P.x0, P.z1, P.x1, P.z1);
