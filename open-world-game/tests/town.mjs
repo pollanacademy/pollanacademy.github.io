@@ -16,7 +16,7 @@ const at = () => p.evaluate(() => ({ x: +__game.player.pos.x.toFixed(1), y: +__g
 const shot = async n => { await p.evaluate(() => new Promise(r => { const e = __game.parts.env; e.render = d => { e.__draw(d); e.render = () => {}; r(); }; })); await p.screenshot({ path: `${out}/town-${n}.png`, timeout: 60000 }); };
 await p.goto(base + '?debug&lang=vi'); await ready(); await noDraw();
 check('the garden is nowhere to be seen', !(await p.locator('#ui').innerText()).match(/vườn|cắt cỏ/i), await p.locator('#ui .title').innerText().then(t => t.replace(/\s+/g, ' ')));
-await p.getByRole('button', { name: 'Vào thị trấn' }).click(); await p.waitForTimeout(300);
+await p.locator('#ui .title button').first().click(); await p.waitForTimeout(300);
 await p.evaluate(() => __game.player.place(0, -62, 0)); await p.keyboard.down('w'); await p.evaluate(() => { __game.player.yaw = Math.PI; }); await p.waitForTimeout(2500); await p.keyboard.up('w'); let s = await at();
 check('the gate is shut', s.z < -57 && s.place !== 'lane', JSON.stringify(s));
 // follow the streets with the W key, steering toward each point

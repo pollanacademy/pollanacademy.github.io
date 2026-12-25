@@ -15,15 +15,15 @@ export function tileUV(t: number): [number, number, number] {
   return [(t % TILES) / TILES + p, 1 - (Math.floor(t / TILES) + 1) / TILES + p, 1 / TILES - 2 * p];
 }
 
-type G = CanvasRenderingContext2D;
-type RGB = [number, number, number];
+export type G = CanvasRenderingContext2D;
+export type RGB = [number, number, number];
 const css = (c: RGB, k = 1, a = 1) => `rgba(${c.map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(',')},${a})`;
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 /** Half-width of a leaf along its length t (0 stalk .. 1 tip), as a fraction of its width. */
 type Profile = (t: number) => number;
 const oval: Profile = t => Math.pow(Math.sin(Math.PI * Math.pow(t, 0.85)), 0.75);
-const PROFILES: Record<string, Profile> = {
+export const PROFILES: Record<string, Profile> = {
   oak: t => Math.sin(Math.PI * Math.min(1, Math.pow(t, 1.35))) ** 0.55 * (0.80 + 0.24 * Math.cos(t * Math.PI * 2 * 4 + 0.6)),
   oval,
   serrate: t => oval(t) * (0.95 + 0.07 * ((t * 11) % 1)),
@@ -32,7 +32,7 @@ const PROFILES: Record<string, Profile> = {
   lance: t => Math.sin(Math.PI * Math.pow(t, 0.75)) ** 0.9,
 };
 
-class Painter {
+export class Painter {
   readonly c: G; readonly n: G;
   readonly s: number; readonly r: () => number;
   constructor(c: G, n: G, s: number, r: () => number) { this.c = c; this.n = n; this.s = s; this.r = r; }
@@ -253,11 +253,11 @@ function paint(c: G, n: G, s: number) {
 
 export interface Atlas { map: THREE.Texture; normal: THREE.Texture; size: number }
 
-export function makeAtlas(size: number, aniso: number): Atlas {
+export function makeAtlas(size: number, aniso: number, draw: (c: G, n: G, s: number) => void = paint): Atlas {
   const make = () => { const c = document.createElement('canvas'); c.width = c.height = size; return c.getContext('2d', { willReadFrequently: true })!; };
   const c = make(), n = make(), s = size / TILES;
   n.fillStyle = 'rgb(128,128,255)'; n.fillRect(0, 0, size, size);
-  paint(c, n, s);
+  draw(c, n, s);
   const img = c.getImageData(0, 0, size, size), d = img.data;
   // Fill transparent pixels with each tile's mean colour: no dark fringes in the mips.
   for (let t = 0; t < TILES * TILES; t++) {

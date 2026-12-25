@@ -5,15 +5,15 @@ import { L } from '../world/bake.ts';
 import type { Kit, V3 } from '../world/kit.ts';
 import { TUBES } from './tube.ts';
 
-const sagged = (k: Kit, a: V3, b: V3, sag: number, r: number) => { const n = k.detail > 0.6 ? 10 : 5; k.tube(Array.from({ length: n + 1 }, (_, i): V3 => { const t = i / n; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; }), r, k.detail > 0.6 ? 5 : 3); };
+const sagged = (k: Kit, a: V3, b: V3, sag: number, r: number) => { const n = k.detail > 0.9 ? 10 : k.detail > 0.6 ? 7 : 5; k.tube(Array.from({ length: n + 1 }, (_, i): V3 => { const t = i / n; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; }), r, k.detail > 0.6 ? 5 : 3); };
 export function powerLines(f: Kit) {
   const r = rng(606), P = ITEMS.filter(i => i.kind === 'lamp' && i.zone === 'east' && i.z === -94.3).map(i => [i.x, i.z]).sort((a, b) => a[0] - b[0]), many = f.detail > 0.6;
   for (let i = 0; i + 1 < P.length; i++) {
     const [x0, z0] = P[i], [x1, z1] = P[i + 1], s = (x1 - x0) * 0.03; f.mat(L.plain, 0x1f1f1e, { weather: 0, vary: 0.03 });
     for (const x of many ? [-0.65, -0.25, 0.25, 0.65] : [-0.65, 0.65]) sagged(f, [x0, KERB + 7.94, z0 + 0.12 + x * 0.1], [x1, KERB + 7.94, z1 + 0.12 + x * 0.1], s + x * 0.05, 0.012);
-    for (let j = 0; j < (many ? 7 : 2); j++) sagged(f, [x0, KERB + 6.15 - j * 0.07, z0 + 0.16], [x1, KERB + 6.12 - j * 0.06, z1 + 0.16], s * (0.8 + r() * 0.9), 0.012 + r() * 0.014);
+    for (let j = 0; j < (f.detail > 0.9 ? 7 : many ? 4 : 2); j++) sagged(f, [x0, KERB + 6.15 - j * 0.07, z0 + 0.16], [x1, KERB + 6.12 - j * 0.06, z1 + 0.16], s * (0.8 + r() * 0.9), 0.012 + r() * 0.014);
   }
-  for (const b of BUILDINGS) for (const u of TUBES[b.id] ?? []) { if (b.zone !== 'east') continue; const x = b.x + u.x0 + 0.2, p = P.reduce((a, q) => Math.abs(q[0] - x) < Math.abs(a[0] - x) ? q : a); for (let j = 0; j < (many ? 3 : 1); j++) sagged(f, [p[0], KERB + 6 - j * 0.08, p[1]], [x + j * 0.05, KERB + 4.55 + j * 0.05, b.z + 0.14], 0.12 + 0.08 * j, 0.01); }
+  for (const b of BUILDINGS) for (const u of TUBES[b.id] ?? []) { if (b.zone !== 'east') continue; const x = b.x + u.x0 + 0.2, p = P.reduce((a, q) => Math.abs(q[0] - x) < Math.abs(a[0] - x) ? q : a); for (let j = 0; j < (f.detail > 0.9 ? 3 : many ? 2 : 1); j++) sagged(f, [p[0], KERB + 6 - j * 0.08, p[1]], [x + j * 0.05, KERB + 4.55 + j * 0.05, b.z + 0.14], 0.12 + 0.08 * j, 0.01); }
 }
 /** The red flag with its yellow star on a slanting pole, as houses hang it out. */
 export function flags(f: Kit) {

@@ -147,7 +147,7 @@ const west: [string, Style, Trade, number, number, number, number, [string, stri
 ];
 west.forEach(([id, st, tr, fl, wa, trm, wo, sg], i) => add(id, -27.4 - i * 5.8, -95.6, 's', 5.8, 9, fl, st, tr, wa, trm, wo, 'west', sg[0] ? sg : undefined));
 const west2: [string, Style, Trade, number, number, number, number, [string, string]][] = [
-  ['flowers', 'hoian', 'flowers', 2, GOLD, CREAM, GREEN, ['Hoa Sớm', 'Flowers']],
+  ['flowers', 'hoian', 'flowers', 2, GOLD, CREAM, GREEN, ['Bông Sớm', 'Flowers']],
   ['homeW2', 'arcade', 'home', 3, SKY, WHITE, NAVY, ['', '']],
   ['sweets', 'hoian', 'bakery', 2, OCHRE, CREAM, OXBLOOD, ['Chè Bà Sáu', 'Sweet soup']],
   ['craft', 'hoian', 'lanterns', 2, 0xe6b660, CREAM, TEAK, ['Tranh Giấy', 'Paper art']],

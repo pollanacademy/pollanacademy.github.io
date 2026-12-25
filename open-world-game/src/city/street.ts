@@ -62,9 +62,9 @@ export class Lamps {
 // ---- signs and the bus stop
 const BLUE: Look = { bg: '#1a4fa0', ink: '#ffffff', sub: '#ffffff', line: '#ffffff' };
 const pole = (k: Kit, h: number, r = .038) => { k.mat(L.stone, 0x9f9a8e, { weather: 4 }).cyl([0, 0, 0], [0, .05, 0], .16, .15, 12); k.mat(L.metal, STEEL, { metal: .6, rough: .8, weather: 2, vary: .02 }).cyl([0, .04, 0], [0, h, 0], r, r, 10); };
-/** Name plates of two streets at their corner: `a` read along x, `b` along z. */
-export function namePlates(k: Kit, sg: Signs, a: string, b: string) {
-  pole(k, 3.1); [a, b].forEach((t, i) => { const y = 2.92 - i * .4, r = i ? Math.PI / 2 : 0; k.push(0, 0, 0, r); k.mat(L.metal, 0x1a4fa0, { metal: .2, rough: .7, weather: 1, vary: 0 }).box(1.36, .36, .03, .74, y, 0, { b: .008 }); k.mat(L.metal, STEEL, { metal: .6 }); for (const e of [-.1, .1]) k.box(.1, .03, .1, 0, y + e, 0, flat); for (const s of [1, -1]) { k.push(.74, y, s * .017, s > 0 ? 0 : Math.PI); sg.face(k, 1.32, .32, 0, 0, 0, t.toUpperCase(), '', BLUE); k.pop(); } k.pop(); });
+/** Name plate of a street, read along x from both sides; it sticks out from its pole at 0. */
+export function namePlates(k: Kit, sg: Signs, name: string) {
+  k.mat(L.metal, 0x1a4fa0, { metal: .2, rough: .7, weather: 1, vary: 0 }).box(1.36, .36, .03, .74, 0, 0, { b: .008 }); k.mat(L.metal, STEEL, { metal: .6 }); for (const e of [-.1, .1]) k.box(.1, .03, .1, 0, e, 0, flat); for (const s of [1, -1]) { k.push(.74, 0, s * .017, s > 0 ? 0 : Math.PI); sg.face(k, 1.32, .32, 0, 0, 0, name.toUpperCase(), '', BLUE); k.pop(); }
 }
 export type RoadSign = 'speed' | 'no entry' | 'parking' | 'one way' | 'crossing';
 /** Round and square road signs on a post, looking along +z. */
@@ -85,7 +85,9 @@ export function busStop(k: Kit, gl: Kit, sg: Signs, name: string, lines: string,
   for (const s of [-1, 1]) { const x0 = s < 0 ? -W / 2 + .36 : .06, x1 = s < 0 ? -.06 : W / 2 - .36; k.mat(L.metal, 0x3d4a4f, st).box(x1 - x0, .05, .05, (x0 + x1) / 2, .42, -.62, flat).box(x1 - x0, .05, .05, (x0 + x1) / 2, 2.2, -.62, flat); for (const e of [1, -1]) { const a = gl.v(x0, .45, -.62, 0, 0, e, 0, 0), b = gl.v(x1, .45, -.62, 0, 0, e, 1, 0), c = gl.v(x1, 2.18, -.62, 0, 0, e, 1, 1), d = gl.v(x0, 2.18, -.62, 0, 0, e, 0, 1); if (e > 0) gl.quad(a, b, c, d); else gl.quad(a, d, c, b); } }
   // bench of steel slats
   k.mat(L.metal, 0xc4c7c4, { metal: .7, rough: .8, weather: 1, vary: .01 }); for (let i = 0; i < (fine ? 6 : 1); i++) k.box(3.2, .03, fine ? .05 : .4, -.4, .46, fine ? -.4 + i * .072 : -.22, { b: .008 }); k.mat(L.metal, 0x3d4a4f, st); for (const x of [-1.8, -.4, 1]) { k.box(.05, .44, .05, x, .22, -.22, flat).box(.05, .04, .44, x, .43, -.22, flat); }
-  k.mat(L.metal, 0x3d4a4f, st).box(1, 1.5, .08, 1.75, 1.5, -.52, { b: .015 }); sg.face(k, .92, 1.42, 1.75, 1.5, -.475, `Sơ đồ tuyến\n${lines.split(' · ').map(l => 'Tuyến ' + l).join('\n')}`, '', { bg: '#f7f5ec', ink: '#1c3f6b', chalk: true });
+  k.mat(L.metal, 0x3d4a4f, st).box(1, 1.5, .08, 1.75, 1.35, -.52, { b: .015 }); sg.face(k, .92, 1.42, 1.75, 1.35, -.475, `Sơ đồ tuyến\n${lines.split(' · ').map(l => 'Tuyến ' + l).join('\n')}`, '', { bg: '#f7f5ec', ink: '#1c3f6b', chalk: true });
+  // screen with the minutes to the next bus, a socket for phones below it
+  k.mat(L.metal, 0x16191b, { metal: .3, rough: .6, weather: 0, vary: 0 }).box(1.5, .4, .1, -1.2, 2.3, -.2, { b: .015 }); if (fine) for (const e of [-1.7, -.7]) k.box(.03, .3, .03, e, 2.6, -.2, flat); sg.face(k, 1.42, .34, -1.2, 2.3, -.147, lines.split(' · ').slice(0, 2).map((l, i) => `${l}  ${3 + i * 5} phút`).join('   '), '', { bg: '#0b0d0e', ink: '#ffb52e' }); if (fine) k.mat(L.plain, 0xf0f2f1, { weather: 0 }).box(.16, .1, .03, .06, .9, -.56, { b: .008 });
   // plate at the kerb
   k.push(W / 2 + .75, 0, 1.1); pole(k, 2.9); k.mat(L.metal, 0x1a4fa0, { metal: .2, weather: 1, vary: 0 }).box(.52, .82, .035, 0, 2.45, .03, { b: .012 }); sg.face(k, .5, .8, 0, 2.45, .05, 'XE BUÝT', lines, BLUE); k.pop();
 }

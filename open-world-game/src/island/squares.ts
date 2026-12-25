@@ -77,8 +77,10 @@ export class Squares {
   /** Is this builder ready for squares? Starts it the first time. */
   private ready(b: Builder): boolean {
     if (!b.start || !this.host) return true; const st = this.state.get(b); if (st) return st === 'ready';
+    // three.js measures a batch once, before the first house stands in it, and would never show it again: each piece is tested by itself instead
+    const go = () => { this.state.set(b, 'ready'); this.host!.root.traverse(o => { if ((o as THREE.BatchedMesh).isBatchedMesh) o.frustumCulled = false; }); };
     const bad = (e: unknown) => { console.error(`island: start of ${b.id}`, e); this.state.set(b, 'broken'); }; this.state.set(b, 'wait');
-    try { const p = b.start(this.host); if (!p) this.state.set(b, 'ready'); else p.then(() => { if (this.state.get(b) === 'wait') this.state.set(b, 'ready'); else b.stop?.(); }, bad); } catch (e) { bad(e); }
+    try { const p = b.start(this.host); if (!p) go(); else p.then(() => { if (this.state.get(b) === 'wait') go(); else b.stop?.(); }, bad); } catch (e) { bad(e); }
     return this.state.get(b) === 'ready';
   }
   /** Squares still to build near the camera. */

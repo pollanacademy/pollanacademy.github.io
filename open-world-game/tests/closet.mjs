@@ -21,9 +21,9 @@ check('the wardrobe opens', await until(() => __game.ui.screen === 'closet', 400
 const pick = async (tab, n) => { await p.locator(`.closet-tabs input[value="${tab}"]`).evaluate(e => e.click()); await p.locator('.closet-items input').nth(n).evaluate(e => e.click()); await wait(200); };
 const st = () => on(() => ({ money: __game.state.money, look: { ...__game.state.wardrobe.look }, on: { ...__game.body.look } }));
 await pick('top', 6); let s = await st(); check('something not owned is only tried on', s.on.top === 'aodai' && s.look.top === 'tee' && s.money === 18000, JSON.stringify([s.on.top, s.look.top, s.money])); await shot('2try');
-await tap('.closet .lot-main'); await wait(300); s = await st(); check('buying pays once and puts it on', s.look.top === 'aodai' && s.on.top === 'aodai' && s.money === 2400, JSON.stringify([s.look.top, s.money]));
-await pick('hat', 1); await tap('.closet .lot-main'); await wait(200); s = await st(); check('a hat as well', s.look.hat === 'nonla' && s.money === 1800);
-await pick('bag', 1); await tap('.closet .lot-main'); await wait(200); s = await st(); check('too dear: nothing happens', s.look.bag === 'none' && s.money === 1800); await shot('3dear');
+await tap('.closet .lot-main'); await wait(300); s = await st(); check('buying pays once and puts it on', s.look.top === 'aodai' && s.on.top === 'aodai' && s.money === 15000, JSON.stringify([s.look.top, s.money]));
+await pick('hat', 1); await tap('.closet .lot-main'); await wait(200); s = await st(); check('a hat as well', s.look.hat === 'nonla' && s.money === 14880); await on(() => { __game.state.money = 1000; });
+await pick('bag', 1); await tap('.closet .lot-main'); await wait(200); s = await st(); check('too dear: nothing happens', s.look.bag === 'none' && s.money === 1000); await shot('3dear');
 await pick('body', 1); s = await st(); check('the other build', s.look.build === 'b' && s.on.build === 'b'); await shot('4body');
 const inside = await on(() => { const r = document.querySelector('.closet .sheet').getBoundingClientRect(), m = document.querySelector('.closet .lot-main').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight + 1 && m.bottom <= innerHeight && m.height >= 40; }); check('the panel and its button fit the screen', inside);
 await tap('.closet .x'); check('closes', await until(() => __game.ui.screen === 'play', 4000)); s = await st(); check('keeps what is worn', s.on.top === 'aodai' && s.on.hat === 'nonla');
@@ -38,5 +38,5 @@ check('sits down', await until(() => __game.bench.t === 1, 12000)); await on(() 
 await on(() => { __game.player.yaw = 0.5; }); await wait(300); await shot('9sea');
 if (touch) await p.locator('.t-use').dispatchEvent('pointerdown', { pointerId: 5, pointerType: 'touch', bubbles: true }); else { await p.keyboard.down('d'); await wait(200); await p.keyboard.up('d'); }
 check('stands up again', await until(() => !__game.bench.at, 12000));
-await on(() => __game.save()); await p.reload({ waitUntil: 'commit' }); await ready(); s = await st(); check('clothes and money kept after reload', s.look.top === 'aodai' && s.look.hat === 'nonla' && s.look.build === 'b' && s.on.top === 'aodai' && s.money === 1800, JSON.stringify([s.look.top, s.money]));
+await on(() => __game.save()); await p.reload({ waitUntil: 'commit' }); await ready(); s = await st(); check('clothes and money kept after reload', s.look.top === 'aodai' && s.look.hat === 'nonla' && s.look.build === 'b' && s.on.top === 'aodai' && s.money === 1000, JSON.stringify([s.look.top, s.money]));
 console.log('console problems:', errs.length); for (const e of errs.slice(0, 8)) console.log('  ', e); if (errs.length) process.exitCode = 1; await b.close();

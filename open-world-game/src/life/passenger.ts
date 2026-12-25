@@ -22,6 +22,9 @@ export class Passenger {
   private x = 0; private z = 0; private yaw = 0; private t = 0; private wave = 0; private seat: Seat | null = null; private side = 1; private stay = 0; private old = false;
   constructor(ctx: Ctx) { this.ctx = ctx; }
 
+  /** Where whoever rides or waits is heard from, and whose voice it is. */
+  get mouth(): { x: number; y: number; z: number; build: 'a' | 'b' } | null { const h = this.now; if (!h) return null; const p = h.root.getWorldPosition(this.head); p.y += 1.45; return { x: p.x, y: p.y, z: p.z, build: h.look.build }; }
+  speak(open: number) { if (this.now) this.now.talk = open; } private head = new THREE.Vector3();
   /** On show now, for tests. */
   get at() { return this.now && { x: this.x, z: this.z, t: this.t }; }
   private dress(who: number) {

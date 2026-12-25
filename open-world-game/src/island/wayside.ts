@@ -1,0 +1,162 @@
+/** What stands beside the roads of the open country: crash barriers round the outside of bends, reflector posts, LED lamps, blue direction signs. */
+import * as THREE from 'three';
+import type { Collider } from '../core/collide.ts';
+import { L } from '../world/bake.ts';
+import { Kit, type V3 } from '../world/kit.ts';
+import { DISTRICTS, PLACES, ROADS, SITES, SQUARE, along, districtAt, eachRoad, onBridge, placeNear, siteAt, type Place, type Road } from './plan.ts';
+import { claimed, register, toMouth } from './squares.ts';
+
+export const THINGS = ['rail', 'railFrom', 'railTo', 'post', 'lamp', 'legs', 'legsBig'] as const;
+export type Thing = (typeof THINGS)[number];
+export interface Put { kind: Thing; x: number; y: number; z: number; /** its front looks along (sin, cos) of this */ ry: number }
+export interface Line { arrow: 'ahead' | 'left' | 'right'; vi: string; en: string; /** hundreds of metres, as signs do */ far: string }
+export interface Board { x: number; y: number; z: number; ry: number; w: number; h: number; lines: Line[] }
+
+/** Radius below which a bend gets a barrier. */
+const BEND = 190, RAIL = 4;
+const REACH = [130, 230, 380];
+let made: { puts: Put[]; boards: Board[]; solid: Collider[] } | undefined;
+
+/** Is this spot free of every road, of streets that open here and of ground somebody has taken? */
+function free(r: Road, x: number, z: number, gap: number): boolean {
+  let ok = !districtAt(x, z, 4) && !siteAt(x, z, 4) && !claimed(x, z, 1) && Math.hypot(x, z + 100) > 82 && toMouth(x, z, 12) > 4;
+  if (ok) eachRoad(x, z, (o, i, t, d) => { if (d < o.half[i] + (o.half[i + 1] - o.half[i]) * t + (o === r ? 0.45 : gap)) ok = false; });
+  return ok;
+}
+const bend = (r: Road, s: number): number => { const a = along(r, Math.max(0, s - 12)), b = along(r, Math.min(r.length, s + 12)); return Math.atan2(a.dx * b.dz - a.dz * b.dx, a.dx * b.dx + a.dz * b.dz) / 24; };
+const spots = PLACES.filter(p => p.kind === 'spot');
+
+/** The first place one comes to along `r` from `s` in direction `way`, and how far it is. */
+function ahead(r: Road, s: number, way: 1 | -1, not: Place | undefined): { place: { vi: string; en: string }; far: number } | undefined {
+  let area: { place: Place; far: number } | undefined;
+  for (let q = s + way * 30; q > 0 && q < r.length; q += way * 20) {
+    const p = along(r, q), far = Math.abs(q - s); let near = placeNear(p.x, p.z); if (near?.kind === 'area') { if (near !== not) area ??= { place: near, far }; near = undefined; }
+    near ??= spots.find(o => Math.hypot(o.x - p.x, o.z - p.z) < 70); if (near && near !== not) return { place: near, far };
+  }
+  const end = way > 0 ? 1 : 0, on = r.joins.find(j => j.end === end); return area ?? (on ? { place: ROADS[on.to], far: way > 0 ? r.length - s : s } : undefined);
+}
+const metres = (m: number) => { const h = Math.max(1, Math.round(m / 100)); return h < 10 ? `${h * 100} m` : `${String(h / 10).replace('.', ',')} km`; };
+
+export function wayside() {
+  if (made) return made; const puts: Put[] = [], boards: Board[] = [], solid: Collider[] = []; made = { puts, boards, solid };
+  const facing = (dx: number, dz: number) => Math.atan2(dx, dz), towns = [...DISTRICTS, ...SITES];
+  for (const r of ROADS) {
+    const main = r.kind === 'main', rails: Record<string, Set<number>> = { '-1': new Set(), 1: new Set() };
+    for (const side of [-1, 1] as const) {
+      const on: number[] = []; const n = Math.floor(r.length / RAIL);
+      for (let i = 4; i < n - 4; i++) { const s = (i + 0.5) * RAIL, k = bend(r, s); if (Math.abs(k) < 1 / BEND || Math.sign(k) === side || onBridge(r, s, 5)) continue; on.push(i); }
+      // runs shorter than 24 m are left out, small gaps closed
+      let run: number[] = []; const put = () => {
+        if (run.length >= 6) for (let q = 0; q < run.length; q++) {
+          const i = run[q], s = (i + 0.5) * RAIL, h = along(r, s).half + 1.05, a = along(r, s - RAIL / 2, side * h), b = along(r, s + RAIL / 2, side * h), x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, l = Math.hypot(b.x - a.x, b.z - a.z) || 1, dx = (b.x - a.x) / l, dz = (b.z - a.z) / l;
+          rails[side].add(i); const ry = facing(side * dz, -side * dx), last = q === 0 || q === run.length - 1; puts.push({ kind: !last ? 'rail' : (q === 0) === (side > 0) ? 'railTo' : 'railFrom', x, y: (a.y + b.y) / 2, z, ry });
+          if (!last) solid.push({ t: 'b', x, z, hx: l / 2 + 0.05, hz: 0.1, rot: Math.atan2(-dz, dx), top: 0.8 });
+        }
+        run = [];
+      };
+      for (const i of on) {
+        const s = (i + 0.5) * RAIL, h = along(r, s).half + 1.05, a = along(r, s - RAIL / 2, side * h), b = along(r, s + RAIL / 2, side * h), m = 0.25, ok = [0, m, 2 * m, 3 * m, 1].every(t => free(r, a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, 3));
+        if (run.length && (i - run[run.length - 1] > 1 || !ok)) put(); if (ok) run.push(i);
+      }
+      put();
+    }
+    const step = main ? 40 : 50; for (let s = 20, i = 0; s < r.length - 12; s += step, i++) for (const side of [-1, 1] as const) {
+      if (onBridge(r, s, 4) || rails[side].has(Math.floor(s / RAIL))) continue; const p = along(r, s), q = along(r, s, side * (p.half + 0.85)); if (!free(r, q.x, q.z, 1.5)) continue; puts.push({ kind: 'post', x: q.x, y: q.y, z: q.z, ry: facing(p.dx, p.dz) });
+    }
+    for (let s = 30, i = 0; s < r.length - 20; s += 34, i++) {
+      const side = i & 1 ? 1 : -1, p = along(r, s), q = along(r, s, side * (p.half + 1.35)); if (onBridge(r, s, 4) || !free(r, q.x, q.z, 1.8)) continue;
+      if (Math.hypot(q.x, q.z + 100) > 460 && !towns.some(t => Math.hypot(q.x - t.x, q.z - t.z) < Math.hypot(t.hx, t.hz) + 90)) continue;
+      puts.push({ kind: 'lamp', x: q.x, y: q.y, z: q.z, ry: facing(side * p.dz, -side * p.dx) }); solid.push({ t: 'c', x: q.x, z: q.z, r: 0.13, top: 9 });
+    }
+    // signs: where one leaves a place, and before every road that turns off
+    const sign = (s: number, way: 1 | -1, lines: Line[]) => {
+      const p = along(r, s), w = main ? 3.4 : 2.5, h = 0.35 + lines.length * (main ? 0.72 : 0.56);
+      for (const e of [0, 12, -12, 24, -24]) { const t = s + e * way, o = along(r, t, way * (p.half + 0.75 + w / 2)); if (t < 4 || t > r.length - 4 || onBridge(r, t, 6) || rails[way].has(Math.floor(t / RAIL)) || !free(r, o.x, o.z, 2.5 + w / 2) || puts.some(q => Math.abs(q.x - o.x) + Math.abs(q.z - o.z) < 3.4 && q.kind !== 'post') || boards.some(b => Math.hypot(b.x - o.x, b.z - o.z) < 16)) continue;
+        const ry = facing(-way * p.dx, -way * p.dz), y = o.y; boards.push({ x: o.x, y: y + 2.1 + h / 2, z: o.z, ry, w, h, lines }); puts.push({ kind: main ? 'legsBig' : 'legs', x: o.x, y, z: o.z, ry }); for (const k of [-1, 1]) solid.push({ t: 'c', x: o.x + Math.cos(ry) * k * w * 0.32, z: o.z - Math.sin(ry) * k * w * 0.32, r: 0.08, top: 3 }); return; }
+    };
+    const line = (arrow: Line['arrow'], to: ReturnType<typeof ahead>, more = 0): Line | undefined => to && { arrow, vi: to.place.vi, en: to.place.en, far: metres(to.far + more) };
+    const me = ROADS.indexOf(r), turns = ROADS.flatMap(o => o.joins.filter(j => j.to === me).map(j => ({ o, j })));
+    for (const way of [1, -1] as const) {
+      for (const { o, j } of turns) {
+        const s = j.s - way * (main ? 62 : 44); if (s < 8 || s > r.length - 8) continue; const here = along(r, j.s), out = along(o, j.end ? o.length - 25 : 25), right = ((out.x - here.x) * -here.dz + (out.z - here.z) * here.dx) * way > 0, at = placeNear(here.x, here.z);
+        const on = ahead(r, s, way, at); let off = ahead(o, j.end ? o.length : 0, j.end ? -1 : 1, at); if (!off || off.place.vi === on?.place.vi) off = { place: o, far: 0 };
+        const lines = [line('ahead', on), line(right ? 'right' : 'left', off, Math.abs(j.s - s))].filter(l => !!l); if (lines.length) sign(s, way, lines);
+      }
+      const s = way > 0 ? 34 : r.length - 34, p = along(r, way > 0 ? 0 : r.length), l = line('ahead', ahead(r, s, way, placeNear(p.x, p.z))); if (l && r.length > 160) sign(s, way, [l]);
+    }
+  }
+  return made;
+}
+/** What is solid in a square. */
+register({ id: 'wayside', radius: 40, make: sq => { const c = wayside().solid.filter(o => sq.holds(o.x, o.z)); return c.length ? { colliders: c } : null; } });
+
+const STEEL = 0xbdbbb4;
+/** The models, all standing on y = 0 with their front towards +Z. */
+export function model(kind: Thing, tier: number): THREE.BufferGeometry {
+  const k = new Kit(() => 0, tier ? 1 : 0.5, 5); k.lean = true; const zinc = () => k.mat(L.plain, STEEL, { metal: 0.15, rough: 0.8, weather: 2, vary: 0.03 });
+  if (kind === 'rail' || kind === 'railFrom' || kind === 'railTo') { // the ends run down into the ground and away from the road
+    const W: [number, number][] = [[0.455, 0.0], [0.485, 0.075], [0.55, 0.08], [0.6, 0.005], [0.65, 0.08], [0.715, 0.075], [0.745, 0.0]], end = kind !== 'rail', way = kind === 'railTo' ? 1 : -1, seg = end ? 5 : 1;
+    zinc().sheet(W.length - 1, seg, (u, v): V3 => { const w = W[Math.round(u * (W.length - 1))], r = way > 0 ? v : 1 - v, e = end ? r * r : 0; return [(v - 0.5) * (RAIL + 0.06), w[0] - e * 0.62, w[1] + 0.06 - e * 0.45]; }, { two: true });
+    for (const x of end ? [-1.98 * way] : [-1.98, 0]) { zinc().box(0.07, 0.95, 0.11, x, 0.24, -0.04, { b: 0 }); k.box(0.1, 0.18, 0.09, x, 0.6, 0.03, { b: 0 }); }
+    if (!end) for (const f of [1, -1]) { k.mat(L.plain, f > 0 ? 0xffb52a : 0xd8382a, { glow: 0.16, weather: 0, vary: 0 }).box(0.018, 0.075, 0.085, f * 0.012, 0.8, 0.08, { b: 0 }); }
+  } else if (kind === 'post') {
+    k.mat(L.plain, 0xf2f1ea, { weather: 3, vary: 0.02 }).box(0.115, 1.12, 0.05, 0, 0.44, 0, { b: 0.012 }); k.mat(L.plain, 0x1c1e20, { weather: 0 }).box(0.118, 0.2, 0.053, 0, 0.84, 0, { b: 0 });
+    for (const f of [1, -1]) k.mat(L.plain, f > 0 ? 0xffb52a : 0xf4f6f2, { glow: 0.2, weather: 0, vary: 0 }).box(0.05, 0.14, 0.006, 0, 0.84, f * 0.029, { b: 0 });
+  } else if (kind === 'lamp') {
+    const n = tier ? 10 : 6; k.mat(L.plaster, 0xb9b5aa, { weather: 5 }).box(0.5, 0.5, 0.5, 0, -0.17, 0, { b: 0.02 }); zinc().cyl([0, 0.08, 0], [0, 0.11, 0], 0.2, 0.2, n); k.cyl([0, 0.1, 0], [0, 8.2, 0], 0.095, 0.052, n, false);
+    k.tube([[0, 8.1, 0], [0, 8.55, 0.12], [0, 8.78, 0.55], [0, 8.86, 1.5]], 0.034, n - 2); k.mat(L.plain, 0x3a4044, { rough: 0.5, weather: 1 }).box(0.3, 0.06, 0.72, 0, 8.87, 1.72, { b: 0.02 }); k.box(0.2, 0.05, 0.3, 0, 8.92, 1.62, { b: 0 });
+    k.mat(L.plain, 0xf6fbff, { glow: 0.22, weather: 0, vary: 0 }).box(0.24, 0.012, 0.52, 0, 8.835, 1.76, { b: 0 }); k.mat(L.plain, 0x5a6266, { weather: 1 }).box(0.09, 0.3, 0.02, 0, 0.95, 0.088, { b: 0 });
+  } else {
+    const big = kind === 'legsBig', w = big ? 3.4 : 2.5; for (const s of [-1, 1]) zinc().cyl([s * w * 0.32, -0.2, -0.09], [s * w * 0.32, 2.75, -0.09], big ? 0.06 : 0.05, big ? 0.06 : 0.05, 8);
+  }
+  return k.build();
+}
+
+const BLUE = '#0a4ea2', WHITE = '#f7faff';
+/** All boards share one picture, written once. */
+async function paint(boards: Board[], size: number, aniso: number): Promise<{ map: THREE.CanvasTexture; at: number[][] }> {
+  await Promise.all([document.fonts.load('700 40px "Be Vietnam Pro"', 'Đèn Lồng Phở'), document.fonts.load('500 20px "Be Vietnam Pro"', 'Đèn')]).catch(() => {});
+  const c = document.createElement('canvas'), g = c.getContext('2d')!, slots = new Map<string, number>(), rows: Line[] = [];
+  for (const b of boards) for (const l of b.lines) { const k = JSON.stringify(l); if (!slots.has(k)) { slots.set(k, rows.length); rows.push(l); } }
+  // three columns of lines, each line 5 wide and 1 high
+  const C = 3, n = Math.ceil((rows.length + 1) / C), W = size / C, H = Math.min(W / 4.7, size / n); c.width = size; c.height = Math.ceil(H * n / 4) * 4; g.fillStyle = BLUE; g.fillRect(0, 0, c.width, c.height);
+  rows.forEach((l, i) => {
+    const x = (i % C) * W, y = Math.floor(i / C) * H, q = H * 0.36, X = x + W * 0.09, Y = y + H * 0.5; g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); g.translate(X, Y); g.rotate(l.arrow === 'ahead' ? 0 : l.arrow === 'right' ? Math.PI / 2 : -Math.PI / 2); g.fillStyle = WHITE;
+    g.beginPath(); g.moveTo(0, -q * 0.95); g.lineTo(q * 0.72, -q * 0.1); g.lineTo(q * 0.26, -q * 0.1); g.lineTo(q * 0.26, q * 0.9); g.lineTo(-q * 0.26, q * 0.9); g.lineTo(-q * 0.26, -q * 0.1); g.lineTo(-q * 0.72, -q * 0.1); g.closePath(); g.fill(); g.restore();
+    g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); g.fillStyle = WHITE; g.textBaseline = 'middle'; let s = H * 0.24; g.font = `600 ${s}px "Be Vietnam Pro", sans-serif`; g.textAlign = 'right'; const room = W * 0.79 - g.measureText(l.far).width - W * 0.03; g.fillText(l.far, x + W * 0.965, y + H * 0.36);
+    g.textAlign = 'left'; s = H * 0.42; do { g.font = `700 ${s}px "Be Vietnam Pro", sans-serif`; s *= 0.96; } while (g.measureText(l.vi).width > room); g.fillText(l.vi, x + W * 0.175, y + H * 0.36); if (l.en !== l.vi) { s = H * 0.23; do { g.font = `500 ${s}px "Be Vietnam Pro", sans-serif`; s *= 0.96; } while (g.measureText(l.en).width > W * 0.79); g.fillText(l.en, x + W * 0.175, y + H * 0.76); } g.restore();
+  });
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = aniso;
+  const cell = (i: number) => { const x = (i % C) * W + 1.5, y = Math.floor(i / C) * H + 1.5; return [x / c.width, 1 - (y + H - 3) / c.height, (x + W - 3) / c.width, 1 - y / c.height]; };
+  const at = boards.map(b => b.lines.flatMap(l => cell(slots.get(JSON.stringify(l))!))); at.push(cell(rows.length)); return { map, at };
+}
+
+export class Wayside {
+  readonly group = new THREE.Group(); private batch: THREE.BatchedMesh; private ids: number[] = []; private geo: Record<string, number> = {}; private at = new THREE.Vector3(1e9, 0, 0); private reach: number; private cells = new Map<number, Put[]>(); private own: { dispose(): void }[] = []; private gone = false;
+  constructor(mat: THREE.Material, tier: number) {
+    this.group.name = 'wayside'; this.reach = REACH[tier]; const g = THINGS.map(t => model(t, tier)), sum = (f: (g: THREE.BufferGeometry) => number) => g.reduce((a, q) => a + f(q), 0); const room = [220, 420, 900][tier];
+    const b = this.batch = new THREE.BatchedMesh(room, sum(q => q.attributes.position.count), sum(q => q.index!.count), mat); b.name = 'wayside'; b.sortObjects = false; b.castShadow = tier > 0; b.receiveShadow = true; b.frustumCulled = false; b.matrixAutoUpdate = false;
+    THINGS.forEach((t, i) => { this.geo[t] = b.addGeometry(g[i]); g[i].dispose(); }); for (let i = 0; i < room; i++) { const id = b.addInstance(this.geo.post); b.setVisibleAt(id, false); this.ids.push(id); }
+    for (const p of wayside().puts) { const k = this.key(Math.floor(p.x / SQUARE), Math.floor(p.z / SQUARE)), l = this.cells.get(k); if (l) l.push(p); else this.cells.set(k, [p]); }
+    this.group.add(b); void this.boards(tier);
+  }
+  private key(i: number, j: number) { return (i + 256) * 512 + j + 256; }
+  private async boards(tier: number) {
+    const B = wayside().boards, { map, at } = await paint(B, tier ? 2048 : 1024, tier ? 8 : 4), blank = at[B.length], pos: number[] = [], nor: number[] = [], uv: number[] = [], col: number[] = [], idx: number[] = []; if (this.gone) { map.dispose(); return; }
+    B.forEach((b, n) => {
+      const c = Math.cos(b.ry), s = Math.sin(b.ry), quad = (x0: number, x1: number, y0: number, y1: number, z: number, t: number[], shade: number[], back = false) => { const i = pos.length / 3; for (const [q, r] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const x = q ? x1 : x0, y = r ? y1 : y0; pos.push(b.x + x * c + z * s, b.y + y, b.z - x * s + z * c); nor.push(back ? -s : s, 0, back ? -c : c); uv.push(t[q * 2], t[r * 2 + 1]); col.push(...shade); } if (back) idx.push(i, i + 2, i + 1, i, i + 3, i + 2); else idx.push(i, i + 1, i + 2, i, i + 2, i + 3); };
+      const w = b.w / 2, h = b.h / 2, e = 0.045, mid = [(blank[0] + blank[2]) / 2, (blank[1] + blank[3]) / 2], solid = [mid[0], mid[1], mid[0], mid[1]], one = (b.h - 0.35) / b.lines.length;
+      quad(-w, w, -h, h, 0, solid, [22, 6, 2.2]); quad(-w + e, w - e, -h + e, h - e, 0.006, solid, [1, 1, 1]); quad(-w, w, -h, h, -0.03, solid, [12, 1.7, 0.75], true); // white rim, blue field, grey back
+      b.lines.forEach((_, i) => { const y = h - 0.175 - (i + 1) * one; quad(-w + 0.08, w - 0.08, y, y + one, 0.012, at[n].slice(i * 4, i * 4 + 4), [1, 1, 1]); });
+    });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeBoundingSphere();
+    const m = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.45 }), o = new THREE.Mesh(g, m); o.name = 'direction signs'; o.receiveShadow = tier > 0; o.matrixAutoUpdate = false; this.own.push(g, m, map); this.group.add(o);
+  }
+  update(eye: THREE.Vector3) {
+    if (Math.hypot(eye.x - this.at.x, eye.z - this.at.z) < 16) return; this.at.copy(eye); const n = Math.ceil(this.reach / SQUARE), ci = Math.floor(eye.x / SQUARE), cj = Math.floor(eye.z / SQUARE), near: { p: Put; d: number }[] = [];
+    for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) for (const p of this.cells.get(this.key(i, j)) ?? []) { const d = Math.hypot(p.x - eye.x, p.z - eye.z); if (d < this.reach * (p.kind === 'post' ? 0.6 : p.kind === 'lamp' ? 1.3 : 1)) near.push({ p, d }); }
+    if (near.length > this.ids.length) near.sort((a, b) => a.d - b.d); const M = new THREE.Matrix4();
+    this.ids.forEach((id, i) => { const o = near[i]?.p; this.batch.setVisibleAt(id, !!o); if (!o) return; M.makeRotationY(o.ry).setPosition(o.x, o.y, o.z); this.batch.setGeometryIdAt(id, this.geo[o.kind]); this.batch.setMatrixAt(id, M); });
+  }
+  dispose() { this.gone = true; this.batch.dispose(); for (const o of this.own) o.dispose(); this.group.removeFromParent(); }
+}

@@ -9,6 +9,8 @@ export const modelOf = (id: string, tier: number, part?: Extra) => { const k = i
 let net: THREE.MeshStandardMaterial | null = null;
 export const paintOf = (part: Extra, mat: THREE.Material) => (part === 'gauze' ? (net ??= new THREE.MeshStandardMaterial({ color: 0xf6fbfa, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, roughness: 1 })) : mat);
 
+/** The soft shadow below something `w` by `d` that stands on the floor. */
+export function shade(w: number, d: number) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), blot ??= smudge()); m.position.y = 0.0165; m.renderOrder = 1; return m; }
 /** A round-cornered smudge, for where a thing meets the floor. */
 function smudge() {
   const n = 64, d = new Uint8Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = Math.abs((i + 0.5) / n - 0.5) * 2, v = Math.abs((j + 0.5) / n - 0.5) * 2, e = 0.62, q = Math.hypot(Math.max(0, u - e), Math.max(0, v - e)) / (1 - e); d[(j * n + i) * 4 + 3] = 255 * Math.max(0, 1 - q) ** 1.8; }

@@ -20,7 +20,7 @@ export interface Mats { built: THREE.Material; plant: THREE.Material; glass: THR
 /** Widths and depth the library is built in; a plot is stretched by a few per cent to fit. */
 const SIZE: Partial<Record<Kind, { w: number[]; d: number; walk: number }>> = { 'nhà ống': { w: [3.4, 4, 4.6], d: 12, walk: ARCADE }, 'old town': { w: [6, 7.2], d: 9, walk: ARCADE } };
 const COUNT = [2, 3, 5], CREAM = 0xf6ecd4, WHITE = 0xf4f0e6;
-const OLD: [string, string, Building['trade'], string][] = [['Lụa Phố Cổ', 'Tơ lụa · Áo dài', 'clothes', '#7d3429'], ['Trà Sen Hồ', 'Trà sen · Bánh cốm', 'cafe', '#2f6b66'], ['Gốm Tay Làng', 'Gốm sứ · Quà tặng', 'lanterns', '#35566f'], ['Bún Chả Ngõ Nhỏ', 'Bún chả · Nem rán', 'noodles', '#8a5a1f'], ['Tranh Giấy Dó', 'Tranh dân gian', 'books', '#4a3021'], ['Ô Mai Hàng Me', 'Ô mai · Mứt', 'minimart', '#3f6b4d']];
+const OLD: [string, string, Building['trade'], string][] = [['Tiệm Vải Bà Tư', 'Vải may đồ · Áo dài', 'clothes', '#7d3429'], ['Cà Phê Hẻm Nắng', 'Bạc xỉu · Cà phê muối', 'cafe', '#2f6b66'], ['Gốm Lái Thiêu', 'Chén dĩa · Quà tặng', 'lanterns', '#35566f'], ['Cơm Tấm Hẻm Nhỏ', 'Sườn bì chả · Canh chua', 'noodles', '#8a5a1f'], ['Tiệm Sách Cũ', 'Sách · Tranh kiếng', 'books', '#4a3021'], ['Mứt Me Cô Ba', 'Mứt · Trái cây sấy', 'minimart', '#3f6b4d']];
 
 function oldTown(seed: number, w: number, d: number): Building {
   const r = rng(seed * 17 + 3), pick = <V>(a: readonly V[]) => a[Math.floor(r() * a.length)], s = pick(OLD);

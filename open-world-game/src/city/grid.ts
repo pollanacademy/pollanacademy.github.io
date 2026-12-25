@@ -9,8 +9,8 @@ export const GROUND = 2.6, KERB = .16, WALK = 3.6, ROUND = 4.5, HALF_STREET = 4.
 export interface Street { id: string; vi: string; /** runs along x or z */ axis: 'x' | 'z'; at: number; a: number; b: number }
 const st = (id: string, vi: string, axis: 'x' | 'z', at: number, a: number, b: number): Street => ({ id, vi, axis, at, a, b });
 export const STREETS: readonly Street[] = [
-  st('v1', 'Hoa Phượng', 'z', 756, -150, 351), st('v2', 'Sen Hồng', 'z', 830, -150, 351), st('v3', 'Bằng Lăng', 'z', 904, -150, 351), st('v4', 'Hoa Mai', 'z', 978, -150, 351), st('v5', 'Hoa Sứ', 'z', 1036, -150, 351), st('v6', 'Dạ Lý Hương', 'z', 1094, -150, 351), st('v7', 'Hướng Dương', 'z', 1152, -98, 351),
-  st('h1', 'Chim Én', 'x', -150, 756, 1149), st('h2', 'Cánh Diều', 'x', -98, 756, 1186), st('h3', 'Lúa Vàng', 'x', -46, 756, 1219), st('h4', 'Mây Trắng', 'x', 6, 756, 1211), st('h5', 'Nắng Mai', 'x', 58, 756, 1208), st('h6', 'Sao Mai', 'x', 210, 756, 1201), st('h7', 'Trăng Rằm', 'x', 257, 756, 1200), st('h8', 'Đom Đóm', 'x', 304, 756, 1200), st('h9', 'Gió Biển', 'x', 351, 756, 1201),
+  st('v1', 'Hoa Phượng', 'z', 756, -154.5, 355.5), st('v2', 'Sen Hồng', 'z', 830, -150, 351), st('v3', 'Bằng Lăng', 'z', 904, -150, 351), st('v4', 'Hoa Mai', 'z', 978, -150, 351), st('v5', 'Hoa Sứ', 'z', 1036, -150, 351), st('v6', 'Dạ Lý Hương', 'z', 1094, -150, 351), st('v7', 'Hướng Dương', 'z', 1152, -98, 351),
+  st('h1', 'Chim Én', 'x', -150, 751.5, 1149), st('h2', 'Cánh Diều', 'x', -98, 756, 1186), st('h3', 'Lúa Vàng', 'x', -46, 756, 1219), st('h4', 'Mây Trắng', 'x', 6, 756, 1211), st('h5', 'Nắng Mai', 'x', 58, 756, 1208), st('h6', 'Sao Mai', 'x', 210, 756, 1201), st('h7', 'Trăng Rằm', 'x', 257, 756, 1200), st('h8', 'Đom Đóm', 'x', 304, 756, 1200), st('h9', 'Gió Biển', 'x', 351, 751.5, 1201),
 ];
 const RIM = HALF_STREET + 3.6, BOX = { x0: 756 - RIM, z0: -150 - RIM, x1: 1212, z1: 351 + RIM };
 export const CITY = BOX;
@@ -25,7 +25,7 @@ export function beyond(x: number, z: number): number {
 }
 /** Metres inside the asphalt of the city's own streets. */
 export function onStreet(x: number, z: number): [number, number] {
-  let a = -99, b = -99; for (const s of STREETS) { const u = s.axis === 'x' ? x : z, v = s.axis === 'x' ? z : x, past = Math.max(s.a - u, u - s.b, 0), d = HALF_STREET - Math.hypot(v - s.at, past); if (d > a) { b = a; a = d; } else if (d > b) b = d; } return [a, b];
+  let a = -99, b = -99; for (const s of STREETS) { const u = s.axis === 'x' ? x : z, v = s.axis === 'x' ? z : x, past = Math.max(s.a - u, u - s.b, 0), d = past > 0 ? Math.min(HALF_STREET - Math.abs(v - s.at), -past) : HALF_STREET - Math.abs(v - s.at); if (d > a) { b = a; a = d; } else if (d > b) b = d; } return [a, b];
 }
 /** Metres from the kerb: above 0 on asphalt, below 0 on the pavement and in the blocks. Kerbs turn corners in a quarter circle. */
 export function kerb(x: number, z: number): number {
@@ -40,8 +40,14 @@ export const MOUTHS: readonly Mouth[] = STREETS.flatMap(s => [AVENUE, PALM, PENG
 /** Metres inside the strip along the island's roads that the road paves itself. */
 export function verge(x: number, z: number, road = onRoads(x, z)): number { let v = road + FLAGS; if (v > -3) for (const m of MOUTHS) { const a = x - m.x, b = z - m.z; if (a * a + b * b < 900) v = Math.min(v, Math.abs(a * m.dx + b * m.dz) - m.half); } return v; }
 export const lift = (road: number): number => KERB * Math.min(1, Math.max(0, (-road - FLAGS) / 1.4));
+/** Height of the asphalt, `road` as from onRoads: clear of the ground below it, but level with the island's roads where it meets them. */
+export const asphalt = (road: number): number => GROUND + .012 + .05 * Math.min(1, Math.max(0, -road / 3));
+export const FLOOR = GROUND + .062 + KERB;
+/** For the land under the city: how far it may lie lower than the ground, so that it never shows through. */
+export function under(x: number, z: number): number { return x < BOX.x0 || x > BOX.x1 || z < BOX.z0 || z > BOX.z1 ? 0 : .5 * Math.min(1, Math.max(0, Math.min(-beyond(x, z) - 1, -onRoads(x, z) - 3) / 5)); }
 /** Height of asphalt or pavement in the city, or -1e9 outside. */
-export function cityDeck(x: number, z: number): number { return x < BOX.x0 || x > BOX.x1 || z < BOX.z0 || z > BOX.z1 || beyond(x, z) > 0 ? -1e9 : GROUND + (kerb(x, z) < 0 ? lift(onRoads(x, z)) : 0); }
+export function cityDeck(x: number, z: number): number { return x < BOX.x0 || x > BOX.x1 || z < BOX.z0 || z > BOX.z1 || beyond(x, z) > 0 ? -1e9 : deck(x, z); }
+const deck = (x: number, z: number) => { const r = onRoads(x, z); return r > .25 ? -1e9 : asphalt(r) + (kerb(x, z) < 0 ? lift(r) : 0); };
 
 /** One side of a street or road as a line of fronts: point at `s` metres and the way a house there faces. */
 export interface Side { id: string; name: string; length: number; /** first choice of the ground: 0 the avenue, then main roads, streets of the centre, the rest */ rank: number; at(s: number): { x: number; z: number; rot: number } }

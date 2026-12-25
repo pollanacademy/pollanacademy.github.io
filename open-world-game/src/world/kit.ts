@@ -133,7 +133,7 @@ export class Kit {
     this.fresh();
     const H = [w / 2, h / 2, d / 2];
     const gi = o.g ? 'xyz'.indexOf(o.g) : (w >= h && w >= d ? 0 : h >= d ? 1 : 2);
-    const b = Math.min(o.b ?? 0.006, H[0] * 0.45, H[1] * 0.45, H[2] * 0.45), bev = b > 0.0015 && this.detail > 0.6 && !this.far && !(this.lean && w + h + d - Math.max(w, h, d) - Math.min(w, h, d) < 0.11);
+    const b = Math.min(o.b ?? 0.006, H[0] * 0.45, H[1] * 0.45, H[2] * 0.45), mid = w + h + d - Math.max(w, h, d) - Math.min(w, h, d), bev = b > 0.0015 && this.detail > 0.6 && !this.far && !(this.lean && mid < 0.11) && !(this.detail < 0.9 && mid < 0.3);
     const ju = o.uv === 'local' ? 0 : this.rnd() * 7, jv = o.uv === 'local' ? 0 : this.rnd() * 7;
     let rot = false; let R: THREE.Matrix4 | null = null;
     if (o.r) { rot = true; R = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(o.r[0], o.r[1], o.r[2], 'YXZ')); }

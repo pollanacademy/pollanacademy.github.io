@@ -1,14 +1,15 @@
 /** The town of Bến Nắng. Built once at the start, split by district; each district is only drawn when it can be seen. */
 import * as THREE from 'three';
-import { BUILDINGS, ITEMS, KERB, PALMS, type Zone } from '../core/town.ts';
+import { BUILDINGS, ITEMS, KERB, PALMS, type Zone, shoreZ } from '../core/town.ts';
 import { heightAt } from '../core/ground.ts';
+import { ISLAND } from '../core/config.ts';
 import type { Ctx } from '../core/types.ts';
 import { rng } from '../core/noise.ts';
 import { Kit } from '../world/kit.ts';
 import { GREEN, Plants } from '../world/plants.ts';
 import { glassMaterial, plantMaterial } from '../world/materials.ts';
 import { house, type Out } from './house.ts';
-import { item, palmCrown, palmTrunk, fishingBoat } from './bits.ts';
+import { item, palmCrown, palmTrunk, fishingBoat, sampan, waterCoconut } from './bits.ts';
 import { beds, bougain, entrance, garden, lights, market, paving, plaza, roads, seafront, walls } from './streets.ts';
 import { buildSea, fountainWater, islands } from './sea.ts';
 import { Signs } from './signs.ts';
@@ -33,6 +34,7 @@ function sampled(): (x: number, z: number) => number {
   const X = -84, Z = -170, W = 337, H = 233, G = new Float32Array(W * H).fill(NaN), at = (i: number, j: number) => { const k = j * W + i, v = G[k]; return v === v ? v : (G[k] = heightAt(X + i / 2, Z + j / 2)); };
   return (x, z) => { const u = (x - X) * 2, v = (z - Z) * 2, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= W - 1 || j >= H - 1) return heightAt(x, z); const a = u - i, b = v - j; return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b; };
 }
+const MIDDLE = new THREE.Vector3(0, 0, -110);
 const pause = () => new Promise<void>(r => setTimeout(r));
 
 const _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _s = new THREE.Sphere();
@@ -88,7 +90,7 @@ export class Town {
     const art = mural(tier ? 1024 : 512, Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy())); if (art) { this.group.add(art); this.keep(art, 200, new THREE.Box3().setFromObject(art)); }
     big.push(this.palms(tier)); step(0.95); await pause();
     if (tier) this.wide(new THREE.Mesh(shade(big, FAR[tier]), built), 'town-shade');
-    const sea = buildSea(ctx, tier === 0); this.group.add(sea);
+    const sea = buildSea(ctx, tier === 0); sea.visible = !ISLAND.on; this.group.add(sea);
     this.group.add(...islands(tier)); const jet = fountainWater(ctx, tier); this.group.add(jet); this.keep(jet, [50, 90, 140][tier], new THREE.Box3().setFromCenterAndSize(jet.position, new THREE.Vector3(5, 5, 5)));
     if (tier > 1) { this.lawn = new Lawn(ctx); this.group.add(this.lawn.group); }
     this.update(); ctx.scene.add(this.group); step(1);
@@ -108,7 +110,8 @@ export class Town {
     for (let i = 0; i < 6; i++) { const x = 25.6 + i * 6.2; lights(east.f, [x, 5.6, -95.5], [x + 0.6, 3.24, -89.3], 0.5, 0.42); }
     for (const [a, b] of [[[-15.6, 4.6, -107.5], [-10.6, 5.4, -94.6]], [[-8, 4.8, -107.5], [-10.4, 5.4, -94.6]], [[8, 4.8, -107.5], [11.6, 5.2, -97.6]], [[15.6, 4.6, -107.5], [11.8, 5.2, -97.6]], [[-4.4, 5.6, -107.8], [4.4, 5.6, -107.8]]] as [number, number, number][][]) lights(pz.f, a as [number, number, number], b as [number, number, number], 0.5, 0.42);
     for (const [x, y, w, h, z, nz, c, p] of [[-19, 0.2, 0.9, 5.6, -107.55, 1, 0xd9307a, 'plaza'], [19.2, 0.2, 0.9, 4.8, -107.55, 1, 0xe0559a, 'plaza'], [-30.3, 0.2, 0.8, 5.4, -95.55, 1, 0xd9307a, 'west'], [-47.7, 0.2, 0.9, 5.2, -95.55, 1, 0xe8603a, 'west'], [-41.9, 0.2, 0.8, 5.4, -88.45, -1, 0xd9307a, 'west'], [36, 0.2, 0.7, 5.0, -95.55, 1, 0xd9307a, 'east'], [-24.6, 0.2, 0.9, 5.2, -126.85, -1, 0xd9307a, 'front'], [33.8, 0.2, 0.8, 5.2, -126.85, -1, 0xe0559a, 'front']] as [number, number, number, number, number, number, number, Zone][]) { bougain(Z[p].pl, x, KERB + y, z, w, h, nz, c, Math.round(x * 3 + 200)); bougain(Z[p].pl, x + (x < 0 ? 0.5 : -0.5), KERB + y + h * 0.66, z, w * 2.4, h * 0.34, nz, c, Math.round(x * 5 + 300)); }
-    for (const [x, z, a, c] of [[20, -196, 0.5, 0x2f7fa6], [47, -189, 2.5, 0xc9503a], [56, -214, 1.1, 0x3f8a5a], [4, -222, 2.9, 0xe0a33a], [-34, -206, 0.2, 0x2f7fa6]]) { front.k.push(x, -2.35, z, a); fishingBoat(front.k, c); front.k.pop(); }
+    for (const [x, z, a, c] of [[47, -189, 2.5, 0xc9503a], [56, -214, 1.1, 0x3f8a5a], [4, -222, 2.9, 0xe0a33a], [-34, -206, 0.2, 0x2f7fa6]]) { front.k.push(x, -2.35, z, a); fishingBoat(front.k, c); front.k.pop(); }
+    for (const [x, z, a] of [[29.9, -183, 1.35], [22, -192, 0.4]]) { front.k.push(x, -2.02, z, a); sampan(front.k); front.k.pop(); } for (const [x, d, s] of [[-66, 0.4, 1], [-69.2, 1.5, 1.15], [-71.5, -0.6, 0.9], [66.5, 0.8, 1.1], [70.5, -0.2, 0.95]]) { const z = shoreZ(x) - d; waterCoconut(front.pl, x, heightAt(x, z) - 0.05, z, s, Math.round(x * 7) + 900); }
     // long grass on the green and at the edge of the sand
     const pl = Z.green.pl, cols = [GREEN.mid, GREEN.fresh, GREEN.olive];
     for (let i = pl.count(620); i--;) { const x = -72 + r() * 144, z = -57 - r() * r() * 8.6; if (Math.abs(x) < 5.4 || BUILDINGS.some(b => b.zone === 'green' && Math.abs(x - b.x) < b.w / 2 + 0.5 && z < -59.9 + 0.1 && z > -64)) continue; pl.tuft(x, z, 0.12 + r() * 0.22 + (z > -57.6 ? 0.25 : 0), 14, cols, { y: heightAt(x, z), wid: 0.014, spread: 0.22, tilt: 0.55, sway: 0.2 }); }
@@ -150,23 +153,23 @@ export class Town {
   };
 
   /** The seafront once more, for the windows of a home whose room stands elsewhere: the same meshes in their own places, at the detail they need from x, y, z. Borrowed: leaves its parent when this town goes. */
-  outlook(x: number, y: number, z: number): THREE.Group {
+  outlook(x: number, y: number, z: number, /** seen from a roof: the streets behind as well */ roof = false): THREE.Group {
     const g = new THREE.Group(), eye = new THREE.Vector3(x, y, z), t = this.tier; g.name = 'outlook'; this.lent.push(g);
     const put = (m: THREE.Mesh, order = 0) => { m.matrixAutoUpdate = false; m.receiveShadow = true; m.renderOrder = order; g.add(m); return m; };
     for (const p of this.parts) {
-      const s = p.s, d = p.box.distanceToPoint(eye); if (!s || p.box.min.z > z - 0.5 && p.mesh.name !== 'house-far' || d > 90 || !/^(town-front(-plants)?|town-ground|palm-trunks|house-far)$/.test(p.mesh.name)) continue;
-      if (p.mesh.name === 'house-far' && (d < 0.5 || d > 45 || p.box.min.z > z || p.box.max.z < z - 12)) continue;
+      const s = p.s, d = p.box.distanceToPoint(eye); if (!s || !roof && p.box.min.z > z - 0.5 && p.mesh.name !== 'house-far' || d > 90 || !/^(town-front(-plants)?|town-ground|palm-trunks|house-far)$/.test(p.mesh.name)) continue;
+      if (p.mesh.name === 'house-far' && (d < 0.5 || d > (roof ? 75 : 45) || !roof && (p.box.min.z > z || p.box.max.z < z - 12))) continue;
       const n = p.leaf ? share(s, 0.6) : upTo(s, Math.max(0.02, d * SEE[t])); if (!n) continue; put(new THREE.Mesh(s.geo, p.mesh.material)).onBeforeRender = () => { s.geo.drawRange.count = n; };
     }
     for (const c of this.group.children) if (c instanceof THREE.Mesh && (c.name === 'sea' || c.name === 'islands')) put(new THREE.Mesh(c.geometry, c.material), c.renderOrder);
-    this.tops.forEach((q, i) => { const l = i % 3, list = this.crowns.filter(c => c.v === (i - l) / 3 && l === (c.at.distanceTo(eye) < 34 ? 1 : 2) && c.at.z < z && c.at.distanceTo(eye) < 90); if (!list.length) return; const m = new THREE.InstancedMesh(q.main.geometry, this.plant, list.length); list.forEach((c, j) => m.setMatrixAt(j, c.m)); m.computeBoundingSphere(); put(m); });
+    this.tops.forEach((q, i) => { const l = i % 3, list = this.crowns.filter(c => c.v === (i - l) / 3 && l === (c.at.distanceTo(eye) < 34 ? 1 : 2) && (roof || c.at.z < z) && c.at.distanceTo(eye) < 90); if (!list.length) return; const m = new THREE.InstancedMesh(q.main.geometry, this.plant, list.length); list.forEach((c, j) => m.setMatrixAt(j, c.m)); m.computeBoundingSphere(); put(m); });
     return g;
   }
   private lent: THREE.Group[] = [];
 
   /** Hide what is too far to matter. From inside the gardens the wood hides the whole town. */
   update() {
-    const c = this.ctx.camera.position, away = c.z > -12; this.group.visible = !away; if (away) return;
+    const c = this.ctx.camera.position, away = ISLAND.on ? c.distanceTo(MIDDLE) > 900 : c.z > -12; this.group.visible = !away; if (away) return;
     this.lawn?.update();
     const t = this.tier, th = THIN[t];
     for (const p of this.parts) { if (p.cast === 2) continue; p.d = p.box.distanceToPoint(c); if (p.s) p.n = p.d >= p.near || p.d < p.from ? 0 : p.leaf ? share(p.s, 1 - (1 - th.to) * Math.min(1, Math.max(0, (p.d - th.a) / (th.b - th.a)))) : upTo(p.s, p.d * SEE[t] * (p.mesh.name.startsWith('house') ? 0.72 : 1)); } // window bars must hold across the plaza

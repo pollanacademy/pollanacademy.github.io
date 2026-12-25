@@ -6,6 +6,8 @@
 import { CLEAR_FRAG, CLEAR_FN } from './clear.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../core/types.ts';
+import { ISLAND } from '../core/config.ts';
+import { NOISE_GLSL } from '../core/noise.ts';
 import { AMB_GROUND, AMB_SKY, v3 } from './atmosphere.ts';
 import { tileUV, type Atlas } from './atlas.ts';
 
@@ -58,14 +60,17 @@ export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: b
         vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = wp;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying float vThin; varying vec3 vAt; uniform vec3 uPlayer; uniform sampler2D uNorm; vec3 leafThin; float leafAo;\n${CLEAR_FN}`)
+      .replace('#include <common>', `#include <common>\nvarying float vThin; varying vec3 vAt; uniform vec3 uPlayer; uniform sampler2D uNorm; vec3 leafThin; float leafAo;\n${CLEAR_FN}${ISLAND.on ? NOISE_GLSL : ''}`)
       // keep coverage when minified: distant leaves must not dissolve
       .replace('#include <map_fragment>', `
         float vClear = clearOf(vAt, uPlayer); ${CLEAR_FRAG} // per pixel: a card can be two metres wide
         vec4 tx = texture2D(map, vMapUv);
         vec2 mdx = dFdx(vMapUv) * ${atlas.size.toFixed(1)}, mdy = dFdy(vMapUv) * ${atlas.size.toFixed(1)};
         float mip = max(0., .5 * log2(max(dot(mdx, mdx), dot(mdy, mdy))));
-        tx.a = min(1., tx.a * (1. + mip * .13));
+        tx.a = min(1., tx.a * (1. + mip * .13));${ISLAND.on ? `
+        // trunks of the island's woods are seen from close by: furrows worked out here instead of a small picture pulled large
+        if (vThin < .01 && floor(vMapUv*4.) == vec2(1., 0.)) { float ar = abs(fract(vMapUv.x*4.) - .5), b1 = abs(gNoise(vec2(ar*22., vAt.y*1.3 + vAt.x*.2)) - .5)*2., b2 = gNoise(vec2(ar*70., vAt.y*4.1)), sm = smoothstep(1.5, 5., mip);
+          tx = vec4(textureLod(map, vec2(.375, .125), 5.).rgb*mix((.38 + .85*smoothstep(0., .5, b1))*(.72 + .56*b2), .92, sm), 1.); }` : ''}
         vec3 faceN = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
         float edge = abs(dot(faceN, normalize(vViewPosition)));
         if (vThin > .01) tx.a *= smoothstep(.05, .30, edge);
@@ -89,7 +94,7 @@ export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: b
         varying vec3 vViewPosition;
         struct LambertMaterial { vec3 diffuseColor; float specularStrength; };
         void RE_Direct_Leaf(const in IncidentLight l, const in vec3 gp, const in vec3 n, const in vec3 v, const in vec3 cn, const in LambertMaterial material, inout ReflectedLight r){
-          float nl = dot(n, l.direction), thin = leafThin.x * vThin;
+          float nl = dot(n, l.direction), thin = leafThin.x * vThin${ISLAND.on ? ctx.quality.id === 'low' ? ' * .3' : o.lod ? ' * .75' : ' * .32' : ''};
           float front = saturate(nl * .78 + .22), back = saturate(-nl * .5 + .5);
           float fwd = pow(saturate(dot(-v, l.direction)), 5.);
           vec3 sun = l.color * RECIPROCAL_PI * mix(.62, 1., leafAo);
@@ -106,7 +111,7 @@ export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: b
         #define RE_Direct RE_Direct_Leaf
         #define RE_IndirectDiffuse RE_IndirectDiffuse_Leaf`);
   };
-  m.customProgramCacheKey = () => `leaf${o.a2c}${atlas.size}`;
+  m.customProgramCacheKey = () => `leaf${o.a2c}${atlas.size}${ISLAND.on ? ctx.quality.id === 'low' : ''}`;
   return m;
 }
 
@@ -134,6 +139,8 @@ export interface CardOpts {
   tint?: readonly [number, number, number]; rank: number; flip?: boolean;
   /** Part of a tile: u0, v0, size. */
   uv?: [number, number, number];
+  /** From where to where along the tile's height, 0..1, for one leaf made of several cards. */
+  vs?: [number, number];
 }
 type V = { x: number; y: number; z: number };
 
@@ -151,7 +158,7 @@ export class CardBuilder {
     for (let k = 0; k < 4; k++) {
       const sx = k & 1 ? 0.5 : -0.5, sy = (k >> 1) - a, b = (k === 0 || k === 3) ? bd : -bd;
       off.push(side.x * sx * o.w + up.x * sy * o.h + fx * b, side.y * sx * o.w + up.y * sy * o.h + fy * b, side.z * sx * o.w + up.z * sy * o.h + fz * b);
-      uv.push(u0 + us * ((k & 1) !== (o.flip ? 1 : 0) ? 1 : 0), v0 + us * (k >> 1));
+      uv.push(u0 + us * ((k & 1) !== (o.flip ? 1 : 0) ? 1 : 0), v0 + us * (o.vs ? o.vs[k >> 1] : k >> 1));
       nn.push(n.x, n.y, n.z); col.push(t[0] / 2, t[1] / 2, t[2] / 2, o.ao ?? 1); dat.push(o.rank, phase, o.flutter ?? 0.6, o.thin ?? 1);
     }
     this.cards.push({ rank: o.rank, c, off, n: nn, uv, col, dat, idx: [0, 1, 2, 2, 1, 3] });

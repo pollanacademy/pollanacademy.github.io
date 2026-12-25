@@ -14,7 +14,8 @@ import { floorAt } from '../src/core/ground.ts';
 import { BOARD, EXTRAS, extraColliders, FARE, TABLES, TRIPS } from '../src/life/scenes.ts';
 import { CHAIRS, CROSSINGS, LANES, Paths, onRoad } from '../src/life/paths.ts';
 import { Crowd, PLACES, SLIM, placeAt, type Watcher } from '../src/life/crowd.ts';
-import { townLook } from '../src/life/looks.ts';
+import { Phones, townLook } from '../src/life/looks.ts';
+import type { Look } from '../src/people/types.ts';
 import { DEFAULT_LOOK } from '../src/people/human.ts';
 import { Drive } from '../src/vehicles/drive.ts';
 import { VEHICLES } from '../src/vehicles/garage.ts';
@@ -146,7 +147,12 @@ test('a gesture of the player: those who see it look over, one or two answer, an
   }
 });
 test('nobody is dressed as the player starts out', () => {
-  for (let i = 0; i < 400; i++) { assert.notEqual(townLook(i).top, DEFAULT_LOOK.top); assert.notEqual(townLook(i, true).top, DEFAULT_LOOK.top); }
+  const same = (l: Look) => l.build === DEFAULT_LOOK.build && l.top === DEFAULT_LOOK.top && l.topColor === DEFAULT_LOOK.topColor; // others may wear a T-shirt, only not this one
+  for (let i = 0; i < 400; i++) { assert.ok(!same(townLook(i))); assert.ok(!same(townLook(i, true))); }
+});
+test('phones: two or three at a time, everybody in turn, and away at once when there is something else to do', () => {
+  const p = new Phones(22), had = new Set<number>(); let sum = 0, n = 0; for (let t = 0; t < 400; t += 0.1) { p.update(0.1, 20, i => i % 2 === 0); let on = 0; for (let i = 0; i < 22; i++) if (p.has(i)) { on++; had.add(i); assert.ok(i % 2 === 0 && i < 20); } assert.ok(on <= 3); if (t > 2) { sum += on; n++; } } assert.ok(sum / n > 2, String(sum / n)); assert.equal(had.size, 10);
+  p.update(0.1, 20, () => false); for (let i = 0; i < 22; i++) assert.ok(!p.has(i));
 });
 test('same seed, same day; a different seed, another; numbers out can change at any time', () => {
   const run = (seed: number) => { const w = make(20, 3, seed), pl = away(); for (let t = 0; t < 60; t += DT) w.update(DT, pl); return w.people.map(p => p.x.toFixed(6) + p.z.toFixed(6)).join() + w.traffic.map(m => m.s.toFixed(6)); };

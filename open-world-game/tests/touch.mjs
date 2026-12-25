@@ -14,7 +14,7 @@ const mid = async s => { const r = await p.locator(s).first().boundingBox(); ret
 await p.goto(base + '?debug&lang=en');
 await p.waitForFunction(() => window.__game?.player && document.querySelector('.btn, button') && window.__game.ui.screen === 'title' && !document.getElementById('load'), null, { timeout: 60000 });
 await G(() => { const e = __game.parts.env; e.__draw = e.render.bind(e); e.render = () => {}; }); // the software renderer is slow; rules and input still run
-await p.locator('button', { hasText: /go to town/i }).first().tap(); await p.waitForTimeout(700);
+await p.locator('#ui .title button').first().tap(); await p.waitForTimeout(700);
 const a = await st(), X = +w * .16, Y = +h * .72;
 await send('touchStart', [[X, Y, 1]]); await send('touchMove', [[X, Y - 55, 1]]); await p.waitForFunction(() => __game.player.pos.z < -82, null, { timeout: 15000 }).catch(() => {});
 const m = await st(); check('left thumb walks', m.z < a.z - 2, `${a.z.toFixed(1)} -> ${m.z.toFixed(1)}`);

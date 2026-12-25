@@ -74,16 +74,16 @@ export function neckOf(s: Shape): Field {
     const ax = Math.abs(x); let n = rod(x, y, z, 0, 1.40, -0.030, 0, 1.545, -0.012, r, r * 0.97);
     n = smin(n, rod(ax, y, z, 0.052, 1.55, -0.022, 0.012, 1.437, 0.018, 0.0075, 0.0070), 0.02); // the cord from behind the ear to the collarbone
     n = smin(n, ell(x, y, z, 0, 1.470, 0.028, 0.010, 0.014, A ? 0.0135 : 0.008), 0.012);
-    n = smin(n, s.torso(x, y, z), A ? 0.026 : 0.045); if (A) n += 0.007 * ss(0.050, 0.078, ax); return smin(n, rod(ax, y, z, 0.014, 1.417, 0.030, 0.125, 1.432, 0.004, 0.0065, 0.006), 0.012);
+    n = smin(n, s.torso(x, y, z), A ? 0.026 : 0.045); if (A) n += 0.007 * ss(0.050, 0.078, ax); else if (s.kid) n += 0.012 * ss(0.046, 0.070, ax); return smin(n, rod(ax, y, z, 0.014, 1.417, 0.030, 0.125, 1.432, 0.004, 0.0065, 0.006), 0.012);
   };
 }
 /** Head and neck in body space. */
 export function headField(s: Shape, open: Neck = 0): Field {
-  const f = face(s), neck = neckOf(s);
+  const f = face(s), neck = neckOf(s), side = s.slim ? 0.024 : 0.010;
   return (x, y, z) => {
     let d = f(x, y - CHIN, z - HEAD_F); if (y > CHIN + 0.09) return d; const ax = Math.abs(x);
     let n = neck(x, y, z);
-    const cut = open > 1 ? Math.min(1.503, mix(1.503, 1.452, ss(-0.06, 0.045, z)) + 0.020 * ss(0.016, 0.040, ax)) : mix(1.452, open ? 1.345 : 1.411, ss(-0.06, 0.03, z));
+    const cut = open > 1 ? Math.min(1.503, mix(1.503, 1.452, ss(-0.06, 0.045, z)) + 0.020 * ss(0.016, 0.040, ax)) : mix(1.452, open ? 1.345 : 1.411, ss(-0.06, 0.03, z)) + (open ? 0 : (s.slim ? 0.003 : 0) + side * ss(0.008, 0.044, ax) * ss(-0.01, 0.03, z)); // the neckline climbs to the sides
     n += 0.022 * ss(0.004, -0.024, y - cut); // tucked under the collar
     n += 0.004 * bell(ax, 0.011) * bell(y - 1.425, 0.012) * (z > 0 ? 1 : 0);
     return smin(d, n, 0.015);

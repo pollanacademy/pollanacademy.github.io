@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { AREAS, COTTAGE, TREES, YARD, type TreeKind } from '../core/layout.ts';
+import { ISLAND } from '../core/config.ts';
 import { cleared, TOWN_TREES } from '../core/town.ts';
 import { heightAt } from '../core/ground.ts';
 import { fbm, rng, vnoise } from '../core/noise.ts';
@@ -17,7 +18,7 @@ const MODELS: [TreeKind, number, number, number][] = [
   ['willow', 9.5, 0.5, 31],
   ['lime', 11, 0.345, 41], ['lime', 11.4, 0.355, 44],
 ];
-const BARK: Record<TreeKind, BarkKind> = { oak: 'oak', willow: 'oak', lime: 'smooth', apple: 'smooth', birch: 'birch' };
+export const BARK: Record<TreeKind, BarkKind> = { oak: 'oak', willow: 'oak', lime: 'smooth', apple: 'smooth', birch: 'birch' };
 
 const PROPERTY = [...AREAS.map(a => a.rect), YARD, { x0: COTTAGE.x - COTTAGE.w / 2 - 1, x1: COTTAGE.x + COTTAGE.w / 2 + 1, z0: COTTAGE.z - COTTAGE.d / 2 - 1, z1: -10 }];
 /** Metres outside the property, 0 inside. */
@@ -35,6 +36,8 @@ export class Trees {
   models: TreeModel[] = [];
   private placed: Placed[] = [];
   private woods: Wood[] = [];
+  /** Bark by kind, for whoever plants these trees elsewhere. */
+  bark?: Record<BarkKind, THREE.Material>; barkDepth?: THREE.Material;
   private barks?: ReturnType<typeof makeBarkTextures>;
   private ctx: Ctx;
   private low = false;
@@ -54,6 +57,7 @@ export class Trees {
         void main(){ vec4 wp = modelMatrix * vec4(position, 1.); wp.xyz += treeSway(wp.xyz, modelMatrix[3].xyz); gl_Position = projectionMatrix * viewMatrix * wp; }`,
       fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }',
     });
+    this.bark = mats; this.barkDepth = barkDepth;
     for (let i = 0; i < MODELS.length; i++) {
       this.models.push(growTree(...MODELS[i]));
       await step((i + 1) / MODELS.length * 0.8);
@@ -67,7 +71,7 @@ export class Trees {
     const geos = this.models.map(m => [lod(m.leaves, 1), lod(m.leaves, 0.72), lod(m.leaves, 0.4)]);
     const coarse = this.models.map(m => { const c = lod(m.bark, 1); c.computeBoundingSphere(); c.setDrawRange(0, m.bark.userData.coarse as number); return c; });
     const seen: Partial<Record<TreeKind, number>> = {};
-    for (const t of [...TREES, ...TOWN_TREES]) {
+    for (const t of ISLAND.on ? TOWN_TREES : [...TREES, ...TOWN_TREES]) {
       const opts = MODELS.map((m, i) => i).filter(i => MODELS[i][0] === t.kind);
       const n = seen[t.kind] = (seen[t.kind] ?? -1) + 1;
       // the estate oak is grown at its own size; the rest alternate
@@ -82,7 +86,7 @@ export class Trees {
       leaves.name = bark.name = t.kind;
       this.placed.push({ leaves, bark, x: t.x, z: t.z, geos: geos[mi], coarse: coarse[mi], model: m });
     }
-    this.woodland(leafMat, farMat, leafDepth);
+    if (!ISLAND.on) this.woodland(leafMat, farMat, leafDepth);
     this.setQuality(ctx.quality);
     await step(1);
   }

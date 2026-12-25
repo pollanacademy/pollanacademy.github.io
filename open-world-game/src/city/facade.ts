@@ -57,16 +57,25 @@ vec3 fRoom(vec2 p, vec3 s, vec3 d, float id, float lit, vec3 lamp){
 }`;
 
 const SHOP = /* glsl */ `
-/** A shop behind its window: lit shelves of goods, a counter, a drinks fridge, tiled floor. */
-vec3 fShop(vec2 p, vec3 s, vec3 d, float id, vec3 lamp){
-  vec3 a = 1./max(abs(d), vec3(1e-3)); float tx = (d.x > 0. ? s.x - p.x : p.x)*a.x, ty = (d.y > 0. ? s.y - p.y : p.y)*a.y, tz = s.z*a.z, tc = 2.6*a.z; vec3 q = vec3(p, 0.) + d*tc, hue = .5 + .5*cos(6.283*(id*3.7 + vec3(0., .33, .67))), wall = mix(vec3(.80, .76, .68), hue*.6 + .25, .35), c;
-  if (q.x > s.x*.52 && q.x < s.x*.92 && q.y < 1.02 && q.y > 0. && tc < tx && tc < ty){ c = mix(vec3(.36, .22, .12), hue*.55 + .1, step(.5, id)); c *= .8 + .2*step(.06, fract(q.x*2.2)); c = mix(c, vec3(.8), step(.96, q.y)); return c*lamp*.62; }
+/** Packets, bottles and book backs in the colours of real print; \`cool\` shifts them to white and blue. */
+vec3 fGoods(float r, float cool){ vec3 c = r < .16 ? vec3(.52, .13, .08) : r < .30 ? vec3(.66, .44, .12) : r < .42 ? vec3(.15, .30, .16) : r < .56 ? vec3(.13, .22, .38) : r < .72 ? vec3(.62, .60, .55) : r < .84 ? vec3(.34, .20, .11) : r < .93 ? vec3(.72, .70, .66) : vec3(.12, .12, .13); return mix(c, r < .5 ? vec3(.70, .74, .76) : vec3(.22, .42, .50), cool*.62)*(.75 + .5*fract(r*37.)); }
+/** A shop behind its window. kind: 0 drinks, 1 food, 2 chemist, 3 mini market, 4 books, 5 phones, 6 hairdresser. */
+vec3 fShop(vec2 p, vec3 s, vec3 d, float id, vec3 lamp, int kind){
+  vec3 a = 1./max(abs(d), vec3(1e-3)); float tx = (d.x > 0. ? s.x - p.x : p.x)*a.x, ty = (d.y > 0. ? s.y - p.y : p.y)*a.y, tz = s.z*a.z, tc = 2.6*a.z; vec3 q = vec3(p, 0.) + d*tc, c;
+  vec3 wall = kind == 0 ? vec3(.30, .19, .11) : kind == 1 ? vec3(.66, .58, .40) : kind == 4 ? vec3(.56, .52, .44) : kind == 6 ? vec3(.20, .19, .20) : vec3(.68, .69, .67); wall *= .85 + .3*fract(id*5.7); bool racks = kind >= 2 && kind <= 4;
+  float c0 = kind == 0 || kind == 1 ? .18 : .55; if (q.x > s.x*c0 && q.x < s.x*.93 && q.y < 1.06 && q.y > 0. && tc < tx && tc < ty){ bool top = q.y > 1.0; c = kind == 0 ? vec3(.34, .20, .10)*(.7 + .3*step(.14, fract(q.x*5.))) : kind == 1 ? vec3(.46, .48, .48)*(.75 + .4*q.y) : kind == 5 || kind == 2 ? (q.y > .55 ? mix(vec3(.50, .56, .58), fGoods(fH(floor(vec2(q.x*9., 3.))), 1.), step(.35, fract(q.x*9.))*step(q.y, .8)) : vec3(.60)) : vec3(.38, .36, .33); if (top) c = vec3(.70, .68, .63); return c*lamp*.62; }
   float t = min(tx, min(ty, tz)); vec3 h = vec3(p, 0.) + d*t;
-  if (t == ty && d.y < 0.) { vec2 g = fract(h.xz*1.65); c = mix(vec3(.62, .60, .55), vec3(.70, .68, .62), step(.5, fH(floor(h.xz*1.65)))); c *= .82 + .18*step(.03, min(g.x, g.y)); return c*lamp*(.30 + .28*exp(-abs(h.z - 2.)*.4)); }
-  if (t == ty) { float l = step(abs(fract(h.x*.5) - .5), .07)*step(abs(fract(h.z*.36) - .5), .36); return vec3(.60)*lamp*.55 + lamp*l*2.4; }
-  vec2 w = t == tz ? h.xy : vec2(h.z + 20., h.y); float row = floor(w.y/.42), f = fract(w.y/.42), n = floor(w.x/(.10 + .10*fH(vec2(row, id*50.)))), r = fH(vec2(n, row + id*70.)), up = .35 + .5*fH(vec2(n, row + 3.));
-  if (w.y < 2.35 && !(t != tz && id < .4)) { vec3 goods = .12 + .75*(.5 + .5*cos(6.283*(r*1.7 + vec3(0., .30, .62)))); goods = mix(goods, vec3(.82), step(.8, fract(r*9.))); c = mix(wall*.30, goods, step(f, up + .1)*step(.09, f)); c = mix(c, vec3(.74), step(f, .07)); c *= .62 + .5*f; return c*lamp*.72; }
-  c = wall; vec2 b = abs(vec2(fract(w.x/1.5) - .5, w.y - 2.85)) - vec2(.40, .22); if (max(b.x, b.y) < 0.) c = hue*.7 + .2; return c*lamp*(.55 + .25*smoothstep(3.4, 2.4, h.y));
+  if (t == ty && d.y < 0.) { vec2 g = fract(h.xz*1.65); c = mix(vec3(.50, .48, .44), vec3(.56, .54, .49), step(.5, fH(floor(h.xz*1.65)))); c *= .84 + .16*step(.03, min(g.x, g.y)); return c*lamp*(.28 + .26*exp(-abs(h.z - 2.)*.4)); }
+  if (t == ty) { float l = kind == 0 ? step(length(fract(h.xz*.8) - .5), .10) : step(abs(fract(h.x*.5) - .5), .07)*step(abs(fract(h.z*.36) - .5), .36); return (kind == 0 ? vec3(.16, .11, .07) : vec3(.58))*lamp*.5 + lamp*l*2.4; }
+  vec2 w = t == tz ? h.xy : vec2(h.z + 20., h.y); float light = .50 + .28*smoothstep(3.4, 2.2, h.y);
+  if (racks && w.y < 2.2 && (t == tz || kind != 2)) {
+    if (kind == 3 && t != tz && h.x < s.x*.5) { vec2 e = vec2(fract(h.z/.75), w.y); float r = fH(floor(vec2(h.z*11., w.y/.36))); c = mix(fGoods(r, .35)*1.1, vec3(.10, .11, .12), max(step(e.x, .06), step(.95, fract(w.y/.36)))); return (c + vec3(.10, .13, .15))*vec3(.86, .97, 1.08)*.85; } // drinks behind glass doors
+    float high = kind == 4 ? .34 : .42, row = floor(w.y/high), f = fract(w.y/high), wide = kind == 4 ? .035 : .075, n = floor(w.x/(wide*(1. + fH(vec2(row, id*50.))))), r = fH(vec2(floor(n/3.), row + id*70.)), up = (kind == 4 ? .62 : .42) + .3*fH(vec2(floor(n/3.), row + 3.)); c = mix(wall*.22, fGoods(r, kind == 2 ? 1. : 0.)*(.9 + .2*fH(vec2(n, row))), step(f, up)*step(.09, f)); c = mix(c, kind == 4 ? vec3(.30, .19, .10) : vec3(.62), step(f, .08)); return c*(.60 + .45*f)*lamp*.78; }
+  c = wall; if (kind == 1 && w.y < 1.5) { vec2 g = fract(w*vec2(4., 6.6)); c = vec3(.70, .72, .70)*(.86 + .14*step(.05, min(g.x, g.y))); }
+  if (kind == 0 && t == tz) c *= .72 + .28*step(.10, fract(w.x*7.));
+  { vec2 b = vec2(fract(w.x/1.3) - .5, w.y - (kind == 6 ? 1.6 : 2.25)); float in2 = max(abs(b.x) - .40, abs(b.y) - (kind == 6 ? .55 : .34)); // menus with their lines and small pictures, posters, mirrors
+    if (in2 < 0. && t == tz) { if (kind == 6) return in2 > -.03 ? lamp*1.5 : vec3(.30, .33, .35)*lamp*.8; float li = step(.45, fract(b.y*13.))*step(b.x, .12 + .1*fH(floor(vec2(w.x/1.3, b.y*13.)))); vec3 paper = kind == 5 ? vec3(.12, .24, .42) : vec3(.05, .055, .05); c = mix(paper, vec3(.62, .58, .48), li*.8); if (b.x > .2) c = mix(fGoods(fH(floor(vec2(w.x/1.3, b.y*6.)) + id), .1), paper, step(.8, fract(b.y*6.))); return c*lamp*1.0; } }
+  return c*lamp*light;
 }`;
 
 export function facadeMaterial(tier: number): THREE.MeshStandardMaterial {
@@ -101,7 +110,7 @@ export function facadeMaterial(tier: number): THREE.MeshStandardMaterial {
         W = vec4(.10, .015, .66, .76); glass = fBox(W, q, px); vec2 g = (q - W.xy)/(W.zw - W.xy); bar = 1. - fBox(vec4(.03, .02, .97, .97), g, px*2.); bar = max(bar, fCov(.48, .52, g.x, px.x*2.)); frame = fVar < 3.5 ? vec3(.75) : vec3(.10, .11, .12); tint = vec3(.07, .09, .10); lit = step(.34, h1); veil = step(.35, h2)*(1. - step(.4*h3 + .3, abs(g.x - .3))); veilC = mix(vec3(.72, .66, .54), vec3(.52, .60, .62), h3); depth = 4.2;
         float w2 = fBox(vec4(.74, .36, .93, .76), q, px); glass = max(glass, w2); bar = max(bar*(1. - w2), w2*(1. - fBox(vec4(.76, .375, .91, .745), q, px)));
       } else if (fKind == ${F.shop}) {
-        W = vec4(.0, .035, 1., .80); glass = fCov(W.y, W.w, q.y, px.y); bar = max(1. - fCov(.015, .985, q.x, px.x), fCov(.60, .612, q.y, px.y)); bar = max(bar, fCov(.49, .51, q.x, px.x)*step(q.y, .6)); frame = vec3(.11, .115, .12); tint = vec3(.055, .065, .07); clear = .95; depth = 7.; span = 2.; lit = 1.; lamp = mix(vec3(1., .82, .58), vec3(.92, .96, 1.), step(.5, fH(vec2(floor(cell.x/2.), 3.)))); dirt = .3;
+        W = vec4(.0, .035, 1., .80); glass = fCov(W.y, W.w, q.y, px.y); bar = max(1. - fCov(.015, .985, q.x, px.x), fCov(.60, .612, q.y, px.y)); bar = max(bar, fCov(.49, .51, q.x, px.x)*step(q.y, .6)); frame = vec3(.11, .115, .12); tint = vec3(.055, .065, .07); clear = .95; depth = 7.; span = 2.; lit = 1.; lamp = mix(vec3(1., .82, .58), vec3(.92, .96, 1.), fVar < 1.5 || fVar > 5.5 ? 0. : 1.); dirt = .3;
       } else if (fKind == ${F.old}) {
         W = vec4(.31, .30, .69, .74); glass = fBox(W, q, px); vec2 g = (q - W.xy)/(W.zw - W.xy); bar = max(1. - fBox(vec4(.04, .03, .96, .97), g, px*3.), fCov(.48, .52, g.x, px.x*3.)); vec3 sh = fVar < .5 ? vec3(.055, .16, .125) : fVar < 1.5 ? vec3(.10, .22, .30) : fVar < 2.5 ? vec3(.24, .12, .06) : vec3(.42, .40, .34); frame = sh; tint = vec3(.05, .06, .06); lit = step(.4, h1); veil = step(.5, h2); veilC = mix(vec3(.62, .52, .38), vec3(.35, .45, .42), h3); depth = 3.4; clear = .75;
         float s2 = max(fBox(vec4(.12, .295, .305, .745), q, px), fBox(vec4(.695, .295, .88, .745), q, px)), lv = mix(.55 + .45*smoothstep(.15, .85, fract(q.y*sz.y*18.)), .8, saturate(px.y*sz.y*22.)); base = mix(base, sh*lv*(.8 + .4*h3), s2); base *= 1. - .45*fCov(.225, .775, q.x, px.x)*fCov(.268, .292, q.y, px.y);
@@ -115,6 +124,8 @@ export function facadeMaterial(tier: number): THREE.MeshStandardMaterial {
       } else if (fKind == ${F.lobby}) {
         glass = 1.; W = vec4(0., 0., 1., 1.); bar = max(1. - fCov(.018, .982, q.x, px.x), max(fCov(.33, .336, q.y, px.y), fCov(.66, .666, q.y, px.y))); frame = fCol.rgb; tint = vec3(.07, .085, .09); clear = .95; span = 3.; depth = 11.; lit = 1.; lamp = vec3(1., .84, .62); dirt = .1;
       }
+      // paint differs from house to house, though the shapes repeat
+      if (fKind != ${F.curtain} && !(fKind == ${F.shop} || fKind == ${F.lobby}) && fKind != ${F.lattice}) { float n = floor(fract(home*7.31)*7.); base *= n < 1. ? vec3(1.) : n < 2. ? vec3(.80, .93, 1.03) : n < 3. ? vec3(1.03, .88, .78) : n < 4. ? vec3(.86, .98, .84) : n < 5. ? vec3(1.04, .95, .70) : n < 6. ? vec3(.74, .78, .84) : vec3(1.02, .86, .88); }
       bar *= glass; float pane = glass*(1. - bar), shade = 1.;
       // walls: rain down from sills and floors, soot, faded paint
       { vec2 a = vec2(dot(fWp, wT), fWp.y); float st = smoothstep(.48, .86, gNoise(vec2(a.x*3.1, a.y*.22))*.6 + gNoise(vec2(a.x*9., a.y*.5 + 7.))*.4), big = gFbm(a*.16 + 5.), fine = gNoise(a*6.); base = mix(base, base*vec3(.50, .48, .43), dirt*fAge*(.75*st + .45*smoothstep(.45, .8, big))); base = mix(base, vec3(dot(base, vec3(.33)))*1.25 + .02, dirt*fAge*.35*big); base *= .95 + .10*fine; base *= 1. - dirt*.22*fCov(W.y - .16, W.y, q.y, .02)*fCov(W.x, W.z, q.x, .02)*step(.001, W.z); }
@@ -124,7 +135,7 @@ export function facadeMaterial(tier: number): THREE.MeshStandardMaterial {
       if (pane > .001) {
         vec3 d = vec3(dot(wV, wT), wV.y, max(.02, -dot(wV, wN))); vec2 rp = vec2((mod(cell.x, span) + q.x)*sz.x, q.y*sz.y); lit *= max(uNight, ${busy} ? .55 : ${work} ? .16 : 0.);
         vec3 rm = ${tier ? 'mix(fRoom(rp, vec3(sz.x*span, sz.y, depth), d, fH(vec2(floor(cell.x/span), cell.y) + home*13.), lit, lamp), vec3(.075, .075, .07) + lamp*lit*.45, blur)' : 'vec3(.075, .075, .07) + lamp*lit*.45'};
-        ${tier ? `if (fKind == ${F.shop}) rm = mix(fShop(rp, vec3(sz.x*span, sz.y*.92, depth), d, fH(vec2(floor(cell.x/span), 2.) + home*13.), lamp), lamp*.30, blur);` : ''}
+        ${tier ? `if (fKind == ${F.shop}) rm = mix(fShop(rp, vec3(sz.x*span, sz.y*.92, depth), d, fH(vec2(fVar, 2.) + home*13.), lamp, int(fVar + .5)), lamp*.30, blur);` : ''}
         vec3 cur = veilC*(.81 + .19*sin(q.x*sz.x*38.)*(1. - blur))*(vec3(.24, .25, .26) + lamp*lit*.75); rm = mix(rm, cur, saturate(veil)*.94);
         // walls stand proud of the glass and shade its upper edge
         shade = ${work} || ${busy} ? 1. : .55 + .45*saturate((W.w - q.y)*sz.y/.30); inner = mix(inner, rm*clear*shade, pane); base = mix(base, tint, pane); metal = mix(metal, 1., pane); rough = mix(rough, .035 + .05*h3*step(.5, dirt), pane);

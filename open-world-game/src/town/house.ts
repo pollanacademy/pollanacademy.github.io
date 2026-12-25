@@ -6,6 +6,7 @@ import type { Kit, V3 } from '../world/kit.ts';
 import type { Plants } from '../world/plants.ts';
 import { gutter, ridge, tiledSlope, wall, windowUnit, type Hole } from '../world/joinery.ts';
 import { css, type Signs } from './signs.ts';
+import { camera, led, qr, south } from './south.ts';
 import { TUBES, kindOf, tubes, unitOf, type Kind } from './tube.ts';
 import { silkLantern, stool, roundTable, bicycle, potPlant } from './bits.ts';
 
@@ -56,7 +57,7 @@ function railing(k: Kit, x0: number, x1: number, y: number, z: number, color: nu
   if (back) for (const x of [x0, x1]) { for (const q of [0.06, 0.95]) k.box(0.03, 0.03, back, x, y + q, z - back / 2, { b: 0 }); k.box(0.04, 0.98, 0.04, x, y + 0.49, z, { b: 0.006 }); }
 }
 function board(o: Out, b: Building, w: number, h: number, x: number, y: number, z: number) {
-  if (!b.sign) return; const { k, sg } = o, dark = b.style === 'hoian', bg = dark ? 0x5a2c1e : b.wood;
+  if (!b.sign) return; const { k, sg } = o, dark = false, bg = b.wood;
   k.mat(L.wood, dark ? 0x7a4a30 : 0xcdb48c, { weather: 1 }); k.box(w + 0.1, h + 0.1, 0.06, x, y, z, { b: 0.015 });
   sg.face(k, w, h, x, y, z + 0.033, b.sign[0], b.sign[1], { bg: css(bg), ink: dark ? '#f3cf78' : '#fbf3df', sub: dark ? '#e2b872' : '#e9dcc0', line: dark ? '#c99b4b' : '#e4d3ac' });
 }
@@ -149,12 +150,12 @@ export function awning(k: Kit, w: number, x: number, y: number, z: number, out: 
   k.mat(L.metal, 0x4a4a46, { metal: 0.4 }); for (const s of [-1, 1]) k.cyl([x + s * (w / 2 - 0.04), y - drop - 0.02, z + out - 0.02], [x + s * (w / 2 - 0.04), y - drop - 0.35, z], 0.014, 0.014, 6);
 }
 function pitched(k: Kit, b: Building, top: number, ov: number, T: number) { // ridge along the street
-  const W = b.w, D = b.d, S = Math.hypot(1, T), run = D / 2 + ov, ry = top + (D / 2) * T, cols = b.style === 'hoian' ? OLD : ROOF, moss = b.style === 'hoian' ? 6 : 4;
+  const W = b.w, D = b.d, S = Math.hypot(1, T), run = D / 2 + ov, ry = top + (D / 2) * T, cols = ROOF, moss = 4;
   tiledSlope(k, [-W / 2 + 0.12, top - ov * T, ov], [1, 0, 0], [0, T / S, -1 / S], W - 0.24, run * S, { w: 0.27, ex: 0.33, colors: cols, moss });
   tiledSlope(k, [W / 2 - 0.12, top - ov * T, -D - ov], [-1, 0, 0], [0, T / S, 1 / S], W - 0.24, run * S, { w: 0.34, ex: 0.42, colors: cols, moss });
   ridge(k, [-W / 2 + 0.1, ry + 0.1, -D / 2], [W / 2 - 0.1, ry + 0.1, -D / 2], 0.15);
-  k.mat(L.wood, 0x9a7a58, { weather: 1 }); k.ao = 0.5; k.sheet(4, 1, (u, v) => [-W / 2 + W * u, top - 0.05 - v * ov * T, v * ov], { two: true }); k.ao = 1;
-  for (let x = -W / 2 + 0.3; x < W / 2 - 0.2; x += 0.55) k.beam([x, top - 0.04, 0], [x, top - (ov - 0.03) * T - 0.05, ov - 0.03], 0.06, 0.1, { b: 0 });
+  if (ov > 0.3) { k.mat(L.wood, 0x9a7a58, { weather: 1 }); k.ao = 0.5; k.sheet(4, 1, (u, v) => [-W / 2 + W * u, top - 0.05 - v * ov * T, v * ov], { two: true }); k.ao = 1; }
+  if (ov > 0.3) for (let x = -W / 2 + 0.3; x < W / 2 - 0.2; x += 0.55) k.beam([x, top - 0.04, 0], [x, top - (ov - 0.03) * T - 0.05, ov - 0.03], 0.06, 0.1, { b: 0 });
   // party walls run up past the tiles, with a coping
   for (const s of [-1, 1]) {
     k.push(s * (W / 2 - 0.09), 0, 0, Math.PI / 2); k.mat(L.plaster, b.wall, { weather: 6, vary: 0.02 });
@@ -204,24 +205,25 @@ function flowerBox(k: Kit, pl: Plants, b: Building, x: number, w: number, r: () 
   const y = k.m.elements[13]; for (let i = -1; i <= 1; i++) pl.geranium(b.x + s * (x + i * w * 0.3), y + 0.08, b.z + s * 0.22, 0.13, c, 5);
 }
 
-function hoian(o: Out, b: Building, r: () => number) {
-  const { k, f } = o, W = b.w, top = H0 + 2.75, T = 0.58, S = Math.hypot(1, T), ov = 1.25;
-  backWall(k, b, top); pitched(k, b, top, 0.6, 0.56);
+/** Shophouse of Chợ Lớn or Sa Đéc: coloured cement, arched windows and a shaped gable that hides the roof. */
+function shophouse(o: Out, b: Building, r: () => number) {
+  const { k, f } = o, W = b.w, top = H0 + 2.75, kind = b.seed % 3, plain = { b: 0 }; backWall(k, b, top); pitched(k, b, top, 0.1, 0.56);
   k.mat(L.plaster, b.wall, { weather: 6, vary: 0 }); const ow = W - 0.75; wall(k, -W / 2, 0, W / 2, H0, [{ x0: -ow / 2, y0: 0, x1: ow / 2, y1: 2.95 }], 0.2, 0.7);
   k.push(0, 0, -0.12); shopfront(o, b, ow, 2.98, r); k.pop();
-  // tiled canopy on timber brackets
-  const cy = 3.62; tiledSlope(k, [-W / 2 + 0.03, cy - ov * T, ov], [1, 0, 0], [0, T / S, -1 / S], W - 0.06, ov * S, { w: 0.2, ex: 0.25, colors: OLD, moss: 7 });
-  k.mat(L.wood, b.wood, { weather: 3 }); for (let i = 0; i <= 6; i++) { const x = -W / 2 + 0.2 + (i * (W - 0.4)) / 6; k.beam([x, cy - 0.1, 0], [x, cy - ov * T - 0.09, ov - 0.05], 0.07, 0.1, { b: 0 }); }
-  k.box(W - 0.1, 0.11, 0.1, 0, cy - (ov - 0.12) * T - 0.15, ov - 0.14, { b: 0.01 }); k.ao = 0.55; k.sheet(3, 1, (u, v) => [-W / 2 + W * u, cy - 0.03 - v * ov * T, v * ov], { two: true }); k.ao = 1;
-  for (const s of [-1, 1]) { const x = s * (W / 2 - 0.3); k.tube([[x, 2.1, 0.03], [x, 2.35, 0.3], [x, cy - 0.95 * T - 0.18, 0.95]], 0.045, 6); }
-  const L3 = [0xd9402f, 0xf0b63a, 0xe0723a, 0x3f9a78, 0xd0496a, 0x3f7fb0]; for (let i = 0; i < 3; i++) silkLantern(f, (i - 1) * W * 0.3, 2.42 - (i === 1 ? 0.06 : 0), 0.98, 0.19, L3[(b.seed + i * 2) % 6], 0.5, cy - 0.98 * T - 0.2);
-  board(o, b, Math.min(ow * 0.6, 2.7), 0.46, 0, 2.66, 0.2);
-  // upper wall
-  const y0 = H0, wy = y0 + 0.42, wh = 1.72, C = [-W * 0.24, W * 0.24], ww = 1.04; k.mat(L.plaster, b.wall, { weather: 6, vary: 0 });
-  wall(k, -W / 2, y0, W / 2, top + 0.02, C.map(c => ({ x0: c - ww / 2, y0: wy, x1: c + ww / 2, y1: wy + wh })), 0.16, 0.6, (_x, y) => 0.6 + 0.4 * Math.min(1, (top - y) / 0.7));
-  for (const c of C) { k.push(c, wy, 0); o.gl.m.copy(k.m); const op = r(); tallWindow(o, b, ww, wh, op, false, r); k.pop(); k.mat(L.wood, b.wood, { weather: 3 }); for (const q of [0.08, 0.72]) k.box(ww + 0.3, 0.06, 0.05, c, wy + q, 0.32, { b: 0.006 }); for (let i = 0; i <= 8; i++) k.box(0.035, 0.66, 0.035, c - ww / 2 - 0.12 + (i * (ww + 0.24)) / 8, wy + 0.4, 0.32, { b: 0 }); for (const s of [-1, 1]) for (const q of [0.08, 0.72]) k.box(0.05, 0.05, 0.32, c + s * (ww / 2 + 0.13), wy + q, 0.16, { b: 0 }); k.box(ww + 0.34, 0.04, 0.36, c, wy + 0.02, 0.16, { b: 0.006 });
-    if (r() < 0.55) { f.push(c, wy + 0.12, 0.22); flowerBox(f, o.pl, b, c, ww, r); f.pop(); } }
-  k.mat(L.plaster, 0xb98a4a, { weather: 5 }).box(W, 0.1, 0.07, 0, top - 0.32, 0.02, { b: 0.01 });
+  // thin concrete canopy, the painted name standing above it
+  k.mat(L.plaster, b.trim, { weather: 5, vary: 0.02 }); k.box(W - 0.06, 0.1, 1.2, 0, 3.3, 0.6, { b: 0.01 }); k.box(W - 0.02, 0.2, 0.07, 0, 3.3, 1.2, { b: 0.012 }); for (const x of [-W / 2 + 0.2, W / 2 - 0.2]) k.beam([x, 2.86, 0.0], [x, 3.22, 0.46], 0.08, 0.08, plain);
+  board(o, b, W * 0.78, 0.5, 0, 3.72, 0.06); if (b.trade === 'lanterns') for (let i = 0; i < 3; i++) silkLantern(f, (i - 1) * W * 0.3, 2.42 - (i === 1 ? 0.06 : 0), 0.9, 0.19, [0xd9402f, 0xf0b63a, 0x3f9a78][(b.seed + i) % 3], 0.5, 3.24); else { f.push(0, 0, 0.7); hangLamp(f, 3.24); f.pop(); }
+  const wy = H0 + 0.5, wh = 1.46, ww = 1.1, C = [-W * 0.24, W * 0.24]; k.mat(L.plaster, b.wall, { weather: 6, vary: 0 });
+  wall(k, -W / 2, H0, W / 2, top + 0.02, C.map(c => ({ x0: c - ww / 2, y0: wy, x1: c + ww / 2, y1: wy + wh })), 0.16, 0.6, (_x, y) => 0.7 + 0.3 * Math.min(1, (top - y) / 0.7));
+  for (const c of C) { k.push(c, wy, 0); o.gl.m.copy(k.m); tallWindow(o, b, ww, wh, r(), true, r); k.pop(); if (r() < 0.6) { f.push(c, wy + 0.02, 0.2); flowerBox(f, o.pl, b, c, ww, r); f.pop(); } }
+  k.mat(L.plaster, b.trim, { weather: 5, vary: 0.02 }); for (const x of [-W / 2 + 0.16, 0, W / 2 - 0.16]) { k.box(0.26, top - H0 - 0.1, 0.08, x, (H0 + top) / 2, 0.03, { b: 0.01 }); k.box(0.36, 0.12, 0.13, x, top - 0.16, 0.05, { b: 0.01 }); }
+  for (const [y, h, d] of [[top + 0.02, 0.12, 0.34], [top + 0.13, 0.08, 0.44]]) k.box(W + 0.06, h, d, 0, y, d / 2 - 0.12, { b: 0.012 });
+  // gable: a flat arch, two shoulders with an arch between them, or a bell
+  const a = W / 2 - 0.02, n = 8, A = (x0: number, x1: number, y: number, h: number): P2[] => Array.from({ length: n + 1 }, (_, i) => { const t = Math.PI * (1 - i / n); return [(x0 + x1) / 2 + (Math.cos(t) * (x1 - x0)) / 2, y + Math.sin(t) * h]; }), y0 = top + 0.16;
+  const line: P2[] = kind === 0 ? [[-a, y0 + 0.5], ...A(-a + 0.5, a - 0.5, y0 + 0.62, 0.62), [a, y0 + 0.5]] : kind === 1 ? [[-a, y0 + 0.62], [-1.15, y0 + 0.62], ...A(-1.05, 1.05, y0 + 0.74, 0.7), [1.15, y0 + 0.62], [a, y0 + 0.62]] : [[-a, y0 + 0.5], ...Array.from({ length: 13 }, (_, i): P2 => { const x = (i / 6 - 1) * (a - 0.35); return [x, y0 + 0.5 + 0.82 * Math.pow(Math.max(0, Math.cos((x / (a - 0.35)) * 1.5708)), 1.6)]; }), [a, y0 + 0.5]];
+  k.push(0, 0, -0.1); k.mat(L.plaster, b.wall, { weather: 6, vary: 0 }).poly([[-a, y0], [a, y0], ...line.slice().reverse()], 0.18, { b: 0, uv: 'local' }); k.mat(L.plaster, b.trim, { weather: 6, vary: 0.02 }); for (let i = 0; i + 1 < line.length; i++) k.beam([line[i][0], line[i][1], 0], [line[i + 1][0], line[i + 1][1], 0], 0.27, 0.08, plain);
+  for (const s of [-1, 1]) k.box(0.3, 0.72, 0.3, s * (W / 2 - 0.14), y0 + 0.34, 0, { b: 0.012, top: [0.86, 0.86] }); k.push(0, y0 + 0.62, 0.09, 0, Math.PI / 2); k.lathe([[0.36, 0], [0.36, 0.06], [0.28, 0.06], [0.26, 0.03], [0.001, 0.05]], k.detail > 0.6 ? 18 : 10, 0, 0, 0); k.pop(); k.pop();
+  aircon(f, W * 0.5 - 0.62, H0 + 0.24, 0.05); qr(f, o.sg, ow / 2 + 0.17, 1.35, 0.02, 1.1); if (b.seed % 2) camera(f, -W / 2 + 0.4, 3.12, 0.02, 0.5);
 }
 
 function modern(o: Out, b: Building) {
@@ -241,6 +243,7 @@ function modern(o: Out, b: Building) {
   k.mat(L.wood, 0xb98d5e, { weather: 2 }); for (const c of [-W * 0.15, W * 0.15]) for (let i = -4; i <= 4; i++) k.box(0.07, 2.5, 0.08, c + i * 0.12, 5.35, 0.05, { b: 0.006 });
   cornice(k, W, top + 0.5, b.trim, 1); k.mat(L.plaster, b.wall, { weather: 4 }).box(W, 0.5, 0.2, 0, top + 0.25, -0.1, { uv: 'local' }); k.mat(L.stone, 0xb9b2a4, { weather: 5 }).box(W - 0.4, 0.1, D, 0, top - 0.02, -D / 2, { b: 0 });
   for (const x of [-W * 0.38, W * 0.42]) aircon(f, x, 4.2, 0.02);
+  led(f, o.sg, 1.9, W * 0.3, 2.86, 0.09, 'MỞ CỬA 24/24'); qr(f, o.sg, 1.05, 1.35, 0.08, 1.2); for (const s of [-1, 1]) camera(f, s * (W / 2 - 0.5), 3.0, 0.3, -s * 0.5);
 }
 export function aircon(k: Kit, x: number, y: number, z: number) {
   k.mat(L.metal, 0xe6e6de, { weather: 3 }).box(0.8, 0.55, 0.3, x, y, z + 0.2, { b: 0.02 });
@@ -287,17 +290,17 @@ function villa(o: Out, b: Building, r: () => number) {
 
 /** `kind` decides how it is built; a plot of the old town knows its own. */
 export function house(o: Out, b: Building, kind: Kind = kindOf(b.id)) {
-  const ry = b.face === 's' ? 0 : Math.PI, r = rng(b.seed * 13 + 5), y = b.zone === 'green' ? 0.02 : KERB;
+  b = south(b); const ry = b.face === 's' ? 0 : Math.PI, r = rng(b.seed * 13 + 5), y = b.zone === 'green' ? 0.02 : KERB;
   o.k.push(b.x, y, b.z, ry); o.f.push(b.x, y, b.z, ry);
   if (kind === 'nhà ống') { tubes(o, b, TUBES[b.id] ?? [{ ...unitOf(b.seed, b.w), straight: b.id === '#straight' }], r); o.k.pop(); o.f.pop(); return; } if (kind !== 'old town') throw new Error(`${kind}: not built yet`);
-  if (b.style === 'arcade') arcade(o, b, r); else if (b.style === 'hoian') hoian(o, b, r); else if (b.style === 'modern') modern(o, b); else villa(o, b, r);
+  if (b.style === 'arcade') arcade(o, b, r); else if (b.style === 'hoian') shophouse(o, b, r); else if (b.style === 'modern') modern(o, b); else villa(o, b, r);
   if (b.id[0] !== '#' && (b.style === 'arcade' || b.style === 'hoian')) for (const s of [-1, 1]) sideWall(o, b, s, r);
   o.k.pop(); o.f.pop();
 }
 /** An end wall nobody has built against: shuttered windows, a string course and a creeper instead of bare plaster. */
 function sideWall({ k }: Out, b: Building, s: number, r: () => number) {
   const wx = b.x + (b.face === 's' ? s : -s) * (b.w / 2 + 0.6), fz = b.face === 's' ? 1 : -1;
-  if (BUILDINGS.some(o => o !== b && Math.abs(o.x - wx) < o.w / 2 && Math.abs(o.z - (fz * o.d) / 2 - (b.z - (fz * b.d) / 2)) < (o.d + b.d) / 2 - 1)) return;
+  if (BUILDINGS.some(o => o.id !== b.id && Math.abs(o.x - wx) < o.w / 2 && Math.abs(o.z - (fz * o.d) / 2 - (b.z - (fz * b.d) / 2)) < (o.d + b.d) / 2 - 1)) return;
   k.push(s * (b.w / 2 + 0.002), 0, -b.d / 2, (s * Math.PI) / 2); k.mat(L.stone, 0xe6d8c0, { weather: 7 }).box(b.d, 0.55, 0.1, 0, 0.27, 0.02, { b: 0.02 }); k.mat(L.plaster, b.trim, { weather: 5 });
   for (let fl = 1; fl < b.floors; fl++) { k.mat(L.plaster, b.trim, { weather: 5 }).box(b.d, 0.13, 0.1, 0, H0 + (fl - 1) * H1 + 0.05, 0.03, { b: 0.015 }); }
   for (let fl = 0; fl < b.floors; fl++) for (const e of [-1, 0, 1]) {

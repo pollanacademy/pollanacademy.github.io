@@ -7,6 +7,7 @@ import { GREEN, type Plants } from '../world/plants.ts';
 import { at, plasticStool, pot, potPlant, silkLantern } from './bits.ts';
 import { TUBES, kindOf, type Unit } from './tube.ts';
 import { aircon, awning } from './house.ts';
+import { south } from './south.ts';
 
 const H0 = 3.6, H1 = 3.2, CLOTH = [0xf2ece0, 0xd9604f, 0x3b7fa0, 0xe9c25a, 0x7fae8a, 0xe9a8b0, 0x40566f, 0xf4f0e6], LANTERN = [0xd9402f, 0xf0b63a, 0x3f9a78, 0xe0723a, 0x3f7fb0, 0xd0496a];
 type R = () => number;
@@ -57,7 +58,7 @@ function meters(k: Kit, x: number, y: number, n: number, top: number, r: R) {
 function plantsAlong(f: Kit, pl: Plants, x0: number, x1: number, r: R, y = 0) {
   for (let x = x0; x < x1; x += 0.42 + r() * 0.5) { const s = 0.42 + r() * 0.36; if (r() < 0.75) potPlant(f, pl, x, y, 0.24 + r() * 0.05, s, pick(r, [0xb5643c, 0x4f7a86, 0xd9cbb0, 0x8a4a34, 0x5f7f58]), Math.floor(r() * 4)); else { f.push(x, y, 0.24); pot(f, 0.2 * s, 0.3 * s, 0xb5643c); f.pop(); } }
 }
-const exposed = (b: Building, s: number) => { const wx = b.x + (b.face === 's' ? s : -s) * (b.w / 2 + 0.6), fz = b.face === 's' ? 1 : -1; return !BUILDINGS.some(o => o !== b && Math.abs(o.x - wx) < o.w / 2 && Math.abs(o.z - (fz * o.d) / 2 - (b.z - (fz * b.d) / 2)) < (o.d + b.d) / 2 - 1); };
+const exposed = (b: Building, s: number) => { const wx = b.x + (b.face === 's' ? s : -s) * (b.w / 2 + 0.6), fz = b.face === 's' ? 1 : -1; return !BUILDINGS.some(o => o.id !== b.id && Math.abs(o.x - wx) < o.w / 2 && Math.abs(o.z - (fz * o.d) / 2 - (b.z - (fz * b.d) / 2)) < (o.d + b.d) / 2 - 1); };
 
 function side(f: Kit, pl: Plants, b: Building, s: number, r: R) {
   const D = b.d, top = H0 + H1 * (b.floors - 1); f.push(s * (b.w / 2 + 0.03), 0, -D / 2, (s * Math.PI) / 2);
@@ -121,12 +122,12 @@ function pavement(f: Kit, pl: Plants, u: Unit, w: number, r: R) {
 }
 export function fronts(Z: Record<string, { f: Kit; pl: Plants }>) {
   const r = rng(2024);
-  for (const b of BUILDINGS) {
+  for (const b of BUILDINGS.map(south)) {
     const { f, pl } = Z[b.zone], sgn = b.face === 's' ? 1 : -1, y = b.zone === 'green' ? 0.02 : KERB, top = H0 + H1 * (b.floors - 1); f.push(b.x, y, b.z, sgn > 0 ? 0 : Math.PI);
     if (kindOf(b.id) === 'nhà ống') { for (const u of TUBES[b.id]) { f.push((u.x0 + u.x1) / 2, 0, -ARCADE); pavement(f, pl, u, u.x1 - u.x0 - 0.3, r); f.pop(); } f.pop(); continue; }
     if (b.style === 'arcade' || b.style === 'hoian') { for (const s of [-1, 1]) if (exposed(b, s)) side(f, pl, b, s, r); back(f, pl, b, r); if (b.style === 'hoian') { goods(f, pl, b, r, 0.24, b.w - 0.3); f.push(0, 0, -0.12); shopWalls(f, b.w - 0.8, 2.5, r); f.pop(); } else { f.push(0, 0, -ARCADE); goods(f, pl, b, r, 0.26, b.w - 0.8); f.pop(); } } else if (b.style === 'modern') { back(f, pl, b, r); for (let i = 0; i < 3; i++) { crate(f, -b.w / 2 + 0.75 + i * 0.62, 0.12, 0.27, 0.56, 0.3, 0.36, 0, 0xb5553f); heap(f, -b.w / 2 + 0.75 + i * 0.62, 0.36, 0.27, 0.2, [0xe8913a, 0x8fb54a, 0xd9c03f][i], 0.058, r); } }
     // wires stapled along the front, sagging between their brackets
-    if (b.style !== 'villa') { const yy = b.style === 'hoian' ? H0 + 2.38 : H0 + 0.02; for (let j = 0; j < 3; j++) { f.mat(L.plain, j ? 0x1d1d1b : 0x3a3a36, { weather: 0 }); const n = 2; for (let i = 0; i < n; i++) cable(f, [-b.w / 2 + (i * b.w) / n, yy + j * 0.035, 0.12 + j * 0.02], [-b.w / 2 + ((i + 1) * b.w) / n, yy + j * 0.035, 0.12 + j * 0.02], 0.05 + 0.05 * r(), 0.01); } if (r() < 0.6) { const x = (r() - 0.5) * b.w * 0.1; f.mat(L.plain, 0xb9bcb2, { weather: 3 }).box(0.26, 0.2, 0.12, x, yy - 0.12, 0.08, { b: 0.01 }); } }
+    if (b.style !== 'villa') { const yy = b.style === 'hoian' ? H0 + 2.62 : H0 + 0.02; for (let j = 0; j < 3; j++) { f.mat(L.plain, j ? 0x1d1d1b : 0x3a3a36, { weather: 0 }); const n = 2; for (let i = 0; i < n; i++) cable(f, [-b.w / 2 + (i * b.w) / n, yy + j * 0.035, 0.12 + j * 0.02], [-b.w / 2 + ((i + 1) * b.w) / n, yy + j * 0.035, 0.12 + j * 0.02], 0.05 + 0.05 * r(), 0.01); } if (r() < 0.6) { const x = (r() - 0.5) * b.w * 0.1; f.mat(L.plain, 0xb9bcb2, { weather: 3 }).box(0.26, 0.2, 0.12, x, yy - 0.12, 0.08, { b: 0.01 }); } }
     f.pop(); void top;
   }
   // bundles of cable crossing the two shopping streets

@@ -18,7 +18,8 @@ import { AREAS, AREA_BY_ID } from '../src/core/layout.ts';
 import type { AreaId } from '../src/core/layout.ts';
 import { CLEAR_BONUS, MAX_LEVEL, PRICES, STATS, UPGRADE_IDS, toolForWidth } from '../src/core/config.ts';
 import type { UpgradeId } from '../src/core/config.ts';
-import type { GameApi, GameState, Prompt, Settings, UiScreen, VehicleShow } from '../src/core/types.ts';
+import type { Turn } from '../src/core/route.ts';
+import type { GameApi, GameState, Prompt, TownCard, Settings, UiScreen, VehicleShow } from '../src/core/types.ts';
 import { Input } from '../src/input/index.ts';
 import { Ui } from '../src/ui/index.ts';
 import * as G from '../src/vehicles/garage.ts';
@@ -67,12 +68,19 @@ if (q.has('book')) {
   const k = Number(q.get('book')), s = state; FISH.slice(0, Math.round(k * FISH.length)).forEach((f, i) => { s.town.fish[f.id] = Math.ceil(400 / (i + 1) ** 1.7); s.book.best[f.id] = f.kg[1] * 0.9; }); s.book.stamps = Number(q.get('stamps') ?? 34); s.town.runs = s.town.fares = Math.round(k * 200);
   s.wardrobe.owned = W.RACKS.flatMap(r => r.items.filter(i => i.price).map(i => `${r.slot}:${i.id}`)).filter((_, i) => (i * 0.618) % 1 < k); const b = new Book(() => s, () => 20815); b.open(); const m = s.book.missions; b.add(m.day[0].id, goalOf(m.day[0])); b.add(m.day[1].id, goalOf(m.day[1]) * 0.6); b.add(m.week!.id, goalOf(m.week!, true) * 0.35); m.streak = Math.round(k * 7); s.book.life = { walk: k * 4e5, ride: k * 9e5, greet: k * 1800, rest: k * 5000, small: k * 600, week: k * 40, quick: k * 1500, perfect: k * 700, kilo: k * 4000, placed: k * 30 }; if (k > 0.5) { s.town.runs = 6400; s.book.marks = ['runs1', 'runs2', 'runs3', 'runs4', 'walk1', 'fares1', 'star1', 'star2'].map(x => `feat:${x}`); s.town.stars = STARS.map((_, i) => i); s.book.title = 'runs4'; } if (q.has('due')) m.due = { coins: 260, stamps: 2 };
 }
-const settings: Settings = { quality: 'auto', volume: 0.8, music: 0.5, sensitivity: 1, autoCut: q.has('auto'), invertY: false, lang: 'vi', fov: 70, view: 'third' };
+const settings: Settings = { quality: 'auto', volume: 0.8, music: 0.5, voice: 0.8, subs: true, sensitivity: 1, autoCut: q.has('auto'), invertY: false, lang: 'vi', fov: 70, view: 'third' };
 const area = (q.get('area') ?? 'orchard') as AreaId;
 const gate = (): Prompt => ({ kind: 'gate', area, price: AREA_BY_ID[area].price, canAfford: state.money >= AREA_BY_ID[area].price });
 let kind = q.get('prompt');
 const prompt = (): Prompt => kind === 'gate' ? gate() : kind === 'regrow' ? { kind, area: 'garden', gain: 1.35 } : kind === 'ride' ? { kind, id: (q.get('id') ?? 'vario160') as VehicleId } : kind === 'sell' || kind === 'shop' || kind === 'dealer' || kind === 'garage' ? { kind } : null;
 
+/** ?town: standing on the plaza with things to do; &busy=door|drop with one in hand */
+const at = { x: 6.2, z: -80.2, yaw: -0.35 };
+const WAY = [[6.2, -80.2], [6.2, -74], [-24, -74], [-24, -101], [-20, -101], [-20, -108]].map(([x, z], i): Turn => (i === 3 ? { x, z, foot: true } : { x, z }));
+const card = (): TownCard => {
+  const row = (id: TownCard['rows'][number]['id'], x: number, z: number) => ({ id, x, z, dist: Math.hypot(x - at.x, z - at.z), turn: 0 }), busy = q.get('busy'), job = { to: Number(q.get('to') ?? 3), pay: 95, tip: 24 };
+  return { carry: busy === 'door' ? job : null, fare: busy === 'drop' ? job : null, rows: busy ? [row(busy as 'door', -20, -108), row('stars', 0, -121)] : [row('parcel', 8.6, -85.6), row('fish', 34, -203.2), row('stars', 0, -121)], stars: 3, kinds: 2, level: 4 };
+};
 const input = new Input(canvas, document.getElementById('touch')!);
 input.setAutoCut(settings.autoCut);
 const log: string[] = []; let show: VehicleShow | null = null;
@@ -104,7 +112,7 @@ const api: GameApi = {
     else if (p?.kind === 'gate') { if (!p.canAfford) ui.denied('money'); else { state.money -= p.price; state.unlocked[area] = true; kind = null; ui.unlockedArea(area); } }
     else if (p?.kind === 'regrow') { state.progress.garden = 0; state.cleared.garden = false; kind = null; }
   },
-  indoors: () => null, decor: null, arrange() {}, picture: () => null, place: () => (q.has('town') || q.has('drive') ? 'palmRoad' : null), town: () => null, enter() { log.push('enter'); go('play'); }, travel() {}, resetSave() { log.push('reset'); state = { ...fresh(), money: 0, bag: 0, bagValue: 0, levels: { speed: 0, width: 0, storage: 0, efficiency: 0 }, totalEarned: 0, totalCut: 0 }; },
+  indoors: () => null, decor: null, arrange() {}, picture: () => null, place: () => (q.has('town') || q.has('drive') ? 'palmRoad' : null), town: () => (q.has('town') ? card() : null), at: () => ({ x: at.x, z: at.z, yaw: at.yaw, face: at.yaw, car: { x: -12, z: -81 } }), route: () => (q.has('way') ? WAY : null), target: () => null, account: q.has('acc') ? { line: () => q.get('acc') || 'Đăng nhập', open() { log.push('account'); } } : null, spot: () => (q.has('spot') ? { x: Number(q.get('spot')!.split(',')[0]), y: Number(q.get('spot')!.split(',')[1]) } : null), enter() { log.push('enter'); go('play'); }, travel() {}, resetSave() { log.push('reset'); state = { ...fresh(), money: 0, bag: 0, bagValue: 0, levels: { speed: 0, width: 0, storage: 0, efficiency: 0 }, totalEarned: 0, totalCut: 0 }; },
 };
 input.setSensitivity(settings.sensitivity);
 input.onRelease = () => { log.push('release'); ui.show('pause'); };

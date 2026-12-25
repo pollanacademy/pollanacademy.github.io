@@ -12,9 +12,9 @@ import { ARCADE, BUILDINGS, INDOORS } from '../core/town.ts';
  * On a wall, `a` runs to the right as seen from inside the room, 0 in the middle.
  */
 export type Wall = 's' | 'n' | 'w' | 'e';
-export interface Opening { wall: Wall; a: number; y: number; w: number; h: number; /** `open` and `louvre` are windows by their shutters, `front` is the way in, `inner` leads to a room nobody sees, `vent` is a wall of pierced bricks */ kind: 'open' | 'louvre' | 'front' | 'inner' | 'vent' }
+export interface Opening { wall: Wall; a: number; y: number; w: number; h: number; /** `open` and `louvre` are windows by their shutters, `front` is the way in, `inner` leads to a room nobody sees, `vent` is a wall of pierced bricks */ kind: 'open' | 'louvre' | 'front' | 'inner' | 'vent'; /** the room behind it, by its id */ to?: string }
 export interface Rect { x: number; z: number; w: number; d: number; yaw: number }
-export interface Look { wall: number; dado: number; line: number; tile: number; border: number; wood: number; paint: number; /** window bars; none without */ iron?: number; /** painted boards overhead instead of bare ones */ ceiling?: number }
+export interface Look { wall: number; dado: number; line: number; tile: number; border: number; wood: number; paint: number; /** glazed tiles on the lower part of the walls */ glazed?: boolean; /** window bars; none without */ iron?: number; /** painted boards overhead instead of bare ones */ ceiling?: number }
 /** A place for one vehicle in the town, nose along `yaw`. `big`: a car fits. */
 export interface Bay { x: number; z: number; yaw: number; big?: boolean }
 export interface Home {
@@ -22,6 +22,8 @@ export interface Home {
   w: number; d: number; h: number; /** height of the floor above the pavement outside */ floor: number;
   openings: Opening[]; /** built in, cannot be moved: the sink */ fixed: (Rect & { h: number; /** free stretch of the top, along it, 0 in the middle */ top?: [number, number] })[]; look: Look; /** the house number and street by the door, once somebody lives there */ plate: [string, string];
   /** A wall across the room with its middle at z, this wide, to be passed on both sides. */ across?: { z: number; w: number }; /** Tray ceiling, polished slabs and framed walls instead of boards, cement tiles and a painted dado. */ fine?: boolean; /** A stretch of wall in timber fins. */ fins?: { wall: Wall; a: number; w: number }; /** Room for vehicles outside, the best places first. */ bays: Bay[]; /** Furniture that comes with the house. */ comes?: { id: string; x: number; z: number; yaw: number }[];
+  /** Middle of its own front, east of the middle of a building it shares. */ off?: number; /** The street door opens into this one of its rooms. */ way?: string;
+  /** A further room of this home. With a price it is bought on its own, by whoever has the home. */ part?: string; /** Open to the sky. */ roof?: boolean; /** The shop (shop.ts): not for one's own furniture. */ shop?: boolean; /** The showroom garage: marked places, in the room's own measure. */ stands?: Bay[];
 }
 /** The four walls as a place to stand things against: where the middle is, and which way something on it faces. */
 export const WALLS = (h: { w: number; d: number }): Record<Wall, { x: number; z: number; yaw: number; len: number }> => ({
@@ -34,15 +36,16 @@ export function onWall(h: Home, wall: Wall, a: number, out = 0) { const q = WALL
  * To add a home: a row here, naming a building of the town. Everything else follows: its street door, its room, what is seen from its windows, its walls and its save.
  * This is a game for months (see vehicles/garage.ts): at an hour a day the first home takes about a month, furnishing it well a few weeks more, and the one by the sea another three months.
  */
+const TUBE: Look = { wall: 0xfbfbf8, dado: 0xdfe9ea, line: 0x7f98a0, glazed: true, tile: 0x8fa3a4, border: 0xb4b2aa, wood: 0xc29a70, paint: 0x4f6f7a, iron: 0xf0f2ee, ceiling: 0xf6f5ef };
 export const HOMES: readonly Home[] = [
   {
-    id: 'lantern', vi: 'Căn hộ Phố Đèn Lồng', en: 'Lantern Street flat', price: 180000, need: 10, building: 'homeW1', w: 5.4, d: 6.8, h: 3.15, floor: 3.6,
+    id: 'lantern', vi: 'Căn hộ Đường Lồng Đèn', en: 'Lantern Street flat', price: 180000, need: 10, building: 'homeW1', w: 5.4, d: 6.8, h: 3.15, floor: 3.6,
     openings: [
       { wall: 's', a: 1.32, y: 0.5, w: 1.2, h: 2.0, kind: 'open' }, { wall: 's', a: -1.32, y: 0.5, w: 1.2, h: 2.0, kind: 'louvre' },
       { wall: 'n', a: 1.75, y: 0, w: 0.95, h: 2.15, kind: 'front' }, { wall: 'e', a: -1.95, y: 0, w: 0.8, h: 2.05, kind: 'inner' }, { wall: 'n', a: -1.95, y: 1.62, w: 1.2, h: 0.6, kind: 'vent' },
     ],
     fixed: [{ x: -1.95, z: -6.51, w: 1.5, d: 0.58, yaw: Math.PI, h: 0.88, top: [0.07, 0.72] }],
-    look: { wall: 0xfdf6e6, dado: 0x9cc4b6, line: 0x3f7a62, tile: 0x4a8078, border: 0xb48f74, wood: 0xb98863, paint: 0x4a7f62, iron: 0x4a7f62 }, plate: ['5', 'Phố Đèn Lồng'], bays: [{ x: -53, z: -93.2, yaw: 1.9 }, { x: -48.2, z: -93.2, yaw: -1.9 }],
+    look: { wall: 0xfdf6e6, dado: 0x9cc4b6, line: 0x3f7a62, tile: 0x4a8078, border: 0xb48f74, wood: 0xb98863, paint: 0x4a7f62, iron: 0x4a7f62 }, plate: ['5', 'Đường Lồng Đèn'], bays: [{ x: -53, z: -93.2, yaw: 1.9 }, { x: -48.2, z: -93.2, yaw: -1.9 }],
   },
   {
     // the top floor on the promenade: one comes in facing the bay, and the evening sun falls in from the west
@@ -50,7 +53,7 @@ export const HOMES: readonly Home[] = [
     openings: [
       { wall: 'n', a: -2.25, y: 0.42, w: 1.24, h: 2.12, kind: 'open' }, { wall: 'n', a: 0, y: 0.42, w: 1.24, h: 2.12, kind: 'open' }, { wall: 'n', a: 2.25, y: 0.42, w: 1.24, h: 2.12, kind: 'open' },
       { wall: 'w', a: 1.9, y: 0.5, w: 1.2, h: 2.04, kind: 'open' }, { wall: 'w', a: -0.75, y: 0.5, w: 1.2, h: 2.04, kind: 'louvre' },
-      { wall: 's', a: -2.5, y: 0, w: 1, h: 2.2, kind: 'front' }, { wall: 'e', a: 0.7, y: 0, w: 0.85, h: 2.1, kind: 'inner' }, { wall: 's', a: 1.95, y: 1.66, w: 1.8, h: 0.6, kind: 'vent' },
+      { wall: 's', a: -2.5, y: 0, w: 1, h: 2.2, kind: 'front' }, { wall: 'e', a: 0.7, y: 0, w: 0.85, h: 2.1, kind: 'inner', to: 'seaview-garage' }, { wall: 's', a: 1.95, y: 1.66, w: 1.8, h: 0.6, kind: 'vent' },
     ],
     fixed: [{ x: -1.95, z: -0.29, w: 2.2, d: 0.58, yaw: 0, h: 0.88, top: [0.02, 1.07] }],
     look: { wall: 0xfdfcf8, dado: 0xa9d0dc, line: 0x2f6b7a, tile: 0x3f6f88, border: 0xb99a7e, wood: 0xb58a62, paint: 0x2f6b66, iron: 0xf2f6f2, ceiling: 0xf6f5ee }, plate: ['12', 'Đường Biển'], bays: [{ x: -18.4, z: -128.75, yaw: -Math.PI / 2, big: true }, { x: -5.4, z: -128.75, yaw: -Math.PI / 2, big: true }, { x: -14.8, z: -128.3, yaw: 0.35 }, { x: -9.6, z: -128.3, yaw: 0.35 }],
@@ -61,8 +64,8 @@ export const HOMES: readonly Home[] = [
     // one room up a staircase, a window on the lane, a bed over a desk: the first key of one's own
     id: 'rented', vi: 'Phòng trọ', en: 'Small rented room', price: 10000, need: 2, building: 'homeW3', w: 3.7, d: 5.4, h: 3.55, floor: 3.6,
     openings: [{ wall: 'n', a: 0.6, y: 0.62, w: 1.16, h: 1.72, kind: 'open' }, { wall: 's', a: -1.1, y: 0, w: 0.88, h: 2.1, kind: 'front' }, { wall: 's', a: 0.95, y: 1.66, w: 1.2, h: 0.6, kind: 'vent' }],
-    fixed: [{ x: -1.0, z: -0.28, w: 1.5, d: 0.56, yaw: 0, h: 0.86, top: [0.07, 0.72] }],
-    look: { wall: 0xf4f1e4, dado: 0x8fb9a6, line: 0x3b6f5c, tile: 0xa5573f, border: 0x9c8a74, wood: 0xa9794f, paint: 0x3b7a68, iron: 0x3b7a68 }, plate: ['18/3', 'Hẻm Đèn Lồng'], bays: [{ x: -48.7, z: -91.0, yaw: -1.2 }],
+    fixed: [{ x: -1.0, z: -0.28, w: 1.7, d: 0.56, yaw: 0, h: 0.86, top: [0.05, 0.84] }],
+    look: { wall: 0xf8f7f2, dado: 0xe6ebe8, line: 0x9fb8b2, tile: 0x9aa39f, border: 0xb9bcb6, wood: 0xa9794f, paint: 0x4f8f86, iron: 0xe4e8e4, glazed: true, ceiling: 0xf5f5f1 }, plate: ['18/3', 'Hẻm Lồng Đèn'], bays: [{ x: -48.7, z: -91.0, yaw: -1.2 }],
     comes: [{ id: 'loftbed', x: -1.29, z: -4.3, yaw: -Math.PI / 2 }],
   },
   {
@@ -70,22 +73,58 @@ export const HOMES: readonly Home[] = [
     id: 'villa', vi: 'Biệt thự sân vườn', en: 'Garden villa', price: 2000000, need: 80, building: 'villa1', w: 9.4, d: 6.8, h: 3.9, floor: 0.12,
     openings: [
       { wall: 's', a: 2.6, y: 0.14, w: 1.5, h: 2.5, kind: 'open' }, { wall: 's', a: 0.35, y: 0.14, w: 1.5, h: 2.5, kind: 'open' }, { wall: 'w', a: 1.35, y: 0.14, w: 1.5, h: 2.5, kind: 'open' }, { wall: 'n', a: -3.1, y: 0.62, w: 1.4, h: 2.02, kind: 'open' }, { wall: 'n', a: 3.1, y: 0.62, w: 1.4, h: 2.02, kind: 'open' },
-      { wall: 'n', a: 0, y: 0, w: 1.2, h: 2.4, kind: 'front' }, { wall: 'e', a: -2.3, y: 0, w: 0.95, h: 2.3, kind: 'inner' },
+      { wall: 'n', a: 0, y: 0, w: 1.2, h: 2.4, kind: 'front' }, { wall: 'e', a: -2.3, y: 0, w: 0.95, h: 2.3, kind: 'inner', to: 'villa-garage' },
     ],
     fixed: [{ x: 3.1, z: -0.31, w: 2.8, d: 0.6, yaw: 0, h: 0.9, top: [0.02, 1.36] }], fine: true, fins: { wall: 'e', a: 0.9, w: 2.9 },
     look: { wall: 0xe9e2d2, dado: 0xdcd3c0, line: 0xc9b996, tile: 0xcfc6b6, border: 0x8a7a66, wood: 0x7a5236, paint: 0x3f5f52 }, plate: ['1', 'Đường Vườn'], bays: [{ x: -12.8, z: -61, yaw: 0, big: true }, { x: -10.4, z: -61, yaw: 0, big: true }, { x: -25.6, z: -61, yaw: 0, big: true }, { x: -28.1, z: -61, yaw: 0, big: true }],
   },
+  {
+    // a tube house on the promenade: living room and kitchen below, a bedroom, a room for the ancestors, and the roof
+    id: 'tube', vi: 'Nhà ống Bến Nắng', en: 'Bến Nắng tube house', price: 400000, need: 35, building: 'homeF3', off: 1.7, w: 4, d: 8.2, h: 3.4, floor: 0.12,
+    openings: [{ wall: 'n', a: 1.1, y: 0, w: 1.1, h: 2.3, kind: 'front' }, { wall: 'n', a: -0.75, y: 0.5, w: 1.5, h: 1.95, kind: 'open' }, { wall: 's', a: -1.4, y: 0, w: 0.86, h: 2.15, kind: 'inner', to: 'tube-2' }, { wall: 's', a: 0.7, y: 1.66, w: 1.4, h: 0.6, kind: 'vent' }],
+    fixed: [{ x: -0.85, z: -0.29, w: 2.1, d: 0.58, yaw: 0, h: 0.88, top: [0.02, 1.02] }], look: { ...TUBE, tile: 0x6f7f86 }, plate: ['27', 'Đường Biển'],
+    bays: [{ x: 61.2, z: -128.75, yaw: -Math.PI / 2, big: true }, { x: 50, z: -128.75, yaw: -Math.PI / 2, big: true }, { x: 58, z: -128.3, yaw: 0.35 }],
+  },
+  {
+    // the family lives over its café; coming in from the street one walks through the shop
+    id: 'shophouse', vi: 'Nhà mặt phố và quán cà phê', en: 'House over its own café', price: 900000, need: 45, building: 'homeF2', off: -1.925, way: 'cafe', w: 4, d: 7.8, h: 3.3, floor: 3.72,
+    openings: [{ wall: 'n', a: -1, y: 0.42, w: 1.16, h: 2.1, kind: 'open' }, { wall: 'n', a: 1, y: 0.42, w: 1.16, h: 2.1, kind: 'open' }, { wall: 's', a: -1.4, y: 0, w: 0.86, h: 2.15, kind: 'inner', to: 'cafe' }, { wall: 's', a: 0.7, y: 1.66, w: 1.4, h: 0.6, kind: 'vent' }],
+    fixed: [{ x: -0.85, z: -0.29, w: 2.1, d: 0.58, yaw: 0, h: 0.88, top: [0.02, 1.02] }], look: { ...TUBE, dado: 0xe6d3b4, line: 0x8a5f42, tile: 0x9a6f52, wood: 0x8a5f42, paint: 0x6b4630 }, plate: ['19', 'Đường Biển'],
+    bays: [{ x: 29.2, z: -128.75, yaw: -Math.PI / 2, big: true }, { x: 18.4, z: -128.75, yaw: -Math.PI / 2, big: true }, { x: 21.6, z: -128.3, yaw: 0.35 }],
+  },
+];
+const floorOf = (o: Partial<Home> & Pick<Home, 'id' | 'vi' | 'en' | 'part' | 'openings'>): Home => ({ price: 0, need: 0, building: '', w: 4, d: 8.2, h: 3.2, floor: 0, fixed: [], look: TUBE, plate: ['', ''], bays: [], ...o });
+const seaside = (down: string, up?: string): Opening[] => [{ wall: 'n', a: -1, y: 0.42, w: 1.16, h: 2.04, kind: 'open' }, { wall: 'n', a: 1, y: 0.42, w: 1.16, h: 2.04, kind: 'open' }, { wall: 's', a: -1.4, y: 0, w: 0.86, h: 2.1, kind: 'inner', to: down }, ...(up ? [{ wall: 's', a: 1.4, y: 0, w: 0.86, h: 2.1, kind: 'inner', to: up } as Opening] : [])];
+const big = (x: number, z: number, yaw: number): Bay => ({ x, z, yaw, big: true }), small = (x: number, z: number, yaw: number): Bay => ({ x, z, yaw }), SHOWN: Look = { wall: 0x7d8286, dado: 0x2b2e31, line: 0xc9a55c, tile: 0x24272a, border: 0x3a3e42, wood: 0x6b4630, paint: 0x33383c };
+/** Further rooms of the homes above. **New ones at the end**, their place in this list is their place in the world. */
+export const PARTS: readonly Home[] = [
+  floorOf({ id: 'tube-2', part: 'tube', vi: 'Lầu 1', en: 'First floor', building: 'homeF3', off: 1.7, floor: 3.72, openings: seaside('tube', 'tube-3'), look: { ...TUBE, dado: 0xc9d9d2 } }),
+  floorOf({ id: 'tube-3', part: 'tube', vi: 'Lầu 2', en: 'Second floor', building: 'homeF3', off: 1.7, floor: 6.92, openings: seaside('tube-2', 'tube-roof'), look: { ...TUBE, dado: 0xe6d6b8, line: 0x9a7444 }, comes: [{ id: 'ancestor', x: 0, z: -0.31, yaw: 0 }] }),
+  floorOf({ id: 'tube-roof', part: 'tube', vi: 'Sân thượng', en: 'Roof terrace', building: 'homeF3', off: 1.7, floor: 13.2, d: 7, h: 2.9, roof: true, openings: [{ wall: 's', a: -1.4, y: 0, w: 0.86, h: 2.1, kind: 'inner', to: 'tube-3' }] }),
+  floorOf({ id: 'cafe', part: 'shophouse', vi: 'Quán cà phê', en: 'The café', building: 'homeF2', off: -1.925, floor: 0.12, w: 5.6, d: 8.4, h: 3.5, shop: true, look: { wall: 0xf8f5ec, dado: 0x2f6355, line: 0x9a7444, glazed: true, tile: 0x7f8f86, border: 0x5f4a3a, wood: 0x7a4a30, paint: 0x4a3426, ceiling: 0xf6f3ea },
+    openings: [{ wall: 'n', a: 1.75, y: 0, w: 1.2, h: 2.4, kind: 'front' }, { wall: 'n', a: -0.75, y: 0.5, w: 2.6, h: 2.0, kind: 'open' }, { wall: 's', a: -2.15, y: 0, w: 0.86, h: 2.15, kind: 'inner', to: 'shophouse' }], fixed: [{ x: -0.95, z: -1.72, w: 2.9, d: 0.62, yaw: Math.PI, h: 1.04 }, { x: -0.95, z: -0.24, w: 2.9, d: 0.46, yaw: 0, h: 2.2 }] }),
+  floorOf({ id: 'villa-garage', part: 'villa', vi: 'Nhà xe trưng bày', en: 'Showroom garage', building: 'villa1', w: 15, d: 10.4, h: 3.5, look: SHOWN, openings: [{ wall: 'w', a: 1.6, y: 0, w: 0.95, h: 2.3, kind: 'inner', to: 'villa' }], fixed: [{ x: -7.22, z: -2.6, w: 1.86, d: 0.56, yaw: -Math.PI / 2, h: 0.95 }], // the chest of tools
+    stands: [big(-5.1, -3, -0.36), big(-1.6, -3, -0.36), big(1.9, -3, -0.36), big(5.4, -3, -0.36), small(-2.2, -8.9, Math.PI - 0.5), small(-0.2, -8.9, Math.PI - 0.5), small(1.8, -8.9, Math.PI - 0.5), small(3.8, -8.9, Math.PI - 0.5)] }),
+  floorOf({ id: 'seaview-garage', part: 'seaview', vi: 'Nhà xe trưng bày', en: 'Showroom garage', price: 250000, need: 60, building: 'homeF1', w: 11.4, d: 10.4, h: 3.5, look: SHOWN, openings: [{ wall: 'w', a: 1.6, y: 0, w: 0.95, h: 2.1, kind: 'inner', to: 'seaview' }],
+    stands: [big(-3.4, -3, -0.36), big(0.1, -3, -0.36), big(3.6, -3, -0.36), small(-0.8, -8.9, Math.PI - 0.5), small(1.2, -8.9, Math.PI - 0.5), small(3.2, -8.9, Math.PI - 0.5)] }),
 ];
 /** Named here for the day their place exists; nobody is shown them before. */
 export const LATER = [{ id: 'penthouse', vi: 'Penthouse Pollan City', en: 'Pollan City penthouse', price: 9000000, need: 130, parking: 6 }] as const;
-export const homeOf = (id: string): Home | undefined => HOMES.find(h => h.id === id);
-export const frontOf = (h: Home) => h.openings.find(o => o.kind === 'front')!;
+/** Every room there is. */
+export const ROOMS: readonly Home[] = [...HOMES, ...PARTS];
+export const homeOf = (id: string): Home | undefined => ROOMS.find(h => h.id === id);
+/** The home a room belongs to. */
+export const whole = (h: Home): Home => (h.part ? homeOf(h.part)! : h);
+export const partsOf = (h: Home) => PARTS.filter(q => q.part === h.id);
+export const frontOf = (h: Home) => h.openings.find(o => o.kind === 'front')!; // the rooms behind have none
 /** Middle of the room's south wall in the world. */
-export const roomAt = (h: Home) => ({ x: INDOORS + 100 + HOMES.indexOf(h) * 40, z: 100 });
+export const roomAt = (h: Home) => ({ x: INDOORS + 100 + (h.part ? 20 + PARTS.indexOf(h) : HOMES.indexOf(h)) * 40, z: 100 });
+/** Middle of a home's front in the street. */
+export const frontX = (h: Home) => BUILDINGS.find(q => q.id === h.building)!.x + (h.off ?? 0);
 /** Where to stand in the street to go in, and how the player stands there after coming out. Under an arcade that is at the back of the covered walk, turned a little to look past its pillar. */
-export function streetDoor(h: Home) { const b = BUILDINGS.find(q => q.id === h.building)!, s = b.face === 's' ? 1 : -1; return { x: b.x, z: b.z + s * (b.style === 'arcade' ? 0.75 - ARCADE : 0.75), r: 1.15, yaw: (s > 0 ? Math.PI : 0) - (b.style === 'arcade' ? 0.55 : 0) }; }
+export function streetDoor(h: Home) { const b = BUILDINGS.find(q => q.id === h.building)!, s = b.face === 's' ? 1 : -1; return { x: frontX(h), z: b.z + s * (b.style === 'arcade' ? 0.75 - ARCADE : 0.75), r: 1.15, yaw: (s > 0 ? Math.PI : 0) - (b.style === 'arcade' ? 0.55 : 0) }; }
 /** Just inside the door, looking into the room. In the room's own measure. */
-export function entry(h: Home) { const f = frontOf(h), p = onWall(h, f.wall, f.a, 0.75); return { ...p, r: 1.05 }; }
+export function entry(h: Home, from?: string) { const f = (from && h.openings.find(o => o.to === from)) || (frontOf(h) ?? h.openings.find(o => o.to)!), p = onWall(h, f.wall, f.a, 0.75); return { ...p, r: f.to ? 0.8 : 1.05 }; }
 
 /** Shelves of the furniture list, in this order. */
 export const KINDS = ['living', 'kitchen', 'altar', 'decor'] as const;
@@ -113,10 +152,10 @@ export const PIECES: readonly Piece[] = [
   p('fan', 'Quạt đứng', 'Standing fan', 'decor', 1600, 0.46, 0.46, 1.22, { round: true }),
   p('monstera', 'Trầu bà lá xẻ', 'Monstera', 'decor', 900, 0.68, 0.68, 0.95, { round: true }),
   p('snake', 'Lưỡi hổ', 'Snake plant', 'decor', 360, 0.34, 0.34, 0.86, { round: true }),
-  p('clock', 'Đồng hồ quả lắc', 'Grandfather clock', 'decor', 56000, 0.52, 0.32, 2.08),
+  p('clock', 'Đồng hồ cây', 'Grandfather clock', 'decor', 56000, 0.52, 0.32, 2.08),
   p('piano', 'Đàn piano', 'Upright piano', 'living', 140000, 1.48, 0.62, 1.22),
   p('pearl', 'Tủ khảm xà cừ', 'Pearl-inlay cabinet', 'living', 190000, 1.5, 0.44, 0.98),
-  p('poster', 'Tranh giấy hoa sen', 'Lotus print', 'decor', 300, 0.5, 0.045, 0.7, { on: 'wall', y: 1.62 }),
+  p('poster', 'Tranh giấy bông sen', 'Lotus print', 'decor', 300, 0.5, 0.045, 0.7, { on: 'wall', y: 1.62 }),
   p('altar', 'Bàn thờ treo tường', 'Family altar shelf', 'altar', 4800, 0.88, 0.4, 0.66, { on: 'wall', y: 1.86 }),
   p('lacquer', 'Tranh sơn mài', 'Lacquer painting', 'decor', 7000, 1.2, 0.05, 0.62, { on: 'wall', y: 1.72 }),
   p('salon', 'Trường kỷ gỗ gụ', 'Carved rosewood bench', 'living', 44000, 1.86, 0.68, 1.06),
@@ -126,15 +165,25 @@ export const PIECES: readonly Piece[] = [
   p('lowtable', 'Bàn tròn và mâm cơm', 'Low round table, laid', 'kitchen', 1700, 0.8, 0.8, 0.6, { round: true, legs: true }),
   p('stool', 'Ghế đẩu', 'Wooden stool', 'kitchen', 300, 0.32, 0.32, 0.4, { tuck: true }),
   p('mam', 'Chiếu và mâm cơm', 'Floor mat with a meal', 'kitchen', 1100, 1.3, 1.3, 0.18),
-  p('teaset', 'Bộ ấm trà', 'Tea set', 'kitchen', 700, 0.42, 0.29, 0.2, { on: 'table' }),
-  p('thermos', 'Phích nước hoa', 'Flowered thermos', 'kitchen', 440, 0.18, 0.15, 0.35, { on: 'table' }),
+  p('teaset', 'Bộ bình trà', 'Tea set', 'kitchen', 700, 0.42, 0.29, 0.2, { on: 'table' }),
+  p('thermos', 'Bình thủy bông', 'Flowered thermos', 'kitchen', 440, 0.18, 0.15, 0.35, { on: 'table' }),
   p('ancestor', 'Tủ thờ gia tiên', 'Ancestor altar cabinet', 'altar', 36000, 1.58, 0.58, 1.72),
   p('thantai', 'Bàn thờ Ông Địa, Thần Tài', 'Shrine for Ông Địa and Thần Tài', 'altar', 2400, 0.5, 0.44, 0.6),
-  p('kumquat', 'Cây quất', 'Kumquat tree', 'altar', 1800, 0.66, 0.66, 1.36, { round: true }),
-  p('mai', 'Mai vàng', 'Yellow apricot blossom', 'altar', 2200, 0.62, 0.62, 1.3, { round: true }),
-  p('dao', 'Cành đào', 'Peach branch in a vase', 'altar', 1300, 0.6, 0.6, 1.32, { round: true }),
+  p('kumquat', 'Cây tắc kiểng', 'Calamondin tree', 'altar', 1800, 0.66, 0.66, 1.36, { round: true }),
+  p('mai', 'Cây mai vàng', 'Yellow mai tree', 'altar', 2200, 0.62, 0.62, 1.3, { round: true }),
+  p('maivase', 'Nhánh mai chưng bình', 'Yellow mai branch in a vase', 'altar', 1300, 0.6, 0.6, 1.32, { round: true }),
+  p('banhtet', 'Bánh tét và dưa hấu', 'Bánh tét and watermelon', 'altar', 700, 0.58, 0.38, 0.19, { on: 'table' }),
+  p('fruits', 'Mâm trái cây cầu dừa đủ xoài', 'Tray of five southern fruits', 'altar', 600, 0.42, 0.42, 0.3, { on: 'table' }),
   p('calendar', 'Lịch bloc', 'Tear-off calendar', 'altar', 240, 0.34, 0.04, 0.52, { on: 'wall', y: 1.62 }),
-  p('dongho', 'Tranh Đông Hồ', 'Đông Hồ print', 'altar', 400, 0.5, 0.04, 0.66, { on: 'wall', y: 1.62 }),
+  p('kieng', 'Tranh kiếng miền Tây', 'Delta scene painted on glass', 'decor', 2600, 0.94, 0.04, 0.68, { on: 'wall', y: 1.7 }),
+  p('aircon', 'Máy lạnh', 'Air conditioner', 'living', 18000, 0.98, 0.21, 0.3, { on: 'wall', y: 2.62 }),
+  p('laptop', 'Máy tính xách tay', 'Laptop', 'living', 26000, 0.52, 0.32, 0.22, { on: 'table' }),
+  p('router', 'Bộ phát wifi', 'Wifi router', 'living', 1000, 0.3, 0.2, 0.18, { on: 'table' }),
+  p('charger', 'Ổ điện và điện thoại đang sạc', 'Socket board with phones charging', 'living', 400, 0.27, 0.27, 0.07, { on: 'table' }),
+  p('ledstrip', 'Dây đèn LED', 'LED strip', 'decor', 300, 1.7, 0.03, 0.06, { on: 'wall', y: 2.3 }),
+  p('hob', 'Bếp từ và nồi', 'Induction hob with a pot', 'kitchen', 2000, 0.32, 0.38, 0.22, { on: 'counter' }),
+  p('minifridge', 'Tủ lạnh mini', 'Small fridge', 'kitchen', 6000, 0.48, 0.5, 0.83, { top: 0.83 }),
+  p('water', 'Cây nước nóng lạnh', 'Hot and cold water dispenser', 'kitchen', 4400, 0.34, 0.42, 1.36),
   p('ceilingfan', 'Quạt trần', 'Ceiling fan', 'decor', 2800, 1.28, 1.28, 0.49, { on: 'ceiling' }),
   p('shoerack', 'Kệ giày dép', 'Shoe rack', 'decor', 900, 0.72, 0.3, 0.6),
   p('tile-lotus', 'Gạch bông sen', 'Lotus cement tiles', 'decor', 14000, 0, 0, 0, { on: 'tile' }),
@@ -147,7 +196,7 @@ export const pieceOf = (id: string): Piece | undefined => PIECES.find(q => q.id 
 /** Something put down in a home. `yaw` as everywhere: 0 looks north. Ids and homes this version does not know, from a newer save, stay in the list untouched. */
 export interface Placed { id: string; x: number; z: number; yaw: number; home: string }
 /** `store` counts what is owned but not standing anywhere. */
-export interface HomeState { owned: string[]; store: Record<string, number>; pieces: Placed[]; /** The tiles laid in a home, if not those it came with. */ floors: Record<string, string>; /** The one lived in, where the next day starts; empty without a home. */ at: string; shop: ShopSave }
+export interface HomeState { owned: string[]; store: Record<string, number>; pieces: Placed[]; /** The tiles laid in a home, if not those it came with. */ floors: Record<string, string>; /** The one lived in, where the next day starts; empty without a home. */ at: string; shop: ShopSave; /** What the player put on the places of a garage, in their order; empty where it does not matter. */ stands: Record<string, string[]> }
 export interface Resident { money: number; home: HomeState; town: TownSave }
 export type Deal = 'ok' | 'level' | 'money' | 'owned' | 'missing' | 'full';
 /** Why a piece cannot stand there: through a wall, in front of a door, into something else, over a window, or a teapot with no table under it. */
@@ -157,17 +206,33 @@ export const GRID = 0.05, TURN = Math.PI / 4;
 /** Pieces one home may hold, so that a phone can still draw it. */
 export const ROOM_MAX = 60;
 
-export const newHomes = (): HomeState => ({ owned: [], store: {}, pieces: [], floors: {}, at: '', shop: newShop() });
+export const newHomes = (): HomeState => ({ owned: [], store: {}, pieces: [], floors: {}, at: '', shop: newShop(), stands: {} });
 /** The home the player wakes up in. */
 export const living = (s: HomeState): Home | undefined => (lives(s, s.at) ? homeOf(s.at) : undefined);
+/** The showroom garage of a home, if it is the player's. */
+export const garageOf = (s: HomeState, h: Home | undefined) => h && partsOf(h).find(q => q.stands && lives(s, q.id));
+/** Where a vehicle comes to stand when it is driven out of the garage. */
+export function bayFor(h: Home, id: VehicleId): Bay { const B = whole(h).bays; return B.find(b => suits(id, b)) ?? B.find(b => b.big) ?? B[0]; }
+const dearest = (g: GarageState) => g.owned.filter(o => isVehicle(o.id) && o.id !== g.out?.id).sort((a, b) => VEHICLES[b.id].price - VEHICLES[a.id].price), suits = (id: VehicleId, b: Bay) => (sizeOf(id) === 'large') === !!b.big;
+/** What stands on which place of a garage: first as the player wants it, then the dearest of what is left. */
+export function shown(s: HomeState, g: GarageState, h: Home): ({ id: VehicleId; paint: string } | null)[] {
+  const all = dearest(g), B = h.stands ?? [], got = B.map((b, i) => { const n = all.findIndex(o => o.id === s.stands[h.id]?.[i] && suits(o.id, b)); return n < 0 ? null : all.splice(n, 1)[0]; });
+  return got.map((o, i) => { if (o) return o; const n = all.findIndex(q => suits(q.id, B[i])); return n < 0 ? null : all.splice(n, 1)[0]; });
+}
+/** Whose turn it is on a place, going through everything that fits there. Null when there is nothing to choose. */
+export function nextFor(s: HomeState, g: GarageState, h: Home, n: number): VehicleId | null { const b = h.stands?.[n]; if (!b) return null; const l = dearest(g).filter(o => suits(o.id, b)), i = l.findIndex(o => o.id === shown(s, g, h)[n]?.id); return l.length > 1 ? l[(i + 1) % l.length].id : null; }
+/** Put the next one there. If it stood on another place, the two change over. */
+export function turnStand(s: HomeState, g: GarageState, h: Home, n: number): VehicleId | null { const id = nextFor(s, g, h, n); if (!id) return null; const l = shown(s, g, h).map(o => o?.id ?? ''), j = l.indexOf(id); if (j >= 0) l[j] = l[n]; l[n] = id; s.stands[h.id] = l; return id; }
 /** What stands outside the home lived in: the dearest first, each in the first place it fits. The one in use, and the bicycle everybody has, are not among them. */
 export function waiting(s: HomeState, g: GarageState): { id: VehicleId; paint: string; bay: Bay }[] {
-  const free = (living(s)?.bays ?? []).filter(b => !g.out || Math.hypot(b.x - g.out.x, b.z - g.out.z) > 3), all = g.owned.filter(o => isVehicle(o.id) && o.id !== g.out?.id && o.id !== FIRST.id).sort((a, b) => VEHICLES[b.id].price - VEHICLES[a.id].price), out: { id: VehicleId; paint: string; bay: Bay }[] = [];
+  const h = living(s), hall = garageOf(s, h), within = hall ? shown(s, g, hall).map(o => o?.id) : [], free = (h?.bays ?? []).filter(b => !g.out || Math.hypot(b.x - g.out.x, b.z - g.out.z) > 3), all = dearest(g).filter(o => o.id !== FIRST.id && !within.includes(o.id)), out: { id: VehicleId; paint: string; bay: Bay }[] = [];
   for (const o of all) { const big = sizeOf(o.id) === 'large', i = big ? free.findIndex(b => b.big) : Math.max(free.findIndex(b => !b.big), free.length ? 0 : -1); if (i >= 0) out.push({ ...o, bay: free.splice(i, 1)[0] }); } return out;
 }
-export const lives = (s: HomeState, id: string) => s.owned.includes(id);
-export function canBuyHome(s: Resident, id: string): Deal { const h = homeOf(id); return !h ? 'missing' : lives(s.home, id) ? 'owned' : playerLevel(s.town) < h.need ? 'level' : s.money < h.price ? 'money' : 'ok'; }
-export function buyHome(s: Resident, id: string): Deal { const r = canBuyHome(s, id); if (r === 'ok') { const h = homeOf(id)!; s.money -= h.price; s.home.owned.push(id); s.home.at = id; for (const t of h.comes ?? []) s.home.pieces.push({ ...t, home: id }); } return r; }
+export const lives = (s: HomeState, id: string) => { const h = homeOf(id); return s.owned.includes(h?.part && !h.price ? h.part : id); };
+/** What a visitor in this room could buy: the home, or this room when the rest is theirs already. */
+export const offered = (s: HomeState, h: Home): Home | null => (!lives(s, whole(h).id) ? whole(h) : lives(s, h.id) ? null : h);
+export function canBuyHome(s: Resident, id: string): Deal { const h = homeOf(id); return !h || (h.part && (!h.price || !lives(s.home, h.part))) ? 'missing' : lives(s.home, id) ? 'owned' : playerLevel(s.town) < h.need ? 'level' : s.money < h.price ? 'money' : 'ok'; }
+export function buyHome(s: Resident, id: string): Deal { const r = canBuyHome(s, id); if (r === 'ok') { const h = homeOf(id)!; s.money -= h.price; s.home.owned.push(id); s.home.at = whole(h).id; for (const q of [h, ...partsOf(h)]) if (lives(s.home, q.id)) for (const t of q.comes ?? []) s.home.pieces.push({ ...t, home: q.id }); } return r; }
 export const stored = (s: HomeState, id: string) => (Object.hasOwn(s.store, id) ? s.store[id] : 0);
 /** What stands in a home; in one that is for sale, what would come with it. */
 export const furnishing = (s: HomeState, home: string): Placed[] => (lives(s, home) ? s.pieces.filter(q => q.home === home) : (homeOf(home)?.comes ?? []).map(t => ({ ...t, home })));
@@ -209,7 +274,7 @@ export function settle(h: Home, id: string, at: Spot): Spot {
     const W = WALLS(h), near = (Object.keys(W) as Wall[]).map(k => { const c = Math.cos(W[k].yaw), s = Math.sin(W[k].yaw), dx = at.x - W[k].x, dz = at.z - W[k].z; return { k, off: -dx * s - dz * c, a: -dx * c + dz * s }; }).sort((a, b) => a.off - b.off)[0];
     const e = W[near.k].len / 2 - q.w / 2, a = Math.min(e, Math.max(-e, snap(near.a, GRID))), r = onWall(h, near.k, a, q.d / 2); return { x: tidy(r.x), z: tidy(r.z), yaw: r.yaw };
   }
-  if (q.on === 'counter') { const f = h.fixed.find(f => f.top); if (!f) return { ...at }; const c = -Math.cos(f.yaw), s = -Math.sin(f.yaw), dx = at.x - f.x, dz = at.z - f.z, a = Math.min(f.top![1] - q.w / 2, Math.max(f.top![0] + q.w / 2, snap(dx * c - dz * s, GRID))); return { x: tidy(f.x + a * c), z: tidy(f.z - a * s), yaw: f.yaw }; }
+  if (q.on === 'counter') { const f = h.fixed.find(f => f.top); if (!f) return { ...at }; const c = -Math.cos(f.yaw), s = -Math.sin(f.yaw), dx = at.x - f.x, dz = at.z - f.z, a = Math.min(Math.floor((f.top![1] - q.w / 2) / GRID + 1e-6) * GRID, Math.max(Math.ceil((f.top![0] + q.w / 2) / GRID - 1e-6) * GRID, snap(dx * c - dz * s, GRID))); return { x: tidy(f.x + a * c), z: tidy(f.z - a * s), yaw: f.yaw }; }
   const yaw = wrap(snap(at.yaw, TURN)), C = corners(rect(q, { x: 0, z: 0, yaw })), ex = Math.max(...C.map(c => c[0])), ez = Math.max(...C.map(c => c[1])), keep = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)));
   return { x: tidy(keep(snap(at.x, GRID), ex - h.w / 2, h.w / 2 - ex)), z: tidy(keep(snap(at.z, GRID), ez - h.d, -ez)), yaw };
 }
@@ -276,7 +341,7 @@ export function perches(s: HomeState, h: Home): Perch[] {
 /** Pieces that stand between two points of the room, for a picture that wants the second one in full. Rugs do no harm. */
 export function between(s: HomeState, h: Home, a: { x: number; z: number }, b: { x: number; z: number }): Placed[] {
   const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz), len = l - 0.3, way: Rect = { x: a.x + (dx / l) * (len / 2), z: a.z + (dz / l) * (len / 2), yaw: Math.atan2(dx, dz), w: 0.95, d: len };
-  return furnishing(s, h.id).filter(t => { const q = pieceOf(t.id); return !!q && q.on === 'floor' && clash(way, rect(q, t)); });
+  const all = furnishing(s, h.id), off = all.filter(t => { const q = pieceOf(t.id); return !!q && q.on === 'floor' && clash(way, rect(q, t)); }); return all.filter(t => { const q = pieceOf(t.id); return off.includes(t) || (q?.on === 'table' && off.includes(under(all, q, t)!)); }); // what lies on a table goes with it
 }
 
 /** What people walk into, in the world: pieces that stand on the floor. `tall` ones also stop the view. */
@@ -287,7 +352,7 @@ export function solids(s: HomeState, h: Home): { all: Collider[]; tall: Collider
 }
 /** Walls and built-in parts of every home, in the world. Walls are thick so that nothing gets through them. */
 export function homeColliders(): Collider[] {
-  return HOMES.flatMap(h => { const o = roomAt(h), T = 0.5; return [
+  return ROOMS.flatMap(h => { const o = roomAt(h), T = 0.5; return [
     ...(Object.values(WALLS(h)).map((q): Collider => ({ t: 'b', x: o.x + q.x + Math.sin(q.yaw) * T, z: o.z + q.z + Math.cos(q.yaw) * T, hx: q.len / 2 + 2 * T, hz: T, rot: q.yaw }))),
     ...piers(h).map((f): Collider => ({ t: 'b', x: o.x + f.x, z: o.z + f.z, hx: f.w / 2, hz: f.d / 2, rot: 0 })), ...h.fixed.map((f): Collider => ({ t: 'b', x: o.x + f.x, z: o.z + f.z, hx: f.w / 2, hz: f.d / 2, rot: f.yaw })),
   ]; });
@@ -300,9 +365,10 @@ const KEEP = 400, idLike = (v: unknown): v is string => typeof v === 'string' &&
  */
 export function parseHomes(v: unknown): HomeState {
   const s = newHomes(); if (!v || typeof v !== 'object') return s;
-  const { owned, store, pieces, floors, at, shop } = v as { at?: unknown; shop?: unknown; owned?: unknown; store?: unknown; pieces?: unknown; floors?: unknown };
+  const { owned, store, pieces, floors, at, shop, stands } = v as { stands?: unknown; at?: unknown; shop?: unknown; owned?: unknown; store?: unknown; pieces?: unknown; floors?: unknown };
   if (Array.isArray(owned)) for (const id of owned) if (idLike(id) && !lives(s, id) && s.owned.length < 50) s.owned.push(id);
-  s.at = idLike(at) && lives(s, at) ? at : (s.owned.filter(id => homeOf(id)).at(-1) ?? ''); s.shop = parseShop(shop);
+  s.at = idLike(at) && lives(s, at) && !homeOf(at)?.part ? at : (s.owned.filter(id => HOMES.some(h => h.id === id)).at(-1) ?? '');
+  if (stands && typeof stands === 'object' && !Array.isArray(stands)) for (const [home, l] of Object.entries(stands).slice(0, 20)) if (idLike(home) && Array.isArray(l)) s.stands[home] = l.slice(0, 20).map(id => (idLike(id) ? id : '')); s.shop = parseShop(shop);
   if (store && typeof store === 'object' && !Array.isArray(store)) for (const [id, n] of Object.entries(store).slice(0, KEEP)) if (idLike(id) && fine(n) && n >= 1) s.store[id] = Math.min(99, Math.floor(n));
   if (floors && typeof floors === 'object' && !Array.isArray(floors)) for (const [home, id] of Object.entries(floors).slice(0, 50)) if (idLike(home) && idLike(id) && (!pieceOf(id) || stored(s, id) > 0)) s.floors[home] = id;
   // what stands on tables comes after the tables; the order is kept

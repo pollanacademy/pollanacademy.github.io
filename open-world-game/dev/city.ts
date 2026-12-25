@@ -45,7 +45,7 @@ const t0 = performance.now(); row((q.get('set') ?? 'shop block:1,chung cư:0,off
 }
 { // furniture: lights at a crossing on the right, a bus stop on the left
   const k = new Kit(zero, detail, 15), g = new Kit(zero, detail, 16), posts: Post[] = [{ x: 34, z: -7.9, rot: -Math.PI / 2, axis: 0 }, { x: 24, z: 7.9, rot: Math.PI / 2, axis: 0 }], at = (x: number, z: number, r: number, f: () => void) => { k.push(x, 0, z, r); g.pushM(k.m); f(); k.pop(); g.pop(); };
-  for (const p of posts) at(p.x, p.z, p.rot, () => trafficPost(k, 5.2, tier > 0)); at(-4, -9.4, 0, () => busStop(k, g, sg, 'Hoa Phượng', '01 · 05 · 19', tier > 0)); at(33, -9, 0, () => namePlates(k, sg, 'Hoa Phượng', 'Sen Hồng')); at(-30, -7.9, -Math.PI / 2, () => roadSign(k, sg, 'speed')); at(28, -7.9, -Math.PI / 2, () => roadSign(k, sg, 'crossing'));
+  for (const p of posts) at(p.x, p.z, p.rot, () => trafficPost(k, 5.2, tier > 0)); at(-4, -9.4, 0, () => busStop(k, g, sg, 'Hoa Phượng', '01 · 05 · 19', tier > 0)); at(33, -9, 0, () => { k.push(0, 2.9); namePlates(k, sg, 'Hoa Phượng'); k.pop(); }); at(-30, -7.9, -Math.PI / 2, () => roadSign(k, sg, 'speed')); at(28, -7.9, -Math.PI / 2, () => roadSign(k, sg, 'crossing'));
   put(k.build(), mats.built, 'furniture', 0, 0, 0); put(g.build(), mats.glass, 'glass', 0, 0, 0); const l = new Lamps(ctx.uniforms.uTime); l.set(posts); town.add(l.mesh);
 }
 const signs = await sg.build(Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy())), sm = signs.material as THREE.MeshStandardMaterial; sm.emissiveMap = sm.map; sm.emissive.set(0xffffff); sm.emissiveIntensity = dusk ? .9 : .06; town.add(signs);

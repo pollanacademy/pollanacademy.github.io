@@ -33,13 +33,13 @@ function make(detail: number): Built {
   const guard = (x: number, z: number, a: number, b: number, w: number) => k.sheet(fine ? 4 : 2, per, (u, v) => { const g = a + (b - a) * v, r = R + 0.03 - 0.012 * (2 * u - 1) ** 2; return [x + (2 * u - 1) * w, R + Math.cos(g) * r, z - Math.sin(g) * r]; }, { two: true });
   PAINT(); both(s => guard(s * SIDE, FRONT, 1.1, -1.5, 0.042)); guard(0, BACK, 0.7, -1.7, 0.04);
   // hood, half up: folds of canvas on hoops that turn about the arm rests
-  const hoop = (g: number, x: number, r: number): V3 => { const c = Math.cos(x * Math.PI), h = (0.02 + 0.98 * Math.abs(Math.sin(x * Math.PI)) ** 0.55) * r; return [Math.sign(c) * Math.abs(c) ** 0.6 * 0.405, 0.78 + h * Math.cos(g), -0.16 - h * Math.sin(g)]; }, A = -0.32, B = 0.86, m = fine ? 5 : 3;
-  on(k, Z.accent, 0xffffff, 0.8); k.sheet(fine ? 14 : 8, fine ? m * 3 : m, (u, v) => hoop(A + (B - A) * v, u, 0.8 - (fine ? 0.02 * Math.sin(v * m * Math.PI) ** 2 : 0)), { two: true });
+  const hoop = (g: number, x: number, r: number): V3 => { const c = Math.cos(x * Math.PI), h = (0.02 + 0.98 * Math.abs(Math.sin(x * Math.PI)) ** 0.55) * r; return [Math.sign(c) * Math.abs(c) ** 0.6 * 0.405, 0.78 + h * Math.cos(g), -0.16 - h * Math.sin(g)]; }, A = -0.32, B = 0.5, m = fine ? 5 : 3;
+  on(k, Z.accent, 0xffffff, 0.8); k.sheet(fine ? 14 : 8, fine ? m * 3 : m, (u, v) => hoop(A + (B - A) * v, u, 0.9 - (fine ? 0.02 * Math.sin(v * m * Math.PI) ** 2 : 0)), { two: true });
   // and closed behind, down to the back of the seat
-  k.sheet(fine ? 14 : 8, 2, (u, v) => { const p = hoop(A, u, 0.8), y = Math.min(p[1], 1.0); return [p[0] + (Math.max(-0.36, Math.min(0.36, p[0])) - p[0]) * v, p[1] + (y - p[1]) * v, p[2] + (-0.05 - (1.0 - y) * 0.2 - p[2]) * v]; }, { two: true });
+  k.sheet(fine ? 14 : 8, 2, (u, v) => { const p = hoop(A, u, 0.9), y = Math.min(p[1], 1.0); return [p[0] + (Math.max(-0.36, Math.min(0.36, p[0])) - p[0]) * v, p[1] + (y - p[1]) * v, p[2] + (-0.05 - (1.0 - y) * 0.2 - p[2]) * v]; }, { two: true });
   if (fine) {
-    CHROME(); for (const g of [A, 0.27, B]) k.tube(Array.from({ length: 15 }, (_, i) => hoop(g, i / 14, 0.785)), 0.006, 5, true);
-    on(k, Z.plain, 0xe8e0cc, 0.8); k.sheet(28, 1, (u, v) => { const p = hoop(B, u, 0.8); p[1] -= v * (0.035 + 0.025 * Math.abs(Math.sin(u * Math.PI * 9))) * Math.abs(Math.sin(u * Math.PI)) ** 0.4; p[2] -= 0.004; return p; }, { two: true });
+    CHROME(); for (const g of [A, 0.1, B]) k.tube(Array.from({ length: 15 }, (_, i) => hoop(g, i / 14, 0.885)), 0.006, 5, true);
+    on(k, Z.plain, 0xe8e0cc, 0.8); k.sheet(28, 1, (u, v) => { const p = hoop(B, u, 0.9); p[1] -= v * (0.035 + 0.025 * Math.abs(Math.sin(u * Math.PI * 9))) * Math.abs(Math.sin(u * Math.PI)) ** 0.4; p[2] -= 0.004; return p; }, { two: true });
   }
   // the bar the driver steers by, the saddle, the chain
   CHROME(); bend([[-0.3, 1.09, 0.13], [-0.22, 1.09, 0.06], [0.22, 1.09, 0.06], [0.3, 1.09, 0.13]], 0.012); both(s => rod([s * 0.2, 1.09, 0.06], [s * 0.3, 0.8, -0.05], 0.009)); on(k, Z.plain, 0x1a1a1b, 0.8); both(s => k.cyl([s * 0.24, 1.09, 0.076], [s * 0.315, 1.09, 0.146], 0.0165, 0.0165, 8));

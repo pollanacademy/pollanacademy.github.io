@@ -81,18 +81,18 @@ export const unit = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1
 
 /** The order the shader knows them in. */
 export const TOPS = ['tee', 'shirt', 'hoodie', 'polo', 'linen', 'jersey', 'aodai', 'baba', 'dobo', 'office', 'star', 'nguthan', 'sunjacket'] as const, BOTTOMS = ['jeans', 'shorts', 'skirt', 'chinos', 'wide', 'slacks', 'silk', 'bo'] as const;
-export interface Tones { pal: { value: THREE.Color[] }; /** place in TOPS and in BOTTOMS; 1 feminine lips and lashes; print of the cloth */ kind: { value: THREE.Vector4 }; /** years 0..1, girth, child 0..1, beard: 1 stubble, 2 moustache */ body: { value: THREE.Vector4 }; /** jaw, cheeks, length, width of the nose; bridge, slant of the eyes, chin, brows: each about -1..1 */ face: { value: THREE.Vector4[] } }
+export interface Tones { pal: { value: THREE.Color[] }; /** place in TOPS and in BOTTOMS; 1 feminine lips and lashes; print of the cloth */ kind: { value: THREE.Vector4 }; /** years 0..1, girth, child 0..1, beard: 1 stubble, 2 moustache */ body: { value: THREE.Vector4 }; /** jaw, cheeks, length, width of the nose; bridge, slant of the eyes, chin, brows; height, tilt and arch of the brows, size of the eyes; width of the mouth, lips, smile, breadth: each about -1..1 */ face: { value: THREE.Vector4[] }; /** the mouth: 0 shut, 1 wide open */ talk: { value: number } }
 export function personMaterial(rich: boolean): THREE.MeshStandardMaterial & { tones: Tones } {
   const m = new THREE.MeshStandardMaterial() as THREE.MeshStandardMaterial & { tones: Tones }; m.shadowSide = THREE.DoubleSide; m.side = THREE.DoubleSide; m.envMapIntensity = 1;
-  const tones: Tones = m.tones = { pal: { value: Array.from({ length: ZONES }, () => new THREE.Color(0xffffff)) }, kind: { value: new THREE.Vector4() }, body: { value: new THREE.Vector4() }, face: { value: [new THREE.Vector4(), new THREE.Vector4()] } };
+  const tones: Tones = m.tones = { pal: { value: Array.from({ length: ZONES }, () => new THREE.Color(0xffffff)) }, kind: { value: new THREE.Vector4() }, body: { value: new THREE.Vector4() }, face: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, talk: { value: 0 } };
   if (rich) m.defines = { ...m.defines, RICH: 1 };
   m.onBeforeCompile = sh => {
-    sh.uniforms.uPal = tones.pal; sh.uniforms.uKind = tones.kind; sh.uniforms.uBody = tones.body; sh.uniforms.uFace = tones.face;
+    sh.uniforms.uPal = tones.pal; sh.uniforms.uKind = tones.kind; sh.uniforms.uBody = tones.body; sh.uniforms.uFace = tones.face; sh.uniforms.uTalk = tones.talk;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aSurf; varying vec3 vRest; varying vec3 vS; varying vec2 vQ; flat varying int vZ;\n' + MORPH)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = person(transformed, int(aSurf.x + .5));')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvRest = vec3(position.xy, -position.z); vS = aSurf.yzw/255.; vZ = int(aSurf.x + .5); vQ = uv;');
     let f = sh.fragmentShader; const swap = (a: string, b: string) => { if (!f.includes(a)) throw new Error('shader chunk missing: ' + a); f = f.replace(a, b); };
-    swap('#include <common>', `#include <common>\nuniform vec3 uPal[${ZONES}]; uniform vec4 uKind; uniform vec4 uBody; uniform vec4 uFace[2]; varying vec3 vRest; varying vec3 vS; varying vec2 vQ; flat varying int vZ;\n${GLSL}`);
+    swap('#include <common>', `#include <common>\nuniform vec3 uPal[${ZONES}]; uniform vec4 uKind; uniform vec4 uBody; uniform vec4 uFace[4]; uniform float uTalk; varying vec3 vRest; varying vec3 vS; varying vec2 vQ; flat varying int vZ;\n${GLSL}`);
     swap('#include <map_fragment>', 'float pR = .8, pSh = 1.; vec3 pE = vec3(0.); vec3 F = vRest - vec3(0., ' + CHIN.toFixed(4) + ', ' + HEAD_F.toFixed(4) + '); diffuseColor.rgb = paint(F, pR, pE); if (!gl_FrontFacing && (vZ == 6 || vZ == 4 && vQ.y < .9)) diffuseColor.rgb *= vZ == 4 && (TOP(6.) || TOP(7.) || TOP(11.)) ? .62 : .3;');
     swap('#include <roughnessmap_fragment>', 'float roughnessFactor = pR;');
     swap('#include <normal_fragment_maps>', `#ifdef RICH
@@ -114,20 +114,23 @@ export function personMaterial(rich: boolean): THREE.MeshStandardMaterial & { to
 }
 const E = EYE.map(v => v.toFixed(4));
 /** Another face, other years, another build: small shifts of the places at rest, before the joints move them. Eyes stay where their joints are. */
-const MORPH = /* glsl */ `uniform vec4 uBody; uniform vec4 uFace[2];
+const MORPH = /* glsl */ `uniform vec4 uBody; uniform vec4 uFace[4]; uniform float uTalk;
 float bl(float x, float w){ return exp(-x*x/(w*w)); }
 vec3 person(vec3 p, int zone){
   vec3 q = vec3(p.xy, -p.z); float sx = q.x < 0. ? -1. : 1., ax = abs(q.x), old = uBody.x, g = uBody.y, kid = uBody.z;
   if (q.y > ${(CHIN - 0.07).toFixed(3)} && (zone == ${Z.skin} || zone == ${Z.lash} || zone == ${Z.mask})) {
-    vec3 F = q - vec3(0., ${CHIN.toFixed(4)}, ${HEAD_F.toFixed(4)}); float fr = smoothstep(-.03, .03, F.z), on = smoothstep(-.055, -.005, F.y), low = smoothstep(.092, .045, F.y)*on, x = ax, y = F.y, z = F.z; vec4 A = uFace[0], B = uFace[1];
-    x *= 1. + (.055*A.x + .05*old - .05*kid)*low*smoothstep(.0, .02, ax);
-    float ch = bl(ax - .043, .020)*bl(F.y - .080, .024)*fr; x += (.0026*A.y + .0024*kid - .0024*old)*ch; z += (.0022*A.y + .0020*kid - .0018*old)*ch; // cheeks: round when young, flatter later
+    vec3 F = q - vec3(0., ${CHIN.toFixed(4)}, ${HEAD_F.toFixed(4)}); float fr = smoothstep(-.03, .03, F.z), on = smoothstep(-.055, -.005, F.y), low = smoothstep(.092, .045, F.y)*on, x = ax, y = F.y, z = F.z; vec4 A = uFace[0], B = uFace[1], C = uFace[2], D = uFace[3];
+    x *= 1. + (.070*A.x + .05*old - .05*kid)*low*smoothstep(.0, .02, ax) + .034*D.w*on*smoothstep(.135, .095, F.y)*smoothstep(.02, .045, ax);
+    float ch = bl(ax - .043, .020)*bl(F.y - .080, .024)*fr; x += (.0030*A.y + .0024*kid - .0024*old)*ch; z += (.0022*A.y + .0020*kid - .0018*old)*ch; // cheeks: round when young, flatter later
     float jo = bl(ax - .037, .014)*bl(F.y - .036, .014)*fr*old; x += .0020*jo; y -= .0022*jo; // soft jaw line
-    y -= (.0042*A.z - .0040*kid + .0008*old)*clamp((.078 - F.y)/.078, 0., 1.)*on;
-    float no = smoothstep(.066, .076, F.z)*bl(F.y - .080, .013)*bl(ax, .022); x *= 1. + (.17*A.w + .10*old + .04*kid)*no; z += (.0016*B.x + .0012*old - .0022*kid)*bl(ax, .010)*bl(F.y - .100, .022)*smoothstep(.055, .07, F.z); y -= .0016*old*no;
-    float ey = bl(ax - ${EYE[0].toFixed(4)}, .024)*bl(F.y - ${EYE[1].toFixed(4)}, .020)*fr; y += (.055*B.y - .055*old)*(ax - ${EYE[0].toFixed(4)})*ey;
-    z += (.0022*B.z - .0016*kid)*bl(ax, .020)*bl(F.y - .017, .013)*fr;
-    float co = old*bl(ax - .0265, .012)*bl(F.y - .0515, .012)*fr; y += .0016*co; x += .0010*co; // a mouth used to smiling
+    y -= (.0052*A.z - .0040*kid + .0008*old)*clamp((.078 - F.y)/.078, 0., 1.)*on;
+    float no = smoothstep(.066, .076, F.z)*bl(F.y - .080, .013)*bl(ax, .022); x *= 1. + (.05 + .22*A.w + .10*old + .04*kid)*no; y += (.0007 + .0018*B.w)*no; z += (.0022*B.x + .0012*old - .0022*kid)*bl(ax, .010)*bl(F.y - .100, .022)*smoothstep(.055, .07, F.z); y -= .0016*old*no;
+    float ey = bl(ax - ${EYE[0].toFixed(4)}, .024)*bl(F.y - ${EYE[1].toFixed(4)}, .020)*fr; y += (.095*B.y - .055*old)*(ax - ${EYE[0].toFixed(4)})*ey;
+    vec3 eb = vec3(ax - ${EYE[0].toFixed(4)}, F.y - ${EYE[1].toFixed(4)}, F.z - ${EYE[2].toFixed(4)}); float er = length(eb), ew = smoothstep(.026, .012, er)*fr; if (ew > 0.) { vec3 o = eb*vec3(1. + .06*C.w*ew, 1. + (.06 + .21*C.w)*ew, 1.); o *= er/length(o); x += o.x - eb.x; y += o.y - eb.y; z += o.z - eb.z; } // larger or smaller, the lids stay on the ball
+    z += (.0028*B.z - .0016*kid)*bl(ax, .020)*bl(F.y - .017, .013)*fr;
+    float mo = bl(F.y - .0470, .013)*bl(ax, .034)*fr; x *= 1. + .11*D.x*mo; y += (F.y - .0464)*.24*D.y*bl(F.y - .0464, .011)*bl(ax, .022)*fr; // mouth: wide or small, full or thin
+    float co = bl(ax - .0250, .010)*bl(F.y - .0505, .013)*fr, gl = max(0., 1. + .75*D.z + .5*old); y += .0014*gl*co; x += .0011*gl*co; z -= .0006*gl*co; // its corners lie a little up: at ease, and used to smiling
+    y -= .0078*uTalk*smoothstep(.0468, .0424, F.y)*smoothstep(-.012, .014, F.y)*bl(ax, .034)*fr; // the lower lip and chin go down in speech
     return vec3(sx*x, y + ${CHIN.toFixed(4)}, -(z + ${HEAD_F.toFixed(4)}));
   }
   if (q.y < 1.40 && g != 0.) {
@@ -185,10 +188,11 @@ vec3 paint(vec3 F, inout float R, inout vec3 E){
       float a = max(fwidth(F.y), .0002)*1.2, lip = smoothstep(-a, a, lipTop(F.x) - F.y)*smoothstep(-a, a, F.y - lipLow(F.x))*smoothstep(.0252, .0222, ax)*step(.055, F.z);
       vec3 lc = c*mix(vec3(.93, .60, .56), vec3(.98, .50, .50), uKind.z); lc *= 1. - .10*smoothstep(.0, .008, F.y - .0465);
       c = mix(c, lc, lip*mix(.8, .95, uKind.z)); R = mix(R, .38, lip);
-      float seam = .0464 + ax*ax*9. - .0008*exp(-ax*ax/.00001); c *= 1. - .62*smoothstep(.0011 + a*.6, .0, abs(F.y - seam))*smoothstep(.0256, .019, ax)*step(.055, F.z);
+      float seam = .0464 + ax*ax*9. - .0008*exp(-ax*ax/.00001); c *= 1. - .54*smoothstep(.0011 + a*.6, .0, abs(F.y - seam))*smoothstep(.0240, .0170, ax)*step(.055, F.z);
+      if (uTalk > .03) { float hw = .0170 - .0030*uTalk, hh = .0007 + .0013*uTalk, my = .0464 + ax*ax*5. - hh, in1 = 1. - length(vec2(ax/hw, (F.y - my)/hh)), ew = max(fwidth(in1), .05), mo = smoothstep(-ew, ew, in1)*smoothstep(.03, .12, uTalk)*step(.050, F.z); c = mix(c, mix(vec3(.055, .012, .012), vec3(.62, .57, .52), smoothstep(hh*.30, hh*.62, F.y - my)*smoothstep(.0125, .0095, ax)*smoothstep(.25, .6, uTalk)), mo); R = mix(R, .5, mo); }
       c = mix(c, c*vec3(.42, .25, .20), .85*smoothstep(1.4, .5, length(vec2((ax - .0060)/.0029, (F.y - .0716)/.0022)))*step(.066, F.z)); // nostrils
       // brows: hairs lean outward along the arch
-      float bx = (ax - .0115)/.0375, by = .1335 + .0062*sin(clamp(bx, 0., 1.)*2.25) - .0052*bx*bx + .0024*uBody.x*smoothstep(.55, 0., bx), th = mix(.0044, .0038, uKind.z)*(1. + .28*uFace[1].w - .15*uBody.x)*smoothstep(-.06, .16, bx)*(1. - .72*smoothstep(.45, 1.04, bx)), bd = (F.y - by)/max(th, 1e-4);
+      vec4 bw = uFace[2]; float bx = (ax - .0120)/.0370, by = .1350 + .0022*bw.x + (.0052 + .0024*bw.z)*sin(clamp(bx, 0., 1.)*2.25) - .0048*bx*bx + (.0010 + .0020*bw.y)*(.45 - bx) + .0024*uBody.x*smoothstep(.55, 0., bx), th = mix(.0040, .0033, uKind.z)*(1. + .42*uFace[1].w - .15*uBody.x)*smoothstep(-.06, .16, bx)*(1. - .72*smoothstep(.45, 1.04, bx)), bd = (F.y - by)/max(th, 1e-4);
       float hs = n3(vec3((F.x*(F.x > 0. ? 1. : -1.)*.75 - F.y*mix(1.5, .35, clamp(bx*1.6, 0., 1.)))*2100., ax*90., 3.)); hs = mix(hs, .5, smoothstep(.0002, .0009, fwidth(F.y)));
       float br = smoothstep(1.15, .35, abs(bd) + (hs - .5)*.9)*step(0., bx + .05)*step(bx, 1.1); c = mix(c, uPal[3]*mix(vec3(.75), vec3(.80, .72, .62), uBody.x) + c*.06, br*(.88 - .18*uBody.x)); R = mix(R, .7, br);
       float old = uBody.x; if (old > .01) { // lines where a face has laughed and looked into the sun
@@ -218,7 +222,7 @@ vec3 paint(vec3 F, inout float R, inout vec3 E){
   } else if (vZ == ${Z.top} || vZ == ${Z.rib}) {
     R = .88; c *= .94 + .12*n3(P*vec3(26., 14., 26.));
     if (vZ == ${Z.rib}) { float rb = TOP(7.) || TOP(8.) ? -1. : sin(vQ.x*mix(1900., 1400., TOP(2.) ? 1. : 0.)); c = mix(c, uPal[${Z.trim}], smoothstep(.42, .55, vS.y)); c *= 1. - .16*smoothstep(-.2, .9, rb)*(1. - smoothstep(.0008, .002, fwidth(vQ.x))); }
-    else { float sm = vS.z*.1 - .05; c *= 1. - .25*line(P.z + .018, .0008)*step(.1, abs(P.x))*step(P.y, 1.28)*step(.95, vS.z); c *= 1. - .28*line(sm, .0009); c *= 1. - .10*exp(-abs(sm)*160.);
+    else { float sm = vS.z*.1 - .05; c *= 1. - .25*line(P.z + .018, .0008)*step(.1, abs(P.x))*step(P.y, 1.28)*step(.95, vS.z); c *= 1. - .10*line(sm, .0008);
       if (vQ.y > 0. && vQ.y < .04) { c *= 1. - .14*line(vQ.y - .021, .0006) - .10*line(vQ.y - .0245, .0005); }
       if (uKind.w > .5 && (TOP(8.) || TOP(12.))) { float sl = step(.5, vS.z)*step(.10, abs(P.x))*step(vQ.y, .95); vec2 q = mix(cut(P), vec2(vQ.x, (abs(P.x) - .16)*.669 + (1.405 - P.y)*.743), sl); if (vQ.y > .98 && vS.z > .98 && P.y > 1.32) q = P.xy; vec2 k = print(q, uKind.w); c = mix(c, uPal[${Z.trim}], k.x*.9); c = mix(c, uPal[${Z.top}]*.8 + vec3(.10, .07, .01), k.y*.8); }
       if (TOP(7.)) { R = .56; c *= .92 + .15*n3(vec3(P.x*9., P.y*3.5, P.z*9.)); if (P.z > .02) { vec2 k = vec2(abs(abs(P.x) - .088) - .057, abs(P.y - .905) - .068); float b = max(k.x, k.y); c *= 1. - .34*line(b, .0008) - .2*line(P.y - .957, .0006)*step(b, 0.); } }

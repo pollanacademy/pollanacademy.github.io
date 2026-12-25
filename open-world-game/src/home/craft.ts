@@ -9,6 +9,8 @@ export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a
 export const wood = (k: Kit, c = OAK, v = 0.05) => k.mat(L.wood, c, { weather: 0, vary: v, rough: 0.72 });
 export const cloth = (k: Kit, c: number) => k.mat(L.plain, c, { weather: 0, vary: 0.015, rough: 1.35 });
 export const metal = (k: Kit, c: number, rough = 0.6) => k.mat(L.metal, c, { weather: 0, vary: 0.02, metal: 0.85, rough });
+/** Polished steel or brass without a spot of rust. */
+export const chrome = (k: Kit, c: number, rough = 0.4) => k.mat(L.plain, c, { weather: 0, vary: 0, metal: 0.92, rough });
 export const gloss = (k: Kit, c: number, rough = 0.32) => k.mat(L.plain, c, { weather: 0, vary: 0.02, rough });
 
 /** A closed soft body: a box with round edges `r`, blown up by `puff` in the middle of each side, then shaped further by `f`. */
@@ -68,3 +70,7 @@ export function leaf(k: Kit, p: V3, dir: number, up: number, len: number, wid: n
 export function frame(k: Kit, w: number, h: number, t: number, c: number) { wood(k, c, 0.02); for (const s of S) { k.box(w, t, 0.03, 0, s * (h / 2 - t / 2), 0, { b: 0.006 }); k.box(t, h - 2 * t, 0.03, s * (w / 2 - t / 2), 0, 0, { b: 0.006 }); } k.box(w - t, h - t, 0.008, 0, 0, -0.012, { b: 0 }); }
 export const art = (k: Kit, w: number, h: number, c: number, rough = 0.9) => paper(k, [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]], c, 0.0025, 0, rough);
 export function paper(k: Kit, p: P2[], c: number, z: number, metal = 0, rough = 0.9) { k.mat(L.plain, c, { weather: 0, vary: 0.02, rough, metal }); let area = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; area += a[0] * b[1] - b[0] * a[1]; }); if (area < 0) p = [...p].reverse(); const m = p.reduce((s, q) => [s[0] + q[0] / p.length, s[1] + q[1] / p.length], [0, 0]), o = p.map(q => k.v(q[0], q[1], z, 0, 0, 1, q[0], q[1])), e = k.v(m[0], m[1], z, 0, 0, 1, m[0], m[1]); o.forEach((q, i) => k.tri(e, q, o[(i + 1) % o.length])); }
+/** The base colour that makes a glowing face look `c`: what glows is tinted like a lamp in the material. */
+export function cool(c: number): number { const q = [(c >> 16) & 255, ((c >> 8) & 255) * 1.336, (c & 255) * 2.13], m = Math.max(...q, 1); return q.reduce((a, v) => a * 256 + Math.round((v / m) * 255), 0); }
+/** A lit face of that colour, whatever the light around it. */
+export const lamp = (k: Kit, c: number, glow = 0.7) => k.mat(L.plain, cool(c), { weather: 0, vary: 0, glow, rough: 0.5 });

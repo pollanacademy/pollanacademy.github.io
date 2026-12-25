@@ -8,7 +8,7 @@ const norm = (v: V3): V3 => { const l = Math.hypot(...v) || 1; return [v[0] / l,
 interface Puff { c: V3; r: V3 }
 /** Leaves on the skin of rounded masses of foliage, dark below and inside; the gaps between them let the sky through. */
 function foliage({ pl, lod, tier }: Brush, puffs: Puff[], cols: number[], len: number, wide: number, many: number, hang: number) {
-  const area = puffs.reduce((a, p) => a + p.r[0] * p.r[2] + p.r[1] * (p.r[0] + p.r[2]), 0), big = [1, 2.1, 4.6][lod], n = Math.round(many * [1, .30, .085][lod] * (tier < 2 && !lod ? .7 : 1)), top = Math.max(...puffs.map(p => p.c[1] + p.r[1])), low = Math.min(...puffs.map(p => p.c[1] - p.r[1]));
+  const area = puffs.reduce((a, p) => a + p.r[0] * p.r[2] + p.r[1] * (p.r[0] + p.r[2]), 0), big = [1, 2.1, 4.6][lod], n = Math.round(many * [1, .30, .085][lod] * (lod ? 1 : [.4, .7, 1][tier])), top = Math.max(...puffs.map(p => p.c[1] + p.r[1])), low = Math.min(...puffs.map(p => p.c[1] - p.r[1]));
   for (const p of puffs) for (let i = Math.round(n * (p.r[0] * p.r[2] + p.r[1] * (p.r[0] + p.r[2])) / area); i-- > 0;) {
     const a = pl.rnd() * 6.283, u = pl.r(-.75, 1), q = Math.sqrt(1 - u * u), o: V3 = [Math.cos(a) * q, u, Math.sin(a) * q], deep = pl.rnd() ** 2 * .45, k = 1 - deep, at: V3 = [p.c[0] + o[0] * p.r[0] * k, p.c[1] + o[1] * p.r[1] * k, p.c[2] + o[2] * p.r[2] * k]; let hidden = false;
     for (const e of puffs) if (e !== p && Math.hypot((at[0] - e.c[0]) / e.r[0], (at[1] - e.c[1]) / e.r[1], (at[2] - e.c[2]) / e.r[2]) < .62) hidden = true; if (hidden) { if (pl.rnd() < .85) continue; }

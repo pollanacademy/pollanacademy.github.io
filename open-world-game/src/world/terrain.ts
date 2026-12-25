@@ -40,8 +40,9 @@ export class Terrain {
   }
 
   /** Squares that share one set of vertices, so most of the land can be left out of a picture. */
-  build(ctx: Ctx, s: Shared): THREE.Group {
-    const m0 = this.low ? 3 : 1.6, X = axis(PLAY.x0, PLAY.x1, this.step, REACH, PLAY.x0 - REACH, -90, 90, m0), Z = axis(PLAY.z0, PLAY.z1, this.step, REACH, -300, -196, 0, m0), w = X.length, h = Z.length;
+  build(ctx: Ctx, s: Shared, only?: { x0: number; z0: number; x1: number; z1: number }): THREE.Group {
+    const m0 = this.low ? 3 : 1.6, even = (a: number, b: number) => { const n = Math.ceil((b - a) / m0); return Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n); };
+    const X = only ? even(only.x0, only.x1) : axis(PLAY.x0, PLAY.x1, this.step, REACH, PLAY.x0 - REACH, -90, 90, m0), Z = only ? even(only.z0, only.z1) : axis(PLAY.z0, PLAY.z1, this.step, REACH, -300, -196, 0, m0), w = X.length, h = Z.length;
     const pos = new Float32Array(w * h * 3), nor = new Float32Array(w * h * 3), pond = new Float32Array(w * h);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const k = j * w + i, x = X[i], z = Z[j];

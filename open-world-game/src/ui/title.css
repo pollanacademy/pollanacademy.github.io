@@ -1,0 +1,41 @@
+/* The menu after the loading picture, and the pause and settings that speak the same way. The town carries it; the name stays small, exactly where the loading picture had it. */
+.title { color: var(--k-white); --side: calc(max(5vw, 56px) + var(--sl)); }
+.title-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(var(--k-night) / .8), rgb(var(--k-night) / .72) 20%, rgb(var(--k-night) / .46) 36%, rgb(var(--k-night) / .16) 52%, rgb(var(--k-night) / .04) 64%, transparent 76%); }
+.title .ld-mark { position: absolute; left: var(--side); top: calc(max(6vh, 24px) + var(--st)); }
+.title-in { position: absolute; left: var(--side); bottom: calc(max(8vh, 18px) + var(--sb)); right: var(--k-margin); pointer-events: none; }
+.title-menu { display: grid; justify-items: start; text-shadow: 0 1px 3px rgb(var(--k-night) / .6); }
+.ti { position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 .5em 0 0; border: 0; background: none; text-decoration: none; color: var(--k-dim); text-align: left; font: 500 1.4em/1.3 var(--k-font); transition: color var(--k-fast); }
+.main .ti { font-size: 2.2em; font-weight: 700; letter-spacing: -.015em; } .title .ti:focus-visible { outline: none; } .ti:focus { color: var(--k-white); }
+/* one flower of the old cement tiles marks the chosen line */
+.fl { width: 0; height: .72em; flex: none; opacity: 0; transition: width var(--k-fast) var(--k-ease), margin var(--k-fast) var(--k-ease), opacity var(--k-fast); } .fl path { fill: var(--k-accent); } .fl svg { display: block; width: .72em; height: .72em; } .ti:focus .fl { width: .72em; margin-right: .42em; opacity: 1; }
+.title-about { display: flex; flex-wrap: wrap; column-gap: 1.3em; margin: 0 0 1.3em; } .title-about b { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.title-lang { display: flex; align-items: center; gap: 1.2em; min-height: 44px; } .title-lang > span { font-size: 1.4em; color: var(--k-dim); }
+.title-keys { position: absolute; right: calc(var(--k-margin) + var(--sr)); bottom: calc(var(--k-margin) + var(--sb)); display: flex; align-items: center; gap: .5em; font-size: var(--k-s); text-shadow: var(--k-edge); } .title-keys span + kbd { margin-left: 1.1em; } .is-touch .title-keys { display: none; }
+:is(.title, .pause, .settings) .langs, .settings .seg { box-shadow: none; padding: 0; gap: 1.1em; border-radius: 0; } :is(.title, .settings) .langs button { min-height: 44px; padding: 0; font-size: 1em; font-weight: 500; border-radius: 0; color: var(--k-dim); }
+.settings .seg { gap: 1.2em; flex-wrap: wrap; justify-content: flex-end; column-gap: 1.2em; } .settings .seg span { min-height: 44px; padding: 0; border-radius: 0; font-size: 1em; font-weight: 500; color: var(--k-dim); }
+:is(.title, .settings) .langs [aria-pressed="true"], .settings .seg input:checked + span { color: var(--k-white); font-weight: 700; background: linear-gradient(#fff, #fff) 0 calc(50% + .85em) / 100% 1.5px no-repeat; }
+
+/* the name is still on its way from the loading picture */
+.title.arriving .ld-mark { visibility: hidden; } .title.arriving > :not(.ld-mark) { opacity: 0; } .title.landing > :not(.ld-mark) { opacity: 1; transition: opacity .6s ease .6s; }
+
+@media (max-width: 860px), (max-height: 480px) { .title { --side: calc(28px + var(--sl)); } .title-keys { display: none; } }
+@media (max-height: 480px) { .title { --side: calc(44px + var(--sl)); } .title .ld-mark { top: calc(16px + var(--st)); } .title-in { bottom: calc(8px + var(--sb)); } .ti, .title-lang > span { font-size: 1.15em; } .main .ti { font-size: 1.8em; } .title-about { margin-bottom: .2em; } .title-menu { display: flex; flex-wrap: wrap; column-gap: 1.6em; } .title-menu :is(.main, .title-about, .title-lang) { flex-basis: 100%; } .title-lang { order: 1; } }
+@media (orientation: portrait) { .title-shade { background: linear-gradient(180deg, rgb(var(--k-night) / .5), transparent 28%), linear-gradient(0deg, rgb(var(--k-night) / .86), rgb(var(--k-night) / .74) 32%, rgb(var(--k-night) / .3) 48%, transparent 64%); } }
+
+/* pause and settings: the same words over the same dusk, no paper */
+:is(.pause, .settings).veil { color: var(--k-white); background: rgb(var(--k-night) / .74); } .pause.veil { place-items: center start; padding-left: calc(max(5vw, 28px) + var(--sl)); background: linear-gradient(90deg, rgb(var(--k-night) / .84), rgb(var(--k-night) / .7) 30%, rgb(var(--k-night) / .42)); }
+:is(.pause, .settings) .sheet { background: none; box-shadow: none; border-radius: 0; } :is(.pause, .settings) .sheet header { background: none; box-shadow: none; color: inherit; padding: 0 0 .6em; } :is(.pause, .settings) .sheet h2 { font: 700 1.9em/1.25 var(--k-font); letter-spacing: -.015em; }
+:is(.pause, .settings) .fine, .settings .set small, .pause .travel-h { color: var(--k-dim); } .cc :is(.pause, .settings) .sheet :focus-visible { outline: 2px solid #fff; outline-offset: 2px; } .cc :is(.pause, .settings) .x:focus-visible { outline-offset: -5px; border-radius: 50%; } .cc .pause .btn:focus-visible { outline: none; text-decoration: underline 1.5px; text-underline-offset: .35em; }
+.pause .sheet { width: min(27em, 100%); } .pause-body { gap: 0; padding: 0 4px 4px; justify-items: start; } .pause-body .fine { margin-top: 1.2em; text-align: left; }
+.pause .btn { justify-content: flex-start; min-height: 44px; padding: 0; background: none; box-shadow: none; border-radius: 0; font: 500 1.2em/1.3 var(--k-font); color: var(--k-dim); transition: color var(--k-fast); } .pause .btn:is(:hover, :focus-visible) { background: none; color: var(--k-white); } .pause .btn[data-first] { font-size: 1.5em; font-weight: 700; color: var(--k-white); }
+.pause .travel { display: flex; flex-wrap: wrap; gap: 0 1.4em; margin: .7em 0; padding: .7em 0; border: solid var(--k-hair); border-width: 1px 0; } .pause .travel-h { flex-basis: 100%; margin: 0; } .pause .travel .btn { font-size: 1.05em; padding: 0; }
+.controls { width: 100%; font-size: var(--k-s); } .controls h3 { font: 700 var(--k-m)/1.3 var(--k-font); margin-bottom: .5em; } .controls kbd { font: 700 .76em/1 var(--k-font); min-width: 1.75em; height: 1.75em; padding: 0 .45em; border: 0; border-radius: var(--k-round); color: #14201b; background: #fff; box-shadow: none; }
+.controls li { display: grid; grid-template-columns: 8.6em 1fr; align-items: center; min-height: 2.1em; } .controls .by-touch b { font-weight: 700; } .controls .by-touch li { grid-template-columns: 9.4em 1fr; } .by-touch li { padding: .25em 0; } .is-touch .by-keys, .cc:not(.is-touch) .by-touch { display: none; } .is-touch .controls { margin-top: .8em; }
+.cc:not(.is-touch) .controls { position: fixed; right: calc(var(--k-margin) + 2vw); top: 50%; translate: 0 -50%; width: auto; } .by-keys section + section { margin-top: 1.6em; }
+@media (max-width: 760px) { .cc:not(.is-touch) .controls { position: static; translate: none; margin-top: 1em; } }
+@media (max-height: 480px) and (orientation: landscape) { .is-touch .pause .sheet { width: min(27em, 46vw); } .is-touch .controls { position: fixed; right: calc(var(--k-margin) + var(--sr)); top: 50%; translate: 0 -50%; width: 42vw; margin: 0; } .is-touch .by-touch h3 { margin-bottom: .2em; } .is-touch .by-touch li { min-height: 0; padding: .3em 0; } }
+.settings .set-body { padding: 0 4px 4px; } .settings .set { min-height: 3.2em; border-bottom: 1px solid var(--k-hair); }
+.settings .range { --track: linear-gradient(90deg, #fff var(--v, 0%), rgb(255 255 255 / .28) var(--v, 0%)); }
+.settings .range input::-webkit-slider-runnable-track { height: 2px; background: var(--track); } .settings .range input::-moz-range-track { height: 2px; background: var(--track); } .settings .range input::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -8px; background: #fff; border: 0; } .settings .range input::-moz-range-thumb { width: 18px; height: 18px; background: #fff; border: 0; }
+.settings .switch { background: rgb(255 255 255 / .28); } .settings .switch i { background: #fff; } .settings .switch[aria-checked="true"] { background: var(--k-accent); }
+.settings .link { font-weight: 500; } .settings .link.warn { color: var(--k-bad); } .settings .btn { border-radius: var(--k-round); box-shadow: none; } .settings .btn.quiet { color: var(--k-white); background: rgb(255 255 255 / .14); }

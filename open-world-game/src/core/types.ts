@@ -12,6 +12,7 @@ import type { Catch, FishPhase, TownSave } from './jobs.ts';
 import type * as THREE from 'three';
 import type { CutMask } from './cutmask.ts';
 import type { AreaId } from './layout.ts';
+import type { Collision } from './collide.ts';
 import type { ToolId, UpgradeId } from './config.ts';
 import type { GarageState } from '../vehicles/garage.ts';
 import type { VehicleId } from '../vehicles/types.ts';
@@ -63,9 +64,15 @@ export interface WorldModule extends GameModule {
   openGate(id: AreaId, instant?: boolean): void;
   /** Pins, parcel, rod and starfish. Null when not playing in town. */
   setTown(v: TownScene | null): void;
+  /** Where the island adds and takes away what is solid. */
+  solids?(col: Collision): void;
+  /** Waits until the land round the camera is there. */
+  settle?(): Promise<void>;
 }
 /** src/env/index.ts -> class Environment. Owns sun, sky, fog, trees, bushes and the final render. */
 export interface EnvironmentModule extends GameModule {
+  /** Waits until the woods round the camera are planted. */
+  settle?(): Promise<void>;
   /** Shadows and exposure for one room, or null for the open air. */
   indoors?(room: { x: number; z: number; half: number; exposure: number } | null): void;
   /** Draws the frame, post-processing included. */
@@ -111,11 +118,13 @@ export type Sfx = 'splash' | 'bite' | 'coin' | 'sell' | 'buy' | 'denied' | 'gate
 export interface VehicleSound { rpm: number; load: number; speed: number; slip: number; braking: boolean; reverse: boolean; horn: boolean; surface: Surface; /** leave out if rpm does not come from gears: bikes that have them then get their own */ gear?: number }
 /** Somebody else's vehicle as the listener has it: dx to the right and dz ahead, metres, in the camera's frame; v in m/s; load is the gas 0..1. `key` tells two of a kind apart (Mover.i). */
 export interface TrafficSound { id: VehicleId; key?: number; dx: number; dz: number; v: number; load: number }
-/** src/audio/index.ts -> class GameAudio. All sound is synthesised; no files. */
+/** One line of audio/lines.ts being said: dx to the right and dz ahead in the camera's frame, d from the player, all in metres; `inside`: the player is in a house and hears it from the street. */
+export interface TalkSound { line: number; dx: number; dz: number; d: number; inside?: boolean }
+/** src/audio/index.ts -> class GameAudio. All sound is synthesised, but for the voices of people. */
 export interface AudioModule {
   /** Must be called from a user gesture. Safe to call again. */
   unlock(): void;
-  setVolume(master: number, music: number): void;
+  setVolume(master: number, music: number, voices?: number): void;
   play(s: Sfx, strength?: number): void;
   footstep(surface: Surface): void;
   setTool(id: ToolId): void;
@@ -133,6 +142,14 @@ export interface AudioModule {
   traffic(list: readonly TrafficSound[]): void;
   /** A driver sounds the horn at the player. */
   honk(id: VehicleId, dx: number, dz: number): void;
+  /** Fetch the recorded voices, once the game has begun. */
+  loadVoices(): void;
+  /** Its recording is here. */
+  hasVoice(line: number): boolean;
+  /** Every frame: the lines being said now. What is new begins, what is missing stops. */
+  talk(list: readonly TalkSound[]): void;
+  /** How loud this line is right now, 0 to 1, for the mouth; -1 when it is not heard yet or cannot be. */
+  voiceLevel(line: number): number;
 }
 
 /** src/input/index.ts -> class Input */
@@ -152,6 +169,7 @@ export interface InputModule {
 export interface Settings {
   quality: QualityId | 'auto';
   volume: number; music: number; sensitivity: number;
+  /** Loudness of what people say, and whether it is written on the screen too. */ voice: number; subs: boolean;
   autoCut: boolean; invertY: boolean; lang: 'vi' | 'en'; fov: number;
   /** Camera behind the player or in their eyes. */
   view: 'third' | 'first';
@@ -194,13 +212,14 @@ export interface TownCard {
   carry: { to: number; pay: number; tip: number } | null;
   /** somebody on the back of the bike: the house they want to go to */
   fare: { to: number; pay: number; tip: number } | null;
-  rows: { id: 'parcel' | 'door' | 'fish' | 'stars' | 'fare' | 'drop'; dist: number; turn: number }[];
+  rows: { id: 'parcel' | 'door' | 'fish' | 'stars' | 'fare' | 'drop'; /** where it is */ x: number; z: number; dist: number; turn: number }[];
   stars: number; kinds: number; /** the player's */ level: number;
 }
 export type Prompt =
   | { kind: 'parcel' } | { kind: 'door'; to: number; pay: number; tip: number } | { kind: 'fish'; phase: FishPhase }
   | { kind: 'sell' } | { kind: 'shop' }
   | { kind: 'home'; id: string; price: number; owned: boolean } | { kind: 'leaveHome' } | { kind: 'decorate' } | { kind: 'closet' } | { kind: 'buyHome'; id: string; price: number; /** the level it takes, when the player is not there yet */ need: number; /** the player's own */ level: number; canAfford: boolean; /** pressed once, waiting for the second press */ sure: boolean }
+  | { kind: 'stairs'; /** a further room of this home */ to: string } | { kind: 'till'; sum: number } | { kind: 'fit'; /** something for the shop below one's home */ id: string; price: number; canAfford: boolean; sure: boolean } | { kind: 'stand'; /** place in the showroom garage */ n: number; /** what comes there next */ id: VehicleId }
   | { kind: 'sit'; /** on one's own furniture */ home?: boolean } | { kind: 'rise' }
   | { kind: 'pet'; who: 'cat' | 'dog' }
   | { kind: 'dealer' } | { kind: 'garage' } | { kind: 'ride'; id: VehicleId }
@@ -239,6 +258,14 @@ export interface GameApi {
   enter(to: 'town' | 'garden'): void;
   /** What there is to do, or null at home in the gardens. */
   town(): TownCard | null;
+  /** For the round map: where the player is, where the camera and the body look, and the vehicle while it stands somewhere. */
+  at(): { x: number; z: number; yaw: number; face: number; car: { x: number; z: number } | null } | null;
+  route(): import('./route.ts').Route | null;
+  target(): { x: number; z: number; left: number } | null;
+  /** Where on the screen (0 to 1) the thing stands that the prompt is about, or null. */
+  spot(): { x: number; y: number } | null;
+  /** The school account, set by whoever builds its panel: the words of its line in the menus, and what opens it. Without it the line is hidden. */
+  account?: { line(): string; open(): void } | null;
   /** Buy, paint again, take out and put away. True if it happened; if not, the game calls Ui.denied when money was short. */
   buyVehicle(id: VehicleId, paint: string): boolean;
   repaintVehicle(id: VehicleId, paint: string): boolean;
@@ -297,5 +324,7 @@ export interface UiModule {
   /** A mission is finished and its reward waits in the notebook. */
   missionDone(m: Mission, week: boolean): void; featDone(q: Feat): void;
   denied(reason: 'money' | 'max'): void;
+  /** What is being said now, written small at the bottom. Every frame. */
+  speech(said: readonly TalkSound[]): void;
   fatal(message: string): void;
 }

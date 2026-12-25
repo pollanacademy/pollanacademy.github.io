@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { ISLAND } from '../core/config.ts';
+import { floorAt } from '../core/ground.ts';
+import { SEA_Y } from '../core/town.ts';
 import type { Quality } from '../core/types.ts';
 import { SUN_COLOR, SUN_DIR, SUN_INTENSITY } from './atmosphere.ts';
 
@@ -73,7 +76,9 @@ export class Sun {
     if (this.room) { this.farAge += dt; if (this.cascades || this.farAge > 0.12) { this.farAge = 0; this.place(this.near, this.farAt.set(this.room.x, 1.2, this.room.z)); this.near.shadow.needsUpdate = true; this.farAt.x = 1e9; } return; }
     cam.getWorldDirection(this.fwd); this.fwd.y = 0;
     const c = this.fwd.normalize().multiplyScalar(this.cascades ? 8.5 : 15).add(cam.position);
-    c.y = 0.5;
+    // out on the island the maps follow the land up and down, and the far one goes along everywhere
+    const away = ISLAND.on && (Math.abs(cam.position.x) > 74 || cam.position.z > -56 || cam.position.z < -190);
+    c.y = away ? Math.max(SEA_Y, floorAt(c.x, c.z)) + 0.5 : 0.5;
     if (!this.cascades) {
       // Weak devices: one map, redrawn a few times a second instead of every frame.
       this.farAge += dt;
@@ -88,6 +93,11 @@ export class Sun {
     this.place(this.near, c);
     this.farAge += dt;
     const town = cam.position.z < -26; // the far map follows the player into town
+    if (away) {
+      const x = cam.position.x + this.fwd.x * 4.5, z = cam.position.z + this.fwd.z * 4.5;
+      if (Math.hypot(x - this.farAt.x, z - this.farAt.z) > 14 || this.farAge > 4) { this.farAt.set(x, Math.max(SEA_Y, floorAt(x, z)) + 0.5, z); this.farAge = 0; this.place(this.far, this.farAt); this.far.shadow.needsUpdate = true; }
+      return;
+    }
     const x = town ? Math.max(-40, Math.min(40, cam.position.x)) : Math.max(-14, Math.min(10, cam.position.x)), z = town ? Math.max(-128, Math.min(-74, cam.position.z - 14)) : Math.max(4, Math.min(34, cam.position.z));
     if (Math.hypot(x - this.farAt.x, z - this.farAt.z) > 5 || this.farAge > 4) {
       this.farAt.set(x, 0.5, z); this.farAge = 0;

@@ -1,7 +1,7 @@
 import type { ToolId } from '../core/config.ts';
 import { pondDist, POND } from '../core/layout.ts';
 import { shoreZ } from '../core/town.ts';
-import type { AudioModule, Sfx, Surface, ToolState, TrafficSound, VehicleSound } from '../core/types.ts';
+import type { AudioModule, Sfx, Surface, TalkSound, ToolState, TrafficSound, VehicleSound } from '../core/types.ts';
 import { Birds } from './birds.ts';
 import { ENGINES, engineLoop, feltNote, pinkLoop, pluckNote, room, shredLoop, step, waterLoop, wavesLoop, type Pcm } from './dsp.ts';
 import { Kit } from './kit.ts';
@@ -9,6 +9,7 @@ import { gritLoop, motorLoop, MOTORS, pop, squealLoop } from './motor.ts';
 import { Music } from './music.ts';
 import { playSfx } from './sfx.ts';
 import type { VehicleId } from '../vehicles/types.ts';
+import { Talk } from './talk.ts';
 import { SLOW, Traffic } from './traffic.ts';
 import { Ride } from './vehicle.ts';
 import { voiceOf } from './voices.ts';
@@ -25,7 +26,7 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x));
 interface Engine { id: ToolId; soft: GainNode; hard: GainNode; src: AudioBufferSourceNode[]; out: GainNode; lp: BiquadFilterNode }
 
 export class GameAudio implements AudioModule {
-  private ac?: AudioContext; private kit?: Kit; private pcm = new Map<string, Pcm>(); private jobs: { k: string; /** true when there is nothing left to do */ run: () => boolean }[] = []; private ride = new Ride(); private others = new Traffic();
+  private ac?: AudioContext; private kit?: Kit; private pcm = new Map<string, Pcm>(); private jobs: { k: string; /** true when there is nothing left to do */ run: () => boolean }[] = []; private ride = new Ride(); private others = new Traffic(); private people = new Talk(); private duck = 1;
   private vol = 0.8; private mus = 0.5; private paused = false; private broken = false; private pauseTimer = 0;
   private tool: ToolId = 'trimmer'; private eng?: Engine;
   private shred?: { g: GainNode; lp: BiquadFilterNode; src: AudioBufferSourceNode };
@@ -77,7 +78,7 @@ export class GameAudio implements AudioModule {
   attach(ac: BaseAudioContext) {
     this.kit = new Kit(ac);
     for (const k of [...this.pcm.keys()]) this.ready(k);
-    this.birds = new Birds(this.kit); this.applyVolume(0); this.ride.attach(this.kit); this.others.attach(this.kit);
+    this.birds = new Birds(this.kit); this.applyVolume(0); this.ride.attach(this.kit); this.others.attach(this.kit); this.people.attach(this.kit);
   }
   private ready(key: string) {
     const k = this.kit, p = this.pcm.get(key); if (!k || !p) return;
@@ -111,10 +112,15 @@ export class GameAudio implements AudioModule {
   traffic(list: readonly TrafficSound[]) { for (let i = 0; i < list.length && i < 3; i++) this.want(list[i].id, SLOW, false); this.others.input(list); }
   honk(id: VehicleId, dx: number, dz: number) { if (!this.paused) this.others.honk(id, dx, dz, !!this.ride.kind); }
 
-  setVolume(master: number, music: number) { this.vol = clamp(master); this.mus = clamp(music); this.applyVolume(0.05); }
+  loadVoices() { void this.people.load(); }
+  hasVoice(line: number) { return this.people.ready(line); }
+  talk(list: readonly TalkSound[]) { if (this.paused) return; this.people.input(list); if (this.people.duck !== this.duck) { this.duck = this.people.duck; this.applyVolume(this.duck < 1 ? 0.12 : 0.6); } }
+  voiceLevel(line: number) { return this.people.level(line); }
+
+  setVolume(master: number, music: number, voices?: number) { this.vol = clamp(master); this.mus = clamp(music); if (voices !== undefined) this.people.volume(clamp(voices)); this.applyVolume(0.05); }
   private applyVolume(tc: number) {
     const k = this.kit; if (!k) return; const now = k.ac.currentTime, set = (p: AudioParam, v: number) => { if (tc) p.setTargetAtTime(v, now, tc); else p.value = v; };
-    if (!this.paused) set(k.master.gain, this.vol ** 1.6 * 1.25); set(k.music.gain, this.mus ** 1.6 * 1.5);
+    if (!this.paused) set(k.master.gain, this.vol ** 1.6 * 1.25); set(k.music.gain, this.mus ** 1.6 * 1.5 * this.duck);
   }
   setPaused(p: boolean) {
     if (p === this.paused) return; this.paused = p;

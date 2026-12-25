@@ -11,6 +11,7 @@ import { at, bananaPlant } from './bits.ts';
 import type { Plants } from '../world/plants.ts';
 import { aircon, room, type Out } from './house.ts';
 import type { Look } from './signs.ts';
+import { camera, charger, heater, led, panels, qr } from './south.ts';
 
 /** How a house is built. The old town and the tube houses stand; the other two wait for their part of the map. */
 export type Kind = 'old town' | 'nhà ống' | 'city block' | 'country house';
@@ -23,6 +24,11 @@ export interface Unit {
   /** Glass doors in aluminium frames, or open to the walk. */ glass?: boolean; tin: number; rail: number; roof: 'tank' | 'room' | 'tin';
   sign?: [string, string, Look];
   /** Shop front on the street line and the floors above leaning out over the pavement, instead of a covered walk. */ straight?: boolean;
+}
+/** What the blank sides of a house are finished with. Drawn with weather 7 and the height of the roof edge in `glow`, see cement() in world/materials.ts. */
+export function flank(k: Kit, u: Unit, top: number) {
+  const w = u.x1 - u.x0, n = ((u.wall >> 4) + (u.trim >> 9) * 7 + u.floors * 13 + Math.round(w * 10) * 5) % 9, mix = (a: number, b: number, t: number) => [16, 8, 0].reduce((o, q) => o | (Math.round(((a >> q) & 255) * (1 - t) + ((b >> q) & 255) * t) << q), 0);
+  k.mat(n === 5 ? L.brick : L.plaster, n === 5 ? 0xd09a80 : n > 6 ? mix(u.wall, 0xb8b4aa, 0.35) : [0xb9b5ab, 0xa9aaa7, 0xc6bfaf, 0xb3aea2, 0xbdbbb4, 0, 0xafb0aa][n], { weather: 7, vary: 0, glow: Math.min(25.5, top) / 25.5 });
 }
 /** How far those floors lean out. */
 export const LEAN = 0.75;
@@ -53,13 +59,14 @@ export const TUBES: Record<string, Unit[]> = {
   ],
   homeF2: [
     { x0: -3.5, x1: 0.35, floors: 3, trade: 'home', wall: 0xb9dcb4, trim: WHITE, up: 'bb', glass: true, tin: 0x3f7f6a, rail: 0x3f6b4d, roof: 'tin' },
-    { x0: 0.35, x1: 3.5, floors: 3, trade: 'cafe', wall: 0xc9a47e, trim: 0xf6eed8, tiled: 0x8a5f42, up: 'lb', tin: 0x7a4a30, rail: DARK, roof: 'tank', sign: ['CÀ PHÊ SÓNG NHỎ', 'Cà phê sữa đá · Trà đào · Sinh tố', print('#4a2c1a', '#e2b260', '#ffe9c4', '#3a2416')] },
+    { x0: 0.35, x1: 3.5, floors: 3, trade: 'cafe', wall: 0xc9a47e, trim: 0xf6eed8, tiled: 0x8a5f42, up: 'lb', tin: 0x7a4a30, rail: DARK, roof: 'tank', sign: ['CÀ PHÊ SÓNG NHỎ', 'Cà phê sữa đá · Trà tắc · Sinh tố', print('#4a2c1a', '#e2b260', '#ffe9c4', '#3a2416')] },
   ],
   homeF3: [
     { x0: -3.8, x1: 0.4, floors: 4, trade: 'home', wall: 0xf0b9b4, trim: WHITE, tiled: 0xe9dfd2, up: 'bwb', glass: true, tin: 0xb5523c, rail: WHITE, roof: 'room' },
     { x0: 0.4, x1: 3.8, floors: 3, trade: 'noodles', wall: 0xf2e2a6, trim: WHITE, up: 'lb', tin: 0x8a9a96, rail: 0x9a4a3a, roof: 'tank', sign: ['PHỞ BIỂN SỚM', 'Phở bò · Phở gà · Bún riêu', print('#b3211f', '#f4c21b', '#ffe14a', '#6a1210')] },
   ],
 };
+const LED = ['MỞ CỬA', 'GIẢM GIÁ HÔM NAY', 'GIAO HÀNG TẬN NHÀ'];
 export const kindOf = (id: string): Kind => TUBES[id] ? 'nhà ống' : 'old town';
 
 const H0 = 3.6, H1 = 3.2, DEEP = 1.05, T = 0.12, flat = { b: 0 };
@@ -114,6 +121,7 @@ function ground(o: Out, u: Unit, r: () => number) {
     const h = 2.3, n = w > 3.4 ? 4 : 3, s = w / n, a = -w / 2, c = w / 2 - s; k.mat(L.plain, 0xd8dcdb, { rough: 0.7, weather: 0, vary: 0 }); for (let i = 0; i <= n; i++) k.box(0.05, h, 0.05, a + s * i, h / 2, -0.04, flat); for (const y of [0.04, h - 0.03]) k.box(w, 0.07, 0.05, 0, y, -0.04, flat);
     gl.m.copy(k.m); gl.quad(gl.v(a, 0.06, -0.04, 0, 0, 1, 0, 0), gl.v(c, 0.06, -0.04, 0, 0, 1, 1, 0), gl.v(c, h, -0.04, 0, 0, 1, 1, 1), gl.v(a, h, -0.04, 0, 0, 1, 0, 1));
   }
+  if (u.sign && !k.far) { qr(f, o.sg, w / 2 - 0.22, 1.32, 0.3, 1.15); if (r() < 0.4) led(f, o.sg, Math.min(1.7, w * 0.5), -w * 0.18, hh + 0.06, 0.35, LED[Math.floor(r() * 3)]); }
   k.pop(); f.pop();
 }
 function storey(o: Out, b: Building, u: Unit, i: number, r: () => number) {
@@ -150,8 +158,8 @@ function roof(o: Out, b: Building, u: Unit, r: () => number) {
     const d = 3.4, h = 2.5, rw = w * 0.62, x = -(w - rw) / 2 + T; k.mat(L.plaster, GREY, { weather: 6, vary: 0.02 }); for (const e of [-1, 1]) k.box(0.1, h, d, x + e * (rw / 2 - 0.05), y + h / 2, -3.2 - d / 2, { b: 0, uv: 'local' }); k.box(rw, h, 0.1, x, y + h / 2, -3.2 - d, { b: 0, uv: 'local' });
     k.mat(L.plain, u.wall, { weather: 5, vary: 0 }).box(rw, h, 0.1, x, y + h / 2, -3.2, { b: 0, uv: 'local' }); k.mat(L.plain, 0x5a6a70, { weather: 2 }).box(0.85, 2.0, 0.04, x + 0.2, y + 1.05, -3.13, flat); tin(k, rw + 0.5, x, y + h + 0.3, -3.5 - d, d + 1.0, 0.3, u.tin); tank(w / 2 - 1.0, -7.6, 0.4);
   } else if (u.roof === 'tin') { // washing dries under a tin roof on posts
-    k.mat(L.metal, 0x7f8784, { metal: 0.4, weather: 3 }); for (const e of [-1, 1]) for (const [z, h] of [[-0.6, 2.2], [-3.6, 2.6]]) k.box(0.06, h, 0.06, e * (w / 2 - 0.15), y + h / 2, z, flat); tin(k, w + 0.1, 0, y + 2.75, -4.1, 4.1, 0.62, u.tin); wash(f, -w / 2 + 0.2, w / 2 - 0.2, y + 1.95, -1.6, r); tank(0, -6.6, 0.9);
-  } else { tank(-w / 2 + 1.0, -2.4, 0.5); k.mat(L.plain, 0x2f6fb0, { weather: 2, rough: 0.7 }).lathe([[0.001, 0], [0.42, 0], [0.45, 0.1], [0.45, 0.95], [0.34, 1.08], [0.14, 1.12], [0.14, 1.18], [0.001, 1.18]], k.far ? 8 : 14, w / 2 - 0.7, y + 0.08, -5.6); }
+    k.mat(L.metal, 0x7f8784, { metal: 0.4, weather: 3 }); for (const e of [-1, 1]) for (const [z, h] of [[-0.6, 2.2], [-3.6, 2.6]]) k.box(0.06, h, 0.06, e * (w / 2 - 0.15), y + h / 2, z, flat); tin(k, w + 0.1, 0, y + 2.75, -4.1, 4.1, 0.62, u.tin); wash(f, -w / 2 + 0.2, w / 2 - 0.2, y + 1.95, -1.6, r); if (b.seed % 2) panels(k, w * 0.72, 2.2, 0, y + 2.5, -2.2, 0.15); tank(0, -6.6, 0.9);
+  } else { heater(k, -w / 2 + 1.0, y + 0.08, -2.2); k.mat(L.plain, 0x2f6fb0, { weather: 2, rough: 0.7 }).lathe([[0.001, 0], [0.42, 0], [0.45, 0.1], [0.45, 0.95], [0.34, 1.08], [0.14, 1.12], [0.14, 1.18], [0.001, 1.18]], k.far ? 8 : 14, w / 2 - 0.7, y + 0.08, -5.6); }
   if (k.far) return;
   { const x = w / 2 - 0.3, z = -4.8, h = y + 3.1; f.mat(L.metal, 0xb9bdbb, { metal: 0.5, weather: 1 }).cyl([x, y, z], [x, h, z], 0.016, 0.014, 5, false); f.box(1, 0.014, 0.014, x, h - 0.1, z, flat); for (let i = -3; i <= 3; i++) f.box(0.01, 0.01, 0.5 - Math.abs(i) * 0.05, x + i * 0.15, h - 0.1, z, flat); }
   if (k.detail > 0.6) for (let x = -w / 2 + 0.4; x < w / 2 - 0.2; x += 1 + r() * 0.6) upPot(f, pl, x, y + 0.08, -0.32, 0.7 + r() * 0.3, 0xb5643c, Math.floor(r() * 3) + 1);
@@ -166,14 +174,15 @@ export function tubes(o: Out, b: Building, units: Unit[], r: () => number) {
     const cx = (u.x0 + u.x1) / 2, w = u.x1 - u.x0, top = H0 + H1 * (u.floors - 1), long = { b: 0, uv: 'local', g: 'z' } as const; k.push(cx, 0, 0); f.push(cx, 0, 0);
     // bare rendered side walls; only their front edge is painted
     for (const s of [-1, 1]) {
-      const x = s * (w / 2 - T / 2), z0 = Math.abs(cx + (s * w) / 2) > W / 2 - 0.01 ? 0 : -A; k.mat(L.plaster, GREY, { weather: 7, vary: 0.02 }); k.box(T, H0, D - O + z0, x, H0 / 2, (z0 - D + O) / 2, long); k.box(T, top - H0 + 0.66, D - DEEP, x, (H0 + top + 0.66) / 2, O - (D + DEEP) / 2, long);
+      const x = s * (w / 2 - T / 2), z0 = Math.abs(cx + (s * w) / 2) > W / 2 - 0.01 ? 0 : -A; flank(k, u, top + 0.66); k.box(T, H0, D - O + z0, x, H0 / 2, (z0 - D + O) / 2, long); k.box(T, top - H0 + 0.66, D - DEEP, x, (H0 + top + 0.66) / 2, O - (D + DEEP) / 2, long);
       k.mat(L.plain, u.wall, { weather: 4, vary: 0 }).box(T, top - H0 + 0.6, DEEP + 0.06, x, (H0 + top + 0.6) / 2, O + 0.03 - DEEP / 2, { b: 0, uv: 'local' });
     }
-    k.push(0, 0, O - D, PI); k.mat(L.plaster, GREY, { weather: 7, vary: 0.02 }); wall(k, -w / 2, 0, w / 2, top, [], 0, 2.4);
+    k.push(0, 0, O - D, PI); flank(k, u, top); wall(k, -w / 2, 0, w / 2, top, [], 0, 2.4);
     for (let fl = 0; fl < u.floors; fl++) { const y = (fl ? H0 + (fl - 1) * H1 : 0) + 1.2, x = -w * 0.18; k.mat(L.plain, 0x2a2f30, { weather: 0, rough: 0.3 }).box(1.0, 1.1, 0.03, x, y + 0.5, 0, flat); k.mat(L.metal, 0x9aa09e, { metal: 0.4, weather: 3 }); if (!k.far && k.detail > 0.6) for (let j = 0; j <= 7; j++) k.box(0.014, 1.1, 0.014, x - 0.5 + j / 7, y + 0.5, 0.1, flat); for (const q of [0, 1.1]) k.box(1.04, 0.03, 0.12, x, y - 0.05 + q, 0.05, flat); } k.pop();
     ground(o, u, r); k.push(0, 0, O); f.push(0, 0, O); for (let j = 0; j < u.floors - 1; j++) storey(o, b, u, j, r); roof(o, b, u, r);
     // printed board across the whole front with its lamps, a strip of tin below it
     if (u.sign) { const [up, far, h, fade] = HANG[(b.seed + (u.x0 > -W / 2 + 0.1 ? (u.x1 < W / 2 - 0.1 ? 3 : 1) : 0)) % HANG.length], y = H0 + 0.24 + up; k.push(0, 0, far); f.m.copy(k.m); k.mat(L.plain, 0xdfe2e0, { weather: 1, vary: 0 }).box(w - 0.06, h + 0.05, 0.16, 0, y, 0.27, { b: 0.01 }); sg.face(k, w - 0.12, h, 0, y, 0.352, u.sign[0], u.sign[1], fade ? { ...u.sign[2], fade } : u.sign[2]); if (!k.far) for (let j = -1; j < 2; j++) { const x = j * w * 0.32, t = y + h / 2; k.mat(L.metal, DARK, { weather: 1 }).beam([x, t, 0.3], [x, t + 0.16, 0.72], 0.018, 0.018, flat); k.box(0.16, 0.06, 0.1, x, t + 0.15, 0.74, flat); } k.pop(); f.m.copy(k.m); }
+    if (!k.far && u.sign && (b.seed + u.floors) % 2) camera(f, w / 2 - 0.3, 3.36, 0.1, -0.5); if (b.id === 'bikes' && u.x0 < -1 && !k.far) charger(f, sg, -w / 2 + 0.22, 1.35, -0.02 - O);
     tin(k, w - 0.1, 0, 3.16, 0, 0.95, 0.3, u.tin); if (!k.far) { k.mat(L.metal, 0x6a6f6c, { metal: 0.4, weather: 2 }); for (const s of [-1, 0, 1]) k.beam([s * (w / 2 - 0.25), 2.62, 0.02], [s * (w / 2 - 0.25), 2.86, 0.9], 0.025, 0.025, flat); k.box(w - 0.12, 0.03, 0.03, 0, 2.86, 0.92, flat); }
     k.pop(); f.pop(); k.pop(); f.pop();
   }
@@ -182,12 +191,12 @@ export function tubes(o: Out, b: Building, units: Unit[], r: () => number) {
 // --- the same house from nothing but a seed, for streets that need hundreds
 type Shop = [Trade, string, string, string, string, string, string, boolean?];
 const SHOPS: Shop[] = [
-  ['minimart', 'TẠP HÓA NĂM LÀI', 'Gạo · Trứng · Bánh kẹo · Nước ngọt', '#c8242c', '#f2c022', '#fff04a', '#7a1218'], ['noodles', 'PHỞ GỐC ME', 'Phở bò · Phở gà · Quẩy nóng', '#f4c21b', '#b3211f', '#b3211f', '#ffffff'],
-  ['noodles', 'CƠM TẤM ÚT HẠNH', 'Sườn bì chả · Cơm gà · Canh chua', '#12713f', '#f2c022', '#ffffff', '#12402a'], ['cafe', 'CÀ PHÊ HIÊN NHÀ', 'Cà phê sữa đá · Sinh tố · Trà đào', '#5a3a26', '#e2b260', '#ffe9c4', '#3a2416'],
+  ['minimart', 'TẠP HÓA NĂM LÀI', 'Gạo · Trứng · Bánh kẹo · Nước ngọt', '#c8242c', '#f2c022', '#fff04a', '#7a1218'], ['noodles', 'PHỞ GỐC ME', 'Phở bò · Phở gà · Hủ tiếu', '#f4c21b', '#b3211f', '#b3211f', '#ffffff'],
+  ['noodles', 'CƠM TẤM ÚT HẠNH', 'Sườn bì chả · Cơm gà · Canh chua', '#12713f', '#f2c022', '#ffffff', '#12402a'], ['cafe', 'CÀ PHÊ HIÊN NHÀ', 'Cà phê sữa đá · Sinh tố · Trà tắc', '#5a3a26', '#e2b260', '#ffe9c4', '#3a2416'],
   ['bikes', 'SỬA XE TƯ LÀNH', 'Vá xe · Thay nhớt · Rửa xe', '#1d5fae', '#e0a51c', '#ffe14a', '#1a2a44'], ['minimart', 'MINH TÂM', 'NHÀ THUỐC · Tận tâm vì sức khỏe', '#f7faf6', '#0d8a4e', '#0d8a4e', '#ffffff', true],
   ['clothes', 'VẢI HỒNG NHUNG', 'Áo dài · Đồ bộ · May đo lấy liền', '#8a3f9a', '#f3b9d6', '#ffffff', '#5a1f66'], ['books', 'SÁCH VỞ BÚT CHÌ', 'Văn phòng phẩm · Đồ dùng học sinh', '#e8542a', '#fbe3a0', '#ffffff', '#7a2a10'],
-  ['bakery', 'BÁNH MÌ CÔ TƯ', 'Bánh mì thịt · Bánh mì trứng · Xôi', '#d9481f', '#ffd84a', '#fff3c0', '#7a2408'], ['flowers', 'HOA TƯƠI AN NHIÊN', 'Hoa bó · Hoa cưới · Cây cảnh', '#e86a92', '#3f8a5a', '#ffffff', '#ffffff'],
-  ['icecream', 'CHÈ KEM MÁT LẠNH', 'Chè ba màu · Kem dừa · Sữa chua', '#19a0b0', '#fff0a8', '#ffffff', '#0d5a66'], ['tailor', 'TIỆM TÓC MÂY', 'Cắt tóc nam nữ · Gội đầu', '#2b3a55', '#e9a8b8', '#ffffff', '#2b3a55'],
+  ['bakery', 'BÁNH MÌ CÔ TƯ', 'Bánh mì thịt · Bánh mì trứng · Xôi', '#d9481f', '#ffd84a', '#fff3c0', '#7a2408'], ['flowers', 'BÔNG TƯƠI AN NHIÊN', 'Bông bó · Bông cưới · Cây kiểng', '#e86a92', '#3f8a5a', '#ffffff', '#ffffff'],
+  ['icecream', 'CHÈ KEM MÁT LẠNH', 'Chè ba màu · Kem dừa · Sữa chua', '#19a0b0', '#fff0a8', '#ffffff', '#0d5a66'], ['icecream', 'TRÀ SỮA BÔNG GÒN', 'Trà sữa · Trà trái cây · Kem', '#f7c9d6', '#7a4a3a', '#7a2f4a', '#ffffff'], ['tailor', 'TIỆM TÓC MÂY', 'Cắt tóc nam nữ · Gội đầu', '#2b3a55', '#e9a8b8', '#ffffff', '#2b3a55'],
 ];
 const PAINT: [number, number][] = [[0xa8d2c2, WHITE], [0xecd48e, 0xf6eed8], [0x9cc3dc, WHITE], [0xeeb39c, WHITE], [0xf4e7bd, 0xb98a5a], [0xf1efe6, 0x4f7f8f], [0xcfe0b0, WHITE], [0xe3c3d0, WHITE], [0xd9d4c8, 0x8a5a44], [0xb9cfe6, 0xf6eed8]];
 /** One tube house `w` metres wide, always the same for the same seed. `shop` 0..1 is how likely a shop is below. */

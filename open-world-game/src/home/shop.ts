@@ -1,11 +1,13 @@
 /** The shop under the shop house: what it earns while its owner plays, and what makes it better. Rules only, no drawing. */
-export interface Upgrade { id: 'counter' | 'tables' | 'sign'; vi: string; en: string; price: number; /** units a minute it adds */ adds: number }
+export interface Upgrade { id: 'counter' | 'tables' | 'sign'; vi: string; en: string; price: number; /** units a minute it adds */ adds: number; /** where in the café one decides on it, in the room's own measure */ at: { x: number; z: number } }
 export const UPGRADES: readonly Upgrade[] = [
-  { id: 'counter', vi: 'Quầy kính và máy pha', en: 'Glass counter and coffee machine', price: 60000, adds: 6 },
-  { id: 'tables', vi: 'Thêm bàn ghế', en: 'More tables and chairs', price: 90000, adds: 6 },
-  { id: 'sign', vi: 'Bảng hiệu đèn', en: 'Lit sign', price: 120000, adds: 6 },
+  { id: 'counter', vi: 'Quầy kính và máy pha', en: 'Glass counter and coffee machine', price: 60000, adds: 6, at: { x: -1.75, z: -2.5 } },
+  { id: 'tables', vi: 'Thêm bàn ghế', en: 'More tables and chairs', price: 90000, adds: 6, at: { x: 0.05, z: -5.4 } },
+  { id: 'sign', vi: 'Bảng hiệu đèn', en: 'Lit sign', price: 120000, adds: 6, at: { x: 2.3, z: -4.5 } },
 ];
 export interface ShopSave { /** waiting at the till */ till: number; fit: string[] }
+/** Where the till is reached. */
+export const TILL = { x: -0.05, z: -2.5, r: 0.7 };
 /** Units a minute with nothing added, and the minutes after which the till is full. */
 export const BASE = 12, FULL = 60;
 export const newShop = (): ShopSave => ({ till: 0, fit: [] });

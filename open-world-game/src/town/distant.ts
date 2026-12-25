@@ -2,7 +2,8 @@
 import { ARCADE, KERB, ROT, type Building } from '../core/town.ts';
 import { L } from '../world/bake.ts';
 import type { Kit } from '../world/kit.ts';
-import { LEAN, TUBES, unitOf, type Unit } from './tube.ts';
+import { south } from './south.ts';
+import { flank, LEAN, TUBES, unitOf, type Unit } from './tube.ts';
 
 const flat = { b: 0, uv: 'local' } as const, H0 = 3.6, H1 = 3.2, DARK = 0x4a4038;
 /** A picture on the front: a rectangle facing +Z. */
@@ -11,7 +12,8 @@ const hexOf = (s: string) => parseInt(s.slice(1), 16);
 
 export function distantTube(k: Kit, u: Unit, d: number) {
   const w = u.x1 - u.x0, top = H0 + H1 * (u.floors - 1), O = u.straight ? LEAN : 0, zg = u.straight ? -0.3 : -ARCADE; k.push((u.x0 + u.x1) / 2, 0, 0);
-  k.mat(L.plaster, 0xaaa598, { weather: 6, vary: 0 }); k.box(w, H0, d + zg, 0, H0 / 2, (zg - d) / 2, flat); k.box(w, top + 0.6 - H0, d - 1.05 + O, 0, (H0 + top + 0.6) / 2, (O - 1.05 - d) / 2, flat); face(k, w - 0.3, 2.7, 0, 1.4, zg + 0.02, DARK);
+  flank(k, u, top + 0.6); k.box(w, H0, d + zg, 0, H0 / 2, (zg - d) / 2, flat); k.box(w, top + 0.6 - H0, d - 1.05 + O, 0, (H0 + top + 0.6) / 2, (O - 1.05 - d) / 2, flat); face(k, w - 0.3, 2.7, 0, 1.4, zg + 0.02, DARK);
+  k.push(0, 0, -d - 0.02, Math.PI); for (let i = 0; i < u.floors; i++) face(k, 1.0, 1.1, -w * 0.18, (i ? H0 + (i - 1) * H1 : 0) + 1.75, 0, 0x3f474a); k.pop();
   if (!u.straight) for (const s of [-1, 1]) k.mat(L.plain, u.trim, { weather: 3, vary: 0 }).box(0.4, H0, 0.4, s * (w / 2 - 0.2), H0 / 2, -0.22, flat); k.push(0, 0, O); k.mat(L.plain, u.tin, { weather: 4 }).box(w, 0.04, 0.95, 0, 3.02, 0.45, flat);
   if (u.sign) { face(k, w - 0.1, 0.72, 0, 4.0, 0.34, hexOf(u.sign[2].bg)); face(k, w - 0.1, 0.28, 0, 3.5, 0.34, hexOf(u.sign[2].band ?? u.sign[2].bg)); face(k, w * 0.66, 0.34, 0, 4.02, 0.35, hexOf(u.sign[2].ink)); }
   for (let i = 0; i < u.floors - 1; i++) {
@@ -37,10 +39,10 @@ function oldHouse(k: Kit, b: Building) {
   if (st === 'modern') { face(k, W - 0.6, 2.8, 0, 1.55, 0.03, 0x6a6a5c); for (const c of [-W * 0.3, 0, W * 0.3]) face(k, 2.4, 1.6, c, 5.45, 0.03, DARK); k.mat(L.plain, b.awning ?? b.wood, { weather: 2, vary: 0 }).box(W + 0.12, 0.9, 0.55, 0, 3.5, 0.1, flat); wall().box(W, 0.5, 0.2, 0, top + 0.25, -0.1, flat); return; }
   const arcade = st === 'arcade', m = arcade ? (W > 9 ? 4 : W > 6.7 ? 3 : 2) : 1, s = (W - 0.5) / m; for (let i = 0; i < m; i++) { const c = -W / 2 + 0.25 + (i + 0.5) * s; face(k, s - 0.55, 2.75, c, 1.4, 0.03, DARK); if (arcade) face(k, s - 1.2, 0.3, c, 2.92, 0.03, DARK); }
   const up = arcade ? m : 2, us = (W - 0.5) / up; for (let f = 0; f < (arcade ? n - 1 : 1); f++) for (let i = 0; i < up; i++) { const c = -W / 2 + 0.25 + (i + 0.5) * us, y = H0 + f * H1 + 1.6; face(k, 1.5, 2.0, c, y, 0.03, b.trim); face(k, 1.3, 1.8, c, y, 0.05, b.wood); }
-  trim(); if (arcade) { k.box(W + 0.05, 0.22, 0.2, 0, H0 + 0.05, 0.05, flat); k.box(W + 0.05, 0.25, 0.25, 0, top, 0.06, flat); } else { const v = (x: number, y: number, z: number) => k.v(x, y, z, 0, 0.86, 0.5, x, z); k.mat(L.tile, 0x9a4a30, { weather: 6, vary: 0 }); k.quad(v(-W / 2, 2.9, 1.25), v(W / 2, 2.9, 1.25), v(W / 2, 3.62, 0), v(-W / 2, 3.62, 0)); }
-  if (b.sign) face(k, Math.min(W * 0.6, 3), 0.46, 0, arcade ? H0 + 0.5 : 2.66, arcade ? 0.2 : 0.3, b.wood);
+  trim(); if (arcade) { k.box(W + 0.05, 0.22, 0.2, 0, H0 + 0.05, 0.05, flat); k.box(W + 0.05, 0.25, 0.25, 0, top, 0.06, flat); } else { k.box(W, 0.18, 1.2, 0, 3.3, 0.6, flat); k.box(W + 0.05, 0.2, 0.3, 0, top + 0.08, 0.05, flat); wall().box(W, 0.62, 0.2, 0, top + 0.45, -0.1, flat); k.box(W * 0.5, 0.5, 0.2, 0, top + 1, -0.1, flat); }
+  if (b.sign) face(k, arcade ? Math.min(W * 0.6, 3) : W * 0.78, 0.46, 0, arcade ? H0 + 0.5 : 3.72, arcade ? 0.2 : 0.12, b.wood);
 }
 /** Any house of the town at its place, or one that stands at 0,0 for a library. */
 export function distant(k: Kit, b: Building) {
-  k.push(b.x, b.zone === 'green' ? 0.02 : KERB, b.z, ROT[b.face]); const T = TUBES[b.id] ?? (b.id[0] === '#' && b.trade === 'home' ? [{ ...unitOf(b.seed, b.w), straight: b.id === '#straight' }] : null); if (T) for (const u of T) distantTube(k, u, b.d); else oldHouse(k, b); k.pop();
+  b = south(b);  k.push(b.x, b.zone === 'green' ? 0.02 : KERB, b.z, ROT[b.face]); const T = TUBES[b.id] ?? (b.id[0] === '#' && b.trade === 'home' ? [{ ...unitOf(b.seed, b.w), straight: b.id === '#straight' }] : null); if (T) for (const u of T) distantTube(k, u, b.d); else oldHouse(k, b); k.pop();
 }

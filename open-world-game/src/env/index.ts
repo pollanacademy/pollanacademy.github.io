@@ -1,7 +1,10 @@
 import * as THREE from 'three';
+import { ISLAND } from '../core/config.ts';
+import { INDOORS } from '../core/town.ts';
+import { Woods } from '../island/woods.ts';
 import { TREES } from '../core/layout.ts';
 import type { Ctx, EnvironmentModule, Quality } from '../core/types.ts';
-import { FOG_DENSITY, patchChunks, SUN_COLOR, SUN_DIR, SUN_INTENSITY } from './atmosphere.ts';
+import { FOG_DENSITY, HAZE, patchChunks, SUN_COLOR, SUN_DIR, SUN_INTENSITY } from './atmosphere.ts';
 import { makeAtlas, type Atlas } from './atlas.ts';
 import { Bushes, Drift, litterGeometry } from './bushes.ts';
 import { foliageDepthMaterial, foliageMaterial, foliageUniforms } from './foliage.ts';
@@ -52,6 +55,7 @@ export class Environment implements EnvironmentModule {
     r.shadowMap.enabled = q.shadowMap > 0; r.shadowMap.type = THREE.PCFShadowMap;
 
     scene.fog = new THREE.FogExp2(new THREE.Color(0.66, 0.70, 0.72), FOG_DENSITY);
+    if (ISLAND.on) scene.fog.color.set(HAZE[q.id], 0, 0);
     scene.background = null;
     const hemi = new THREE.HemisphereLight(new THREE.Color(0.80, 0.88, 1.0), new THREE.Color(0.46, 0.45, 0.26), 0.35);
     this.group.add(this.sky.mesh, hemi);
@@ -69,18 +73,22 @@ export class Environment implements EnvironmentModule {
     this.leafMats = [near, far];
     const depth = foliageDepthMaterial(ctx, this.atlas, 1), depthFar = foliageDepthMaterial(ctx, this.atlas, 0);
     await this.trees.build(near, far, depth, async p => { progress(0.3 + p * 0.5); await pause(); });
-    this.bushes.build(far, depthFar);
+    if (!ISLAND.on) this.bushes.build(far, depthFar);
     progress(0.9); await pause();
 
     const litter = new THREE.Mesh(litterGeometry(), far);
     litter.receiveShadow = true; litter.name = 'litter'; litter.matrixAutoUpdate = false;
     this.drift = new Drift(far); this.drift.mesh.receiveShadow = true;
-    this.group.add(this.trees.group, this.bushes.group, litter, this.drift.mesh, makeHills(far));
+    this.group.add(this.trees.group, this.bushes.group, this.drift.mesh); if (!ISLAND.on) this.group.add(litter, makeHills(far));
+    if (ISLAND.on) this.grow = () => { this.woods?.dispose(); this.woods = new Woods(ctx, this.trees, this.atlas!, { mid: near, far, depth }, this.leafMats[0].alphaToCoverage); this.group.add(this.woods.group); }; this.grow?.();
     this.applyQuality(q);
     r.getSize(this.size); this.resize(this.size.x, this.size.y);
     progress(1);
   }
 
+  private woods?: Woods; private grow?: () => void;
+  /** Waits until the woods round the camera are planted. */
+  async settle() { while (this.woods && !this.woods.update(12) && this.woods.next < 700) await pause(); }
   private outside = 0;
   indoors(room: { x: number; z: number; half: number; exposure: number } | null) { this.outside ||= this.exposure; this.exposure = room?.exposure ?? this.outside; this.sun.indoors(room); }
 
@@ -92,11 +100,13 @@ export class Environment implements EnvironmentModule {
   setQuality(q: Quality) {
     this.quality = q;
     this.ctx.renderer.shadowMap.enabled = q.shadowMap > 0;
+    if (ISLAND.on) this.ctx.scene.fog!.color.r = HAZE[q.id];
     this.applyQuality(q);
     this.resize(this.size.x, this.size.y);
     const a2c = this.post.direct ? this.ctx.renderer.getContextAttributes()?.antialias === true : q.antialias !== 'none';
     // switching between the MSAA target and the bare canvas changes how leaf edges are resolved
     for (const m of this.leafMats) if (m.alphaToCoverage !== a2c) { m.alphaToCoverage = a2c; m.needsUpdate = true; }
+    if (this.woods && this.woods.made !== q.id) this.grow?.();
   }
 
   private buffer(): [number, number] { const v = this.ctx.renderer.getDrawingBufferSize(new THREE.Vector2()); return [Math.max(1, v.x), Math.max(1, v.y)]; }
@@ -124,7 +134,7 @@ export class Environment implements EnvironmentModule {
     camera.updateMatrixWorld();
     camera.getWorldPosition(this.eye);
     foliageUniforms.uEye.value.copy(this.eye);
-    this.trees.update(this.eye);
+    this.trees.update(this.eye); if (this.eye.x < INDOORS) this.woods?.update(1.5);
     this.sky.update(this.time);
     this.sun.update(dt, camera);
     for (const f of PASSES) f('main');

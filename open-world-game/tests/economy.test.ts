@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AREA_BY_ID } from '../src/core/layout.ts';
 import { MAX_LEVEL, PRICES, STATS, UPGRADE_IDS } from '../src/core/config.ts';
+import { Jobs } from '../src/core/jobs.ts';
 import * as eco from '../src/core/economy.ts';
 import { AREAS } from '../src/core/layout.ts';
 import { Collision } from '../src/core/collide.ts';
@@ -52,4 +53,13 @@ test('a finished area grows back lusher and pays its bonus again', () => {
   eco.clearBonus(s, 'garden'); assert.equal(eco.regrow(s, 'garden'), true);
   eco.collect(s, { garden: 10 }); assert.ok(s.bagValue > 10);
   assert.ok(eco.clearBonus(s, 'garden') > 150);
+});
+
+test('the parcel in hand survives a reload, and what it pays cannot be written into the save', () => {
+  const s = eco.newState(), j = new Jobs(s.town, () => 0.4), c = j.take(); c.left = 9.5;
+  const raw = (carry: unknown) => JSON.stringify({ v: 1, s, mask: '', pos: [0, -80, 0], carry });
+  const again = (carry: unknown) => { const d = eco.parseSave(raw(carry))!, k = new Jobs(d.s.town); k.resume(d.carry); return k.carry; };
+  assert.deepEqual(again({ to: c.to, left: c.left, pay: 1e9, tip: 1e9 }), { ...c, left: 9.5 });
+  assert.equal(again({ to: c.to, left: 1e9 })!.left, c.par);
+  for (const bad of [null, 5, {}, { to: -1, left: 5 }, { to: 1e6, left: 5 }, { to: 1.5, left: 5 }, { to: c.to, left: -1 }, { to: c.to, left: 'x' }, { to: '0', left: 3 }]) assert.equal(again(bad), null);
 });

@@ -29,9 +29,9 @@ export function chess(k: Kit, x: number, y: number, z: number) {
   }
   k.pop();
 }
-/** Plain glass of iced coffee with milk, or of iced tea. */
+/** Plain glass of iced coffee with milk, or of iced tea: full and with a straw, so nobody takes it for beer. */
 export function drink(k: Kit, x: number, y: number, z: number, tea = false) {
-  const n = good(k) ? 12 : 6; PL(k, tea ? 0xc58a34 : 0x7a4a2c, 0.12); k.cyl([x, y, z], [x, y + 0.08, z], 0.024, 0.031, n); PL(k, 0xdfe7e6, 0.08); k.lathe([[0.031, 0.08], [0.033, 0.112], [0.0305, 0.112], [0.029, 0.082]], n, x, y, z); PL(k, 0xcfd8d8, 0.1); k.box(0.022, 0.016, 0.022, x + 0.006, y + 0.085, z - 0.004, { r: [0.3, 0.5, 0], b: 0 });
+  const n = good(k) ? 12 : 6; PL(k, tea ? 0xa8561f : 0x7a4a2c, 0.12); k.cyl([x, y, z], [x, y + (tea ? 0.1 : 0.08), z], 0.024, tea ? 0.032 : 0.031, n); PL(k, 0xdfe7e6, 0.08); k.lathe(tea ? [[0.032, 0.1], [0.033, 0.106], [0.0315, 0.106], [0.031, 0.101]] : [[0.031, 0.08], [0.033, 0.112], [0.0305, 0.112], [0.029, 0.082]], n, x, y, z); if (tea) { PL(k, 0x2f9e78, 0.3); k.cyl([x - 0.004, y + 0.07, z], [x + 0.03, y + 0.17, z + 0.008], 0.0035, 0.0035, 6); } PL(k, 0xcfd8d8, 0.1); k.box(0.022, 0.016, 0.022, x + 0.006, y + (tea ? 0.104 : 0.085), z - 0.004, { r: [0.3, 0.5, 0], b: 0 });
 }
 /** A bowl of phở with chopsticks across it. */
 export function bowl(k: Kit, x: number, y: number, z: number) {
@@ -48,6 +48,11 @@ export const POLE = 0.72, SAG = 0.06;
 export function pole(detail: number) {
   const k = kit(detail), n = good(k) ? 12 : 6; PL(k, 0xb08a4a, 0.55); k.tube(Array.from({ length: n + 1 }, (_, i): P => { const u = (i / n) * 2 - 1; return [0, 0.012 - SAG * u * u, u * (POLE + 0.05)]; }), u => 0.0165 - 0.005 * Math.abs(u * 2 - 1), good(k) ? 8 : 5, true);
   if (good(k)) { PL(k, 0x7a5a2a, 0.7); for (const u of [-0.8, -0.45, 0.45, 0.8]) { const z = u * POLE, y = 0.012 - SAG * u * u; k.cyl([0, y, z - 0.004], [0, y, z + 0.004], 0.018, 0.018, 8); } } return geometry(k);
+}
+/** A fishing rod: held at the origin, pointing along -z. */
+export function rod(detail: number) {
+  const k = kit(detail), n = good(k) ? 9 : 4; PL(k, 0x3b2a20, 0.35); k.tube(Array.from({ length: n + 1 }, (_, i): P => { const u = i / n; return [0, 0.1 * u * u, 0.25 - 2.3 * u]; }), u => 0.0095 - 0.0075 * u, good(k) ? 7 : 4, true); PL(k, 0xb98a5a); k.tube([[0, 0, 0.26], [0, 0.001, 0], [0, 0.003, -0.16]], 0.016, good(k) ? 8 : 5, true);
+  PL(k, 0xe8ecec); k.tube([[0, 0.1, -2.05], [0, -0.9, -2.35], [0, -1.9, -2.5]], 0.0022, 3); return geometry(k);
 }
 const DROP = 0.78;
 /** One side of the load: strings from the origin on the pole, a shallow basket `DROP` below, and what is for sale. */

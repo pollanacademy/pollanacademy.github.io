@@ -38,7 +38,7 @@ export class Person {
   /** Way the head is turned, to the left of the body. */ look = 0;
   /** What they are heading for or busy with: index into Paths.stops. */ stop = -1;
   /** Crossing they are on, else -1. */ cross = -1;
-  /** Goes round with a carrying pole and never sits down. */ sells = false; pace = 1.25; lane = 0.35; to = 0; t = 0; clock = 0;
+  /** Goes round with a carrying pole and never sits down. */ sells = false; /** Dressed for standing only. */ upright = false; pace = 1.25; lane = 0.35; to = 0; t = 0; clock = 0;
   sx = 0; sz = 0; ex = 0; ez = 0; len = 0; room = 0; over = -1; best = 0; jam = 0; tries = 0; bias = 0; wx = 0; wz = 0; quick = false; last = -1; /** Part of town they keep to, else -1: those go about near the player. */ home = -1; /** Stepping back to their place. */ back = false; /** Side they jump to, and for how long yet. */ side = 0; keep = 0; /** Seconds since they were last put somewhere else. */ since = 0;
   /** Gesture they are making. */ emote: Emote | null = null; /** What they mean to answer the player with. */ reply: Emote | null = null; /** Seconds before they notice the player's gesture, how long they then watch, and how much longer they gesture. */ delay = 0; heed = 0; act = 0;
   constructor(i: number) { this.i = i; }
@@ -125,7 +125,7 @@ export class Crowd {
     const { stops: S } = this.paths, W = this.weights, node = p.to; let sum = 0;
     for (let s = 0; s < S.length; s++) {
       const q = S[s]; let w = 0;
-      if (this.who[s] < 0 && s !== this.held && q.group !== p.last && !(p.sells && (q.seat || q.kind === 'talk' || q.kind === 'keeper'))) {
+      if (this.who[s] < 0 && s !== this.held && q.group !== p.last && !(p.upright && q.seat) && !(p.sells && (q.seat || q.kind === 'talk' || q.kind === 'keeper'))) {
         const far = start ? 25 : this.paths.dist(node, s); if (far < 150 && far > 5 && (start || this.paths.usable(node, s))) { const g = this.groups[q.group], d = Math.hypot(q.x - this.pl.x, q.z - this.pl.z); w = LIKE[q.kind] * Math.exp(-far / 42) * (q.kind === 'talk' ? (g ? 9 : 0.55) : g ? 0.7 : 1); if (p.home >= 0) w *= this.zone[s] === p.home || away ? 1 : 0; else if (this.pl.x < 9e3) w *= d < ROUND ? (d < 5 ? 0.2 : d < 28 ? 3 : 1.5) * (this.view(q.x, q.z) === 2 ? (start ? 3 : this.lure) : 1) : start ? 0 : 0.04; if (start && w > 0) for (let i = 0; i < this.count; i++) if (Math.hypot(this.people[i].x - q.x, this.people[i].z - q.z) < 0.75) w = 0; }
       }
       W[s] = sum += w;

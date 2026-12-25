@@ -3,7 +3,10 @@ import { test } from 'node:test';
 import { Kit } from '../src/world/kit.ts';
 import { Signs } from '../src/town/signs.ts';
 import { FOOT, lotColliders, raise, type CityKind, type Lot } from '../src/city/index.ts';
-import { cityLots } from '../src/city/layout.ts';
+import { plan } from '../src/city/layout.ts';
+import { BIG, KINDS as ORDER, SMALL } from '../src/city/lots.ts';
+import { squeeze } from '../src/city/squeeze.ts';
+import { beyond, kerb } from '../src/city/grid.ts';
 import { CYCLE, HALF, signal, trafficPost, busStop } from '../src/city/street.ts';
 
 const KINDS = Object.keys(FOOT) as CityKind[], LIMIT: Record<CityKind, [number, number, number]> = { office: [2e4, 5000, 700], 'chung cư': [9e4, 12000, 2200], 'shop block': [8e4, 4000, 1200], mall: [2e4, 4000, 900], hotel: [2e4, 3000, 500], 'khu tập thể': [8e4, 5000, 2000] };
@@ -16,10 +19,14 @@ test('every building stands on its plot, has no broken points and stays within i
 test('near, middle and far version are the same size, so nothing jumps', () => {
   for (const kind of KINDS) { const top = ([0, 1, 2] as const).map(v => { const s = raise(kind, 1, v, 1, .3, new Signs(4096)); const b = s.w.build().boundingBox!; return [b.min.x, b.max.x, b.max.y, b.min.z, b.max.z]; }); for (const t of top) t.forEach((e, i) => assert.ok(Math.abs(e - top[0][i]) < .3, `${kind}: ${top.join(' | ')}`)); }
 });
-const box = (l: Lot) => { const { w, d } = FOOT[l.kind], cx = l.x - Math.sin(l.rot) * d / 2, cz = l.z - Math.cos(l.rot) * d / 2; return [cx - w / 2, cz - d / 2, cx + w / 2, cz + d / 2]; };
-test('the city has all kinds of buildings and none stands in another', () => {
-  const { lots, gaps } = cityLots(); for (const k of KINDS) assert.ok(lots.some(l => l.kind === k), k); assert.ok(lots.length > 90, `${lots.length}`); assert.ok(gaps.every(g => g.w > 3.3));
-  const B = lots.map(box); for (let i = 0; i < B.length; i++) for (let j = 0; j < i; j++) assert.ok(!(B[i][0] < B[j][2] - .01 && B[j][0] < B[i][2] - .01 && B[i][1] < B[j][3] - .01 && B[j][1] < B[i][3] - .01), `${lots[i].kind} ${lots[i].x} in ${lots[j].kind}`);
+type Rect = { x: number; z: number; rot: number; w: number; d: number };
+const corners = (o: Rect) => { const s = Math.sin(o.rot), c = Math.cos(o.rot); return [[-.5, 0], [.5, 0], [.5, -1], [-.5, -1]].map(([u, v]) => [o.x + u * o.w * c + v * o.d * s, o.z - u * o.w * s + v * o.d * c]); };
+/** How deep two rectangles reach into each other; below 0 when apart. */
+const overlap = (a: number[][], b: number[][]) => { let m = 1e9; for (const p of [a, b]) for (let i = 0; i < 2; i++) { let nx = p[i + 1][1] - p[i][1], nz = p[i][0] - p[i + 1][0]; const l = Math.hypot(nx, nz); nx /= l; nz /= l; const A = a.map(q => q[0] * nx + q[1] * nz), B = b.map(q => q[0] * nx + q[1] * nz); m = Math.min(m, Math.max(...A) - Math.min(...B), Math.max(...B) - Math.min(...A)); } return m; };
+test('the city has all kinds of buildings, none stands in another or on a street, and lots.ts is up to date', () => {
+  const { lots, houses } = plan(); for (const k of KINDS) assert.ok(lots.some(l => l.kind === k), k); assert.ok(lots.length > 90 && houses.length > 500, `${lots.length} ${houses.length}`);
+  assert.equal(squeeze(lots.map(l => [l.x, l.z, l.rot, ORDER.indexOf(l.kind)])), BIG); assert.equal(squeeze(houses.map(h => [h.x, h.z, h.rot, h.w * 10])), SMALL);
+  const B = [...lots.map(l => ({ ...l, ...FOOT[l.kind] })), ...houses.map(h => ({ ...h, d: 12 }))].map(corners); B.forEach((b, i) => { for (const [x, z] of b) { assert.ok(kerb(x, z) < -3.2, `${i}: ${x} ${z} kerb ${kerb(x, z)}`); assert.ok(beyond(x, z) < 0); } for (let j = 0; j < i; j++) if (Math.abs(b[0][0] - B[j][0][0]) < 120) assert.ok(overlap(b, B[j]) < .06, `${i} in ${j}`); });
   for (const c of lotColliders(lots)) assert.ok(Number.isFinite(c.x + c.z) && (c.t === 'c' || c.hx > 0 && c.hz > 0));
 });
 test('the two streets of a crossing never have green together', () => {

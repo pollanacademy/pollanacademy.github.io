@@ -18,7 +18,7 @@ export class Library {
     const geo = Object.fromEntries(PARTS.map(p => [p, [] as THREE.BufferGeometry[]])) as Record<Part, THREE.BufferGeometry[]>, sg = new Signs(tier ? 2048 : 1024), faces: [number, number, Ids][] = [], detail = [.45, .8, 1][tier], zero = () => 0; this.far = [.62, .85, 1][tier]; let n = 0;
     for (const [id, model] of Object.entries(models)) {
       const ids = Object.fromEntries(PARTS.map(p => [p, [-1, -1, -1]])) as Ids; n++;
-      for (const lod of [0, 1, 2] as const) { const K = (q: number) => { const k = new Kit(zero, lod === 2 ? .45 : lod ? Math.min(.8, detail) : detail, n * 7 + q); k.lean = true; k.far = lod === 2; return k; }, f = sg.faces, b: Brush = { k: K(1), pl: new Plants(zero, 1, n * 7 + 3), gl: K(2), sg: lod ? new Signs(4096) : sg, lod, tier }; model.draw(b); if (!lod) faces.push([f, sg.faces, ids]); for (const [p, k] of [['built', b.k], ['plant', b.pl], ['glass', b.gl]] as const) if (k.tris) ids[p][lod] = geo[p].push(k.build()) - 1; }
+      for (const lod of [0, 1, 2] as const) { const K = (q: number) => { const k = new Kit(zero, lod === 2 ? .45 : lod ? Math.min(.8, detail) : detail, n * 7 + q); k.lean = true; k.far = lod === 2; return k; }, f = sg.faces, b: Brush = { k: K(1), pl: new Plants(zero, 1, n * 7 + 3), gl: K(2), sg: lod ? new Signs(4096) : sg, lod, tier }; model.draw(b); if (!lod) faces.push([f, sg.faces, ids]); for (const [p, k] of [['built', b.k], ['plant', b.pl], ['glass', b.gl]] as const) if (k.n) ids[p][lod] = geo[p].push(k.build()) - 1; }
       this.lib.set(id, { ids, reach: model.reach }); if (n % 4 === 0) await new Promise(r => setTimeout(r));
     }
     const mats: Partial<Record<Part, THREE.Material>> = { ...m }; if (sg.faces) { const board = await sg.build(Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy())); mats.sign = board.material as THREE.Material; for (const [a, b, ids] of faces) if (b > a) { ids.sign = [geo.sign.length, geo.sign.length, -1]; geo.sign.push(faceRange(board.geometry, a, b)); } board.geometry.dispose(); }
@@ -35,7 +35,7 @@ export class Library {
   update(eye: THREE.Vector3) {
     for (const o of this.all) {
       const d = Math.hypot(o.x - eye.x, o.z - eye.z) / this.far, [a, b, c = 1e9] = o.reach, lod = d < a * (o.lod < 1 ? 1.08 : 1) ? 0 : d < b * (o.lod < 2 ? 1.08 : 1) ? 1 : d < c * (o.lod < 3 ? 1.05 : 1) ? 2 : 3; if (lod === o.lod) continue; o.lod = lod;
-      for (const p of PARTS) { const id = o.at[p]; if (id < 0) continue; const g = lod > 2 ? -1 : o.ids[p][lod], B = this.batch[p]!; B.setVisibleAt(id, g >= 0); if (g >= 0) B.setGeometryIdAt(id, g); }
+      for (const p of PARTS) { const id = o.at[p]; if (id < 0) continue; const g = lod > 2 ? -1 : o.ids[p][lod as 0 | 1 | 2], B = this.batch[p]!; B.setVisibleAt(id, g >= 0); if (g >= 0) B.setGeometryIdAt(id, g); }
     }
   }
   dispose() { for (const p of PARTS) this.batch[p]?.dispose(); const s = this.batch.sign?.material as THREE.MeshStandardMaterial | undefined; s?.map?.dispose(); s?.dispose(); this.all.clear(); this.group.removeFromParent(); }

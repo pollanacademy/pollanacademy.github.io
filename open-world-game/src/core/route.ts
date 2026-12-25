@@ -59,6 +59,8 @@ export function islandWays(): Way[] {
   });
   // from the edge of the town onto its streets
   for (const [x, z, to, on] of [[69.2, PALM.c, 61.5, PALM.c], [-69.2, PALM.c, -61.5, PALM.c], [69.2, SEA.c, 61.5, SEA.c], [-69.2, SEA.c, -61.5, SEA.c], [ENTRY.c, ENTRY.b, ENTRY.c, ENTRY.b - 2]]) out.push({ pts: [[x, z], [to, on]], use: 'both' });
+  // and round the outside of its corners, so that nobody drives past the turning and comes back
+  for (const x of [X0, X1]) for (const [z, q] of [[PALM.c, -1], [SEA.c, 1]]) out.push({ pts: soft([[Math.sign(x) * 69.2, z], [x, z], [x, z + q * 6]], 2.4), use: 'both' });
   return out;
 }
 

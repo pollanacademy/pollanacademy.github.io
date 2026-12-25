@@ -5,6 +5,7 @@
  * Must be imported before the first material compiles.
  */
 import * as THREE from 'three';
+import { ISLAND } from '../core/config.ts';
 
 /** Toward the sun: south-west, 30 degrees up. */
 export const SUN_DIR = new THREE.Vector3(-0.80, 0.66, 0.60).normalize();
@@ -15,6 +16,8 @@ export const SUN_DIR = new THREE.Vector3(-0.80, 0.66, 0.60).normalize();
 export const SUN_COLOR = new THREE.Color(1.0, 0.86, 0.63);
 export const SUN_INTENSITY = 8.6;
 export const FOG_DENSITY = 0.0036;
+/** Haze over the island: one over the metres after which about two thirds of a thing is lost in the air, for each quality. Kept in the red of scene.fog.color. */
+export const HAZE = { low: 1 / 1700, medium: 1 / 2300, high: 1 / 2900, ultra: 1 / 3400 };
 /** Mean irradiance from the sky dome and from the ground, for foliage that skips the PMREM lookup. */
 export const AMB_SKY = new THREE.Color(1.05, 1.28, 1.66);
 export const AMB_GROUND = new THREE.Color(0.40, 0.44, 0.20);
@@ -65,7 +68,8 @@ export function patchChunks() {
 {
   float fogDist = length(vFogView);
   #ifdef FOG_EXP2
-    float fogFactor = 1. - exp(-fogDensity * fogDensity * fogDist * fogDist);
+    ${ISLAND.on ? `// near the player the air of the town, further out a long clear view that ends in blue
+    float fogX = fogDensity * fogDensity * fogDist * fogDist; float fogFactor = 1. - exp(-fogX * .30 / (.30 + fogX) - pow(fogDist * fogColor.r, 1.25));` : 'float fogFactor = 1. - exp(-fogDensity * fogDensity * fogDist * fogDist);'}
   #else
     float fogFactor = smoothstep(fogNear, fogFar, fogDist);
   #endif

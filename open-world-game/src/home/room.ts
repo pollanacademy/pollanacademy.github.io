@@ -9,7 +9,9 @@ import { silkLantern } from '../town/bits.ts';
 import { L } from '../world/bake.ts';
 import { Kit, type V3 } from '../world/kit.ts';
 import { Plants } from '../world/plants.ts';
-import { ACROSS, WALLS, piers, type Home, type Opening, type Wall } from './home.ts';
+import { ACROSS, WALLS, piers, type Home, type Opening, type Wall, frontX } from './home.ts';
+import { hall } from './hall.ts';
+import { terrace } from './roof.ts';
 import { garden } from './garden.ts';
 import { fields, fins, globes, slabs, tray } from './finish.ts';
 import { PENDANT, at, roomLight, type Light } from './light.ts';
@@ -31,7 +33,7 @@ function plane(k: Kit, X: number[], Y: number[], skip: (x: number, y: number) =>
 const cuts = (a: number, b: number, at: number[], step: number) => { const s = [...new Set([a, b, ...at.filter(v => v > a + 0.01 && v < b - 0.01)])].sort((p, q) => p - q), o = [s[0]]; for (let i = 1; i < s.length; i++) { const n = Math.max(1, Math.round((s[i] - s[i - 1]) / step)); for (let j = 1; j <= n; j++) o.push(s[i - 1] + ((s[i] - s[i - 1]) * j) / n); } return o; };
 const edge = (d: number, r = 0.55, lo = 0.62) => lo + (1 - lo) * Math.min(1, Math.max(0, d) / r) ** 0.7;
 
-function wall(k: Kit, h: Home, id: Wall, lit: Light, step: number) {
+export function wall(k: Kit, h: Home, id: Wall, lit: Light, step: number) {
   const len = WALLS(h)[id].len / 2, O = h.openings.filter(o => o.wall === id), H = h.h, top = (o: Opening) => o.y + o.h + rise(o);
   // every wall runs a little past its corners, floor and ceiling, or the sky shows through the seams
   const L0 = 0.03, X = [-len - L0, ...cuts(-len, len, O.flatMap(o => [o.a - o.w / 2, o.a + o.w / 2]), step), len + L0], shade = (x: number, y: number) => edge(len - Math.abs(x)) * edge(y, 0.4, 0.55) * edge(H - y, 0.7, 0.6), hole = (x: number, y: number) => O.some(o => Math.abs(x - o.a) < o.w / 2 && y > o.y && y < top(o));
@@ -49,6 +51,7 @@ function wall(k: Kit, h: Home, id: Wall, lit: Light, step: number) {
   const gaps = O.filter(o => o.y < DADO).map(o => ({ a: o.a - o.w / 2 - (arched(o) ? 0 : 0.09), b: o.a + o.w / 2 + (arched(o) ? 0 : 0.09), y: o.y })), run = (y: number, f: (a: number, b: number) => void) => { let a = -len; for (const g of [...gaps.filter(g => g.y < y).sort((p, q) => p.a - q.a), { a: len, b: len }]) { if (g.a - a > 0.02) f(a, g.a); a = g.b; } };
   k.mat(L.plain, h.look.line, { weather: 0, vary: 0, rough: 0.6 }); run(DADO, (a, b) => k.box(b - a, 0.042, 0.006, (a + b) / 2, DADO, 0.001, { b: 0 }));
   k.mat(L.plain, h.look.border, { weather: 0, vary: 0.05, rough: 0.6 }); run(0.1, (a, b) => { const n = Math.max(1, Math.round((b - a) / 0.2)), w = (b - a) / n; for (let i = 0; i < n; i++) k.box(w - 0.003, 0.12, 0.016, a + (i + 0.5) * w, 0.06, 0.006, { b: 0.004 }); });
+  if (h.look.glazed) { const r = rng(id.charCodeAt(0)), th = (DADO - 0.14) / 3; for (let j = 0; j < 3; j++) { const y = 0.13 + (j + 0.5) * th; run(y + th / 2, (a, b) => { const n = Math.max(1, Math.round((b - a) / 0.6)), w = (b - a) / n; for (let i = 0; i < n; i++) { const v = 244 + Math.round(r() * 7); k.mat(L.plain, (v << 16) | (v << 8) | (v - 3), { weather: 0, vary: 0, rough: 0.14 }).box(w - 0.003, th - 0.003, 0.012, a + (i + 0.5) * w, y, 0.002, { b: 0.002 }); } }); } }
 }
 
 /** Folds of a curtain gathered at one side of a window. */
@@ -89,7 +92,7 @@ function windowIn(k: Kit, gl: Kit, pl: Plants, h: Home, o: Opening, seed: number
   k.pop();
 }
 /** Moulded frame and a leaf with four panels. */
-function doorIn(k: Kit, h: Home, o: Opening) {
+export function doorIn(k: Kit, h: Home, o: Opening) {
   const { w } = o, H = o.h, C = o.kind === 'front' ? h.look.wood : h.look.paint, z = -0.08; k.push(o.a, 0, 0);
   k.mat(L.wood, h.look.wood, { weather: 0, vary: 0.03 }); for (const s of [-1, 1]) k.box(0.1, H + 0.05, 0.05, s * (w / 2 + 0.03), (H + 0.05) / 2, 0.012, { b: 0.012, g: 'y' }); k.box(w + 0.18, 0.1, 0.055, 0, H + 0.05, 0.014, { b: 0.012 }); k.box(w + 0.24, 0.035, 0.08, 0, H + 0.115, 0.02, { b: 0.01 });
   k.box(w + 0.1, 0.05, THICK + 0.3, 0, -0.018, -THICK / 2 - 0.1, { b: 0.006 }); k.mat(L.plain, 0x14100c, { weather: 0 }).box(w + 0.3, H + 0.3, 0.02, 0, H / 2, -THICK - 0.02, { b: 0 });
@@ -145,9 +148,9 @@ function pendant(k: Kit, h: Home) {
   k.mat(L.plain, 0xffe6b4, { weather: 0, glow: 1, vary: 0 }).rock(0.048, 0.06, 0.048, x, y + 0.08, z, { det: 2, rough: 0, sq: 0 }); k.glowFn = g;
 }
 /** What is seen from the windows: the neighbours across the street, the real ones. */
-function street(k: Kit, pl: Plants, h: Home, tier: number) {
+export function street(k: Kit, pl: Plants, h: Home, tier: number) {
   const b = BUILDINGS.find(q => q.id === h.building)!; if (b.zone === 'green') return garden(k, pl, h, tier);
-  const no = new Kit(() => 0, 0.4, 1), sg = new Signs(4096), s = b.face === 's' ? 1 : -1; k.far = k.lean = true; k.push(-b.x, -h.floor - KERB, -b.z - (s < 0 ? h.d : 0));
+  const no = new Kit(() => 0, 0.4, 1), sg = new Signs(4096), s = b.face === 's' ? 1 : -1; k.far = k.lean = true; k.push(-frontX(h), -h.floor - KERB, -b.z - (s < 0 ? h.d : 0));
   if (b.zone === 'front') { // the town hangs outside (Homes.look), all but its sand
     const X = 34, Z = 14, x0 = b.x - 85, w = 170, z0 = -143.5, d = 32, q = k.n; k.mat(L.sand, 0xffffff, { weather: 0, vary: 0 });
     for (let j = 0; j <= Z; j++) for (let i = 0; i <= X; i++) { const x = x0 + (w * i) / X, z = z0 - (d * j) / Z, y = heightAt(x, z), wet = Math.min(1, Math.max(0, (y - SEA_Y - 0.08) / 0.3)); k.v(x, y, z, 0, 1, 0, x, z, 0.62 + 0.38 * wet); }
@@ -162,6 +165,7 @@ function street(k: Kit, pl: Plants, h: Home, tier: number) {
 
 export interface Shell { /** Stops the sun at the joints between the walls. Never drawn, only casts. */ block: Kit; /** By wall, plus the ceiling, and the floor with all that stands on it. */ kits: Record<Wall | 'top' | 'base' | 'mid' | 'out', Kit>; glass: Kit; plants: Plants; light: Light }
 export function buildRoom(h: Home, tier: number): Shell {
+  if (h.roof) return terrace(h, tier); if (h.stands) return hall(h, tier);
   const flat = () => 0, detail = [0.55, 0.85, 1][tier], lit = roomLight(h), K = (seed: number) => { const k = new Kit(flat, detail, seed); k.aoFn = (x, y, z) => lit.day(x, y, z); k.glowFn = (x, y, z, a, b, c) => lit.warm(x, y, z, [a, b, c]); return k; }, step = [0.45, 0.3, 0.22][tier];
   const kits = { s: K(11), n: K(12), w: K(13), e: K(14), top: K(15), base: K(16), mid: K(21), out: new Kit(flat, tier ? 0.8 : 0.45, 17) }, glass = new Kit(flat, 1, 18), plants = new Plants(flat, [0.3, 0.7, 1][tier], 19), W = WALLS(h), hw = h.w / 2, { look } = h;
   for (const id of ['s', 'n', 'w', 'e'] as const) {
@@ -173,7 +177,7 @@ export function buildRoom(h: Home, tier: number): Shell {
   const b = kits.base, B = 0.4, fl = (x0: number, x1: number, z0: number, z1: number, st = step) => { b.push(0, 0, 0, 0, -Math.PI / 2); plane(b, cuts(x0, x1, [], st), cuts(-z1, -z0, [], st), () => false, (x, y) => edge(Math.min(hw - Math.abs(x), y, h.d - y), 0.5, 0.6), lit, false); b.pop(); };
   if (h.fine) slabs(b, h, lit, look.tile); else { b.mat(L.deco, look.tile, { weather: 0, vary: 0, rough: 0.36 }); fl(-hw + B, hw - B, -h.d + B, -B); b.mat(L.plain, look.border, { weather: 0, vary: 0, rough: 0.62 }); fl(-hw, hw, -B, 0); fl(-hw, hw, -h.d, -h.d + B); fl(-hw, -hw + B, -h.d + B, -B); fl(hw - B, hw, -h.d + B, -B);
   b.mat(L.plain, look.line, { weather: 0, vary: 0, rough: 0.5 }); for (const s of [-1, 1]) { b.box(0.03, 0.002, h.d - 2 * B, s * (hw - B), 0.0005, -h.d / 2, { b: 0 }); b.box(h.w - 2 * B, 0.002, 0.03, 0, 0.0005, -h.d / 2 + s * (h.d / 2 - B), { b: 0 }); } }
-  for (const f of h.fixed) sink(b, f, h); if (h.across) across(b, kits.mid, h, lit, step);
+  if (!h.shop) for (const f of h.fixed) sink(b, f, h); if (h.across) across(b, kits.mid, h, lit, step);
   // ceiling: boards on beams
   const t = kits.top, r = rng(77); if (h.fine) { tray(t, h, lit, step); globes(t, h); } else { t.mat(look.ceiling === undefined ? L.wood : L.plain, look.ceiling ?? 0xd6b48e, { weather: 0, vary: look.ceiling === undefined ? 0.12 : 0.025, rough: 1 }); const nb = Math.round(h.w / 0.17), bw = h.w / nb, seg = Math.round(h.d / 0.75);
   for (let i = 0; i < nb; i++) { t.fresh1(); const x = -hw + (i + 0.5) * bw, ju = r() * 9, jv = r() * 9, y = h.h + r() * 0.004, s = t.n; for (let j = 0; j <= seg; j++) for (const q of [-1, 1]) { const z = (-h.d * j) / seg, n: V3 = [0, -1, 0]; const g = t.glowFn, a = t.aoFn; t.aoFn = null; t.glowFn = () => lit.warm(x, y, z, n) * 1.1; t.v(x + q * (bw / 2 - 0.003), y, z, 0, -1, 0, z + ju, q * bw * 0.5 + jv, lit.day(x, y, z, n) * edge(Math.min(hw - Math.abs(x), -z, h.d + z), 0.6, 0.6)); t.glowFn = g; t.aoFn = a; } for (let j = 0; j < seg; j++) t.quad(s + j * 2, s + j * 2 + 2, s + j * 2 + 3, s + j * 2 + 1); }

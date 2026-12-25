@@ -8,10 +8,9 @@ import type { Plot } from '../town/quarter.ts';
 import { RAILWAY } from '../island/plan.ts';
 import { FOOT, type CityKind } from './blocks.ts';
 import type { Lot } from './index.ts';
-import { beyond, GROUND, kerb, KERB, sides, WALK } from './grid.ts';
+import { PARK } from './park.ts';
+import { beyond, FLOOR, kerb, sides, WALK } from './grid.ts';
 
-/** The green square: no buildings. */
-export const PARK = { x0: 908.5, z0: -41.5, x1: 973.5, z1: 1.5 };
 type Rect = { x: number; z: number; rot: number; w: number; d: number };
 interface Put { c: [number, number][]; x: number; z: number; r: number }
 const corners = (o: Rect, grow = 0): [number, number][] => { const s = Math.sin(o.rot), c = Math.cos(o.rot), h = o.w / 2 + grow; return ([[-h, 0], [h, 0], [h, -o.d - grow], [-h, -o.d - grow]] as const).map(([u, v]) => [o.x + u * c + v * s, o.z - u * s + v * c]); };
@@ -28,7 +27,7 @@ export function plan(): { lots: Lot[]; houses: Plot[] } {
   const lots: Lot[] = [], houses: Plot[] = [], cells = new Map<string, Put[]>(), near = (x: number, z: number) => { const o: Put[] = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) o.push(...(cells.get(`${Math.floor(x / 60) + i}:${Math.floor(z / 60) + j}`) ?? [])); return o; };
   const free = (o: Rect, gap: number) => { const c = corners(o, gap), mx = (c[0][0] + c[2][0]) / 2, mz = (c[0][1] + c[2][1]) / 2, r = Math.hypot(o.w, o.d) / 2 + gap; return near(mx, mz).every(p => Math.hypot(p.x - mx, p.z - mz) > p.r + r || !meet(c, p.c)); };
   const put = (o: Rect) => { const c = corners(o), x = (c[0][0] + c[2][0]) / 2, z = (c[0][1] + c[2][1]) / 2, k = `${Math.floor(x / 60)}:${Math.floor(z / 60)}`; cells.set(k, [...(cells.get(k) ?? []), { c, x, z, r: Math.hypot(o.w, o.d) / 2 }]); };
-  let n = 0; const all = sides(), y = GROUND + KERB, malls: [number, number][] = [];
+  let n = 0; const all = sides(), y = FLOOR, malls: [number, number][] = [];
   all.forEach((side, si) => {
     const r = rng(si * 97 + 11); let s = 2, last: CityKind | '' = '', run = 0; const quota = side.rank === 0 ? 1 : side.rank === 1 ? .9 : side.rank === 2 ? .62 : .3;
     while (s < side.length - 2) {

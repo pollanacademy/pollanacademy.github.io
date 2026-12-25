@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { Kit } from '../world/kit.ts';
 
-export interface Look { bg: string; ink: string; sub?: string; line?: string; chalk?: boolean; /** Printed shop board: colour of the strip along its foot, and a cross before the name. */ band?: string; mark?: boolean; /** 0..1, bleached by the sun */ fade?: number }
+export interface Look { bg: string; ink: string; sub?: string; line?: string; chalk?: boolean; /** Plate to pay by phone, for a face 3 wide and 4 high: a made-up pattern. */ qr?: boolean; /** Printed shop board: colour of the strip along its foot, and a cross before the name. */ band?: string; mark?: boolean; /** 0..1, bleached by the sun */ fade?: number }
 interface Slot { u0: number; v0: number; u1: number; v1: number }
 const COLS = 4, ROWS = 16;
 
@@ -35,6 +35,10 @@ export class Signs {
     const F1 = getComputedStyle(document.documentElement).getPropertyValue('--display') || '"Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif', F2 = '"Be Vietnam Pro", sans-serif';
     for (const { x, y, w, h, a, b, look } of this.jobs) {
       g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = look.bg; g.fillRect(x, y, w, h);
+      if (look.qr) {
+        g.translate(x, y); g.scale(w / 90, h / 120); g.fillStyle = '#16a08a'; g.fillRect(0, 0, 90, 24); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 13px ${F2}`; g.fillText('QUÉT MÃ', 45, 13); g.fillStyle = look.ink;
+        for (let i = 0; i < 169; i++) if ((i * i * 31 + i * 17 + (i >> 3) * 7) % 5 < 2) g.fillRect(12 + (i % 13) * 5.1, 32 + Math.floor(i / 13) * 5.1, 5.2, 5.2); g.fillStyle = '#ffffff'; g.fillRect(34, 54, 22, 22); g.fillStyle = '#16a08a'; g.beginPath(); g.arc(45, 65, 8, 0, 7); g.fill(); g.fillRect(12, 105, 66, 6); g.restore(); continue;
+      }
       const m = h > w * 0.5 ? 0.07 * w : 0.10 * h;
       for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(${i % 2 ? '255,255,255' : '0,0,0'},${0.012 + 0.02 * ((i * 37) % 7) / 7})`; g.fillRect(x, y + ((i * 53) % 97) / 97 * h, w, h * 0.02 + (i % 5)); }
       if (look.line) { g.strokeStyle = look.line; g.lineWidth = Math.max(1.5, h * (h > w * 0.5 ? 0.008 : 0.03)); g.strokeRect(x + m, y + m, w - 2 * m, h - 2 * m); }

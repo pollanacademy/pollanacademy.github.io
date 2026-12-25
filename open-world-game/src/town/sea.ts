@@ -69,7 +69,7 @@ export function seaMaterial(ctx: Ctx, wide = false): THREE.MeshStandardMaterial 
       f = rep(f, 'float patchy =', `// lakes and rivers: green over mud, no surf
       shal = mix(shal, vec3(.125, .175, .085), vFresh); mid = mix(mid, vec3(.040, .110, .072), vFresh); deep = mix(deep, vec3(.016, .062, .056), vFresh);
       float patchy =`);
-      f = rep(f, 'foam = clamp(foam, 0., 1.);', 'foam = clamp(foam, 0., 1.)*(1. - .93*vFresh)*(1. - smoothstep(350., 900., dist)); body *= .86 + .28*gNoise(P*.006 + uTime*.004);');
+      f = rep(f, 'foam = clamp(foam, 0., 1.);', 'foam = clamp(foam, 0., 1.)*(1. - vFresh)*(1. - smoothstep(350., 900., dist)); body *= .86 + .28*gNoise(P*.006 + uTime*.004);');
       f = rep(f, 'float t = uTime, e = .12 + dist*.0025, amp = .20*', 'float t = uTime*mix(1., .45, vFresh), e = .12 + dist*.0025, amp = mix(.20, .085, vFresh)*');
       f = rep(f, 'foam*.95)*smoothstep(-.012, .03, vDepth);', 'max(foam*.95, smoothstep(3., 5.5, dp)))*smoothstep(-.012, .03, vDepth);');
     }

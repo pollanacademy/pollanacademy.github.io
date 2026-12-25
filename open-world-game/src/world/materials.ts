@@ -60,6 +60,16 @@ void townWall(vec3 p, vec3 n, float vh, inout vec3 alb){
   float pe = b*.62 + gNoise(q*4.1 + 9.)*.16 + .20*smoothstep(1.9, .1, vh) + .16*(id - .5); float m = smoothstep(.655, .672, pe), m2 = smoothstep(.735, .75, pe); vec3 lime = vec3(.50, .44, .34)*(.78 + .4*c); vec2 br = vec2(q.x*4.4 + .5*mod(floor(q.y*13.), 2.), q.y*13.), bf = fract(br); float mort = max(step(bf.x, .07), step(bf.y, .16));
   vec3 brick = mix(vec3(.34, .115, .055)*(.65 + .7*gHash(floor(br))), vec3(.42, .36, .28), mort); alb = mix(alb, mix(lime, brick, m2), m); alb *= 1. - .40*smoothstep(.62, .655, pe)*(1. - m);
   alb = mix(alb, alb*vec3(.50, .52, .40) + vec3(.004, .010, .002), .75*smoothstep(1.1, .0, vh + (b - .5)*1.3));
+}
+/** The blank side of a tube house: flat render in the lifts it was put on in, streaked by rain from the edge of the roof, damp at the foot. q along the wall and up, top = height of that edge. */
+void cement(vec2 q, float h, float top, float id, float brick, inout vec3 alb){
+  float broad = gNoise(q*vec2(.31, .22) + id*37.), wob = gNoise(vec2(q.x*.8, h*.5) + 5.), lift = (h - 3.6)/1.6 + .05*wob, at = fract(lift), d = max(0., top - h);
+  alb *= mix(vec3(.93, .95, .98), vec3(1.06, 1.03, .98), id)*(.93 + .14*broad)*(.965 + .07*gHash(vec2(floor(lift), floor(id*91.))));
+  float seam = smoothstep(.035, .0, min(at, 1. - at)); alb *= 1. - seam*(.05 + .09*wob);
+  float slab = smoothstep(.15, .13, abs(mod(h - 3.6 + 1.6, 3.2) - 1.6)); alb = mix(alb, vec3(.40, .385, .35)*(.9 + .2*broad), brick*slab*.9);
+  float run = gNoise(vec2(q.x*1.9 + id*19., h*.07)), fine = gNoise(vec2(q.x*8.5, h*.16 + id*7.)), len = .8 + 6.*run*run; float st = smoothstep(.34, .78, run*.55 + fine*.45)*smoothstep(len, 0., d); alb *= mix(vec3(1.), vec3(.50, .49, .47), st*.8);
+  alb *= 1. - .16*smoothstep(.62, .82, fine*.7 + .3*gNoise(vec2(q.x*3., h*.3 + 9.)));
+  float damp = smoothstep(1.5, .1, h + (gNoise(vec2(q.x*1.4, id*50.)) - .5)*1.5 + (gNoise(q*5.) - .5)*.3); alb = mix(alb, alb*vec3(.55, .54, .47), damp*.8);
 }`;
 
 const patch = (src: string, find: string, to: string) => {
@@ -75,28 +85,30 @@ export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
     sh.vertexShader = patch(sh.vertexShader, '#include <common>', `#include <common>
       attribute vec4 aCol; attribute vec4 aSurf; attribute float aH;
       varying vec4 vCol; varying vec3 vSurf; varying float vH; varying vec2 vBuv; varying vec3 vWp; varying vec3 vWn;
-      flat varying int vLayer; flat varying float vWeather;`);
+      flat varying int vLayer; flat varying float vWeather, vId;`);
     sh.vertexShader = patch(sh.vertexShader, '#include <project_vertex>', `#include <project_vertex>
       vCol = vec4(aCol.rgb*aCol.rgb, aCol.a); vSurf = aSurf.yzw/255.; vLayer = int(mod(aSurf.x + .5, 32.)); vWeather = floor((aSurf.x + .5)/32.)/7.;
-      vH = aH; vBuv = uv; vec4 wq = vec4(transformed, 1.); vec3 wn = objectNormal;
+      vH = aH; vBuv = uv; vId = .5; vec4 wq = vec4(transformed, 1.); vec3 wn = objectNormal;
       #ifdef USE_BATCHING
-        wq = batchingMatrix*wq; wn = mat3(batchingMatrix)*wn;
+        wq = batchingMatrix*wq; wn = mat3(batchingMatrix)*wn; vId = fract(sin(dot(floor(batchingMatrix[3].xz*2.), vec2(12.99, 78.23)))*437.58);
       #endif
       vWp = (modelMatrix*wq).xyz; vWn = mat3(modelMatrix)*wn;`);
     let f = sh.fragmentShader;
     f = patch(f, '#include <common>', `#include <common>
       uniform highp sampler2DArray uAlb, uNrm; uniform vec2 uTile[${LAYERS}];
       varying vec4 vCol; varying vec3 vSurf; varying float vH; varying vec2 vBuv; varying vec3 vWp; varying vec3 vWn;
-      flat varying int vLayer; flat varying float vWeather; uniform float uWear;
+      flat varying int vLayer; flat varying float vWeather, vId; uniform float uWear;
       ${NOISE_GLSL} ${FRAME_GLSL} ${WEAR_GLSL}`);
     f = patch(f, '#include <map_fragment>', `
       vec3 bUv = vec3(vBuv*uTile[vLayer], float(vLayer));
       vec4 tA = texture(uAlb, bUv), tN = texture(uNrm, bUv);
       vec3 alb = tA.rgb*mix(vec3(1.), vCol.rgb, tA.a);
       float n1 = gNoise(vWp.xz*1.7 + vWp.y*vec2(1.1, 1.9)), n2 = gNoise(vWp.zx*7.3 + vWp.y*vec2(5.7, 6.9) + 11.);
-      float up = normalize(vWn).y;
-      float wet = 0.;
-      if (uWear > .5 && vWp.z < -56.) {
+      float up = normalize(vWn).y, wea = vWeather;
+      float wet = 0.; bool wall = (vLayer == ${L.plaster} || vLayer == ${L.brick}) && abs(up) < .35, blank = wall && wea > .9 && vSurf.z > .01;
+      if (wall) { vec3 wn = normalize(vWn); vec2 q = vec2(dot(vWp.xz, vec2(-wn.z, wn.x)), vWp.y); // straight along and up: the slanted grid of the general case shows as veins on a big wall
+        if (blank) { cement(q, vH, vSurf.z*25.5, vId, vLayer == ${L.brick} ? 1. : 0., alb); wea = .3; } n1 = gNoise(q*vec2(1.7, 1.5) + 3.); n2 = gNoise(q*vec2(7.3, 6.1) + 11.); }
+      if (blank) {} else if (uWear > .5 && vWp.z < -56.) {
         if (up > .9 && vWp.y < .3 && vWp.y > -.1 && (vLayer == ${L.asphalt} || vLayer == ${L.flags} || vLayer == ${L.setts} || vLayer == ${L.deco})) townGround(vLayer, vWp.xz, tN.a, alb, wet);
         else if (vLayer == ${L.paint} && up > .9 && vWp.y < .05) { // flakes: turned and bent so the noise grid never shows, down to grain finer than the stones
           mat2 tw = mat2(.82, .57, -.57, .82); vec2 q = tw*vWp.xz; q += (vec2(gNoise(q*11.), gNoise(q*11. + 7.)) - .5)*.13; float near = smoothstep(16., 4., length(vViewPosition));
@@ -105,10 +117,10 @@ export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
         else if (vLayer == ${L.plaster} && abs(up) < .35 && vWeather > .5) townWall(vWp, normalize(vWn), vH, alb);
       }
       // splash dirt near the ground, then moss on ledges and in damp hollows
-      float gr = smoothstep(.62, .0, vH + (n1 - .5)*.35 + (n2 - .5)*.12)*vWeather;
+      float gr = smoothstep(.62, .0, vH + (n1 - .5)*.35 + (n2 - .5)*.12)*wea;
       alb = mix(alb, alb*vec3(.44, .40, .30) + vec3(.010, .009, .004), gr*.72);
-      alb *= 1. - vWeather*.30*smoothstep(.45, .85, n1*.65 + n2*.35);
-      float mo = smoothstep(.62, .92, n1*.55 + n2*.30 + .26*max(up, 0.) + .34*smoothstep(.40, .0, vH) - .20*tN.a)*smoothstep(.45, 1., vWeather);
+      alb *= 1. - wea*.30*smoothstep(.45, .85, n1*.65 + n2*.35);
+      float mo = smoothstep(.62, .92, n1*.55 + n2*.30 + .26*max(up, 0.) + .34*smoothstep(.40, .0, vH) - .20*tN.a)*smoothstep(.45, 1., wea);
       alb = mix(alb, vec3(.070, .092, .020)*(.55 + .9*n2), mo*.72);
       diffuseColor.rgb = alb;`);
     f = patch(f, '#include <roughnessmap_fragment>', 'float roughnessFactor = mix(clamp(tN.b*vSurf.y*2., .05, 1.), .95, mo); roughnessFactor = mix(roughnessFactor, .06, wet*wet);');
@@ -116,7 +128,7 @@ export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
     f = patch(f, '#include <normal_fragment_maps>', `
       { mat3 fr = wFrame(-vViewPosition, normal, vBuv); vec3 tn = vec3(tN.xy*2. - 1., 0.); tn.z = sqrt(max(.05, 1. - dot(tn.xy, tn.xy)));
         normal = normalize(mix(fr*tn, normal, wet*.92)); }`);
-    f = patch(f, '#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb*vec3(1., .56, .22)*(vSurf.z*vSurf.z*9.);');
+    f = patch(f, '#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb*vec3(1., .56, .22)*(blank ? 0. : vSurf.z*vSurf.z*9.);');
     f = patch(f, '#include <aomap_fragment>', `
       float bao = vCol.a*mix(.45, 1., tN.a);
       reflectedLight.indirectDiffuse *= bao; reflectedLight.indirectSpecular *= bao*bao; reflectedLight.directDiffuse *= mix(.72, 1., tN.a);`);

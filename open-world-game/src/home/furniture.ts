@@ -5,10 +5,11 @@ import { L } from '../world/bake.ts';
 import { Kit, type V3 } from '../world/kit.ts';
 import { pieceOf } from './home.ts';
 import { BRASS, OAK, S, TEAK, art, blanket, books, cloth, creased, cushion, frame, gloss, knob, leaf, leg, mat, metal, paper, soft, vase, wood, type P2 } from './craft.ts';
+import { MODERN } from './modern.ts';
 import { GAUZE, SPIN, VIET } from './viet.ts';
 
 const BUILD: Record<string, (k: Kit) => void> = {
-  ...VIET,
+  ...VIET, ...MODERN,
   bed(k) {
     wood(k, OAK); const W = 0.8, top = 0.94;
     for (const x of S) { k.cyl([x * W, 0, -0.98], [x * W, top, -0.98], 0.032, 0.03, 12); k.rock(0.036, 0.03, 0.036, x * W, top + 0.02, -0.98, { det: 1, rough: 0, sq: 0 }); k.cyl([x * W, 0, 0.98], [x * W, 0.5, 0.98], 0.032, 0.03, 12); k.rock(0.036, 0.03, 0.036, x * W, 0.52, 0.98, { det: 1, rough: 0, sq: 0 }); k.box(0.035, 0.16, 1.96, x * W, 0.27, 0, { b: 0.01 }); }
@@ -88,10 +89,10 @@ const BUILD: Record<string, (k: Kit) => void> = {
     gloss(k, 0xe9dfca, 0.35).lathe([[0.001, 0], [0.085, 0], [0.1, 0.015], [0.104, 0.05], [0.106, 0.052], [0.001, 0.052]].map(([a, b]) => [a, b * 0.0 + b]) as P2[], 24, 0.15, 0.913 - 0.0, -0.02); k.mat(L.plain, 0x2f6b66, { weather: 0, rough: 0.35 }).lathe([[0.108, 0.05], [0.108, 0.056], [0.06, 0.07], [0.012, 0.074]], 24, 0.15, 0.905, -0.02);
   },
   fridge(k) {
-    const c = 0x9cc9b8, W = 0.6, D = 0.54; gloss(k, c, 0.38); soft(k, W, 1.58, D, 0, 0.85, -0.05, { r: 0.05, n: 9 }); for (const [y, h] of [[1.36, 0.5], [0.59, 0.98]]) { gloss(k, c, 0.34); soft(k, W + 0.004, h, 0.075, 0, y, 0.255, { r: 0.034, puff: 0.012, n: 10 }); } k.mat(L.plain, 0x4a5a54, { weather: 0 }).box(W - 0.03, 1.52, 0.02, 0, 0.85, 0.215, { b: 0 });
-    metal(k, 0xe3e6e2, 0.45); for (const [y0, y1] of [[1.2, 1.42], [0.78, 1.0]]) { k.tube([[-0.23, y0, 0.29], [-0.23, y0 + 0.015, 0.33], [-0.23, (y0 + y1) / 2, 0.337], [-0.23, y1 - 0.015, 0.33], [-0.23, y1, 0.29]], 0.011, 10); } k.box(0.16, 0.022, 0.006, 0.14, 1.5, 0.304, { b: 0.003 }); k.mat(L.plain, 0x2a2d2b, { weather: 0 }); for (const x of S) for (const z of S) k.cyl([x * 0.24, 0.07, z * 0.2 - 0.04], [x * 0.24, 0, z * 0.2 - 0.04], 0.022, 0.022, 10);
-    [[0.1, 0.95, 0xd9402f], [0.17, 0.88, 0xf0b63a], [0.06, 0.83, 0x35566f]].forEach(([x, y, q]) => k.mat(L.plain, q, { weather: 0, rough: 0.5 }).box(0.035, 0.035, 0.008, x, y, 0.306, { b: 0.006, r: [0, 0, x * 3] })); k.mat(L.plain, 0xfdf6e4, { weather: 0 }).box(0.11, 0.14, 0.002, 0.12, 0.86 - 0.11, 0.3055, { b: 0, r: [0, 0, 0.06] });
-    k.mat(L.wood, 0xcfa468, { weather: 0, vary: 0.05 }).lathe([[0.001, 0.008], [0.12, 0], [0.16, 0.1], [0.165, 0.1], [0.15, 0.09], [0.11, 0.012], [0.001, 0.012]], 20, 0.02, 1.64, -0.04); 
+    // two doors in brushed grey, a dark field with the temperature
+    const W = 0.6, D = 0.54; gloss(k, 0x8f9699, 0.45); soft(k, W, 1.66, D, 0, 0.87, -0.05, { r: 0.02, n: 5 }); for (const [y, h] of [[1.44, 0.52], [0.6, 1.13]]) { metal(k, 0xaeb4b6, 0.62); soft(k, W + 0.002, h, 0.06, 0, y, 0.25, { r: 0.014, n: 6 }); } k.mat(L.plain, 0x33383a, { weather: 0 }).box(W - 0.02, 1.62, 0.02, 0, 0.87, 0.212, { b: 0 }).box(W - 0.06, 0.05, D - 0.06, 0, 0.025, -0.05, { b: 0 });
+    metal(k, 0xe3e6e6, 0.4); for (const [y, h] of [[1.32, 0.2], [0.92, 0.36]]) { k.box(0.018, h, 0.016, -0.245, y, 0.302, { b: 0.005, g: 'y' }); for (const s of S) k.box(0.014, 0.016, 0.03, -0.245, y + s * (h / 2 - 0.02), 0.289, { b: 0 }); }
+    gloss(k, 0x15181a, 0.2).box(0.11, 0.05, 0.003, 0.12, 1.5, 0.2815, { b: 0 }); k.mat(L.plain, 0xbfeaf5, { weather: 0, glow: 0.8, vary: 0 }); for (const x of [0.1, 0.12, 0.14]) k.box(0.009, 0.014, 0.002, x, 1.5, 0.2835, { b: 0 }); [[0.1, 1.0, 0xf6e08a, 0.07], [0.17, 0.93, 0xa9d5c0, -0.05]].forEach(([x, y, q, r]) => k.mat(L.plain, q, { weather: 0, rough: 1 }).box(0.07, 0.07, 0.002, x, y, 0.2815, { b: 0, r: [0, 0, r] })); gloss(k, 0xd9402f, 0.5).box(0.02, 0.02, 0.008, 0.1, 1.03, 0.285, { b: 0.004 });
   },
   rug(k) {
     const W = 2, D = 1.4, C = [0xb5533c, 0xf0e0c0, 0x3f7a72, 0xe0b04a], y = 0.012; const flat = (pts: P2[], c: number, h: number) => { k.mat(L.plain, c, { weather: 0, rough: 1.5, vary: 0.02 }); const o = pts.map(p => k.v(p[0], h, p[1], 0, 1, 0, p[0], p[1])); for (let i = 1; i + 1 < o.length; i++) k.tri(o[0], o[i + 1], o[i]); }, rect = (a: number, b: number, c: number, h: number) => flat([[-a, -b], [a, -b], [a, b], [-a, b]], c, h);
@@ -121,9 +122,9 @@ const BUILD: Record<string, (k: Kit) => void> = {
     for (let i = 0; i < 17; i++) { const a = i * 2.4, q = 0.012 + 0.07 * Math.sqrt(i / 17), h = (0.66 - 0.32 * (i / 17)) * (0.85 + r() * 0.2), ln = 0.1 + q * 1.4, tw = r() * 2, x = Math.sin(a) * q, z = Math.cos(a) * q; for (const [w, c, o] of [[0.03, 0xc9c46a, 0], [0.0235, i % 2 ? 0x3f6b3a : 0x4f7d48, 0.0015]] as const) for (const s of o ? S : [1]) { k.mat(L.plain, c, { weather: 0, rough: 0.55, vary: 0.05 }); k.sheet(3, 9, (u, v) => { const e = (u - 0.5) * 2 * w * (1 - v ** 5) * (0.72 + 0.5 * Math.sin(v * 2.6)), b = a + tw * 0.4 + v * 0.5, d = 0.35 * w * (1 - (2 * u - 1) ** 2); return [x + Math.sin(a) * ln * v * v * h + Math.cos(b) * e + Math.sin(b) * (d + s * o), 0.17 + h * v, z + Math.cos(a) * ln * v * v * h - Math.sin(b) * e + Math.cos(b) * (d + s * o)]; }, o ? { flip: s < 0 } : { two: true }); } }
   },
   cooker(k) {
-    gloss(k, 0xf6f1e6, 0.3).lathe([[0.001, 0], [0.105, 0], [0.13, 0.015], [0.142, 0.07], [0.142, 0.14], [0.136, 0.152], [0.001, 0.152]], 30); metal(k, 0xd5d9d6, 0.5).lathe([[0.139, 0.146], [0.146, 0.152], [0.139, 0.158]], 30); gloss(k, 0xfaf6ec, 0.28).lathe([[0.139, 0.157], [0.13, 0.178], [0.08, 0.2], [0.03, 0.206], [0.001, 0.206]], 30); k.mat(L.plain, 0x3f7a62, { weather: 0 }).lathe([[0.1425, 0.09], [0.1432, 0.096], [0.1425, 0.102]], 30);
-    k.mat(L.plain, 0x33302b, { weather: 0, rough: 0.5 }).lathe([[0.02, 0.203], [0.024, 0.216], [0.03, 0.224], [0.001, 0.23]], 14); for (const s of S) k.tube([[s * 0.136, 0.12, -0.03], [s * 0.172, 0.123, -0.02], [s * 0.172, 0.123, 0.02], [s * 0.136, 0.12, 0.03]], 0.009, 7); gloss(k, 0x2c2f30, 0.4).box(0.075, 0.07, 0.02, 0, 0.055, 0.132, { b: 0.008 }); k.mat(L.plain, 0xe0523a, { weather: 0, glow: 0.5 }).rock(0.005, 0.005, 0.004, 0.018, 0.076, 0.143, { det: 1, rough: 0, sq: 0 }); gloss(k, 0xf6f1e6).box(0.026, 0.014, 0.014, 0, 0.044, 0.144, { b: 0.004 });
-    k.mat(L.wood, 0xc99a62, { weather: 0 }).cyl([0.13, 0.012, 0.13], [0.16, 0.012, -0.02], 0.006, 0.005, 7); k.rock(0.026, 0.005, 0.034, 0.126, 0.012, 0.15, { det: 2, rough: 0, sq: 0 });
+    // the pressure cooker of today: a soft square, a dark lid with figures on it
+    gloss(k, 0xe9ebea, 0.35); soft(k, 0.28, 0.17, 0.3, 0, 0.09, 0, { r: 0.06, n: 8 }); metal(k, 0xb9bfc1, 0.5); soft(k, 0.272, 0.014, 0.292, 0, 0.176, 0, { r: 0.007, n: 5 }); gloss(k, 0x23272a, 0.25); soft(k, 0.27, 0.05, 0.29, 0, 0.196, 0, { r: 0.022, puff: 0.006, n: 8 }); k.mat(L.plain, 0x9fe0ee, { weather: 0, glow: 0.7, vary: 0 }); for (const x of [-0.024, -0.008, 0.012, 0.028]) k.box(0.01, 0.002, 0.018, x, 0.2265, 0.055, { b: 0 }); k.box(0.003, 0.002, 0.003, 0.002, 0.2265, 0.055, { b: 0 });
+    metal(k, 0xd5d9d6, 0.5); for (let i = -2; i <= 2; i++) k.box(0.012, 0.002, 0.012, i * 0.032, 0.2245, 0.095, { b: 0 }); gloss(k, 0x3a3f42, 0.4).box(0.05, 0.014, 0.012, 0, 0.17, 0.152, { b: 0.004 }).box(0.02, 0.008, 0.03, 0.06, 0.224, -0.06, { b: 0.003 });
   },
   altar(k) {
     // origin in the middle of its height; the shelf itself is at the foot

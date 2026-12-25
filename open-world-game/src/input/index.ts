@@ -11,7 +11,11 @@ const STICK = 52;       // joystick radius in px
 
 const svg = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ARROW = svg('<path d="M6 13l6-6 6 6M6 18l6-6 6 6"/>');
-const PEDAL = { gas: svg('<path d="M8 3h8l1.5 18h-11z"/><path d="M9.2 8h5.6M8.9 12h6.2M8.6 16h6.8"/>'), brake: svg('<rect x="4" y="7" width="16" height="10" rx="2.5"/><path d="M8.5 10.5v3M12 10.5v3M15.5 10.5v3"/>'), horn: svg('<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M16.5 9.5a4 4 0 010 5M19 7a8 8 0 010 10"/>') };
+const PEDAL = {
+  gas: svg('<circle cx="9" cy="9.500" r="5.500"/><circle cx="9" cy="9.500" r="1.200"/><path d="M9.900 10.400 16.500 17.500M12.500 19h8.500" stroke-width="2.400"/>'),
+  brake: svg('<circle cx="12" cy="12" r="5.500"/><path d="M5.200 5.200a9.600 9.600 0 0 0 0 13.600M18.800 5.200a9.600 9.600 0 0 1 0 13.600M12 9.500v2.800M12 14.600v.1"/>'),
+  horn: svg('<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M16.5 9.5a4 4 0 010 5M19 7a8 8 0 010 10"/>'),
+};
 const GAME_KEYS = /^(Key[WASDEFHPV]|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right))$/;
 
 /**

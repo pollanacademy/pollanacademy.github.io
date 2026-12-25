@@ -113,7 +113,7 @@ export const DISTRICTS: readonly District[] = [
   d('city', 'city', 'Thành phố Pollan', 'Pollan City', 985, 120, 240, 280, 0, [74, 52], 2.6),
   d('core', 'core', 'Trung tâm Pollan', 'Pollan Centre', 1110, 150, 105, 190, 0, [62, 58], 2.6), // lies inside the city
   d('homesW', 'homes', 'Khu Tây', 'Westside', 640, 190, 140, 250, -8, [92, 56], 2.6),
-  d('oldQuarter', 'homes', 'Phố Cổ', 'Old Quarter', 720, -180, 170, 130, -14, [88, 54], 2.6),
+  d('oldQuarter', 'homes', 'Chợ Cũ', 'Old Quarter', 720, -180, 170, 130, -14, [88, 54], 2.6),
   d('homesN', 'homes', 'Khu Bắc', 'Northside', 960, -190, 130, 90, -14, [80, 52], 2.6),
   d('homesS', 'homes', 'Khu Nam', 'Southside', 1010, 645, 170, 104, 2, [84, 54], 1.8),
   d('docks', 'docks', 'Cảng Băng', 'Ice Port', 1150, 860, 75, 95, 14, [74, 66], 1.2),
@@ -133,6 +133,7 @@ export const SITES: readonly Level[] = [
   { id: 'stadium', x: 915, z: 482, hx: 56, hz: 46, angle: 0, y: 2.2 },
   { id: 'circuit', x: 650, z: 585, hx: 154, hz: 106, angle: 0, y: 2.6 },
   { id: 'light', x: -1608, z: -832, hx: 16, hz: 12, angle: 0, y: 6 },
+  { id: 'lookout', x: -1322, z: -288, hx: 20, hz: 13, angle: -36.87, y: 64 },
 ];
 /** Middle line of the Belly Slide Circuit, closed; 11.5 m wide. */
 export const CIRCUIT: readonly (readonly [number, number])[] = [[560, 520], [650, 492], [750, 520], [785, 600], [730, 660], [680, 612], [610, 620], [590, 680], [520, 660], [508, 580]];
@@ -165,7 +166,7 @@ export const PLACES: readonly Place[] = [
   spot('pass', 'Đèo Lạch Bạch', 'Waddle Pass', 60, 180, 130), spot('egg', 'Đảo Trứng Vàng', 'Golden Egg Island', 40, -640, 110), spot('harbour', 'Cảng Cá Cơm', 'Anchovy Harbour', -1660, 30, 200), spot('snowflake', 'Thị trấn Bông Tuyết', 'Snowflake Town', -1180, -690, 150),
   spot('light', 'Hải đăng Mỏ Vàng', 'Yellow Beak Light', -1608, -832, 100), spot('terraces', 'Ruộng bậc thang', 'Rice Terraces', -830, 130, 170), spot('scouts', 'Trại Cánh Cụt Con', 'Scout Camp', -640, 380, 140), spot('lantern', 'Làng Đèn Lồng', 'Lantern Village', -280, 470, 160),
   spot('market', 'Chợ Nổi', 'Floating Market', -640, 1450, 130), spot('fishing', 'Làng Chài', 'Fishing Village', 20, 1440, 150), spot('redDune', 'Biển Đồi Đỏ', 'Red Dune Beach', -1610, 1350, 180), spot('farm', 'Nông trại Từ vựng', 'Pollan Farm', -30, 1010, 200),
-  spot('oldQuarter', 'Phố Cổ', 'Old Quarter', 720, -180, 190), spot('rocks', 'Hòn Cánh Cụt Con', 'Baby Penguin Rocks', -700, -650, 160), spot('lastStep', 'Bước Chân Cuối', 'Last Step', 1960, -1010, 110),
+  spot('oldQuarter', 'Chợ Cũ', 'Old Quarter', 720, -180, 190), spot('rocks', 'Hòn Cánh Cụt Con', 'Baby Penguin Rocks', -700, -650, 160), spot('lastStep', 'Bước Chân Cuối', 'Last Step', 1960, -1010, 110),
   spot('city', 'Thành phố Pollan', 'Pollan City', 985, 120, 420, 'area'), spot('mountain', 'Núi Cánh Cụt', 'Penguin Mountain', -1380, -330, 480, 'area'), spot('delta', 'Đồng bằng Sông Nắng', 'Rice Delta', -420, 1250, 520, 'area'), spot('mangrove', 'Mê cung Rừng Đước', 'Mangrove Maze', 600, 1330, 380, 'area'),
   spot('lake', 'Hồ Tập Bơi', 'Swim School Lake', -720, 690, 270, 'area'), spot('keys', 'Chuỗi Dấu Chân', 'Footprint Keys', 1560, -860, 560, 'area'), spot('hills', 'Đồi Mầm Xanh', 'Sprout Hills', -535, 95, 400, 'area'),
 ];

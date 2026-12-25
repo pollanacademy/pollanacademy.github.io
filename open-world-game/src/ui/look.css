@@ -14,7 +14,7 @@
   --k-veil: rgb(var(--k-night) / .72); /* behind a whole sheet; the world stays visible */
   --k-glass: rgb(var(--k-night) / .34); /* round buttons on a phone */
   /* just enough edge for white letters on a white wall */
-  --k-edge: 0 0 1px rgb(var(--k-night) / .55), 0 1px 3px rgb(var(--k-night) / .55), 0 0 14px rgb(var(--k-night) / .32);
+  --k-edge: 0 0 1px rgb(var(--k-night) / .7), 0 1px 3px rgb(var(--k-night) / .65), 0 0 12px rgb(var(--k-night) / .5);
   /* spacing: steps of 4 px, and one margin round the whole screen */
   --k-1: 4px; --k-2: 8px; --k-3: 12px; --k-4: 16px; --k-6: 24px; --k-8: 32px;
   --k-margin: clamp(14px, 3.4vmin, 44px);

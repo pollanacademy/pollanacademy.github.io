@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import type { Ctx, Quality, TownScene, WorldModule } from '../core/types.ts';
 import type { AreaId } from '../core/layout.ts';
-import { GARDEN } from '../core/config.ts';
+import { GARDEN, ISLAND } from '../core/config.ts';
+import { Island } from '../island/index.ts';
+import { HOLE } from '../island/soil.ts';
+import type { Collision } from '../core/collide.ts';
 import { Bakery } from './bake.ts';
 import { Kit } from './kit.ts';
 import { Plants } from './plants.ts';
@@ -38,7 +41,7 @@ export class World implements WorldModule {
   private tier = -1;
   private bound?: Bakery;
   private job = 0;
-  private town: Town; private townJob = 0; private play?: Play;
+  private town: Town; private townJob = 0; private play?: Play; private island?: Island; private col?: Collision;
 
   constructor(ctx: Ctx) {
     this.ctx = ctx; this.town = new Town(ctx); this.plant = plantMaterial(ctx); this.root.name = 'world';
@@ -55,10 +58,17 @@ export class World implements WorldModule {
     await this.assemble(q, p => progress(0.4 + p * 0.25));
     await this.town.build(this.built, this.tier, p => progress(0.65 + p * 0.35));
     this.play = new Play(this.ctx, this.built);
+    if (ISLAND.on) this.lay();
     progress(1);
   }
+  /** The island round the town; again after a change of quality. */
+  private lay() { this.island?.dispose(); this.island = new Island(this.ctx, this.shared, { built: this.built, plant: this.plant, glass: this.glass }); if (this.col) this.island.solids(this.col); }
+  /** Colliders that come and go with the island. */
+  solids(col: Collision) { this.col = col; this.island?.solids(col); }
+  /** Waits until everything round the camera is there. */
+  async settle() { await this.island?.init(); }
   /** For the windows of homes: see Town.outlook. */
-  outlook(x: number, y: number, z: number) { return this.town.outlook(x, y, z); }
+  outlook(x: number, y: number, z: number, roof = false) { return this.town.outlook(x, y, z, roof); }
   setTown(v: TownScene | null) { this.play?.set(v); }
 
   private async assemble(q: Quality, progress: (p: number) => void) {
@@ -68,14 +78,14 @@ export class World implements WorldModule {
     part.solid = Object.fromEntries(CHUNKS.map((c, i) => [c, new Kit(g, detail, i * 13 + 5)])) as Parts['solid'];
     part.plants = Object.fromEntries(CHUNKS.map((c, i) => [c, new Plants(g, dens, i * 17 + 3)])) as Parts['plants'];
     part.glass = new Kit(g, detail, 99);
-    const steps: (() => void)[] = !GARDEN ? [() => scenery(part, g)] : [
+    const steps: (() => void)[] = !GARDEN ? ISLAND.on ? [] : [() => scenery(part, g)] : [
       () => cottage(part.solid.home, part.plants.home, part.glass),
       () => sellStation(part.solid.yard, part.plants.yard), () => shopStation(part.solid.yard, part.plants.yard, part.glass),
       () => fences(part), () => props(part), () => pondPlants(part, g), () => yardDressing(part), () => scenery(part, g),
     ];
     const group = new THREE.Group();
     for (let i = 0; i < steps.length; i++) { steps[i](); progress((i + 1) / (steps.length + 2)); await pause(); if (job !== this.job) return; }
-    group.add(land.build(this.ctx, this.shared)); if (GARDEN) group.add(buildWater(this.ctx, g));
+    group.add(land.build(this.ctx, this.shared, ISLAND.on ? HOLE : undefined)); if (GARDEN) group.add(buildWater(this.ctx, g));
     await pause();
     const put = (geo: THREE.BufferGeometry, mat: THREE.Material, name: string, cast: boolean) => {
       const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = cast; m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); return m;
@@ -94,7 +104,7 @@ export class World implements WorldModule {
   }
 
   update(dt: number) {
-    this.town.update(); this.play?.update(dt);
+    this.town.update(); this.play?.update(dt); this.island?.update(dt);
     // the wood hides the gardens from town
     const near = this.ctx.camera.position.z > -58; if (this.root.children[0]) for (const o of this.root.children[0].children) if (/^(solid|plants)-(yard|orchard|pond|estate)$|^(pond|gate|glass)$/.test(o.name)) o.visible = near; else if (o.name === 'land') for (const t of o.children) if (t.userData.lod) t.visible = (t.userData.lod === 'fine') === near;
     for (const g of this.gates) {
@@ -113,6 +123,7 @@ export class World implements WorldModule {
       const b = this.bakery = new Bakery(this.ctx.renderer, texSize(q));
       void b.bake().then(() => { if (this.bakery !== b) { b.dispose(); return; } bindBakery(this.shared, b); this.bound?.dispose(); this.bound = b; });
     }
+    if (this.island) this.lay();
     if (tier(q) !== this.tier) { void this.assemble(q, () => {}); const t = new Town(this.ctx), n = ++this.townJob; void t.build(this.built, tier(q), () => {}).then(() => { if (n !== this.townJob) { t.dispose(); return; } this.town.dispose(); this.town = t; }); }
   }
 }

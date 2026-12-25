@@ -31,7 +31,7 @@ const LASTS: Partial<Record<Emote, number>> = { wave: 3.2, cheer: 2.6, bow: 2.5,
 export class Mover {
   /** World-free joint positions and turns, in the space of the root. */
   readonly pos: THREE.Vector3[] = Array.from({ length: COUNT }, V); readonly rot: THREE.Quaternion[] = Array.from({ length: COUNT }, Q);
-  gaze = 0; /** what is worn changes how one sits */ bag = false; gown = false; /** hair that needs room under the roof of a car, m */ tall = 0; /** 0 young to 1 old: a round back, a head held forward */ years = 0; /** -1 slim to 1 full: arms hang further out */ girth = 0; /** of a child, against its body */ headSize = 1; /** size of all above the hips against the legs, and 0..1 how far that is given up in a seat made for the grown */ trunk = 1; grown = 0; /** how one stands with nothing to do: 0 arms at the sides, 1 hands behind the back, 2 and 3 a hand on the hip (right, left), 4 hands folded in front */ manner = 0; private ease = 0; private pole4 = V();
+  gaze = 0; /** how loud they speak, 0 to 1 */ talk = 0; private speak = 0; /** what is worn changes how one sits */ bag = false; gown = false; /** hair that needs room under the roof of a car, m */ tall = 0; /** 0 young to 1 old: a round back, a head held forward */ years = 0; /** -1 slim to 1 full: arms hang further out */ girth = 0; /** of a child, against its body */ headSize = 1; /** size of all above the hips against the legs, and 0..1 how far that is given up in a seat made for the grown */ trunk = 1; grown = 0; /** how one stands with nothing to do: 0 arms at the sides, 1 hands behind the back, 2 and 3 a hand on the hip (right, left), 4 hands folded in front */ manner = 0; private ease = 0; private pole4 = V();
   /** Middle of a box held in both arms, and the grip and direction of a rod in the right hand. */
   readonly parcel = { pos: V(), rot: Q() }; readonly rod = { pos: V(), rot: Q() }; /** Where a carrying pole lies on the right shoulder. */ readonly yoke = { pos: V(), rot: Q() };
   private rest: THREE.Vector3[]; private step: THREE.Vector3[]; private out: Float32Array; private shape: Shape;
@@ -60,7 +60,7 @@ export class Mover {
     let turn = Number.isNaN(this.yaw) || jump ? 0 : yaw - this.yaw; if (turn > Math.PI) turn -= Math.PI * 2; if (turn < -Math.PI) turn += Math.PI * 2; if (Math.abs(turn) > 0.8) turn = 0; this.yaw = yaw;
     const sp = m.seat ? 0 : Math.hypot(m.speed, m.side), a = dt > 0 ? (m.speed - this.speed) / dt : 0; this.speed = m.speed; this.accel += (clamp(a, -14, 14) - this.accel) * (1 - Math.exp(-dt * 7)); this.spin += ((dt > 0 ? turn / dt : 0) - this.spin) * (1 - Math.exp(-dt * 8));
     const to = (x: number, t: number, r: number) => x + (t - x) * (1 - Math.exp(-dt * r));
-    this.go = to(this.go, ss(0.12, 0.9, sp), 10); this.box = to(this.box, m.hold === 'parcel' && !m.seat ? 1 : 0, 9); this.pole = to(this.pole, m.hold === 'rod' && !m.seat ? 1 : 0, 9); this.load = to(this.load, m.hold === 'pole' && !m.seat ? 1 : 0, 9); this.look = to(this.look, clamp(this.gaze, -1.2, 1.2), 4.5);
+    this.go = to(this.go, ss(0.12, 0.9, sp), 10); this.box = to(this.box, m.hold === 'parcel' && !m.seat ? 1 : 0, 9); this.pole = to(this.pole, m.hold === 'rod' && !m.seat ? 1 : 0, 9); this.load = to(this.load, m.hold === 'pole' && !m.seat ? 1 : 0, 9); this.look = to(this.look, clamp(this.gaze, -1.2, 1.2), 4.5); this.speak = to(this.speak, this.talk > 0.02 ? 0.45 + 0.55 * this.talk : 0, this.talk > 0.02 ? 5 : 2.2);
     this.ease = to(this.ease, this.manner && sp < 0.14 && !m.seat && !m.hold && m.air === null ? 1 : 0, sp > 0.14 ? 7 : 2.6);
     if (m.seat) this.seat(dt, m.seat, to); else this.walk(dt, m, sp, turn, to);
     // gestures
@@ -201,10 +201,10 @@ export class Mover {
   }
   private hipTurn(yaw: number, pitch: number, roll: number) { this.qHip.setFromEuler(e0.set(pitch, yaw, roll, 'YXZ')); }
   private chestTurn(yaw: number, pitch: number, roll: number) { this.qChest.setFromEuler(e0.set(pitch, yaw, roll, 'YXZ')); }
-  private headTurn(yaw: number, pitch: number, roll: number) { this.qHead.setFromEuler(e0.set(pitch, clamp(yaw + this.look, -1.25, 1.25), roll, 'YXZ')); }
+  private headTurn(yaw: number, pitch: number, roll: number) { const t = this.time, k = this.speak; this.qHead.setFromEuler(e0.set(pitch + k * (0.045 * Math.sin(t * 5.1) + 0.03 * Math.sin(t * 2.3 + 1)), clamp(yaw + this.look + k * 0.05 * Math.sin(t * 1.7), -1.25, 1.25), roll + k * 0.03 * Math.sin(t * 2.9), 'YXZ')); }
   /** Arm from angles, in the space of the chest: forward swing, away from the side, elbow, forearm turned in. */
   private reach(s: number, swing: number, away: number, elbow: number, inward: number) {
-    const a = this.arms[s], sg = s ? -1 : 1; a.u.set(sg * Math.sin(away), -Math.cos(away) * Math.cos(swing), -Math.cos(away) * Math.sin(swing)); a.f.set(0, Math.sin(swing), -Math.cos(swing)); a.f.addScaledVector(a.u, -a.f.dot(a.u)).normalize().applyAxisAngle(a.u, -sg * inward);
+    if (!s) elbow += this.speak * (0.4 + 0.35 * Math.sin(this.time * 2.7)); /* one hand talks along */ const a = this.arms[s], sg = s ? -1 : 1; a.u.set(sg * Math.sin(away), -Math.cos(away) * Math.cos(swing), -Math.cos(away) * Math.sin(swing)); a.f.set(0, Math.sin(swing), -Math.cos(swing)); a.f.addScaledVector(a.u, -a.f.dot(a.u)).normalize().applyAxisAngle(a.u, -sg * inward);
     a.w.copy(a.u).multiplyScalar(Math.cos(elbow)).addScaledVector(a.f, Math.sin(elbow)); a.u.applyQuaternion(this.qChest); a.f.applyQuaternion(this.qChest); a.w.applyQuaternion(this.qChest);
     v1.copy(a.f).multiplyScalar(Math.cos(elbow)).addScaledVector(a.u, -Math.sin(elbow)).applyAxisAngle(a.w, sg * inward * 0.9); this.palm(s, v0.copy(a.w).addScaledVector(v1, 0.10), v1, a.hand);
   }
@@ -250,7 +250,7 @@ export class Mover {
     }
     const breath = Math.sin(T * 1.7) * 0.007, about = Math.sin(T * 0.31 + 1) * Math.sin(T * 0.17) * 0.30 * rest; this.hipTurn(0, -mix(0.20 * bow, lean * 0.7, back), shiftW * 1.5); this.chestTurn(about * 0.12, -0.12 * this.years - mix(0.62 * bow, lean, back) - 0.30 * bow * (1 - back) + breath, 0); this.headTurn(about, 0.10 * bow - lean * 0.12 * rest - 0.03, 0);
     // hands on the thighs, or folded
-    for (const s of [0, 1]) { const sg = s ? -1 : 1, a = this.arms[s], h = o.seat.hands[s], g = this.grip[s], w = k(0.46, 0.86), lap = way === 0 ? 0 : 1; g.set(mix(h[0], sg * 0.070, lap), h[1] + (way === 1 ? 0.03 : lap ? 0.028 : 0) + (lap && !s ? 0.030 : 0), mix(h[2], way === 1 ? H[2] - 0.40 : H[2] - 0.17, lap)); this.palm(s, v1.set(-sg * mix(0.12, 0.85, lap), -0.16, mix(-1, -0.55, lap)), v0.set(-sg * mix(1, 0.5, lap), lap * 0.35, mix(-0.15, -0.8, lap)), this.gripQ[s]); a.curl = mix(0.25, lap ? 0.30 : 0.20, w); this.hold[s] = w; }
+    for (const s of [0, 1]) { const sg = s ? -1 : 1, a = this.arms[s], h = o.seat.hands[s], g = this.grip[s], w = k(0.46, 0.86), lap = way === 0 ? 0 : 1 - this.phone /* the free hand rests on the thigh */; g.set(mix(h[0], sg * 0.070, lap), h[1] + (way === 1 ? 0.03 : 0.028) * lap + (s ? 0 : 0.030) * lap, mix(h[2], way === 1 ? H[2] - 0.40 : H[2] - 0.17, lap)); this.palm(s, v1.set(-sg * mix(0.12, 0.85, lap), -0.16, mix(-1, -0.55, lap)), v0.set(-sg * mix(1, 0.5, lap), lap * 0.35, mix(-0.15, -0.8, lap)), this.gripQ[s]); a.curl = mix(0.25, 0.20 + 0.10 * lap, w); this.hold[s] = w; }
   }
   private put(f: Foot, x: number, y: number, z: number, pitch: number, yaw: number) { f.s = -1; f.x = x; f.y = y; f.z = z; f.toe = 0; f.pitch = pitch; q0.setFromAxisAngle(Y, yaw); this.ankle(f, x, y, z, pitch, q0); if (pitch < 0) { v1.set(0, ANK, -HEEL * 0.5).applyAxisAngle(X, -pitch); f.pos.set(x, y, z).add(v1.applyQuaternion(q0)); } }
   /** Hands on the bar or wheel; `r` and `l` say how far each has got there. */
@@ -317,7 +317,7 @@ export class Mover {
     this.dart -= dt; if (this.dart < 0) { this.dart = 0.5 + Math.random() * 2.2; this.eyeX = (Math.random() - 0.5) * 0.30; this.eyeY = (Math.random() - 0.5) * 0.12; }
     const k = 1 - Math.exp(-dt * 38); this.ex += (this.eyeX + clamp(this.spin * 0.06, -0.2, 0.2) - this.ex) * k; this.ey += (this.eyeY - this.ey) * k; const R = this.rot, h = R[J.head];
     q0.setFromEuler(e0.set(this.ey, this.ex, 0, 'YXZ')); for (let j: number = J.eyeR; j <= J.eyeL; j++) { R[j].copy(h).multiply(q0); this.link(j); }
-    q0.setFromAxisAngle(X, -0.80 * this.lid + Math.min(0, this.ey) * 0.7 - 0.02); for (let j: number = J.lidR; j <= J.lidL; j++) { R[j].copy(h).multiply(q0); this.link(j); } q0.setFromAxisAngle(X, 0.10 * this.lid + this.ey * 0.25); for (let j: number = J.lowR; j <= J.lowL; j++) { R[j].copy(h).multiply(q0); this.link(j); }
+    q0.setFromAxisAngle(X, -0.80 * this.lid + Math.min(0, this.ey) * 0.7 - 0.02); for (let j: number = J.lidR; j <= J.lidL; j++) { R[j].copy(h).multiply(q0); this.link(j); } q0.setFromAxisAngle(X, 0.10 * this.lid + this.ey * 0.25 + 0.035 /* eyes that smile along */); for (let j: number = J.lowR; j <= J.lowL; j++) { R[j].copy(h).multiply(q0); this.link(j); }
   }
   private write() {
     const C = this.pos[J.chest], h = side(0, S.hand); this.parcel.rot.copy(this.qChest); this.parcel.pos.set(0, -0.13, -0.335).applyQuaternion(this.qChest).add(C);
