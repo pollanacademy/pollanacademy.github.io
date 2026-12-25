@@ -23,7 +23,7 @@ import { PASSES, type Pass } from '../env/sun.ts';
 
 const ZONES: Zone[] = ['green', 'plaza', 'west', 'east', 'front'];
 /** How small a thing may look before it is left out, per metre of distance; the smallest thing that throws a shadow close by, and across town; how leaves thin out from `a` to `b` metres. One entry per tier. */
-const SEE = [0.0072, 0.0052, 0.0024], NEAR = [0.15, 0.1, 0.04], FAR = [1, 0.6, 0.4], THIN = [{ a: 6, b: 34, to: 0.35 }, { a: 9, b: 50, to: 0.32 }, { a: 12, b: 58, to: 0.28 }];
+const SEE = [0.0072, 0.0058, 0.0024], NEAR = [0.15, 0.12, 0.04], FAR = [1, 1, 0.45], THIN = [{ a: 6, b: 34, to: 0.35 }, { a: 9, b: 50, to: 0.32 }, { a: 12, b: 58, to: 0.28 }];
 /** Shown between `from` and `near` metres away. `s`: its pieces by size; `leaf`: thinned with distance instead. `cast`: 0 no shadow, 1 only close by, 2 only across town, 3 both. */
 interface Part { mesh: THREE.Mesh; near: number; from: number; cast: number; s?: Slice; leaf: boolean; box: THREE.Box3; d: number; n: number }
 /** Ground height, worked out once for each half metre: the kits ask for it at every vertex. */
@@ -66,7 +66,7 @@ export class Town {
       ...(tier > 1 ? [() => fronts(Z), () => ground(Z, this.floor = new Plants(g, 1, 777)), () => trade(Z), () => shore(Z), () => borders(Z)] : []),
     ];
     for (let i = 0; i < jobs.length; i++) { jobs[i](); step((i / jobs.length) * 0.85); await pause(); }
-    const CELL = [64, 40, 40][tier], big: { geo: THREE.BufferGeometry; marks: number[] }[] = [], leafNear = [46, 80, 95][tier];
+    const CELL = [64, 32, 36][tier], big: { geo: THREE.BufferGeometry; marks: number[] }[] = [], leafNear = [46, 80, 95][tier];
     for (const s of slice(base.build(), base.marks, 40)) this.add(s, built, 'town-ground', 0, 400);
     for (const z of ZONES) {
       const p = Z[z], solid = p.k.join(p.f), g = solid.build(); for (const s of slice(g, solid.marks, CELL)) this.add(s, built, `town-${z}`, 1, 400);

@@ -5,8 +5,8 @@ const VERT = `attribute vec4 aAt; attribute vec3 aWay; varying vec2 vP; varying 
 void main() { vP = position.xz; vK = vec2(aAt.w, aWay.z); vec2 p = vec2(position.x * aWay.y + position.z * aWay.x, position.z * aWay.y - position.x * aWay.x); gl_Position = projectionMatrix * viewMatrix * vec4(aAt.x + p.x, aAt.y + .012, aAt.z + p.y, 1.); }`;
 // standing: the two soles, dark, and the body above them, faint; walking: one long faint oval, as either foot is in the air by turns
 const FRAG = `varying vec2 vP; varying vec2 vK;
-float oval(vec2 p, vec2 r) { float d = max(0., 1. - length(p / r)); return d * d * (3. - 2. * d); }
-void main() { float s = oval(vec2(abs(vP.x) - .1, vP.y + .035), vec2(.13, .23)) * .85, b = oval(vP, vec2(.46, .5)) * .34, w = oval(vP, vec2(.3, .5)) * .62; gl_FragColor = vec4(0., 0., 0., vK.x * mix(1. - (1. - s) * (1. - b), w, vK.y)); }`;
+float oval(vec2 p, vec2 r) { float d = clamp(1.35 * (1. - length(p / r)), 0., 1.); return d * d * (3. - 2. * d); }
+void main() { float s = oval(vec2(abs(vP.x) - .1, vP.y + .035), vec2(.15, .27)) * .8, b = oval(vP, vec2(.48, .5)) * .42, w = oval(vP, vec2(.34, .5)) * .66; gl_FragColor = vec4(0., 0., 0., vK.x * mix(1. - (1. - s) * (1. - b), w, vK.y)); }`;
 export class Feet {
   readonly mesh: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>; private at: THREE.InstancedBufferAttribute; private way: THREE.InstancedBufferAttribute; private n = 1;
   constructor(most: number) {

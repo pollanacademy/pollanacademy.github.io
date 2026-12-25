@@ -1,8 +1,9 @@
 /** Things to do in town: parcels, fishing and the hidden golden starfish. Rules only, no drawing. */
 import { BUILDINGS, PIER, POST, SEA_Y, deckAt } from './town.ts';
 
-export interface TownSave { runs: number; fish: Record<string, number>; stars: number[] }
-export const newTown = (): TownSave => ({ runs: 0, fish: {}, stars: [] });
+/** `fares`: people taken by motorbike; `happy`: the stars they gave, added up. */
+export interface TownSave { runs: number; fish: Record<string, number>; stars: number[]; fares: number; happy: number }
+export const newTown = (): TownSave => ({ runs: 0, fish: {}, stars: [], fares: 0, happy: 0 });
 
 /** Chance, weight in kilograms, coins. */
 export const FISH = [

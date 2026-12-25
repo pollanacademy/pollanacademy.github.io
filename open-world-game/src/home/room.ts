@@ -43,8 +43,8 @@ function wall(k: Kit, h: Home, id: Wall, lit: Light, step: number) {
   }
   // the line between the two colours, and a skirting of tiles, both broken by the doors
   const gaps = O.filter(o => o.y < DADO).map(o => ({ a: o.a - o.w / 2 - (arched(o) ? 0 : 0.09), b: o.a + o.w / 2 + (arched(o) ? 0 : 0.09), y: o.y })), run = (y: number, f: (a: number, b: number) => void) => { let a = -len; for (const g of [...gaps.filter(g => g.y < y).sort((p, q) => p.a - q.a), { a: len, b: len }]) { if (g.a - a > 0.02) f(a, g.a); a = g.b; } };
-  k.mat(L.plain, h.look.line, { weather: 0, vary: 0, rough: 0.6 }); run(DADO, (a, b) => k.box(b - a, 0.028, 0.008, (a + b) / 2, DADO, 0.002, { b: 0.003 }));
-  k.mat(L.stone, h.look.border, { weather: 0, vary: 0.05, rough: 0.55 }); run(0.1, (a, b) => { const n = Math.max(1, Math.round((b - a) / 0.2)), w = (b - a) / n; for (let i = 0; i < n; i++) k.box(w - 0.003, 0.12, 0.016, a + (i + 0.5) * w, 0.06, 0.006, { b: 0.004 }); });
+  k.mat(L.plain, h.look.line, { weather: 0, vary: 0, rough: 0.6 }); run(DADO, (a, b) => k.box(b - a, 0.042, 0.006, (a + b) / 2, DADO, 0.001, { b: 0 }));
+  k.mat(L.plain, h.look.border, { weather: 0, vary: 0.05, rough: 0.6 }); run(0.1, (a, b) => { const n = Math.max(1, Math.round((b - a) / 0.2)), w = (b - a) / n; for (let i = 0; i < n; i++) k.box(w - 0.003, 0.12, 0.016, a + (i + 0.5) * w, 0.06, 0.006, { b: 0.004 }); });
 }
 
 /** Folds of a curtain gathered at one side of a window. */
@@ -85,6 +85,7 @@ function windowIn(k: Kit, gl: Kit, pl: Plants, h: Home, o: Opening, seed: number
 function doorIn(k: Kit, h: Home, o: Opening) {
   const { w } = o, H = o.h, C = o.kind === 'front' ? h.look.wood : h.look.paint, z = -0.08; k.push(o.a, 0, 0);
   k.mat(L.wood, h.look.wood, { weather: 0, vary: 0.03 }); for (const s of [-1, 1]) k.box(0.1, H + 0.05, 0.05, s * (w / 2 + 0.03), (H + 0.05) / 2, 0.012, { b: 0.012, g: 'y' }); k.box(w + 0.18, 0.1, 0.055, 0, H + 0.05, 0.014, { b: 0.012 }); k.box(w + 0.24, 0.035, 0.08, 0, H + 0.115, 0.02, { b: 0.01 });
+  k.box(w + 0.1, 0.05, THICK + 0.3, 0, -0.018, -THICK / 2 - 0.1, { b: 0.006 }); k.mat(L.plain, 0x14100c, { weather: 0 }).box(w + 0.3, H + 0.3, 0.02, 0, H / 2, -THICK - 0.02, { b: 0 });
   k.mat(o.kind === 'front' ? L.wood : L.plain, C, { weather: 0, vary: 0.04 }); k.box(w, H, 0.04, 0, H / 2 + 0.006, z, { b: 0.004, g: 'y' }); for (const s of [-1, 0, 1]) k.box(0.11, H, 0.05, s * (w / 2 - 0.056), H / 2 + 0.006, z + 0.006, { b: 0.008, g: 'y' }); for (const y of [0.1, 0.92, H - 0.07]) k.box(w - 0.22, y < 0.2 ? 0.2 : 0.14, 0.05, 0, y, z + 0.006, { b: 0.008 });
   for (const s of [-1, 1]) for (const [y, q] of [[0.52, 0.52], [(H + 0.92) / 2, H - 1.22]] as const) { const pw = w / 2 - 0.2; if (o.kind === 'inner' && q > 0.6) { k.lean = true; for (let t = y - q / 2; t < y + q / 2; t += 0.045) k.box(pw, 0.008, 0.045, (s * w) / 4, t, z + 0.02, { r: [0.7, 0, 0], b: 0 }); k.lean = false; } else k.box(pw, q, 0.03, (s * w) / 4, y, z + 0.018, { b: 0.014, g: 'y' }); }
   k.mat(L.plain, BRASS, { metal: 0.85, weather: 0, rough: 0.7 }); const hx = w / 2 - 0.06; k.box(0.045, 0.2, 0.012, hx, 1.02, z + 0.036, { b: 0.004 }); k.cyl([hx, 1.05, z + 0.03], [hx, 1.05, z + 0.085], 0.01, 0.01, 8); k.tube([[hx, 1.05, z + 0.085], [hx - 0.05, 1.05, z + 0.09], [hx - 0.12, 1.045, z + 0.088]], 0.01, 8, true); for (const y of [0.25, H - 0.25]) k.cyl([-w / 2 + 0.008, y - 0.05, z + 0.03], [-w / 2 + 0.008, y + 0.05, z + 0.03], 0.009, 0.009, 8);
@@ -111,8 +112,8 @@ function sink(k: Kit, f: { x: number; z: number; w: number; d: number; yaw: numb
   k.mat(L.plain, BRASS, { metal: 0.85, weather: 0 }); for (let i = 0; i < n; i++) k.rock(0.011, 0.011, 0.011, -W + 0.03 + (i + (i % 2 ? 0.12 : 0.88)) * dw, 0.62, D - 0.018, { det: 1, rough: 0, sq: 0 });
   // glazed tiles behind, a dish rack, a bottle, a chopping board
   const r = rng(5), t = 0.1; for (let j = 0; j < 6; j++) for (let i = 0; i < Math.round(w / t); i++) { k.mat(L.plain, j === 5 ? h.look.paint : r() < 0.5 ? 0xf4f0e4 : 0xe9e8dc, { weather: 0, vary: 0.02, rough: 0.28 }); k.box(t - 0.003, t - 0.003, 0.01, -W + (i + 0.5) * t, y + 0.055 + j * t, -D + 0.006, { b: 0.003 }); }
-  k.mat(L.wood, 0xb98a58, { weather: 0 }).box(0.24, 0.36, 0.018, W - 0.2, y + 0.18, -D + 0.06, { b: 0.006, r: [-0.14, 0, 0], g: 'y' }); k.mat(L.plain, 0x4e8f57, { weather: 0, rough: 0.3 }).lathe([[0.001, 0], [0.032, 0], [0.034, 0.1], [0.014, 0.14], [0.014, 0.17], [0.001, 0.17]], 14, sx + 0.38, y, -D + 0.1);
-  for (const [x, c, s] of [[W - 0.44, 0xe9dfca, 1], [W - 0.34, 0x5f8f9a, 0.8]] as const) k.mat(L.plain, c, { weather: 0, rough: 0.35 }).lathe([[0.001, 0.004], [0.04 * s, 0], [0.046 * s, 0.09 * s], [0.042 * s, 0.09 * s], [0.036 * s, 0.012], [0.001, 0.01]], 16, x, y, 0.06);
+  k.mat(L.wood, 0xb98a58, { weather: 0 }).box(0.24, 0.36, 0.018, -W + 0.13, y + 0.18, -D + 0.06, { b: 0.006, r: [-0.14, 0, 0], g: 'y' }); k.mat(L.plain, 0x4e8f57, { weather: 0, rough: 0.3 }).lathe([[0.001, 0], [0.032, 0], [0.034, 0.1], [0.014, 0.14], [0.014, 0.17], [0.001, 0.17]], 14, -W + 0.05, y, -D + 0.16);
+  for (const [x, c, s] of [[-W + 0.07, 0xe9dfca, 1], [-W + 0.17, 0x5f8f9a, 0.8]] as const) k.mat(L.plain, c, { weather: 0, rough: 0.35 }).lathe([[0.001, 0.004], [0.04 * s, 0], [0.046 * s, 0.09 * s], [0.042 * s, 0.09 * s], [0.036 * s, 0.012], [0.001, 0.01]], 16, x, y, 0.06);
   k.pop();
 }
 /** Lamp of woven rattan over the middle of the room. */
@@ -142,11 +143,11 @@ export function buildRoom(h: Home, tier: number): Shell {
   }
   // floor: patterned cement tiles inside a plain border
   const b = kits.base, B = 0.4, fl = (x0: number, x1: number, z0: number, z1: number, st = step) => { b.push(0, 0, 0, 0, -Math.PI / 2); plane(b, cuts(x0, x1, [], st), cuts(-z1, -z0, [], st), () => false, (x, y) => edge(Math.min(hw - Math.abs(x), y, h.d - y), 0.5, 0.6), lit, false); b.pop(); };
-  b.mat(L.deco, look.tile, { weather: 0, vary: 0, rough: 0.62 }); fl(-hw + B, hw - B, -h.d + B, -B); b.mat(L.stone, look.border, { weather: 0, vary: 0, rough: 0.5 }); fl(-hw, hw, -B, 0); fl(-hw, hw, -h.d, -h.d + B); fl(-hw, -hw + B, -h.d + B, -B); fl(hw - B, hw, -h.d + B, -B);
+  b.mat(L.deco, look.tile, { weather: 0, vary: 0, rough: 0.62 }); fl(-hw + B, hw - B, -h.d + B, -B); b.mat(L.plain, look.border, { weather: 0, vary: 0, rough: 0.62 }); fl(-hw, hw, -B, 0); fl(-hw, hw, -h.d, -h.d + B); fl(-hw, -hw + B, -h.d + B, -B); fl(hw - B, hw, -h.d + B, -B);
   b.mat(L.plain, look.line, { weather: 0, vary: 0, rough: 0.5 }); for (const s of [-1, 1]) { b.box(0.03, 0.002, h.d - 2 * B, s * (hw - B), 0.0005, -h.d / 2, { b: 0 }); b.box(h.w - 2 * B, 0.002, 0.03, 0, 0.0005, -h.d / 2 + s * (h.d / 2 - B), { b: 0 }); }
   for (const f of h.fixed) sink(b, f, h);
   // ceiling: boards on beams
-  const t = kits.top, r = rng(77); t.mat(L.wood, 0xb98f62, { weather: 0, vary: 0.12 }); const nb = Math.round(h.w / 0.17), bw = h.w / nb, seg = Math.round(h.d / 0.75);
+  const t = kits.top, r = rng(77); t.mat(L.wood, 0xd6b48e, { weather: 0, vary: 0.12 }); const nb = Math.round(h.w / 0.17), bw = h.w / nb, seg = Math.round(h.d / 0.75);
   for (let i = 0; i < nb; i++) { t.fresh1(); const x = -hw + (i + 0.5) * bw, ju = r() * 9, jv = r() * 9, y = h.h + r() * 0.004, s = t.n; for (let j = 0; j <= seg; j++) for (const q of [-1, 1]) { const z = (-h.d * j) / seg, n: V3 = [0, -1, 0]; const g = t.glowFn, a = t.aoFn; t.aoFn = null; t.glowFn = () => lit.warm(x, y, z, n) * 1.1; t.v(x + q * (bw / 2 - 0.003), y, z, 0, -1, 0, z + ju, q * bw * 0.5 + jv, lit.day(x, y, z, n) * edge(Math.min(hw - Math.abs(x), -z, h.d + z), 0.6, 0.6)); t.glowFn = g; t.aoFn = a; } for (let j = 0; j < seg; j++) t.quad(s + j * 2, s + j * 2 + 2, s + j * 2 + 3, s + j * 2 + 1); }
   t.mat(L.plain, 0x2a1d14, { weather: 0, vary: 0 }).box(h.w, 0.01, h.d, 0, h.h + 0.02, -h.d / 2, { b: 0 });
   t.mat(L.wood, look.wood, { weather: 0, vary: 0.05 }); const beams = Math.round(h.d / 1.15); for (let i = 0; i <= beams; i++) { const z = -0.09 - (i * (h.d - 0.18)) / beams; for (let j = 0; j < 4; j++) t.box(h.w / 4, 0.17, 0.12, -hw + (j + 0.5) * (h.w / 4), h.h - 0.085, z, { b: 0.012, uv: 'local', g: 'x' }); } for (const s of [-1, 1]) t.box(0.07, 0.12, h.d, s * (hw - 0.035), h.h - 0.06, -h.d / 2, { b: 0.01 });
@@ -155,7 +156,7 @@ export function buildRoom(h: Home, tier: number): Shell {
   return { kits, glass, plants, block: X, light: lit };
 }
 /** Casts shadows and is not drawn. */
-export const DARK = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+export const DARK = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, shadowSide: THREE.DoubleSide });
 export const shellMeshes = (s: Shell, built: THREE.Material, glass: THREE.Material, plant: THREE.Material) => {
   const mk = (g: THREE.BufferGeometry, m: THREE.Material, name: string, cast: boolean) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = cast; o.receiveShadow = true; return o; };
   const by = Object.fromEntries(Object.entries(s.kits).map(([id, k]) => [id, mk(k.build(), built, `room-${id}`, id !== 'out')])) as Record<keyof Shell['kits'], THREE.Mesh>;

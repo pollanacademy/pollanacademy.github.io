@@ -26,7 +26,7 @@ const LASTS: Partial<Record<Emote, number>> = { wave: 3.2, cheer: 2.6, bow: 2.5 
 export class Mover {
   /** World-free joint positions and turns, in the space of the root. */
   readonly pos: THREE.Vector3[] = Array.from({ length: COUNT }, V); readonly rot: THREE.Quaternion[] = Array.from({ length: COUNT }, Q);
-  gaze = 0; /** what is worn changes how one sits */ bag = false; gown = false;
+  gaze = 0; /** what is worn changes how one sits */ bag = false; gown = false; /** hair that needs room under the roof of a car, m */ tall = 0;
   /** Middle of a box held in both arms, and the grip and direction of a rod in the right hand. */
   readonly parcel = { pos: V(), rot: Q() }; readonly rod = { pos: V(), rot: Q() };
   private rest: THREE.Vector3[]; private step: THREE.Vector3[]; private out: Float32Array; private shape: Shape;
@@ -180,7 +180,7 @@ export class Mover {
     const t = clamp(o.t), bike = o.kind === 'bike', D = o.seat.door, H = o.seat.hip, sg = D[0] - H[0] < 0 ? -1 : 1, near = sg > 0 ? 0 : 1, far = 1 - near, F = this.feet, k = (a: number, b: number) => ss(a, b, t), T = this.time, sp = Math.abs(o.speed), lean = o.seat.lean;
     this.go = this.fly = this.drop = 0; const breath = Math.sin(T * 1.7) * 0.007, still = bike && sp < 0.7 && t > 0.985 ? 1 : 0; this.stand = to(this.stand, still, still ? 3.5 : 7);
     const corner = clamp(bike ? o.steer * Math.min(1, sp / 4) * 1.4 : o.steer * 0.12, -0.5, 0.5); this.wheel = to(this.wheel, corner, 6);
-    const p = this.hip; let yaw = 0, pitch: number, roll = 0, cp: number, cr = 0, cy = 0, hood = 0;
+    const p = this.hip, sit0 = k(0.45, 0.8); let yaw = 0, pitch: number, roll = 0, cp: number, cr = 0, cy = 0, hood = 0;
     if (o.kind === 'bench') { this.sit(dt, o, t); return; }
     if (bike) {
       const inX = H[0] + sg * 0.30, a = k(0, 0.2), over = k(0.40, 0.68), sit = k(0.66, 0.82), arc = Math.sin(Math.PI * k(0.22, 0.72));
@@ -202,7 +202,7 @@ export class Mover {
       this.put(n, mix(mix(D[0] + sg * 0.09, nx, s1), R[near][0], ss(0.25, 0.95, W)), mix(0.05 * Math.sin(Math.PI * s1), R[near][1], W) + 0.33 * Math.sin(Math.PI * W), mix(mix(D[2], H[2] - 0.16, s1), R[near][2], W), -0.95 * W, -sg * mix(0.12, 0.05, W));
       f.knee.set(-sg * 0.10, 0.9, -1); n.knee.set(sg * mix(0.1, 0.16, W), mix(0.2, 0.9, W), -1); this.wheelHands(dt, o, near ? k(0.42, 0.66) : k(0.74, 0.96), near ? k(0.74, 0.96) : k(0.42, 0.66));
     }
-    const c = this.wheel * k(0.9, 1), road = sp > 1 ? Math.sin(T * 17) * Math.sin(T * 5.3) * 0.0015 : 0; p.y += road; this.hipTurn(yaw, pitch, roll); this.chestTurn(cy + c * 0.15, cp + breath, cr + c * (bike ? 0.22 : 0.12)); this.headTurn(cy * 0.6 + c * (bike ? 0.8 : 0.9), cp * (bike ? 0.15 : 0.12) - 0.04 - hood, cr * 0.4 - c * 0.12);
+    if (!bike) p.y -= this.tall * sit0; const c = this.wheel * k(0.9, 1), road = sp > 1 ? Math.sin(T * 17) * Math.sin(T * 5.3) * 0.0015 : 0; p.y += road; this.hipTurn(yaw, pitch, roll); this.chestTurn(cy + c * 0.15, cp + breath, cr + c * (bike ? 0.22 : 0.12)); this.headTurn(cy * 0.6 + c * (bike ? 0.8 : 0.9), cp * (bike ? 0.15 : 0.12) - 0.04 - hood, cr * 0.4 - c * 0.12);
   }
   /** On a bench: two short steps back to it, then down with the weight forward. Everyone has a way of sitting. */
   private sit(dt: number, o: NonNullable<Motion['seat']>, t: number) {

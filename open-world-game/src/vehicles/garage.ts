@@ -61,6 +61,14 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
       p('den', 'Đen nhám', 'Matte black', 0x26272a, 0x74777b, 160), p('coban', 'Xanh ngọc bạc', 'Mint and silver', 0xa9dccb, 0xa6aaaf, 160),
     ],
   },
+  sirius: {
+    ...listed('sirius'), kind: 'bike', power: 9, seats: 2,
+    drive: { kind: 'bike', wheelbase: 1.235, top: 26, reverse: 1.6, accel: 2.7, brake: 6.8, grip: 8, steerMax: 0.68, body: [[-0.63, 0.28], [0, 0.32], [0.62, 0.28]], mass: 98 },
+    paints: [
+      p('xam', 'Xám đen RC', 'RC grey and black', 0xb4b4b8, 0xc40d14, 150), p('xanh', 'Xanh xám', 'Blue and navy', 0x1c2c9e, 0x17181a, 130), p('den', 'Đen nhám', 'Matte black', 0x202124, 0x17181a, 160),
+      p('do', 'Đỏ đen', 'Red and black', 0xc0131a, 0x17181a, 120), p('trang', 'Trắng xanh đen', 'White, blue and black', 0xeff0f1, 0x17181a, 120),
+    ],
+  },
   vario160: {
     ...listed('vario160'), kind: 'bike', power: 15, seats: 2,
     drive: { kind: 'bike', wheelbase: 1.278, top: 30, reverse: 1.6, accel: 3.6, brake: 7.5, grip: 8.5, steerMax: 0.62, body: [[-0.66, 0.3], [0, 0.35], [0.62, 0.3]], mass: 117 },

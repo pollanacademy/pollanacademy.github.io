@@ -55,7 +55,7 @@ export class Sun {
   indoors(room: { x: number; z: number; half: number } | null) {
     const half = room?.half ?? (this.cascades ? 15 : 26), c = this.near.shadow.camera, s = this.near.shadow; this.room = room; this.farAt.x = 1e9; this.farAge = 9;
     c.left = c.bottom = -half; c.right = c.top = half; c.updateProjectionMatrix();
-    s.normalBias = room ? 0.008 : this.cascades ? 0.018 : 0.05; s.bias = room ? -0.0003 : this.cascades ? -0.0004 : -0.001; s.radius = room ? 1.6 : !this.cascades ? 1.3 : this.size >= 4096 ? 3 : 1.8;
+    s.normalBias = room ? 0.015 : this.cascades ? 0.018 : 0.05; s.bias = room ? -0.00004 : this.cascades ? -0.0004 : -0.001; s.radius = room ? 1.6 : !this.cascades ? 1.3 : this.size >= 4096 ? 3 : 1.8;
   }
 
   /** Centre a light's box on a point, snapped to whole shadow texels so edges never crawl. */

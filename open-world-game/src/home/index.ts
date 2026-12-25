@@ -82,9 +82,9 @@ export class Homes {
   private shine() {
     const { ctx, env } = this.host, { scene, renderer, camera } = ctx, r = this.room!, o = roomAt(r.home), body: THREE.Object3D[] = [];
     for (const c of scene.children) { if (c === r.group || c === camera || (c as THREE.Light).isLight || !c.visible) continue; if (c.name === 'environment') { for (const e of c.children) if (e.visible && e.name !== 'sky' && !(e as THREE.Light).isLight) { e.visible = false; this.hidden.push(e); } } else if (c === this.host.body()) body.push(c); else if (!(c as THREE.DirectionalLight).target && c.children.length + Number((c as THREE.Mesh).isMesh) > 0) { c.visible = false; this.hidden.push(c); } }
-    env.indoors?.({ x: o.x, z: o.z - r.home.d / 2, half: Math.hypot(r.home.w, r.home.d) / 2 + 0.7, exposure: 1.5 });
-    if (!r.env) { for (const b of body) b.visible = false; scene.environment = this.open!.env; scene.environmentIntensity = 1.5; camera.position.set(o.x, 1.5, o.z - r.home.d / 2); env.render(0); const g = new THREE.PMREMGenerator(renderer); r.env = g.fromScene(scene, 0.03, 0.05, 60, { position: new THREE.Vector3(o.x, 1.5, o.z - r.home.d * 0.5) }); g.dispose(); for (const b of body) b.visible = true; }
-    scene.environment = r.env.texture; scene.environmentIntensity = 1;
+    env.indoors?.({ x: o.x, z: o.z - r.home.d / 2, half: Math.hypot(r.home.w, r.home.d) / 2 + 0.7, exposure: 1.55 });
+    if (!r.env) { for (const b of body) b.visible = false; scene.environment = this.open!.env; scene.environmentIntensity = 1.8; camera.position.set(o.x, 1.5, o.z - r.home.d / 2); env.render(0); const g = new THREE.PMREMGenerator(renderer); r.env = g.fromScene(scene, 0.03, 0.05, 60, { position: new THREE.Vector3(o.x, 1.5, o.z - r.home.d * 0.5) }); g.dispose(); for (const b of body) b.visible = true; }
+    scene.environment = r.env.texture; scene.environmentIntensity = 1.45;
   }
   private solidify(c: Collider[]) { const l = this.host.col.loose; for (const s of this.solid) { const i = l.indexOf(s); if (i >= 0) l.splice(i, 1); } this.solid = c; l.push(...c); }
   /** Make the room match what is placed in it. */

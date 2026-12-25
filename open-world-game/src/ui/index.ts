@@ -1,3 +1,4 @@
+import type { Paid } from '../core/fares.ts';
 import type { Emote } from '../people/types.ts';
 import { FISH, STARS, type Catch } from '../core/jobs.ts';
 import { BUILDINGS } from '../core/town.ts';
@@ -406,8 +407,8 @@ export class Ui implements UiModule {
     const v = this.api.town(), { el, t, lang } = this;
     if (this.changed('todo', !!v)) el.todo.hidden = !v;
     if (!v) return;
-    if (this.changed('todoH', v.carry?.to ?? -1)) { el.todoHead.textContent = v.carry ? t.deliverTo(this.house(v.carry.to)) : t.todo; replay(el.todo, 'swap'); }
-    const sub = v.carry ? t.payTip(num(lang, v.carry.pay), num(lang, v.carry.tip)) : '';
+    if (this.changed('todoH', v.fare ? 1000 + v.fare.to : v.carry?.to ?? -1)) { el.todoHead.textContent = v.fare ? t.taxi.to(this.house(v.fare.to)) : v.carry ? t.deliverTo(this.house(v.carry.to)) : t.todo; replay(el.todo, 'swap'); }
+    const w = v.fare ?? v.carry, sub = w ? t.payTip(num(lang, w.pay), num(lang, w.tip)) : '';
     if (this.changed('todoS', sub)) { el.todoSub.textContent = sub; el.todoSub.hidden = !sub; }
     el.todoRows.forEach((r, i) => {
       const w = v.rows[i], id = w?.id ?? '', near = !!w && (w.id !== 'stars' || w.dist < 25);
@@ -541,6 +542,10 @@ export class Ui implements UiModule {
   /** Town news replaces older town news at once: nobody wants a queue of fish. */
   private news(b: Banner): void { this.banners.length = 0; this.bannerLeft = 0; this.say(b); }
   delivered(to: number, pay: number, tip: number): void { this.gain(pay); this.news({ kind: 'catch', title: this.t.delivered(this.house(to)), sub: tip ? this.t.deliveredTip : this.t.deliveredSub, coins: pay }); }
+  taxi(e: 'calls' | 'lost' | (Paid & { by: number })): void {
+    const x = this.t.taxi; if (typeof e === 'string') return this.news({ kind: 'info', title: x[e], sub: x[e === 'calls' ? 'callsSub' : 'lostSub'] }); this.gain(e.pay);
+    this.news({ kind: 'catch', title: x.off(this.house(e.by)), sub: `${'★'.repeat(e.stars)}${'☆'.repeat(5 - e.stars)}  ${e.up ? x.up(e.level) : x.level(e.level)}`, coins: e.pay });
+  }
   caught(c: Catch): void {
     const { t, lang } = this, seen = Object.keys(this.api.state.town.fish).length; this.gain(c.pay);
     this.news({ kind: 'catch', title: c.id === 'sandal' ? t.fish.sandal : t.caught(t.fish[c.id], num(lang, c.kg)), sub: c.id === 'sandal' ? t.junk : c.first ? t.newFish(seen, FISH.length) : t.again, coins: c.pay });

@@ -28,6 +28,7 @@ function cabin(k: Kit) {
 /** The V8 under its glass: two red intake covers, black ducts to the sides, a silver filler cap in the middle. */
 function engine(k: Kit) {
   const low = k.detail < .6; BLACK(k, .95).box(1.16, .02, 1.36, 0, .60, 1.12, { b: 0 });
+  BLACK(k, .9); for (const m of [-1, 1]) k.sheet(3, 1, (u, v) => { const z = lerp(.34, .80, u); return [m * .555, lerp(.62, lerp(1.075, .94, u), v), z]; }, { two: true });
   for (const m of [-1, 1]) {
     on(k, Z.plain, 0xc01218, .32).sheet(low ? 4 : 10, low ? 4 : 10, (u, v) => { const z = lerp(.66, 1.10, v), w = lerp(.105, .085, v), a = u * 2 - 1; return [m * (.135 + v * .015) + a * w, lerp(.925, .845, v) - .05 * Math.abs(a) ** 7 - .008 * a * a, z]; }, { two: true }); k.box(.17, .09, .42, m * .143, .835, .88, { b: .015, r: [.18, 0, 0] });
     if (!low) { STEEL(k, .3, 0xc6c9cd); for (let i = 0; i < 3; i++) k.beam([m * (.105 + i * .022), .930, .74], [m * (.112 + i * .022), .872, 1.02], .006, .008, { b: 0 }); }
@@ -48,14 +49,14 @@ export function ferrari(detail: number): Built {
   BLACK(k, .85); s.put(k, 'gap', { to: sink(.007) }).wall(k, 'door', inn(.09), { bevel: 0 }); if (!low) s.wall(k, 'gap', sink(.007), { bevel: .0015 });
   BLACK(k, .6); s.put(k, 'cowl', { to: sink(.018) }).wall(k, 'cowl', sink(.018), { bevel }); GLOSS(k); s.put(k, ['dlo', 'frit', 'lid']); BLACK(k, .5); s.put(k, 'sill');
   // --- nose: two deep mesh mouths, between them two painted struts round a dark middle, short plate, splitter
-  BLACK(k, .7); s.wall(k, 'mouth', back(.10), { bevel }).put(k, 'mid', { to: back(.075) }).wall(k, 'mid', back(.075), { bevel }); MESH(k); s.put(k, 'mouth', { to: back(.09) });
-  BLACK(k, .4); if (!low) for (const m of [-1, 1]) k.beam([m * .24, .318, -2.33], [m * .74, .330, -2.13], .012, .018, { b: .003 });
-  on(k, Z.plain, 0xf1f0ea, .45).box(.285, .142, .008, 0, .322, -2.418, { b: .002, r: [.10, 0, 0] }); BLACK(k, .5).box(.297, .154, .05, 0, .322, -2.392, { b: .003, r: [.10, 0, 0] });
+  BLACK(k, .7); s.wall(k, 'mouth', back(.11), { bevel }).put(k, 'mid', { to: back(.085) }); MESH(k); s.put(k, ['mouth', 'strut'], { to: back(.10) }); paint(k); s.put(k, 'strut').wall(k, 'strut', back(.10), { bevel: 0, out: true });
+  BLACK(k, .45); if (!low) k.box(.28, .055, .05, 0, .385, -2.345, { b: .012, r: [-.35, 0, 0] });
+  on(k, Z.plain, 0xf1f0ea, .45).box(.285, .142, .008, 0, .318, -2.418, { b: .002, r: [.10, 0, 0] }); BLACK(k, .5).box(.297, .154, .05, 0, .318, -2.392, { b: .003, r: [.10, 0, 0] });
   { const P = [[0, -2.428], [.2, -2.420], [.38, -2.380], [.53, -2.335], [.66, -2.290], [.745, -2.235], [.83, -2.10], [.90, -1.92], [.935, -1.72]], n = low ? 14 : 28; for (const m of [-1, 1]) { const at = (u: number) => along(P, u * 7.999), f = { flip: m < 0 }; BLACK(k, .5).sheet(n, 1, (u, v) => { const [x, z] = at(u); return [m * x, lerp(.192, .178, v), z + (1 - v) * .06]; }, f).sheet(n, 1, (u, v) => { const [x, z] = at(u); return [m * x, .178 - v * .014, z]; }, f).sheet(n, 1, (u, v) => { const [x, z] = at(u); return [m * x * (1 - v * .3), .163, lerp(z, -1.7, v)]; }, f); } }
-  // --- lamps: a tall dark tray, one round lens low down, a row of bright points up the inner edge, clear cover on top
-  BLACK(k, .3); s.put(k, ['lamp', 'drl', 'blink'], { to: into(.045) }).wall(k, 'lamp', into(.045), { bevel }); on(k, Z.turn, 0x5a3410, .3); s.put(k, 'blink', { to: into(.036) }); STEEL(k, .3, 0x53575d); s.put(k, 'drl', { to: into(.022) });
-  { const L: P2[] = [[.806, .772], [.760, .742], [.678, .672], [.606, .604]], kd = k.detail; k.detail = 1; for (let i = 0, n = low ? 7 : 13; i < n; i++) { const [x, y] = along(L, (i + .5) / n * 2.999), q = s.find('front', x, y, ['drl', 'lamp'], [-2.6, -1.4]); if (!q) continue; const c = into(.020)(q.p); on(k, Z.head, 0xf4f7ff, .2); for (const m of [-1, 1]) k.box(.011, .011, .010, m * c[0], c[1], c[2], { b: 0 }); }
-    for (const [x, y, r] of [[.668, .606, .031], [.735, .652, .021]] as const) { const q = s.find('front', x, y, ['lamp', 'drl', 'blink'], [-2.6, -1.4]); if (!q) continue; const c = into(.034)(q.p); for (const m of [-1, 1]) { k.push(m * c[0], c[1], c[2], m * -.12, -Math.PI / 2 + .25); STEEL(k, .14, 0xa9aeb4).lathe([[r * 1.12, -.02], [r * 1.14, .010], [r, .014], [r * .92, .004]], low ? 12 : 28); on(k, Z.head, 0xe6edf5, .08).lathe([[r * .92, .004], [r * .6, .012], [r * .3, .016], [.0005, .017]], low ? 10 : 22); k.pop(); } } k.detail = kd; }
+  // --- lamps: a tall dark tray, one round lens low down, one light strip up the inner edge, clear cover on top
+  BLACK(k, .3); s.put(k, ['lamp', 'drl', 'blink'], { to: into(.045) }).wall(k, 'lamp', into(.045), { bevel }); on(k, Z.turn, 0x5a3410, .3); s.put(k, 'blink', { to: into(.036) }); on(k, Z.head, 0xf4f7ff, .2); s.put(k, 'drl', { to: into(.012) }); BLACK(k, .3); if (!low) s.wall(k, 'drl', into(.045), { bevel: 0, out: true });
+  { const kd = k.detail; k.detail = 1;
+    for (const [x, y, r] of [[.690, .600, .030], [.752, .662, .020]] as const) { const q = s.find('front', x, y, ['lamp', 'drl', 'blink'], [-2.6, -1.4]); if (!q) continue; const c = into(.034)(q.p); for (const m of [-1, 1]) { k.push(m * c[0], c[1], c[2], m * -.12, -Math.PI / 2 + .25); STEEL(k, .14, 0xa9aeb4).lathe([[r * 1.12, -.02], [r * 1.14, .010], [r, .014], [r * .92, .004]], low ? 12 : 28); on(k, Z.head, 0xe6edf5, .08).lathe([[r * .92, .004], [r * .6, .012], [r * .3, .016], [.0005, .017]], low ? 10 : 22); k.pop(); } } k.detail = kd; }
   // --- tail: a dark duct beside each round lamp, slot under the lip, plate, black diffuser with a pipe each side
   BLACK(k, .6); s.put(k, 'house', { to: back(-.07) }).wall(k, 'house', back(-.07), { bevel }).put(k, 'slot', { to: back(-.05) }).wall(k, 'slot', back(-.05), { bevel }); paint(k); s.put(k, 'well', { to: back(-.012) }).wall(k, 'well', back(-.012), { bevel }); on(k, Z.tail, 0xa01410, .25); s.put(k, 'reflector', { to: back(.001) });
   BLACK(k, .8); s.put(k, 'taillamp', { to: back(-.075) }).wall(k, 'taillamp', back(-.075), { bevel });
@@ -68,7 +69,7 @@ export function ferrari(detail: number): Built {
   on(k, Z.plain, 0xf1f0ea, .45).box(.47, .110, .008, 0, .562, 2.128, { b: .002, r: [-.08, 0, 0] }); BLACK(k, .5).box(.49, .124, .03, 0, .562, 2.112, { b: .003, r: [-.08, 0, 0] });
   // --- behind the doors: the intake with its flap; the third brake light at the foot of the glass
   BLACK(k, .85); s.put(k, 'scoop', { to: duct(.13) }).wall(k, 'scoop', duct(.13), { bevel: low ? 0 : .004 }); paint(k);
-  { const E: P2[] = [[.560, .760], [.66, .782], [.76, .806], [.875, .832]], at = E.map(([z, y]) => s!.find('side', z, y, ['scoop', 'side', 'band'], [.3, 1.1])?.p ?? [.9, y, z] as V3), n = low ? 3 : 9; for (const m of [-1, 1]) k.sheet(2, n, (u, v) => { const [x, y, z] = along(at, v * 2.999); return [m * (x - .004 - u * .085), y - u * .006, z + u * .03]; }, { two: true, thick: .014 }); }
+  { const E: P2[] = [[.476, .752], [.62, .772], [.77, .806], [.905, .845]], at = E.map(([z, y]) => s!.find('side', z, y, ['scoop', 'side', 'band'], [.3, 1.1])?.p ?? [.9, y, z] as V3), n = low ? 3 : 9; for (const m of [-1, 1]) k.sheet(low ? 4 : 10, n, (u, v) => { const [x, y, z] = along(at, v * 2.999), a = u * Math.PI * 2, c = Math.cos(a), t = Math.sin(a), sq = (w: number) => Math.sign(w) * Math.abs(w) ** .5; return [m * (x - .042 + sq(c) * .048), y + sq(t) * .010, z + .012 - sq(c) * .012]; }, { flip: m < 0 }); }
   on(k, Z.tail, 0xff2a1c, .3).box(.24, .008, .010, 0, (s.find('top', 1.742, 0, ['lid', 'top'])?.p[1] ?? .9) + .003, 1.742, { b: 0 });
   engine(k);
   BLACK(k, .5).tube([[-.05, .858, -1.40], [.28, .864, -1.35], [.58, .872, -1.19]], .006, 5).tube([[-.62, .872, -1.17], [-.34, .866, -1.32], [-.03, .862, -1.385]], .006, 5);
@@ -80,18 +81,18 @@ export function ferrari(detail: number): Built {
   const doors = ([1, -1] as const).map(sign => {
     const d = K(), g = K(), at: V3 = [sign * .91, .5, -.86], side = sign > 0 ? 'r' as const : 'l' as const; for (const q of [d, g]) q.push(-at[0], -at[1], -at[2]); d.aoFn = (_x, y) => ao(0, y + at[1]);
     paint(d); s.put(d, 'door', { side }); GLOSS(d); s.put(d, 'seal', { side }); BLACK(d, .85); s.put(d, 'handle', { side, to: sink(.006) }); on(g, Z.plain); s.put(g, 'doorglass', { side });
-    on(d, Z.plain, 0x17181a, .85); if (low) d.sheet(7, 5, (u, v) => { const z = lerp(-.84, .34, u), y = lerp(.27, .78, v), q = s.find('side', z, y, ['door', 'side', 'gap', 'band']); return [sign * ((q?.p[0] ?? .88) - .05), y, z]; }, { two: true }); else { s.put(d, 'door', { side, flip: true, to: inn(.05) }); s.wall(d, 'door', inn(.05), { side, bevel: 0, out: true }); }
+    on(d, Z.plain, 0x17181a, .85); if (low) d.sheet(7, 5, (u, v) => { const z = lerp(-.84, .34, u), y = lerp(.27, .78, v), q = s.find('side', z, y, ['door', 'side', 'gap', 'band']); return [sign * Math.min(.765, (q?.p[0] ?? .88) - .05), y, z]; }, { two: true }); else { s.put(d, 'door', { side, flip: true, to: inn(.05) }); s.wall(d, 'door', inn(.05), { side, bevel: 0, out: true }); }
     on(d, Z.accent, 0xffffff, .5).tube([[sign * .795, .62, -.55], [sign * .77, .585, -.42], [sign * .77, .58, -.14], [sign * .795, .62, 0]], .013, 7);
     paint(d); d.sheet(8, 4, (u, v) => { const a = u * Math.PI * 2, x = lerp(.845, .965, v); return [sign * x, lerp(.765, .800, v ** .8) + Math.sin(a) * .011, lerp(-.655, -.660, v) + Math.cos(a) * lerp(.055, .034, v)]; }, { flip: sign > 0 }); mirror(d, sign, [0, .012, .005], 1.45);
     for (const q of [d, g]) q.pop(); return { kit: d, glass: g, at, sign };
   });
-  const st = K(); steering(st, .8, .178); const w = [K(), K()]; wheel(w[0], { r: FR, w: .245, rim: .264, spokes: 5, kind: 'star' }); wheel(w[1], { r: RR, w: .305, rim: .268, spokes: 5, kind: 'star' });
+  const st = K(); steering(st, .8, .178); const w = [K(), K()]; wheel(w[0], { r: FR, w: .245, rim: .272, spokes: 5, kind: 'star' }); wheel(w[1], { r: RR, w: .305, rim: .278, spokes: 5, kind: 'star' });
   // --- horse on the nose and the tail, shields on the wings, the name on the glass
   const B = K(), { lay, quads, face, flat } = stickers(B, s), skin = ['top', 'nose', 'band', 'side', 'tail', 'gap'];
   { const n: P2 = [4, 5]; quads(lay(CELLS.horse, n, (u, v) => { const x = (.5 - u) * .046, q = s.find('top', lerp(-2.352, -2.412, v), Math.abs(x), skin, [-2.5, -2.2]); return q && [x, q.p[1] + q.n[1] * .0015, q.p[2] + q.n[2] * .0015]; }), n); }
   face(CELLS.horse, .082, .742, .842, [1.8, 3], 1, ['tail', 'gap', 'slot'], .003);
   for (const m of [1, -1]) { const n: P2 = [4, 5]; quads(lay(CELLS.shield, n, (u, v) => { const z = -1.005 - (u - .5) * .070 * m, q = s.find('side', z, lerp(.768, .677, v), ['side', 'gap']); return q && [(q.p[0] + .0025) * m, q.p[1], q.p[2]]; }), n); }
   { const n: P2 = [8, 2]; quads(lay(CELLS.name, n, (u, v) => { const x = (u - .5) * .30, q = s.find('top', lerp(1.585, 1.665, v), Math.abs(x), ['lid', 'rear'], [1, 2]); return q && [x, q.p[1] + .002, q.p[2]]; }), n); }
-  flat(CELLS.plate, 2.1335, .562, 1, .465, .106, 0, .08); flat(CELLS.square, -2.4235, .322, -1, .281, .138, 0, -.10); flat(CELLS.screen, -.6765, .780, 1, .30, .104, -.36, .22);
+  flat(CELLS.plate, 2.1335, .562, 1, .465, .106, 0, .08); flat(CELLS.square, -2.4235, .318, -1, .281, .138, 0, -.10); flat(CELLS.screen, -.6765, .780, 1, .30, .104, -.36, .22);
   return { body, glass, doors, decals: [{ kit: B, draw: ferrariLettering }], steer: { kit: st, at: [-.36, .695, -.46], axis: unit([0, .42, .91]) }, wheel: w };
 }

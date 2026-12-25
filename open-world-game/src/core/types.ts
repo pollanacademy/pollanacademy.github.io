@@ -1,3 +1,4 @@
+import type { Paid } from './fares.ts';
 import type { HomeState } from '../home/home.ts';
 import type { Emote, Look } from '../people/types.ts';
 import type { Slot, WardrobeState } from '../people/wardrobe.ts';
@@ -184,7 +185,9 @@ export interface TownScene {
 export interface TownCard {
   /** Building the parcel is for, with pay and what is left of the tip. */
   carry: { to: number; pay: number; tip: number } | null;
-  rows: { id: 'parcel' | 'door' | 'fish' | 'stars'; dist: number; turn: number }[];
+  /** somebody on the back of the bike: the house they want to go to */
+  fare: { to: number; pay: number; tip: number } | null;
+  rows: { id: 'parcel' | 'door' | 'fish' | 'stars' | 'fare' | 'drop'; dist: number; turn: number }[];
   stars: number; kinds: number;
 }
 export type Prompt =
@@ -260,6 +263,8 @@ export interface UiModule {
   clearedArea(id: AreaId, bonus: number): void;
   bagFull(): void;
   delivered(to: number, pay: number, tip: number): void;
+  /** Motorbike taxi: somebody calls, was brought there, or was left on the way. */
+  taxi(e: 'calls' | 'lost' | (Paid & { by: number })): void;
   caught(c: Catch): void;
   /** The fish got away: too soon, or too late. */
   missed(why: 'soon' | 'late'): void;

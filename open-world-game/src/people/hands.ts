@@ -30,8 +30,8 @@ function handField(k: number): Field {
 export function hands(s: Shape, detail: number): Pack {
   const k = s.build === 'a' ? 1 : 0.88, local = handField(k), v = [0, 0, 0];
   // the arm above the wrist and the hand are one surface
-  const f: Field = (t, q, o) => { const h = local(t, q, o); if (t > 0.05) return h; const p = fromArm(s.sho, UPPER + FORE + t, q, o); return smin(h, s.arm(p[0], p[1], p[2]) + Math.max(0, t - 0.012) * 1.2, 0.012); };
-  const c = tier(detail, 1, 1.35, 1.9), raw = simplify(nets(f, lines(-0.022, 0.198, t => (t > 0.075 ? 0.0024 : 0.0032) * c), lines(-0.056, 0.095, () => 0.0021 * c), lines(-0.055, 0.026, () => 0.0023 * c)), tier(detail, 1350, 400, 90), (t, _q, _o) => t > 0.08 ? 1.5 : 1);
+  const f: Field = (t, q, o) => { const h = local(t, q, o); if (t > 0.05) return h; const p = fromArm(s.sho, UPPER + FORE + t, q, o); const on = ss(-0.038, -0.008, t); return smin(h + 0.005 * (1 - on), s.arm(p[0], p[1], p[2]) + Math.max(0, t - 0.012) * 1.2, 0.0005 + 0.0115 * on); };
+  const c = tier(detail, 1, 1.35, 1.9), raw = simplify(nets(f, lines(-0.040, 0.198, t => (t > 0.075 ? 0.0024 : 0.0032) * c), lines(-0.056, 0.095, () => 0.0021 * c), lines(-0.055, 0.026, () => 0.0023 * c)), tier(detail, 1350, 400, 90), (t, _q, _o) => t > 0.08 ? 1.5 : 1);
   settle(raw, f, 0.0005);
   const g = [0, 0, 0], nor: number[] = [], at = [0, 0], who: [number, number, number][] = [], nail: number[] = [];
   const e = 0.0007;

@@ -13,7 +13,7 @@ export interface Look { wall: number; dado: number; line: number; tile: number; 
 export interface Home {
   id: string; vi: string; en: string; price: number; building: string;
   w: number; d: number; h: number; /** height of the floor above the pavement outside */ floor: number;
-  openings: Opening[]; /** built in, cannot be moved: the sink */ fixed: (Rect & { h: number })[]; look: Look;
+  openings: Opening[]; /** built in, cannot be moved: the sink */ fixed: (Rect & { h: number; /** free stretch of the top, along it, 0 in the middle */ top?: [number, number] })[]; look: Look;
 }
 /** The four walls as a place to stand things against: where the middle is, and which way something on it faces. */
 export const WALLS = (h: { w: number; d: number }): Record<Wall, { x: number; z: number; yaw: number; len: number }> => ({
@@ -33,8 +33,8 @@ export const HOMES: readonly Home[] = [
       { wall: 's', a: 1.32, y: 0.5, w: 1.2, h: 2.0, kind: 'open' }, { wall: 's', a: -1.32, y: 0.5, w: 1.2, h: 2.0, kind: 'louvre' },
       { wall: 'n', a: 1.75, y: 0, w: 0.95, h: 2.15, kind: 'front' }, { wall: 'e', a: -1.95, y: 0, w: 0.8, h: 2.05, kind: 'inner' }, { wall: 'n', a: -1.95, y: 1.62, w: 1.2, h: 0.6, kind: 'vent' },
     ],
-    fixed: [{ x: -1.95, z: -6.51, w: 1.5, d: 0.58, yaw: Math.PI, h: 0.88 }],
-    look: { wall: 0xfdf6e6, dado: 0x9cc4b6, line: 0x3f7a62, tile: 0x4a8078, border: 0xc98f72, wood: 0x9a6a44, paint: 0x4a7f62 },
+    fixed: [{ x: -1.95, z: -6.51, w: 1.5, d: 0.58, yaw: Math.PI, h: 0.88, top: [0.04, 0.74] }],
+    look: { wall: 0xfdf6e6, dado: 0x9cc4b6, line: 0x3f7a62, tile: 0x4a8078, border: 0xb48f74, wood: 0xb98863, paint: 0x4a7f62 },
   },
 ];
 export const homeOf = (id: string): Home | undefined => HOMES.find(h => h.id === id);
@@ -49,27 +49,29 @@ export function entry(h: Home) { const f = frontOf(h), p = onWall(h, f.wall, f.a
 /** Shelves of the furniture list, in this order. */
 export const KINDS = ['living', 'kitchen', 'decor'] as const;
 export type Kind = (typeof KINDS)[number];
-/** `on`: the floor, flat on it (others may stand on top), or a wall at height `y`. `round`: people walk round it. `legs`: things with `tuck` go some way under it. */
-export interface Piece { id: string; vi: string; en: string; price: number; kind: Kind; w: number; d: number; h: number; on: 'floor' | 'rug' | 'wall'; y?: number; round?: boolean; legs?: boolean; tuck?: boolean }
+/** `on`: the floor, flat on it (others may stand on top), a wall with its middle at height `y`, or the kitchen counter. `round`: people walk round it. `legs`: things with `tuck` go some way under it. */
+export interface Piece { id: string; vi: string; en: string; price: number; kind: Kind; w: number; d: number; h: number; on: 'floor' | 'rug' | 'wall' | 'counter'; y?: number; round?: boolean; legs?: boolean; tuck?: boolean }
 const p = (id: string, vi: string, en: string, kind: Kind, price: number, w: number, d: number, h: number, o: Partial<Piece> = {}): Piece => ({ id, vi, en, kind, price, w, d, h, on: 'floor', ...o });
 export const PIECES: readonly Piece[] = [
-  p('bed', 'Giường gỗ', 'Wooden bed', 'living', 1800, 1.66, 2.08, 1.02),
+  p('bed', 'Giường trải chiếu', 'Bed with a sedge mat', 'living', 1800, 1.66, 2.08, 1.02),
   p('nightstand', 'Tủ đầu giường', 'Bedside table', 'living', 290, 0.46, 0.4, 0.54),
   p('wardrobe', 'Tủ quần áo', 'Wardrobe', 'living', 1500, 1.24, 0.58, 2.02),
-  p('sofa', 'Ghế sofa', 'Sofa', 'living', 2200, 1.86, 0.86, 0.82),
-  p('coffee', 'Bàn trà', 'Coffee table', 'living', 380, 0.92, 0.52, 0.4),
+  p('sofa', 'Ghế dài gỗ có nệm', 'Wooden sofa', 'living', 2200, 1.88, 0.9, 0.86),
+  p('coffee', 'Bàn trà', 'Tea table', 'living', 380, 0.92, 0.52, 0.4),
   p('shelf', 'Kệ sách', 'Bookshelf', 'living', 720, 0.92, 0.32, 1.82),
   p('tv', 'Tivi và kệ', 'TV and stand', 'living', 2400, 1.46, 0.42, 1.12),
   p('table', 'Bàn ăn', 'Dining table', 'kitchen', 650, 1.24, 0.76, 0.75, { legs: true }),
   p('chair', 'Ghế gỗ', 'Wooden chair', 'kitchen', 180, 0.44, 0.48, 0.88, { tuck: true }),
   p('stove', 'Bếp gas', 'Gas stove', 'kitchen', 1200, 0.92, 0.58, 0.96),
-  p('fridge', 'Tủ lạnh', 'Fridge', 'kitchen', 2500, 0.62, 0.64, 1.66),
+  p('cooker', 'Nồi cơm điện', 'Rice cooker', 'kitchen', 160, 0.36, 0.34, 0.24, { on: 'counter' }),
+  p('fridge', 'Tủ lạnh', 'Fridge', 'kitchen', 2500, 0.62, 0.66, 1.74),
   p('rug', 'Thảm dệt', 'Woven rug', 'decor', 320, 2.0, 1.4, 0.02, { on: 'rug' }),
   p('lamp', 'Đèn cây', 'Floor lamp', 'decor', 260, 0.42, 0.42, 1.56, { round: true }),
   p('fan', 'Quạt đứng', 'Standing fan', 'decor', 340, 0.46, 0.46, 1.22, { round: true }),
-  p('monstera', 'Trầu bà lá xẻ', 'Monstera', 'decor', 240, 0.56, 0.56, 1.05, { round: true }),
+  p('monstera', 'Trầu bà lá xẻ', 'Monstera', 'decor', 240, 0.68, 0.68, 0.95, { round: true }),
   p('snake', 'Lưỡi hổ', 'Snake plant', 'decor', 120, 0.34, 0.34, 0.86, { round: true }),
   p('poster', 'Tranh giấy hoa sen', 'Lotus print', 'decor', 60, 0.5, 0.045, 0.7, { on: 'wall', y: 1.62 }),
+  p('altar', 'Bàn thờ treo tường', 'Family altar shelf', 'decor', 480, 0.88, 0.4, 0.66, { on: 'wall', y: 1.86 }),
   p('lacquer', 'Tranh sơn mài', 'Lacquer painting', 'decor', 450, 1.2, 0.05, 0.62, { on: 'wall', y: 1.72 }),
 ];
 export const pieceOf = (id: string): Piece | undefined => PIECES.find(q => q.id === id);
@@ -109,8 +111,10 @@ export function clash(a: Rect, b: Rect, slack = 0.012): boolean {
 }
 type Spot = { x: number; z: number; yaw: number };
 const rect = (q: Piece, s: Spot, less = 0): Rect => ({ x: s.x, z: s.z, yaw: s.yaw, w: q.w - less, d: q.d - less });
+/** The height a model is put at: its foot, or the middle of what hangs. */
+export const restAt = (h: Home, q: Piece) => (q.on === 'wall' ? q.y! : q.on === 'counter' ? (h.fixed.find(f => f.top)?.h ?? 0) : 0);
 /** From which height to which: this is what lets a chair stand on a rug and a picture hang over a sofa. */
-const span = (q: Piece): [number, number] => (q.on === 'rug' ? [0, 0.02] : q.on === 'wall' ? [q.y! - q.h / 2, q.y! + q.h / 2] : [0.02, q.h]);
+const span = (q: Piece, h: Home): [number, number] => (q.on === 'counter' ? [restAt(h, q), restAt(h, q) + q.h] : q.on === 'rug' ? [0, 0.02] : q.on === 'wall' ? [q.y! - q.h / 2, q.y! + q.h / 2] : [0.02, q.h]);
 /** Ground in front of a door that has to stay free. */
 export const doorways = (h: Home): Rect[] => h.openings.filter(o => o.kind === 'front' || o.kind === 'inner').map(o => { const far = o.kind === 'front' ? 1.1 : 0.65, q = onWall(h, o.wall, o.a, far / 2); return { x: q.x, z: q.z, yaw: q.yaw, w: o.w + (o.kind === 'front' ? 0.1 : 0), d: far }; });
 /** The grid point nearest to where somebody points, with the edges kept inside the room. Things for the wall slide along the nearest wall and face the room. */
@@ -120,19 +124,20 @@ export function settle(h: Home, id: string, at: Spot): Spot {
     const W = WALLS(h), near = (Object.keys(W) as Wall[]).map(k => { const c = Math.cos(W[k].yaw), s = Math.sin(W[k].yaw), dx = at.x - W[k].x, dz = at.z - W[k].z; return { k, off: -dx * s - dz * c, a: -dx * c + dz * s }; }).sort((a, b) => a.off - b.off)[0];
     const e = W[near.k].len / 2 - q.w / 2, a = Math.min(e, Math.max(-e, snap(near.a, GRID))), r = onWall(h, near.k, a, q.d / 2); return { x: tidy(r.x), z: tidy(r.z), yaw: r.yaw };
   }
+  if (q.on === 'counter') { const f = h.fixed.find(f => f.top); if (!f) return { ...at }; const c = -Math.cos(f.yaw), s = -Math.sin(f.yaw), dx = at.x - f.x, dz = at.z - f.z, a = Math.min(f.top![1] - q.w / 2, Math.max(f.top![0] + q.w / 2, snap(dx * c - dz * s, GRID))); return { x: tidy(f.x + a * c), z: tidy(f.z - a * s), yaw: f.yaw }; }
   const yaw = wrap(snap(at.yaw, TURN)), C = corners(rect(q, { x: 0, z: 0, yaw })), ex = Math.max(...C.map(c => c[0])), ez = Math.max(...C.map(c => c[1])), keep = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)));
   return { x: tidy(keep(snap(at.x, GRID), ex - h.w / 2, h.w / 2 - ex)), z: tidy(keep(snap(at.z, GRID), ez - h.d, -ez)), yaw };
 }
 /** May this piece stand there? `but` is the one being moved. */
 export function fits(s: HomeState, h: Home, id: string, at: Spot, but?: Placed): Fit {
-  const q = pieceOf(id); if (!q) return 'out'; const me = rect(q, at), [lo, hi] = span(q), e = 0.02;
+  const q = pieceOf(id); if (!q) return 'out'; const me = rect(q, at), [lo, hi] = span(q, h), e = 0.02;
   if (corners(me).some(([x, z]) => Math.abs(x) > h.w / 2 + e || z > e || z < -h.d - e)) return 'out';
   if (q.on === 'wall') {
     for (const o of h.openings) { const c = onWall(h, o.wall, o.a, 0.02); if (o.y - 0.06 < hi && o.y + o.h + (o.kind === 'open' || o.kind === 'louvre' ? 0.36 : 0.12) > lo && clash(me, { x: c.x, z: c.z, yaw: c.yaw, w: o.w + 0.24, d: 0.05 }, 0)) return 'taken'; }
-  } else if (q.on === 'floor' && doorways(h).some(r => clash(me, r))) return 'door';
-  for (const f of h.fixed) if (lo < f.h && hi > 0.02 && clash(me, f)) return 'taken';
+  } else if (q.on === 'counter') { if (!h.fixed.some(f => f.top)) return 'out'; } else if (q.on === 'floor' && doorways(h).some(r => clash(me, r))) return 'door';
+  if (q.on !== 'counter') for (const f of h.fixed) if (lo < f.h && hi > 0.02 && clash(me, f)) return 'taken';
   for (const t of furnishing(s, h.id)) {
-    const r = t === but ? undefined : pieceOf(t.id); if (!r) continue; const [a, b] = span(r); if (lo >= b || hi <= a) continue;
+    const r = t === but ? undefined : pieceOf(t.id); if (!r) continue; const [a, b] = span(r, h); if (lo >= b || hi <= a) continue;
     const under = (q.tuck && r.legs) || (r.tuck && q.legs) ? 0.5 : 0;
     if (clash(rect(q, at, q.legs ? under : 0), rect(r, t, r.legs ? under : 0))) return 'taken';
   }

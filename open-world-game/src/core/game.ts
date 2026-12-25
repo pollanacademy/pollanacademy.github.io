@@ -6,6 +6,7 @@ import * as eco from './economy.ts';
 import { floorAt, heightAt } from './ground.ts';
 import { POST, SHOWROOM, TRAVEL, allowedSpot, deckAt, placeAt, type TravelId } from './town.ts';
 import { AREAS, AREA_BY_ID, STATIONS, YARD, areaAt, inRect, pathDist, type AreaId } from './layout.ts';
+import { Fares, STOPS } from './fares.ts';
 import { FISH_SPOT, Jobs, STARS, STARS_BONUS, STAR_PAY, door } from './jobs.ts';
 import { Player } from './player.ts';
 import { View } from './view.ts';
@@ -16,6 +17,8 @@ import type { VehicleId } from '../vehicles/types.ts';
 import type { Emote, Look, Motion } from '../people/types.ts';
 import { QUALITY, guessQuality } from './quality.ts';
 import { Bench } from './bench.ts';
+import { Passenger, type Under } from '../life/passenger.ts';
+import { BUILD } from '../vehicles/catalog.ts';
 import { BENCH } from '../people/human.ts';
 import { body as setBody, buy as buyItem, wear as wearItem, type Slot } from '../people/wardrobe.ts';
 import type { AudioModule, Ctx, EnvironmentModule, FxModule, DriveHud, GameApi, GameModule, GameState, InputModule, LoadStep, Prompt, Quality, QualityId, TrafficSound, TownCard, TownScene, Settings, ToolState, ToolsModule, UiModule, VehicleShow, WorldModule } from './types.ts';
@@ -39,6 +42,8 @@ export interface Parts {
   life?: (ctx: Ctx, col: Collision) => Townsfolk;
 }
 const NOBODY: TrafficSound[] = [];
+/** Pedals while somebody climbs on or off behind. */
+const HELD = { gas: 0, steer: 0, hand: true };
 const SEATED: NonNullable<Motion['seat']> = { kind: 'bench', seat: BENCH, t: 0, steer: 0, axisAt: [0, 0, 0], axis: [0, 1, 0], speed: 0 };
 /** What the game needs of src/life. `on` is the vehicle under the player, from getting on until they are off again. */
 export interface Townsfolk { /** somebody sits there or is on the way */ seatTaken?(p: { x: number; z: number }): boolean; /** the player makes a gesture */ greet?(emote: Emote): void; /** soft shadow under the player's feet, 0 to 1 */ ground?(x: number, y: number, z: number, strength: number, yaw?: number, speed?: number): void; readonly solids: Collider[]; /** Vehicles out on the road. */ readonly traffic: readonly { i: number; id: VehicleId; x: number; z: number; v: number; braking: boolean }[]; onHorn: (x: number, z: number) => void; init(progress?: (p: number) => void): Promise<void>; update(dt: number, player: { x: number; z: number; y: number; vx: number; vz: number }, on?: { x: number; z: number; yaw: number; v: number; r: number } | null, seat?: { x: number; z: number } | null): void; setQuality(q: Quality): void }
@@ -73,7 +78,7 @@ export class Game implements GameApi {
   hasSave = false;
   isTouch = matchMedia('(pointer: coarse)').matches;
   player!: Player;
-  jobs!: Jobs;
+  jobs!: Jobs; fares!: Fares;
   ride!: Ride;
   private view!: View;
   private motion: Motion = { speed: 0, side: 0, air: null, seat: null, helmet: false, hold: null };
@@ -115,7 +120,7 @@ export class Game implements GameApi {
   async start(parts: Parts, ui: UiModule, extra: Collider[]) {
     this.parts = parts; this.ui = ui;
     this.col = new Collision(extra);
-    this.player = new Player(this.col); this.jobs = new Jobs(this.state.town);
+    this.player = new Player(this.col); this.jobs = new Jobs(this.state.town); this.fares = new Fares(this.state.town);
     this.view = new View(this.col); this.ride = new Ride(this.ctx, this.col);
     this.ride.onEvent = e => {
       const a = parts.audio, car = this.ride.drive?.spec.kind === 'car';
@@ -142,7 +147,7 @@ export class Game implements GameApi {
     await this.ride.init([...new Set<VehicleId>(['vario160', 'huracan', ...(this.state.garage.out ? [this.state.garage.out.id] : [])])]); this.ride.show(SHOWROOM.display, ['vario160', 'huracan']);
     this.embody();
     this.home = parts.home?.({ ctx: this.ctx, col: this.col, player: this.player, env: parts.env, body: () => this.body?.root ?? null, state: () => this.state, play: s => parts.audio.play(s), short: () => ui.denied('money'), save: () => this.save(), cut: () => { this.view.cut(); this.view.ceil = this.home?.inside ? this.home.inside.h - 0.32 : Infinity; } });
-    if (parts.life) { this.life = parts.life(this.ctx, this.col); this.life.onHorn = (x, z) => { const c = this.ctx.camera.position, m = this.life!.traffic.find(t => t.x === x && t.z === z); parts.audio.honk(m?.id ?? 'vario160', ...this.toView(x - c.x, z - c.z)); }; await this.life.init(p => ui.setLoading(done + (1 - done) * 0.97 * p, 'light')); this.col.loose.push(...this.life.solids); }
+    if (parts.life) { this.life = parts.life(this.ctx, this.col); this.passenger = new Passenger(this.ctx); this.life.onHorn = (x, z) => { const c = this.ctx.camera.position, m = this.life!.traffic.find(t => t.x === x && t.z === z); parts.audio.honk(m?.id ?? 'vario160', ...this.toView(x - c.x, z - c.z)); }; await this.life.init(p => ui.setLoading(done + (1 - done) * 0.97 * p, 'light')); this.col.loose.push(...this.life.solids); }
     this.restore();
     if (GARDEN) parts.tools.setTool(this.state.tool, STATS.width[this.state.levels.width], true);
     parts.audio.setTool(this.state.tool);
@@ -240,6 +245,7 @@ export class Game implements GameApi {
   setBody(build: Look['build'], skin: number): boolean { return setBody(this.state.wardrobe, build, skin) === 'ok'; }
   emote(id: Emote) { if (this.ui.screen !== 'play' || this.ride.busy || this.jobs.phase !== 'off' || this.jobs.carry || this.player.air !== null) return; this.motion.emote = id; this.life?.greet?.(id); }
   /** The side on which there is most room for somebody looking at the player: where the camera is, or else the next free one. */
+  private under(): Under | null { const r = this.ride, d = r.drive; return r.busy && d && r.model && d.spec.kind === 'bike' ? { tilt: r.model.tilt, build: BUILD[r.id!]!, x: d.x, z: d.z, yaw: d.yaw, v: d.v } : null; }
   private openSide(): number {
     const p = this.player, room = (a: number) => { let d = 0.4; while (d < 3.4 && !this.col.blocks(p.pos.x + Math.sin(a) * d, p.pos.z + Math.cos(a) * d, 0.25)) d += 0.2; return d; };
     let best = p.yaw, most = 0; for (let i = 0; i < 16; i++) { const a = p.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8, d = room(a); if (d > most + 0.3) { most = d; best = a; } } return best;
@@ -270,12 +276,13 @@ export class Game implements GameApi {
     this.parts.input.setAutoCut(s.autoCut);
     this.resize();
   }
-  private home?: Homes; private life?: Townsfolk; private heard: TrafficSound[] = []; private pool: TrafficSound[] = [];
+  passenger?: Passenger; private home?: Homes; private life?: Townsfolk; private heard: TrafficSound[] = []; private pool: TrafficSound[] = [];
   /** A place relative to the camera: metres to its right and ahead of it. */
   private toView(x: number, z: number): [number, number] { const e = this.ctx.camera.matrixWorld.elements, l = Math.hypot(e[0], e[2]) || 1, rx = e[0] / l, rz = e[2] / l; return [x * rx + z * rz, x * rz - z * rx]; } private lastAt = { x: 0, z: 0 };
   /** People and traffic see where the player is, how fast they come, and what they drive. */
   private folk(dt: number) {
     if (!this.life) return; if (dt <= 0) { this.parts.audio.traffic(NOBODY); return; } const p = this.player.pos, l = this.lastAt, d = this.ride.busy ? this.ride.drive : null, x = d?.x ?? p.x, z = d?.z ?? p.z, far = Math.hypot(x - l.x, z - l.z) > 3, vx = far ? 0 : (x - l.x) / dt, vz = far ? 0 : (z - l.z) / dt; l.x = x; l.z = z;
+    this.passenger?.update(dt, this.fares, this.under());
     this.life.update(dt, { x, z, y: p.y, vx, vz }, d && { x: d.x, z: d.z, yaw: d.yaw, v: d.v, r: d.spec.kind === 'car' ? 1 : 0.4 }, this.bench.at);
     const c = this.ctx.camera.position, near = this.heard, list = this.life.traffic; near.length = 0; let n = 0;
     for (const m of list) { const dx = m.x - c.x, dz = m.z - c.z, d2 = dx * dx + dz * dz; if (d2 > 3600) continue; const e = (this.pool[n] ??= { id: m.id, key: 0, dx: 0, dz: 0, v: 0, load: 0 }); n++; const [a, b] = this.toView(dx, dz); e.id = m.id; e.key = m.i; e.dx = a; e.dz = b; e.v = Math.abs(m.v); e.load = m.braking ? 0 : Math.min(1, 0.25 + Math.abs(m.v) / 14); near.push(e); }
@@ -315,7 +322,7 @@ export class Game implements GameApi {
   /** No machine in town: past the first bend of the lane it is left behind. */
   private get handsFree() { return !GARDEN || (!!this.player && this.player.pos.z < -15); }
   travel(to: TravelId) {
-    this.bench.at = null; this.motion.emote = null;
+    this.bench.at = null; this.motion.emote = null; this.fares.drop(); this.passenger?.clear();
     if (this.ride.busy) { this.ride.abandon(); this.parts.audio.setVehicle(null); this.parts.input.setDriving(false); }
     this.home?.leave(); const t = TRAVEL[to]; this.view.cut(); this.player.place(t.x, t.z, t.yaw); if (to !== 'garden') this.player.pitch = 0;
     this.bar.on = false; this.save(); this.resume();
@@ -325,15 +332,22 @@ export class Game implements GameApi {
     if (!this.player || !this.handsFree || this.home?.inside) return null;
     const j = this.jobs, { x, z } = this.player.pos, way = (p: { x: number; z: number }) => { const t = this.player.yaw - Math.atan2(x - p.x, z - p.z); return { dist: Math.hypot(p.x - x, p.z - z), turn: Math.atan2(Math.sin(t), Math.cos(t)) }; };
     const left = STARS.filter((_, i) => !j.save.stars.includes(i)).map(s => way({ x: s[0], z: s[1] })).sort((a, b) => a.dist - b.dist)[0];
-    const rows: TownCard['rows'] = j.carry ? [{ id: 'door', ...way(door(j.carry.to)) }] : [{ id: 'parcel', ...way(POST) }, { id: 'fish', ...way(FISH_SPOT) }];
+    const f = this.fares, goal = this.ride.busy ? f.goal : null, taken = goal && (f.phase === 'rides' || f.phase === 'boards');
+    const rows: TownCard['rows'] = goal ? [{ id: f.phase === 'rides' ? 'drop' : 'fare', ...way(goal) }, ...(taken ? [] : [{ id: 'parcel' as const, ...way(POST) }])] : j.carry ? [{ id: 'door', ...way(door(j.carry.to)) }] : [{ id: 'parcel', ...way(POST) }, { id: 'fish', ...way(FISH_SPOT) }];
     rows.push({ id: 'stars', ...(left ?? { dist: 1e9, turn: 0 }) });
-    return { carry: j.carry && { to: j.carry.to, pay: j.carry.pay, tip: j.tipNow }, rows, stars: j.save.stars.length, kinds: Object.keys(j.save.fish).length };
+    return { carry: j.carry && { to: j.carry.to, pay: j.carry.pay, tip: j.tipNow }, fare: taken ? { to: STOPS[f.fare!.to].by, pay: f.fare!.pay, tip: f.tipNow } : null, rows, stars: j.save.stars.length, kinds: Object.keys(j.save.fish).length };
   }
   private scene(): TownScene | null {
     if (!this.started || !this.handsFree || this.home?.inside) return null; const j = this.jobs, p = this.player;
-    return { stars: j.save.stars, pins: j.carry ? [door(j.carry.to), null, null] : [POST, j.phase === 'off' && this.place() !== 'pier' ? FISH_SPOT : null, null], carrying: !!j.carry, rod: !j.carry && this.place() === 'pier' && p.pos.z < -172, fish: this.lastFloat && { phase: j.phase, ...this.lastFloat }, step: p.bob, speed: p.speed, hands: this.body && this.settings.view === 'third' ? { parcel: this.body.parcelAt, rod: this.body.rodAt } : null };
+    return { stars: j.save.stars, pins: this.ride.busy && this.fares.goal ? [this.fares.goal, null, null] : j.carry ? [door(j.carry.to), null, null] : [POST, j.phase === 'off' && this.place() !== 'pier' ? FISH_SPOT : null, null], carrying: !!j.carry, rod: !j.carry && this.place() === 'pier' && p.pos.z < -172, fish: this.lastFloat && { phase: j.phase, ...this.lastFloat }, step: p.bob, speed: p.speed, hands: this.body && this.settings.view === 'third' ? { parcel: this.body.parcelAt, rod: this.body.rodAt } : null };
   }
   private lastFloat: { x: number; z: number } | null = null;
+  /** Somebody on the back of the motorbike. */
+  private taxiStep(dt: number) {
+    const f = this.fares, { ride } = this, d = ride.drive, on = ride.riding && d?.spec.kind === 'bike' && !this.jobs.carry && this.handsFree, e = f.tick(dt, on ? { x: d!.x, z: d!.z, v: d!.v, hit: d!.hit } : null), { audio, fx } = this.parts;
+    if (e === 'calls') { audio.play('open', 0.5); this.ui.taxi('calls'); } else if (e === 'lost') { audio.play('denied'); this.ui.taxi('lost'); }
+    else if (e === 'off') { const p = f.paid!, at = STOPS[p.to]; eco.earn(this.state, p.pay); audio.play('sell', 0.5); fx.burst('upgrade', at.x, floorAt(at.x, at.z) + 1.6, at.z); this.ui.taxi({ ...p, by: at.by }); this.save(); }
+  }
   /** Parcels, fishing and starfish: one tick of life in town. */
   private townStep(dt: number) {
     const j = this.jobs, p = this.player.pos, { audio, fx } = this.parts, e = j.tick(dt, p.x, p.z);
@@ -421,10 +435,11 @@ export class Game implements GameApi {
       const who = { x: player.pos.x, z: player.pos.z, yaw: player.body }; this.bench.update(dt, who); player.pos.x = who.x; player.pos.z = who.z; player.ride(floorAt(who.x, who.z), who.yaw);
     }
     if (aboard) {
-      ride.update(dt, i, player.pos); const d = ride.drive!; player.ride(ride.state === 'walk' || ride.state === 'foot' ? floorAt(player.pos.x, player.pos.z) : d.y, d.yaw);
+      ride.update(dt, this.fares.hold ? HELD : i, player.pos); const d = ride.drive!; player.ride(ride.state === 'walk' || ride.state === 'foot' ? floorAt(player.pos.x, player.pos.z) : d.y, d.yaw);
       if (d.hit > 1.2) parts.audio.play('bump', Math.min(1, d.hit / 12));
       if (ride.riding) { const h = player.pos, town = this.place(); parts.audio.vehicle({ rpm: d.rpm, load: d.load, speed: Math.abs(d.v), slip: d.slip, braking: d.braking, reverse: d.reversing, horn: i.horn, surface: town === 'beach' ? 'sand' : town === 'pier' ? 'wood' : deckAt(h.x, h.z) > heightAt(h.x, h.z) - 0.02 || town !== 'lane' ? 'stone' : 'gravel' }); }
     }
+    this.taxiStep(dt);
     const full = eco.isFull(s), free = this.handsFree;
     tool.running = i.cut && !full && !free; tool.blocked = i.cut && full && !free;
     player.free = free;
