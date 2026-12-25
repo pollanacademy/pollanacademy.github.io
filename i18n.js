@@ -19,6 +19,7 @@ window.POLLAN_EN = {
   "nav.aquarium": "Aquarium",
   "nav.games": "Games",
   "nav.garden": "Word farm",
+  "nav.catco": "Grass Cutter",
   "nav.events": "Events",
   "nav.login": "Log in",
   "nav.account": "My account",
@@ -145,6 +146,8 @@ window.POLLAN_EN = {
   "play.aqua": "Pollan aquarium",
   "play.aquaD": "Your class tank: look after the sea creatures together",
   "play.lansauD": "Seven questions a day (in Vietnamese): the rarer your answer, the higher your score",
+  "play.catco": "Grass Cutter",
+  "play.catcoD": "A relaxing 3D game: mow the grass, sell it and upgrade your mower (no English lessons)",
 
   "admissions.eyebrow": "Admissions",
   "admissions.title": "How to enrol",

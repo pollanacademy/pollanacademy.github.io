@@ -1,0 +1,17 @@
+.tc { position: fixed; inset: 0; z-index: 10; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.tc[hidden] { display: none; }
+.stick { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: .55; transition: opacity .2s;
+  transform: translate(calc(env(safe-area-inset-left) + 84px), calc(100dvh - env(safe-area-inset-bottom) - 88px)); }
+.stick.on { opacity: 1; }
+.stick::before { content: ""; position: absolute; left: -52px; top: -52px; width: 104px; height: 104px; box-sizing: border-box; border-radius: 50%;
+  border: 2px solid rgb(243 235 216 / .8); background: rgb(15 42 27 / .28); box-shadow: 0 0 0 1px rgb(15 42 27 / .45), inset 0 0 0 1px rgb(15 42 27 / .3); }
+.stick.run::before { border-color: #e6bd6b; border-style: dashed; }
+.stick i { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%; background: #f3ebd8; border: 2px solid #153f27; box-shadow: 0 2px 5px rgb(0 0 0 / .35); }
+.t-btn { position: absolute; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; touch-action: none; -webkit-touch-callout: none; font: inherit;
+  color: #f3ebd8; background: #153f27; box-shadow: 0 0 0 2px #f3ebd8, 0 3px 8px 2px rgb(0 0 0 / .35); transition: transform .1s; }
+.t-btn svg { width: 56%; height: 56%; pointer-events: none; }
+.t-btn:active { transform: scale(.94); }
+.t-cut { right: calc(env(safe-area-inset-right) + 22px); bottom: calc(env(safe-area-inset-bottom) + 24px); width: 68px; height: 68px; }
+.t-cut[aria-pressed="true"] { background: #e6bd6b; color: #1c2b1c; box-shadow: 0 0 0 2px #153f27, 0 0 0 5px rgb(230 189 107 / .5), 0 3px 8px 4px rgb(0 0 0 / .3); }
+.t-use { right: calc(env(safe-area-inset-right) + 104px); bottom: calc(env(safe-area-inset-bottom) + 28px); width: 56px; height: 56px; background: #f3ebd8; color: #153f27; box-shadow: 0 0 0 2px #153f27, 0 3px 8px 2px rgb(0 0 0 / .35); }
+body:not([data-prompt="sell"], [data-prompt="shop"], [data-prompt="gate"], [data-prompt="regrow"]) .t-use { display: none; }
