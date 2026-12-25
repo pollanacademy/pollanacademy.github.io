@@ -19,7 +19,7 @@ window.POLLAN_EN = {
   "nav.aquarium": "Aquarium",
   "nav.games": "Games",
   "nav.garden": "Word farm",
-  "nav.bennang": "Bến Nắng",
+  "nav.bennang": "Pollan World",
   "nav.events": "Events",
   "nav.login": "Log in",
   "nav.account": "My account",
@@ -146,7 +146,7 @@ window.POLLAN_EN = {
   "play.aqua": "Pollan aquarium",
   "play.aquaD": "Your class tank: look after the sea creatures together",
   "play.lansauD": "Seven questions a day (in Vietnamese): the rarer your answer, the higher your score",
-  "play.bennang": "Bến Nắng",
+  "play.bennang": "Pollan World",
   "play.bennangD": "An open-world 3D game: wander a seaside town, deliver parcels, go fishing (no English lessons)",
 
   "admissions.eyebrow": "Admissions",
