@@ -1,0 +1,1 @@
+function e(e){return e.map(([e,t,n,r])=>[Math.round(e*100),Math.round(t*100),Math.round(n*18e3/Math.PI),Math.round(r)].map(e=>e.toString(36)).join(` `)).join(`,`)}function t(e){return e.split(`,`).map(e=>{let[t,n,r,i]=e.split(` `).map(e=>parseInt(e,36));return[t/100,n/100,r*Math.PI/18e3,i]})}export{t as n,e as t};
