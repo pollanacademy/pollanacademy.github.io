@@ -1,4 +1,4 @@
-The figures in this folder (folk.bin and the pictures) are made from the Microsoft Rocketbox avatar library,
+The figures in this folder (folk.bin, town.bin, cop.bin and the pictures) are made from the Microsoft Rocketbox avatar library,
 https://github.com/microsoft/Microsoft-Rocketbox, converted, reshaped and repainted for this game.
 
 MIT License
