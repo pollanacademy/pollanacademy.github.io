@@ -5,6 +5,7 @@
  * Must be imported before the first material compiles.
  */
 import * as THREE from 'three';
+import { TOUCH } from '../core/device.ts';
 
 /** Toward the sun: south-west, 30 degrees up. */
 export const SUN_DIR = new THREE.Vector3(-0.80, 0.66, 0.60).normalize();
@@ -69,12 +70,13 @@ export function patchChunks() {
   #else
     float fogFactor = smoothstep(fogNear, fogFar, fogDist);
   #endif
+  ${TOUCH ? 'fogFactor = (fogFactor - .003)/.997; if (fogFactor > 0.) { // close by, air that nobody sees is not worked out' : '{'}
   vec3 fogDir = (vec4(vFogView, 0.) * viewMatrix).xyz / max(fogDist, 1e-4);
   vec3 fogAir = atmBase(normalize(vec3(fogDir.x, max(fogDir.y, .015), fogDir.z)), .45);
   #ifdef TONE_MAPPING
     fogAir = linearToOutputTexel(vec4(toneMapping(fogAir), 1.)).rgb;
   #endif
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogAir, fogFactor);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogAir, fogFactor); }
 }
 #endif`;
 

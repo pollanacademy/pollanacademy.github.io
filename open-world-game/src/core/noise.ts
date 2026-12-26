@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { TOUCH } from './device.ts';
+import { rng } from './rng.ts';
+export { rng };
 
 /** Small deterministic noise helpers. The GLSL versions match the look, not the exact bits. */
 export function hash2(x: number, y: number): number {
@@ -18,17 +20,6 @@ export function fbm(x: number, y: number, oct = 4): number {
   let s = 0, a = 0.5, n = 0;
   for (let i = 0; i < oct; i++) { s += a * vnoise(x, y); n += a; a *= 0.5; x = x * 2.03 + 17.1; y = y * 2.03 + 9.7; }
   return s / n;
-}
-/** Seeded generator returning 0..1. */
-export function rng(seed: number): () => number {
-  let a = (seed * 2654435761) >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 export const NOISE_GLSL = /* glsl */ `
 float gHash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }

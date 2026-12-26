@@ -1,24 +1,30 @@
-/** The parked motorbikes on screen: all in one draw, each with its own paint, finer the nearer it is; lettering and the dark under the tyres are one draw each. */
+/** The parked motorbikes and bicycles on screen: all in one draw, each with its own paint, finer the nearer it is; lettering and the dark under the tyres are one draw each. */
 import * as THREE from 'three';
 import { simplify } from '../people/sculpt.ts';
 import { lighten } from '../core/device.ts';
 import { floorAt } from '../core/ground.ts';
 import type { QualityId } from '../core/types.ts';
 import { BUILD } from '../vehicles/catalog.ts';
+import { CYCLES, type CycleId } from '../vehicles/cycles.ts';
 import { VEHICLES } from '../vehicles/garage.ts';
 import type { Shape } from '../vehicles/model.ts';
 import { vehicleMaterial } from '../vehicles/paint.ts';
-import type { VehicleId } from '../vehicles/types.ts';
-import { PARKED } from './parking.ts';
+import type { Build, VehicleId } from '../vehicles/types.ts';
+import { PARKED, type Parked } from './parking.ts';
 
 /** How many are drawn fine, how many fairly fine and up to how far off, how far the plain ones reach, how far shadows and lettering do. */
 interface Plan { fine: number; near: number; fair: number; mid: number; far: number; shade: number; text: number; /** size of the sheet of lettering */ sheet: number; /** triangles of the finest, 0 for all it has */ best: number; /** triangles of a fairly fine one, and how close points of a plain one may be before they are made one */ lean: number; cell: number }
 const HIGH: Plan = { fine: 5, near: 15, fair: 10, mid: 34, far: 120, shade: 34, text: 17, sheet: 2048, best: 0, lean: 6000, cell: 0.06 };
-const PLAN: Record<QualityId, Plan> = { low: { fine: 1, near: 5, fair: 3, mid: 12, far: 42, shade: 0, text: 7, sheet: 1024, best: 5000, lean: 3300, cell: 0.12 }, medium: { fine: 1, near: 8, fair: 4, mid: 18, far: 80, shade: 18, text: 12, sheet: 1536, best: 0, lean: 4400, cell: 0.09 }, phone: { fine: 1, near: 8, fair: 4, mid: 18, far: 80, shade: 18, text: 12, sheet: 1536, best: 0, lean: 4400, cell: 0.09 }, high: HIGH, ultra: HIGH };
+const PLAN: Record<QualityId, Plan> = { low: { fine: 1, near: 5, fair: 3, mid: 12, far: 42, shade: 0, text: 7, sheet: 1024, best: 5000, lean: 3300, cell: 0.12 }, medium: { fine: 1, near: 8, fair: 4, mid: 18, far: 80, shade: 18, text: 12, sheet: 1536, best: 0, lean: 4400, cell: 0.09 }, phone: { fine: 2, near: 8, fair: 14, mid: 32, far: 80, shade: 18, text: 12, sheet: 1536, best: 0, lean: 3600, cell: 0.09 }, high: HIGH, ultra: HIGH };
 /** The plain ones have holes and shards that show nearer than this. */
 const CLOSE = 10;
 const LEAN = 0.13, STEER = 0.35, UP = new THREE.Vector3(0, 1, 0);
 
+type Id = Parked['id'];
+const buildOf = (id: Id): Build | undefined => BUILD[id as VehicleId] ?? CYCLES[id as CycleId]?.build;
+/** Bicycles are little but round wheels, so they get the best of the plain drawing whatever the level: hardly more triangles. */
+export const makeParked = (id: Id, detail: number) => buildOf(id)!.make(id in CYCLES ? 0.59 : detail);
+const paintsOf = (id: Id): readonly { body: number; accent: number }[] => (CYCLES[id as CycleId] ?? VEHICLES[id as VehicleId]).paints;
 type Geo = THREE.BufferGeometry;
 const KEEP = ['position', 'normal', 'aCol', 'aSurf'];
 /** One geometry out of several, each in its place. */
@@ -79,24 +85,25 @@ export function leaner(g: Geo, target: number): Geo {
 }
 const count = (g: Geo) => ({ v: g.attributes.position.count, i: g.index!.count });
 /** The parts of a bike that stands on its side stand with the bar turned. */
-function standing(id: VehicleId, s: Shape) {
-  const b = BUILD[id]!, one = new THREE.Matrix4(), parts = [{ g: s.body, m: one }], bar = new THREE.Matrix4(), o = s.built.steer;
+function standing(id: Id, s: Shape) {
+  const b = buildOf(id)!, one = new THREE.Matrix4(), parts = [{ g: s.body, m: one }], bar = new THREE.Matrix4(), o = s.built.steer;
   if (o && s.steer) { const q = new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(...o.axis)), back = q.clone().invert(); q.multiply(new THREE.Quaternion().setFromAxisAngle(UP, STEER * b.ratio)); bar.compose(new THREE.Vector3(...o.at), q, new THREE.Vector3(1, 1, 1)); parts.push({ g: s.steer, m: bar }); const f = new THREE.Matrix4().makeRotationFromQuaternion(back).setPosition(new THREE.Vector3(...b.wheels[0]).sub(new THREE.Vector3(...o.at)).applyQuaternion(back)); parts.push({ g: s.wheel[0], m: bar.clone().multiply(f) }); }
   parts.push({ g: s.wheel[1], m: new THREE.Matrix4().makeTranslation(...b.wheels[1]) }); if (s.stand && s.built.stand) parts.push({ g: s.stand, m: new THREE.Matrix4().makeTranslation(...s.built.stand.at) });
+  if (s.crank && s.built.crank) { const c = s.built.crank, a = 0.6; parts.push({ g: s.crank[0], m: new THREE.Matrix4().makeRotationX(-a).setPosition(...c.at) }); for (const q of [1, -1]) parts.push({ g: s.crank[1], m: new THREE.Matrix4().makeTranslation(q * c.x, c.at[1] - q * c.arm * Math.sin(a), c.at[2] - q * c.arm * Math.cos(a)) }); }
   return { parts, bar, one };
 }
 
 export class Rack {
-  readonly root = new THREE.Group(); /** kinds that are out */ readonly ids = [...new Set(PARKED.map(p => p.id))].filter(id => BUILD[id]);
-  private plan: Plan; private rich: boolean; private made = new Map<VehicleId, { lod: Geo[]; text: (Geo | null)[] }>(); private slot = new Map<string, number>(); private art: { draw: Shape['decals'][number]['draw']; pale: boolean; body: number }[] = [];
+  readonly root = new THREE.Group(); /** kinds that are out */ readonly ids = [...new Set(PARKED.map(p => p.id))].filter(buildOf);
+  private plan: Plan; private rich: boolean; private made = new Map<Id, { lod: Geo[]; text: (Geo | null)[] }>(); private slot = new Map<string, number>(); private art: { draw: Shape['decals'][number]['draw']; pale: boolean; body: number }[] = [];
   private bikes?: THREE.BatchedMesh; private text?: THREE.BatchedMesh; private dark?: THREE.Mesh; private tints?: THREE.DataTexture; private out: { p: (typeof PARKED)[number]; bike: number; text: number; lod: number[]; now: number; y: number; d: number }[] = [];
   constructor(q: QualityId) { this.plan = PLAN[q]; this.rich = q !== 'low'; this.root.name = 'parked'; }
 
   /** Take in one kind. When all are in, `finish`. The shape is only read, not kept. */
-  take(id: VehicleId, s: Shape) {
-    const { parts, bar, one } = standing(id, s), a = join(parts, KEEP), fair = leaner(a, this.plan.lean), plain = coarse(a, this.plan.cell), text: (Geo | null)[] = [], v = VEHICLES[id];
-    for (const paint of new Set(this.mine(id).map(p => p.paint % v.paints.length))) {
-      const list: { g: Geo; m: THREE.Matrix4 }[] = [], body = new THREE.Color(v.paints[paint].body), pale = 0.2126 * body.r + 0.7152 * body.g + 0.0722 * body.b > 0.45;
+  take(id: Id, s: Shape) {
+    const { parts, bar, one } = standing(id, s), a = join(parts, KEEP), fair = leaner(a, this.plan.lean), plain = s.crank ? leaner(a, 1400) : coarse(a, this.plan.cell), /* thin tubes would fall together to nothing */ text: (Geo | null)[] = [], paints = paintsOf(id);
+    for (const paint of new Set(this.mine(id).map(p => p.paint % paints.length))) {
+      const list: { g: Geo; m: THREE.Matrix4 }[] = [], body = new THREE.Color(paints[paint].body), pale = 0.2126 * body.r + 0.7152 * body.g + 0.0722 * body.b > 0.45;
       s.decals.forEach((d, i) => {
         if (!d.g.index!.count) return; const key = `${id},${i},${d.each ? body.getHex() : pale}`; let n = this.slot.get(key); if (n === undefined) { n = this.slot.size; this.slot.set(key, n); this.art.push({ draw: d.draw, pale, body: body.getHex() }); }
         const g = d.g.clone(), uv = g.attributes.uv as THREE.BufferAttribute; for (let j = 0; j < uv.count; j++) uv.setX(j, n * 2 + uv.getX(j)); list.push({ g, m: d.steer ? bar : one });
@@ -105,7 +112,7 @@ export class Rack {
     }
     const top = this.plan.best ? leaner(a, this.plan.best) : a; if (top !== a) a.dispose(); this.made.set(id, { lod: [top, fair, plain], text });
   }
-  private mine(id: VehicleId) { return PARKED.filter(p => p.id === id); }
+  private mine(id: Id) { return PARKED.filter(p => p.id === id); }
   /** All the lettering drawn on one sheet; `texts` hold the number of their picture in `u`. */
   private sheet(texts: Geo[]) {
     const n = Math.ceil(Math.sqrt(this.art.length)), T = Math.floor(this.plan.sheet / n), all = document.createElement('canvas'), one = document.createElement('canvas'), x = all.getContext('2d')!, y = one.getContext('2d')!; all.width = all.height = T * n; one.width = one.height = T;
@@ -122,11 +129,11 @@ export class Rack {
     if (texts.length) { T = this.text = new THREE.BatchedMesh(PARKED.length, sum(texts, 'v'), sum(texts, 'i'), new THREE.MeshStandardMaterial({ map: this.sheet(texts), transparent: true, alphaTest: 0.02, depthWrite: false, roughness: 0.32, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); T.receiveShadow = true; T.renderOrder = 1; T.name = 'parked lettering'; for (const g of texts) tat.set(g, T.addGeometry(g)); this.root.add(T); }
     const P: number[] = [], U: number[] = [], I: number[] = [], w = new THREE.Vector3();
     for (const p of PARKED) {
-      const g = this.made.get(p.id); if (!g) continue; const v = VEHICLES[p.id], paint = p.paint % v.paints.length, i = B.addInstance(at.get(g.lod[2])!), y = floorAt(p.x, p.z), t = g.text[paint];
+      const g = this.made.get(p.id); if (!g) continue; const paints = paintsOf(p.id), paint = p.paint % paints.length, i = B.addInstance(at.get(g.lod[2])!), y = floorAt(p.x, p.z), t = g.text[paint];
       const s = Math.sin(p.yaw), k = Math.cos(p.yaw), slope = Math.atan((floorAt(p.x - s * 0.6, p.z - k * 0.6) - floorAt(p.x + s * 0.6, p.z + k * 0.6)) / 1.2);
-      m.compose(w.set(p.x, y, p.z), q.setFromEuler(e.set(slope, p.yaw, LEAN + p.lean, 'YXZ')), one); B.setMatrixAt(i, m); c.setHex(v.paints[paint].body).toArray(tint, i * 4); c.setHex(v.paints[paint].accent).toArray(tint, (PARKED.length + i) * 4); let j = -1; if (T && t) { j = T.addInstance(tat.get(t)!); T.setMatrixAt(j, m); T.setVisibleAt(j, false); }
+      m.compose(w.set(p.x, y, p.z), q.setFromEuler(e.set(slope, p.yaw, LEAN + p.lean, 'YXZ')), one); B.setMatrixAt(i, m); c.setHex(paints[paint].body).toArray(tint, i * 4); c.setHex(paints[paint].accent).toArray(tint, (PARKED.length + i) * 4); let j = -1; if (T && t) { j = T.addInstance(tat.get(t)!); T.setMatrixAt(j, m); T.setVisibleAt(j, false); }
       this.out.push({ p, bike: i, text: j, lod: g.lod.map(l => at.get(l)!), now: 2, y, d: 0 });
-      for (const o of BUILD[p.id]!.wheels) { const n = P.length / 3; for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) { const lx = o[0] + a * 0.17, lz = o[2] + b * 0.36, x = p.x + lx * k + lz * s, z = p.z - lx * s + lz * k; P.push(x, floorAt(x, z) + 0.01, z); U.push(a, b); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); }
+      for (const o of buildOf(p.id)!.wheels) { const n = P.length / 3; for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) { const lx = o[0] + a * 0.17, lz = o[2] + b * 0.36, x = p.x + lx * k + lz * s, z = p.z - lx * s + lz * k; P.push(x, floorAt(x, z) + 0.01, z); U.push(a, b); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
     this.dark = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6, vertexShader: 'varying vec2 p; void main() { p = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 p; void main() { float t = clamp(1.4 * (1. - length(p)), 0., 1.); gl_FragColor = vec4(0., 0., 0., .8 * t * t * (3. - 2. * t)); }' })); this.dark.renderOrder = 1; this.dark.name = 'under parked tyres';

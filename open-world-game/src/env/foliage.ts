@@ -3,7 +3,7 @@
  * Geometry layout (see CardBuilder): `position` is the card's centre, `aOff` the corner offset, so a
  * card can shrink, grow or flutter in the vertex shader.
  */
-import { CLEAR_FRAG, CLEAR_FN } from './clear.ts';
+import { CARD_CLEAR } from './clear.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../core/types.ts';
 import { AMB_GROUND, AMB_SKY, v3 } from './atmosphere.ts';
@@ -20,15 +20,16 @@ vec3 treeSway(vec3 p, vec3 o){
 
 const VERT_PARS = /* glsl */ `
 attribute vec3 aOff; attribute vec4 aData;
-uniform float uTime, uKeep, uLod; uniform vec2 uWind; uniform vec3 uEye;
+uniform float uTime, uKeep, uLod; uniform vec2 uWind; uniform vec3 uEye, uPlayer;
 ${SWAY_GLSL}
+${CARD_CLEAR}
 /** World position of a card corner. aData: rank, phase, flutter, thinness (0 = solid thing, never resized). */
 vec4 cardWorld(mat4 m, bool shadow){
   vec3 c = (m * vec4(position, 1.)).xyz, o = m[3].xyz;
   float d = distance(c, uEye), solid = step(aData.w, .01);
   float keep = clamp(uKeep * mix(1., .40, smoothstep(20., 62., d) * uLod), .02, 1.);
   float in0 = smoothstep(0., .10, keep * 1.1 - aData.x), size = mix(min(inversesqrt(keep), 2.1), 1., solid) * in0;
-  if (!shadow) size *= mix(smoothstep(.28, .85, d), 1., solid);
+  if (!shadow) size *= mix(smoothstep(.28, .85, d), 1., solid)*clearOf(c, uPlayer, length(mat3(m)*aOff)*.7);
   vec3 off = mat3(m) * aOff * size;
   float w = length(uWind), ph = aData.y * 6.2832;
   float gust = .5 + .5 * sin(dot(c.xz, normalize(uWind + 1e-4)) * .45 - uTime * 1.7);
@@ -47,21 +48,20 @@ export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: b
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, shared, { uPlayer: ctx.uniforms.uPlayer, uTime: ctx.uniforms.uTime, uWind: ctx.uniforms.uWind, uNorm: { value: atlas.normal }, uLod: { value: o.lod } });
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\nvarying float vThin; varying vec3 vAt;\n${VERT_PARS}`)
+      .replace('#include <common>', `#include <common>\nvarying float vThin;\n${VERT_PARS}`)
       .replace('#include <project_vertex>', `
         #ifdef USE_INSTANCING
           vec4 wp = cardWorld(modelMatrix * instanceMatrix, false);
         #else
           vec4 wp = cardWorld(modelMatrix, false);
         #endif
-        vThin = aData.w;  vAt = wp.xyz;
+        vThin = aData.w;
         vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = wp;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying float vThin; varying vec3 vAt; uniform vec3 uPlayer; uniform sampler2D uNorm; vec3 leafThin; float leafAo;\n${CLEAR_FN}`)
+      .replace('#include <common>', `#include <common>\nvarying float vThin; uniform sampler2D uNorm; vec3 leafThin; float leafAo;`)
       // keep coverage when minified: distant leaves must not dissolve
       .replace('#include <map_fragment>', `
-        float vClear = clearOf(vAt, uPlayer); ${CLEAR_FRAG} // per pixel: a card can be two metres wide
         vec4 tx = texture2D(map, vMapUv);
         vec2 mdx = dFdx(vMapUv) * ${atlas.size.toFixed(1)}, mdy = dFdy(vMapUv) * ${atlas.size.toFixed(1)};
         float mip = max(0., .5 * log2(max(dot(mdx, mdx), dot(mdy, mdy))));
@@ -113,7 +113,7 @@ export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: b
 export function foliageDepthMaterial(ctx: Ctx, atlas: Atlas, lod: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     name: 'leaf-depth', side: THREE.DoubleSide,
-    uniforms: { ...shared, uTime: ctx.uniforms.uTime, uWind: ctx.uniforms.uWind, uLod: { value: lod }, uMap: { value: atlas.map } },
+    uniforms: { ...shared, uPlayer: ctx.uniforms.uPlayer, uTime: ctx.uniforms.uTime, uWind: ctx.uniforms.uWind, uLod: { value: lod }, uMap: { value: atlas.map } },
     vertexShader: `varying vec2 vUv2;\n${VERT_PARS}
       void main(){ vUv2 = uv;
         #ifdef USE_INSTANCING

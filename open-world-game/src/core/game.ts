@@ -175,7 +175,7 @@ export class Game implements GameApi {
     this.embody();
     this.home = parts.home?.({ ctx: this.ctx, col: this.col, player: this.player, env: parts.env, body: () => this.body?.root ?? null, state: () => this.state, play: s => parts.audio.play(s), short: () => ui.denied('money'), save: () => this.save(), screen: s => { if (s === 'closet') this.openCloset(); else this.open(s); }, cut: () => { this.view.cut(); this.view.ceil = this.home?.inside ? this.home.inside.h - 0.32 : Infinity; } });
     if (parts.life) { this.life = parts.life(this.ctx, this.col); this.passenger = new Passenger(this.ctx); this.life.onHorn = (x, z) => { const c = this.ctx.camera.position, m = this.life!.traffic.find(t => t.x === x && t.z === z); parts.audio.honk(m?.id ?? 'vario160', ...this.toView(x - c.x, z - c.z)); }; await this.life.init(p => ui.setLoading(done + (1 - done) * 0.97 * p, 'light')); this.col.loose.push(...this.life.solids); }
-    this.restore();
+    this.restore(); if (!GARDEN) this.lawnText = this.ctx.mask.serialize(); // now, not in the middle of the first walk
     if (GARDEN) parts.tools.setTool(this.state.tool, STATS.width[this.state.levels.width], true);
     parts.audio.setTool(this.state.tool);
     this.applySettings();

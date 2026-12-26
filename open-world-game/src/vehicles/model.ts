@@ -8,12 +8,12 @@ import type { Built } from './types.ts';
 export function geometry(k: Kit): THREE.BufferGeometry { const g = k.build(); g.deleteAttribute('aH'); g.deleteAttribute('uv'); return g; }
 type Draw = NonNullable<Built['decals']>[number]['draw'];
 /** Finished pieces of one model. Make it once: every `Model` built from it uses the same buffers and the same pictures. */
-export interface Shape { body: THREE.BufferGeometry; glass: THREE.BufferGeometry; steer?: THREE.BufferGeometry; stand?: THREE.BufferGeometry; doors: [THREE.BufferGeometry, THREE.BufferGeometry][]; wheel: THREE.BufferGeometry[]; decals: { g: THREE.BufferGeometry; steer: boolean; each: boolean; draw: Draw }[]; built: Omit<Built, 'body' | 'glass' | 'wheel'> }
+export interface Shape { body: THREE.BufferGeometry; glass: THREE.BufferGeometry; steer?: THREE.BufferGeometry; stand?: THREE.BufferGeometry; doors: [THREE.BufferGeometry, THREE.BufferGeometry][]; wheel: THREE.BufferGeometry[]; crank?: [THREE.BufferGeometry, THREE.BufferGeometry]; decals: { g: THREE.BufferGeometry; steer: boolean; each: boolean; draw: Draw }[]; built: Omit<Built, 'body' | 'glass' | 'wheel'> }
 export function shape(b: Built): Shape {
-  return { body: geometry(b.body), glass: geometry(b.glass), steer: b.steer && geometry(b.steer.kit), stand: b.stand && geometry(b.stand.kit), doors: (b.doors ?? []).map(d => [geometry(d.kit), geometry(d.glass)]), wheel: b.wheel.map(geometry), decals: (BADGES ? b.decals ?? [] : []).map(d => { const g = d.kit.build(); for (const a of ['aH', 'aCol', 'aSurf']) g.deleteAttribute(a); return { g, steer: !!d.steer, each: !!d.each, draw: d.draw }; }), built: { steer: b.steer, stand: b.stand, doors: b.doors, decals: b.decals } };
+  return { body: geometry(b.body), glass: geometry(b.glass), steer: b.steer && geometry(b.steer.kit), stand: b.stand && geometry(b.stand.kit), doors: (b.doors ?? []).map(d => [geometry(d.kit), geometry(d.glass)]), wheel: b.wheel.map(geometry), crank: b.crank && [geometry(b.crank.kit), geometry(b.crank.pedal)], decals: (BADGES ? b.decals ?? [] : []).map(d => { const g = d.kit.build(); for (const a of ['aH', 'aCol', 'aSurf']) g.deleteAttribute(a); return { g, steer: !!d.steer, each: !!d.each, draw: d.draw }; }), built: { steer: b.steer, stand: b.stand, doors: b.doors, crank: b.crank, decals: b.decals } };
 }
 /** Give back the buffers, once no `Model` uses them any more. */
-export function release(s: Shape) { for (const g of [s.body, s.glass, s.steer, s.stand, ...s.doors.flat(), ...s.wheel, ...s.decals.map(d => d.g)]) g?.dispose(); }
+export function release(s: Shape) { for (const g of [s.body, s.glass, s.steer, s.stand, ...s.doors.flat(), ...s.wheel, ...(s.crank ?? []), ...s.decals.map(d => d.g)]) g?.dispose(); }
 /** Badge pictures, one per drawing and kind of paint (or per paint, where they differ), kept as long as any model shows them. */
 interface Art { mat: THREE.Material; tex: THREE.Texture; users: number }
 const art = new Map<Draw, Map<number, Art>>();

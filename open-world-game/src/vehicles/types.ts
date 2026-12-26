@@ -10,6 +10,8 @@ export interface Built {
   doors?: { kit: Kit; glass: Kit; at: V3; sign: 1 | -1; swing?: { axis: V3; turn: number; out: number } }[];
   /** Side stand of a bike, drawn let down and measured from its hinge `at`. Turned by `fold` radians about `axis` it lies folded up. */
   stand?: { kit: Kit; at: V3; axis: V3; fold: number };
+  /** Bicycles: arms and chain ring drawn round their axle `at`, right arm forward, and one pedal used on both sides, `x` out and `arm` long. `gear` is turns of the rear wheel for one of the cranks. */
+  crank?: { kit: Kit; pedal: Kit; at: V3; arm: number; x: number; gear: number };
   /** Front wheel, rear wheel, axle along X, outer face toward +X. */
   wheel: Kit[];
   /** Badges and lettering: quads laid on the body (Net.patch with `uv`), one picture for all of them. `steer` true if they turn with the bar. */

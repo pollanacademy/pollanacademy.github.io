@@ -1,4 +1,4 @@
-import { CLEAR_FRAG, CLEAR_FN } from '../env/clear.ts';
+import { PART_FN } from '../env/clear.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../core/types.ts';
 import { NOISE_FAST, NOISE_UNIFORMS } from '../core/noise.ts';
@@ -89,7 +89,6 @@ export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
       vec3 bUv = vec3(vBuv*uTile[vLayer], float(vLayer));
       vec4 tA = texture(uAlb, bUv), tN = texture(uNrm, bUv);
       vec3 alb = tA.rgb*mix(vec3(1.), vCol.rgb, tA.a);
-      float n1 = gNoise(vWp.xz*1.7 + vWp.y*vec2(1.1, 1.9)), n2 = gNoise(vWp.zx*7.3 + vWp.y*vec2(5.7, 6.9) + 11.);
       float up = normalize(vWn).y;
       float wet = 0.;
       if (uWear > .5 && vWp.z < -56.) {
@@ -101,11 +100,14 @@ export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
         else if (vLayer == ${L.plaster} && abs(up) < .35 && vWeather > .5) townWall(vWp, normalize(vWn), vH, alb);
       }
       // splash dirt near the ground, then moss on ledges and in damp hollows
+      float mo = 0.;
+      if (vWeather > 0.) {
+      float n1 = gNoise(vWp.xz*1.7 + vWp.y*vec2(1.1, 1.9)), n2 = gNoise(vWp.zx*7.3 + vWp.y*vec2(5.7, 6.9) + 11.);
       float gr = smoothstep(.62, .0, vH + (n1 - .5)*.35 + (n2 - .5)*.12)*vWeather;
       alb = mix(alb, alb*vec3(.44, .40, .30) + vec3(.010, .009, .004), gr*.72);
       alb *= 1. - vWeather*.30*smoothstep(.45, .85, n1*.65 + n2*.35);
-      float mo = smoothstep(.62, .92, n1*.55 + n2*.30 + .26*max(up, 0.) + .34*smoothstep(.40, .0, vH) - .20*tN.a)*smoothstep(.45, 1., vWeather);
-      alb = mix(alb, vec3(.070, .092, .020)*(.55 + .9*n2), mo*.72);
+      mo = smoothstep(.62, .92, n1*.55 + n2*.30 + .26*max(up, 0.) + .34*smoothstep(.40, .0, vH) - .20*tN.a)*smoothstep(.45, 1., vWeather);
+      alb = mix(alb, vec3(.070, .092, .020)*(.55 + .9*n2), mo*.72); }
       diffuseColor.rgb = alb;`);
     f = patch(f, '#include <roughnessmap_fragment>', 'float roughnessFactor = mix(clamp(tN.b*vSurf.y*2., .05, 1.), .95, mo); roughnessFactor = mix(roughnessFactor, .06, wet*wet);');
     f = patch(f, '#include <metalnessmap_fragment>', 'float metalnessFactor = vSurf.x*tA.a*(1. - mo);');
@@ -129,20 +131,21 @@ export function plantMaterial(ctx: Ctx): THREE.MeshStandardMaterial {
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { uTime: u.uTime, uWind: u.uWind, uSunDir: u.uSunDir, uSunColor: u.uSunColor, uPlayer: u.uPlayer });
     sh.vertexShader = patch(sh.vertexShader, '#include <common>', `#include <common>
-      attribute vec4 aCol; attribute float aSway; varying vec4 vCol; varying float vClear; uniform vec3 uPlayer; uniform float uTime; uniform vec2 uWind;
-      ${CLEAR_FN}`);
+      attribute vec4 aCol; attribute float aSway; varying vec4 vCol; vec3 aside; uniform vec3 uPlayer; uniform float uTime; uniform vec2 uWind;
+      ${PART_FN}`);
     sh.vertexShader = patch(sh.vertexShader, '#include <begin_vertex>', `#include <begin_vertex>
       vCol = vec4(aCol.rgb*aCol.rgb, aCol.a);
       { vec3 wp = position;
         #ifdef USE_INSTANCING
           wp = (instanceMatrix*vec4(position, 1.)).xyz;
         #endif
-        wp = (modelMatrix*vec4(wp, 1.)).xyz; vClear = clearOf(wp, uPlayer); float ph = dot(wp.xz, vec2(.35, .27));
+        wp = (modelMatrix*vec4(wp, 1.)).xyz; aside = partOf(wp, uPlayer); float ph = dot(wp.xz, vec2(.35, .27));
         float g = .55 + .45*sin(uTime*.7 + ph*1.3); float q = sin(uTime*2.3 + ph*4.) + .5*sin(uTime*5.1 + wp.x*7. + wp.z*5.);
         vec2 mv = uWind*(g*.55 + q*.22)*aSway; transformed.xz += mv; transformed.y -= dot(mv, mv)*.6; }`);
+    sh.vertexShader = patch(sh.vertexShader, '#include <project_vertex>', '#include <project_vertex>\nmvPosition.xyz += mat3(viewMatrix)*aside; gl_Position = projectionMatrix*mvPosition;');
     let f = sh.fragmentShader;
-    f = patch(f, '#include <common>', '#include <common>\nvarying vec4 vCol; varying float vClear; uniform vec3 uSunDir, uSunColor;');
-    f = patch(f, '#include <map_fragment>', CLEAR_FRAG + ' diffuseColor.rgb = vCol.rgb;');
+    f = patch(f, '#include <common>', '#include <common>\nvarying vec4 vCol; uniform vec3 uSunDir, uSunColor;');
+    f = patch(f, '#include <map_fragment>', 'diffuseColor.rgb = vCol.rgb;');
     f = patch(f, '#include <emissivemap_fragment>', `
       { vec3 sv = normalize((viewMatrix*vec4(uSunDir, 0.)).xyz); float bk = max(0., -dot(normal, sv)); float fw = pow(max(0., dot(normalize(vViewPosition), -sv)), 3.);
         totalEmissiveRadiance += vCol.rgb*vec3(1.1, 1.15, .6)*uSunColor*(bk*(.10 + .22*fw))*vCol.a; }`);

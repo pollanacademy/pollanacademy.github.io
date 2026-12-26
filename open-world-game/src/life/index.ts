@@ -14,7 +14,7 @@ import { Herd, prepare } from './beast.ts';
 import { Crowd, type Mover, type Person, type Ridden, type Watcher } from './crowd.ts';
 import { Feet } from './feet.ts';
 import { townLook } from './looks.ts';
-import { Rack } from './parked.ts';
+import { makeParked, Rack } from './parked.ts';
 import { MOVING, PASSES, type Pass } from '../env/sun.ts';
 import { HOMES, Pets } from './pets.ts';
 
@@ -85,7 +85,7 @@ export class Life {
   private grow(): boolean {
     const w = this.crowd!, p = this.plan;
     if (this.cars.length < w.moving) { const m = w.traffic[this.cars.length], b = BUILD[m.id]!; let s = this.shapes.get(m.id); if (!s) { this.shapes.set(m.id, s = shape(b.make(p.ride))); return true; } this.cars.push(this.vehicle(m, s)); return true; }
-    const r = this.rack; if (r && this.racked < r.ids.length) { const id = r.ids[this.racked++], own = this.shapes.get(id), s = own ?? shape(BUILD[id]!.make(p.ride)); r.take(id, s); if (!own) release(s); if (this.racked === r.ids.length) r.finish(); return true; }
+    const r = this.rack; if (r && this.racked < r.ids.length) { const id = r.ids[this.racked++], own = this.shapes.get(id as VehicleId), s = own ?? shape(makeParked(id, p.ride)); r.take(id, s); if (!own) release(s); if (this.racked === r.ids.length) r.finish(); return true; }
     if (!this.herd && !this.half) { this.half = true; prepare('cat', p.pet); return true; }
     if (!this.herd) { this.herd = new Herd(HOMES, p.pet); this.movers.add(this.herd.mesh); return true; }
     for (let i = 0; i < w.moving; i++) if (this.cars[i].rider.make(p)) return true; for (let i = 0; i < w.count; i++) if (this.folk[i].make(p)) return true; return false;

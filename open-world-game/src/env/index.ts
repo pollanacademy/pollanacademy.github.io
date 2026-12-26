@@ -137,11 +137,14 @@ export class Environment implements EnvironmentModule {
 
   /** Give the graphics chip every mesh and picture now. Left to when something first comes into view, each would hold up a frame of the game. */
   private handOver() {
-    const { renderer: r, scene, camera } = this.ctx, was: { o: THREE.Object3D; seen: boolean; cull: boolean; g?: THREE.BufferGeometry; n: number }[] = [], sm = r.shadowMap, auto = sm.autoUpdate, rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
-    scene.traverse(o => { if ((o as THREE.Light).isLight) return; const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; was.push({ o, seen: o.visible, cull: o.frustumCulled, g, n: g?.drawRange.count ?? 0 }); });
+    const { renderer: r, scene, camera } = this.ctx, was: { o: THREE.Object3D; seen: boolean; cull: boolean; cast: boolean; g?: THREE.BufferGeometry; n: number }[] = [], sm = r.shadowMap, auto = sm.autoUpdate, real = this.post.target, rt = real && new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: real.samples }); // as many samples as the real one: chips keep a finished shader for each
+    scene.traverse(o => { if ((o as THREE.Light).isLight) return; const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; was.push({ o, seen: o.visible, cull: o.frustumCulled, cast: o.castShadow, g, n: g?.drawRange.count ?? 0 }); });
     for (const w of was) { w.o.visible = true; w.o.frustumCulled = false; if (w.g) w.g.drawRange.count = Math.min(3, w.n); }
     const old = r.getRenderTarget(); sm.autoUpdate = false; r.setRenderTarget(rt);
-    try { r.render(scene, camera); } finally { r.setRenderTarget(old); sm.autoUpdate = auto; rt.dispose(); for (let i = was.length; i--;) { const w = was[i]; w.o.visible = w.seen; w.o.frustumCulled = w.cull; if (w.g) w.g.drawRange.count = w.n; } }
+    try {
+      r.render(scene, camera); if (!sm.enabled) return;
+      for (const w of was) w.o.castShadow = true; sm.autoUpdate = true; this.sun.renew(); r.render(scene, camera); // and once as shadows, which have shaders of their own
+    } finally { this.sun.renew(); r.setRenderTarget(old); sm.autoUpdate = auto; rt?.dispose(); for (let i = was.length; i--;) { const w = was[i]; w.o.visible = w.seen; w.o.frustumCulled = w.cull; w.o.castShadow = w.cast; if (w.g) w.g.drawRange.count = w.n; } }
   }
 
   async warm(progress: (p: number) => void) {
