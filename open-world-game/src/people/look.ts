@@ -4,7 +4,7 @@ import type { Look } from './types.ts';
 
 /** Every choice there is, the plain one first. */
 export const CHOICES = {
-  build: ['a', 'b'], hair: ['short', 'curtain', 'curly', 'bob', 'long', 'ponytail', 'braid', 'bun', 'crew'], top: ['tee', 'shirt', 'polo', 'hoodie', 'linen', 'jersey', 'aodai', 'baba', 'dobo', 'office', 'star', 'nguthan', 'sunjacket'],
+  build: ['a', 'b'], hair: ['short', 'curtain', 'curly', 'bob', 'long', 'ponytail', 'braid', 'bun', 'crew'], top: ['tee', 'shirt', 'polo', 'hoodie', 'linen', 'jersey', 'aodai', 'baba', 'dobo', 'office', 'star', 'nguthan', 'sunjacket', 'champion', 'supreme', 'offwhite', 'levents', 'dirtycoins'],
   bottom: ['jeans', 'shorts', 'chinos', 'skirt', 'wide', 'slacks', 'silk', 'bo'], shoes: ['sneakers', 'sandals', 'boots', 'flipflops', 'honeycomb', 'rainboots'], hat: ['none', 'nonla', 'cap', 'bucket', 'helmet', 'khandong'], glasses: ['none', 'round', 'square', 'sun'], bag: ['none', 'backpack'],
   neck: ['none', 'khanran', 'redscarf'], mask: ['none', 'cloth'], age: ['adult', 'child', 'teen', 'mid', 'old'], beard: ['none', 'stubble', 'moustache'],
 } as const satisfies { [K in 'build' | 'hair' | 'top' | 'bottom' | 'shoes' | 'hat' | 'glasses' | 'bag' | 'neck' | 'mask' | 'age' | 'beard']: readonly Look[K][] };

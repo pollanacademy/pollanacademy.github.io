@@ -12,7 +12,8 @@ import { dress, newDye, paint, type Dye } from './real/paint.ts';
 import { shoes } from './shoes.ts';
 import { BOTTOMS, Pack, personMaterial, TOPS, Z, type Tones } from './skin.ts';
 import type { Seat } from '../vehicles/types.ts';
-import type { Emote, Look, Motion } from './types.ts';
+import type { Cut, Emote, Look, Motion } from './types.ts';
+import { artOf, sheet } from './street.ts';
 
 import { DEFAULT_LOOK, PRINTS, stature } from './look.ts';
 export { DEFAULT_LOOK, parseLook, randomLook } from './look.ts';
@@ -29,13 +30,13 @@ interface Suit { body: THREE.BufferGeometry; hair: THREE.BufferGeometry | null; 
 /** People of the same shape share meshes; the last one to leave frees them. Pieces already sculpted are kept, so a new mix of clothes is quick. */
 const made = new Map<string, Pack>(), suits = new Map<string, Suit>(), hats = new Map<string, THREE.BufferGeometry>();
 const hooded = (l: Look) => l.top === 'hoodie' || l.top === 'sunjacket';
-const keyOf = (l: Look, d: number, flat: boolean) => [flat, l.build, l.age === 'child', l.hair, l.top, l.bottom, l.shoes, l.hat ?? 'none', l.glasses ?? 'none', l.bag ?? 'none', l.neck ?? 'none', l.mask ?? 'none', d].join(), LOOSE = { bob: 1, long: 1, ponytail: 1, braid: 1 } as Partial<Record<Look['hair'], 1>>, NECK: Record<Look['top'], Neck> = { tee: 0, hoodie: 0, shirt: 1, linen: 1, polo: 1, jersey: 1, aodai: 2, baba: 1, dobo: 1, office: 1, star: 1, nguthan: 2, sunjacket: 0 };
+const keyOf = (l: Look, d: number, flat: boolean) => [flat, l.build, l.age === 'child', l.hair, l.top, l.bottom, l.shoes, l.hat ?? 'none', l.glasses ?? 'none', l.bag ?? 'none', l.neck ?? 'none', l.mask ?? 'none', d].join(), LOOSE = { bob: 1, long: 1, ponytail: 1, braid: 1 } as Partial<Record<Look['hair'], 1>>, NECK: Record<Cut, Neck> = { tee: 0, hoodie: 0, shirt: 1, linen: 1, polo: 1, jersey: 1, aodai: 2, baba: 1, dobo: 1, office: 1, star: 1, nguthan: 2, sunjacket: 0 };
 /** `flat`: hair pressed down for a helmet, where hair and body are one mesh. */
 function borrow(l: Look, d: number, flat: boolean): Suit {
   const key = keyOf(l, d, flat); let s = suits.get(key);
   if (!s) {
     const sh = shapeFor(l), of = (name: string, by: string, f: () => Pack) => { const k = [name, by, sh.id, d].join(); let p = made.get(k); if (!p) made.set(k, p = f()); return p; }, on = <T extends string>(x: T | undefined) => (x === 'none' ? undefined : x) as Exclude<T, 'none'> | undefined, H = on(l.hat), G = on(l.glasses), N = on(l.neck), rain = l.shoes === 'rainboots';
-    const parts = [head(sh, d, NECK[l.top]), of('hands', '', () => hands(sh, d)), of('top', l.top + (l.bottom === 'skirt'), () => top(sh, l, d)), of('bottom', l.bottom + l.top + rain, () => bottom(sh, l, d)), of('legs', l.bottom + l.shoes, () => legs(sh, l, d)), of('shoes', l.shoes, () => shoes(sh, l, d))], hairs = [of('hair', l.hair + (flat ? 'cap' : H ?? '') + hooded(l), () => hair(sh, flat ? { ...l, hat: 'cap' } : l, d))], one = d < 0.35;
+    const parts = [head(sh, d, NECK[l.top as Cut]), of('hands', '', () => hands(sh, d)), of('top', l.top + (l.bottom === 'skirt'), () => top(sh, l, d)), of('bottom', l.bottom + l.top + rain, () => bottom(sh, l, d)), of('legs', l.bottom + l.shoes, () => legs(sh, l, d)), of('shoes', l.shoes, () => shoes(sh, l, d))], hairs = [of('hair', l.hair + (flat ? 'cap' : H ?? '') + hooded(l), () => hair(sh, flat ? { ...l, hat: 'cap' } : l, d))], one = d < 0.35;
     if (G) parts.push(of('glasses', G, () => glasses(G, d, sh))); if (on(l.bag)) parts.push(of('bag', l.top, () => backpack(sh, surface.get(sh.id + l.top)!, d))); if (N) parts.push(of('neck', N + l.top, () => scarf(sh, surface.get(sh.id + l.top)!, N, d))); if (on(l.mask)) parts.push(of('mask', '', () => mask(sh, d))); if (H) hairs.push(of('hat', H, () => hat(H, d)));
     s = { body: Pack.join(one ? [...parts, ...hairs] : parts), hair: one ? null : Pack.join(hairs), users: 0 }; suits.set(key, s);
   }
@@ -66,7 +67,7 @@ export class Human {
   /** How loud they speak right now, 0 to 1: opens the mouth, moves head and hand. */
   talk = 0; private open = 0;
   look: Look; readonly detail: number; private readonly kit: Kit | null;
-  private frame = new Frame(); private mat: THREE.MeshStandardMaterial & { tones: Tones }; private body: THREE.SkinnedMesh; private hair: THREE.SkinnedMesh; private hat: THREE.SkinnedMesh | null = null; private mover: Mover; private gadget: THREE.SkinnedMesh | null = null; private key = ''; private off = 0; private under = '';
+  private frame = new Frame(); private mat: THREE.MeshStandardMaterial & { tones: Tones }; private body: THREE.SkinnedMesh; private hair: THREE.SkinnedMesh; private hat: THREE.SkinnedMesh | null = null; private mover: Mover; private gadget: THREE.SkinnedMesh | null = null; private key = ''; private off = 0; private art = 0; private under = '';
   constructor(look: Look, detail: number, kit = Human.kit) {
     this.kit = kit; this.detail = detail; this.look = look; this.mat = personMaterial(detail > 0.7); this.mover = new Mover(shapeFor(look), this.frame.boneMatrices!, born++);
     this.body = this.skinned(); this.hair = this.skinned(); this.root.add(this.fig); this.fig.add(this.parcelAt, this.rodAt, this.poleAt); this.root.name = 'person'; this.setLook(look); Human.living.add(this);
@@ -80,7 +81,7 @@ export class Human {
       this.hair.castShadow = false; this.body.onBeforeShadow = () => { g.setDrawRange(g.userData.main, g.userData.shadow); }; this.body.onAfterShadow = () => { g.setDrawRange(0, g.userData.main); };
     }
     const bare = (l.bottom === 'shorts' || l.bottom === 'skirt') && o.fig === 'f', loose = l.bottom === 'wide';
-    const D = this.real.dye, print = PRINTS[l.top === 'dobo' || l.top === 'sunjacket' ? l.topColor : l.bottom === 'bo' ? l.bottomColor : -1], n = l.face ?? 0, kid = o.fig === 'c'; dress(D, l.skin, l.hairColor, l.topColor, l.bottomColor, l.shoeColor); if (o.head === 'h-old') D.dye.value[1].setRGB(1, 0.94, 0.85); D.sleeve.value = LONG_SLEEVE[l.top] ?? 0; D.star.value = l.top === 'star' ? 1 : (o.body === 'shirt-m' || l.top === 'baba') && l.top !== 'nguthan' ? 2 : kid && l.neck === 'redscarf' ? 3 : 0; const F = kid || bare || l.shoes !== 'sneakers' && l.shoes !== 'boots'; D.foot.value = F ? 1 : 0;
+    const D = this.real.dye, print = PRINTS[l.top === 'dobo' || l.top === 'sunjacket' ? l.topColor : l.bottom === 'bo' ? l.bottomColor : -1], n = l.face ?? 0, kid = o.fig === 'c'; dress(D, l.skin, l.hairColor, l.topColor, l.bottomColor, l.shoeColor); if (o.head === 'h-old') D.dye.value[1].setRGB(1, 0.94, 0.85); D.sleeve.value = LONG_SLEEVE[l.top] ?? 0; D.star.value = this.art ? 3 + this.art : l.top === 'star' ? 1 : (o.body === 'shirt-m' || l.top === 'baba') && l.top !== 'nguthan' ? 2 : kid && l.neck === 'redscarf' ? 3 : 0; const F = kid || bare || l.shoes !== 'sneakers' && l.shoes !== 'boots'; D.foot.value = F ? 1 : 0;
     D.legs.value.set(kid && l.bottom !== 'shorts' && l.bottom !== 'skirt' ? 0.115 : 9, loose ? -2 : bare ? -0.55 : kid && l.bottom === 'skirt' ? -0.56 : 0); D.cut.value.set(l.girth ?? 0, l.top === 'dobo' ? print?.[0] ?? 0 : 0, l.bottom === 'bo' ? print?.[0] ?? 0 : 0, 0); if (D.star.value === 3) D.ink.value.set(l.neckColor ?? 0xc8202c); else if (print) D.ink.value.set(print[1]); features(n, [D.face2.value]);
     const on = <T extends string>(x: T | undefined) => (x === 'none' ? undefined : x) as Exclude<T, 'none'> | undefined, H = on(l.hat), G = on(l.glasses), B = l.bag === 'backpack', N = D.star.value === 3 ? undefined : on(l.neck), M = on(l.mask), K = l.bottom === 'skirt' || loose, A = l.top === 'aodai' || l.top === 'nguthan', key = [o.fig, H, G, B, N, M, K, A, (B || N || K || A) && l.top, F && l.shoes, (bare || loose) && l.bottom, this.detail].join(), any = !!(H || G || B || N || M || K || A || F); this.capped = !!H;
     if (any) {
@@ -93,15 +94,17 @@ export class Human {
     }
     if (this.extra) this.extra.visible = any;
   }
+  /** Out of the new clothes, for somebody they do not fit yet: the old body needs its own colours again. */
+  private undo() { if (!this.real) return; this.real.body.dispose(); this.real.head.dispose(); this.real = null; this.body.material = this.hair.material = this.mat; this.body.onBeforeShadow = this.body.onAfterShadow = () => {}; this.hair.castShadow = this.body.castShadow; if (this.extra) this.extra.visible = false; }
   /** Throws a shadow or not. */
   shade(on: boolean) { this.body.castShadow = on; if (!this.real) this.hair.castShadow = on; for (const m of [this.extra, this.hat, this.gadget]) if (m) m.castShadow = on; }
   setLook(l: Look) {
-    this.look = { ...l }; if (this.off & 1) l = { ...l, hat: 'none' }; if (this.off & 2) l = { ...l, bag: 'none' };
-    const flat = !!(this.off & 4), key = keyOf(l, this.detail, flat), kit = this.kit?.fits(l) ? this.kit : null; if (kit) this.wear(kit, l); else if (key !== this.key) { const s = borrow(l, this.detail, flat); if (this.key) giveBack(this.key); this.key = key; this.body.geometry = s.body; if (s.hair) this.hair.geometry = s.hair; this.hair.visible = !!s.hair; this.mover.fit(shapeFor(l)); } this.mover.bag = l.bag === 'backpack'; this.mover.gown = l.top === 'aodai' || l.top === 'nguthan'; this.mover.years = YEARS[l.age ?? 'adult']; this.mover.girth = l.girth ?? 0; { const n = l.face ?? 0, w = REST[l.age === 'old' ? 'old' : l.age === 'child' ? 'child' : l.build]; this.mover.manner = n ? w[n % w.length] : 0; } this.mover.headSize = l.age === 'child' ? kit ? 1.07 : 1.30 : l.age === 'teen' ? 1.04 : 1; this.mover.trunk = l.age === 'child' && !kit ? 1.09 : 1; this.mover.tall = l.hair === 'curly' ? 0.022 : l.hair === 'bun' ? 0.012 : 0;
+    this.look = { ...l }; this.art = artOf(l.top); if (this.art) { sheet(); l = { ...l, top: 'tee' }; } if (this.off & 1) l = { ...l, hat: 'none' }; if (this.off & 2) l = { ...l, bag: 'none' };
+    const flat = !!(this.off & 4), key = keyOf(l, this.detail, flat), kit = this.kit?.fits(l) ? this.kit : null; if (kit) this.wear(kit, l); else if (key !== this.key || this.real) { this.undo(); const s = borrow(l, this.detail, flat); if (this.key) giveBack(this.key); this.key = key; this.body.geometry = s.body; if (s.hair) this.hair.geometry = s.hair; this.hair.visible = !!s.hair; this.mover.fit(shapeFor(l)); } this.mover.bag = l.bag === 'backpack'; this.mover.gown = l.top === 'aodai' || l.top === 'nguthan'; this.mover.years = YEARS[l.age ?? 'adult']; this.mover.girth = l.girth ?? 0; { const n = l.face ?? 0, w = REST[l.age === 'old' ? 'old' : l.age === 'child' ? 'child' : l.build]; this.mover.manner = n ? w[n % w.length] : 0; } this.mover.headSize = l.age === 'child' ? kit ? 1.07 : 1.30 : l.age === 'teen' ? 1.04 : 1; this.mover.trunk = l.age === 'child' && !kit ? 1.09 : 1; this.mover.tall = l.hair === 'curly' ? 0.022 : l.hair === 'bun' ? 0.012 : 0;
     const p = this.mat.tones.pal.value, set = (z: number, c: number) => p[z].set(c);
     set(Z.skin, l.skin); set(Z.eye, IRIS[(l.face ?? 0) % IRIS.length]); set(Z.lash, l.hairColor); set(Z.hair, l.hairColor); set(Z.top, l.topColor); set(Z.rib, l.topColor); set(Z.trim, l.trim ?? DEFAULT_LOOK.trim); set(Z.hat, l.hatColor ?? DEFAULT_LOOK.hatColor); set(Z.leaf, l.hatColor ?? DEFAULT_LOOK.hatColor); set(Z.bag, l.bagColor ?? DEFAULT_LOOK.bagColor); set(Z.frame, l.glassesColor ?? DEFAULT_LOOK.glassesColor); set(Z.bottom, l.bottomColor); set(Z.shoe, l.shoeColor); set(Z.sole, 0xe9e5da); set(Z.lace, 0xf0eee6); set(Z.shell, l.hat === 'helmet' ? l.hatColor ?? DEFAULT_LOOK.hatColor : l.topColor); set(Z.scarf, l.neckColor ?? DEFAULT_LOOK.neckColor); set(Z.mask, l.maskColor ?? DEFAULT_LOOK.maskColor); set(Z.black, 0x18191b); set(Z.button, 0xd9d3c4); set(Z.strap, l.shoes === 'flipflops' || l.shoes === 'honeycomb' ? l.shoeColor : l.shoes === 'rainboots' ? 0x2a2b2a : 0x3a2a20); set(Z.white, 0xeeece6);
     const print = PRINTS[l.top === 'dobo' || l.top === 'sunjacket' ? l.topColor : l.bottom === 'bo' ? l.bottomColor : -1]; if (print) set(Z.trim, print[1]); if (l.top === 'star') set(Z.trim, 0xf6cf2a);
-    const t = this.mat.tones; t.kind.value.set(TOPS.indexOf(l.top), BOTTOMS.indexOf(l.bottom), l.build === 'b' ? 1 : 0, print?.[0] ?? 0); t.body.value.set(YEARS[l.age ?? 'adult'], l.girth ?? 0, l.age === 'child' ? 1 : l.age === 'teen' ? 0.35 : 0, l.beard === 'moustache' ? 2 : l.beard === 'stubble' ? 1 : 0); features(l.face ?? 0, t.face.value);
+    const t = this.mat.tones; t.kind.value.set(TOPS.indexOf(l.top as Cut), BOTTOMS.indexOf(l.bottom), l.build === 'b' ? 1 : 0, print?.[0] ?? 0); t.body.value.set(YEARS[l.age ?? 'adult'], l.girth ?? 0, l.age === 'child' ? 1 : l.age === 'teen' ? 0.35 : 0, l.beard === 'moustache' ? 2 : l.beard === 'stubble' ? 1 : 0); features(l.face ?? 0, t.face.value);
   }
   /** The gesture going on, null once it is over or was cut short; then clear `Motion.emote`. */
   get emote(): Emote | null { return this.mover.emote; }

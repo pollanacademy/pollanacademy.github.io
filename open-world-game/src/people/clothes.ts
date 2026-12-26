@@ -3,7 +3,7 @@ import { S, UPPER, FORE, KNEE_Y, fromArm, lower, side, toArm, upper, J, type Bin
 import { neckOf } from './head.ts';
 import { ball, bell, clamp, curve, ell, grad, hit, mix, open, ridge, smax, smin, ss, tier, type Field, type V3 } from './sculpt.ts';
 import { cord, Pack, sheet, unit, Z, type Paint } from './skin.ts';
-import type { Look } from './types.ts';
+import type { Cut, Look } from './types.ts';
 
 type Ray = [number, number, number, number, number, number];
 type Brush = (x: number, y: number, z: number, nx: number, ny: number, nz: number, p: Paint, i: number) => void;
@@ -154,8 +154,8 @@ function panels(out: Pack, s: Shape, f: Field, o: { slit: number; end: number; d
 }
 
 /** Where the top ends, by build; for an ao dai where its sides open. */
-const HEM: Record<Look['top'], [number, number]> = { tee: [0.862, 0.90], polo: [0.862, 0.892], jersey: [0.848, 0.880], shirt: [0.85, 0.85], linen: [0.825, 0.84], hoodie: [0.848, 0.863], aodai: [0.945, 0.975], baba: [0.945, 0.955], dobo: [0.785, 0.795], office: [0.845, 0.85], star: [0.848, 0.880], nguthan: [0.945, 0.975], sunjacket: [0.825, 0.835] };
-const hemOf = (l: Look) => HEM[l.top][l.build === 'a' ? 0 : 1], LONG = (l: Look) => l.bottom !== 'shorts' && l.bottom !== 'skirt';
+const HEM: Record<Cut, [number, number]> = { tee: [0.862, 0.90], polo: [0.862, 0.892], jersey: [0.848, 0.880], shirt: [0.85, 0.85], linen: [0.825, 0.84], hoodie: [0.848, 0.863], aodai: [0.945, 0.975], baba: [0.945, 0.955], dobo: [0.785, 0.795], office: [0.845, 0.85], star: [0.848, 0.880], nguthan: [0.945, 0.975], sunjacket: [0.825, 0.835] };
+const hemOf = (l: Look) => HEM[l.top as Cut][l.build === 'a' ? 0 : 1], LONG = (l: Look) => l.bottom !== 'shorts' && l.bottom !== 'skirt';
 export function bottom(s: Shape, look: Look, d: number): Pack {
   const out = new Pack(), A = !s.slim, kind = look.bottom, jean = kind === 'jeans', wide = kind === 'wide' || kind === 'silk' || kind === 'bo', long = LONG(look), L = lower(s), over = hemOf(look), tuck = (y: number) => 0.030 * ss(over - 0.034, over + 0.004, y) + (look.top === 'aodai' || look.top === 'nguthan' ? 0.020 * ss(0.62, 0.84, y) : look.top === 'baba' ? 0.026 * ss(0.72, 0.80, y) * ss(0.99, 0.95, y) : 0);
   if (kind === 'skirt') {

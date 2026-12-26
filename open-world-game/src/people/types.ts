@@ -1,11 +1,13 @@
 import type { Seat } from '../vehicles/types.ts';
+/** T-shirts with a drawing, see street.ts */ export type Street = 'champion' | 'supreme' | 'offwhite' | 'levents' | 'dirtycoins';
+/** Everything that has a cut of its own. */ export type Cut = Exclude<Look['top'], Street>;
 /** What a person looks like. Every field can be saved and changed in the wardrobe. Colours are 0xrrggbb. What is optional counts as not worn; look.ts reads saved ones. */
 export interface Look {
   build: 'a' | 'b'; skin: number;
   /** curtain: parted in the middle, short at the sides; ponytail: low at the nape; braid: down the back; crew: clipped short all over */
   hair: 'short' | 'bob' | 'long' | 'bun' | 'curly' | 'curtain' | 'ponytail' | 'braid' | 'crew'; hairColor: number;
   /** linen: band collar, sleeves rolled up; jersey: for football, with a number; baba: ao ba ba, collarless, buttoned in front, open at the sides, two low pockets; dobo: printed blouse of a house set (pyjamas on build a); office: shirt with short sleeves; star: red football shirt with a star; nguthan: ao dai for men, five buttons to the right; sunjacket: thin hooded jacket against the sun */
-  top: 'tee' | 'shirt' | 'hoodie' | 'polo' | 'linen' | 'jersey' | 'aodai' | 'baba' | 'dobo' | 'office' | 'star' | 'nguthan' | 'sunjacket'; topColor: number;
+  top: 'tee' | 'shirt' | 'hoodie' | 'polo' | 'linen' | 'jersey' | 'aodai' | 'baba' | 'dobo' | 'office' | 'star' | 'nguthan' | 'sunjacket' | Street; topColor: number;
   /** second colour: of polo, jersey and ao dai, and of prints */ trim?: number;
   /** wide: loose linen trousers; slacks: with a pressed crease; silk: loose and dark, under an ao ba ba; bo: printed like the blouse of the house set */
   bottom: 'jeans' | 'shorts' | 'skirt' | 'chinos' | 'wide' | 'slacks' | 'silk' | 'bo'; bottomColor: number;
