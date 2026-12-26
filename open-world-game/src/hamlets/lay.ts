@@ -1,7 +1,7 @@
 /** Laying out a place on one of the level DISTRICTS of island/plan.ts, measured along its own sides: u to the right, v towards the front, both from its middle. No graphics. */
 import type { Model, Spot } from '../city/library.ts';
 import type { Collider } from '../core/collide.ts';
-import { DISTRICTS, inside, outside, type District } from '../island/plan.ts';
+import { DISTRICTS, SITES, inside, outside, type District } from '../island/plan.ts';
 import type { Area } from '../island/squares.ts';
 import type { Extra, Scene } from '../life/scenes.ts';
 
@@ -16,7 +16,7 @@ export interface Pad { u: number; v: number; hu: number; hv: number; h: (u: numb
 export class Plot {
   readonly spots: Spot[] = []; readonly groups: Group[] = []; readonly claims: Area[] = []; readonly pads: Pad[] = []; readonly bars: Collider[] = []; readonly lamps: { x: number; y?: number; z: number; rot: number }[] = [];
   readonly d: District; readonly models: Record<string, Thing>; readonly a: number;
-  constructor(id: string, models: Record<string, Thing>) { this.d = DISTRICTS.find(q => q.id === id)!; this.models = Object.fromEntries(Object.entries(models).map(([k, m]) => [k, { ...m, draw: b => m.draw(b.tier || b.lod ? b : { ...b, lod: 1 }) } satisfies Thing])); // on low nothing is drawn finer than from some way off
+  constructor(id: string, models: Record<string, Thing>) { this.d = ([...DISTRICTS, ...SITES] as District[]).find(q => q.id === id)!; this.models = Object.fromEntries(Object.entries(models).map(([k, m]) => [k, { ...m, draw: b => m.draw(b.tier || b.lod ? b : { ...b, lod: 1 }) } satisfies Thing])); // on low nothing is drawn finer than from some way off
      this.a = this.d.angle * PI / 180; }
   at(u: number, v: number) { return outside(this.d, u, v); }
   /** The things as the library gets them: on low they turn plain a little sooner. */
