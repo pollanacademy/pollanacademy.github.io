@@ -65,7 +65,7 @@ if (ISLAND.parts.includes('city')) {
   ready('city', 'core', 'benThanh', 'cathedral', 'postOffice', 'opera', 'cityHall', 'palace', 'bitexco', 'landmark81'); dip(under); cover((x, z) => under(x, z) > .1);
   shelter((x, y, z) => { const e = -beyond(x, z); return y > 25 || e < 0 ? 1 : 1 - .55 * Math.min(1, e / 30); });
   claim({ x: (CITY.x0 + CITY.x1) / 2, z: (CITY.z0 + CITY.z1) / 2, hx: (CITY.x1 - CITY.x0) / 2, hz: (CITY.z1 - CITY.z0) / 2 });
-  for (const m of MOUTHS) mouth(m.x, m.z, m.half);
+  for (const m of MOUTHS) mouth(m.x, m.z, m.half, m.to);
   addFloor(CITY, cityDeck);
   register({
     id: 'city ground', radius: { low: 330, medium: 460, high: 640, ultra: 800 }, has: sq => inCity(sq.x0, sq.z0, sq.x1, sq.z1),

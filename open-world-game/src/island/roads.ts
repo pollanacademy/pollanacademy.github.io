@@ -23,7 +23,7 @@ function rows(r: Road): Row[] {
   for (let s = 0; ;) {
     const p = along(r, Math.min(s, r.length)), gap = toOther(r, p.x, p.z), nearEnd = s < 40 ? 0 : s > r.length - 40 ? 1 : -1;
     if (!(gap < -0.6 && nearEnd >= 0 && cut[nearEnd])) {
-      const f = nearEnd >= 0 && cut[nearEnd] && gap < FLARE ? FLARE - Math.sqrt(Math.max(0, FLARE * FLARE - (FLARE - Math.max(0, gap)) ** 2)) : 0, h = p.half + f, side = (q: number) => toMouth(p.x - p.dz * q, p.z + p.dx * q, h) < 0 || toOther(r, p.x - p.dz * q, p.z + p.dx * q) < (f > 0 ? -0.2 : 3) ? 1 : 0;
+      const f = nearEnd >= 0 && cut[nearEnd] && gap < FLARE ? FLARE - Math.sqrt(Math.max(0, FLARE * FLARE - (FLARE - Math.max(0, gap)) ** 2)) : 0, h = p.half + f, side = (q: number) => toMouth(p.x - p.dz * q, p.z + p.dx * q, h, true) < 0 || toOther(r, p.x - p.dz * q, p.z + p.dx * q) < (f > 0 ? -0.2 : 3) ? 1 : 0;
       o.push({ s: Math.min(s, r.length), x: p.x, y: p.y, z: p.z, dx: p.dx, dz: p.dz, half: h, gap: Math.min(gap, 30), left: side(-h), right: side(h), bridge: onBridge(r, s), town: settledAt(p.x, p.z, 4) ? 1 : 0 });
     }
     if (s >= r.length) break; s = Math.min(r.length, s + (gap < 22 || toMouth(p.x, p.z, 24) < 12 ? 2 : 5));

@@ -57,11 +57,11 @@ export function covered(x: number, z: number): boolean { for (const f of covers)
 export function shelter(f: (x: number, y: number, z: number) => number): void { shelters.push(f); }
 export function openness(x: number, y: number, z: number): number { let k = 1; for (const f of shelters) k = Math.min(k, f(x, y, z)); return Math.max(0.35, k); }
 export function dipAt(x: number, z: number): number { let d = 0; for (const f of dips) d = Math.max(d, f(x, z)); return d; }
-const mouths: { x: number; z: number; half: number }[] = [];
-/** A street of yours meets one of the ROADS here (a point on its middle line or its edge): kerb, edge line and flagstones stay open over `half` metres to both sides. Call it when the module loads. */
-export function mouth(x: number, z: number, half: number): void { mouths.push({ x, z, half }); }
-/** Metres along the road to the nearest such opening; below 0 inside it. */
-export function toMouth(x: number, z: number, side: number): number { let d = 99; for (const m of mouths) { const e = Math.hypot(m.x - x, m.z - z); if (e < side + 9) d = Math.min(d, e - m.half); } return d; }
+const mouths: { x: number; z: number; half: number; to?: readonly [number, number] }[] = [];
+/** A street of yours meets one of the ROADS here (a point on its middle line or its edge): kerb, edge line and flagstones stay open over `half` metres to both sides. `to`: for a street that ends here, square to the road towards its side; the other side stays closed. Call it when the module loads. */
+export function mouth(x: number, z: number, half: number, to?: readonly [number, number]): void { mouths.push({ x, z, half, to }); }
+/** Metres along the road to the nearest such opening; below 0 inside it. `edge`: for a point at the edge of the road, only openings on its side count. */
+export function toMouth(x: number, z: number, side: number, edge = false): number { let d = 99; for (const m of mouths) { if (edge && m.to && (x - m.x) * m.to[0] + (z - m.z) * m.to[1] < 0) continue; const e = Math.hypot(m.x - x, m.z - z); if (e < side + 9) d = Math.min(d, e - m.half); } return d; }
 /** Is this ground taken, or closer than `more` metres to ground that is? */
 export function claimed(x: number, z: number, more = 0): boolean {
   for (const a of areas) { if (Math.abs(x - a.x) > a.r + more || Math.abs(z - a.z) > a.r + more) continue; const p = inside({ id: '', y: 0, ...a }, x, z); if (Math.abs(p.u) < a.hx + more && Math.abs(p.v) < a.hz + more) return true; }

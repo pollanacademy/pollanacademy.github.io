@@ -123,7 +123,7 @@ export function* office(o: Site, seed: number, W: number, D: number) {
   }
   yield; if (form < 2) o.roof = form ? top + 7.1 : top + 5.3; // canopy over the door, name over the canopy
   k.mat(L.metal, 0x4a4f53, { metal: .6, weather: 1 }).box(9.4, .32, 4.6, 0, 4.7, .3, { b: .02 }); k.mat(L.plain, 0xfff1cf, { weather: 0, glow: .5 }).box(8.6, .03, 3.8, 0, 4.53, .3, flat); if (lod < 2) { f.mat(L.metal, 0xb8bdc0, { metal: .8, weather: 0 }); for (const x of [-4.2, 4.2]) f.cyl([x, .15, 2.2], [x, 4.6, 2.2], .13, .13, 12, false); }
-  if (lod < 2) { k.mat(L.metal, 0x23272a, { metal: .4, weather: 0 }).box(7.4, 1.05, .2, 0, 5.5, 2.3, { b: .02 }); o.sg.face(k, 7.2, .95, 0, 5.5, 2.41, name.a, name.b, { bg: '#1c2226', ink: '#f2ead6', sub: '#cdbf9c' }); }
+  if (lod < 2) { k.mat(L.metal, 0x23272a, { metal: .4, weather: 0 }).box(7.4, 1.05, .2, 0, 5.38, 2.3, { b: .02 }); o.sg.face(k, 7.2, .95, 0, 5.38, 2.41, name.a, name.b, { bg: '#1c2226', ink: '#f2ead6', sub: '#cdbf9c' }); }
   if (lod === 0) for (const x of [-6.2, 6.2, -9, 9]) potPlant(f, o.pl, x, .3, -.9, 1.7, 0xd6d2c6, x % 2 ? 1 : 3);
 }
 

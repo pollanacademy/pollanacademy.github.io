@@ -29,7 +29,9 @@ export function mixed(lots: readonly Lot[], tier: number): Lot[] {
 }
 /** How many of each kind the library holds, for phones, medium and high. */
 /** Width of four columns of signs, and how many columns there may be. */
-export const SHEET = (tier: number) => [1024, TOUCH ? 2048 : 2560, 3072][tier], COLS = 7;
+export const SHEET = (tier: number) => [1024, TOUCH ? 2048 : 2560, 3072][tier], COLS = 8;
+/** The sheet for all big buildings and what stands on their roofs. Small signs share a cell: without that the last ones find no room and stay blank. */
+export const signSheet = (tier: number) => new Signs(SHEET(tier), COLS, true);
 export const COUNT: Record<CityKind, [number, number, number]> = { office: [2, 3, 3], 'chung cư': [2, 3, 4], 'shop block': [3, 3, 4], mall: [1, 1, 2], hotel: [1, 2, 2], 'khu tập thể': [1, 1, 2], landmark: [1, 1, 1], petrol: [1, 1, 1], clinic: [1, 1, 1], bank: [1, 1, 1], site: [1, 1, 1] };
 /** Metres from the walls to where the near and the middle version end. Phones have no near version. */
 const REACH: [number, number][] = [[-1, 100], [20, 110], [60, 260]];
@@ -47,7 +49,7 @@ export function* raising(kind: CityKind, seed: number, lod: 0 | 1 | 2, detail: n
 export class City {
   readonly group = new THREE.Group(); private batch = {} as Record<Part, THREE.BatchedMesh>; private lib = new Map<CityKind, Proto[]>(); private crowns: Proto[] = []; private all = new Set<One>(); private reach = REACH[0]; private room = 0; private used = 0;
   async build(ctx: Ctx, m: { built: THREE.Material; plant: THREE.Material }, tier: number, room = 256, kinds = Object.keys(COUNT) as CityKind[], shade = tier) {
-    this.reach = REACH[tier]; this.room = room; const geo = Object.fromEntries(LIST.map(l => [l, [] as THREE.BufferGeometry[]])) as Record<Part, THREE.BufferGeometry[]>, sg = new Signs(SHEET(tier), COLS, !tier), faces: [number, number, Proto][] = [], detail = [.45, .8, 1][tier], low = Math.min(detail, .8), breathe = breather();
+    this.reach = REACH[tier]; this.room = room; const geo = Object.fromEntries(LIST.map(l => [l, [] as THREE.BufferGeometry[]])) as Record<Part, THREE.BufferGeometry[]>, sg = signSheet(tier), faces: [number, number, Proto][] = [], detail = [.45, .8, 1][tier], low = Math.min(detail, .8), breathe = breather();
     const put = (l: Part, g: THREE.BufferGeometry) => geo[l].push(g) - 1;
     for (const kind of kinds) for (let i = 0; i < COUNT[kind][tier]; i++) {
       const ids = Object.fromEntries(LIST.map(l => [l, [-1, -1, -1]])) as Proto['ids'], proto: Proto = { ids, roof: 0 }, versions = tier ? [0, 1, 2] as const : [1, 2] as const;

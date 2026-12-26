@@ -175,7 +175,7 @@ function room(k: Kit, S: Faces, b: Brand, store: boolean, zf: number, plain: Pai
   } else {
     plain(c).box(12, 1.1, .9, 0, .72, back + 2.2, flat); plain(0xffffff).box(12.1, .06, 1, 0, 1.3, back + 2.2, flat); for (const x of [-4.2, 0, 4.2]) { plain(0x2a2d30).box(.42, .34, .28, x, 1.5, back + 2.2, flat); S.put(chain(b) ? x ? 'menu' : b : b === 'kfc' ? 'menu' : 'menuJ', 4, 1, x, 2.85, back + .06); } if (b === 'kfc') { plain(c); for (let i = 0; i < 6; i++) k.box(.4, 3.4, .03, 7.2 + i * .55, 1.9, back + .05, flat); }
     for (const x of [-8.2, -5, 5, 8.2]) for (const z of [-3.6, -6.4]) { plain(0xf3ead8).box(1.3, .05, .75, x, .92, z, { b: .01 }); metal(0x55585b).cyl([x, .17, z], [x, .9, z], .05, .05, 6, false); for (const s of [-1, 1]) { plain(Q?.seat ? Q.seat : b === 'kfc' ? 0xc9202f : s > 0 ? 0xffc72c : 0xe01f26).box(.46, .06, .5, x + s * .98, .62, z, flat).box(.06, .55, .5, x + s * 1.2, .9, z, flat); metal(0x55585b).box(.06, .44, .06, x + s * .98, .39, z, flat); } }
-    if (zf) plain(0xffffff, .5).lathe([[.18, 0], [.26, -.2], [.24, -.2], [.16, 0]], 12, -5, 3.1, -5);
+    if (zf) plain(0xffffff, .5).lathe([[.18, 0], [.26, -.2], [.24, -.2], [.16, 0]], 12, -5, 3.1, -5).cyl([-5, 3.09, -5], [-5, 3.83, -5], .02, .02, 4, false);
   }
 }
 /** Solid parts in the frame of the shop: the walls, the glass, posts at the front. */
