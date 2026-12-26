@@ -18,7 +18,8 @@ import { STANDS } from './stands.ts';
 
 export type Zone = 'city' | 'quarter' | 'school' | 'land';
 /** A zebra with lights: middle, whether one walks along z, half its width, and what the lights go by. */
-export interface Zebra { x: number; z: number; alongZ: boolean; half: number; len: number; axis: 0 | 1; shift: number }
+export interface Zebra { x: number; z: number; alongZ: boolean; half: number; len: number; axis: 0 | 1; shift: number; /** no lights: the traffic police stop the traffic */ led?: true }
+/** The one before the school. */ export const SCHOOL_ZEBRA: Zebra = { x: 400, z: 235.2, alongZ: true, half: 1.6, len: 9, axis: 0, shift: 0, led: true };
 /** Low table with two stools facing the street, in front of a shop. */
 export interface Table { x: number; z: number; rot: number }
 /** A line of nodes: `at` a point `s` metres on, with the way to the houses (nx, nz), and where one may walk on it. */
@@ -79,6 +80,7 @@ export class Ways {
       const a = E[k], b = E[k + 1]; if (a.line !== b.line || this.zone[a.i] !== 'city' || b.s - a.s < 8 || b.s - a.s > 14.5) continue; const x = (this.x[a.i] + this.x[b.i]) / 2, z = (this.z[a.i] + this.z[b.i]) / 2;
       for (const c of lit) { const alongZ = Math.abs(this.z[a.i] - this.z[b.i]) > Math.abs(this.x[a.i] - this.x[b.i]); if (alongZ ? Math.abs(z - c.z) > 1 || Math.abs(x - c.x) > 9 || c.hz > HALF_STREET + 0.1 : Math.abs(x - c.x) > 1 || Math.abs(z - c.z) > c.hz + 7) continue; this.link(a.i, b.i, this.crossings.length); this.crossings.push({ x: alongZ ? x : c.x, z: alongZ ? c.z : z, alongZ, half: 1.5, len: b.s - a.s, axis: alongZ ? 0 : 1, shift: c.shift }); break; }
     }
+    { const c = SCHOOL_ZEBRA, side = [-1, 1].map(s => { let b = -1, d = 9; for (let i = 0; i < this.x.length; i++) { if (this.zone[i] !== 'school' || (this.z[i] - c.z) * s < 3) continue; const e = Math.abs(this.x[i] - c.x) * 2 + Math.abs(this.z[i] - c.z); if (e < d + 9 && (b < 0 || e < d)) { d = e; b = i; } } return b; }); if (side[0] >= 0 && side[1] >= 0) { const ends = [-1, 1].map((s, i) => { const n = this.node(c.x, c.z + s * c.len / 2, 'school'); this.link(side[i], n); return n; }); this.link(ends[0], ends[1], this.crossings.length); this.crossings.push(c); } }
     this.n = this.x.length; this.ends = [];
   }
   private place(kind: StopKind, x: number, z: number, yaw: number, links: number[], seat?: Stop['seat']): number { const i = this.stops.length, m = this.n + i; this.stops.push({ kind, group: this.groups, x, z, yaw, seat }); this.x.push(x); this.z.push(z); this.links.push(links.map(to => ({ to, len: Math.hypot(this.x[to] - x, this.z[to] - z), cross: -1, room: 0 }))); const k = key(x, z), c = this.atStop.get(k); if (c) c.push(i); else this.atStop.set(k, [i]); this.zones.push(this.zone[links[0]]); return m; }

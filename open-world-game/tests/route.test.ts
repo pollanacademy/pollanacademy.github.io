@@ -7,6 +7,8 @@ import { STOPS } from '../src/core/fares.ts';
 import { FISH_SPOT, STARS, door } from '../src/core/jobs.ts';
 import { BUILDINGS, POST, SHOWROOM, TRAVEL } from '../src/core/town.ts';
 import { CROSSINGS, onRoad } from '../src/life/paths.ts';
+import { ISLAND } from '../src/core/config.ts';
+import { roadAt } from '../src/island/plan.ts';
 import { Guide, TOWN_WAYS, addWays, lengthOf, route, type Route, type Turn } from '../src/core/route.ts';
 
 const col = new Collision(SOLID), at = (x: number, z: number) => `${x.toFixed(1)},${z.toFixed(1)}`;
@@ -38,7 +40,7 @@ test('driving: on the road until one gets off, then a short walk', () => {
   const bad = new Set<string>(); let longest = 0, where = '';
   for (const a of STOPS.map(s => ({ x: Math.max(-66, Math.min(66, s.x)), z: s.z > -80 ? -72 : s.z < -126 ? -133 : s.z })).filter((_, i) => i % 3 === 0)) { if (Math.abs(a.z) > 73 && Math.abs(a.z) < 132) a.x = Math.sign(a.x) * 66;
     for (const b of PLACES) { const r = route(a, b, 'drive'), k = r.findIndex(p => p.foot), ride = k < 0 ? r : r.slice(0, k + 1), walk = k < 0 ? [] : r.slice(k); if (r.length === 2) continue;
-      for (let i = 0; i + 1 < ride.length; i++) for (let j = 0; j <= 10; j++) { const x = ride[i].x + (ride[i + 1].x - ride[i].x) * j / 10, z = ride[i].z + (ride[i + 1].z - ride[i].z) * j / 10; if (onRoad(x, z) < 0.5 && !(Math.abs(x) < 3 && z > -72) && !(x > 55 && Math.abs(z - SHOWROOM.z) < 1)) bad.add(`off the road at ${at(x, z)}, going to ${at(b.x, b.z)}`); }
+      for (let i = 0; i + 1 < ride.length; i++) for (let j = 0; j <= 10; j++) { const x = ride[i].x + (ride[i + 1].x - ride[i].x) * j / 10, z = ride[i].z + (ride[i + 1].z - ride[i].z) * j / 10; if (onRoad(x, z) < 0.5 && !(Math.abs(x) < 3 && z > -72) && !(x > 55 && Math.abs(z - SHOWROOM.z) < 1) && !(ISLAND.on && roadAt(x, z))) bad.add(`off the road at ${at(x, z)}, going to ${at(b.x, b.z)}`); }
       const e = bumps(walk.slice(0, -1), 0.3, 0.02); if (e) bad.add(e); const l = total(walk); if (l > longest) { longest = l; where = at(b.x, b.z); } } }
   console.log(`# longest walk from the kerb ${longest.toFixed(0)} m, to ${where}`); assert.deepEqual([...bad].slice(0, 12), []); assert.ok(longest < 80);
 });
@@ -54,6 +56,7 @@ test('the guide keeps its line while one follows it, finds another when one leav
   g.set({ ...to, by: 'job' }); assert.equal(g.tick(0.1, to, 'foot'), false, 'a job ends when it is done, not when one is near');
 });
 test('streets from elsewhere join the town, and a bridge does not join the road below it', () => {
+  ISLAND.on = false; // on empty land, so that the roads of the island do not offer shorter ways
   addWays([{ use: 'both', pts: [[62, -133], [300, -133], [300, 200]] }, { use: 'both', pts: [[250, -300], [250, 100]], over: true }, { use: 'both', pts: [[300, 100], [250, 100]] }]);
   const d = route({ x: 0, z: -72 }, { x: 300, z: 150 }, 'drive'), l = total(d); assert.ok(l > 560 && l < 660, `${l}`); const f = route(TRAVEL.town, { x: 300, z: 150 }, 'foot'); assert.ok(total(f) < 700, `${total(f)}`);
   const b = total(route({ x: 200, z: -133 }, { x: 250, z: -250 }, 'drive')); assert.ok(b > 600, `no turn off the middle of the bridge: ${b}`);

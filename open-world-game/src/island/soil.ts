@@ -22,7 +22,9 @@ export function makeMaps(): Maps {
   for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const k = j * w + i; H[k] = (c[k] * 16 + (c[k - 1] + c[k + 1] + c[k - w] + c[k + w]) * 4 + c[k - w - 1] + c[k - w + 1] + c[k + w - 1] + c[k + w + 1]) / 36; }
   for (let j = 2; j < h - 2; j++) for (let i = 2; i < w - 2; i++) {
     const k = j * w + i, dx = (H[k + 1] - H[k - 1]) / 16, dz = (H[k + w] - H[k - w]) / 16, l = Math.hypot(dx, 1, dz); let o = 0;
-    for (const [q, m] of [[1, 8], [4, 32]] as const) { let s = 0, n = 0; for (const [a, b] of [[q, 0], [-q, 0], [0, q], [0, -q], [q, q], [-q, -q], [q, -q], [-q, q]]) { const J = Math.min(h - 2, Math.max(1, j + b)), I = Math.min(w - 2, Math.max(1, i + a)); s += H[J * w + I]; n++; } o += Math.max(-0.2, Math.min(1, (s / n - H[k]) / m * 1.6)); }
+    for (let q = 1, m = 8; q < 5; q *= 4, m *= 4) { // eight neighbours near and eight far
+      const a = Math.max(1, i - q), b = Math.min(w - 2, i + q), u = Math.max(1, j - q) * w, v = Math.min(h - 2, j + q) * w, s = H[j * w + a] + H[j * w + b] + H[u + i] + H[v + i] + H[u + a] + H[u + b] + H[v + a] + H[v + b]; o += Math.max(-0.2, Math.min(1, (s / 8 - H[k]) / m * 1.6));
+    }
     d[k * 4] = 127.5 - dx / l * 127.5; d[k * 4 + 1] = 127.5 - dz / l * 127.5; d[k * 4 + 2] = 255 / l; d[k * 4 + 3] = 255 * Math.min(1, Math.max(0.25, 0.92 - o * 0.9));
   }
   return { uKind: { value: kinds }, uSlope: { value: tex(d) } };
@@ -41,25 +43,30 @@ export const layerGLSL = (low: boolean) => `
 /** Grassland and the floor of the woods, the same for the land and for the edges of its roads. */
 export const groundGLSL = (low: boolean) => `
       vec2 kindUv(vec2 P, float n0, float n1){ return ((P + (vec2(gNoise(P*.11 + 31.), gNoise(P*.11 + 77.)) - .5)*9. + (vec2(n0, n1) - .5)*3. - vec2(${f1(GRID.x)}, ${f1(GRID.z)}))/${f1(GRID.step)} + .5)/vec2(${f1(GRID.w)}, ${f1(GRID.h)}); }
-      vec3 landTint(vec2 P, float m1){ return mix(grassTint(P*.3), grassTint(P*.045 + 9.), .5)*mix(vec3(.80, .92, .84), vec3(1.24, 1.10, .92), smoothstep(.25, .8, gNoise(P*.0043 + 3.)*.6 + m1*.4)); }
+      vec3 landTint(vec2 P, float m1){ return mix(grassTint(P*.3), grassTint(P*.045 + 9.), .5)*mix(vec3(.80, .92, .84), vec3(1.07, 1.10, .86), smoothstep(.25, .8, gNoise(P*.0043 + 3.)*.6 + m1*.4)); }
       vec3 meadow(vec2 P, vec2 dx, vec2 dy, float far, float n0, float n1, float n2, float m1, vec3 tint, float wood, out vec4 aM, out vec4 nM, out vec4 aD, out vec4 nD, out vec4 nn){
         layer(${L.dirt}, P, dx, dy, far, aD, nD); float g; ${low ? `layer(${L.turf}, P*.8, dx*.8, dy*.8, far, aM, nM); g = .60 + .78*aM.r; nn = nM;` : `layer(${L.thatch}, P, dx, dy, far, aM, nM);
         { vec4 aG, nG; layer(${L.turf}, P*.8, dx*.8, dy*.8, far, aG, nG); float t = smoothstep(.24, .54, n0*.55 + n1*.45); g = mix(.62 + .72*aM.r, .60 + .78*aG.r, t); nn = mix(nM, nG, t); }`}
         // green after rain, straw on dry rises, clover in patches, worn earth here and there
-        vec3 c = tint*g*(.80 + .40*n1); c = mix(c, tint*g*vec3(.62, .86, .80), smoothstep(.55, .75, gNoise(P*.41 + 13.)*.7 + n2*.3)*.6); float dry = smoothstep(.60, .86, m1*.6 + n0*.4); c = mix(c, vec3(.205, .185, .062)*(.6 + .8*aM.r), dry*.42);
-        float bare = smoothstep(.68, .84, n0*.5 + n1*.3 + m1*.25)*.65; c = mix(c, aD.rgb*(.75 + .4*n1), bare); nn = mix(nn, nD, bare);
+        vec3 c = tint*g*(.80 + .40*n1); c = mix(c, tint*g*vec3(.62, .86, .80), smoothstep(.55, .75, gNoise(P*.41 + 13.)*.7 + n2*.3)*.6); float dry = smoothstep(.60, .86, m1*.6 + n0*.4); c = mix(c, vec3(.205, .185, .062)*(.6 + .8*aM.r), dry*.24);
+        float bare = smoothstep(.68, .84, n0*.5 + n1*.3 + m1*.25)*.5; c = mix(c, aD.rgb*(.75 + .4*n1), bare); nn = mix(nn, nD, bare);
         // under trees: old leaves, earth, moss and low green
         vec3 cF = mix(aD.rgb*vec3(.62, .57, .46), aM.rgb*vec3(.46, .38, .17), smoothstep(.2, .8, n1*.6 + n2*.4)); cF = mix(cF, tint*(.42 + .55*aM.r), smoothstep(.18, .74, n0*.45 + n2*.25 + gNoise(P*11.)*.30)*.92);
         float lf = smoothstep(.50, .72, gNoise(P*19. + 3.)*.55 + gNoise(P*41.)*.25 + gNoise(P*2.1)*.30)*(1. - far); cF = mix(cF*1.25, mix(vec3(.215, .125, .055), vec3(.205, .175, .065), gNoise(P*27. + 8.))*(.7 + .6*n2), lf*.5);
         return mix(c, cF, wood); }`;
 
+/** All tiles of the land are one drawing: the same net of `cells` x `cells`, placed by aTile (x, z, size, layer) and lifted by the picture of its heights (red and green) and slopes (blue and alpha); aSpan is its lowest point and how far it rises from there. */
+export interface Tiles { cells: number; uTiles: { value: THREE.DataArrayTexture } }
 /** One material for all land: meadow, forest floor, fields, sand, red dunes, mud, rock and snow. `hole` cuts out the town. */
-export function soilMaterial(s: Shared, maps: Maps, low: boolean, hole: boolean): THREE.MeshStandardMaterial {
+export function soilMaterial(s: Shared, maps: Maps, low: boolean, hole: boolean, tiles: Tiles): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ roughness: 1 });
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, s, maps);
+    Object.assign(sh.uniforms, s, maps, { uTiles: tiles.uTiles });
     const rep = (t: string, a: string, b: string) => { if (!t.includes(a)) throw new Error('soil shader: ' + a); return t.replace(a, b); };
-    sh.vertexShader = rep(rep(sh.vertexShader, '#include <common>', '#include <common>\nvarying vec3 vWp, vWn;'), '#include <begin_vertex>', '#include <begin_vertex>\nvWp = position; vWn = normal;');
+    sh.vertexShader = rep(rep(rep(sh.vertexShader, '#include <common>', '#include <common>\nattribute vec4 aTile; attribute vec2 aSpan; uniform highp sampler2DArray uTiles; varying vec3 vWp, vWn;'),
+      '#include <beginnormal_vertex>', `vec4 rise = floor(texelFetch(uTiles, ivec3(ivec2(position.xy + .5), int(aTile.w + .5)), 0)*255. + .5); float cell = aTile.z/${f1(tiles.cells)};
+      vec2 lean = (rise.ba - 128.)/127.; vec3 objectNormal = normalize(vec3(lean.x, sqrt(max(.01, 1. - dot(lean, lean))), lean.y));`),
+      '#include <begin_vertex>', `vec3 transformed = vec3(aTile.x + position.x*cell, aSpan.x + aSpan.y*(rise.r*256. + rise.g)/65535. - position.z*(cell*.9 + .4), aTile.y + position.y*cell); vWp = transformed; vWn = objectNormal;`);
     let f = sh.fragmentShader;
     f = rep(f, '#include <common>', `#include <common>
       uniform highp sampler2DArray uAlb, uNrm; uniform vec2 uTile[${LAYERS}]; uniform sampler2D uKind[3], uSlope;
@@ -91,14 +98,14 @@ export function soilMaterial(s: Shared, maps: Maps, low: boolean, hole: boolean)
       // rice and vegetables in long plots
       float shine = 0.;
       if (wFarm > .01) {
-        vec4 q = plotAt(P); float blur = clamp(length(vec2(length(dPx), length(dPy)))*.7, .06, 3.), in0 = smoothstep(-blur, blur, q.x + (n1 - .5)*.5*(1. - far)), v = dot(P, vec2(${f1(-Math.sin(0.32))}, ${f1(Math.cos(0.32))})), k = q.y, near = 1. - smoothstep(9., 30., dist);
+        vec4 q = plotAt(P); float blur = clamp(length(vec2(length(dPx), length(dPy)))*.7, .06, 3.), in0 = smoothstep(-blur, blur, q.x + (n1 - .5)*.5*(1. - far)), v = dot(P, vec2(${f1(-Math.sin(0.32))}, ${f1(Math.cos(0.32))})), k = q.y, near = 1. - smoothstep(9., 30., dist); in0 *= step(k, .96); // in a grove the grass goes on under the trees
         // every clump of rice stands by itself, a hand's breadth off its row, with water or shade between
         vec2 cl = vec2(q.w/.24, v/.285), ci = floor(cl), cf = (fract(cl) - .5 - (vec2(gHash(ci), gHash(ci + 17.)) - .5)*.62)*vec2(.24, .285); float flood = step(.80, k)*step(k, .92), young0 = step(k, .30), size = flood > .5 ? .055 : young0 > .5 ? .085 : .17;
         float clump = smoothstep(size*1.5, 0., length(cf) + (n2 - .5)*.07), cover = mix(flood > .5 ? .22 : young0 > .5 ? .62 : .97, flood + young0 > .5 ? .05 + (.12 + .25*young0)*n1 : clump, near);
-        vec3 rice = vec3(.082, .185, .022), young = vec3(.118, .225, .040), ripe = vec3(.330, .235, .046), pool = vec3(.075, .070, .038), greens = vec3(.070, .140, .036);
+        vec3 rice = vec3(.072, .196, .024), young = vec3(.108, .245, .044), ripe = vec3(.300, .262, .050), pool = vec3(.062, .076, .048), greens = vec3(.064, .152, .038);
         float bed = mix(.55, smoothstep(.25, .7, .5 + .5*sin(v*6.283/1.2 + (n0 - .5)*3.) + (n1 - .5)*.5), near); vec3 cR = k < .30 ? mix(pool, young, cover) : k < .62 ? mix(rice*.35, rice, cover) : k < .80 ? mix(ripe*vec3(.42, .45, .5), ripe, cover) : k < .92 ? mix(pool, young, cover) : mix(aD.rgb*.75, greens, bed);
         cR *= (.80 + .22*n0 + .22*n1)*(.88 + .26*fract(k*37.)); cR *= 1. - .35*smoothstep(.9, .1, q.x); // darker at the foot of the bank
-        vec4 laneN = vec4(.5, .5, .95, 1.); float laneK = 0.; vec3 cB = mix(aD.rgb*.95, tint*1.25, smoothstep(.30, .55, n1 + (n0 - .5)*.5)); cB = mix(cB, aD.rgb*vec3(1.02, .95, .82), step(.5, q.z)*step(q.z, 1.5)*smoothstep(.62, .4, abs(n1 - .5) + .3));
+        vec4 laneN = vec4(.5, .5, .95, 1.); float laneK = 0.; vec3 cB = mix(aD.rgb*.95, tint*1.25, smoothstep(.16, .42, n1 + (n0 - .5)*.5)); cB = mix(cB, aD.rgb*vec3(1.02, .95, .82), step(.5, q.z)*step(q.z, 1.5)*smoothstep(.62, .4, abs(n1 - .5) + .3));
         // a lane of poured concrete, 2 m wide, down the middle of the track: joints every 3 m, earth and moss creeping in from the edges
         if (q.z > .5 && q.z < 1.5) { float la = abs(v - floor(v/${f1(ROW)})*${f1(ROW)} - ${f1(TRACK_W / 2)}), lane = smoothstep(blur, -blur, la - 1. + ((n1 - .5)*.16 + (n2 - .5)*.10)*(1. - far)), jo = abs(fract(q.w/3.) - .5)*3., slab = gHash(vec2(floor(q.w/3.), 5.));
           vec4 aC, nC; layer(${L.plaster}, P*.8, dPx*.8, dPy*.8, far, aC, nC); vec3 cC = vec3(.40, .37, .31)*(.80 + .20*slab)*(.72 + .34*n0 + .30*(aC.r*.6 + n2*.4)); cC *= 1. - .16*smoothstep(.34, .16, abs(la - .45));
@@ -115,7 +122,7 @@ export function soilMaterial(s: Shared, maps: Maps, low: boolean, hole: boolean)
         cS = mix(cS, vec3(.44, .150, .055)*(.70 + .5*aS.r + .25*n0), wRed); float tuft = smoothstep(1.3, 2.6, y + (n0 - .5)*2.)*smoothstep(.52, .70, n1*.6 + n0*.4)*(1. - wRed*.7); cS = mix(cS, tint*1.15, tuft*.75); cS = mix(cS, cS*vec3(.46, .42, .38), damp); c = mix(c, cS, wSand); nn = mix(nn, mix(nS, vec4(.5, .5, .30, 1.), damp*.85), wSand); }
       if (wRock > .01) { // layers of stone, seen from the side that faces out
         vec2 R = abs(gN.x) > abs(gN.z) ? vWp.zy : vWp.xy; vec4 aR, nR; vec2 dRx = dFdx(R), dRy = dFdy(R); layer(${L.dirt}, R*.55, dRx*.55, dRy*.55, far, aR, nR);
-        float bed = gNoise(vec2(vWp.y*.55 + gNoise(P*.05)*5., dot(P, vec2(.03)))), crack = smoothstep(.10, .0, abs(gNoise(R*vec2(.35, .16) + 40.) - .5)); vec3 cK = mix(vec3(.225, .200, .165), vec3(.330, .305, .265), bed)*(.62 + .75*aR.a)*(.80 + .4*gNoise(R*.6)); cK = mix(cK, cK*vec3(1.42, 1.44, 1.44) + .05, pale*.85); cK *= 1. - .45*crack; cK = mix(cK, vec3(.070, .092, .030), smoothstep(.55, .75, n0*.5 + gNoise(P*.6)*.5)*smoothstep(.55, .30, steep)*smoothstep(130., 60., y));
+        float bed = gNoise(vec2(vWp.y*.55 + gNoise(P*.05)*5., dot(P, vec2(.03)))), crack = smoothstep(.035, .0, abs(gNoise(R*vec2(.35, .16) + 40.) - .5)); vec3 cK = mix(vec3(.225, .200, .165), vec3(.330, .305, .265), bed)*(.62 + .75*aR.a)*(.80 + .4*gNoise(R*.6)); cK = mix(cK, cK*vec3(1.42, 1.44, 1.44) + .05, pale*.85); cK *= 1. - .15*crack; cK = mix(cK, vec3(.070, .092, .030), smoothstep(.55, .75, n0*.5 + gNoise(P*.6)*.5)*smoothstep(.55, .30, steep)*smoothstep(130., 60., y));
         c = mix(c, cK, wRock); nn = mix(nn, vec4(nR.xy, .9, nR.a), wRock); }
       diffuseColor.rgb = c; float wetness = max(shine, damp*wSand);`);
     f = rep(f, '#include <roughnessmap_fragment>', 'float roughnessFactor = mix(nn.b, .20, shine*.9);');

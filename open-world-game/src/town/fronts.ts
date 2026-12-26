@@ -102,13 +102,21 @@ function goods(f: Kit, pl: Plants, b: Building, r: R, z: number, w: number) {
   }
 }
 /** What a shop of today sets out under its awning, `w` wide, z = 0 at the shop front. Stays against the walls: people walk here. */
-function pavement(f: Kit, pl: Plants, u: Unit, w: number, r: R) {
+/** Pork ribs over charcoal, the smell of every cơm tấm. */
+function ribs(f: Kit, x: number, z: number) {
+  f.push(x, 0, z, 0.1); f.mat(L.metal, 0x7a7f80, { metal: 0.5, weather: 3 }); for (const a of [-0.36, 0.36]) for (const b of [-0.13, 0.13]) f.box(0.025, 0.5, 0.025, a, 0.25, b, { b: 0 }); for (const s of [-1, 1]) f.box(0.8, 0.14, 0.02, 0, 0.56, s * 0.17, { b: 0 }).box(0.02, 0.14, 0.34, s * 0.4, 0.56, 0, { b: 0 }); f.box(0.8, 0.02, 0.34, 0, 0.5, 0, { b: 0 });
+  for (let i = 0; i < 24; i++) f.mat(L.plain, i % 3 ? 0xff5a1c : 0x2a2422, { weather: 0, glow: i % 3 ? 0.8 : 0 }).rock(0.05, 0.03, 0.05, -0.34 + (i % 8) * 0.097, 0.54, -0.1 + Math.floor(i / 8) * 0.1, { det: 0, rough: 0.2, sq: 0 }); f.mat(L.metal, 0x9a9fa0, { metal: 0.6, weather: 0 }); for (let i = 0; i < 11; i++) f.box(0.008, 0.008, 0.38, -0.36 + i * 0.072, 0.635, 0, { b: 0 });
+  for (let i = 0; i < 4; i++) { const q = -0.27 + i * 0.18; f.mat(L.plain, i % 2 ? 0xa8481c : 0xbd5a22, { weather: 0, vary: 0.05 }).rock(0.075, 0.018, 0.12, q, 0.655, 0.01, { det: 2, rough: 0.12, sq: 0.3, ry: 0.2 }); f.mat(L.plain, 0x5a2410, { weather: 0 }); for (const d of [-0.05, 0, 0.05]) f.box(0.11, 0.006, 0.01, q, 0.673, d, { b: 0 }); f.mat(L.plain, 0xf0e4cc, { weather: 0 }).cyl([q, 0.655, 0.11], [q + 0.015, 0.655, 0.175], 0.011, 0.013, 6); }
+  f.pop();
+}
+export function pavement(f: Kit, pl: Plants, u: Unit, w: number, r: R) {
   const e = w / 2 - 0.34, C = [0xc9402f, 0x2f6fb0, 0x2f8f6a, 0xf0b63a, 0xe85a92, 0xf4f0e6];
   const kumquat = (x: number, z: number) => { f.push(x, 0, z); f.mat(L.metal, pick(r, [0xe9e6dc, 0x3f7fb0, 0xc9503a]), { metal: 0.3, weather: 4 }).lathe([[0.001, 0], [0.16, 0], [0.16, 0.34], [0.14, 0.34], [0.001, 0.3]], 14); f.mat(L.bark, 0x7a6248, { weather: 0 }).cyl([0, 0.3, 0], [0, 0.62, 0], 0.018, 0.014, 6, false); f.pop(); const p = at(f, x, 0.5, z); pl.bushy(p[0], p[2], 0.25, 0.62, 150, [GREEN.deep, GREEN.mid, 0x5a8f34], 0.075, p[1]); for (let i = 0; i < 16; i++) { const a = i * 2.4, q = 0.17 + 0.1 * Math.sin(i * 1.7); f.mat(L.plain, 0xf0932a, { weather: 0, rough: 0.6 }).rock(0.026, 0.026, 0.026, x + Math.cos(a) * q, 0.62 + (i % 6) * 0.085, z + Math.sin(a) * q, { det: 0, rough: 0, sq: 0 }); } };
   if (u.trade === 'minimart' && !u.glass) {
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const c = pick(r, C); for (let j = 0; j < 9; j++) { const x = s * e + (i - 1.5) * 0.15, y = 2.1 - j * 0.185, z = 0.42 + (j % 2) * 0.02; f.mat(L.plain, c, { weather: 0, vary: 0.05, rough: 0.6 }).rock(0.062, 0.085, 0.022, x, y, z, { det: 1, rough: 0, sq: 0.6 }); f.mat(L.plain, c === 0xf4f0e6 ? 0xc9402f : 0xf6f2e6, { weather: 0 }).box(0.09, 0.05, 0.006, x, y + 0.01, z + 0.021, { b: 0 }); } }
     for (const s of [-1, 1]) { f.mat(L.plain, 0xf0ece2, { weather: 1 }).box(0.6, 0.38, 0.4, s * (e - 0.02), 0.2, 0.46, { b: 0.01 }); for (let i = 0; i < 6; i++) f.mat(L.plain, pick(r, C), { weather: 0 }).lathe([[0.001, 0], [0.034, 0], [0.036, 0.15], [0.014, 0.2], [0.014, 0.23], [0.001, 0.23]], 8, s * e - 0.22 + i * 0.088, 0.39, 0.46); }
     for (let i = 0; i < 3; i++) { f.mat(L.thatch, 0xe9dcb8, { weather: 0 }).rock(0.2, 0.15, 0.15, e - 0.66, 0.1 + i * 0.17, 0.4, { det: 2, rough: 0.08, sq: 0.4 }); } plasticStool(f, -e + 0.62, 0.55, C[1]);
+    for (let i = 0; i < 2; i++) f.mat(L.plain, 0x6fb4e4, { weather: 0, vary: 0.02, rough: 0.3 }).lathe([[0.001, 0], [0.13, 0.01], [0.135, 0.1], [0.125, 0.12], [0.135, 0.14], [0.135, 0.24], [0.125, 0.26], [0.135, 0.28], [0.13, 0.36], [0.04, 0.43], [0.035, 0.48]], 12, -e + 0.02 + i * 0.3, 0, 0.86).mat(L.plain, 0x1f5fae, { weather: 0 }).lathe([[0.042, 0.46], [0.042, 0.5], [0.001, 0.505]], 8, -e + 0.02 + i * 0.3, 0, 0.86); // drinking water
   } else if (u.trade === 'minimart') { kumquat(-e, 0.42); kumquat(e, 0.42); f.push(e - 0.62, 0, 0.36); f.mat(L.plain, 0x2f8f6a, { weather: 0 }).box(0.32, 0.9, 0.3, 0, 0.45, 0, { b: 0.012 }); f.pop(); }
   else if (u.trade === 'clothes') { for (const s of [-1, 1]) { f.mat(L.metal, 0xc9cdcc, { metal: 0.7, weather: 0 }); f.cyl([s * e - 0.36, 1.5, 0.5], [s * e + 0.3, 1.5, 0.5], 0.014, 0.014, 6, false); for (const q of [-0.34, 0.28]) f.cyl([s * e + q, 0, 0.5], [s * e + q, 1.5, 0.5], 0.014, 0.014, 6, false); for (let i = 0; i < 5; i++) shirt(f, s * e - 0.28 + i * 0.13, 1.47, 0.42 + i * 0.045, pick(r, CLOTH), r); } kumquat(e - 0.75, 0.4); }
   else if (u.trade === 'bikes') {
@@ -118,6 +126,7 @@ function pavement(f: Kit, pl: Plants, u: Unit, w: number, r: R) {
     const s = r() < 0.5 ? -1 : 1, x = s * (w / 2 - 0.72); f.mat(L.metal, 0xd3d8d7, { metal: 0.75, weather: 1, rough: 0.7 }); f.box(1.3, 0.8, 0.55, x, 0.42, 0.42, { b: 0.012 }); f.box(1.36, 0.03, 0.6, x, 0.84, 0.42, { b: 0 }); for (const q of [-0.62, 0.02]) f.box(0.025, 0.55, 0.025, x + q, 1.12, 0.66, { b: 0 }); f.box(0.68, 0.025, 0.34, x - 0.3, 1.4, 0.52, { b: 0 }); f.box(0.62, 0.015, 0.3, x - 0.3, 1.12, 0.52, { b: 0 });
     for (let i = 0; i < 8; i++) f.mat(L.plain, pick(r, [0xd9a07a, 0xf0e0c0, 0x7faa4a, 0xc9503a, 0xf2ead8]), { weather: 0 }).rock(0.06, 0.035, 0.07, x - 0.54 + (i % 4) * 0.155, 0.89 + Math.floor(i / 4) * 0.27, 0.52, { det: 1, rough: 0.12, sq: 0 });
     for (const q of [0.24, 0.52]) f.mat(L.metal, 0xc6cccb, { metal: 0.85, weather: 0, rough: 0.5 }).lathe([[0.001, 0.86], [0.13, 0.86], [0.135, 1.16], [0.145, 1.17], [0.1, 1.2], [0.001, 1.23]], 16, x + q, 0, 0.44); f.mat(L.plain, 0x2f6fb0, { weather: 0 }); for (let i = 0; i < 6; i++) { f.mat(L.plain, C[i < 3 ? 0 : 1], { weather: 0 }).lathe([[0.1, 0], [0.135, 0], [0.11, 0.24], [0.135, 0.26], [0.001, 0.265]], 10, -s * (e + 0.05 - (i > 2 ? 0.3 : 0)), (i % 3) * 0.075, 0.4); }
+    if (u.sign?.[1].includes('CƠM TẤM')) ribs(f, -s * (e - 0.5), 1.72);
   }
 }
 export function fronts(Z: Record<string, { f: Kit; pl: Plants }>) {

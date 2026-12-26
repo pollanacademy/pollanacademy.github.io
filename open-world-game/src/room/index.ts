@@ -21,7 +21,7 @@ import { WORDS } from './words.ts';
 /** What the game tells about the player, and the one thing it does for this: put the player on a free spot near a place. */
 export interface Host {
   ctx: Ctx; build(id: VehicleId, paint: string): Model; /** fills in how the player stands now; false before the first game began */ pose(p: Pose, dt: number): boolean; look(): Look;
-  own(): { tilt: THREE.Object3D; id: VehicleId; v: number } | null; /** friends are not drawn: indoors, in the showroom, on the title */ hidden(): boolean; honk(id: VehicleId, x: number, z: number): void; /** down from a friend's vehicle that is here */ stepOff(x: number, z: number): void; beside(x: number, z: number): boolean;
+  own(): { tilt: THREE.Object3D; id: VehicleId; v: number } | null; /** friends are not drawn: indoors, in the showroom, on the title */ hidden(): boolean; honk(id: VehicleId, x: number, z: number): void; /** down from a friend's vehicle that is here */ stepOff(x: number, z: number): void;
 }
 const KEEP = 'pollan-room', ASK = 'pollan-room-code';
 const put = (s: Storage, k: string, v: string | null) => { try { if (v === null) s.removeItem(k); else s.setItem(k, v); } catch { /* storage blocked */ } }, get = (s: Storage, k: string) => { try { return s.getItem(k); } catch { return null; } };
@@ -40,7 +40,7 @@ export class Together implements Company {
     this.friends = new Friends(host.ctx, this.room, host.build); this.friends.phrase = i => this.t.phrases[i]; this.friends.onHonk = (id, x, z) => host.honk(id, x, z); this.hud = new RoomHud(api.isTouch, i => { this.room.say(i); }, () => this.hop());
     this.panel = new Panel({
       room: this.room, ready: () => { const s = keep.status; return s === 'guest' || s === 'ended' || !storedUid() ? 'login' : s === 'name' ? 'name' : 'yes'; }, account: () => api.account?.open(), play: () => { if (!this.playing) api.enter('town'); else if (this.screen !== 'play') api.resume(); }, playing: () => this.playing,
-      visit: s => this.visit(s), aim: s => this.aim(s), aimed: () => this.aimed, indoors: s => { const m = this.room.mates.get(s); return !!m && !m.track.empty && this.friends.list.get(s)?.pose.kind === 0; },
+      aim: s => this.aim(s), aimed: () => this.aimed, indoors: s => { const m = this.room.mates.get(s); return !!m && !m.track.empty && this.friends.list.get(s)?.pose.kind === 0; },
       cross: (world, code) => { put(sessionStorage, ASK, code); const u = new URL(location.href); if (world === 'island') u.searchParams.set('island', ''); else u.searchParams.delete('island'); location.href = u.href; },
     });
     this.room.onChange = () => this.changed(); this.room.onGot = (m, what, id) => this.hud.tell(this.t.bought(m.row.name, what === 'vehicle' ? VEHICLES[id as VehicleId].name : homeOf(id)![this.lang]));
@@ -84,7 +84,6 @@ export class Together implements Company {
   }
   private lead(s: number) { const p = this.friends.list.get(s)?.pose; if (!p) return; this.aimAt = { x: p.x, z: p.z }; this.api.aim({ x: p.x, z: p.z, by: 'friend', id: `friend:${s}`, name: this.room.mates.get(s)!.row.name }); }
   private aim(s: number) { const on = this.aimed !== s; if (!on) { this.aimed = 0; if (this.api.target()?.id === `friend:${s}`) this.api.aim(null); return; } this.aimed = s; this.chased = 0; this.lead(s); }
-  private visit(s: number) { const f = this.friends.list.get(s), p = f?.pose; return !!p && !f!.mate.track.empty && this.host.beside(p.x, p.z); }
 
   // ---------- riding along ----------
   /** seat of the friend whose vehicle the player is on; and of the one who could take them */ private aboard = 0; private offer = 0; private lifted: Lift | null = null; private faced = 0;

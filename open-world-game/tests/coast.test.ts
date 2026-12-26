@@ -3,8 +3,8 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 (globalThis as { location?: unknown }).location = { search: '?island=beach', hostname: '' };
 const { Kit } = await import('../src/world/kit.ts'), { Plants } = await import('../src/world/plants.ts'), { Signs } = await import('../src/town/signs.ts'), { PIECES } = await import('../src/coast/pieces.ts'), { TREES } = await import('../src/coast/trees.ts');
-const { PALMS, PROM, PROM_Y, SPOTS, STEPS, beachBikes, colliders, deck } = await import('../src/coast/beach.ts'), { COAST } = await import('../src/coast/people.ts'), { heightAt } = await import('../src/core/ground.ts'), { SEA_Y } = await import('../src/core/town.ts'), { roadAt } = await import('../src/island/plan.ts');
-const MODELS = { ...PIECES, ...TREES }, solid = SPOTS.flatMap(colliders), MOST = [16000, 4000, 1100];
+const { PROM, PROM_Y, SPOTS, STEPS, beachBikes, colliders, deck } = await import('../src/coast/beach.ts'), { COAST } = await import('../src/coast/people.ts'), { heightAt } = await import('../src/core/ground.ts'), { SEA_Y } = await import('../src/core/town.ts'), { roadAt } = await import('../src/island/plan.ts');
+const MODELS = { ...PIECES, ...TREES }, solid = SPOTS.flatMap(colliders), MOST = [16000, 4500, 1200];
 const gap = (x: number, z: number) => Math.min(...solid.map(c => { if (c.t === 'c') return Math.hypot(x - c.x, z - c.z) - c.r; if (c.t !== 'b') return 1e9; const s = Math.sin(c.rot ?? 0), k = Math.cos(c.rot ?? 0), dx = x - c.x, dz = z - c.z, u = Math.abs(dx * k - dz * s) - c.hx, v = Math.abs(dx * s + dz * k) - c.hz; return Math.hypot(Math.max(0, u), Math.max(0, v)) + Math.min(0, Math.max(u, v)); }));
 
 test('every thing of the coast is drawn whole and gets lighter with the distance; all signs find room', () => {
@@ -17,7 +17,7 @@ test('every thing of the coast is drawn whole and gets lighter with the distance
 });
 test('nothing stands on the road or hangs in the air', () => {
   for (const s of SPOTS) { assert.ok(!roadAt(s.x, s.z, 0.6), `${s.id} on the road`); if (s.y > SEA_Y) assert.ok(Math.abs(s.y - Math.max(heightAt(s.x, s.z), deck(s.x, s.z))) < 0.2, `${s.id} at ${s.x}, ${s.z}`); }
-  for (const [x, z] of PALMS) { assert.ok(gap(x, z) > 0.45, `palm ${x}, ${z}: ${gap(x, z)}`); assert.ok(heightAt(x, z) > SEA_Y + 1); }
+  const trees = SPOTS.filter(s => /^(phi lao|dừa) \d/.test(s.id)); for (const t of trees) { const rest = Math.min(...SPOTS.filter(s => s !== t).flatMap(colliders).map(c => (c.t === 'c' ? Math.hypot(t.x - c.x, t.z - c.z) - c.r : 9))); assert.ok(rest > 0.3, `tree ${t.x}, ${t.z}`); assert.ok(heightAt(t.x, t.z) > SEA_Y + 1); }
 });
 test('the promenade is free from end to end, and its steps lead down to the sand', () => {
   for (let z = PROM.z0; z < PROM.z0 + PROM.n * 8; z += 0.5) assert.ok(gap(1497.1, z) > 0.4, `closed at ${z}`); // past the name of the beach

@@ -3,6 +3,7 @@ import { ARCADE, KERB, ROT, type Building } from '../core/town.ts';
 import { L } from '../world/bake.ts';
 import type { Kit } from '../world/kit.ts';
 import { south } from './south.ts';
+import { civic } from './shade.ts';
 import { flank, LEAN, open, sidePaint, TUBES, unitOf, type Unit } from './tube.ts';
 
 const flat = { b: 0, uv: 'local' } as const, H0 = 3.6, H1 = 3.2, DARK = 0x4a4038;
@@ -45,5 +46,5 @@ function oldHouse(k: Kit, b: Building) {
 }
 /** Any house of the town at its place, or one that stands at 0,0 for a library. */
 export function distant(k: Kit, b: Building) {
-  b = south(b);  k.push(b.x, b.zone === 'green' ? 0.02 : KERB, b.z, ROT[b.face]); const T = TUBES[b.id] ?? (b.id[0] === '#' && b.trade === 'home' ? [{ ...unitOf(b.seed, b.w), straight: b.id === '#straight' }] : null); if (T) for (const u of T) distantTube(k, u, b.d, b); else oldHouse(k, b); k.pop();
+  b = civic(south(b)); k.push(b.x, b.zone === 'green' ? 0.02 : KERB, b.z, ROT[b.face]); const T = TUBES[b.id] ?? (b.id[0] === '#' && b.trade === 'home' ? [{ ...unitOf(b.seed, b.w), straight: b.id === '#straight' }] : null); if (T) for (const u of T) distantTube(k, u, b.d, b); else oldHouse(k, b); k.pop();
 }

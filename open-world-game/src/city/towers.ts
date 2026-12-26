@@ -25,6 +25,8 @@ export interface Shop { a: string; b: string; bg: string; ink: string; sub?: str
 const TRADE = [0, 1, 2, 3, 4, 5, 1, 6, 0, 1, 4, 0, 1, 5, 1, 5, 4, 1, 3, 0, 6, 5, 3, 2];
 /** What stands at their doors, see front.ts. */
 const GOODS: Goods[] = ['cups', 'cart', 'bench', 'crates', 'books', 'boxes', 'cart', 'bench', 'cups', 'cart', 'boxes', 'cups', 'cart', 'boxes', 'bench', 'tyres', 'pots', 'cart', 'boxes', 'cups', 'clothes', 'boxes', 'pots', 'buckets'];
+/** Which of the small firms they are most like: decides the food on the cart and what is on the rack. */
+const SELLS: Record<number, string> = { 1: 'cơm tấm', 5: 'điện thoại', 6: 'bánh mì', 9: 'hủ tiếu', 10: 'giày dép', 12: 'bún chay', 13: 'điện máy', 17: 'bún mắm', 18: 'đồ chơi', 21: 'máy tính' };
 export const SHOPS: Shop[] = [
   { a: 'Trà Sữa Mây', b: 'Trà sữa · Trân châu · Kem cheese', bg: '#e9d3bd', ink: '#6b3a24' }, { a: 'Cơm Tấm Cô Ba', b: 'Sườn · Bì · Chả · Cơm hộp mang về', bg: '#c22f22', ink: '#ffe27a', sub: '#ffffff' }, { a: 'Nhà Thuốc An Tâm', b: 'Thuốc · Vitamin · Đo huyết áp', bg: '#f4f7f3', ink: '#148a4c', sub: '#1c6fa8' },
   { a: 'Siêu Thị Mini Góc Phố', b: 'Mở cửa 24 giờ', bg: '#0f7f5a', ink: '#ffffff', sub: '#ffd84a' }, { a: 'Nhà Sách Trang Vở', b: 'Sách · Văn phòng phẩm · Quà tặng', bg: '#1f4f8f', ink: '#ffffff', sub: '#cfe2ff' }, { a: 'Điện Thoại Sao Mai', b: 'Mua bán · Sửa chữa · Phụ kiện', bg: '#f2c714', ink: '#1a1a1a' },
@@ -37,7 +39,7 @@ export const SHOPS: Shop[] = [
 ];
 export const UPPER: Shop[] = [
   { a: 'Anh Ngữ Chim Én', b: 'Thiếu nhi · Luyện thi · Tầng 2', bg: '#1d63b0', ink: '#ffffff', sub: '#ffe06a' }, { a: 'Nha Khoa Cười Xinh', b: 'Niềng răng · Trám răng', bg: '#ffffff', ink: '#0f86a8', sub: '#36505a' }, { a: 'Lớp Vẽ Bút Chì', b: 'Thiếu nhi · Người lớn · Tầng 3', bg: '#f5e6c4', ink: '#c0442c' }, { a: 'Phòng Tập Khoẻ', b: 'Yoga · Thể hình · Nhảy', bg: '#17181c', ink: '#f7d417', sub: '#ffffff' },
-  { a: 'Âm Nhạc Dế Mèn', b: 'Piano · Guitar · Trống', bg: '#5b2a6f', ink: '#ffe7a8' }, { a: 'Mắt Kính Sáng', b: 'Đo mắt miễn phí', bg: '#e8f1f6', ink: '#173a63' }, { a: 'May Đo Kim Chỉ', b: 'Áo dài · Đồng phục', bg: '#a3243f', ink: '#ffe9d6' }, { a: 'Võ Thuật Tre Xanh', b: 'Vovinam · Lớp thiếu nhi', bg: '#0e5a46', ink: '#ffffff' },
+  { a: 'Phòng Gym Khỏe', b: 'Tập tạ · Yoga · Nhảy', bg: '#15181c', ink: '#ffd23f', sub: '#ffffff' }, { a: 'Âm Nhạc Dế Mèn', b: 'Piano · Guitar · Trống', bg: '#5b2a6f', ink: '#ffe7a8' }, { a: 'Mắt Kính Sáng', b: 'Đo mắt miễn phí', bg: '#e8f1f6', ink: '#173a63' }, { a: 'May Đo Kim Chỉ', b: 'Áo dài · Đồng phục', bg: '#a3243f', ink: '#ffe9d6' }, { a: 'Võ Thuật Tre Xanh', b: 'Vovinam · Lớp thiếu nhi', bg: '#0e5a46', ink: '#ffffff' },
 ];
 const look = (s: Shop): Look => ({ bg: s.bg, ink: s.ink, sub: s.sub });
 /** Sign board with its case; hung on the wall at z. */
@@ -91,7 +93,7 @@ export function roofs(o: Site, w: number, d: number, y: number, zc: number, r: R
 export function shops(o: Site, x0: number, x1: number, z: number, h: number, n: number, r: R, pier: number, from: number) {
   const { k, f, lod } = o, s = (x1 - x0) / n, bh = 1.05; for (let i = 0; i < n; i++) skin(o.w, [x0 + i * s, z - .35], [x0 + (i + 1) * s, z - .35], .12, h - bh, { kind: F.shop, color: 0xd8d2c4, age: .2, cell: [s / 2, h - bh - .12], ao: .75, v: TRADE[(from + i * 3) % SHOPS.length] });
   k.mat(L.stone, 0x8f8a80, { weather: 4 }).box(x1 - x0, .14, .7, (x0 + x1) / 2, .07, z - .1, { b: .01 }); k.mat(L.stone, pier, { weather: 3, vary: .02 }); for (let i = 0; i <= n; i++) k.box(.5, h, .55, x0 + i * s, h / 2, z - .16, { b: .015 });
-  for (let i = 0; i < n; i++) { const r = rng(from * 61 + i * 7 + 1), x = x0 + (i + .5) * s, g = (from + i * 3) % SHOPS.length, q = SHOPS[g]; board(o, q, s - .56, bh, x, h - bh / 2 - .02, z - .1); if (lod === 2) continue; f.push(x, 0, z); door({ k: f, pl: o.pl, sg: o.sg, lod }, { room: g === 6 || g === 14 ? 'bakery' : 'noodles', goods: GOODS[g], look: { bg: q.bg } }, from * 7 + i, false); f.pop();
+  for (let i = 0; i < n; i++) { const r = rng(from * 61 + i * 7 + 1), x = x0 + (i + .5) * s, g = (from + i * 3) % SHOPS.length, q = SHOPS[g]; board(o, q, s - .56, bh, x, h - bh / 2 - .02, z - .1); if (lod === 2) continue; f.push(x, 0, z); door({ k: f, pl: o.pl, sg: o.sg, lod }, { id: SELLS[g] ?? '', goods: GOODS[g], look: { bg: q.bg } }, from * 7 + i, false); f.pop();
     if (r() < .6) { awning(f, s - .7, x, h - bh - .06, z + .02, 1.25, .42, parseInt(q.bg.slice(1), 16), 0xf2eee2); } if (lod === 0) { f.mat(L.metal, 0x2f3336, { metal: .5, weather: 1 }).box(.05, h - bh - .8, .05, x - .55, (h - bh) / 2, z - .3, flat); f.mat(L.metal, 0xc9cccb, { metal: .8, weather: 0 }).cyl([x - .42, .85, z - .3], [x - .42, 1.45, z - .3], .018, .018, 6); if (r() < .7) potPlant(f, o.pl, x0 + i * s + .55, 0, z + .32, .75 + r() * .3, pick(r, [0xb3643c, 0xd8d4c8, 0x37514a])); }
   }
 }

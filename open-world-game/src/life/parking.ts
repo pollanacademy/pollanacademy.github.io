@@ -5,7 +5,7 @@ import { unfold } from '../city/squeeze.ts';
 import { ISLAND } from '../core/config.ts';
 import { beachBikes } from '../coast/beach.ts';
 import { open } from '../coast/open.ts';
-import { FARE, SCHOOL_FARE } from './scenes.ts';
+import { EXTRAS, FARE, SCHOOL_FARE, SNACKS } from './scenes.ts';
 import { STANDS } from './stands.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 
@@ -59,3 +59,5 @@ const PEDALS: [id: VehicleId, paint: number, x: number, z: number, yaw: number][
 ];
 PEDALS.forEach(([id, paint, x, z, yaw], i) => PARKED.push({ id, paint, x, z, yaw, lean: (rnd(i + 60) - 0.5) * 0.02, ...(i > 5 ? { inside: true as const } : {}) }));
 export const parkedColliders = (): Collider[] => PARKED.filter(p => !p.inside).map(p => { const h = PEDALLED.includes(p.id) ? SLIM : HALF; return { t: 'b', x: p.x, z: p.z, hx: h.x, hz: h.z, rot: p.yaw, top: TOP }; });
+/** The snack cart before the school and the bins of the street cleaners. */
+export const wareColliders = (): Collider[] => [...EXTRAS.filter(e => e.does === 'sweep').map((e): Collider => ({ t: 'c', x: e.x + 1.5, z: e.z - 0.6, r: 0.5, top: 1.1 })), ...(ISLAND.on ? [{ t: 'b' as const, ...SNACKS, hx: 0.78, hz: 0.36, rot: 0 }] : [])];

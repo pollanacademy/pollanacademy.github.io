@@ -7,6 +7,7 @@ import { h, reducedMotion, replay, svg } from './dom.ts';
 import { ICON } from './icons.ts';
 import { num, vnd, vndShort } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
+import { PlateMachine } from './spin.ts';
 import { onSheet } from '../showroom/sheet.ts';
 import SHEET_URL from '../showroom/vehicles.webp';
 import './look.css';
@@ -29,7 +30,7 @@ export class Lot {
   private ids = onSale(READY); private fast = Math.max(...this.ids.map(i => VEHICLES[i].drive.top)); private strong = Math.max(...this.ids.map(i => VEHICLES[i].power)); private heavy = Math.max(...this.ids.map(i => VEHICLES[i].drive.mass));
   private group: Group | null = null; private tabs = {} as Record<Group, { label: HTMLElement; input: HTMLInputElement }>; private bar: HTMLElement; private list = h('div', { class: 'dl-row', role: 'radiogroup' }); private last: Partial<Record<Group, VehicleId>> = {}; private seek = true;
   private purse = h('span', { class: 'dl-purse k-num' }); private maker = h('p', { class: 'dl-maker' }); private name: HTMLElement; private cost = h('p', { class: 'dl-price k-num' }); private facts = h('dl', { class: 'dl-facts k-num' }); private paintName = h('b'); private chips = h('div', { class: 'dl-chips', role: 'radiogroup' });
-  private note = h('p', { class: 'dl-note', role: 'status' }); private main: HTMLButtonElement; private side: HTMLButtonElement; private info: HTMLElement; private foot: HTMLElement; private empty: HTMLElement;
+  private note = h('p', { class: 'dl-note', role: 'status' }); private main: HTMLButtonElement; private side: HTMLButtonElement; private info: HTMLElement; private foot: HTMLElement; private empty: HTMLElement; private machine: PlateMachine;
 
   constructor(api: GameApi, t: Strings, lang: Lang, kind: 'dealer' | 'garage') {
     this.api = api; this.t = t; this.lang = lang; this.kind = kind; const x = t.lot;
@@ -48,6 +49,7 @@ export class Lot {
     this.info = h('div', { class: 'dl-info' }, this.maker, this.name, kind === 'dealer' ? this.cost : null, this.facts);
     this.foot = h('div', { class: 'dl-act' }, h('div', { class: 'dl-paint' }, h('p', {}, x.colour, ' ', this.paintName), this.chips), this.note, h('div', { class: 'dl-go' }, kind === 'dealer' ? null : this.side, this.main));
     this.el = h('section', { class: `screen deal ${kind}`, hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': `${kind}-h` }, this.stage, this.bar, h('div', { class: 'dl-top' }, this.purse, h('button', { class: 'dl-x', type: 'button', 'aria-label': t.close, onclick: () => api.resume() }, svg(ICON.close))), this.info, this.foot, this.list, this.empty);
+    this.machine = new PlateMachine(t, (s, n) => api.sound(s, n)); this.el.append(this.machine.el);
     let from: number | null = null;
     this.el.addEventListener('pointerdown', e => { if ((e.target as Element).closest('button, label, .dl-row')) return; from = e.clientX; this.el.setPointerCapture(e.pointerId); });
     this.el.addEventListener('pointermove', e => { if (from === null) return; this.spin((e.clientX - from) * 0.009); from = e.clientX; });
@@ -116,10 +118,15 @@ export class Lot {
   private act(): void {
     if (performance.now() - this.fresh < 700) return; // a second tap on "buy" must not already drive off
     const { api } = this, x = this.t.lot, isOut = api.state.garage.out?.id === this.id;
-    if (!this.owned) { if (api.buyVehicle(this.id, this.paint)) { this.fresh = performance.now(); this.told = x.bought(VEHICLES[this.id].name); this.touched = false; replay(this.cars[this.id].label, 'won'); } }
+    if (!this.owned) { if (api.buyVehicle(this.id, this.paint)) { this.fresh = performance.now(); this.told = x.bought(VEHICLES[this.id].name); this.touched = false; replay(this.cars[this.id].label, 'won'); this.draw(); } }
+    else if (!this.owned.plate && this.draw()) return; // bought before there were numbers
     else if (isOut) { if (this.kind === 'dealer') return api.resume(); if (api.storeVehicle()) this.told = x.storedNow; }
     else if (api.takeOutVehicle(this.id)) return api.resume();
     this.refresh();
+  }
+  /** Off to the machine for a number. False for a bicycle, which needs none. */
+  private draw(): boolean {
+    const n = this.api.plateOf(this.id); if (!n) return false; this.machine.open(VEHICLES[this.id].name, n, () => { this.fresh = performance.now(); this.told = this.t.plates.on(n); this.refresh(); this.main.focus(); }); return true;
   }
   private spray(): void { if (this.api.repaintVehicle(this.id, this.paint)) { this.told = this.t.lot.painted; this.main.focus(); } this.refresh(); }
   denied(): void { replay(this.kind === 'garage' ? this.side : this.main, 'shake'); replay(this.note, 'shake'); }

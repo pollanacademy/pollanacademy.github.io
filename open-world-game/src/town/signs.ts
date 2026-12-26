@@ -9,7 +9,7 @@ const COLS = 4, ROWS = 16;
 
 export class Signs {
   private pos: number[] = []; private nor: number[] = []; private uv: number[] = []; private idx: number[] = [];
-  private jobs: { x: number; y: number; w: number; h: number; a: string; b: string; look: Look }[] = [];
+  private jobs: { x: number; y: number; w: number; h: number; a: string; b: string; look: Look; /** how much narrower the sign is than its share of the picture */ fit: number }[] = [];
   private seen = new Map<string, Slot>();
   private used = 0; private small: [number, number][] = []; private slim: [number, number][] = []; /** Signs that found no room and show a plain board. */ missed = 0;
   private size: number; private cols: number; private pack: boolean;
@@ -21,7 +21,7 @@ export class Signs {
   private cell(n: number): [number, number] | null {
     let at = this.used; if (at % ROWS + n > ROWS) at += ROWS - at % ROWS; if (at + n > this.room) return null; this.used = at + n; return [Math.floor(at / ROWS) * this.size / COLS, (at % ROWS) * this.size / ROWS];
   }
-  private slot(a: string, b: string, look: Look, tall: boolean, tiny: boolean): Slot {
+  private slot(a: string, b: string, look: Look, tall: boolean, tiny: boolean, fit: number): Slot {
     const key = `${a}|${b}|${look.bg}|${tall}|${tiny}`; let s = this.seen.get(key); if (s) return s;
     let w = this.size / COLS, h = (this.size / ROWS) * (tall ? 3 : 1), at: [number, number] | null;
     if (tiny && tall) { w /= 2; if (!this.slim.length) { const c = this.cell(3); if (c) this.slim.push([c[0] + w, c[1]], c); } at = this.slim.pop() ?? null; } else if (tiny) { w /= 2; h /= 2; if (!this.small.length) { const c = this.cell(1); if (c) for (const [i, j] of [[1, 1], [0, 1], [1, 0], [0, 0]]) this.small.push([c[0] + i * w, c[1] + j * h]); } at = this.small.pop() ?? null; } else at = this.cell(tall ? 3 : 1);
@@ -29,12 +29,12 @@ export class Signs {
       if (!this.missed++ && typeof location !== 'undefined' && location.search.includes('debug')) console.warn(`signs: no room for "${a}"`); const full = this.seen.get(''); if (full) return full;
       w = this.size / COLS; h = this.size / ROWS; at = [(this.cols - 1) * w, (ROWS - 1) * h]; this.used = this.cols * ROWS; a = b = ''; look = { bg: '#e9dfc8', ink: '#e9dfc8' };
     }
-    const [x, y] = at; this.jobs.push({ x, y, w, h, a, b, look }); s = { u0: (x + 3) / this.size, u1: (x + w - 3) / this.size, v1: 1 - (y + 3) / this.size, v0: 1 - (y + h - 3) / this.size };
+    const [x, y] = at; this.jobs.push({ x, y, w, h, a, b, look, fit }); s = { u0: (x + 3) / this.size, u1: (x + w - 3) / this.size, v1: 1 - (y + 3) / this.size, v0: 1 - (y + h - 3) / this.size };
     this.seen.set(a ? key : '', s); return s;
   }
   /** Flat sign in the kit's current frame, centred on x,y and facing +Z. */
   face(k: Kit, w: number, h: number, x: number, y: number, z: number, a: string, b: string, look: Look) {
-    const tall = h > w * 0.6, s = this.slot(a, b, look, tall, this.pack && w < 1.9), v = new THREE.Vector3(), n = new THREE.Vector3(0, 0, 1).transformDirection(k.m), i = this.pos.length / 3;
+    const tall = h > w * 0.6, s = this.slot(a, b, look, tall, this.pack && w < 1.9, !tall && this.pack && w < 1.9 ? Math.min(2.6, Math.max(1, (4 * h) / w)) : 1), v = new THREE.Vector3(), n = new THREE.Vector3(0, 0, 1).transformDirection(k.m), i = this.pos.length / 3;
     for (const [q, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { v.set(x + (q * w) / 2, y + (t * h) / 2, z).applyMatrix4(k.m); this.pos.push(v.x, v.y, v.z); this.nor.push(n.x, n.y, n.z); this.uv.push(q < 0 ? s.u0 : s.u1, t < 0 ? s.v0 : s.v1); }
     this.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
@@ -42,7 +42,7 @@ export class Signs {
     const c = document.createElement('canvas'); const wide = Math.ceil(Math.max(1, this.used) / ROWS) * this.size / COLS, k = this.size / wide; c.width = wide; c.height = this.size; const g = c.getContext('2d')!;
     await Promise.all([document.fonts.load('700 40px "Bricolage Grotesque Variable"', 'Đèn Lồng Phở'), document.fonts.load('600 20px "Be Vietnam Pro"', 'Đèn')]).catch(() => {});
     const F1 = getComputedStyle(document.documentElement).getPropertyValue('--display') || '"Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif', F2 = '"Be Vietnam Pro", sans-serif';
-    let t0 = performance.now(); for (const { x, y, w, h, a, b, look } of this.jobs) {
+    let t0 = performance.now(); for (const { x, y, w, h, a, b, look, fit } of this.jobs) {
       if (performance.now() - t0 > 5) { await new Promise(r => setTimeout(r)); t0 = performance.now(); }
       g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = look.bg; g.fillRect(x, y, w, h);
       if (look.qr) {
@@ -63,9 +63,9 @@ export class Signs {
       } else if (h > w && !b && a.includes('\n')) { // cloth banner, 0.8 by 2.3 m, read from the foot up
         const t = a.replace('\n', ' '); g.translate(x + w / 2, y + h / 2); g.scale(w / 80, h / 230); g.rotate(-Math.PI / 2); let s = 54; do { g.font = `800 ${s}px ${F1}`; s *= 0.96; } while (g.measureText(t).width > 200); g.fillText(t, 0, 2); g.fillRect(-106, -34, 212, 2.5); g.fillRect(-106, 31.5, 212, 2.5);
       } else {
-        let s = b ? h * 0.44 : h * 0.54; g.font = `700 ${s}px ${F1}`; while (g.measureText(a).width > w * 0.84) { s *= 0.95; g.font = `700 ${s}px ${F1}`; }
+        g.translate(x + w / 2, 0); g.scale(fit, 1); g.translate(-x - w / 2, 0); let s = b ? h * 0.44 : h * (fit > 1.6 ? 0.66 : 0.54); g.font = `700 ${s}px ${F1}`; while (g.measureText(a).width > (w / fit) * 0.84) { s *= 0.95; g.font = `700 ${s}px ${F1}`; }
         g.fillText(a, x + w / 2, y + h * (b ? 0.43 : 0.53));
-        if (b) { g.fillStyle = look.sub ?? look.ink; let q = h * 0.18; g.font = `600 ${q}px ${F2}`; while (g.measureText(b).width > w * 0.8) { q *= 0.95; g.font = `600 ${q}px ${F2}`; } g.fillText(b, x + w / 2, y + h * 0.765); }
+        if (b) { g.fillStyle = look.sub ?? look.ink; let q = h * 0.18; g.font = `600 ${q}px ${F2}`; while (g.measureText(b).width > (w / fit) * 0.8) { q *= 0.95; g.font = `600 ${q}px ${F2}`; } g.fillText(b, x + w / 2, y + h * 0.765); }
       }
       g.restore();
     }

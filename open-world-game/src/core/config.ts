@@ -7,10 +7,12 @@ import type { AreaId } from './layout.ts';
 export const GARDEN: boolean = false;
 
 /**
- * Penguin Island all round the town (src/island). Until it is finished it is only there with ?island in the address; without it nothing changes.
+ * Penguin Island all round the town (src/island): the world of the game. `?island=0` brings the small town of before back, to compare;
+ * `?island=city` also shows parts that are still being built. The pages in dev/ have it only when the address says so.
  * Read `ISLAND.on` when it is needed, not once at the top of a file.
  */
-export const ISLAND = { on: typeof location !== 'undefined' && new URLSearchParams(location.search).has('island'), /** parts still being built, shown only with ?island=city and the like */ parts: typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('island') ?? '').split(',') : [] as string[] };
+const asked = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('island'), workshop = typeof location !== 'undefined' && !!location.pathname?.includes('/dev/');
+export const ISLAND = { on: asked === null ? !workshop : asked !== '0', /** parts still being built */ parts: (asked ?? '').split(','), /** The game sets this: land and woods are built when it calls begin(), not while the world is loaded. */ later: false };
 
 export type UpgradeId = 'speed' | 'width' | 'storage' | 'efficiency';
 export type ToolId = 'trimmer' | 'mower' | 'pro';

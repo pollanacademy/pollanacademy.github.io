@@ -1,5 +1,5 @@
 // Walks the town in the real page: node tests/town.mjs <base url> <outDir> [quality] [w] [h]
-// The gate stays shut, streets down to the beach, nothing in hand, travel buttons, saving.
+// The gate stays shut, streets down to the beach, nothing in hand, no buttons to jump elsewhere, saving.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire('/')('playwright');
 const [base, out, q = 'low', w = '640', h = '360'] = process.argv.slice(2);
@@ -28,8 +28,8 @@ check('walk from the gate down to the sand', ok && s.place === 'beach' && s.y < 
 check('place name on screen', s.hud === 'Bãi biển'); check('no machine in hand', !s.tool);
 await p.keyboard.press('f'); await p.waitForTimeout(250); check('no mowing in town', !(await at()).run); await p.keyboard.press('f');
 await shot('1beach');
-await p.evaluate(() => dispatchEvent(new CustomEvent('catco:pause'))); await p.waitForTimeout(400); check('no garden in the travel list', await p.getByRole('button', { name: 'Vườn nhà' }).count() === 0); await shot('2pause');
-await p.getByRole('button', { name: 'Thị trấn' }).click(); await p.waitForTimeout(400); s = await at(); check('travel to town', s.place === 'plaza', JSON.stringify(s)); await shot('3gate');
+await p.evaluate(() => dispatchEvent(new CustomEvent('catco:pause'))); await p.waitForTimeout(400); for (const n of ['Vườn nhà', 'Thị trấn', 'Showroom xe', 'Bãi biển', 'Cầu tàu']) check('no button that takes one to: ' + n, await p.getByRole('button', { name: n, exact: true }).count() === 0); await shot('2pause');
+await p.evaluate(() => __game.travel('town')); await p.waitForTimeout(400); s = await at(); check('back in the square', s.place === 'plaza', JSON.stringify(s)); await shot('3gate');
 await p.reload(); await ready(); await noDraw(); s = await at(); check('position kept after reload', s.place === 'plaza', JSON.stringify(s));
 console.log('console problems:', errs.length); for (const e of [...new Set(errs)].slice(0, 12)) console.log('  ', e); if (errs.length) process.exitCode = 1;
 await b.close();

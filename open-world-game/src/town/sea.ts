@@ -1,7 +1,9 @@
 /** The bay: shallow turquoise over sand, foam on the shore, limestone islands in the haze. */
 import * as THREE from 'three';
 import { FOUNTAIN, KERB, SEA_Y } from '../core/town.ts';
+import { ISLAND } from '../core/config.ts';
 import { heightAt } from '../core/ground.ts';
+import { isles } from '../island/isles.ts';
 import { NOISE_GLSL } from '../core/noise.ts';
 import type { Ctx } from '../core/types.ts';
 
@@ -109,6 +111,7 @@ export function fountainWater(ctx: Ctx, tier: number): THREE.Mesh {
 
 /** Limestone stacks hung with jungle, far enough out to be half lost in the air. */
 export function islands(tier: number): THREE.Mesh[] {
+  if (ISLAND.on) return isles(tier); // low and green, as in the south; the stacks only stand in the small town of before
   const R = rng(19), pos: number[] = [], col: number[] = [], sets: number[][] = [[], [], [], []], nu = [36, 64, 96][tier], nv = [15, 27, 40][tier]; let idx: number[] = [];
   // x, z, radius, height
   const at: [number, number, number, number][] = [[-60, -345, 26, 46], [-96, -366, 34, 64], [-132, -350, 24, 34], [10, -470, 44, 62], [78, -392, 28, 56], [106, -404, 26, 38], [168, -372, 36, 50], [-205, -420, 50, 78], [-34, -500, 34, 38], [250, -440, 48, 70], [46, -330, 8, 17], [57, -336, 6, 9], [128, -520, 60, 54]];

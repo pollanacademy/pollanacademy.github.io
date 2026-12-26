@@ -1,6 +1,6 @@
 /** What a delta village has of today: tube houses and a tạp hóa, sun power, an electric scooter, boats with motors, ducks. */
 import type { Building } from '../../core/town.ts';
-import { palmCrown, palmTrunk, pole, sampan, waterCoconut } from '../../town/bits.ts';
+import { palmCrown, palmTrunk, pole, waterCoconut } from '../../town/bits.ts';
 import { distantTube } from '../../town/distant.ts';
 import { aircon } from '../../town/house.ts';
 import { camera, heater, panels, qrStand } from '../../town/south.ts';
@@ -32,10 +32,6 @@ export function today(o: Out, W: number, zf: number, ey: number, t: number, d: n
   k.push(-W / 2 - 4.6, 0, zf - 4.2); k.mat(L.metal, 0x7f8784, { metal: 0.4, weather: 4 }); for (const a of [-1, 1]) for (const c of [-1, 1]) k.beam([a * 0.5, 0, c * 0.5], [a * 0.42, 2.0, c * 0.42], 0.06, 0.06, flat); for (const h of [0.9, 1.98]) for (const c of [-1, 1]) { k.box(1, 0.05, 0.05, 0, h, c * 0.45, flat); k.box(0.05, 0.05, 1, c * 0.45, h, 0, flat); } k.mat(L.metal, 0xd5dad9, { metal: 0.85, rough: 0.35, weather: 1 }).lathe([[0.001, 2.03], [0.46, 2.03], [0.5, 2.1], [0.5, 3.1], [0.36, 3.25], [0.18, 3.3], [0.16, 3.36], [0.001, 3.38]], near ? 12 : 26); k.pop();
   if (!near) camera(k, 1.1, 2.75, zf + 0.02, 0.3);
 }
-/** The town's sampan with a motor and its long shaft at the stern. */
-export function motorSampan(k: Kit) {
-  sampan(k); k.mat(L.plain, 0xb8342a, { weather: 2, rough: 0.4 }).box(0.42, 0.26, 0.3, -2.45, 0.78, 0, { b: 0.03 }); k.mat(L.metal, 0x3a3d3e, { metal: 0.5, weather: 3 }).cyl([-2.45, 0.9, 0], [-2.45, 1.02, 0], 0.09, 0.09, 8); k.cyl([-2.6, 0.7, 0], [-4.1, 0.1, 0.1], 0.03, 0.025, 6); k.cyl([-2.3, 0.86, 0], [-1.75, 1.05, 0.12], 0.018, 0.018, 5); k.box(0.02, 0.2, 0.05, -4.1, 0.1, 0.1, { r: [0.6, 0, 0], b: 0 });
-}
 export function nipa(o: Out) { for (const [x, z, s] of [[0, 0, 1.5], [1.5, 0.35, 1.2], [-1.4, 0.25, 1.35], [2.8, 0.1, 1.0], [0.7, 0.75, 1.1]].slice(0, o.near === 2 ? 3 : 5)) waterCoconut(o.pl, x, 0, z, s, Math.round(x * 7 + 40)); }
 /** A flock, some heads down. Water or ground at y = 0. */
 export function ducks(k: Kit, near: 0 | 1 | 2) {
@@ -56,7 +52,7 @@ export function mango(o: Out) {
   const { k, pl, near } = o, r = k.rnd; k.mat(L.bark, 0x8a7a66, { weather: 3 }).tube([[0, -0.2, 0], [0.05, 0.9, 0.03], [0.0, 1.9, 0]], t => 0.2 - 0.05 * t, near ? 6 : 12); for (const [a, l] of [[0.4, 1.3], [2.4, 1.5], [4.5, 1.2]]) k.tube([[0, 1.6, 0], [Math.cos(a) * l * 0.5, 2.3, Math.sin(a) * l * 0.5], [Math.cos(a) * l, 3.0, Math.sin(a) * l]], t => 0.1 - 0.05 * t, near ? 4 : 8);
   const R: [number, number, number, number][] = [[0.1, 3.5, 0, 1.55], [1.7, 2.9, 0.6, 1.15], [-1.6, 3.1, 0.9, 1.25], [0.3, 2.8, -1.75, 1.2], [0.5, 4.55, 0.3, 1.0], [-0.9, 4.1, -0.8, 0.95], [0.4, 2.7, 1.8, 0.95]], big = near === 2 ? 3 : near ? 1.9 : pl.density < 0.3 ? 1.6 : 1, n = near === 2 ? 60 : near ? 170 : pl.density < 0.3 ? 260 : 760;
   for (const [x, y, z, q] of R) {
-    k.mat(L.leafy, 0x6f9440, { weather: 0, vary: 0.08 }).rock(q * 0.8, q * 0.66, q * 0.8, x, y, z, { det: near === 2 ? 1 : 2, rough: 0.4, sq: 0 });
+    k.mat(L.leafy, 0x9dc25c, { weather: 0, vary: 0.08 }).rock(q * 0.8, q * 0.66, q * 0.8, x, y, z, { det: near === 2 ? 1 : 2, rough: 0.4, sq: 0 });
     for (let i = n; i--;) { const a = r() * 6.283, u = r() * 1.8 - 0.8, c = Math.sqrt(Math.max(0, 1 - u * u)), d: V3 = [Math.cos(a) * c, u, Math.sin(a) * c], f = 0.88 + r() * 0.2; pl.leaf([x + d[0] * q * f, y + d[1] * q * f * 0.86, z + d[2] * q * f], [d[0] * 0.8 + (r() - 0.5) * 0.8, -0.35 + r() * 0.5, d[2] * 0.8 + (r() - 0.5) * 0.8], [d[0], d[1] + 0.6, d[2]], 0.24 * big * (0.8 + r() * 0.4), 0.075 * big, [0x64943a, 0x7cab46, 0x527f30, 0x9aa052][Math.floor(r() * 3.25)], { droop: 0.3, sway: 0.1, soft: [d[0] * 0.8, 0.5 + d[1] * 0.5, d[2] * 0.8] }); }
   }
   if (near < 2) for (let i = 0; i < 16; i++) { const a = i * 2.4, q = 1.2 + r() * 1.0, x = Math.cos(a) * q, z = Math.sin(a) * q, y = 2.0 + r() * 0.35; k.mat(L.plain, 0x6b7a3a, { weather: 0 }).cyl([x, y, z], [x, y + 0.5, z], 0.006, 0.006, 3, false); k.mat(L.plain, i % 3 ? 0xa9b84a : 0xe0a83a, { weather: 0, rough: 0.45 }).rock(0.055, 0.085, 0.05, x, y - 0.06, z, { det: near ? 0 : 1, rough: 0, sq: 0 }); }

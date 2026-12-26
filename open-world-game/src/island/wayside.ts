@@ -1,14 +1,16 @@
-/** What stands beside the roads of the open country: crash barriers round the outside of bends, reflector posts, LED lamps, blue direction signs. */
+/** What stands beside the roads of the open country: places to stop, kilometre posts, crash barriers round the outside of bends, reflector posts, LED lamps, blue direction signs. */
 import * as THREE from 'three';
 import type { Collider } from '../core/collide.ts';
 import { L } from '../world/bake.ts';
 import { Kit, type V3 } from '../world/kit.ts';
 import { DISTRICTS, PLACES, READY, ROADS, SITES, SQUARE, along, eachRoad, onBridge, placeNear, settledAt, type Place, type Road } from './plan.ts';
+import { Signs, type Look } from '../town/signs.ts';
 import { heightAt } from '../core/ground.ts';
 import { claimed, register, toMouth } from './squares.ts';
+import { KINDS, STOPS_AT, stopModel, stopSigns, type Kind } from './stops.ts';
 
-export const THINGS = ['rail', 'railFrom', 'railTo', 'post', 'lamp', 'legs', 'legsBig'] as const;
-export type Thing = (typeof THINGS)[number];
+export const THINGS = ['rail', 'railFrom', 'railTo', 'post', 'lamp', 'legs', 'legsBig', 'km', 'h', 'mirror'] as const;
+export type Thing = (typeof THINGS)[number] | Kind;
 export interface Put { kind: Thing; x: number; y: number; z: number; /** its front looks along (sin, cos) of this */ ry: number }
 export interface Line { arrow: 'ahead' | 'left' | 'right'; vi: string; en: string; /** hundreds of metres, as signs do */ far: string }
 export interface Board { x: number; y: number; z: number; ry: number; w: number; h: number; lines: Line[] }
@@ -16,7 +18,11 @@ export interface Board { x: number; y: number; z: number; ry: number; w: number;
 /** Radius below which a bend gets a barrier. */
 const BEND = 190, RAIL = 4;
 const REACH = [130, 230, 380];
-let made: { puts: Put[]; boards: Board[]; solid: Collider[] } | undefined;
+/** Stops are seen so many times further than the rest. */
+const FAR = 1.9, STOP = new Set<string>(KINDS);
+let made: { puts: Put[]; boards: Board[]; solid: Collider[]; stones: Stone[] } | undefined;
+/** A kilometre post: what stands on it. */
+interface Stone { x: number; y: number; z: number; ry: number; a: string; b: string }
 
 /** Is this spot free of every road, of streets that open here and of ground somebody has taken? */
 function free(r: Road, x: number, z: number, gap: number): boolean {
@@ -44,7 +50,8 @@ function ahead(r: Road, s: number, way: 1 | -1, not: Place | undefined): { place
 const metres = (m: number) => { const h = Math.max(1, Math.round(m / 100)); return h < 10 ? `${h * 100} m` : `${String(h / 10).replace('.', ',')} km`; };
 
 export function wayside() {
-  if (made) return made; const puts: Put[] = [], boards: Board[] = [], solid: Collider[] = []; made = { puts, boards, solid };
+  if (made) return made; const puts: Put[] = [], boards: Board[] = [], solid: Collider[] = [], stones: Stone[] = []; made = { puts, boards, solid, stones };
+  for (const s of STOPS_AT) puts.push({ kind: s.kind, x: s.x, y: s.y, z: s.z, ry: s.rot });
   const facing = (dx: number, dz: number) => Math.atan2(dx, dz), towns = [...DISTRICTS, ...SITES].filter(t => READY.has(t.id));
   for (const r of ROADS) {
     const main = r.kind === 'main', rails: Record<string, Set<number>> = { '-1': new Set(), 1: new Set() };
@@ -65,6 +72,18 @@ export function wayside() {
         if (run.length && (i - run[run.length - 1] > 1 || !ok)) put(); if (ok) run.push(i);
       }
       put();
+    }
+    for (let m = 500; m < r.length - 60; m += 500) for (const e of [0, 6, -6, 14, -14, 24]) { // a post every half kilometre, counted from the start of the road
+      const s = m + e, side = main ? 1 : -1, p = along(r, s), q = along(r, s, side * (p.half + 1.0)); if (onBridge(r, s, 5) || rails[side].has(Math.floor(s / RAIL)) || !free(r, q.x, q.z, 2)) continue;
+      const ry = facing(p.dx, p.dz); puts.push({ kind: 'km', x: q.x, y: q.y, z: q.z, ry }); stones.push({ x: q.x, y: q.y, z: q.z, ry, a: `Km ${Math.floor(m / 1000)}${m % 1000 ? `+${m % 1000}` : ''}`, b: r.vi.replace(/^(Đường|Đại lộ|Quốc lộ|Phố) /, '') }); solid.push({ t: 'c', x: q.x, z: q.z, r: 0.24, top: 1 }); break;
+    }
+    for (let m = 100; m < r.length - 40; m += 100) if (m % 500) for (const e of [0, 4, -4, 9]) { // cọc H: a small one every hundred metres between them
+      const s = m + e, side = main ? 1 : -1, p = along(r, s), q = along(r, s, side * (p.half + 0.95)); if (onBridge(r, s, 5) || rails[side].has(Math.floor(s / RAIL)) || !free(r, q.x, q.z, 1.6)) continue;
+      const ry = facing(p.dx, p.dz); puts.push({ kind: 'h', x: q.x, y: q.y, z: q.z, ry }); stones.push({ x: q.x, y: q.y, z: q.z, ry, a: `H${(m / 100) % 10}`, b: '' }); break;
+    }
+    for (let s = 15, from = -1, way = 0; s < r.length - 15; s += 3) { // gương cầu: a round mirror on the outside of every blind bend
+      const k = bend(r, s), sharp = Math.abs(k) > 1 / 32; if (sharp && from < 0) { from = s; way = Math.sign(k); } if (sharp || from < 0) continue; const m = (from + s) / 2, p = along(r, m), q = along(r, m, -way * (p.half + 1.5)); from = -1;
+      if (!free(r, q.x, q.z, 2) || puts.some(o => o.kind === 'mirror' && Math.hypot(o.x - q.x, o.z - q.z) < 40)) continue; puts.push({ kind: 'mirror', x: q.x, y: q.y, z: q.z, ry: facing(p.dz * -way, -p.dx * -way) }); solid.push({ t: 'c', x: q.x, z: q.z, r: 0.08, top: 3 });
     }
     const step = main ? 40 : 50; for (let s = 20, i = 0; s < r.length - 12; s += step, i++) for (const side of [-1, 1] as const) {
       if (onBridge(r, s, 4) || rails[side].has(Math.floor(s / RAIL))) continue; const p = along(r, s), q = along(r, s, side * (p.half + 0.85)); if (!free(r, q.x, q.z, 1.5)) continue; puts.push({ kind: 'post', x: q.x, y: q.y, z: q.z, ry: facing(p.dx, p.dz) });
@@ -97,8 +116,14 @@ export function wayside() {
 register({ id: 'wayside', radius: 40, make: sq => { const c = wayside().solid.filter(o => sq.holds(o.x, o.z)); return c.length ? { colliders: c } : null; } });
 
 const STEEL = 0xbdbbb4;
+/** For whoever sets up more signs: the free spot on the right-hand verge `s` metres along a road, for those who drive with it (way 1) or against it (way -1); `ry` is where its front looks, towards the drivers. Null on bridges, in towns, on taken ground, where another road meets, and within 6 m of what already stands there. */
+export function verge(r: Road, s: number, way: 1 | -1 = 1, off = 1.1): { x: number; y: number; z: number; ry: number } | null {
+  if (s < 2 || s > r.length - 2 || onBridge(r, s, 4)) return null; const p = along(r, s), q = along(r, s, way * (p.half + off)); if (!free(r, q.x, q.z, 1.5)) return null;
+  for (const o of wayside().puts) if (o.kind !== 'post' && Math.abs(o.x - q.x) < 6 && Math.abs(o.z - q.z) < 6 && Math.hypot(o.x - q.x, o.z - q.z) < 6) return null;
+  return { x: q.x, y: heightAt(q.x, q.z), z: q.z, ry: Math.atan2(-way * p.dx, -way * p.dz) };
+}
 /** The models, all standing on y = 0 with their front towards +Z. */
-export function model(kind: Thing, tier: number): THREE.BufferGeometry {
+export function model(kind: (typeof THINGS)[number], tier: number): THREE.BufferGeometry {
   const k = new Kit(() => 0, tier ? 1 : 0.5, 5); k.lean = true; const zinc = () => k.mat(L.plain, STEEL, { metal: 0.15, rough: 0.8, weather: 2, vary: 0.03 });
   if (kind === 'rail' || kind === 'railFrom' || kind === 'railTo') { // the ends run down into the ground and away from the road
     const W: [number, number][] = [[0.455, 0.0], [0.485, 0.075], [0.55, 0.08], [0.6, 0.005], [0.65, 0.08], [0.715, 0.075], [0.745, 0.0]], end = kind !== 'rail', way = kind === 'railTo' ? 1 : -1, seg = end ? 5 : 1;
@@ -108,6 +133,11 @@ export function model(kind: Thing, tier: number): THREE.BufferGeometry {
   } else if (kind === 'post') {
     k.mat(L.plain, 0xf2f1ea, { weather: 3, vary: 0.02 }).box(0.115, 1.12, 0.05, 0, 0.44, 0, { b: 0.012 }); k.mat(L.plain, 0x1c1e20, { weather: 0 }).box(0.118, 0.2, 0.053, 0, 0.84, 0, { b: 0 });
     for (const f of [1, -1]) k.mat(L.plain, f > 0 ? 0xffb52a : 0xf4f6f2, { glow: 0.2, weather: 0, vary: 0 }).box(0.05, 0.14, 0.006, 0, 0.84, f * 0.029, { b: 0 });
+  } else if (kind === 'km') { // concrete with a round red head, as on every highway
+    k.mat(L.plaster, 0xf1efe6, { weather: 3, vary: 0.02 }).box(0.48, 0.9, 0.2, 0, 0.27, 0, { b: 0.012 }); const n = tier ? 9 : 6; k.mat(L.paint, 0xc8281e, { weather: 2, vary: 0.02 }).poly(Array.from({ length: n + 1 }, (_, i): [number, number] => { const a = (i / n) * Math.PI; return [Math.cos(a) * 0.24, 0.72 + Math.sin(a) * 0.24]; }), 0.2, { b: 0.008, back: true });
+  } else if (kind === 'h') { k.mat(L.plaster, 0xf1efe6, { weather: 3, vary: 0.02 }).box(0.2, 0.5, 0.14, 0, 0.1, 0, { b: tier ? 0.008 : 0 }); k.mat(L.paint, 0xc8281e, { weather: 2, vary: 0.02 }).box(0.202, 0.12, 0.142, 0, 0.4, 0, { b: tier ? 0.008 : 0 });
+  } else if (kind === 'mirror') { // bulging glass in an orange ring, tilted a little down to the road
+    const n = tier ? 14 : 8, orange = () => k.mat(L.metal, 0xe0601c, { metal: 0.2, weather: 1, vary: 0 }); orange().cyl([0, -0.3, -0.1], [0, 2.75, -0.1], 0.04, 0.04, 6, false); k.push(0, 2.4, 0, 0, 0.12); orange().cyl([0, 0, -0.09], [0, 0, 0.0], 0.47, 0.47, n); k.mat(L.metal, 0xb9cfdd, { metal: 0.9, rough: 0.12, weather: 0, vary: 0 }).sheet(n, 3, (u, v): V3 => { const a = u * 6.2832, q = v * 0.42; return [Math.cos(a) * q, Math.sin(a) * q, 0.09 - 0.45 * q * q]; }, { two: true }); k.mat(L.metal, 0xe0601c, { metal: 0.2, weather: 1, vary: 0 }).box(0.8, 0.03, 0.3, 0, 0.5, 0.08, { b: 0 }); k.pop();
   } else if (kind === 'lamp') {
     const n = tier ? 10 : 6; k.mat(L.plaster, 0xb9b5aa, { weather: 5 }).box(0.5, 0.5, 0.5, 0, -0.17, 0, { b: 0.02 }); zinc().cyl([0, 0.08, 0], [0, 0.11, 0], 0.2, 0.2, n); k.cyl([0, 0.1, 0], [0, 8.2, 0], 0.095, 0.052, n, false);
     k.tube([[0, 8.1, 0], [0, 8.55, 0.12], [0, 8.78, 0.55], [0, 8.86, 1.5]], 0.034, n - 2); k.mat(L.plain, 0x3a4044, { rough: 0.5, weather: 1 }).box(0.3, 0.06, 0.72, 0, 8.87, 1.72, { b: 0.02 }); k.box(0.2, 0.05, 0.3, 0, 8.92, 1.62, { b: 0 });
@@ -138,13 +168,20 @@ async function paint(boards: Board[], size: number, aniso: number): Promise<{ ma
 }
 
 export class Wayside {
-  readonly group = new THREE.Group(); private batch: THREE.BatchedMesh; private ids: number[] = []; private geo: Record<string, number> = {}; private at = new THREE.Vector3(1e9, 0, 0); private reach: number; private cells = new Map<number, Put[]>(); private own: { dispose(): void }[] = []; private gone = false;
+  readonly group = new THREE.Group(); private batch: THREE.BatchedMesh; private ids: number[] = []; private geo: Record<string, number> = {}; private near: number; private at = new THREE.Vector3(1e9, 0, 0); private reach: number; private cells = new Map<number, Put[]>(); private own: { dispose(): void }[] = []; private gone = false;
   constructor(mat: THREE.Material, tier: number) {
-    this.group.name = 'wayside'; this.reach = REACH[tier]; const g = THINGS.map(t => model(t, tier)), sum = (f: (g: THREE.BufferGeometry) => number) => g.reduce((a, q) => a + f(q), 0); const room = [220, 420, 900][tier];
+    this.group.name = 'wayside'; this.reach = REACH[tier]; this.near = [34, 55, 85][tier]; const all = [...THINGS, ...KINDS, ...KINDS.map(t => `${t} far`)], g = [...THINGS.map(t => model(t, tier)), ...KINDS.map(t => stopModel(t, tier, false)), ...KINDS.map(t => stopModel(t, tier, true))], sum = (f: (g: THREE.BufferGeometry) => number) => g.reduce((a, q) => a + f(q), 0); const room = [220, 420, 900][tier];
     const b = this.batch = new THREE.BatchedMesh(room, sum(q => q.attributes.position.count), sum(q => q.index!.count), mat); b.name = 'wayside'; b.sortObjects = false; b.castShadow = tier > 0; b.receiveShadow = true; b.frustumCulled = false; b.matrixAutoUpdate = false;
-    THINGS.forEach((t, i) => { this.geo[t] = b.addGeometry(g[i]); g[i].dispose(); }); for (let i = 0; i < room; i++) { const id = b.addInstance(this.geo.post); b.setVisibleAt(id, false); this.ids.push(id); }
+    all.forEach((t, i) => { this.geo[t] = b.addGeometry(g[i]); g[i].dispose(); }); for (let i = 0; i < room; i++) { const id = b.addInstance(this.geo.post); b.setVisibleAt(id, false); this.ids.push(id); }
     for (const p of wayside().puts) { const k = this.key(Math.floor(p.x / SQUARE), Math.floor(p.z / SQUARE)), l = this.cells.get(k); if (l) l.push(p); else this.cells.set(k, [p]); }
-    this.group.add(b); void this.boards(tier);
+    this.group.add(b); void this.boards(tier); void this.texts(tier);
+  }
+  /** The boards of the stops and the numbers on the kilometre posts. */
+  private async texts(tier: number) {
+    const sg = new Signs(tier ? 2048 : 1024, undefined, true), k = new Kit(() => 0), look: Look = { bg: '#f1efe6', ink: '#1d1d1b', sub: '#1d1d1b' }; stopSigns(sg, k);
+    for (const s of wayside().stones) for (const t of [0, Math.PI]) { k.push(s.x, s.y, s.z, s.ry + t); s.b ? sg.face(k, 0.42, 0.26, 0, 0.44, 0.103, s.a, s.b, look) : sg.face(k, 0.17, 0.1, 0, 0.24, 0.073, s.a, '', look); k.pop(); }
+    const m = await sg.build(tier ? 8 : 4), mat = m.material as THREE.MeshStandardMaterial; if (this.gone) { m.geometry.dispose(); mat.map?.dispose(); mat.dispose(); return; }
+    m.name = 'stop signs'; m.matrixAutoUpdate = false; m.receiveShadow = tier > 0; this.own.push(m.geometry, mat); if (mat.map) this.own.push(mat.map); this.group.add(m);
   }
   private key(i: number, j: number) { return (i + 256) * 512 + j + 256; }
   private async boards(tier: number) {
@@ -159,10 +196,10 @@ export class Wayside {
     const m = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.45 }), o = new THREE.Mesh(g, m); o.name = 'direction signs'; o.receiveShadow = tier > 0; o.matrixAutoUpdate = false; this.own.push(g, m, map); this.group.add(o);
   }
   update(eye: THREE.Vector3) {
-    if (Math.hypot(eye.x - this.at.x, eye.z - this.at.z) < 16) return; this.at.copy(eye); const n = Math.ceil(this.reach / SQUARE), ci = Math.floor(eye.x / SQUARE), cj = Math.floor(eye.z / SQUARE), near: { p: Put; d: number }[] = [];
-    for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) for (const p of this.cells.get(this.key(i, j)) ?? []) { const d = Math.hypot(p.x - eye.x, p.z - eye.z); if (d < this.reach * (p.kind === 'post' ? 0.6 : p.kind === 'lamp' ? 1.3 : 1)) near.push({ p, d }); }
+    if (Math.hypot(eye.x - this.at.x, eye.z - this.at.z) < 16) return; this.at.copy(eye); const n = Math.ceil(this.reach * FAR / SQUARE), ci = Math.floor(eye.x / SQUARE), cj = Math.floor(eye.z / SQUARE), near: { p: Put; d: number }[] = [];
+    for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) for (const p of this.cells.get(this.key(i, j)) ?? []) { const d = Math.hypot(p.x - eye.x, p.z - eye.z); if (d < this.reach * (p.kind === 'post' || p.kind === 'km' || p.kind === 'h' ? 0.6 : p.kind === 'lamp' ? 1.3 : STOP.has(p.kind) ? FAR : 1)) near.push({ p, d }); }
     if (near.length > this.ids.length) near.sort((a, b) => a.d - b.d); const M = new THREE.Matrix4();
-    this.ids.forEach((id, i) => { const o = near[i]?.p; this.batch.setVisibleAt(id, !!o); if (!o) return; M.makeRotationY(o.ry).setPosition(o.x, o.y, o.z); this.batch.setGeometryIdAt(id, this.geo[o.kind]); this.batch.setMatrixAt(id, M); });
+    this.ids.forEach((id, i) => { const o = near[i]?.p, far = o && STOP.has(o.kind) && near[i].d > this.near; this.batch.setVisibleAt(id, !!o); if (!o) return; M.makeRotationY(o.ry).setPosition(o.x, o.y, o.z); this.batch.setGeometryIdAt(id, this.geo[far ? `${o.kind} far` : o.kind]); this.batch.setMatrixAt(id, M); });
   }
   dispose() { this.gone = true; this.batch.dispose(); for (const o of this.own) o.dispose(); this.group.removeFromParent(); }
 }

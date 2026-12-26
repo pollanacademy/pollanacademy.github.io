@@ -18,3 +18,7 @@ test('a battery being saved shows 30 a second and costs no sharpness', () => {
 test('a phone that is truly slow is told apart from it', () => { const p = new Pacer(); run(p, 30, s => 0.031 * s); assert.ok(p.beat < 0.02); assert.ok(p.scale < 1); });
 test('never below its floor, and it says so', () => { const p = new Pacer(0.75); run(p, 40, () => 0.05); assert.equal(p.scale, 0.75); assert.ok(p.stuck > 10); });
 test('a long wait is not a slow phone', () => { const p = new Pacer(); for (let i = 0; i < 400; i++) assert.equal(p.frame(i % 20 ? 1 / 60 : 0.6), false); assert.equal(p.scale, 1); });
+test('the next visit starts where the last one ended, on the same level only', () => {
+  const p = new Pacer(0.75); run(p, 30, s => 0.02 * s * s); const s = p.scale; assert.ok(s < 1); const n = new Pacer(0.75), note = p.note('phone'); assert.ok(Math.abs(n.from(note, 'phone') - s) < 1e-3);
+  for (const bad of [null, '', '0|phone|0.8', '1|medium|0.8', '1|phone|x', '1|phone|0', '1|phone|-2']) assert.equal(new Pacer(0.75).from(bad, 'phone'), 1); assert.equal(new Pacer(0.75).from('1|phone|0.1', 'phone'), 0.75); assert.equal(new Pacer(0.75).from('1|phone|9', 'phone'), 1);
+});

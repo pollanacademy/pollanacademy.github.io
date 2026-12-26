@@ -61,13 +61,18 @@ export class World implements WorldModule {
     await this.assemble(q, p => progress(0.4 + p * 0.25));
     await this.town.build(this.built, this.tier, p => progress(0.65 + p * 0.35));
     this.play = new Play(this.ctx, this.built);
-    if (ISLAND.on) this.lay();
+    if (ISLAND.on && !ISLAND.later) this.lay();
     progress(1);
   }
   /** The island round the town; again after a change of quality. */
   private lay() { const old = this.island, land = old?.leave(); this.island = new Island(this.ctx, this.shared, { built: this.built, plant: this.plant, glass: this.glass }); if (land) this.island.follow(land); if (this.col) this.island.solids(this.col); }
   /** Colliders that come and go with the island. */
   solids(col: Collision) { this.col = col; this.island?.solids(col); }
+  /** Builds the island while the game may already be running; `adopt` makes its materials ready and puts it into the scene. */
+  async begin(adopt: (o: THREE.Object3D) => Promise<void>) {
+    if (!ISLAND.on || this.island) return; const q = this.ctx.quality.id, mats = { built: this.built, plant: this.plant, glass: this.glass }, run = Island.parts(this.ctx, this.shared, mats); let s = run.next(); while (!s.done) { await pause(); s = run.next(); }
+    const isle = new Island(this.ctx, this.shared, mats, s.value); await adopt(isle.group); this.island = isle; if (this.col) isle.solids(this.col); isle.hurry(); if (q !== this.ctx.quality.id) this.lay();
+  }
   /** Waits until everything round the camera is there. */
   async settle() { await this.island?.init(); }
   /** For the windows of homes: see Town.outlook. */

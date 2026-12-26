@@ -2,7 +2,8 @@ import { newBank, parseBank } from './bank.ts';
 import { FISH, STARS, newTown } from './jobs.ts';
 import { CLEAR_BONUS, ISLAND, MAX_LEVEL, PRICES, LUSH_MAX, STATS, UPGRADE_IDS, lushValue, toolForWidth, type UpgradeId } from './config.ts';
 import { AREAS, AREA_BY_ID, type AreaId } from './layout.ts';
-import { allowedSpot, SHOWROOM } from './town.ts';
+import { SHOWROOM } from './town.ts';
+import { firmSpot } from './ground.ts';
 import { FIRST, giveFirst, newGarage, parseGarage } from '../vehicles/garage.ts';
 import { newHomes, parseHomes } from '../home/home.ts';
 import { newRecord, parseRecord } from '../police/rules.ts';
@@ -94,7 +95,7 @@ export function parseSave(raw: string | null): SaveData | null {
     if (w && typeof w === 'object') { s.town.runs = whole(w.runs); s.town.fares = whole(w.fares); s.town.happy = Math.min(s.town.fares * 5, whole(w.happy)); for (const f of FISH) { const n = whole(w.fish?.[f.id]); if (n) s.town.fish[f.id] = n; } if (Array.isArray(w.stars)) s.town.stars = [...new Set(w.stars)].filter(i => Number.isInteger(i) && i >= 0 && i < STARS.length); }
     s.wardrobe = parseWardrobe(d.s.wardrobe); s.book = parseBook(d.s.book); s.bank = parseBank(d.s.bank); s.police = parseRecord(d.s.police);
     s.home = parseHomes(d.s.home);
-    s.garage = parseGarage(d.s.garage, (x, z) => allowedSpot(x, z) && (ISLAND.on || Math.abs(x) < 73 && z > -205));
+    s.garage = parseGarage(d.s.garage, (x, z) => firmSpot(x, z) && (ISLAND.on || Math.abs(x) < 73 && z > -205));
     const gift = giveFirst(s.garage, SHOWROOM.spawn), p = Array.isArray(d.pos) ? d.pos : [], edge = ISLAND.on ? [2300, -1400, 1900] : [73, -205, 56];
     return { v: 1, s, mask: d.mask, carry: d.carry, pos: [num(p[0], NaN, -edge[0], edge[0]), num(p[1], NaN, edge[1], edge[2]), num(p[2], 0, -1e4, 1e4)], ...(gift && { gift }) };
   } catch { return null; }

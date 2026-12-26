@@ -30,6 +30,8 @@ export function plan(): { lots: Lot[]; houses: Plot[] } {
   let n = 0; const all = sides(), y = FLOOR, malls: [number, number][] = [];
   // the landmark first: on the avenue, as near to the middle of the towers as its ground allows
   { let best: { x: number; z: number; rot: number } | undefined, near = 1e9; const { w, d } = FOOT.landmark; for (const side of all.filter(s => s.rank === 0)) for (let s = w / 2; s < side.length - w / 2; s += .5) { const m = side.at(s), q = Math.hypot(m.x - 1066, m.z - 128); if (q < near && firm({ ...m, w, d })) { near = q; best = m; } } if (best) { put({ ...best, w: w + .5, d }); lots.push({ ...best, y, kind: 'landmark', seed: ++n }); } }
+  // then what every quarter needs, each near its own place
+  for (const [i, [kind, rank, X, Z]] of ([['petrol', 1, 812, 130], ['petrol', 2, 1130, 290], ['clinic', 2, 880, 20], ['bank', 1, 1010, 130], ['bank', 2, 860, 250], ['site', 2, 1110, 20], ['site', 3, 800, -60]] as [CityKind, number, number, number][]).entries()) { const { w, d } = FOOT[kind]; let best: { x: number; z: number; rot: number } | undefined, near = 1e9; for (const side of all.filter(s => s.rank <= rank)) for (let s = w / 2 + 1; s < side.length - w / 2; s += 1) { const m = side.at(s), q = Math.hypot(m.x - X, m.z - Z); if (q < near && firm({ ...m, w: w + .5, d }) && free({ ...m, w: w + .5, d }, 0)) { near = q; best = m; } } if (best) { put({ ...best, w: w + .5, d }); lots.push({ ...best, y, kind, seed: 900 + i }); } }
   all.forEach((side, si) => {
     const r = rng(si * 97 + 11); let s = 2, last: CityKind | '' = '', run = 0; const quota = side.rank === 0 ? 1 : side.rank === 1 ? .9 : side.rank === 2 ? .62 : .3;
     while (s < side.length - 2) {

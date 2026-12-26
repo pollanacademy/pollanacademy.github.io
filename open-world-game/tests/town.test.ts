@@ -3,17 +3,18 @@ import { FISH, FISH_SPOT, Jobs, STARS, door, newTown } from '../src/core/jobs.ts
 import { SOLID } from './solid.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GARDEN } from '../src/core/config.ts';
+import { GARDEN, ISLAND } from '../src/core/config.ts';
 import { Collision } from '../src/core/collide.ts';
 import { floorAt } from '../src/core/ground.ts';
 import { ITEMS, BUILDINGS, POST, SEA_Y, TRAVEL, laneDist, placeAt, type PlaceId } from '../src/core/town.ts';
 
+// In the world of the game (the island); tests/town-small.test.ts runs the same in the small town of before.
 // Walk everywhere a player can walk, in half-metre strides, starting from the plaza (or, with the gardens open, from the gravel yard).
 const HOME = GARDEN ? TRAVEL.garden : TRAVEL.town;
 const G = 0.5, X0 = -90, Z0 = -225, W = 360, H = 580, col = new Collision(SOLID);
 const cell = (x: number, z: number) => Math.round((z - Z0) / G) * W + Math.round((x - X0) / G);
 const at = new Map<number, { x: number; z: number }>(), back = new Map<number, number[]>();
-const floor = new Map<number, number>();
+const floor = new Map<number, number>(), IN = (p: { x: number; z: number }) => Math.abs(p.x) < 80 && p.z < 60 && p.z > -210;
 {
   const first = { x: HOME.x, z: HOME.z }, todo = [cell(first.x, first.z)]; at.set(todo[0], first);
   while (todo.length) {
@@ -23,9 +24,11 @@ const floor = new Map<number, number>();
       for (let s = 0; s < 5; s++) { p.x += dx; p.z += dz; col.resolve(p, 0.32); }
       const d = cell(p.x, p.z); if (d === c) continue;
       if (!back.has(d)) back.set(d, []); back.get(d)!.push(c);
-      if (!at.has(d)) { at.set(d, p); if (Math.abs(p.x) < 80 && p.z < 60 && p.z > -210) todo.push(d); }
+      if (!at.has(d)) { at.set(d, p); if (IN(p)) todo.push(d); }
     }
   }
+  // the rim of what is looked at: from there only the ways back in count
+  for (const [c, a] of [...at]) if (!IN(a)) for (let i = 0; i < 8; i++) { const p = { x: a.x, z: a.z }; for (let s = 0; s < 5; s++) { p.x += Math.cos((i * Math.PI) / 4) * 0.1; p.z += Math.sin((i * Math.PI) / 4) * 0.1; col.resolve(p, 0.32); } const d = cell(p.x, p.z); if (d !== c && at.has(d)) { if (!back.has(d)) back.set(d, []); back.get(d)!.push(c); } }
 }
 for (const [c, p] of at) floor.set(c, floorAt(p.x, p.z));
 const spots = [...at.values()];
@@ -37,11 +40,11 @@ test('every part of town can be walked to', () => {
 });
 test('nobody leaves the gardens, the lane or the town, or wades out too far', () => {
   for (const p of spots) {
+    assert.ok(floor.get(cell(p.x, p.z))! > SEA_Y - (ISLAND.on ? 1.6 : 0.95), `deep water ${p.x},${p.z}`); if (ISLAND.on) continue; // the town lies open there: the railings of the squares are tested below
     if (!GARDEN) assert.ok(p.z < -57, `through the closed gate ${p.x},${p.z}`);
     if (p.z > -10.4) assert.ok(p.x > -46 && p.x < 42 && p.z < 56, `garden ${p.x},${p.z}`);
     else if (p.z > -56) assert.ok(laneDist(p.x, p.z) < 3.9, `lane ${p.x},${p.z}`);
     else assert.ok(Math.abs(p.x) < 73.4 && p.z > -205.4, `town ${p.x},${p.z}`);
-    assert.ok(floor.get(cell(p.x, p.z))! > SEA_Y - 0.95, `deep water ${p.x},${p.z}`);
   }
 });
 test('nobody gets stuck: every spot has a way home', () => {

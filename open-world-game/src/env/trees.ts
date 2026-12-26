@@ -33,7 +33,7 @@ export function outside(x: number, z: number): number {
 
 interface Placed { leaves: THREE.Mesh; bark: THREE.Mesh; x: number; z: number; high: number; geos: THREE.BufferGeometry[]; coarse: THREE.BufferGeometry; model: TreeModel }
 /** Street trees of one kind: drawn whole close by, as bigger and fewer leaves far off. */
-interface Row { at: { m: THREE.Matrix4; x: number; z: number }[]; leaves: THREE.InstancedMesh; bark: THREE.InstancedMesh; mid: THREE.InstancedMesh; near: number }
+interface Row { at: { m: THREE.Matrix4; x: number; z: number; h: number; c: THREE.Color; /** the same for the far form, whose cards catch more light */ f: THREE.Color }[]; leaves: THREE.InstancedMesh; bark: THREE.InstancedMesh; mid: THREE.InstancedMesh; near: number; key?: string }
 interface Wood { mesh: THREE.InstancedMesh; g: THREE.BufferGeometry; mid: boolean; thin?: THREE.BufferGeometry }
 
 export class Trees {
@@ -84,7 +84,7 @@ export class Trees {
     const geos = this.models.map(m => [lod(m.leaves, 1), lod(m.leaves, 0.72), lod(m.leaves, 0.4)]);
     const coarse = this.models.map(m => { const c = lod(m.bark, 1); c.computeBoundingSphere(); c.setDrawRange(0, m.bark.userData.coarse as number); return c; });
     const seen: Partial<Record<TreeKind, number>> = {};
-    for (const t of ISLAND.on ? TOWN_TREES : [...TREES, ...TOWN_TREES]) {
+    for (const t of ISLAND.on ? this.ctx.quality.beat ? [] : TOWN_TREES : [...TREES, ...TOWN_TREES]) {
       const opts = MODELS.map((m, i) => i).filter(i => MODELS[i][0] === t.kind);
       const n = seen[t.kind] = (seen[t.kind] ?? -1) + 1;
       // the estate oak is grown at its own size; the rest alternate
@@ -106,13 +106,17 @@ export class Trees {
   }
 
   private street(leafMat: THREE.Material, leafDepth: THREE.Material, barks: Record<BarkKind, THREE.Material>, barkDepth: THREE.Material, lod: (g: THREE.BufferGeometry, keep: number) => THREE.BufferGeometry) {
-    for (const [kind, mi, wide, tall] of [['phượng', 0, 1.22, 0.9], ['sao', 9, 0.74, 1]] as const) {
-      const list = SHADE.filter(t => t.kind === kind), m = this.models[mi], q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = list.map(t => { const s = t.height / m.height; return { x: t.x, z: t.z, m: new THREE.Matrix4().compose(new THREE.Vector3(t.x, 0.12, t.z), q.setFromAxisAngle(up, t.seed * 2.4), new THREE.Vector3(s * wide, s * tall, s * wide)) }; });
-      const coarse = lod(m.bark, 1); coarse.computeBoundingSphere(); coarse.setDrawRange(0, m.bark.userData.coarse as number);
-      const make = (g: THREE.BufferGeometry, mat: THREE.Material, depth: THREE.Material) => { const o = new THREE.InstancedMesh(g, mat, at.length); o.name = kind; o.frustumCulled = o.matrixAutoUpdate = false; o.receiveShadow = true; o.customDepthMaterial = depth; this.group.add(o); return o; };
-      const leaves = make(lod(m.leaves, 0.78), leafMat, leafDepth), bark = make(this.ctx.quality.id === 'high' ? m.bark : coarse, barks[BARK[m.kind]], barkDepth), mid = make(lod(m.mid, 1), leafMat, leafDepth), c = new THREE.Color();
-      at.forEach((_, i) => { const v = 0.94 + ((i * 7) % 5) * 0.03; if (kind === 'phượng') c.setRGB(2, 1, 1); else c.setRGB(v * 0.80, v * 0.92, v * 0.86); leaves.setColorAt(i, c); mid.setColorAt(i, c); });
-      this.rows.push({ at, leaves, bark, mid, near: -1 });
+    // every shape of tree is one batch; on a phone the other trees of the town join in
+    const sets = new Map<number, Row['at']>(), up = new THREE.Vector3(0, 1, 0), put = (mi: number, t: { x: number; z: number; height: number; seed: number }, wide: number, tall: number, y: number, c: THREE.Color) => {
+      const s = t.height / this.models[mi].height; if (!sets.has(mi)) sets.set(mi, []); sets.get(mi)!.push({ x: t.x, z: t.z, h: t.height, c, f: c.r > 1.5 ? c : c.clone().multiply(new THREE.Color(0.80, 0.90, 0.88)), m: new THREE.Matrix4().compose(new THREE.Vector3(t.x, y, t.z), new THREE.Quaternion().setFromAxisAngle(up, t.seed * 2.4), new THREE.Vector3(s * wide, s * tall, s * wide)) });
+    };
+    SHADE.forEach((t, i) => { const v = 0.94 + ((i * 7) % 5) * 0.03; if (t.kind === 'phượng') put(0, t, 1.22, 0.9, 0.12, new THREE.Color(2, 1, 1)); else put(9, t, 0.74, 1, 0.12, new THREE.Color(v * 0.96, v, v * 0.96)); });
+    if (ISLAND.on && this.ctx.quality.beat) for (const t of TOWN_TREES) put(t.kind === 'oak' ? (t.height > 12 ? 1 : 0) : t.kind === 'apple' ? 2 : 9, t, 1, 1, heightAt(t.x, t.z) - 0.02 + (t.z < -76 ? 0.12 : 0), t.kind === 'oak' ? new THREE.Color(0.66, 0.80, 0.74) : new THREE.Color(1, 1, 1));
+    for (const [mi, at] of sets) {
+      const m = this.models[mi], coarse = lod(m.bark, 1); coarse.computeBoundingSphere(); coarse.setDrawRange(0, m.bark.userData.coarse as number);
+      const make = (g: THREE.BufferGeometry, mat: THREE.Material, depth: THREE.Material) => { const o = new THREE.InstancedMesh(g, mat, at.length); o.name = 'street ' + m.kind; o.frustumCulled = o.matrixAutoUpdate = false; o.receiveShadow = true; o.customDepthMaterial = depth; this.group.add(o); return o; };
+      const leaves = make(lod(m.leaves, 0.78), leafMat, leafDepth), bark = make(this.ctx.quality.id === 'high' ? m.bark : coarse, barks[BARK[m.kind]], barkDepth), mid = make(lod(m.mid, 1), leafMat, leafDepth);
+      at.forEach((t, i) => { leaves.setColorAt(i, t.c); mid.setColorAt(i, t.f); }); this.rows.push({ at, leaves, bark, mid, near: -1 });
     }
   }
 
@@ -170,8 +174,8 @@ export class Trees {
     const lean = !!this.ctx.quality.beat;
     this.town = Math.hypot(eye.x, eye.z + 90) < 450;
     if (this.town) for (const r of this.rows) {
-      const D = (t: { x: number; z: number }) => Math.hypot(eye.x - t.x, eye.z - t.z) * lens.k, close = r.at.filter(t => D(t) < (this.low ? 20 : lean ? 30 : 48)), rest = r.at.filter(t => !close.includes(t)); r.near = close.length;
-      close.forEach((t, i) => { r.leaves.setMatrixAt(i, t.m); r.bark.setMatrixAt(i, t.m); }); [...rest, ...close].forEach((t, i) => r.mid.setMatrixAt(i, t.m)); r.leaves.count = r.bark.count = close.length;
+      const D = (t: { x: number; z: number }) => Math.hypot(eye.x - t.x, eye.z - t.z) * lens.k, close = r.at.filter(t => D(t) - (t.h > 12 ? 10 : 0) < (this.low ? 20 : lean ? 30 : 48)), rest = r.at.filter(t => !close.includes(t)); r.near = close.length; const key = close.map(t => r.at.indexOf(t)).join(); if (key === r.key) continue; r.key = key;
+      close.forEach((t, i) => { r.leaves.setMatrixAt(i, t.m); r.leaves.setColorAt(i, t.c); r.bark.setMatrixAt(i, t.m); }); [...rest, ...close].forEach((t, i) => { r.mid.setMatrixAt(i, t.m); r.mid.setColorAt(i, t.f); }); r.leaves.instanceColor!.needsUpdate = r.mid.instanceColor!.needsUpdate = true; r.leaves.count = r.bark.count = close.length;
       r.leaves.instanceMatrix.needsUpdate = r.bark.instanceMatrix.needsUpdate = r.mid.instanceMatrix.needsUpdate = true;
     }
     this.pass('main');

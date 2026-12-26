@@ -7,6 +7,7 @@ import type { Plants } from '../world/plants.ts';
 import { gutter, ridge, tiledSlope, wall, windowUnit, type Hole } from '../world/joinery.ts';
 import { css, type Signs } from './signs.ts';
 import { camera, led, qr, south } from './south.ts';
+import { civic } from './shade.ts';
 import { TUBES, kindOf, tubes, unitOf, type Kind } from './tube.ts';
 import { silkLantern, stool, roundTable, potPlant } from './bits.ts';
 
@@ -290,7 +291,7 @@ function villa(o: Out, b: Building, r: () => number) {
 
 /** `kind` decides how it is built; a plot of the old town knows its own. */
 export function house(o: Out, b: Building, kind: Kind = kindOf(b.id)) {
-  b = south(b); const ry = b.face === 's' ? 0 : Math.PI, r = rng(b.seed * 13 + 5), y = b.zone === 'green' ? 0.02 : KERB;
+  b = civic(south(b)); const ry = b.face === 's' ? 0 : Math.PI, r = rng(b.seed * 13 + 5), y = b.zone === 'green' ? 0.02 : KERB;
   o.k.push(b.x, y, b.z, ry); o.f.push(b.x, y, b.z, ry);
   if (kind === 'nhà ống') { tubes(o, b, TUBES[b.id] ?? [{ ...unitOf(b.seed, b.w), straight: b.id === '#straight' }], r); o.k.pop(); o.f.pop(); return; } if (kind !== 'old town') throw new Error(`${kind}: not built yet`);
   if (b.style === 'arcade') arcade(o, b, r); else if (b.style === 'hoian') shophouse(o, b, r); else if (b.style === 'modern') modern(o, b); else villa(o, b, r);

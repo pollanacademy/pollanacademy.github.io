@@ -6,6 +6,7 @@ import { L } from '../world/bake.ts';
 import { Kit } from '../world/kit.ts';
 import { Signs, type Look } from '../town/signs.ts';
 import { Lamps, roadSign, trafficPost } from '../city/street.ts';
+import { SCHOOL_ZEBRA } from '../life/ways.ts';
 import { POSTS, SIGNS, STATION, stops, type Spot } from './place.ts';
 
 const BLUE = 0x1d4fa8, CREAM = 0xf0dfae, WHITE = 0xf3f1e8, NAVY: Look = { bg: '#173f8a', ink: '#ffffff', sub: '#ffe08a', line: '#ffe08a' };
@@ -51,6 +52,7 @@ export class Still {
     const sg = new Signs(1024, 1), k = new Kit(() => 0, detail, 9), fine = detail > 0.6;
     for (const p of POSTS) { k.push(p.x, floorAt(p.x, p.z), p.z, p.rot); trafficPost(k, p.arm, fine); camera(k, p.arm ?? 5.2); k.pop(); } for (const p of SIGNS) { k.push(p.x, floorAt(p.x, p.z), p.z, p.rot); roadSign(k, sg, 'speed'); k.pop(); }
     k.mat(L.paint, 0xf4f1ea, { weather: 1, vary: 0.04 }); for (const s of stops()) if (s.town) { const e = Math.abs(s.dx) > 0.7, x = s.x + s.dx * 0.5, z = s.z + s.dz * 0.5; sheet(k, e ? [x - 0.2, z - 1.45, x + 0.2, z + 1.45] : [x - 1.45, z - 0.2, x + 1.45, z + 0.2], floorAt(x, z) + 0.014); }
+    { const c = SCHOOL_ZEBRA; for (let i = 0; i < 7; i++) { const z = c.z - 3 + i, y = floorAt(c.x, z) + 0.014; sheet(k, [c.x - c.half, z - 0.25, c.x + c.half, z + 0.25], y); } for (const [s, z] of [[-1, c.z + 1.8], [1, c.z - 1.8]]) sheet(k, [c.x + s * 3.2 - 0.18, z - 1.5, c.x + s * 3.2 + 0.18, z + 1.5], floorAt(c.x, z) + 0.014); }
     k.push(STATION.x, floorAt(STATION.x, STATION.z), STATION.z, STATION.rot); house(k, sg, fine); k.pop(); const g = k.build(), m = new THREE.Mesh(g, this.built); m.name = 'police built'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; this.own.push(g); this.signs = await sg.build(aniso); this.root.add(m, this.signs);
   }
   dispose() { this.lamps.dispose(); for (const g of this.own) g.dispose(); this.cones.dispose(); this.bars.dispose(); if (this.signs) { const m = this.signs.material as THREE.MeshStandardMaterial; m.map?.dispose(); m.dispose(); this.signs.geometry.dispose(); } this.root.removeFromParent(); }

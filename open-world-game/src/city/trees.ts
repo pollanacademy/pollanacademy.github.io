@@ -32,8 +32,10 @@ function tamarind(seed: number): Model['draw'] {
   return b => { const R = rng(seed * 31 + 5), r = .19 + R() * .06, lean = R() * .3 - .1, fork: V3 = [lean, 2.7 + R() * .5, .15], puffs: Puff[] = [], n = 6; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + R(), d = 1.5 + R() * .7; puffs.push({ c: [Math.cos(a) * d, 5.1 + R() * 1.3, .75 + Math.sin(a) * d * .82], r: [1.35 + R() * .4, .85 + R() * .3, 1.2 + R() * .3] }); } puffs.push({ c: [lean, 6.8 + R() * .5, .7], r: [1.7, 1.05, 1.5] });
     bed(b, r, true); limbs(b, fork, r, puffs, 0x9a8a78, .55, lean); foliage(b, puffs, [0x5f8a34, 0x6e9a3c, 0x4f7a2f, 0x7fa648, 0x58812f], .34, .15, 3000, .25); };
 }
+/** Three props with a strap: how the wards hold a tree that was planted a year or two ago. */
+function props({ k, lod }: Brush) { if (lod > 1) return; for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5, c = Math.cos(a), s = Math.sin(a); k.mat(L.wood, 0xb08a58, { weather: 4 }).cyl([c * .5, .04, s * .5], [c * .17, 1.95, s * .17], .032, .028, lod ? 4 : 7, false); } k.mat(L.plain, 0x3f7f5a, { weather: 2 }).cyl([0, 1.8, 0], [0, 1.9, 0], .26, .26, lod ? 6 : 12, false); }
 function dipterocarp(seed: number): Model['draw'] {
   return b => { const R = rng(seed * 57 + 9), r = .2 + R() * .05, H = 13 + R() * 2.5, fork: V3 = [.1, H * .6, 0], puffs: Puff[] = []; for (let i = 0; i < 6; i++) { const a = i * 2.4 + seed, y = H * (.62 + .06 * i), d = 1.15 - .13 * i; puffs.push({ c: [Math.cos(a) * d, y, .3 + Math.sin(a) * d], r: [1.3 - .06 * i, 1.05, 1.25 - .06 * i] }); } puffs.push({ c: [0, H, .2], r: [.95, 1.05, .95] });
-    bed(b, r, true); limbs(b, fork, r, puffs, 0xa19685, .4, .1); foliage(b, puffs, [0x4c7534, 0x5b8439, 0x3f682e, 0x688f42], .42, .23, 2100, .1); };
+    bed(b, r, true); if (seed === 2) props(b); limbs(b, fork, r, puffs, 0xa19685, .4, .1); foliage(b, puffs, [0x4c7534, 0x5b8439, 0x3f682e, 0x688f42], .42, .23, 2100, .1); };
 }
 export const TREES: Record<string, Model> = Object.fromEntries([...[1, 2, 3].map(i => [`me ${i}`, { draw: tamarind(i), reach: [26, 75] }] as const), ...[1, 2].map(i => [`dầu ${i}`, { draw: dipterocarp(i), reach: [26, 85] }] as const)]);

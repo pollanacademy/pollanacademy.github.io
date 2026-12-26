@@ -12,6 +12,7 @@
  * share materials and geometry between squares and free only what is your own in `dispose`; group.matrixAutoUpdate is switched off here.
  */
 import type * as THREE from 'three';
+import { TOUCH } from '../core/device.ts';
 import type { Collider, Collision } from '../core/collide.ts';
 import type { Ctx, QualityId } from '../core/types.ts';
 import type { Shared } from '../world/materials.ts';
@@ -32,6 +33,7 @@ export interface Builder {
   id: string;
   /** Metres from the camera to the nearest edge of the square; one number, or one for each quality. */ radius: number | Record<QualityId, number>;
   make(sq: Square): Make | Generator<void, Make>;
+  /** Is there anything of yours on this square? With it `start` waits until such a square is not far, and a phone calls `stop` long after the last one is left behind. Without it `start` runs as soon as the island opens, wherever that is. */ has?(sq: Square): boolean;
   /** Once, before its first square: build what all squares share. `make` waits until a promise given back is done. */ start?(host: Host): void | Promise<void>;
   /** Every frame after `start`. */ update?(eye: THREE.Vector3, dt: number): void;
   /** For a landmark seen from everywhere: `start` runs as soon as the island opens, wherever the player is. */ always?: boolean;
@@ -72,6 +74,8 @@ export function squareAt(i: number, j: number, quality: QualityId): Square {
   return { i, j, x0, z0, x1, z1, x: x0 + SQUARE / 2, z: z0 + SQUARE / 2, seed: ((i + 512) * 7919 + (j + 512) * 104729) % 1000003, tier: TIER[quality], quality, holds: (x, z) => x >= x0 && x < x1 && z >= z0 && z < z1 };
 }
 
+/** Metres before its first square comes into reach that a builder starts, and ms without any after which a phone lets it go. */
+const LEAD = 300, REST = 60000;
 interface Slot { b: Builder; sq: Square; run?: Generator<void, Make>; made?: Make; done: boolean }
 const isRun = (v: unknown): v is Generator<void, Make> => typeof (v as Generator)?.next === 'function';
 
@@ -82,11 +86,12 @@ const starting = new Set<Builder>();
 export class Squares {
   private live = new Map<string, Slot>(); private want: { k: string; b: Builder; i: number; j: number; d: number }[] = [];
   private at = { i: NaN, j: NaN, n: -1 }; private quality: QualityId; private root: THREE.Object3D; private col?: Collision; private host?: Host; private state = new Map<Builder, 'wait' | 'ready' | 'broken'>();
-  constructor(root: THREE.Object3D, quality: QualityId, col?: Collision, host?: Host) { this.root = root; this.quality = quality; this.col = col; this.host = host; }
+  private known = new Map<Builder, Map<number, boolean>>(); /** Builders with something ahead. */ private soon = new Set<Builder>(); /** Since when a builder has had nothing to do. */ private idle = new Map<Builder, number>(); private look = 0; private small: boolean;
+  constructor(root: THREE.Object3D, quality: QualityId, col?: Collision, host?: Host, small = TOUCH) { this.small = small; this.root = root; this.quality = quality; this.col = col; this.host = host; }
   /** The colliders of the game may come later than the pictures. */
   solids(col: Collision) { if (this.col === col) return; this.col = col; for (const s of this.live.values()) if (s.made?.colliders) col.add(s.made.colliders); }
   setQuality(q: QualityId) { if (q === this.quality) return; this.quality = q; this.clear(); }
-  clear() { for (const [k, s] of this.live) this.drop(k, s); this.at.i = NaN; for (const [b, st] of this.state) { this.state.delete(b); if (st === 'ready') b.stop?.(); } } // one that is still starting is stopped as soon as it has started
+  clear() { for (const [k, s] of this.live) this.drop(k, s); this.at.i = NaN; this.known.clear(); this.idle.clear(); for (const [b, st] of this.state) { this.state.delete(b); if (st === 'ready') b.stop?.(); } } // one that is still starting is stopped as soon as it has started
   /** Is this builder ready for squares? Starts it the first time. */
   private ready(b: Builder): boolean {
     if (!b.start || !this.host) return true; const st = this.state.get(b); if (st) return st === 'ready'; if (starting.has(b)) return false;
@@ -98,6 +103,8 @@ export class Squares {
   }
   /** Squares still to build near the camera. */
   get open(): number { return this.want.filter(w => this.state.get(w.b) !== 'broken').length; }
+  /** The same, only within `m` metres. */
+  openIn(m: number): number { return this.want.filter(w => w.d <= m && this.state.get(w.b) !== 'broken').length; }
   get count(): number { return this.live.size; }
 
   private drop(k: string, s: Slot) { this.live.delete(k); const m = s.made; if (!m) return; if (m.group) this.root.remove(m.group); if (m.colliders) this.col?.remove(m.colliders); m.dispose?.(); }
@@ -106,12 +113,18 @@ export class Squares {
     if (m.group) { m.group.updateMatrixWorld(true); m.group.traverse(o => { o.matrixAutoUpdate = false; o.matrixWorldAutoUpdate = false; }); this.root.add(m.group); }
     if (m.colliders) this.col?.add(m.colliders);
   }
+  private has(b: Builder, i: number, j: number): boolean { if (!b.has) return true; let m = this.known.get(b); if (!m) this.known.set(b, m = new Map()); const k = i * 4096 + j; let y = m.get(k); if (y === undefined) m.set(k, y = b.has(squareAt(i, j, this.quality))); return y; }
+  /** A phone has no room for the city, the villages and the coast at once: what has been out of reach for a while goes, and is built again on the way back. */
+  private tidy(now: number) {
+    if (now < this.look) return; this.look = now + 2000; const busy = new Set<Builder>(this.soon); for (const s of this.live.values()) busy.add(s.b); for (const w of this.want) busy.add(w.b);
+    for (const [b, st] of this.state) { if (st !== 'ready' || !b.has || b.always || busy.has(b)) { this.idle.delete(b); continue; } const t = this.idle.get(b); if (t === undefined) this.idle.set(b, now); else if (now - t > REST) { this.idle.delete(b); this.state.delete(b); b.stop?.(); } }
+  }
   private reach(b: Builder) { return typeof b.radius === 'number' ? b.radius : b.radius[this.quality]; }
   private plan(x: number, z: number) {
-    const gap = (i: number, j: number) => Math.hypot(Math.max(i * SQUARE - x, 0, x - (i + 1) * SQUARE), Math.max(j * SQUARE - z, 0, z - (j + 1) * SQUARE)); this.want.length = 0;
+    const gap = (i: number, j: number) => Math.hypot(Math.max(i * SQUARE - x, 0, x - (i + 1) * SQUARE), Math.max(j * SQUARE - z, 0, z - (j + 1) * SQUARE)); this.want.length = 0; this.soon.clear();
     for (const b of builders) {
-      const r = this.reach(b), n = Math.ceil(r / SQUARE) + 1, ci = this.at.i, cj = this.at.j;
-      for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) { const d = gap(i, j), k = `${b.id}:${i}:${j}`, s = this.live.get(k); if (d <= r && !s?.done) this.want.push({ k, b, i, j, d }); }
+      const r = this.reach(b), far = b.has ? r + LEAD : r, n = Math.ceil(far / SQUARE) + 1, ci = this.at.i, cj = this.at.j;
+      for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) { const d = gap(i, j); if (d > far || !this.has(b, i, j)) continue; if (b.has) this.soon.add(b); if (d > r) continue; const k = `${b.id}:${i}:${j}`; if (!this.live.get(k)?.done) this.want.push({ k, b, i, j, d }); }
     }
     this.want.sort((a, b) => a.d - b.d);
     for (const [k, s] of this.live) if (gap(s.sq.i, s.sq.j) > this.reach(s.b) + SQUARE * 0.75) this.drop(k, s);
@@ -121,7 +134,8 @@ export class Squares {
     if (eye) for (const [b, st] of this.state) if (st === 'ready') b.update?.(eye, dt);
     const i = Math.floor(x / SQUARE), j = Math.floor(z / SQUARE);
     if (i !== this.at.i || j !== this.at.j || builders.length !== this.at.n) { this.at.i = i; this.at.j = j; this.at.n = builders.length; this.plan(x, z); }
-    for (const b of builders) if (b.always) this.ready(b);
+    for (const b of builders) if (b.always || this.soon.has(b)) this.ready(b);
+    if (this.small) this.tidy(performance.now());
     const end = performance.now() + ms;
     while (this.want.length) {
       const at = this.want.findIndex(w => this.ready(w.b)); if (at < 0) break; const w = this.want[at]; let s = this.live.get(w.k);

@@ -22,6 +22,7 @@ import { square } from './square.ts';
 import { fronts } from './fronts.ts';
 import { showroom } from './showroom.ts';
 import { borders, ground, shore, trade } from './wear.ts';
+import { viet } from './viet.ts';
 import { flags, powerLines } from './power.ts';
 import { distant } from './distant.ts';
 import { shade, share, slice, Strip, upTo, type Slice } from './bands.ts';
@@ -72,7 +73,7 @@ export class Town {
         const box = K(400 + i, 0.45); box.lean = true; distant(box, b); houses.push({ b, near, far, box, pl });
       }),
       ...ZONES.map(z => () => { for (const i of ITEMS) if (i.zone === z) item(Z[z].k, Z[z].f, Z[z].pl, sg, i, i.z < -143.6 ? heightAt(i.x, i.z) - 0.04 : z === 'green' && !(i.kind === 'lamp') ? heightAt(i.x, i.z) : KERB); }),
-      () => this.dress(Z), () => square(Z, sg),
+      () => this.dress(Z), () => square(Z, sg), () => viet(Z, sg, tier),
       () => showroom(Z.east.k, Z.east.f, gl, Z.east.pl, sg),
       ...(tier > 1 ? [() => fronts(Z), () => ground(Z, this.floor = new Plants(g, 1, 777)), () => trade(Z), () => shore(Z), () => borders(Z)] : []),
     ];
@@ -139,7 +140,7 @@ export class Town {
   /** Seen by the wide shadow map alone. */
   private wide(mesh: THREE.Mesh, name: string) { mesh.name = name; mesh.matrixAutoUpdate = false; this.group.add(mesh); this.parts.push({ mesh, near: 1e4, from: 0, cast: 2, leaf: false, box: new THREE.Box3(), d: 0, n: 1 }); }
   private palms(tier: number) {
-    const trunk = new Kit(heightAt, [0.5, 0.9, 1][tier], 351), rich = [0.42, 0.75, 1][tier], V = 3, tops: { m: THREE.Matrix4; v: number }[] = [];
+    const trunk = new Kit(heightAt, [0.5, 0.9, 1][tier], 351), rich = [0.42, 0.75, 1][tier], /** shapes of crown; a phone turns and scales one */ V = tier === 1 ? 1 : 3, tops: { m: THREE.Matrix4; v: number }[] = [];
     PALMS.forEach((p, i) => { const y = p.z < -143.6 ? heightAt(p.x, p.z) : p.z < -76 || p.z < -66.6 ? (Math.abs(p.x) > 62 && p.z > -137 ? KERB : p.z < -76 ? KERB : KERB) : 0, t = palmTrunk(trunk, p.x, y, p.z, p.h, p.a, tier > 0 && i % 2 === 0), s = 0.9 + ((i * 37) % 10) / 42; tops.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(...t), new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(p.a) * 0.12, p.a * 3, -Math.cos(p.a) * 0.12)), new THREE.Vector3(s, s, s)), v: i % V }); });
     const built = (this.group.children.find(c => c.name === 'town-ground') as THREE.Mesh).material as THREE.Material, g = trunk.build();
     for (const s of slice(g, trunk.marks, 40)) this.add(s, built, 'palm-trunks', 1, 400);

@@ -5,6 +5,7 @@ import { lerp, mix3, Net } from './body.ts';
 import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
 import { add, badge, bolt, type Box, curve, DARK, draw, front, label, lay, line, lip, low, MATT, PAINT, pair, panel, polar, poly, pw, rotor, SATIN, seen, side, sideStand, spoke, sub, surface, tyre, unit, wing, word } from './parts.ts';
 import type { Built, Seat } from './types.ts';
+import { numberPlate } from './plates.ts';
 
 const RF = 0.283, RR = 0.299, FZ = -0.6765, RZ = 0.6765, RAKE = (26 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, 0.9, -0.31];
 const seat: Seat = { hip: [0, 0.885, 0.17], hands: [[0.27, 1.045, -0.215], [-0.27, 1.045, -0.215]], feet: [[0.115, 0.324, -0.13], [-0.115, 0.324, -0.13]], lean: 0.06, door: [-0.62, 0, 0.05] };
@@ -186,7 +187,7 @@ function rear(k: Kit, fine: boolean) {
   // --- mudguard: shelf, plate holder and the long tongue behind the wheel
   MATT(k); bar(k, [[.6, .7, 0, .17, .016], [.7, .716, 0, .168, .028], [.82, .724, 0, .155, .034], [.92, .736, 0, .14, .022], [.975, .737, 0, .125, .014], [.997, .734, 0, .1, .006]], 14, .45, 2); bar(k, [[.86, .7, 0, .1, .03], [.895, .63, 0, .102, .03], [.94, .54, 0, .1, .024], [.99, .46, 0, .084, .013], [1.05, .41, 0, .062, .007], [1.1, .382, 0, .044, .004], [1.13, .367, 0, .025, .002]], 14, .45, 2);
   BLACK(k, .5).box(.11, .055, .03, 0, .705, .938, { r: [-.4, 0, 0], b: .005 }); on(k, Z.plain, 0x8c0a12, .15).box(.09, .025, .01, 0, .7135, .953, { r: [-.4, 0, 0], b: .003 });
-  { const [a, b] = PLATE, y = unit(sub(a, b)); on(k, Z.plain, 0x111214, .6).sheet(2, 2, (u, v) => add([lerp(-.108, .108, u), lerp(a[1], b[1], v), lerp(a[2], b[2], v)], PN, .002), { two: true, thick: .003 }); k.pushM(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(...y), new THREE.Vector3(...PN)).setPosition(...add(mix3(a, b, .4), PN, .0045))); wing(k, .1, 0xdfe2e5); k.pop(); }
+  { const [a, b] = PLATE, y = unit(sub(a, b)); on(k, Z.plain, 0x111214, .6).sheet(2, 2, (u, v) => add([lerp(-.108, .108, u), lerp(a[1], b[1], v), lerp(a[2], b[2], v)], PN, .002), { two: true, thick: .003 }); numberPlate(k, a, b, 'sh', 0.006); }
   // --- mudguard on the engine, a shock on each side
   MATT(k).sheet(10, fine ? 14 : 7, (u, v) => { const s = u * 2 - 1, d = lerp(-88, 10, v), p = polar(.324 - .024 * Math.abs(s) ** 3, d, s * lerp(.082, .07, v)); return [p[0], p[1] + RR, p[2] + RZ]; }, { two: true, thick: .004 });
   pair(k, () => {

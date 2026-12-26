@@ -1,6 +1,7 @@
 /** The small businesses of the city's row houses: what they sell, their boards, what their room looks like and what stands at the door. */
 import type { Trade } from '../core/town.ts';
 import type { Look } from '../town/signs.ts';
+import type { Ware } from './wares.ts';
 
 export type Goods = 'cart' | 'cups' | 'crates' | 'fruit' | 'buckets' | 'clothes' | 'tyres' | 'books' | 'pots' | 'boxes' | 'bench';
 export interface Firm { id: string; room: Trade; goods: Goods; /** glass doors instead of an open front */ glass: boolean; names: [string, string]; sub: string; look: Look }
@@ -40,5 +41,7 @@ export const FIRMS: Firm[] = [
   F('rèm', 'tailor', 'bench', 1, 'RÈM MÀN KIM NGÂN', 'NỆM ÊM', 'Rèm cửa · Drap · Gối · Mền', '#3a4a6a', '#d9c7a0', '#f4ead0', '#26324a'),
   F('xe đạp', 'bikes', 'tyres', 0, 'XE ĐẠP VÒNG QUAY', 'XE ĐẠP TUỔI XANH', 'Xe đạp học sinh · Xe đạp điện · Sửa xe', '#0f7f6a', '#ffe14a', '#ffffff', '#0a4a3e'),
 ];
+/** What is on their shelves; the others sell none. */
+export const WARES: Record<string, Ware> = { 'tạp hóa': 'groceries', 'nhà thuốc': 'medicine', 'điện thoại': 'phones', 'tiện lợi': 'groceries', 'sách': 'books', 'áo dài': 'clothes', 'giặt ủi': 'clothes', 'bánh mì': 'bread', 'trái cây': 'groceries', 'điện nước': 'tools', 'thời trang': 'clothes', 'giày dép': 'shoes', 'in ấn': 'paper', 'bánh kem': 'cakes', 'quà tặng': 'pots', 'đồ chơi': 'toys', 'gạo': 'groceries', 'thú cưng': 'pets', 'bông tươi': 'pots', 'cây kiểng': 'pots', 'điện máy': 'tools', 'máy tính': 'phones' };
 /** What the folding board at the door says. */
 export const TODAY: Record<Goods, string> = { cart: 'Món ngon\nMỗi ngày', cups: 'Mang đi\nĐá riêng', crates: 'Giao hàng\nTận nhà', fruit: 'Trái cây\nMới về', buckets: 'Bông tươi\nMỗi sáng', clothes: 'Hàng mới\nVề nhiều', tyres: 'Bơm vá\nLấy liền', books: 'Tập vở\nGiảm giá', pots: 'Sen đá\nCây để bàn', boxes: 'Giảm giá\nHôm nay', bench: 'Mời vào\nCó máy lạnh' };

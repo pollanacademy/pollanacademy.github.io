@@ -24,7 +24,7 @@ test('buying: enough money, once, in a colour that exists', () => {
   const v = G.VEHICLES.vario160, s = buyer(v.price - 1);
   assert.equal(G.buyVehicle(s, 'vario160', 'do'), 'money'); assert.equal(s.money, v.price - 1); assert.equal(s.garage.owned.length, 0);
   s.money = v.price; assert.equal(G.buyVehicle(s, 'vario160', 'mars'), 'paint'); assert.equal(s.money, v.price);
-  assert.equal(G.buyVehicle(s, 'vario160', 'xanh'), 'ok'); assert.equal(s.money, 0); assert.deepEqual(s.garage.owned, [{ id: 'vario160', paint: 'xanh' }]);
+  assert.equal(G.buyVehicle(s, 'vario160', 'xanh'), 'ok'); assert.equal(s.money, 0); assert.match(s.garage.owned[0].plate!, /^64-[A-Z][0-9] [0-9]{5}$/); assert.deepEqual(s.garage.owned, [{ id: 'vario160', paint: 'xanh', plate: s.garage.owned[0].plate }]);
   s.money = 1e6; assert.equal(G.buyVehicle(s, 'vario160', 'do'), 'owned'); assert.equal(s.money, 1e6); assert.equal(s.garage.owned.length, 1);
 });
 test('painting: only what is owned, only another colour, only with the money', () => {
@@ -57,7 +57,7 @@ test('saves: old ones load, good ones come back whole, bad ones are repaired', (
   const good = { owned: [{ id: 'vario160', paint: 'den' }, { id: 'huracan', paint: 'lemans' }], out: { id: 'huracan', x: 66, z: -100, yaw: 1.2 } }; assert.deepEqual(save(good), { owned: [mine, ...good.owned], out: good.out });
   for (const bad of [null, 5, 'x', [], { owned: 3, out: 4 }, { owned: [null, 7, { id: 5 }, { id: '' }, { id: '<b>' }, { id: 'x'.repeat(99) }] }]) assert.deepEqual(save(bad), given);
   assert.deepEqual(save({ owned: [{ id: 'vario160', paint: 'pink' }, { id: 'vario160', paint: 'den' }], out: { id: 'huracan', x: 66, z: -100, yaw: 0 } }), { owned: [mine, { id: 'vario160', paint: 'do' }], out: null });
-  for (const out of [{ id: 'vario160', x: null, z: 0, yaw: 0 }, { id: 'vario160', x: 1e9, z: -100, yaw: 0 }, { id: 'vario160', x: 0, z: -900, yaw: 0 }]) assert.equal(save({ owned: good.owned, out }).out, null);
+  for (const out of [{ id: 'vario160', x: null, z: 0, yaw: 0 }, { id: 'vario160', x: 1e9, z: -100, yaw: 0 }, { id: 'vario160', x: 0, z: -900, yaw: 0 } /* far out at sea */, { id: 'vario160', x: 0, z: -9000, yaw: 0 }]) assert.equal(save({ owned: good.owned, out }).out, null);
   assert.equal(save({ owned: good.owned, out: { id: 'vario160', x: 66, z: -100, yaw: 'n' } }).out!.yaw, 0);
 });
 

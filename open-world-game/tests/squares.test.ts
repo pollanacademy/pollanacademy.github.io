@@ -42,3 +42,16 @@ test('the quality level changes while a builder is still starting: never two sta
   const b = new Squares(root, 'medium', undefined, host); b.update(0, 1500, 50); assert.equal(begun, 1); b.clear(); const c = new Squares(root, 'low', undefined, host); c.update(0, 1500, 50); assert.equal(begun, 1);
   go.pop()!(); await wait(); assert.equal(live, 0); c.update(0, 1500, 50); assert.equal(begun, 2); assert.equal(made, 0); go.pop()!(); await wait(); c.update(0, 1500, 500); assert.ok(made > 4); c.clear(); assert.equal(live, 0); on = false;
 });
+test('a builder that says where it has something starts on the way there, not at the other end of the island', () => {
+  const log: string[] = []; register({ id: 'far off', radius: 100, has: sq => sq.holds(1500, 1500), start: () => { log.push('start'); }, make: sq => { log.push(`make ${sq.holds(1500, 1500)}`); return {}; }, stop: () => { log.push('stop'); } });
+  const root = new THREE.Group(), s = new Squares(root, 'medium', undefined, { root } as never); s.update(-1500, 0, 500); assert.deepEqual(log, []);
+  s.update(1150, 1500, 500); assert.deepEqual(log, ['start'], 'ahead of time'); s.update(1420, 1500, 500); assert.deepEqual(log, ['start', 'make true']); s.clear(); assert.deepEqual(log, ['start', 'make true', 'stop']);
+});
+test('on a phone it goes again long after, and comes back', () => {
+  const log: string[] = [], real = performance.now; let t = real.call(performance); register({ id: 'comes back', radius: 100, has: sq => sq.holds(-1500, 1500), start: () => { log.push('start'); }, make: () => { log.push('make'); return { dispose: () => { log.push('gone'); } }; }, stop: () => { log.push('stop'); } });
+  const root = new THREE.Group(), s = new Squares(root, 'medium', undefined, { root } as never, true); performance.now = () => t;
+  try {
+    const wait = (x: number, sec: number) => { for (let i = 0; i < sec; i++) { t += 1000; s.update(x, 1500, 500); } };
+    wait(-1450, 3); assert.deepEqual(log, ['start', 'make']); wait(-1150, 200); assert.deepEqual(log, ['start', 'make', 'gone'], 'still close by'); wait(0, 30); assert.equal(log.at(-1), 'gone'); wait(0, 60); assert.equal(log.at(-1), 'stop'); wait(0, 90); assert.equal(log.length, 4); wait(-1450, 2); assert.deepEqual(log.slice(4), ['start', 'make']);
+  } finally { performance.now = real; }
+});

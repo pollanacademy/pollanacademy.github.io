@@ -128,7 +128,7 @@ export const streetSolids = (): Collider[] => {
 };
 
 register({
-  id: 'academy', radius: { low: 190, medium: 280, high: 420, ultra: 520 },
+  id: 'academy', radius: { low: 190, medium: 280, high: 420, ultra: 520 }, has: sq => holds(sq, ACADEMY) || holds(sq, SQUARE_AT) || HOUSES.some(p => sq.holds(p.x, p.z)),
   async start(h) {
     const tier = h.tier, mats = { built: h.built, plant: h.plant, glass: h.glass }, detail = [0.45, 0.8, 1][tier], dens = [0.16, 0.55, 1][tier];
     const q = new Quarter(); quarter = q; await q.build(h.ctx, mats, tier, HOUSES.length, [], true); if (quarter !== q) { q.dispose(); return; } h.root.add(q.group);

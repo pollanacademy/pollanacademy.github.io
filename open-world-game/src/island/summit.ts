@@ -9,7 +9,7 @@ import { L } from '../world/bake.ts';
 import { Kit, type V3 } from '../world/kit.ts';
 import { Plants } from '../world/plants.ts';
 import { addFloor } from './deck.ts';
-import { DARK, GREEN, line, post, rail, telescope } from './lookout.ts';
+import { DARK, GREEN, Near, line, post, rail, telescope } from './lookout.ts';
 import { PEAK, peakAt, toLocal } from './peak.ts';
 import { ROADS, SITES, along, roadAt } from './plan.ts';
 import { claim, dip, mouth, register, type Host } from './squares.ts';
@@ -81,15 +81,15 @@ if (AT && ROAD) {
   };
   const bend = (): Collider[] => { const x0 = HX - 3.3, x1 = edge + 0.1, y = HY + 1.2; return [{ t: 'b', x: x0, z: HZ, hx: 0.1, hz: hw, rot: 0, top: y }, ...[-1, 1].map((s): Collider => ({ t: 'b', x: (x0 + x1) / 2, z: HZ + s * hw, hx: (x1 - x0) / 2, hz: 0.1, rot: 0, top: y })), { t: 'c', x: x0 + 0.8, z: HZ - 1.6, r: 0.2, top: y }, { t: 'b', x: x0 + 2.4, z: HZ + 2.7, hx: 0.9, hz: 0.3, rot: 0, top: y }]; };
 
-  let host: Host | undefined; const sheets = new Set<THREE.Material>();
+  const near = new Near(); let host: Host | undefined; const sheets = new Set<THREE.Material>();
   register({
-    id: 'summit', radius: { low: 170, medium: 240, high: 340, ultra: 400 }, start(q) { host = q; }, stop() { host = undefined; for (const m of sheets) { (m as THREE.MeshStandardMaterial).map?.dispose(); m.dispose(); } sheets.clear(); },
+    id: 'summit', radius: { low: 170, medium: 240, high: 340, ultra: 400 }, start(q) { host = q; }, update(eye) { near.see(eye); }, stop() { host = undefined; for (const m of sheets) { (m as THREE.MeshStandardMaterial).map?.dispose(); m.dispose(); } sheets.clear(); },
     *make(sq) {
-      const up = sq.holds(AT.x, AT.z), side = sq.holds(HX, HZ); if (!host || !up && !side) return null; const q = host, fine = sq.tier > 0, k = new Kit(() => 0, [0.5, 0.8, 1][sq.tier], 47), pl = new Plants(() => 0, [0, 0.35, 0.7][sq.tier], 13), sg = new Signs(1024), g = new THREE.Group(); k.lean = true; g.name = 'summit';
+      const up = sq.holds(AT.x, AT.z), side = sq.holds(HX, HZ); if (!up && !side) return null; if (!host) return { colliders: [...up ? top() : [], ...side ? bend() : []] }; const q = host, fine = sq.tier > 1, off: (() => void)[] = [], late = (o: THREE.Object3D, d: number) => { if (!fine) off.push(near.add(o, up ? AT.x : HX, up ? AT.z : HZ, d)); }, k = new Kit(() => 0, [0.5, 0.8, 1][sq.tier], 47), pl = new Plants(() => 0, [0, 0.35, 0.7][sq.tier], 13), sg = new Signs(1024), g = new THREE.Group(); k.lean = true; g.name = 'summit';
       if (up) { yield* draw(k, pl, sg, fine); yield; } if (side) { yield* balcony(k, sg, fine); yield; }
-      let gone = false; const own: THREE.Mesh[] = [], add = (b: THREE.BufferGeometry, m: THREE.Material, name: string) => { const o = new THREE.Mesh(b, m); o.name = name; o.castShadow = fine; o.receiveShadow = true; g.add(o); own.push(o); }; add(k.build(), q.built, 'summit'); if (pl.n) { yield; add(pl.build(), q.plant, 'summit plants'); }
-      void sg.build(4).then(m => { if (host !== q || gone) { m.geometry.dispose(); return; } sheets.add(m.material as THREE.Material); m.matrixAutoUpdate = false; m.updateMatrixWorld(true); g.add(m); own.push(m as THREE.Mesh); });
-      return { group: g, colliders: [...up ? top() : [], ...side ? bend() : []], dispose() { gone = true; for (const o of own) o.geometry.dispose(); } };
+      let gone = false; const own: THREE.Mesh[] = [], add = (b: THREE.BufferGeometry, m: THREE.Material, name: string) => { const o = new THREE.Mesh(b, m); o.name = name; o.castShadow = m === q.built ? up && sq.tier > 0 : fine; o.receiveShadow = true; g.add(o); own.push(o); if (m !== q.built) late(o, 130); else if (!up) late(o, 150); }; add(k.build(), q.built, 'summit'); if (pl.n) { yield; add(pl.build(), q.plant, 'summit plants'); }
+      void sg.build(4).then(m => { if (host !== q || gone) { m.geometry.dispose(); return; } sheets.add(m.material as THREE.Material); m.matrixAutoUpdate = false; m.updateMatrixWorld(true); g.add(m); own.push(m as THREE.Mesh); late(m, up ? 110 : 60); });
+      return { group: g, colliders: [...up ? top() : [], ...side ? bend() : []], dispose() { gone = true; for (const f of off) f(); for (const o of own) o.geometry.dispose(); } };
     },
   });
 }

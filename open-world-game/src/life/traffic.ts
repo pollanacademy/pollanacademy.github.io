@@ -43,6 +43,7 @@ export class Traffic {
   /** Everybody on foot. */ people: () => readonly Person[] = () => []; /** Loose things such as a parked vehicle. */ loose: readonly Collider[] = [];
   private R: () => number; private pl: Seen = { x: 1e4, z: 1e4, vx: 0, vz: 0, yaw: 0, wide: 0.33, long: 0 }; private t = 0; private close: Lane[] = []; private beat = 0; private turnOf = 0; private wait = 0; private lastBus = -40; private at: Spot = { x: 0, z: 0, y: 0, dx: 0, dz: -1 }; private o: Spot = { ...this.at }; private things: Thing[] = []; private n = 0; private gaps = new Map<number, number>(); private halts: { lane: Lane; s: number }[] = []; private pv = 0; private was = { x: 1e4, z: 1e4 };
   constructor(net: Net, fleet: readonly Kind[], seed = 5) { this.net = net; this.R = rng(seed); this.fleet = fleet.map((k, i) => new Rover(i, k)); for (let i = 0; i < fleet.length * 4; i++) this.solids.push({ t: 'c', x: 1e5, z: 1e5, r: 0.1 }); }
+  /** Where an officer holds them up. */ readonly stopped: { x: number; z: number }[] = [];
   /** Out now. */ get out(): number { let n = 0; for (const m of this.fleet) if (m.on) n++; return n; }
   /** Where a bus stops: the shelters, wherever one is beside a lane. */
   stops(at: readonly { x: number; z: number }[]) { this.halts = []; for (const p of at) { let best: { lane: Lane; s: number } | undefined, d = 7; for (const l of this.net.lanes) { if (l.turn || l.car) continue; for (let s = 6; s < l.length - 4; s += 1) { this.point(l, s, this.o); const x = p.x - this.o.x, z = p.z - this.o.z, e = Math.hypot(x, z); if (e < d && x * -this.o.dz + z * this.o.dx > 0) { d = e; best = { lane: l, s }; } } } if (best) this.halts.push(best); } }
@@ -94,6 +95,7 @@ export class Traffic {
     this.n = 0; const pl = this.pl, R = far + 9, near = (x: number, z: number, r = 0) => Math.abs(x - m.x) < R + r && Math.abs(z - m.z) < R + r, front = m.x * m.fx + m.z * m.fz + m.nose;
     for (const q of this.fleet) { if (!q.on || q === m || !near(q.x, q.z)) continue; const cos = q.fx * m.fx + q.fz * m.fz; if (cos > 0.3) { const f = q.x * m.fx + q.z * m.fz + q.nose; if (f < front - 0.02 || (f < front + 0.02 && m.i < q.i)) continue; } for (let k = 0; k < q.body.length; k++) this.thing(q.cx[k], q.cz[k], q.body[k][1], q.fx * q.v, q.fz * q.v, 'mover', q); }
     for (const p of this.people()) if (p.cross >= 0 && near(p.x, p.z)) this.thing(p.x, p.z, 0.45, p.vx, p.vz, 'person', null);
+    for (const p of this.stopped) if (near(p.x, p.z)) this.thing(p.x, p.z, 0.45, 0, 0, 'person', null);
     if (near(pl.x, pl.z)) { const n = pl.long ? 1 : 0, nx = -Math.sin(pl.yaw), nz = -Math.cos(pl.yaw); for (let k = -n; k <= n; k++) this.thing(pl.x + nx * k * pl.long * 0.7, pl.z + nz * k * pl.long * 0.7, pl.wide + 0.1, pl.vx, pl.vz, 'player', null); }
     for (const c of this.loose) { if (!near(c.x, c.z)) continue; if (c.t === 'c') { this.thing(c.x, c.z, c.r, 0, 0, 'still', null); continue; } const long = c.hx > c.hz, a = long ? c.hx : c.hz, b = long ? c.hz : c.hx, ux = long ? Math.cos(c.rot) : Math.sin(c.rot), uz = long ? -Math.sin(c.rot) : Math.cos(c.rot), n = Math.max(1, Math.ceil(a / Math.max(0.3, b) - 0.5)); for (let k = 0; k < n; k++) { const e = n < 2 ? 0 : ((k / (n - 1)) * 2 - 1) * Math.max(0, a - b); this.thing(c.x + ux * e, c.z + uz * e, b * 1.05, 0, 0, 'still', null); } }
   }
@@ -159,13 +161,15 @@ export class Traffic {
     const l = to.way[0], s = to.s - to.tail - m.nose - 3 - this.R() * 3, o = this.o; if (s < m.tail + 1) return null; this.point(l, s, o); if (Math.hypot(this.pl.x - o.x, this.pl.z - o.z) < (open ? 11 : 24) || (!open && this.sees(o.x, o.z, m, o.dx, o.dz)) || this.fleet.some(q => q.on && q !== to && Math.hypot(q.x - o.x, q.z - o.z) < 7 + q.tail)) return null;
     this.down(m, l, s); m.mate = to; m.pace = to.pace; m.v = to.v; return m;
   }
+  /** Metres until one coming down lane `l` from `s` drives into the picture, straight on at every junction; 1e9 if not soon. */
+  private shows(l: Lane, s: number): number { const o = this.at; for (let e = 0; e < 110; e += 11) { while (s > l.length) { const n: Lane | undefined = l.next.find(c => !c.bend) ?? l.next[0]; if (!n) return 1e9; s -= l.length; l = n; } this.point(l, s, o); if (this.view(o.x, o.z) === 2) return e; s += 11; } return 1e9; }
   private enter(m: Rover, open: boolean): boolean {
     const pl = this.pl, L = this.close; if (!L.length) return false; const o = this.o; let best: Lane | undefined, at = 0, top = -9; let sum = 0; for (const l of L) sum += l.length;
     for (let k = 0; k < 18; k++) {
       let u = this.R() * sum, l = L[0]; for (const c of L) { l = c; if ((u -= c.length) < 0) break; } const s = m.nose + 1 + this.R() * (l.length - m.nose - m.tail - 6); if (l.car !== m.car || l.dead || l.length < m.nose + m.tail + 6) continue; if (m.cyclo && !l.road.startsWith('ring') || m.bus && (l.area === 'town' || l.rank < 3)) continue;
       this.point(l, s, o); const x = pl.x - o.x, z = pl.z - o.z, d = Math.hypot(x, z); if (d < (open ? 11 : 24) || d > this.reach) continue; if (m.cyclo && (0 - o.x) * -o.dz + (-102.5 - o.z) * o.dx < 0) continue; if (l.y === undefined && l.area !== 'town') this.point(l, s, o);
       const v = this.view(o.x, o.z); if (!open && this.sees(o.x, o.z, m, o.dx, o.dz)) continue; let free = true; for (const q of this.fleet) if (q.on && q !== m && Math.hypot(q.x - o.x, q.z - o.z) < 12 + q.tail + m.nose) free = false; if (!free) continue;
-      const w = this.R() * 0.5 + (v > 0 ? 0.6 : 0) + 0.5 * ((x * o.dx + z * o.dz) / d) - 0.7 * (d / this.reach) + (pl.vx * -x + pl.vz * -z > 0 ? 0.4 : 0); if (w > top) { top = w; best = l; at = s; }
+      const w = this.R() * 0.5 + (v > 0 ? 0.6 : 0) + 0.5 * ((x * o.dx + z * o.dz) / d) - 0.7 * (d / this.reach) + (pl.vx * -x + pl.vz * -z > 0 ? 0.4 : 0) + Math.max(0, 1.7 - this.shows(l, s) / 70); if (w > top) { top = w; best = l; at = s; }
     }
     return !!best && this.down(m, best, at);
   }
@@ -180,7 +184,7 @@ export class Traffic {
     if (jump) { for (const m of this.fleet) if (m.on) this.leave(m); this.lastBus = Math.min(this.lastBus, this.t - 60); for (let k = 0; k < this.most * 4; k++) this.fill(k % 3 > 0); return; }
     const m = this.fleet[(this.turnOf = (this.turnOf + 1) % this.fleet.length)]; if (m.on) {
       const x = pl.x - m.x, z = pl.z - m.z, d = Math.hypot(x, z), seen = this.sees(m.x, m.z, m, m.fx, m.fz); m.hid = seen ? 0 : m.hid + dt * this.fleet.length; const away = m.fx * x + m.fz * z < 0;
-      if (!seen && d > 24 && (d > this.reach * 1.2 || (d > 60 && m.hid > 4 && away) || m.hid > 25 || this.out > this.most || m.still > 40)) this.leave(m);
+      if (!seen && d > 24 && (d > this.reach * 1.2 || (d > 45 && m.hid > 2 && away) || m.hid > 14 || this.out > this.most || m.still > 40)) this.leave(m);
     }
     if ((this.wait -= dt) < 0) { this.wait = 0.35; this.fill(false); }
   }

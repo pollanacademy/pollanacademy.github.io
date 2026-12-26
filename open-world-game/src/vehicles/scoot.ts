@@ -4,6 +4,7 @@ import { Kit, type V3 } from '../world/kit.ts';
 import { lerp, mix3, Net } from './body.ts';
 import { BLACK, on, RUBBER, STEEL, Z } from './paint.ts';
 import { add, bolt, curve, DARK, draw, loft, low, MATT, pair, polar, pw, SATIN, seen, side, sub, unit, wing } from './parts.ts';
+import { numberPlate } from './plates.ts';
 
 const S = (z: number, y: number, x = 0): V3 => [x, y, z], { bar, pod } = side(S);
 export const AMBER = (k: Kit) => on(k, Z.turn, 0xd98a18, .2), WHITE = (k: Kit) => on(k, Z.head, 0xf4f8ff, .2), CHROME = (k: Kit) => on(k, Z.plain, 0xc3c9ce, .14, .4);
@@ -42,10 +43,10 @@ export function shock(k: Kit, a: V3, b: V3, turns = 7) {
   const t = (q: number) => mix3(a, b, q), n = low(k) ? 20 : 60; STEEL(k, .28, 0xb9bdc1).cyl(t(-.04), t(.45), .016, .015, 12); STEEL(k, .3).cyl(t(.4), t(1), .008, .008, 8); BLACK(k, .5); k.cyl(t(.9), t(1.02), .025, .022, 14); k.cyl(t(.3), t(.34), .027, .027, 14);
   on(k, Z.plain, 0x26272a, .3, .4).tube(new Array(n + 1).fill(0).map((_, i): V3 => { const q = i / n, p = t(lerp(.33, .92, q)), w = q * Math.PI * 2 * turns; return [p[0] + Math.cos(w) * .022, p[1], p[2] + Math.sin(w) * .022]; }), .0048, 6);
 }
-/** Number plate between two points of the middle line, with the wing of the maker on it or bare. */
-export function plate(k: Kit, a: V3, b: V3, winged: boolean, w = .108) {
-  const n = unit([0, b[2] - a[2], a[1] - b[1]]), y = unit(sub(a, b)); on(k, Z.plain, 0x111214, .6).sheet(2, 2, (u, v) => add([lerp(-w, w, u), lerp(a[1], b[1], v), lerp(a[2], b[2], v)], n, .002), { two: true, thick: .003 });
-  if (winged) { k.pushM(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(...y), new THREE.Vector3(...n)).setPosition(...add(mix3(a, b, .42), n, .0045))); wing(k, .1, 0xdfe2e5); k.pop(); }
+/** Number plate between two points of the middle line, with the number of model `id`. */
+export function plate(k: Kit, a: V3, b: V3, id: string, w = .108) {
+  const n = unit([0, b[2] - a[2], a[1] - b[1]]); on(k, Z.plain, 0x111214, .6).sheet(2, 2, (u, v) => add([lerp(-w, w, u), lerp(a[1], b[1], v), lerp(a[2], b[2], v)], n, .002), { two: true, thick: .003 });
+  numberPlate(k, a, b, id, .006);
 }
 /** Mudguard that swings with the engine. */
 export const hugger = (k: Kit, r: number, hub: V3, w = .078, d0 = -88, d1 = 10) => MATT(k).sheet(10, low(k) ? 7 : 14, (u, v) => { const s = u * 2 - 1, p = polar(r - .024 * Math.abs(s) ** 3, lerp(d0, d1, v), s * lerp(w, w - .01, v)); return [p[0], p[1] + hub[1], p[2] + hub[2]]; }, { two: true, thick: .004 });

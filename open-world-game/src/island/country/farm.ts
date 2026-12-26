@@ -20,7 +20,7 @@ const pick = <T>(r: () => number, l: readonly T[]) => l[Math.floor(r() * l.lengt
 const LIME = [0xe9c46a, 0xa9cdb4, 0x9fc6d6, 0xf0e2bd, 0xe5b08c, 0xc9d9a0], PAINT = [0x2f7f7a, 0x3a6ea5, 0x4f8a5b, 0x7d5233, 0xb8503a], CLAY = [0xa9502f, 0x9c4a2d, 0xb65f3a, 0x8d4630, 0xa35a40, 0x7c4234];
 
 /** Ribbed sheet metal laid from eave to ridge; O bottom left, U along the eave, V up the slope. */
-function tinSlope(k: Kit, O: V3, U: V3, V: V3, w: number, len: number, color: number, rust: number, near: number) {
+export function tinSlope(k: Kit, O: V3, U: V3, V: V3, w: number, len: number, color: number, rust: number, near: number) {
   const N: V3 = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]], P = (u: number, v: number, n: number): V3 => [O[0] + U[0] * u + V[0] * v + N[0] * n, O[1] + U[1] * u + V[1] * v + N[1] * n, O[2] + U[2] * u + V[2] * v + N[2] * n];
   const n = Math.round(w / 0.9);
   for (let i = 0; i < n; i++) { // one sheet of the roof after another, each a little different
@@ -29,7 +29,7 @@ function tinSlope(k: Kit, O: V3, U: V3, V: V3, w: number, len: number, color: nu
   }
 }
 /** Palm leaf thatch in lapping courses, ragged at the edge. */
-function leafSlope(k: Kit, O: V3, U: V3, V: V3, w: number, len: number, near: number) {
+export function leafSlope(k: Kit, O: V3, U: V3, V: V3, w: number, len: number, near: number) {
   const N: V3 = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]], P = (u: number, v: number, n: number): V3 => [O[0] + U[0] * u + V[0] * v + N[0] * n, O[1] + U[1] * u + V[1] * v + N[1] * n, O[2] + U[2] * u + V[2] * v + N[2] * n];
   const rows = near === 2 ? 1 : near ? 5 : 9, nu = near === 2 ? 2 : near ? 24 : 96, ex = len / rows;
   for (let r = 0; r < rows; r++) { k.mat(L.thatch, pick(k.rnd, [0xb79b6c, 0xa88b5e, 0xc2a878, 0x9d8258]), { weather: 2, vary: 0.06 }); const rag = Array.from({ length: nu + 1 }, () => (near === 2 ? 0 : k.rnd() * 0.16)); k.sheet(nu, 2, (u, v) => { const i = Math.round(u * nu), e = v === 0 ? -0.1 - rag[i] : 0, t = Math.min(len, r * ex + v * ex * 1.25 + e); return P(w * u, t, 0.03 + 0.075 * (1 - v) + (v === 0 ? -0.02 - rag[i] * 0.12 : 0)); }, { two: true }); }

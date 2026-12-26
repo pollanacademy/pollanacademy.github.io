@@ -3,11 +3,12 @@ import { rng } from '../core/noise.ts';
 import { L } from '../world/bake.ts';
 import { potPlant } from '../town/bits.ts';
 import { beacon } from './beacon.ts';
+import { bank, clinic, petrol, site } from './services.ts';
 import { F, rounded, skin, slab, wrap, type P2, type Skin } from './facade.ts';
 import { board, cage, cooler, flag, flat, flats, office, pick, plate, rail, roofs, shelf, shopBlock, SHOPS, UPPER, washing, type Shop, type Site } from './towers.ts';
 
-export type CityKind = 'office' | 'chung cư' | 'shop block' | 'mall' | 'hotel' | 'khu tập thể' | 'landmark';
-export const FOOT: Record<CityKind, { w: number; d: number }> = { office: { w: 30, d: 28 }, 'chung cư': { w: 30, d: 20 }, 'shop block': { w: 21, d: 15.6 }, mall: { w: 50, d: 34 }, hotel: { w: 22, d: 20 }, 'khu tập thể': { w: 38, d: 12 }, landmark: { w: 40, d: 36 } };
+export type CityKind = 'office' | 'chung cư' | 'shop block' | 'mall' | 'hotel' | 'khu tập thể' | 'landmark' | 'petrol' | 'clinic' | 'bank' | 'site';
+export const FOOT: Record<CityKind, { w: number; d: number }> = { office: { w: 30, d: 28 }, 'chung cư': { w: 30, d: 20 }, 'shop block': { w: 21, d: 15.6 }, mall: { w: 50, d: 34 }, hotel: { w: 22, d: 20 }, 'khu tập thể': { w: 38, d: 12 }, landmark: { w: 40, d: 36 }, petrol: { w: 34, d: 22 }, clinic: { w: 24, d: 18 }, bank: { w: 16, d: 14 }, site: { w: 24, d: 20 } };
 
 const MALLS: Shop[] = [{ a: 'Thương Xá Hoa Nắng', b: 'Mua sắm · Ẩm thực · Vui chơi', bg: '#f7f3ea', ink: '#c23a22' }, { a: 'Thương Xá Sóng Xanh', b: 'Mua sắm · Rạp phim · Nhà sách', bg: '#0d4f6b', ink: '#ffffff', sub: '#9fe0ef' }];
 const TEA: Shop[] = [{ a: 'Trà Sữa Mây', b: 'Trân châu đường đen', bg: '#e9d3bd', ink: '#6b3a24' }, { a: 'Trà Sữa Mèo Lười', b: 'Kem cheese · Matcha', bg: '#bfe0cf', ink: '#1f5a45' }, { a: 'Trà Trái Cây Tí Tách', b: 'Đào · Vải · Chanh dây', bg: '#ffb84a', ink: '#7a2a12' }, { a: 'Kem Bơ Cầu Vồng', b: 'Kem bơ · Sinh tố', bg: '#d8ecb0', ink: '#3f6b1f' }, { a: 'Gà Rán Cục Tác', b: 'Gà rán · Khoai tây', bg: '#d8321f', ink: '#fff2d0' }, { a: 'Nhà Banh Tí Hon', b: 'Khu vui chơi trẻ em', bg: '#4aa3e0', ink: '#ffffff', sub: '#fff27a' }];
@@ -75,5 +76,5 @@ export function* collective(o: Site, seed: number, W: number, D: number) {
   board(o, { a: `Nhà B${1 + seed % 9}`, b: 'Khu tập thể Bình Minh', bg: '#1f4f8f', ink: '#ffffff' }, 3, 1.3, 0, top - 1.2, zf + .12); flag(o, UPPER[(seed + 5) % UPPER.length], .8, 2.4, W / 2 - .3, 5.4, zf);
 }
 /** Each may pause between its parts; run it to the end. */
-export const MAKE: Record<CityKind, (o: Site, seed: number, w: number, d: number) => Generator<void, void>> = { office, 'chung cư': flats, 'shop block': shopBlock, mall, hotel, 'khu tập thể': collective, landmark: beacon };
+export const MAKE: Record<CityKind, (o: Site, seed: number, w: number, d: number) => Generator<void, void>> = { office, 'chung cư': flats, 'shop block': shopBlock, mall, hotel, 'khu tập thể': collective, landmark: beacon, petrol, clinic, bank, site };
 

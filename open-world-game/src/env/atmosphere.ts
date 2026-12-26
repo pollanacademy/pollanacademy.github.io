@@ -99,7 +99,8 @@ export function patchChunks() {
     vec2 cEdge = abs( vDirectionalShadowCoord[ 0 ].xy - .5 );
     float cFar = smoothstep( .42, .485, max( cEdge.x, cEdge.y ) );
     float cSh = 1.;
-    if ( cFar < 1. ) cSh = getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, 1., directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] );
+    ${TOUCH ? '#ifdef FACING // what looks away from the sun is dark anyway\n    if ( dot( geometryNormal, directLight.direction ) <= 0. ) cFar = -1.;\n    #endif' : ''}
+    if ( cFar < 1.${TOUCH ? ' && cFar > -1.' : ''} ) cSh = getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, 1., directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] );
     // its dots are a hand wide: a second, wider ring of taps takes the steps out of the edge
     if ( cFar > 0. ) cSh = mix( cSh, ${TOUCH ? 'getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius * 1.7, vDirectionalShadowCoord[ 1 ] )' : '.5 * ( getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ) + getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius * 2.3, vDirectionalShadowCoord[ 1 ] ) )'}, cFar );
     directLight.color *= cSh;
@@ -114,6 +115,14 @@ export function patchChunks() {
 
   // a fixed tap pattern: the stock per-pixel rotation shows as dots without temporal antialiasing
   C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace('float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;', 'float phi = .7;');
+  // a phone's dots are too fine to tell four looks from five, and leaves are too busy to tell one
+  if (TOUCH) C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(/shadow = \(\s*texture\( shadowMap, vec3\( shadowCoord\.xy \+ vogelDiskSample[\s\S]*?\* 0\.2;/, `
+    #ifdef ONE_LOOK
+      shadow = texture( shadowMap, shadowCoord.xyz );
+    #else
+      vec2 sA = vec2( .67, .28 ) * radius, sB = vec2( -.28, .67 ) * radius;
+      shadow = ( texture( shadowMap, vec3( shadowCoord.xy + sA, shadowCoord.z ) ) + texture( shadowMap, vec3( shadowCoord.xy - sA, shadowCoord.z ) ) + texture( shadowMap, vec3( shadowCoord.xy + sB, shadowCoord.z ) ) + texture( shadowMap, vec3( shadowCoord.xy - sB, shadowCoord.z ) ) ) * .25;
+    #endif`);
 
   C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(
     'vec3 CustomToneMapping( vec3 color ) { return color; }', FILM_GLSL + '\nvec3 CustomToneMapping( vec3 color ) { return filmGrade( color * toneMappingExposure ); }');

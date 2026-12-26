@@ -101,7 +101,7 @@ export class Lawn {
     this.layer(true, 6, 11, 1.1, FAR * 0.85, [[1, flowerPatch(F, 1, 9, 2, true)], [1, flowerPatch(F, 1, 5, 1, false)], [0.5, flowerPatch(F, 0.5, 4, 1, false)]]);
   }
   private layer(flower: boolean, near: number, r0: number, fall: number, far: number, geos: [number, THREE.InstancedBufferGeometry][]) {
-    const u = this.ctx.uniforms, m = new THREE.MeshStandardMaterial({ roughness: flower ? 0.9 : 0.6, side: THREE.DoubleSide }); if (flower) m.defines = { ...m.defines, FLOWER: 1 };
+    const u = this.ctx.uniforms, m = new THREE.MeshStandardMaterial({ roughness: flower ? 0.9 : 0.6, side: THREE.DoubleSide }); m.defines = { ...m.defines, ONE_LOOK: 1 }; if (flower) m.defines.FLOWER = 1;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { uSite: { value: this.tex }, uPlayer: u.uPlayer, uWind: u.uWind, uTime: u.uTime, uSunDir: u.uSunDir, uPx: this.px, uR0: { value: r0 }, uFall: { value: fall }, uFar: { value: far } });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <beginnormal_vertex>', 'plant();\nvec3 objectNormal = gNrm;').replace('#include <begin_vertex>', 'vec3 transformed = gPos;');

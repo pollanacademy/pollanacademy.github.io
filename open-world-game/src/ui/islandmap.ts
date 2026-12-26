@@ -1,5 +1,5 @@
 /** The whole island as a map, the town included. Drawn from src/island/plan.ts; reads well from a few hundred metres up to the whole island in one picture. */
-import { CIRCUIT, DISTRICTS, HALF, RAILWAY, READY, RIVERS, ROADS, SHORES, SITES, STACKS, type District, type Level } from '../island/plan.ts';
+import { CIRCUIT, DISTRICTS, HALF, RAILWAY, READY, RIVERS, ROADS, SHORES, SITES, ISLES, type District, type Level } from '../island/plan.ts';
 import type { Box, MapSource } from './hudmap.ts';
 import { C, TOWN_MAP } from './townmap.ts';
 
@@ -14,7 +14,7 @@ function made(): Lines {
   if (lines) return lines;
   const land = new Path2D(), stacks = new Path2D(), run = (p: Path2D, n: number, x: (i: number) => number, z: (i: number) => number) => { for (let i = 0; i < n; i++) i ? p.lineTo(x(i), z(i)) : p.moveTo(x(i), z(i)); return p; };
   for (const s of SHORES) { run(land, s.length / 2, i => s[i * 2], i => s[i * 2 + 1]); land.closePath(); }
-  for (const s of STACKS) { stacks.moveTo(s.x + s.r, s.z); stacks.arc(s.x, s.z, s.r, 0, 7); }
+  for (const s of ISLES) { stacks.moveTo(s.x + s.r * 0.86, s.z); stacks.arc(s.x, s.z, s.r * 0.86, 0, 7); }
   const roads = (kind: string) => { const p = new Path2D(); for (const r of ROADS) if (r.kind === kind) run(p, r.n, i => r.x[i], i => r.z[i]); return p; };
   const circuit = run(new Path2D(), CIRCUIT.length, i => CIRCUIT[i][0], i => CIRCUIT[i][1]); circuit.closePath();
   return lines = { land, stacks, main: roads('main'), minor: roads('minor'), circuit, rail: run(new Path2D(), RAILWAY.length, i => RAILWAY[i][0], i => RAILWAY[i][1]), rivers: RIVERS.map(r => [run(new Path2D(), r.n, i => r.x[i], i => r.z[i]), r.half.reduce((a, b) => a + b, 0) / r.n]) };

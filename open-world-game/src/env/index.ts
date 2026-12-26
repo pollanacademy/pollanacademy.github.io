@@ -10,11 +10,12 @@ import { makeAtlas, type Atlas } from './atlas.ts';
 import { Bushes, Drift, litterGeometry } from './bushes.ts';
 import { foliageDepthMaterial, foliageMaterial, foliageUniforms } from './foliage.ts';
 import { makeHills } from './hills.ts';
-import { Post } from './post.ts';
+import { Post, WAYS } from './post.ts';
 import { Sky } from './sky.ts';
 import { PASSES, Sun } from './sun.ts';
 import { nameOf } from '../core/quality.ts';
 import { Trees } from './trees.ts';
+import { recall, tune, type Shelf } from './tune.ts';
 
 export { BUSH_COLLIDERS } from './bushes.ts';
 
@@ -83,13 +84,20 @@ export class Environment implements EnvironmentModule {
     this.drift = new Drift(far); this.drift.mesh.receiveShadow = true;
     this.group.add(this.trees.group, this.bushes.group, this.drift.mesh); if (!ISLAND.on) this.group.add(litter, makeHills(far));
     if (!ISLAND.on) { lightenAll(this.trees.group); lightenAll(this.bushes.group); } // the woods of the island cut their own from these again
-    if (ISLAND.on) this.grow = () => { this.woods?.dispose(); this.woods = new Woods(ctx, this.trees, this.atlas!, { mid: near, far, depth }, this.leafMats[0].alphaToCoverage); this.group.add(this.woods.group); }; this.grow?.();
+    if (ISLAND.on) this.grow = parts => { const w = new Woods(ctx, this.trees, this.atlas!, { mid: near, far, depth }, this.leafMats[0].alphaToCoverage, parts); this.woods?.dispose(); return this.woods = w; }; if (!ISLAND.later) this.group.add(this.grow!().group);
     this.applyQuality(q);
     r.getSize(this.size); this.resize(this.size.x, this.size.y);
     progress(1);
   }
 
-  private woods?: Woods; private grow?: () => void;
+  private woods?: Woods; private grow?: (parts?: ReturnType<typeof Woods.parts> extends Generator<void, infer P> ? P : never) => Woods;
+  /** Builds the woods while the game may already be running. */
+  async begin() {
+    if (!this.grow || this.woods) return; const q = this.quality.id, run = Woods.parts(this.ctx); let s = run.next(); while (!s.done) { await pause(); s = run.next(); }
+    const w = this.grow(s.value); await this.adopt(w.group, this.group); if (q !== this.quality.id && this.woods === w) this.group.add(this.grow().group);
+  }
+  /** Makes the materials of something new ready, then lets it into the picture. */
+  async adopt(o: THREE.Object3D, to: THREE.Object3D = this.ctx.scene) { await this.ready(o); to.add(o); }
   /** Waits until the woods round the camera are planted. */
   async settle() { while (this.woods && !this.woods.update(12) && this.woods.next < 700) await pause(); }
   private outside = 0;
@@ -110,7 +118,7 @@ export class Environment implements EnvironmentModule {
     const a2c = this.post.smooth;
     // switching between the MSAA target and the bare canvas changes how leaf edges are resolved
     for (const m of this.leafMats) if (m.alphaToCoverage !== a2c) { m.alphaToCoverage = a2c; m.needsUpdate = true; }
-    if (this.woods && this.woods.made !== q.id) this.grow?.();
+    if (this.woods?.group.parent && this.woods.made !== q.id && this.grow) this.group.add(this.grow().group);
   }
 
   private buffer(): [number, number] { const v = this.ctx.renderer.getDrawingBufferSize(new THREE.Vector2()); return [Math.max(1, v.x), Math.max(1, v.y)]; }
@@ -122,6 +130,20 @@ export class Environment implements EnvironmentModule {
     if (pr !== r.getPixelRatio() || was.x !== w || was.y !== h) { r.setPixelRatio(pr); r.setSize(w, h); } // giving the canvas its size again empties it
     camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
     this.post.setup(this.quality, ...this.buffer());
+  }
+
+  private device() { const gl = this.ctx.renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return [navigator.userAgent, x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : '', nameOf(this.quality), screen.width * screen.height, devicePixelRatio].join('|'); }
+  private use(i: number) { this.post.way = WAYS[i]; this.resize(this.size.x, this.size.y); }
+  /** Before anything is made ready: the way of keeping the picture that was the quickest on this phone. */
+  recall(shelf: Shelf) { const w = this.quality.beat ? recall(shelf, this.device(), this.post.ways) : null; if (w) this.use(w); }
+  /** Behind the loading picture, once on every phone: find that way, among those that look alike. */
+  async tune(shelf: Shelf) {
+    const r = this.ctx.renderer, gl = r.getContext(), dot = new Uint8Array(4), device = this.device(); if (!this.quality.beat || this.post.ways < 2 || recall(shelf, device, this.post.ways) !== null) return;
+    const w = await tune({
+      ways: this.post.ways, now: () => performance.now(), pause: () => new Promise(k => setTimeout(k)), use: i => this.use(i),
+      draw: n => { const t = performance.now(); for (let i = 0; i < n; i++) this.render(0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); return performance.now() - t; }, // reading one dot waits for all of it
+    }, shelf, device);
+    if (w) this.handOver(); // what is not in view has only met the first way
   }
 
   update(dt: number) {
@@ -148,7 +170,7 @@ export class Environment implements EnvironmentModule {
 
   /** Give the graphics chip every mesh and picture now. Left to when something first comes into view, each would hold up a frame of the game. */
   private handOver() {
-    const { renderer: r, scene, camera } = this.ctx, was: { o: THREE.Object3D; seen: boolean; cull: boolean; cast: boolean; g?: THREE.BufferGeometry; n: number }[] = [], sm = r.shadowMap, auto = sm.autoUpdate, real = this.post.target, rt = real && new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: real.samples }); // as many samples as the real one: chips keep a finished shader for each
+    const { renderer: r, scene, camera } = this.ctx, was: { o: THREE.Object3D; seen: boolean; cull: boolean; cast: boolean; g?: THREE.BufferGeometry; n: number }[] = [], sm = r.shadowMap, auto = sm.autoUpdate, real = this.post.target, rt = real && new THREE.WebGLRenderTarget(4, 4, { format: real.texture.format as THREE.PixelFormat, type: real.texture.type, samples: real.samples }); // as many samples as the real one: chips keep a finished shader for each
     scene.traverse(o => { if ((o as THREE.Light).isLight) return; const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; was.push({ o, seen: o.visible, cull: o.frustumCulled, cast: o.castShadow, g, n: g?.drawRange.count ?? 0 }); });
     for (const w of was) { w.o.visible = true; w.o.frustumCulled = false; if (w.g) w.g.drawRange.count = Math.min(3, w.n); }
     const old = r.getRenderTarget(); sm.autoUpdate = false; r.setRenderTarget(rt);
@@ -158,9 +180,10 @@ export class Environment implements EnvironmentModule {
     } finally { this.sun.renew(); r.setRenderTarget(old); sm.autoUpdate = auto; rt?.dispose(); for (let i = was.length; i--;) { const w = was[i]; w.o.visible = w.seen; w.o.frustumCulled = w.cull; w.o.castShadow = w.cast; if (w.g) w.g.drawRange.count = w.n; } }
   }
 
-  async warm(progress: (p: number) => void) {
+  async warm(progress: (p: number) => void) { await this.ready(this.ctx.scene, progress); if (TOUCH) this.handOver(); }
+  private async ready(root: THREE.Object3D, progress: (p: number) => void = () => {}) {
     const { renderer: r, scene, camera } = this.ctx, seen = new Set<string>(), list: THREE.Object3D[] = [];
-    scene.traverse(o => {
+    root.traverse(o => {
       const m = (o as THREE.Mesh).material; if (!m) return;
       const key = [m].flat().map(x => x.uuid).join() + (o as THREE.InstancedMesh).isInstancedMesh + (o as THREE.BatchedMesh).isBatchedMesh + o.receiveShadow;
       if (!seen.has(key)) { seen.add(key); list.push(o); }
@@ -172,7 +195,6 @@ export class Environment implements EnvironmentModule {
       if (performance.now() - t > 30) { await new Promise(k => setTimeout(k)); t = performance.now(); }
     }
     await Promise.race([Promise.all(all), new Promise(k => setTimeout(k, 15000))]);
-    if (TOUCH) this.handOver();
   }
 
   /** Triangle counts of the tree models, for the harness. */

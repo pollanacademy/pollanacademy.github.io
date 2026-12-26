@@ -29,7 +29,9 @@ function wires({ k, lod }: Brush) {
 /** Bay for motorbikes: a rail to stand them at and a sign. The bikes in it are parked ones, see furnish.ts and src/life/parked.ts. */
 function scooters({ k, sg, lod }: Brush) {
   const b = lod ? flat : { b: .012 }; k.mat(L.metal, 0xeceeed, { metal: .2, rough: .6, weather: 1, vary: 0 }).box(3.4, .12, .16, 0, .72, -.95, b); for (const x of [-1.6, 0, 1.6]) k.box(.09, .72, .09, x, .36, -.95, flat); k.mat(L.plain, 0x1f6fb5, { weather: 0, vary: 0 }).box(3.4, .03, .17, 0, .8, -.95, flat);
-  k.mat(L.metal, 0xb9bfbf, { metal: .3, rough: .6, weather: 1, vary: 0 }).box(.06, 2.1, .06, 2.05, 1.05, -.95, flat).box(.62, .4, .025, 2.05, 1.95, -.91, flat); if (lod < 2) sg.face(k, .6, .38, 2.05, 1.95, -.896, 'ĐỂ XE MÁY', '', { bg: '#1f6fb5', ink: '#ffffff' });
+  k.mat(L.metal, 0xb9bfbf, { metal: .3, rough: .6, weather: 1, vary: 0 }).box(.06, 2.1, .06, 2.05, 1.05, -.95, flat).box(.62, .4, .025, 2.05, 1.95, -.91, flat); if (lod < 2) sg.face(k, .6, .38, 2.05, 1.95, -.896, 'GIỮ XE MÁY', '5.000 đ / lượt', { bg: '#1f6fb5', ink: '#ffffff', sub: '#ffe27a' }); if (lod === 2) return;
+  k.mat(L.plain, 0xf6f3ea, { weather: 4, vary: 0 }); for (let i = 0; i <= 4; i++) k.box(.05, .008, 1.7, -1.68 + i * .84, .006, .1, flat); if (!lod) for (let i = 0; i < 4; i++) { k.push(-1.26 + i * .84, .006, 1.1, 0, -Math.PI / 2); sg.face(k, .3, .22, 0, 0, .006, String(12 + i), '', { bg: '#77736b', ink: '#f6f3ea', chalk: true }); k.pop(); } // chalk on the flagstones
+  k.mat(L.plain, 0x2f6fc0, { weather: 1, rough: .5 }).box(.3, .03, .3, 2.05, .43, -.55, flat); for (const [x, z] of [[-.11, -.11], [.11, -.11], [-.11, .11], [.11, .11]]) k.box(.035, .42, .035, 2.05 + x, .21, -.55 + z, flat); k.mat(L.plain, 0xc8332a, { weather: 0 }).box(.2, .07, .14, 2.05, .48, -.55, flat); k.mat(L.plain, 0xf0e2a0, { weather: 0 }).box(.13, .02, .08, 2.05, .525, -.55, flat); // stool with the ticket block
 }
 /** The insulated boxes of the town's own service, on the seats of two parked scooters: they stand as in furnish.ts and lean as in src/life/parked.ts. */
 function delivery({ k, sg, lod }: Brush) {

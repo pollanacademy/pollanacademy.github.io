@@ -45,7 +45,7 @@ const shared = { uKeep: { value: 1 }, uEye: { value: new THREE.Vector3() } };
 export const foliageUniforms = shared;
 
 export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: boolean }): THREE.MeshLambertMaterial {
-  const m = new THREE.MeshLambertMaterial({ map: atlas.map, side: THREE.DoubleSide, alphaTest: 0.5, vertexColors: true });
+  const m = new THREE.MeshLambertMaterial({ map: atlas.map, side: THREE.DoubleSide, alphaTest: 0.5, vertexColors: true }); m.defines = { ...m.defines, ONE_LOOK: 1 };
   m.alphaToCoverage = o.a2c;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, shared, { uPlayer: ctx.uniforms.uPlayer, uTime: ctx.uniforms.uTime, uWind: ctx.uniforms.uWind, uNorm: { value: atlas.normal }, uLod: { value: o.lod } });

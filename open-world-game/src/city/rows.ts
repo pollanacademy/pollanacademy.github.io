@@ -11,7 +11,7 @@ import type { Out } from '../town/house.ts';
 import { LEAN, tubes, unitOf, type Unit } from '../town/tube.ts';
 import { L } from '../world/bake.ts';
 import { Kit } from '../world/kit.ts';
-import { FIRMS, type Firm } from './firms.ts';
+import { FIRMS, WARES, type Firm } from './firms.ts';
 import { door, inside } from './front.ts';
 import type { Brush, Model, Spot } from './library.ts';
 
@@ -39,7 +39,7 @@ const board = (f: Firm, i: number, n: number): Model['draw'] => ({ k, sg, lod })
   const [up, out, h] = [[0, 0, .98], [.16, .1, .88], [-.04, .03, .94], [.1, 0, 1.04], [.2, .05, .9]][(n * 2 + i) % 5], y = H0 + .24 + up; k.push(0, 0, out + LEAN); if (lod < 2) k.mat(L.plain, 0xdfe2e0, { weather: 1, vary: 0 }).box(W - .06, h + .05, .16, 0, y, .27, flat); sg.face(k, W - .12, h, 0, y, .354, f.names[i], f.sub, f.look);
   if (!lod) for (let j = -1; j < 2; j++) { const x = j * W * .32, t = y + h / 2; k.mat(L.metal, 0x3a3f42, { weather: 1 }).beam([x, t, .3], [x, t + .16, .72], .018, .018, flat); k.box(.16, .06, .1, x, t + .15, .74, flat); } k.pop();
 };
-const lowId = (tier: number, firm: number) => tier === 2 ? firm : FIRMS.findIndex(f => f.room === FIRMS[firm].room && f.goods === FIRMS[firm].goods);
+const lowId = (tier: number, firm: number) => tier === 2 ? firm : FIRMS.findIndex(f => f.room === FIRMS[firm].room && f.goods === FIRMS[firm].goods && (f.id === 'gạo') === (FIRMS[firm].id === 'gạo') && (f.goods === 'cart' ? f.id === FIRMS[firm].id : WARES[f.id] === WARES[FIRMS[firm].id]));
 export function models(tier: number): Record<string, Model> {
   const reach: Model['reach'] = [[23, 88], [28, 112], [30, 120]][tier] as [number, number], o: Record<string, Model> = {};
   FIRMS.forEach((f, n) => { if (lowId(tier, n) === n) o[`low ${n}`] = { draw: ground(n, f), reach, keep: low }; for (const i of [0, 1] as const) o[`name ${n} ${i}`] = { draw: board(f, i, n), reach, boards: true }; });

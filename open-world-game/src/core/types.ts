@@ -77,17 +77,25 @@ export interface WorldModule extends GameModule {
   solids?(col: Collision): void;
   /** Waits until the land round the camera is there. */
   settle?(): Promise<void>;
+  /** Builds the island; may go on while the game runs. */
+  begin?(adopt: (o: THREE.Object3D) => Promise<void>): Promise<void>;
 }
 /** src/env/index.ts -> class Environment. Owns sun, sky, fog, trees, bushes and the final render. */
 export interface EnvironmentModule extends GameModule {
   /** Waits until the woods round the camera are planted. */
   settle?(): Promise<void>;
+  /** Builds the woods of the island; may go on while the game runs. */
+  begin?(): Promise<void>;
+  /** Makes the materials of something new ready, then lets it into the picture. */
+  adopt?(o: THREE.Object3D): Promise<void>;
   /** Shadows and exposure for one room, or null for the open air. */
   indoors?(room: { x: number; z: number; half: number; exposure: number } | null): void;
   /** Draws the frame, post-processing included. */
   render(dt: number): void;
   /** Prepare every material before the first frame needs it. */
   warm(progress: (p: number) => void): Promise<void>;
+  /** Phones: take, or find out, the quickest way to keep the picture. */
+  recall?(shelf: { get(k: string): string | null; set(k: string, v: string): void }): void; tune?(shelf: { get(k: string): string | null; set(k: string, v: string): void }): Promise<void>;
   resize(w: number, h: number): void;
 }
 /** src/grass/index.ts -> class Grass */
@@ -290,6 +298,7 @@ export interface GameApi {
   police?: { dots(): readonly { x: number; z: number }[]; readonly search: { x: number; z: number; r: number } | null; settle(i: number): void } | null;
   /** Buy, paint again, take out and put away. True if it happened; if not, the game calls Ui.denied when money was short. */
   buyVehicle(id: VehicleId, paint: string): boolean;
+  /** the number of a vehicle one owns, drawn now if it has none yet; null for a bicycle */ plateOf(id: VehicleId): string | null; sound(s: Sfx, strength?: number): void;
   repaintVehicle(id: VehicleId, paint: string): boolean;
   /** Stands the vehicle at SHOWROOM.spawn. The screen closes itself afterwards with resume(). */
   takeOutVehicle(id: VehicleId): boolean;

@@ -39,8 +39,9 @@ export function roads(k: Kit) {
   for (const x of [-53, -36, -18.4, -8, 8.4, 19, 35.6, 52.4]) grate(x, -75.62, 0.9, 0.36); for (const x of [-50, -27, -9, 17, 41]) grate(x, -129.62, 0.9, 0.32); for (const s of [-1, 1]) for (const z of [-84, -99, -122]) grate(s * 62.4, z, 0.36, 0.9);
   // painted lines: yellow down the middle, white along the edges
   const line = (c: number) => k.mat(L.paint, c, { weather: 1, vary: 0.05 }); line(0xf0b62e);
-  for (const z of [-72, -133]) for (let x = -58; x <= 58; x += 4.2) if (z === -72 ? Math.abs(x) > 6 : ![0, -45, PIER.x].some(c => Math.abs(x - c) < 4.4)) flat(k, [x - 1.1, z - 0.07, x + 1.1, z + 0.07], 0.037, 3);
-  for (const x of [-66, 66]) for (let z = -126; z <= -79; z += 4.2) if (Math.abs(z + 92) > 4.4) flat(k, [x - 0.07, z - 1.1, x + 0.07, z + 1.1], 0.037, 3);
+  for (const r of [[33, -72.07, 58, -71.93], [65.93, -105, 66.07, -96.4], [65.93, -87.6, 66.07, -80]] as R4[]) flat(k, r, 0.037, 3); // unbroken before the lights at 66,-72
+  for (const z of [-72, -133]) for (let x = -58; x <= 58; x += 4.2) if (z === -72 ? Math.abs(x) > 6 && x < 31.5 : ![0, -45, PIER.x].some(c => Math.abs(x - c) < 4.4)) flat(k, [x - 1.1, z - 0.07, x + 1.1, z + 0.07], 0.037, 3);
+  for (const x of [-66, 66]) for (let z = -126; z <= -79; z += 4.2) if (Math.abs(z + 92) > 4.4 && (x < 0 || z < -106.4)) flat(k, [x - 0.07, z - 1.1, x + 0.07, z + 1.1], 0.037, 3);
   line(0xf1eee6); for (const z of [-72, -133]) for (const e of [-1, 1]) for (const s of [-1, 1]) { const y = z + e * 2.9, a = z === -72 && e > 0 ? 4.4 : 3.4; flat(k, s < 0 ? [-62.4, y - 0.05, -a, y + 0.05] : [a, y - 0.05, 62.4, y + 0.05], 0.036, 4); } for (const s of [-1, 1]) for (const e of [-1, 1]) for (const r of [[-129, -95.4], [-88.6, -76]]) flat(k, [s * 66 + e * 2.9 - 0.05, r[0], s * 66 + e * 2.9 + 0.05, r[1]], 0.036, 4);
   const zebra = (cx: number, cz: number, along: boolean) => { line(0xf4f1ea); for (let i = -4; i <= 4; i++) flat(k, along ? [cx + i * 0.68 - 0.21, cz - 2.75, cx + i * 0.68 + 0.21, cz + 2.75] : [cx - 2.75, cz + i * 0.68 - 0.21, cx + 2.75, cz + i * 0.68 + 0.21], 0.038, 1.4); };
   zebra(0, -72, true); zebra(0, -133, true); zebra(-45, -133, true); zebra(PIER.x, -133, true); zebra(-66, -92, false); zebra(66, -92, false);
@@ -206,6 +207,6 @@ export function entrance(k: Kit, f: Kit, pl: Plants, sg: Signs) {
 export function garden(k: Kit, pl: Plants, b: Building) {
   const r = rng(63 + b.seed); {
     k.mat(L.relief, 0xd9705a, { weather: 4, vary: 0 }); flat(k, [b.x - 1, -66.6, b.x + 1, b.z - 1.9], 0.05); // front path: house faces north
-    for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) { const x = b.x + s * (1.7 + i * 0.75), z = -66.1; if (b.id !== 'villa1') shrub(k, pl, x, -0.04, z, 0.46, 0.85, [GREEN.deep, GREEN.mid, 0x5f9040], 0.085, i % 2 ? [0xd9307a, 0xe8603a, 0xf0c04a, 0xf6efe6][(b.seed + i) % 4] : 0); } for (const [o, z, h] of [[1.1, 0.4 + r(), 1.6], [1.7, 1.6, 1.3]]) if (!paved(b.x + s * (b.w / 2 + o), b.z + z, 0.6)) bananaPlant(pl, b.x + s * (b.w / 2 + o), 0, b.z + z, h); bougain(pl, b.x + s * b.w * 0.42, 0.2, b.z + 0.02, 1.0, 3.6, -1, [0xd9307a, 0xe0559a][b.seed % 2], b.seed + s); }
+    for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) { const x = b.x + s * ((b.id === 'villa4' ? 2.6 : 1.7) + i * 0.75), z = -66.1; if (b.id !== 'villa1') shrub(k, pl, x, -0.04, z, 0.46, 0.85, [GREEN.deep, GREEN.mid, 0x5f9040], 0.085, i % 2 ? [0xd9307a, 0xe8603a, 0xf0c04a, 0xf6efe6][(b.seed + i) % 4] : 0); } for (const [o, z, h] of [[1.1, 0.4 + r(), 1.6], [1.7, 1.6, 1.3]]) if (!paved(b.x + s * (b.w / 2 + o), b.z + z, 0.6)) bananaPlant(pl, b.x + s * (b.w / 2 + o), 0, b.z + z, h); bougain(pl, b.x + s * b.w * 0.42, 0.2, b.z + 0.02, 1.0, 3.6, -1, [0xd9307a, 0xe0559a][b.seed % 2], b.seed + s); }
   }
 }

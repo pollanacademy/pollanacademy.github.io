@@ -341,7 +341,7 @@ export function placeAt(x: number, z: number): PlaceId | null {
   if (z < -106.5 && x > -57 && x < -21 && z > -118) return 'courtyard';
   return x < -20 ? 'lanternStreet' : x > 20 ? 'market' : 'plaza';
 }
-/** Where the travel buttons put the player. */
+/** Good places to stand. A new player starts at `town`; there are no buttons that take one anywhere, the user wants everybody to walk, ride or drive. */
 export const TRAVEL = { garden: { x: 0, z: 13.5, yaw: 0 }, town: { x: 0.6, z: -79.6, yaw: -0.12 }, pier: { x: 34, z: -203.4, yaw: 0 }, beach: { x: 14, z: -140, yaw: 0 }, showroom: { x: 61.2, z: -111.9, yaw: Math.PI / 2 } } as const;
 export type TravelId = keyof typeof TRAVEL;
 

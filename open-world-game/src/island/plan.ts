@@ -11,7 +11,7 @@
  *
  * The height of the ground anywhere is heightAt() in core/ground.ts. It follows the roads and is flat on districts and sites.
  */
-import { KARST, RIVER_LINES, ROAD_LINES, SHORE_LINES } from './data.ts';
+import { RIVER_LINES, ROAD_LINES, SHORE_LINES } from './data.ts';
 
 /** Size of a square that is built and taken away as the player moves (./squares.ts). */
 export const SQUARE = 64;
@@ -140,6 +140,7 @@ export const SITES: readonly Level[] = [
   { id: 'circuit', x: 650, z: 585, hx: 154, hz: 106, angle: 0, y: 2.6 },
   { id: 'light', x: -1608, z: -832, hx: 16, hz: 12, angle: 0, y: 6 },
   { id: 'lookout', x: -1322, z: -288, hx: 20, hz: 13, angle: -36.87, y: 64 },
+  { id: 'summit', x: -1462, z: -536, hx: 26, hz: 15, angle: 8, y: 162 },
 ];
 /** Middle line of the Belly Slide Circuit, closed; 11.5 m wide. */
 export const CIRCUIT: readonly (readonly [number, number])[] = [[560, 520], [650, 492], [750, 520], [785, 600], [730, 660], [680, 612], [610, 620], [590, 680], [520, 660], [508, 580]];
@@ -155,7 +156,7 @@ export function districtAt(x: number, z: number, more = 0): District | undefined
 export function siteAt(x: number, z: number, more = 0): Level | undefined { return SITES.find(l => holds(l, x, z, more)); }
 
 /** Districts, sites and places that can be visited. Until its builder calls ready('…') a place is open country: no name, no sign, no kerb, not on the map, and trees grow there. */
-export const READY = new Set<string>(['town', 'academy', 'lookout', /* land that needs nobody to build it */ 'pass', 'egg', 'rocks', 'lastStep', 'terraces', 'mountain', 'delta', 'lake', 'keys', 'hills']);
+export const READY = new Set<string>(['town', 'academy', 'lookout', 'summit', /* land that needs nobody to build it */ 'pass', 'egg', 'rocks', 'lastStep', 'terraces', 'mountain', 'delta', 'lake', 'keys', 'hills']);
 export function ready(...ids: string[]): void { for (const i of ids) READY.add(i); }
 /** The finished district or site a point lies in. */
 export function settledAt(x: number, z: number, more = 0): Level | undefined { const l = districtAt(x, z, more) ?? siteAt(x, z, more); return l && READY.has(l.id) ? l : undefined; }
@@ -167,8 +168,13 @@ export const RIVERS: readonly River[] = RIVER_LINES.map((l, k) => {
 });
 /** Lines where land meets water, closed, x and z in turn. The first is the main island; then islets, lake and ponds. */
 export const SHORES: readonly (readonly number[])[] = SHORE_LINES.map(l => steps(l, 2).flat());
-/** Stacks of limestone standing in the sea. */
-export const STACKS: readonly { x: number; z: number; r: number }[] = KARST.map(([x, z, r]) => ({ x, z, r }));
+/** Low green islands in the bay: middle, reach and height in metres; `wide` as a part of the length, which way it lies, and where a lighthouse stands. Drawn by isles.ts and on the map. The middle of the view from the beach stays open. */
+export const ISLES: readonly { x: number; z: number; r: number; h: number; wide?: number; turn?: number; light?: number }[] = [
+  { x: -215, z: -482, r: 84, h: 30, wide: 0.42, turn: 0.12, light: 0.1 }, { x: -84, z: -428, r: 50, h: 13 }, { x: -52, z: -372, r: 11, h: 2 }, { x: 104, z: -452, r: 62, h: 17 }, { x: 160, z: -398, r: 17, h: 4 }, { x: -330, z: -590, r: 40, h: 10 }, { x: 330, z: -720, r: 66, h: 19 },
+  { x: -170, z: -760, r: 100, h: 30 }, { x: -430, z: -680, r: 70, h: 20 }, { x: -580, z: -760, r: 88, h: 26 },
+];
+/** Wind turbines far out in the shallow sea. */
+export const TURBINES: readonly (readonly [number, number])[] = Array.from({ length: 9 }, (_, i) => [176 + i * 27, -640 - (i % 2) * 34 - i * 3] as const);
 
 export interface Place { id: string; vi: string; en: string; x: number; z: number; /** how far its name reaches */ r: number; kind: 'area' | 'spot' }
 const spot = (id: string, vi: string, en: string, x: number, z: number, r: number, kind: Place['kind'] = 'spot'): Place => ({ id, vi, en, x, z, r, kind });

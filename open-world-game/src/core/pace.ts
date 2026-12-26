@@ -3,6 +3,7 @@ export interface Pace {
   /** 1 is every pixel of the level, never less than `least`. */ scale: number;
   /** True while a few frames go by with nothing drawn, to see how fast the screen itself is. */ resting: boolean;
 }
+const PACE = '1'; // another one when the game has become lighter or heavier
 const SPAN = 1.2, QUIET = 5, MAX_WAIT = 160;
 
 export class Pacer implements Pace {
@@ -18,6 +19,9 @@ export class Pacer implements Pace {
   settle(s = 1) { this.skip = Math.max(this.skip, s); this.list.length = 0; this.sum = 0; }
   /** A new level starts at its full size. */
   reset() { this.scale = 1; this.slow = this.calm = this.stuck = 0; this.wait = 20; this.since = 1e9; this.settle(2); }
+  /** Where the last visit ended, on the same level and version of the game: the first seconds need not be slow again. Below full size it climbs by itself when there is room. */
+  from(note: string | null, level: string) { const [v, q, s] = (note ?? '').split('|'), n = Number(s); if (v === PACE && q === level && n > 0) this.scale = Math.min(1, Math.max(this.least, n)); return this.scale; }
+  note(level: string) { return `${PACE}|${level}|${this.scale.toFixed(3)}`; }
   /** What was measured while nothing was drawn. */
   screen(times: number[]) { const t = [...times].sort((a, b) => a - b)[times.length >> 1]; if (t > 0) this.beat = t > 0.026 && t < 0.045 ? 1 / 30 : 1 / 60; }
 

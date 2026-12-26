@@ -3,14 +3,15 @@ import { BADGES } from '../core/config.ts';
 import * as THREE from 'three';
 import type { Kit } from '../world/kit.ts';
 import { decalMaterial, tintedGlass, vehicleMaterial, type VehicleMaterial } from './paint.ts';
+import { platePicture, spotsOf, type PlateSpot } from './plates.ts';
 import type { Built, Seat } from './types.ts';
 
 export function geometry(k: Kit): THREE.BufferGeometry { const g = k.build(); g.deleteAttribute('aH'); g.deleteAttribute('uv'); return g; }
 type Draw = NonNullable<Built['decals']>[number]['draw'];
 /** Finished pieces of one model. Make it once: every `Model` built from it uses the same buffers and the same pictures. */
-export interface Shape { body: THREE.BufferGeometry; glass: THREE.BufferGeometry; steer?: THREE.BufferGeometry; stand?: THREE.BufferGeometry; doors: [THREE.BufferGeometry, THREE.BufferGeometry][]; wheel: THREE.BufferGeometry[]; crank?: [THREE.BufferGeometry, THREE.BufferGeometry]; fork?: THREE.BufferGeometry; decals: { g: THREE.BufferGeometry; steer: boolean; each: boolean; draw: Draw }[]; built: Omit<Built, 'body' | 'glass' | 'wheel'> }
+export interface Shape { /** where its number plates are */ plates: PlateSpot[]; body: THREE.BufferGeometry; glass: THREE.BufferGeometry; steer?: THREE.BufferGeometry; stand?: THREE.BufferGeometry; doors: [THREE.BufferGeometry, THREE.BufferGeometry][]; wheel: THREE.BufferGeometry[]; crank?: [THREE.BufferGeometry, THREE.BufferGeometry]; fork?: THREE.BufferGeometry; decals: { g: THREE.BufferGeometry; steer: boolean; each: boolean; draw: Draw }[]; built: Omit<Built, 'body' | 'glass' | 'wheel'> }
 export function shape(b: Built): Shape {
-  return { body: geometry(b.body), glass: geometry(b.glass), steer: b.steer && geometry(b.steer.kit), stand: b.stand && geometry(b.stand.kit), doors: (b.doors ?? []).map(d => [geometry(d.kit), geometry(d.glass)]), wheel: b.wheel.map(geometry), crank: b.crank && [geometry(b.crank.kit), geometry(b.crank.pedal)], fork: b.fork && geometry(b.fork.kit), decals: (BADGES ? b.decals ?? [] : []).map(d => { const g = d.kit.build(); for (const a of ['aH', 'aCol', 'aSurf']) g.deleteAttribute(a); return { g, steer: !!d.steer, each: !!d.each, draw: d.draw }; }), built: { steer: b.steer, stand: b.stand, doors: b.doors, crank: b.crank, fork: b.fork, decals: b.decals } };
+  return { plates: [b.body, ...(b.decals ?? []).filter(d => !d.steer).map(d => d.kit)].flatMap(spotsOf), body: geometry(b.body), glass: geometry(b.glass), steer: b.steer && geometry(b.steer.kit), stand: b.stand && geometry(b.stand.kit), doors: (b.doors ?? []).map(d => [geometry(d.kit), geometry(d.glass)]), wheel: b.wheel.map(geometry), crank: b.crank && [geometry(b.crank.kit), geometry(b.crank.pedal)], fork: b.fork && geometry(b.fork.kit), decals: (BADGES ? b.decals ?? [] : []).map(d => { const g = d.kit.build(); for (const a of ['aH', 'aCol', 'aSurf']) g.deleteAttribute(a); return { g, steer: !!d.steer, each: !!d.each, draw: d.draw }; }), built: { steer: b.steer, stand: b.stand, doors: b.doors, crank: b.crank, fork: b.fork, decals: b.decals } };
 }
 /** Give back the buffers, once no `Model` uses them any more. */
 export function release(s: Shape) { for (const g of [s.body, s.glass, s.steer, s.stand, ...s.doors.flat(), ...s.wheel, ...(s.crank ?? []), s.fork, ...s.decals.map(d => d.g)]) g?.dispose(); }
@@ -53,6 +54,7 @@ export const WIDE = 1.15;
 export class Model {
   readonly root = new THREE.Group(); readonly tilt = new THREE.Group();
   readonly mat: VehicleMaterial; readonly glass: THREE.MeshStandardMaterial;
+  private plates: PlateSpot[];
   private wheels: { hold: THREE.Group; spin: THREE.Object3D; front: boolean; r: number }[] = [];
   private bar?: THREE.Group; private col = new THREE.Quaternion(); private turnQ = new THREE.Quaternion();
   private badges: { m: THREE.Mesh; draw: Draw; size: number; each: boolean; sort: number }[] = [];
@@ -64,7 +66,7 @@ export class Model {
   private slide?: { legs: THREE.Object3D; hold: THREE.Object3D; y: number; drop: number; base: number };
   /** `at` are the wheel centres, front ones first; two wheels make a bike. */
   constructor(s: Shape, at: [number, number, number][], radius: readonly number[], rich: boolean) {
-    this.mat = vehicleMaterial(rich); this.glass = tintedGlass(rich); const hue = this.mat.look.paint.value, pale = isPale(hue), body = hue.getHex(); this.root.add(this.tilt);
+    this.plates = s.plates; this.mat = vehicleMaterial(rich); this.glass = tintedGlass(rich); const hue = this.mat.look.paint.value, pale = isPale(hue), body = hue.getHex(); this.root.add(this.tilt);
     const add = (p: THREE.Object3D, g: THREE.BufferGeometry, glass = false) => { const m = new THREE.Mesh(g, glass ? this.glass : this.mat); m.castShadow = !glass; m.receiveShadow = !glass; if (glass) m.renderOrder = 3; p.add(m); return m; };
     add(this.tilt, s.body); if (s.glass.index!.count) add(this.tilt, s.glass, true);
     if (s.steer && s.built.steer) { this.bar = new THREE.Group(); this.bar.position.set(...s.built.steer.at); this.col.setFromUnitVectors(UP, new THREE.Vector3(...s.built.steer.axis)); this.bar.quaternion.copy(this.col); add(this.bar, s.steer); this.tilt.add(this.bar); }
@@ -106,10 +108,23 @@ export class Model {
     this.mat.look.paint.value.set(body); this.mat.look.accent.value.set(accent); const p = isPale(this.mat.look.paint.value);
     for (const b of this.badges) { const sort = sortOf(b.each, p, body); if (sort === b.sort) continue; b.m.material = picture(b.draw, b.size, p, body, sort); drop(b.draw, b.sort); b.sort = sort; }
   }
+  private own: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>[] = [];
+  /** The owner's number over the plates the model was made with: '64-K5 12345'. */
+  number(text: string) {
+    this.bare();
+    for (const long of [true, false]) {
+      const mine = this.plates.filter(s => s.long === long); if (!mine.length) continue; const p: number[] = [], n: number[] = [], uv: number[] = [], ix: number[] = [], v = new THREE.Vector3(), g = new THREE.BufferGeometry();
+      mine.forEach((s, i) => { const N = new THREE.Vector3().setFromMatrixColumn(s.m, 2); for (const [a, c] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { v.set((a - .5) * s.w, (c - .5) * s.h, .0028).applyMatrix4(s.m); p.push(v.x, v.y, v.z); n.push(N.x, N.y, N.z); uv.push(a, c); } ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
+      g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
+      const map = new THREE.CanvasTexture(platePicture(text, long)); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map, roughness: .55, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); m.receiveShadow = true; m.name = 'plate'; this.tilt.add(m); this.own.push(m);
+    }
+  }
+  private bare() { for (const m of this.own) { m.removeFromParent(); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); } this.own = []; }
   /** Light the lamps, each 0..1; what is left out stays as it was. Tail lamps brighten by themselves when braking. */
   lamps(o: { head?: number; brake?: number; reverse?: number; left?: number; right?: number }) {
     const { lamps: { value: v }, signal: { value: q } } = this.mat.look; if (o.head !== undefined) v.x = o.head; if (o.brake !== undefined) v.y = 0.35 + 0.65 * o.brake;
     if (o.left !== undefined) q.x = o.left; if (o.right !== undefined) q.y = o.right; if (o.reverse !== undefined) q.z = o.reverse;
   }
-  dispose() { this.dark.geometry.dispose(); this.dark.material.dispose(); this.mat.dispose(); this.glass.dispose(); for (const b of this.badges) drop(b.draw, b.sort); this.badges = []; this.root.removeFromParent(); }
+  dispose() { this.bare(); this.dark.geometry.dispose(); this.dark.material.dispose(); this.mat.dispose(); this.glass.dispose(); for (const b of this.badges) drop(b.draw, b.sort); this.badges = []; this.root.removeFromParent(); }
 }

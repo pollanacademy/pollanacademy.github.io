@@ -140,7 +140,6 @@ export class Ui implements UiModule {
         companyLine(this.api, 'btn quiet'),
         accountLine(this.api, 'btn quiet'),
         h('button', { class: 'btn quiet', type: 'button', onclick: () => this.openSettings('pause') }, t.settings),
-        h('div', { class: 'travel', role: 'group', 'aria-label': t.travel }, h('span', { class: 'travel-h' }, t.travel), ...([...(GARDEN ? ['garden' as const] : []), 'town', 'showroom', 'beach', 'pier'] as const).map(id => h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.travel(id) }, t.travelTo[id]))),
         h('a', { class: 'btn quiet', href: HOME }, t.site),
         controls(t), h('p', { class: 'fine' }, t.pauseNote)));
   }
@@ -246,6 +245,7 @@ export class Ui implements UiModule {
   }
 
   private onKey(e: KeyboardEvent): void {
+    if (this.root.querySelector('.pm:not([hidden])')) return; // the plate machine has its own keys
     if (this.api.company?.key(e)) return;
     if (this.cur === 'play') {
       const ride = this.play.driving, u = (id: HintId) => this.hints.use(id);

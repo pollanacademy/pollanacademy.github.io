@@ -1,8 +1,8 @@
 /** Works out where the farms, bridges, buffalo and straw stacks of the open country go. Not in the game: dev/countryside.ts writes its answer into data.ts, and a test compares them. */
 import { heightAt } from '../../core/ground.ts';
-import { hash2, rng, vnoise } from '../../core/noise.ts';
+import { rng, vnoise } from '../../core/noise.ts';
 import { SEA_Y } from '../../core/town.ts';
-import { BANK, C, CANAL_W, ROW, S, TRACK, TRACK_W, plotAt } from '../fields.ts';
+import { BANK, C, CANAL_W, ROW, S, TRACK, TRACK_W, cuts, plotAt } from '../fields.ts';
 import { amount } from '../grid.ts';
 import { CANAL, canalAt } from '../height.ts';
 import { ROADS, along, districtAt, roadAt, siteAt } from '../plan.ts';
@@ -55,7 +55,7 @@ export function layThings(farms: readonly Farm[]): Thing[] {
     if (R() < 0.4 || !left) { const V = 1.8 + TRACK_W + CANAL_W / 2, [x, z] = spot(f, -6, V); if (canalAt(x, z) > 0.95) o.push({ kind: 'slab', x, y: Math.max(heightAt(...spot(f, -6, V - CANAL_W / 2 - 0.4)), heightAt(...spot(f, -6, V + CANAL_W / 2 + 0.4))), z, rot: f.rot, seed: 0 }); }
   }
   const wet = (u: number, v: number) => { const [x, z] = W(u, v); return heightAt(x, z) + CANAL * canalAt(x, z) - LOW; }, full = (u: number, v: number) => canalAt(...W(u, v)) > 0.95, clear = (x: number, z: number, r: number) => amount('farm', x, z) > 0.6 && !roadAt(x, z, r) && !districtAt(x, z, r) && !siteAt(x, z, r) && !farms.some(f => { const m = middle(f); return Math.hypot(m[0] - x, m[1] - z) < 21 + r; }) && !o.some(q => Math.hypot(q.x - x, q.z - z) < r + 5), rot = Math.atan2(-S, C);
-  for (let row = -200; row < 200; row++) { if (((row % TRACK) + TRACK) % TRACK) continue; const v = row * ROW, w = 34 + 34 * hash2(row, 71), off = 60 * hash2(row, 13); let last = -1e9;
+  for (let row = -200; row < 200; row++) { if (((row % TRACK) + TRACK) % TRACK) continue; const v = row * ROW, { w, off } = cuts(row); let last = -1e9;
     for (let col = -80; col < 80; col++) {
       const u = col * w - off, R = rng(((row + 300) * 1009 + col + 300) >>> 0), a = R(), b = R(), c = R(), [x, z] = W(u, v + TRACK_W + CANAL_W / 2);
       if (u - last > 75 && a < 0.8 && clear(x, z, 6) && [-2.5, 0, 2.5].every(d => canalAt(...W(u + d, v + TRACK_W + CANAL_W / 2)) > 0.95)) { const l = heightAt(...W(u, v + TRACK_W - 0.5)), r = heightAt(...W(u, v + TRACK_W + CANAL_W + 0.4)); if (Math.abs(l - r) < 0.35) { o.push({ kind: 'bridge', x, y: Math.max(l, r), z, rot, seed: Math.floor(a * 997) }); last = u; } }

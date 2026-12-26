@@ -11,7 +11,7 @@ import { groundGLSL, layerGLSL, type Maps } from './soil.ts';
 import { toMouth } from './squares.ts';
 
 /** Roads are cut into pieces by squares of this size, so that only what is in view is drawn. */
-const CHUNK = 1024, FLARE = 6, SKIRT = 1.7;
+const CHUNK = 2048, FLARE = 6, SKIRT = 1.7;
 
 /** How far this point is from the asphalt of the nearest other road; negative on it. */
 function toOther(me: Road, x: number, z: number): number { let g = 99; eachRoad(x, z, (r, i, t, d) => { if (r !== me) g = Math.min(g, d - r.half[i] - (r.half[i + 1] - r.half[i]) * t); }); return g; }
@@ -49,7 +49,7 @@ export function roadMaterial(s: Shared, maps: Maps, low: boolean): THREE.MeshSta
       float dash(float x, float on, float all, float w){ float q = mod(x, all); return band(q, 0., on, w)*(1. - smoothstep(.35, 1., w*2./all)) + on/all*smoothstep(.35, 1., w*2./all); }`);
     f = rep(f, '#include <map_fragment>', `
       vec2 P = vWp.xz, dPx = dFdx(P), dPy = dFdy(P); float dist = length(vViewPosition), far = smoothstep(${low ? '30., 70.' : '70., 150.'}, dist);
-      float side = vRoad.x, along = vRoad.y, h = vRoad.z, gap = vRoad.w, e = abs(side) - h, wx = max(fwidth(side)*.75, .012), wy = max(fwidth(along)*.75, .012);
+      float stops = max(vMark.w, 0.), side = vRoad.x, along = vRoad.y, h = vRoad.z, gap = vRoad.w, e = abs(side) - h, wx = max(fwidth(side)*.75, .012), wy = max(fwidth(along)*.75, .012);
       float n0 = gNoise(P*.23), n1 = gNoise(P*1.1 + 5.), n2 = far < 1. ? gNoise(P*4.3 + 9.) : .5, m1 = gNoise(P*.019 + 8.);
       vec4 a, nn; float vg = 0., vWood = 1.; layer(${L.asphalt}, P, dPx, dPy, far, a, nn); vec3 c = a.rgb*(.86 + .26*n0); float wide = smoothstep(5., 5.8, h);
       // where wheels run it is darker and smoother; here and there it was mended
@@ -57,9 +57,11 @@ export function roadMaterial(s: Shared, maps: Maps, low: boolean): THREE.MeshSta
       float mend = smoothstep(.70, .73, gNoise(vec2(along*.09, floor(side/3.5 + 40.)*7.)) + .02*n2); c *= 1. - .10*mend; float seam = abs(gNoise(P*.37 + 60. + .5*vec2(n1, n2)) - .5), crack = smoothstep(.007 + .25*wx, .0, seam)*smoothstep(.62, .76, gNoise(P*.07 + 21.)); c *= 1. - .16*crack*(1. - far);
       c = mix(c, vec3(.20, .175, .125), smoothstep(-.55, .1, e + (n1 - .5)*.5)*.55*(1. - step(.5, side < 0. ? vMark.x : vMark.y))); // sand blown to the edge
       // painted lines: yellow in the middle, white for lanes and edges, none where roads meet
-      float meet = smoothstep(1.2, 2.2, gap), worn = smoothstep(.78, .55, n1*.45 + n2*.55), as = abs(side), y2 = band(as, .10, .22, wx)*meet, y1 = band(side, -.07, .07, wx)*dash(along, 2., 4.2, wy)*meet;
-      float open = 1. - step(.5, side < 0. ? vMark.x : vMark.y), w2 = band(as, 3.55, 3.69, wx)*dash(along, 3., 9., wy)*meet, we = band(as, h - mix(.30, .42, wide), h - mix(.18, .29, wide), wx)*open*meet*max(wide, 1. - step(.5, vMark.z)), stop = band(gap, 1.4, 1.75, wx + wy)*step(.15, side)*step(side, h)*vMark.w*step(as, 3.4 + wide*4.);
-      vec3 white = vec3(.70, .69, .64), yellow = vec3(.72, .46, .07); c = mix(c, yellow, y2*wide*worn*.92); c = mix(c, white, max(max(y1*(1. - wide), w2*wide), max(we, stop))*worn*.92);
+      float meet = smoothstep(1.2, 2.2, gap), worn = smoothstep(.78, .55, n1*.45 + n2*.55), as = abs(side), y2 = band(as, .10, .22, wx)*meet, y1 = band(side, -.07, .07, wx)*max(dash(along, 2., 4.2, wy), max(step(gap, 29.), step(vMark.w, -.4)))*meet; // unbroken before junctions and in sharp bends
+      float open = 1. - step(.5, side < 0. ? vMark.x : vMark.y), w2 = band(as, 3.55, 3.69, wx)*dash(along, 3., 9., wy)*meet, we = band(as, h - mix(.30, .42, wide), h - mix(.18, .29, wide), wx)*open*meet*max(wide, 1. - step(.5, vMark.z)), stop = band(gap, 1.4, 1.75, wx + wy)*step(.15, side)*step(side, h)*stops*step(as, 3.4 + wide*4.);
+      vec3 white = vec3(.70, .69, .64), yellow = vec3(.72, .46, .07); c = mix(c, yellow, y2*wide*max(worn, .55)*.92); c = mix(c, white, max(max(y1*(1. - wide)*max(worn, .55), w2*wide*worn), max(we, stop)*worn)*.92);
+      // gờ giảm tốc: low yellow strips across the lane before one gives way
+      c = mix(c, yellow*1.05, band(mod(gap, .55), .06, .28, wx + wy)*step(8.2, gap)*step(gap, 11.5)*stops*step(.12, side)*step(side, h - .35)*worn*.95);
       // beside the asphalt: gravel, then the grass, sand or snow of the land; in a town a kerb and flagstones
       if (e > -.05 && (side < 0. ? vMark.x : vMark.y) < .5) {
         vec4 aM, nM, aD, nD, aF, nF, nG; vec2 kUv = kindUv(P, n0, n1); vec4 kA = texture2D(uKind[0], kUv), kB = texture2D(uKind[1], kUv);
@@ -67,7 +69,8 @@ export function roadMaterial(s: Shared, maps: Maps, low: boolean): THREE.MeshSta
         float sd = smoothstep(.40, .62, kA.a + (n0 - .5)*.3); if (sd > .01) { layer(${L.sand}, P, dPx, dPy, far, aF, nF); vec3 cS = aF.rgb*(.84 + .26*n0)*(.92 + .14*n1), tf = landTint(P, m1)*1.15; cS = mix(cS, vec3(.60, .47, .305)*(.80 + .30*n0 + .16*(n2 - .5)), .6*smoothstep(.34, .60, gNoise(P*vec2(.16, .22) + 4.)*.7 + n1*.3)); cS = mix(cS, tf, smoothstep(.52, .70, n1*.6 + n0*.4)*.75); g = mix(g, cS, sd); nG = mix(nG, nF, sd); } g = mix(g, vec3(.44, .15, .055)*(.8 + .3*n0), smoothstep(.40, .62, kB.b));
         g = mix(g, aD.rgb*vec3(.80, .74, .62)*(.7 + .5*n1), smoothstep(.45, .55, kA.g)*smoothstep(.85, 1.35, e + (n1 - .5)*.7)*.9); // the dyke of the paddies
         vec3 b = mix(aD.rgb*vec3(1.15, 1.1, 1.0)*(.8 + .4*n2), g, smoothstep(.15, .85, e + (n1 - .5)*1.1 + (n2 - .5)*.6 - .25)); vec4 nb = mix(nD, nG, smoothstep(.15, .85, e + (n1 - .5)*1.1 - .25)); vg = 1.;
-        if (vMark.z > .02) { float vw = ${VERGE.toFixed(1)}*sqrt(min(1., vMark.z*1.15)); layer(${L.flags}, P, dPx, dPy, far, aF, nF); vec3 k = aF.rgb*vec3(.94, .89, .82); k = mix(vec3(.46, .44, .40)*(.8 + .3*n1), k, smoothstep(.20, .24, e)); b = mix(k, g, smoothstep(vw - .25, vw + .15, e + (n1 - .5)*.3)); if (e < vw) nb = nF; }
+        if (vMark.z > .02) { float vw = ${VERGE.toFixed(1)}*sqrt(min(1., vMark.z*1.15)); layer(${L.flags}, P, dPx, dPy, far, aF, nF); vec3 k = aF.rgb*vec3(.94, .89, .82); vec3 kerb = vec3(.46, .44, .40); if (gap < 16. && gap > .3) kerb = mix(kerb, mix(vec3(.62, .60, .55), vec3(.52, .055, .035), step(.5, fract(along*.5))), .85*worn); k = mix(kerb*(.8 + .3*n1), k, smoothstep(.20, .24, e)); // red and white where one must not stop
+           b = mix(k, g, smoothstep(vw - .25, vw + .15, e + (n1 - .5)*.3)); if (e < vw) nb = nF; }
         float t = smoothstep(-.03, .03, e); c = mix(c, b, t); nn = mix(nn, nb, t); }
       diffuseColor.rgb = c;`);
     f = rep(f, '#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(nn.b, .55, 1.);');
@@ -118,6 +121,7 @@ function bridge(r: Road, a: number, b: number, detail: number): THREE.BufferGeom
   return k.build();
 }
 
+const sharp = (r: Road, s: number) => { const a = along(r, Math.max(0, s - 12)), b = along(r, Math.min(r.length, s + 12)); return Math.abs(Math.atan2(a.dx * b.dz - a.dz * b.dx, a.dx * b.dx + a.dz * b.dz)) > 24 / 60; };
 /** All roads of the island as they are drawn. What wheels and feet stand on is in height.ts and deck.ts. */
 export class Roads {
   readonly group = new THREE.Group(); private parts: { mesh: THREE.Mesh; far: number }[] = []; private mat: THREE.Material;
@@ -126,7 +130,7 @@ export class Roads {
     ROADS.forEach((r, k) => {
       const R = rows(r), lift = 0.004 + (ROADS.length - k) * 0.0012; let now: Strip | undefined, last = -1, name = '';
       for (let i = 0; i < R.length; i++) {
-        const q = R[i], key = `${Math.floor(q.x / CHUNK)},${Math.floor(q.z / CHUNK)}`, stop = r.joins.some(j => (j.end ? r.length - q.s : q.s) < 30 && j.s > 9) ? 1 : 0; let s = strips.get(key); if (!s) strips.set(key, s = new Strip());
+        const q = R[i], key = `${Math.floor(q.x / CHUNK)},${Math.floor(q.z / CHUNK)}`, stop = r.joins.some(j => (j.end ? r.length - q.s : q.s) < 30 && j.s > 9) ? 1 : sharp(r, q.s) ? -1 : 0; let s = strips.get(key); if (!s) strips.set(key, s = new Strip());
         if (now && name !== key) now.join(last, now.row(q, lift, stop)); // the first row of the next piece closes this one
         const cur = s.row(q, lift, stop); if (now === s) s.join(last, cur);
         now = s; name = key; last = cur;

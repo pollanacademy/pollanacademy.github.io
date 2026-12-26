@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Case, classOf, due, Judge, LAW, newRecord, parseRecord, type Class, type News, type Place, type PoliceSave, type Sight, type Ticket } from '../src/police/rules.ts';
+import { Chaser, Trail, type Quarry } from '../src/police/chaser.ts';
+import { limitAt, Road } from '../src/police/place.ts';
+import { streets } from '../src/life/streets.ts';
 
 const DT = 1 / 30, NOON = new Date(2026, 11, 26, 12).getTime();
 const sight = (o: Partial<Sight> = {}): Sight => ({ on: 'bike', v: 8, offence: null, camera: false, seen: true, near: 99, foot: 99, safe: false, money: 1e6, now: NOON, ...o });
@@ -42,4 +45,16 @@ test('saved in the middle of a chase: the plain ticket waits on the phone, and o
   const g = start(); flee(g); g.run(40); const back = parseRecord(JSON.parse(JSON.stringify(g.r))); assert.equal(back.run, undefined); assert.equal(back.owed.length, 1); assert.equal(due(back.owed[0], 1e6).sum, 400); assert.equal(back.count, 1); assert.ok(back.played > 1e4);
   assert.deepEqual(parseRecord(null), newRecord()); assert.deepEqual(parseRecord({ played: -4, count: 'x', owed: [null, { what: 'nothing', on: 'bike', at: 1 }, { what: 'red', on: 'toString', at: 1 }, { what: 'fast', on: 'car', at: NOON, times: 99 }] }), { played: 0, day: 0, count: 0, owed: [{ what: 'fast', on: 'car', at: NOON, again: false, times: 1 }] });
   const d = start(); flee(d); d.c.drop(); assert.equal(d.c.phase, 'calm'); assert.equal(d.r.owed.length, 1); assert.equal(d.r.run, undefined);
+});
+test('on the road: careful drivers do nothing wrong, the others are noticed', () => {
+  const net = streets(), lanes = net.lanes.filter(l => l.car && !l.turn && l.length > 45), DT = 1 / 20;
+  const drive = (l: (typeof lanes)[number], how: { back?: true; v?: number }) => { const road = new Road(net), j = new Judge(), seen: string[] = []; for (let s = 6; s < l.length - 8;) { const v = how.v ?? Math.min(l.v, 12); s += v * DT; const u = how.back ? l.length - s : s, i = Math.min(l.x.length - 2, Math.max(0, Math.floor(u / l.step))), f = u / l.step - i, dx = l.x[i + 1] - l.x[i], dz = l.z[i + 1] - l.z[i], L = Math.hypot(dx, dz), k = how.back ? -1 : 1, w = j.step(road.step(DT, 5, l.x[i] + dx * f, l.z[i] + dz * f, dx / L * k, dz / L * k, v, false), DT); if (w) seen.push(w); if (s > 260) break; } return seen; };
+  for (const l of lanes) assert.deepEqual(drive(l, {}).filter(w => w !== 'red'), [], `${l.road} ${l.x[0]} ${l.z[0]}`);
+  const plain = lanes.filter(l => l.length > 90); let wrong = 0, fast = 0; for (const l of plain) { if (drive(l, { back: true }).includes('wrong')) wrong++; if (drive(l, { v: 32 }).includes('fast')) fast++; } console.log(lanes.length, 'lanes;', wrong, fast, 'of', plain.length, 'against the traffic and too fast'); assert.ok(wrong > plain.length * 0.9 && fast > plain.length * 0.9);
+  assert.equal(Math.round(limitAt(400, 235) * 3.6), 40); assert.equal(Math.round(limitAt(0, -72) * 3.6), 50);
+});
+test('chase: they stay near, never touch, brake for whoever stands in the way, and whoever is really fast shakes them off', () => {
+  const DT = 1 / 30; let wall = false; const open = (x: number, z: number) => !(wall && Math.hypot(x - 0, z + 60) < 1.2);
+  for (const [v, car] of [[4.5, false], [9, true], [16, true], [24, false]] as const) { const T = new Trail(), q = { x: 0, z: 0, v, top: v / 0.9 } as Quarry, c = new Chaser(car, 0, { half: car ? 0.95 : 0.4, nose: car ? 2.2 : 1 }, open, 3); let least = 99, most = 0; for (let t = 0; t < 60; t += DT) { const a = Math.sin(t * 0.25) * 0.8, s: number = t < 45 ? v : 0; q.v = s; q.x -= Math.sin(a) * s * DT; q.z -= Math.cos(a) * s * DT; T.add(q.x, q.z); if (t > 3 && !c.on) c.enter(0, 0, 0, T); c.step(DT, q, T, T.end - 1, [c]); if (c.on) { const d = Math.hypot(c.x - q.x, c.z - q.z); least = Math.min(least, d); if (t > 12 && t < 45) most = Math.max(most, d); } } assert.ok(least > (car ? 3 : 2), `${v}: ${least}`); assert.ok(v > 20 ? most > 70 : most < 90, `${v}: ${most}`); assert.ok(c.v < 0.3 && Math.hypot(c.x - q.x, c.z - q.z) < 6, 'beside at the end'); }
+  wall = true; const T = new Trail(), c = new Chaser(true, 0, { half: 0.95, nose: 2.2 }, open, 3); for (let z = 0; z > -140; z -= 1) T.add(0, z); c.enter(0, 0, 0, T); let near = 99; for (let t = 0; t < 20; t += DT) { c.step(DT, { x: 0, z: -140, v: 0, top: 20 }, T, T.end - 1, [c]); near = Math.min(near, Math.hypot(c.x, c.z + 60)); } assert.ok(near > 2.4 && c.v < 0.1, `${near}`);
 });

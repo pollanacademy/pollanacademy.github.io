@@ -94,3 +94,22 @@ export function feather(k: Kit) { PL(k, 0xd9402f, 0.6); k.cyl([0, 0, 0], [0, 0.0
 export function corner(detail: number): THREE.BufferGeometry { return still(detail, k => { for (const [s, c] of [[-1, 0], [1, 2]]) stool(k, s * 0.58, 0, 0, s * 0.1, PLASTIC[c]); little(k, 0, 0, 0.1); drink(k, -0.09, 0.451, 0.05); drink(k, 0.1, 0.451, 0.16, true); }); }
 /** All that stands still, merged: `draw` puts it down in place. */
 export function still(detail: number, draw: (k: Kit) => void) { const k = kit(detail); draw(k); return geometry(k); }
+
+/** A long broom of palm ribs, held at the origin; it reaches forward (-z) and down to the ground. */
+export function broom(detail: number) { const k = kit(detail), n = good(k) ? 8 : 5; PL(k, 0xb98a4a, 0.6); k.cyl([0, 0.22, 0.28], [0, -0.62, -0.72], 0.014, 0.014, n); PL(k, 0x8a6a34, 0.9); for (let i = 0; i < (good(k) ? 9 : 5); i++) { const u = i / (good(k) ? 8 : 4) - 0.5; k.beam([u * 0.04, -0.58, -0.68], [u * 0.42, -0.93, -1.02 - 0.05 * Math.cos(u * 3)], 0.03, 0.014, { b: 0 }); } PL(k, 0x9c3a2c, 0.6); k.cyl([0, -0.57, -0.665], [0, -0.63, -0.735], 0.026, 0.034, n); return geometry(k); }
+/** The street cleaners' green bin on two wheels. */
+export function bin(k: Kit, x: number, y: number, z: number, yaw: number) {
+  k.push(x, y, z, yaw); PL(k, 0x2d7a45, 0.5); for (const [w, h, at] of [[0.62, 0.42, 0.42], [0.7, 0.42, 0.83]]) k.box(w, h, w * 1.25, 0, at, 0, { b: 0.02 }); PL(k, 0x235f37, 0.5); k.box(0.76, 0.05, 0.95, 0, 1.06, 0, { b: 0.01 }); PL(k, 0x1b1d1c, 0.8); for (const s of [-1, 1]) k.cyl([s * 0.34, 0.2, 0.18], [s * 0.4, 0.2, 0.18], 0.2, 0.2, good(k) ? 16 : 9); PL(k, 0x8f9694, 0.4); k.cyl([-0.34, 0.98, 0.62], [0.34, 0.98, 0.62], 0.018, 0.018, 7); for (const s of [-1, 1]) k.cyl([s * 0.34, 0.96, 0.4], [s * 0.34, 0.98, 0.62], 0.016, 0.016, 6); PL(k, 0xf2efe6, 0.6); k.box(0.44, 0.09, 0.012, 0, 0.86, -0.442, { b: 0 }); k.pop();
+}
+/** Glass case on wheels with bánh tráng trộn, a press for sugar cane, and a parasol; the seller stands north of it, children south. */
+export function snacks(k: Kit, x: number, y: number, z: number) {
+  const fine = good(k); k.push(x, y, z, 0); PL(k, 0xd9dedc, 0.3); k.box(1.5, 0.5, 0.62, 0, 0.6, 0, { b: 0.012 }); k.box(1.56, 0.035, 0.7, 0, 0.87, 0, { b: 0.008 }); PL(k, 0xd9402f, 0.5); k.box(1.42, 0.34, 0.012, 0, 0.6, 0.317, { b: 0 }); PL(k, 0xffe27a, 0.5); k.box(1.2, 0.05, 0.012, 0, 0.7, 0.325, { b: 0 }); k.box(0.86, 0.05, 0.012, 0, 0.56, 0.325, { b: 0 });
+  PL(k, 0x1b1d1c, 0.8); for (const s of [-1, 1]) k.cyl([s * 0.62, 0.19, 0.3], [s * 0.62, 0.19, 0.35], 0.19, 0.19, fine ? 16 : 8);
+  PL(k, 0x9aa3a2, 0.3); for (const a of [-0.72, 0.12]) for (const b of [-0.3, 0.3]) k.box(0.022, 0.5, 0.022, a, 1.13, b, { b: 0 }); k.box(0.88, 0.025, 0.64, -0.3, 1.385, 0, { b: 0 }); k.box(0.84, 0.012, 0.58, -0.3, 1.12, 0, { b: 0 });
+  // trays: rice paper strips, mango, quail eggs, herbs; above them bags ready to go
+  ([[0xe9b25a, 0], [0xf3c94a, 1], [0xe9e2cf, 2], [0x4f8a3a, 3]] as const).forEach(([c, i]) => { PL(k, c, 0.8); k.box(0.17, 0.09, 0.44, -0.62 + i * 0.21, 0.94, 0, { b: fine ? 0.02 : 0 }); if (fine) for (let j = 0; j < 8; j++) k.box(0.05, 0.02, 0.06, -0.62 + i * 0.21 + (k.rnd() - 0.5) * 0.1, 0.99, (k.rnd() - 0.5) * 0.36, { r: [k.rnd(), k.rnd() * 3, 0], b: 0 }); });
+  for (let i = 0; i < 5; i++) { PL(k, [0xe08a3a, 0xd9602f, 0xf0c04a][i % 3], 0.35); k.box(0.12, 0.15, 0.07, -0.62 + i * 0.16, 1.2, 0.08, { b: fine ? 0.02 : 0 }); }
+  PL(k, 0xb8c0bf, 0.25); k.box(0.34, 0.42, 0.4, 0.48, 1.1, 0, { b: 0.012 }); for (const h of [1.05, 1.17]) k.cyl([0.3, h, 0.24], [0.66, h, 0.24], 0.05, 0.05, fine ? 14 : 7); PL(k, 0xa9b04a, 0.7); for (let i = 0; i < 6; i++) k.cyl([0.36 + i * 0.045, 0.88, -0.26], [0.4 + i * 0.045, 1.95, -0.2], 0.018, 0.018, 6);
+  PL(k, 0x8f9694, 0.4); k.cyl([-0.05, 0.88, -0.28], [-0.05, 2.35, -0.28], 0.02, 0.02, 7); const R = 1.05, n = fine ? 16 : 8; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2; PL(k, i % 2 ? 0xf6f1e6 : 0xd9402f, 0.7); k.sheet(1, 1, (u, v) => { const q = a + (b - a) * u; return [-0.05 + Math.cos(q) * R * v, 2.38 - 0.34 * v * v, -0.1 + Math.sin(q) * R * v]; }, { two: true }); }
+  k.pop();
+}

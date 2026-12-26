@@ -1,5 +1,5 @@
 import { fbm, vnoise } from './noise.ts';
-import { INDOORS, LANE, deckAt, seaCut, townGround, townWeight } from './town.ts';
+import { INDOORS, LANE, SEA_Y, allowedSpot, deckAt, seaCut, townGround, townWeight } from './town.ts';
 import { ISLAND } from './config.ts';
 import { floorsAt } from '../island/deck.ts';
 import { islandHeight } from '../island/height.ts';
@@ -24,6 +24,9 @@ export function floorAt(x: number, z: number): number {
   if (ISLAND.on && x < INDOORS) return Math.max(h, floorsAt(x, z), z < -56 && Math.abs(x) < 76 && z > -210 ? deckAt(x, z) : -1e9);
   return z < -56 ? Math.max(h, deckAt(x, z)) : h;
 }
+
+/** Where a saved game may put the player or a vehicle back: a part of the world one can be in, and not out at sea. */
+export function firmSpot(x: number, z: number): boolean { return allowedSpot(x, z) && (!ISLAND.on || floorAt(x, z) > SEA_Y - 1.5); }
 
 /** Ground height at any point, inside the playable world or beyond it. */
 export function heightAt(x: number, z: number): number { return x > INDOORS ? 0 : ISLAND.on ? islandHeight(x, z) : bayHeight(x, z); }

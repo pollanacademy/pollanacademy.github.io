@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { heightAt } from '../../core/ground.ts';
 import { NOISE_GLSL } from '../../core/noise.ts';
 import type { Ctx } from '../../core/types.ts';
-import { BANK, C, CANAL_W, ROW, S, TRACK, TRACK_W, plotAt } from '../fields.ts';
+import { C, CANAL_W, ROW, S, TRACK_W, hasTrack, plotsOf } from '../fields.ts';
 import { amount } from '../grid.ts';
 import { CANAL, canalAt } from '../height.ts';
 import { claimed, type Square } from '../squares.ts';
@@ -37,8 +37,8 @@ export function* waterOf(sq: Square, cell: number): Generator<void, THREE.Buffer
   const pos: number[] = [], col: number[] = [], idx: number[] = [], W = (u: number, v: number): [number, number] => [u * C - v * S, u * S + v * C], seen = new Map<string, number>(); let work = 0;
   const put = (key: string, u: number, v: number, y: number, c: readonly number[]) => { let i = seen.get(key); if (i === undefined) { const [x, z] = W(u, v); i = pos.length / 3; pos.push(x, y, z); col.push(c[0], c[1], c[2]); seen.set(key, i); } return i; };
   const cu = sq.x * C + sq.z * S, cv = -sq.x * S + sq.z * C, r = 46, mud = [0.105, 0.088, 0.055], green = [0.060, 0.078, 0.042];
-  for (let row = Math.floor((cv - r) / ROW); row <= Math.floor((cv + r) / ROW); row++) {
-    const v0 = row * ROW, wide = ((row % TRACK) + TRACK) % TRACK === 0;
+  for (let row = Math.floor((cv - r) / ROW) - 1; row <= Math.floor((cv + r) / ROW) + 1; row++) {
+    const v0 = row * ROW, wide = hasTrack(row);
     if (wide) { // the canal, in steps along it
       const mid = v0 + TRACK_W + CANAL_W / 2, st = cell; for (let i = Math.floor((cu - r) / st); i <= (cu + r) / st; i++) {
         const [x, z] = W((i + 0.5) * st, mid); if (!sq.holds(x, z) || Math.max(canalAt(...W(i * st, mid)), canalAt(...W((i + 1) * st, mid))) < 0.3) continue;
@@ -46,11 +46,9 @@ export function* waterOf(sq: Square, cell: number): Generator<void, THREE.Buffer
         idx.push(e[0][0], e[0][1], e[1][0], e[1][0], e[0][1], e[1][1]); if (++work % 12 === 0) yield;
       }
     }
-    const lo = v0 + (wide ? TRACK_W + CANAL_W : 0) + BANK, hi = v0 + ROW - BANK, nv = Math.max(1, Math.round((hi - lo) / cell)); // plots under water
-    for (let u = cu - r; u < cu + r;) {
-      const [x, z] = W(u, (lo + hi) / 2), p = plotAt(x, z); if (p.edge < 0) { u += 0.4; continue; } let a = u, b = u; const same = (q: number) => { const t = plotAt(...W(q, (lo + hi) / 2)); return t.edge > 0 && t.col === p.col; }; while (same(a - 0.5)) a -= 0.5; while (same(b + 0.5)) b += 0.5; u = b + 1;
-      if (p.crop !== 'flooded' && p.crop !== 'young') continue; const nu = Math.max(1, Math.round((b - a) / cell)), P = (i: number, j: number): [number, number] => [a + (b - a) * i / nu, lo + (hi - lo) * j / nv], at = (i: number, j: number) => { const [U, V] = P(i, j), key = `p${p.col},${row},${i},${j}`; if (seen.has(key)) return seen.get(key)!; work++; return put(key, U, V, heightAt(...W(U, V)) + STAND, mud); };
-      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const [U, V] = P(i + 0.5, j + 0.5), [X, Z] = W(U, V); if (!sq.holds(X, Z) || amount('farm', X, Z) < 0.55 || plotAt(X, Z).edge < 0 || claimed(X, Z, -1.2)) continue; const q = [at(i, j), at(i, j + 1), at(i + 1, j), at(i + 1, j + 1)]; idx.push(q[0], q[1], q[2], q[2], q[1], q[3]); if (work > 90) { work = 0; yield; } }
+    for (const p of plotsOf(row, cu - r, cu + r)) { // plots under water
+      if (p.crop !== 'flooded' && p.crop !== 'young') continue; const nu = Math.max(1, Math.round(p.w / cell)), nv = Math.max(1, Math.round((ROW - 1) / cell)), at = (i: number, j: number) => { const key = `p${p.col},${row},${i},${j}`; if (seen.has(key)) return seen.get(key)!; work++; const [U, V] = p.at(i / nu, j / nv); return put(key, U, V, heightAt(...W(U, V)) + STAND, mud); };
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const [X, Z] = W(...p.at((i + 0.5) / nu, (j + 0.5) / nv)); if (!sq.holds(X, Z) || amount('farm', X, Z) < 0.55 || claimed(X, Z, -1.2)) continue; const q = [at(i, j), at(i, j + 1), at(i + 1, j), at(i + 1, j + 1)]; idx.push(q[0], q[1], q[2], q[2], q[1], q[3]); if (work > 90) { work = 0; yield; } }
     }
   }
   if (!idx.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g;

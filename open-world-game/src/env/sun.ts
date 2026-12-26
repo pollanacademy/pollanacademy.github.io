@@ -6,6 +6,11 @@ import type { Quality } from '../core/types.ts';
 import { SUN_COLOR, SUN_DIR, SUN_INTENSITY } from './atmosphere.ts';
 
 /** Lets a module change what it shows just before the main picture and before each shadow map. */
+/** On a phone 16 bits, which is 4 mm here, and next to nothing for the colour that nobody reads: each map goes through memory in every frame. */
+const sheet = (size: number) => {
+  const t = new THREE.WebGLRenderTarget(size, size, { format: THREE.RedFormat, depthTexture: new THREE.DepthTexture(size, size, THREE.UnsignedShortType) }), d = t.depthTexture!;
+  d.format = THREE.DepthFormat; d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; return t;
+};
 export type Pass = 'main' | 'near' | 'far';
 export const PASSES = new Set<(p: Pass) => void>();
 /** Roots of what moves: people, animals, vehicles on the road, the player. Phones draw these into the sharp map in every frame, also when the rest of it waits. */
@@ -34,7 +39,9 @@ export class Sun {
   private still?: THREE.WebGLRenderTarget; private how: 'whole' | 'fresh' | 'again' = 'whole';
   private want(fresh: boolean) { this.how = this.beat < 2 ? 'whole' : fresh || !this.still ? 'fresh' : 'again'; this.near.shadow.needsUpdate = true; }
 
+  private r: THREE.WebGLRenderer;
   constructor(scene: THREE.Scene, r: THREE.WebGLRenderer) {
+    this.r = r;
     this.near.name = 'sun'; this.far.name = 'sun-far-cascade';
     this.basis.lookAt(SUN_DIR, new THREE.Vector3(), new THREE.Vector3(0, 1, 0));
     this.inv.copy(this.basis).invert();
@@ -51,7 +58,7 @@ export class Sun {
     const all = new THREE.Vector4(0, 0, 1, 1);
     s.getViewport = i => {
       if (this.how === 'whole' || (this.how === 'fresh' && !i)) return all;
-      const map = s.map!, size = map.width; if (this.still?.width !== size) { this.still?.depthTexture?.dispose(); this.still?.dispose(); this.still = new THREE.WebGLRenderTarget(size, size, { format: THREE.RedFormat, depthTexture: new THREE.DepthTexture(size, size, THREE.UnsignedIntType) }); r.initRenderTarget(this.still); }
+      const map = s.map!, size = map.width; if (this.still?.width !== size) { this.still?.depthTexture?.dispose(); this.still?.dispose(); this.still = sheet(size); r.initRenderTarget(this.still); }
       if (i) { r.copyTextureToTexture(map.depthTexture!, this.still.depthTexture!); for (const o of gone) o.visible = true; gone.length = 0; mask.set(ALIVE); this.how = 'whole'; } else r.copyTextureToTexture(this.still.depthTexture!, map.depthTexture!);
       r.setRenderTarget(map as THREE.WebGLRenderTarget); return all;
     };
@@ -69,6 +76,7 @@ export class Sun {
       c.left = c.bottom = -half; c.right = c.top = half; c.near = 1; c.far = 230;
       c.updateProjectionMatrix();
       if (l.shadow.mapSize.x !== size) { l.shadow.mapSize.set(size, size); l.shadow.map?.depthTexture?.dispose(); l.shadow.map?.dispose(); l.shadow.map = null; }
+      if (this.beat > 1 && !l.shadow.map) { const t = sheet(size); l.shadow.map = t; this.r.initRenderTarget(t); } // at once: it may be read before the first shadow is drawn
       l.shadow.bias = bias; l.shadow.normalBias = nb; l.shadow.radius = radius;
     };
     this.near.castShadow = q.shadowMap > 0;

@@ -15,13 +15,15 @@ export function powerLines(f: Kit) {
   }
   for (const b of BUILDINGS) for (const u of TUBES[b.id] ?? []) { if (b.zone !== 'east') continue; const x = b.x + u.x0 + 0.2, p = P.reduce((a, q) => Math.abs(q[0] - x) < Math.abs(a[0] - x) ? q : a); for (let j = 0; j < (f.detail > 0.9 ? 3 : many ? 2 : 1); j++) sagged(f, [p[0], KERB + 6 - j * 0.08, p[1]], [x + j * 0.05, KERB + 4.55 + j * 0.05, b.z + 0.14], 0.12 + 0.08 * j, 0.01); }
 }
-/** The red flag with its yellow star on a slanting pole, as houses hang it out. */
+/** The red flag with its yellow star, on any surface `P` that is `w` by `h` metres; `n` is the way its front looks. */
+export function cloth(f: Kit, P: (u: number, v: number) => V3, w: number, h: number, n: V3, nu = 8) {
+  f.mat(L.plain, 0xd3201f, { weather: 0, vary: 0 }).sheet(nu, 4, P, { two: true }); f.mat(L.plain, 0xffdf2a, { weather: 0, vary: 0 }); const R = h * 0.31;
+  for (const e of [-1, 1]) { const s = f.n, put = (u: number, v: number) => { const p = P(u, v); f.v(p[0] + n[0] * e * 0.012, p[1] + n[1] * e * 0.012, p[2] + n[2] * e * 0.012, n[0] * e, n[1] * e, n[2] * e, 0, 0); }; put(0.5, 0.5); for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.2832 + 1.5708, q = i % 2 ? R * 0.382 : R; put(0.5 + (Math.cos(a) * q) / w, 0.5 - (Math.sin(a) * q) / h); } for (let i = 0; i < 10; i++) { const a = s + 1 + i, b = s + 1 + ((i + 1) % 10); if (e > 0) f.tri(s, a, b); else f.tri(s, b, a); } }
+}
+/** The flag on a slanting pole, as houses hang it out. */
 export function flags(f: Kit) {
-  for (const [x, y, z] of [[36.4, 7.6, -95.45], [46.7, 7.6, -95.45], [57.6, 7.6, -95.45]]) {
-    f.push(x, KERB + y, z, 0.25); f.mat(L.metal, 0xd9dcda, { metal: 0.5, weather: 1 }).cyl([0, -0.2, 0], [0, 0.85, 0.95], 0.016, 0.013, 6, false);
-    // cloth hangs from the upper part of the pole, with a small fold
-    const P = (u: number, v: number): V3 => [0.03 + u * 0.78 + 0.02 * Math.sin(v * 6), 0.82 - v * 0.52 - u * 0.16 - 0.05 * u * u, 0.9 - v * 0.42 + 0.05 * Math.sin(u * 7 + v)]; f.mat(L.plain, 0xd3201f, { weather: 0, vary: 0 }).sheet(8, 4, P, { two: true });
-    f.mat(L.plain, 0xffdf2a, { weather: 0, vary: 0 }); for (const e of [-1, 1]) { const c = P(0.5, 0.5), n: V3 = [-0.12 * e, -0.6 * e, 0.8 * e], s = f.n; f.v(c[0], c[1], c[2] + e * 0.012, ...n, 0, 0); for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.2832 + 1.5708, q = i % 2 ? 0.058 : 0.15, p = P(0.5 + (Math.cos(a) * q) / 0.78, 0.5 - (Math.sin(a) * q) / 0.66); f.v(p[0], p[1], p[2] + e * 0.012, ...n, 0, 0); } for (let i = 0; i < 10; i++) { const a = s + 1 + i, b = s + 1 + ((i + 1) % 10); if (e > 0) f.tri(s, a, b); else f.tri(s, b, a); } }
-    f.pop();
+  for (const x of [36.4, 46.7, 57.6]) {
+    f.push(x, KERB + 7.6, -95.45, 0.25); f.mat(L.metal, 0xd9dcda, { metal: 0.5, weather: 1 }).cyl([0, -0.2, 0], [0, 0.85, 0.95], 0.016, 0.013, 6, false);
+    cloth(f, (u, v) => [0.03 + u * 0.78 + 0.02 * Math.sin(v * 6), 0.82 - v * 0.52 - u * 0.16 - 0.05 * u * u, 0.9 - v * 0.42 + 0.05 * Math.sin(u * 7 + v)], 0.78, 0.66, [-0.12, -0.6, 0.8]); f.pop();
   }
 }

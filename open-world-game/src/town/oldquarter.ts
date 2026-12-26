@@ -109,7 +109,7 @@ for (const s of [-1, 1]) solid.push({ t: 'b', ...at(MARKET, s * (HALF - 0.12), -
 
 let quarter: Quarter | undefined, things: Library | undefined, floor: THREE.Mesh | undefined;
 register({
-  id: 'old quarter', radius: { low: 190, medium: 280, high: 420, ultra: 520 },
+  id: 'old quarter', radius: { low: 190, medium: 280, high: 420, ultra: 520 }, has: sq => sq.holds(MARKET.x, MARKET.z) || [SHOPS, spots, solid].some(l => l.some(p => sq.holds(p.x, p.z))),
   async start(h) {
     const m = { built: h.built, plant: h.plant, glass: h.glass }, q = quarter = new Quarter(); await q.build(h.ctx, m, h.tier, SHOPS.length, ['old town'], ['old town']); if (quarter !== q) return q.dispose(); h.root.add(q.group);
     const t = things = new Library(); await t.build(h.ctx, m, h.tier, MODELS, spots.length, 'old quarter'); if (things !== t) return t.dispose(); h.root.add(t.group);

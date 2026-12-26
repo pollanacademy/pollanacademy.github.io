@@ -1,7 +1,7 @@
 /** Leaves and models of what grows only out on the island: flame trees, yellow mai, coconut palms, bamboo, bananas, ferns, a few pines high up. Painted and grown here, no files. */
 import * as THREE from 'three';
 import { rng } from '../core/noise.ts';
-import { PROFILES, Painter, TILES, makeAtlas, type Atlas, type G, type RGB } from '../env/atlas.ts';
+import { PROFILES, Painter, TILES, atlasSteps, type Atlas, type G, type RGB } from '../env/atlas.ts';
 import { CardBuilder } from '../env/foliage.ts';
 import { palmCrown } from '../town/bits.ts';
 import { L } from '../world/bake.ts';
@@ -23,34 +23,34 @@ function bough(p: Painter, s: number, col: RGB, alt: RGB, twig: RGB, full: numbe
   for (let i = 0; i < 13; i++) for (const q of [-1, 1]) { const t = i / 13, y = s * (0.94 - 0.84 * t), l = s * 0.43 * Math.sin(Math.PI * Math.min(1, 0.16 + t * 0.86)) ** 0.8 * (0.85 + R() * 0.3), a = -Math.PI / 2 + q * (1.12 - 0.35 * t + (R() - 0.5) * 0.2); p.twig([[s * 0.5, y], [s * 0.5 + Math.cos(a) * l, y + Math.sin(a) * l]], s * 0.007, s * 0.003, twig); needles(s * 0.5, y, a, l); }
   needles(s * 0.5, s * 0.9, -Math.PI / 2, s * 0.8);
 }
-function paintWild(c: G, n: G, s: number) {
+function* paintWild(c: G, n: G, s: number): Generator<void, void> {
   const tile = (t: number, f: (p: Painter) => void) => { for (const g of [c, n]) { g.save(); g.translate((t % TILES) * s, Math.floor(t / TILES) * s); g.beginPath(); g.rect(0, 0, s, s); g.clip(); } f(new Painter(c, n, s, rng(40 + t))); c.restore(); n.restore(); };
-  tile(W.pine, p => bough(p, s, [44, 74, 40], [78, 110, 56], [92, 66, 44], 1)); tile(W.pine2, p => bough(p, s, [38, 66, 42], [70, 104, 62], [92, 66, 44], 1.15));
-  tile(W.frond, p => { // a palm leaf: long narrow leaflets on both sides of the rib
+  yield; tile(W.pine, p => bough(p, s, [44, 74, 40], [78, 110, 56], [92, 66, 44], 1)); tile(W.pine2, p => bough(p, s, [38, 66, 42], [70, 104, 62], [92, 66, 44], 1.15));
+  yield; tile(W.frond, p => { // a palm leaf: long narrow leaflets on both sides of the rib
     const R = p.r; for (let i = 44; i >= 0; i--) for (const q of [-1, 1]) { const t = i / 45, y = s * (0.96 - 0.90 * t), l = s * 0.46 * Math.sin(Math.PI * Math.min(1, 0.13 + t * 0.84)) ** 0.7 * (0.9 + R() * 0.15); p.leaf(s * 0.5, y, -Math.PI / 2 + q * (1.02 - 0.45 * t + (R() - 0.5) * 0.12), l, s * 0.027, PROFILES.lance, R() < 0.08 ? [150, 132, 66] : [58 + R() * 24, 100 + R() * 24, 40], { veins: 0, bend: q * 0.35, shade: 0.8 + R() * 0.35 }); }
     p.twig([[s * 0.5, s], [s * 0.5, s * 0.5], [s * 0.5, s * 0.05]], s * 0.02, s * 0.006, [122, 132, 62]);
   });
-  tile(W.bamboo, p => p.spray({ prof: PROFILES.lance, col: [74, 112, 40], alt: [122, 146, 60], len: 0.19, wid: 0.15, twigs: 9, per: 8, spread: 1.25, twig: [110, 124, 60], veins: 0, droop: 0.55, reach: 0.9 }));
-  tile(W.banana, p => { // one paddle leaf, torn along its veins by the wind
+  yield; tile(W.bamboo, p => p.spray({ prof: PROFILES.lance, col: [74, 112, 40], alt: [122, 146, 60], len: 0.19, wid: 0.15, twigs: 9, per: 8, spread: 1.25, twig: [110, 124, 60], veins: 0, droop: 0.55, reach: 0.9 }));
+  yield; tile(W.banana, p => { // one paddle leaf, torn along its veins by the wind
     p.leaf(s * 0.5, s * 0.985, -Math.PI / 2, s * 0.95, s * 0.36, PROFILES.oval, [72, 122, 44], { veins: 22, rib: 0.024 }); const R = p.r;
     for (const g of [c, n]) { g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; } for (let i = 0; i < 17; i++) { const q = i & 1 ? 1 : -1, y = s * (0.86 - 0.72 * (i + R() * 0.8) / 17), deep = s * (0.07 + 0.2 * R()); for (const g of [c, n]) { g.lineWidth = s * (0.008 + 0.012 * (i % 3) / 2); g.beginPath(); g.moveTo(s * 0.5 + q * s * 0.46, y - s * 0.17); g.lineTo(s * 0.5 + q * deep, y); g.stroke(); } }
     for (const g of [c, n]) g.globalCompositeOperation = 'source-over';
   });
   const spray = (p: Painter, col: RGB, alt: RGB) => p.spray({ prof: PROFILES.oval, col, alt, len: 0.115, wid: 0.5, twigs: 8, per: 7, spread: 1.15, twig: [96, 80, 56], veins: 3, droop: 0.3, reach: 0.86 });
-  tile(W.shrub, p => spray(p, [70, 104, 40], [112, 142, 58]));
-  tile(W.bloom, p => { spray(p, [66, 100, 42], [104, 134, 58]); const R = p.r; for (let i = 0; i < 46; i++) { const a = -Math.PI / 2 + (R() - 0.5) * 2.2, d = s * (0.25 + 0.55 * R()), x = s * 0.5 + Math.cos(a) * d * 0.72, y = s * 0.96 + Math.sin(a) * d, col: RGB = R() < 0.5 ? [232, 120, 158] : [244, 176, 196]; for (let k = 0; k < 5; k++) p.leaf(x, y, k * 1.257 + R(), s * 0.026, s * 0.02, PROFILES.oval, col, { veins: 0 }); } });
+  yield; tile(W.shrub, p => spray(p, [70, 104, 40], [112, 142, 58]));
+  yield; tile(W.bloom, p => { spray(p, [66, 100, 42], [104, 134, 58]); const R = p.r; for (let i = 0; i < 46; i++) { const a = -Math.PI / 2 + (R() - 0.5) * 2.2, d = s * (0.25 + 0.55 * R()), x = s * 0.5 + Math.cos(a) * d * 0.72, y = s * 0.96 + Math.sin(a) * d, col: RGB = R() < 0.5 ? [232, 120, 158] : [244, 176, 196]; for (let k = 0; k < 5; k++) p.leaf(x, y, k * 1.257 + R(), s * 0.026, s * 0.02, PROFILES.oval, col, { veins: 0 }); } });
   const flowers = (p: Painter, n: number, size: number, cols: RGB[], high = 0.55) => { const R = p.r; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (R() - 0.5) * 2.3, d = s * (0.22 + high * R()), x = s * 0.5 + Math.cos(a) * d * 0.74, y = s * 0.96 + Math.sin(a) * d, col = cols[Math.floor(R() * cols.length)]; for (let k = 0; k < 5; k++) p.leaf(x, y, k * 1.257 + R(), s * size, s * size * 0.8, PROFILES.oval, col, { veins: 0 }); } };
   // phượng: feathery green under a roof of red; mai: five yellow petals on young leaves
-  tile(W.flame, p => { p.spray({ prof: PROFILES.oval, col: [62, 104, 40], alt: [104, 142, 54], len: 0.05, wid: 0.42, twigs: 13, per: 16, spread: 1.25, twig: [96, 84, 56], veins: 0, droop: 0.3, reach: 0.86 }); flowers(p, 74, 0.030, [[206, 44, 22], [226, 66, 28], [188, 32, 24]], 0.66); });
-  tile(W.mai, p => { spray(p, [88, 112, 42], [138, 146, 60]); flowers(p, 58, 0.030, [[240, 190, 34], [250, 208, 60], [232, 176, 24]], 0.62); });
-  tile(W.taro, p => { // the shield-shaped leaf of the taro
+  yield; tile(W.flame, p => { p.spray({ prof: PROFILES.oval, col: [62, 104, 40], alt: [104, 142, 54], len: 0.05, wid: 0.42, twigs: 13, per: 16, spread: 1.25, twig: [96, 84, 56], veins: 0, droop: 0.3, reach: 0.86 }); flowers(p, 74, 0.030, [[206, 44, 22], [226, 66, 28], [188, 32, 24]], 0.66); });
+  yield; tile(W.mai, p => { spray(p, [88, 112, 42], [138, 146, 60]); flowers(p, 58, 0.030, [[240, 190, 34], [250, 208, 60], [232, 176, 24]], 0.62); });
+  yield; tile(W.taro, p => { // the shield-shaped leaf of the taro
     const R = p.r, g2 = (g: G, f: string | CanvasGradient) => { g.fillStyle = f; g.beginPath(); g.moveTo(s * 0.5, s * 0.04); g.bezierCurveTo(s * 0.92, s * 0.30, s * 0.98, s * 0.72, s * 0.74, s * 0.94); g.bezierCurveTo(s * 0.62, s * 0.98, s * 0.53, s * 0.86, s * 0.5, s * 0.74); g.bezierCurveTo(s * 0.47, s * 0.86, s * 0.38, s * 0.98, s * 0.26, s * 0.94); g.bezierCurveTo(s * 0.02, s * 0.72, s * 0.08, s * 0.30, s * 0.5, s * 0.04); g.fill(); };
     const q = p.c.createRadialGradient(s * 0.5, s * 0.72, s * 0.05, s * 0.5, s * 0.6, s * 0.6); q.addColorStop(0, 'rgb(108,146,66)'); q.addColorStop(0.5, 'rgb(66,112,44)'); q.addColorStop(1, 'rgb(50,92,38)'); g2(p.c, q); g2(p.n, 'rgb(128,128,150)');
     p.c.strokeStyle = 'rgba(150,178,96,.8)'; p.c.lineCap = 'round'; for (let i = -5; i <= 5; i++) { const a = i / 5 * 2.3, l = s * (0.62 - 0.27 * Math.abs(i / 5)); p.c.lineWidth = s * (i ? 0.007 : 0.013); p.c.beginPath(); p.c.moveTo(s * 0.5, s * 0.72); p.c.quadraticCurveTo(s * 0.5 + Math.sin(a) * l * 0.5, s * 0.72 - Math.cos(a) * l * 0.6, s * 0.5 + Math.sin(a) * l * (0.92 + R() * 0.06), s * 0.72 - Math.cos(a) * l * 0.9); p.c.stroke(); }
   });
-  tile(W.trunk, p => { c.fillStyle = 'rgb(118,98,78)'; c.fillRect(0, 0, s, s); const R = p.r; for (let i = 0; i < 300; i++) { const v = 70 + R() * 80; c.fillStyle = `rgba(${v + 22},${v},${v - 18},.5)`; c.fillRect(R() * s, R() * s, s * 0.02, s * (0.03 + R() * 0.12)); } n.fillStyle = 'rgb(128,128,0)'; n.fillRect(0, 0, s, s); });
+  yield; tile(W.trunk, p => { c.fillStyle = 'rgb(118,98,78)'; c.fillRect(0, 0, s, s); const R = p.r; for (let i = 0; i < 300; i++) { const v = 70 + R() * 80; c.fillStyle = `rgba(${v + 22},${v},${v - 18},.5)`; c.fillRect(R() * s, R() * s, s * 0.02, s * (0.03 + R() * 0.12)); } n.fillStyle = 'rgb(128,128,0)'; n.fillRect(0, 0, s, s); });
 }
-export const makeWildAtlas = (size: number, aniso: number): Atlas => makeAtlas(size, aniso, paintWild);
+export const wildAtlasSteps = (size: number, aniso: number): Generator<void, Atlas> => atlasSteps(size, aniso, paintWild);
 
 type V = { x: number; y: number; z: number };
 const unit = (x: number, y: number, z: number): V => { const l = Math.hypot(x, y, z) || 1; return { x: x / l, y: y / l, z: z / l }; };

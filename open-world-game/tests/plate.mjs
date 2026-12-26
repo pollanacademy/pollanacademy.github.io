@@ -1,0 +1,23 @@
+// Buying, the plate machine, the number on the bike and in the save, in the real page: node tests/plate.mjs <base url> <outDir> [quality] [w] [h]
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/')('playwright'); const [base, out, q = 'low', w = '844', h = '390'] = process.argv.slice(2);
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: true, isMobile: true });
+await c.addInitScript(q => { if (!localStorage.getItem('bennang-settings-v1')) localStorage.setItem('bennang-settings-v1', JSON.stringify({ quality: q, volume: 0 })); }, q);
+const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.stack?.slice(0, 400))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); });
+const t0 = Date.now(), check = (n, ok, x = '') => { console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ok ? 'PASS' : 'FAIL', n, x); if (!ok) process.exitCode = 1; }, until = (f, ms = 20000) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false), on = f => p.evaluate(f);
+const ready = () => p.waitForFunction(() => window.__game?.player && window.__game.ui.screen === 'title', null, { timeout: 150000 }), PLATE = /^64-[A-Z][0-9] [0-9]{5}$/;
+const noDraw = () => on(() => { const e = __game.parts.env; e.__draw = e.render.bind(e); e.render = () => {}; }), shot = async n => { await on(() => new Promise(r => { const e = __game.parts.env; e.render = d => { e.__draw(d); e.render = () => {}; r(); }; })); await p.screenshot({ path: `${out}/plate-${n}.png`, timeout: 60000 }); };
+await p.goto(base + '?debug&lang=vi', { waitUntil: 'commit' }); await ready(); await noDraw(); await p.locator('#ui .title button').first().click(); await p.waitForTimeout(400);
+await on(() => { const g = __game; g.state.money = 2e7; Object.assign(g.state.town, { runs: 1e4, fares: 1e4, fish: { crab: 1e4 } }); g.player.place(44.3, -111.65, Math.PI / 2); });
+await until(() => document.body.dataset.prompt === 'dealer'); await p.locator('.t-use').dispatchEvent('pointerdown', { pointerId: 5, pointerType: 'touch', bubbles: true }); check('the shop opens', await until(() => __game.ui.screen === 'dealer'));
+await on(() => { const i = [...document.querySelectorAll('.dealer input[type=radio][name^=kind]')].find(e => e.value === 'bike'); i.click(); }); await p.waitForTimeout(300); await on(() => document.querySelector('.dealer input[value=vario160]').click()); await p.waitForTimeout(300);
+const main = '.dealer .lot-main, .dealer .dl-main'; await p.locator(main).first().click(); check('the machine opens after buying', await until(() => !!document.querySelector('.pm:not([hidden])'))); await shot('1machine');
+const n = await on(() => __game.state.garage.owned.find(o => o.id === 'vario160').plate); check('the number is drawn and saved already', PLATE.test(n), n);
+await p.locator('.pm-go').click(); check('the signs roll', await until(() => !!document.querySelector('.pm-reel.roll'))); check('and stop by themselves', await until(() => !!document.querySelector('.pm.won'), 60000)); await shot('2won');
+const read = await on(() => [...document.querySelectorAll('.pm-reel b')].map(e => e.textContent).join('')); check('the machine shows the same number', `64-${read.slice(0, 2)} ${read.slice(2)}` === n, read);
+await p.locator('.pm-go').click(); check('it closes', await until(() => !document.querySelector('.pm:not([hidden])'))); await p.waitForTimeout(800);
+await p.locator(main).first().click(); check('taken out', await until(() => __game.ride.drive && __game.ui.screen === 'play'));
+const has = () => on(() => { let k = 0; __game.ride.model.root.traverse(o => { if (o.name === 'plate') k++; }); return k; }); check('the bike carries it', (await has()) === 1);
+await on(() => { const g = __game, d = g.ride.drive, s = Math.sin(d.yaw), c = Math.cos(d.yaw); g.player.place(d.x + s * 3.4, d.z + c * 3.4, d.yaw + Math.PI); g.view.cut(); }); await p.waitForTimeout(500); await shot('3bike');
+await on(() => __game.save()); await p.reload({ waitUntil: 'commit' }); await ready(); check('after a reload it is still the same number, and on the bike', (await on(() => __game.state.garage.owned.find(o => o.id === 'vario160').plate)) === n && (await has()) === 1);
+check('no errors', !errs.length, errs.join(' | ')); await b.close();

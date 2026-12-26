@@ -7,13 +7,14 @@ import { PARK } from './park.ts';
 import type { Spot } from './library.ts';
 import type { Post } from './street.ts';
 
-const SPAN = 30, STEP = 10.5, STOPS = 5;
+/** Half the way in that stays open before these. */
+const SERVES: Partial<Record<Lot['kind'], number>> = { petrol: 16, clinic: 11, bank: 4, site: 7 }, SPAN = 30, STEP = 10.5, STOPS = 5;
 export interface Bike { x: number; z: number; rot: number; /** of the delivery service */ box?: true }
 export interface Street { spots: Spot[]; posts: Post[]; bikes: Bike[]; solid: Collider[] }
 /** Heights of the pavement here. */
 const floor = (x: number, z: number) => { const r = onRoads(x, z); return asphalt(r) + (kerb(x, z) < 0 ? lift(r) : 0); };
 export function* furnishing(lots: readonly Lot[]): Generator<void, Street> {
-  const o: Street = { spots: [], posts: [], bikes: [], solid: [] }, doors = lots.filter(l => l.kind === 'office' || l.kind === 'hotel' || l.kind === 'mall' || l.kind === 'landmark'), taken = new Map<number, [number, number, number][]>(), cell = (x: number, z: number) => Math.floor(x / 8) * 1000 + Math.floor(z / 8), hold = (x: number, z: number, r: number) => { const k = cell(x, z), l = taken.get(k); if (l) l.push([x, z, r]); else taken.set(k, [[x, z, r]]); };
+  const o: Street = { spots: [], posts: [], bikes: [], solid: [] }, doors = lots.filter(l => l.kind === 'office' || l.kind === 'hotel' || l.kind === 'mall' || l.kind === 'landmark' || SERVES[l.kind]), taken = new Map<number, [number, number, number][]>(), cell = (x: number, z: number) => Math.floor(x / 8) * 1000 + Math.floor(z / 8), hold = (x: number, z: number, r: number) => { const k = cell(x, z), l = taken.get(k); if (l) l.push([x, z, r]); else taken.set(k, [[x, z, r]]); };
   const free = (x: number, z: number, r: number) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const t of taken.get(cell(x + i * 8, z + j * 8)) ?? []) if (Math.hypot(t[0] - x, t[1] - z) <= t[2] + r) return false; return true; }, put = (id: string, x: number, z: number, rot: number, r: number, s?: Spot['s']) => { o.spots.push({ id, x, y: floor(x, z), z, rot, s }); if (r > 0) hold(x, z, r); }, round = (x: number, z: number, r: number) => o.solid.push({ t: 'c', x, z, r });
   // crossings: lights where the streets are busy, names at every corner
   for (const c of CROSSINGS) {
@@ -31,7 +32,7 @@ export function* furnishing(lots: readonly Lot[]): Generator<void, Street> {
     const spot = (s: number, off: number) => { const p = side.at(s), x = p.x + Math.sin(p.rot) * off, z = p.z + Math.cos(p.rot) * off; return { x, z, rot: p.rot }; };
     /** Pavement on both sides of this place, the street before it, no crossing near. */
     const good = (s: number, half: number) => { for (const e of half ? [-half, half] : [0]) { const a = spot(s + e, WALK - .8), b = spot(s + e, WALK + 2); const k = kerb(a.x, a.z); if (k > -.5 || k < -1.3 || kerb(b.x, b.z) < .5 || beyond(a.x, a.z) > -2) return false; } const p = spot(s, WALK); return CROSSINGS.every(c => Math.abs(c.x - p.x) > c.hx + 6.5 + half || Math.abs(c.z - p.z) > c.hz + 6.5 + half); };
-    const door = (s: number, w: number) => { const p = spot(s, 0); return doors.some(l => { const d = Math.hypot(l.x - p.x, l.z - p.z); return d < 5 + w && Math.abs(Math.sin(l.rot - p.rot)) < .3; }); };
+    const door = (s: number, w: number) => { const p = spot(s, 0); return doors.some(l => { const d = Math.hypot(l.x - p.x, l.z - p.z); return d < (SERVES[l.kind] ?? 5) + w && Math.abs(Math.sin(l.rot - p.rot)) < .3; }); };
     for (let s = 6; s < side.length - 5; s += STEP, i++, since += STEP) {
       const p = spot(s, WALK - .85), tall = main || (side.rank === 2 && n % 3 === 0); if (good(s, 0) && !door(s, .8) && free(p.x, p.z, 1.6)) { put(tall ? `dầu ${1 + (i + n) % 2}` : `me ${1 + (i * 2 + n) % 3}`, p.x, p.z, p.rot + (r() - .5) * .5, .7, (q => beyond(p.x, p.z) > -14 && q[1] % .02 < .012 ? [1.3, 1.3 + q[1] % .02 * 45, 1.3] : q)([.92 + r() * .14, .92 + r() * .16, 0].map((v, k, a) => k ? k > 1 ? a[0] : v : v) as [number, number, number]) /* tall ones along the edge break the even line of the wood outside */); round(p.x, p.z, .3); }
       const m = s + STEP / 2, a = spot(m, WALK - .6), old = !main && (a.x < 930 || Math.abs(a.z - 130) > 190) && Math.hypot(a.x - 1085, a.z - 130) > 170; if (!good(m, 0)) continue;

@@ -5,7 +5,7 @@ import { rng, vnoise } from '../core/noise.ts';
 import { SEA_Y } from '../core/town.ts';
 import type { Collider } from '../core/collide.ts';
 import type { Ctx, QualityId } from '../core/types.ts';
-import type { Atlas } from '../env/atlas.ts';
+import { drain, type Atlas } from '../env/atlas.ts';
 import { foliageDepthMaterial, foliageMaterial } from '../env/foliage.ts';
 import { BARK, type Trees } from '../env/trees.ts';
 import { BOUNDS, SQUARE, districtAt, roadAt, settledAt, siteAt } from './plan.ts';
@@ -14,7 +14,7 @@ import { plotAt } from './fields.ts';
 import { HOLE } from './soil.ts';
 import { claimed, register } from './squares.ts';
 import { plantMaterial } from '../world/materials.ts';
-import { growWild, makeWildAtlas } from './wild.ts';
+import { growWild, wildAtlasSteps } from './wild.ts';
 
 /** What can stand in the woods. The first three are the town's own trees, by their number in Trees.models: broad ones for bàng, me and sao, a tall one for dầu, a light one for tràm. Then phượng (flame) and mai. */
 const KINDS = ['oak', 'lime', 'birch', 'pine', 'flame', 'mai', 'palm', 'bamboo', 'banana', 'shrub', 'bloom', 'fern'] as const;
@@ -40,13 +40,14 @@ export function growthAt(i: number, j: number): Float32Array {
     if (x > HOLE.x0 - 3 && x < HOLE.x1 + 3 && z > HOLE.z0 && z < HOLE.z1 + 3) continue;
     const forest = amount('forest', x, z), sand = amount('sand', x, z), farm = amount('farm', x, z), clump = vnoise(x * 0.021 + 7, z * 0.021), fine = vnoise(x * 0.09, z * 0.09 + 5), built = !!settledAt(x, z), field = !built && !!(districtAt(x, z) ?? siteAt(x, z));
     let dens = forest > 0.35 ? 0.62 + 0.38 * forest - (fine < 0.24 ? 0.5 : 0) : clump > 0.7 ? 0.42 * fine : 0.035 + 0.10 * Math.max(0, clump - 0.45) * 4; if (built) dens *= 0.45; else if (field) dens = Math.max(dens, clump > 0.5 ? 0.5 * fine : 0.09);
-    if (farm > 0.45) { const p = plotAt(x, z); dens = p.edge > -0.3 || p.track || p.canal > -0.6 ? 0 : 0.10; }
+    const plot = farm > 0.45 ? plotAt(x, z) : undefined, grove = plot?.crop === 'grove' && plot.edge > 1.2; if (plot) dens = grove ? 0.86 : plot.edge > -0.3 || plot.track || plot.canal > -0.6 ? 0 : 0.10;
     let floor = false; const palms = (sand > 0.25 && sand < 0.85) || amount('wet', x, z) > 0.3; if (sand > 0.6 || amount('red', x, z) > 0.45) dens *= 0.16; else if (palms) dens = Math.min(dens, 0.075) + 0.03 * clump;
     const bush = w > dens && u < (forest > 0.2 && forest < 0.75 ? 0.42 : forest >= 0.75 ? 0.62 : built ? 0.02 : 0.05); if (w > dens && !bush) continue;
     const y = heightAt(x, z); if (y < SEA_Y + 1.0 || amount('terr', x, z) > 0.4 || amount('tea', x, z) > 0.4) continue;
     const tall = !bush, wet = streamGap(x, z); if (wet < (tall ? 3.5 : 0.8) || roadAt(x, z, tall ? 5.2 : 3) || claimed(x, z, tall ? 3 : 1)) continue;
     const slope = Math.hypot(heightAt(x + 1.5, z) - y, heightAt(x, z + 1.5) - y) / 1.5; if (slope > 1.15) continue; floor = forest > 0.55 && u > 0.14;
     if (bush) { put(x, z, y, (0.8 + R() * 0.9) * (forest > 0.7 ? 1.1 : 1), floor ? K.fern : R() < 0.16 && y < 60 ? K.bloom : SHRUB); continue; }
+    if (grove) { put(x, z, y - 0.12, s * (plot!.own < 0.45 ? 0.95 : 0.9), plot!.own < 0.45 ? K.palm : plot!.own < 0.75 ? K.banana : u < 0.2 ? K.banana : K.lime); continue; } // a small orchard: coconuts, bananas or fruit trees
     const pine = amount('pines', x, z), larch = amount('larch', x, z); let kind: number;
     if (palms || (sand > 0.1 && u < 0.5) || (farm > 0.3 && forest < 0.35 && u < 0.28)) { // coconut palms stand in groups
       const n = farm > 0.45 ? 2 : 3 + Math.floor(R() * 5), a0 = R() * 6.283; for (let q = 0; q < n; q++) { const d = q ? 2.1 + 0.55 * q + R() * 0.8 : 0, a = a0 + q * 2.4, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, s2 = 0.72 + R() * 0.55, py = heightAt(px, pz); if (px < x0 || px >= x0 + SQUARE || pz < z0 || pz >= z0 + SQUARE || q && (py < SEA_Y + 1 || roadAt(px, pz, 5.2) || claimed(px, pz, 3) || amount('sand', px, pz) > 0.9)) continue; put(px, pz, py - 0.12, s2, K.palm); }
@@ -79,7 +80,8 @@ const drawOut = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
 };
 const BLOCK = 256, PER = BLOCK / SQUARE;
 interface Pool { mesh: THREE.InstancedMesh; n: number; close: number }
-interface Block { mesh: THREE.Mesh | null; x: number; z: number; used: number }
+/** The trees of one square of ground: place and size, and which picture. */
+interface Block { at: Float32Array; look: Uint8Array; x: number; z: number }
 
 /** The woods: real crowns round the player, small pictures of the same trees out to the haze. */
 export class Woods {
@@ -87,9 +89,11 @@ export class Woods {
   private blocks = new Map<number, Block>(); private pic!: THREE.MeshLambertMaterial; private quad!: THREE.InstancedBufferGeometry; private shot?: THREE.WebGLRenderTarget; private split = { value: new THREE.Vector4(0, 0, 0, 1e4) }; private own: { dispose(): void }[] = [];
   private at = new THREE.Vector3(1e9, 0, 0); private dir = new THREE.Vector3(); private ctx: Ctx; private todo: { i: number; j: number; d: number }[] = []; private bi = 1e9; private bj = 1e9; private sizes = new Float32Array(N); /** Without shadows the sun shines through every crown, so they start darker. */ private lit = 1.3; /** Far from the eye nothing throws a shadow on them either. */ private dim = 0.74;
 
-  constructor(ctx: Ctx, trees: Trees, atlas: Atlas, mats: { mid: THREE.Material; far: THREE.Material; depth: THREE.Material }, a2c: boolean) {
+  /** The long work before the woods can stand, in small steps. */
+  static *parts(ctx: Ctx): Generator<void, [ReturnType<typeof growWild>, Atlas]> { const wild = growWild(); yield; return [wild, yield* wildAtlasSteps(Math.min(2048, ctx.quality.textureSize * 2), Math.min(4, ctx.renderer.capabilities.getMaxAnisotropy()))]; }
+  constructor(ctx: Ctx, trees: Trees, atlas: Atlas, mats: { mid: THREE.Material; far: THREE.Material; depth: THREE.Material }, a2c: boolean, parts = drain(Woods.parts(ctx))) {
     this.ctx = ctx; this.group.name = 'woods'; this.made = ctx.quality.id; const q = this.q = FAR[ctx.quality.id], low = ctx.quality.id === 'low'; if (!q.shade) { this.lit = 0.86; this.dim = 1; }
-    const wild = growWild(), leaf = makeWildAtlas(Math.min(2048, ctx.quality.textureSize * 2), Math.min(4, ctx.renderer.capabilities.getMaxAnisotropy())), wMid = foliageMaterial(ctx, leaf, { lod: 1, a2c }), wFar = foliageMaterial(ctx, leaf, { lod: 0, a2c }), wDepth = foliageDepthMaterial(ctx, leaf, 1);
+    const [wild, leaf] = parts, wMid = foliageMaterial(ctx, leaf, { lod: 1, a2c }), wFar = foliageMaterial(ctx, leaf, { lod: 0, a2c }), wDepth = foliageDepthMaterial(ctx, leaf, 1);
     const plant = plantMaterial(ctx); this.own.push(wMid, wFar, wDepth, plant, leaf.map, leaf.normal);
     const pool = (g: THREE.BufferGeometry, m: THREE.Material, most: number, name: string, shade: boolean, depth: THREE.Material | undefined): Pool => {
       const c = new THREE.BufferGeometry(); for (const k in g.attributes) c.setAttribute(k, g.attributes[k]); c.setIndex(g.index);
@@ -133,9 +137,18 @@ export class Woods {
   private *block(i: number, j: number): Generator<void, Block> {
     const at: number[] = [], look: number[] = [], x = (i + 0.5) * BLOCK, z = (j + 0.5) * BLOCK; let lo = 1e9, hi = -1e9;
     for (let a = 0; a < PER; a++) for (let b = 0; b < PER; b++) { const f = growthAt(i * PER + a, j * PER + b); for (let k = 0; k < f.length; k += STEP) { const t = f[k + 5]; if (t >= SHRUB) continue; at.push(f[k], f[k + 1], f[k + 2], f[k + 3] * this.sizes[t]); look.push(f[k + 4] > 3.14 ? 20 : 0, t, (f[k + 6] % 1) * 255, Math.floor(f[k + 6]) * 28); lo = Math.min(lo, f[k + 1]); hi = Math.max(hi, f[k + 1] + 17); } if (b & 1) yield; }
-    if (!at.length) return { mesh: null, x, z, used: 0 };
-    const g = new THREE.InstancedBufferGeometry(); for (const k in this.quad.attributes) g.setAttribute(k, this.quad.attributes[k]); g.setIndex(this.quad.index); g.setAttribute('iAt', new THREE.InstancedBufferAttribute(new Float32Array(at), 4)); g.setAttribute('iLook', new THREE.InstancedBufferAttribute(new Uint8Array(look), 4, true)); g.instanceCount = at.length / 4;
-    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, (lo + hi) / 2, z), Math.hypot(BLOCK * 0.72, (hi - lo) / 2)); const m = new THREE.Mesh(g, this.pic); m.name = 'wood pictures'; m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; this.group.add(m); return { mesh: m, x, z, used: 0 };
+    return { at: new Float32Array(at), look: new Uint8Array(look), x, z };
+  }
+  /** All pictures of trees are one drawing, put together again when woods were planted or given up. */
+  private sheet?: THREE.Mesh; private stale = 0;
+  private gather(): void {
+    let n = 0; for (const b of this.blocks.values()) n += b.at.length / 4; this.stale = 0; if (!n) { if (this.sheet) this.sheet.visible = false; return; }
+    let m = this.sheet; if (!m || (m.geometry.attributes.iAt as THREE.InstancedBufferAttribute).count < n) {
+      const g = new THREE.InstancedBufferGeometry(), most = Math.ceil(n * 1.3), at = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4), look = new THREE.InstancedBufferAttribute(new Uint8Array(most * 4), 4, true); for (const k in this.quad.attributes) g.setAttribute(k, this.quad.attributes[k].clone()); g.setIndex(this.quad.index!.clone()); at.setUsage(THREE.DynamicDrawUsage); look.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iAt', at); g.setAttribute('iLook', look);
+      if (m) { m.geometry.dispose(); m.geometry = g; } else { m = this.sheet = new THREE.Mesh(g, this.pic); m.name = 'wood pictures'; m.frustumCulled = m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; this.group.add(m); }
+    }
+    const g = m.geometry as THREE.InstancedBufferGeometry, at = g.attributes.iAt as THREE.InstancedBufferAttribute, look = g.attributes.iLook as THREE.InstancedBufferAttribute; let o = 0; for (const b of this.blocks.values()) { (at.array as Float32Array).set(b.at, o); (look.array as Uint8Array).set(b.look, o); o += b.at.length; }
+    for (const a of [at, look]) { a.clearUpdateRanges(); a.addUpdateRange(0, o); a.needsUpdate = true; } g.instanceCount = n; m.visible = true;
   }
   private run?: { g: Generator<void, Block>; k: number };
   /** `ms`: how long it may go on planting distant woods. True when all are there. */
@@ -144,9 +157,10 @@ export class Woods {
     if (bi !== this.bi || bj !== this.bj) {
       this.bi = bi; this.bj = bj; this.todo.length = 0; const n = Math.ceil(R / BLOCK);
       for (let i = bi - n; i <= bi + n; i++) for (let j = bj - n; j <= bj + n; j++) { const d = Math.hypot((i + 0.5) * BLOCK - e.x, (j + 0.5) * BLOCK - e.z); if (d < R + 180 && !this.blocks.has(key(i, j))) this.todo.push({ i, j, d }); }
-      this.todo.sort((a, b) => b.d - a.d); for (const [k, b] of this.blocks) if (Math.hypot(b.x - e.x, b.z - e.z) > R + 520) { if (b.mesh) { this.group.remove(b.mesh); b.mesh.geometry.dispose(); } this.blocks.delete(k); }
+      this.todo.sort((a, b) => b.d - a.d); for (const [k, b] of this.blocks) if (Math.hypot(b.x - e.x, b.z - e.z) > R + 520) { this.blocks.delete(k); this.stale = 1; }
     }
-    while (this.run || this.todo.length) { if (!this.run) { const t = this.todo.pop()!; if (this.blocks.has(key(t.i, t.j))) continue; this.run = { g: this.block(t.i, t.j), k: key(t.i, t.j) }; } const s = this.run.g.next(); if (s.done) { this.blocks.set(this.run.k, s.value); this.run = undefined; } if (performance.now() > end) break; }
+    while (this.run || this.todo.length) { if (!this.run) { const t = this.todo.pop()!; if (this.blocks.has(key(t.i, t.j))) continue; this.run = { g: this.block(t.i, t.j), k: key(t.i, t.j) }; } const s = this.run.g.next(); if (s.done) { this.blocks.set(this.run.k, s.value); this.run = undefined; this.stale ||= 1; } if (performance.now() > end) break; }
+    if (this.stale && (!this.run && !this.todo.length || this.stale++ > 40)) this.gather();
     const d = cam.getWorldDirection(new THREE.Vector3()); if (e.distanceToSquared(this.at) > 2.2 || d.dot(this.dir) < 0.9985) { this.at.copy(e); this.dir.copy(d); this.fill(e, d); }
     return !this.run && !this.todo.length;
   }
@@ -176,6 +190,6 @@ export class Woods {
   }
   /** How far away the next woods to be planted are. */
   get next() { return this.todo.length ? this.todo[this.todo.length - 1].d : 0; }
-  stats() { return { mid: this.mid.reduce((a, p) => a + p.n, 0), far: this.far.reduce((a, p) => a + p.n, 0), blocks: this.blocks.size, pictures: [...this.blocks.values()].reduce((a, b) => a + (b.mesh ? (b.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount : 0), 0) }; }
-  dispose() { for (const p of [...this.mid, ...this.far]) p.mesh.dispose(); for (const o of this.near) { o.bark.dispose(); o.leaves.dispose(); } for (const b of this.blocks.values()) b.mesh?.geometry.dispose(); for (const o of this.own) o.dispose(); this.group.removeFromParent(); }
+  stats() { return { mid: this.mid.reduce((a, p) => a + p.n, 0), far: this.far.reduce((a, p) => a + p.n, 0), blocks: this.blocks.size, pictures: [...this.blocks.values()].reduce((a, b) => a + b.at.length / 4, 0) }; }
+  dispose() { for (const p of [...this.mid, ...this.far]) p.mesh.dispose(); for (const o of this.near) { o.bark.dispose(); o.leaves.dispose(); } this.sheet?.geometry.dispose(); for (const o of this.own) o.dispose(); this.group.removeFromParent(); }
 }

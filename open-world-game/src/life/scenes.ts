@@ -15,13 +15,14 @@ const { PI } = Math;
  * fish: standing, with a rod. serve: standing behind a desk or a stall. tag: children, one after the other round a ring. shuttle: two of them keep a feathered shuttlecock in the air with their feet. kite: a child with a kite up.
  * watch: a grown-up who has an eye on them. tend: on one knee by a garden bed, up again now and then.
  */
-export type Does = 'chess' | 'sip' | 'eat' | 'rest' | 'exercise' | 'fish' | 'serve' | 'tag' | 'shuttle' | 'kite' | 'watch' | 'tend';
+export type Does = 'sweep' | 'chess' | 'sip' | 'eat' | 'rest' | 'exercise' | 'fish' | 'serve' | 'tag' | 'shuttle' | 'kite' | 'watch' | 'tend';
 export interface Extra { does: Does; role: Role; x: number; z: number; yaw: number; /** the other one at the table */ mate?: 0 | 1; /** how they sound, where build and age do not say */ voice?: Voice; /** there on every level of detail */ always?: true; /** what they sit on where it is no stool of ours: one that is there, or a chair */ on?: 'there' | 'chair'; /** metres to the middle of their table */ reach?: number; /** which of SCENES */ scene: number }
 type Who = Omit<Extra, 'scene'>;
 /** Those who are there together or not at all. The more it is worth, the sooner it is on; `ring` is where children run: x, z, radius. */
 export interface Scene { who: Extra[]; worth: number; x: number; z: number; ring?: readonly [number, number, number]; /** a low table of ours between the seats */ table?: boolean }
 /** Standing: who needs no seat. */ export const upright = (e: Extra) => e.does !== 'chess' && e.does !== 'sip' && e.does !== 'eat' && e.does !== 'rest';
 /** The same for a driver at the school square. */ export const SCHOOL_FARE = { x: 416.2, z: 240.9, yaw: -PI / 2 };
+/** Where the cart with bánh tráng trộn and sugar cane juice stands before the school. */ export const SNACKS = { x: 392.2, z: 225.4 };
 export const BOARD = { x: -8.1, z: -92.3 }, FARE = { x: 5.2, z: -79.9, yaw: PI / 2 };
 /** Low tables the town has at the phở shop and the café, 0.45 m high. */
 export const TABLES = [{ x: -9.6, z: -103.4, food: true }, { x: -17, z: -103.2, food: false }] as const;
@@ -37,7 +38,11 @@ const LIST: Omit<Scene, 'x' | 'z'>[] = [], put = (worth: number, who: Who[], mor
   put(1.2, pair('chess', BOARD, ['elder', 'elder'], ['ong', 'tu'])); put(1.5, [one('rest', 'driver', FARE.x + 0.22, FARE.z, PI, { voice: 'chu' })]);
   put(1.15, pair('eat', TABLES[0], ['guest', 'guest'], ['teen', 'trai'])); put(0.5, [one('exercise', 'aunt', -3.9, -83.4, 0), one('exercise', 'elder', -2.4, -84.2, 0)]);
   put(1.1, pair('sip', TABLES[1], ['guest', 'aunt'], ['chi', 'co'])); put(0.4, [one('exercise', 'aunt', -3.9, -85.2, 0), one('exercise', 'elder', -2.4, -86, 0)]);
-  put(1.6, shuttle(4.4, -87.4, 7.4, -86.6, 5.6, -84.7)); put(1.3, [one('serve', 'keeper', 14.2, -85.5, 2.64)]); put(1.2, [one('serve', 'keeper', -13.7, -83.5, 3.59)]);
+  put(1.6, shuttle(3.9, -88.8, 6.5, -90.4, 4.2, -91.2)); put(1.3, [one('serve', 'keeper', 14.2, -85.5, 2.64)]); put(1.2, [one('serve', 'keeper', -13.7, -83.5, 3.59)]);
+  // first thing one sees: a family at the balloons, guests at the coffee cart's own stools
+  put(2.4, [one('watch', 'kid', 5.5, -82.85, toward(5.5, -82.85, 5.9, -81.7)), one('watch', 'guest', 4.7, -82.5, toward(4.7, -82.5, 5.9, -81.7)), one('serve', 'keeper', 6.9, -81.4, 1.2)]);
+  put(2, [one('sip', 'clerk', -6, -87.93, 2.39, { mate: 0, on: 'there', reach: 0.73 }), one('sip', 'guest', -7.19, -87.01, -1.05, { mate: 1, on: 'there', reach: 0.79 })]); put(1.3, [one('sip', 'aunt', -10.19, -85.53, 1.47, { mate: 0, on: 'there', reach: 0.71 }), one('sip', 'clerk', -11.64, -85.85, -1.89, { mate: 1, on: 'there', reach: 0.78 })]);
+  put(1.1, [one('sweep', 'sweeper', -13.4, -94.6, 0.6)]);
   put(0.9, tag(1, -98.4, 1.9, 4, -100.6), { ring: [1, -98.4, 1.9] }); put(0.9, pair('eat', { x: -6.7, z: -103.2 }, ['clerk', 'guest'], [], 0.56, 'there'));
   put(1, chairs(6.7, -103.4, 11.39, ['guest', 'clerk'])); put(0.9, chairs(9.8, -103.2, 16.66, ['aunt', 'guest'], 1)); put(0.6, chairs(17, -103.2, 28.9, ['clerk', 'guest'])); put(0.8, chairs(-14.2, -102.6, -24.14, ['guest', 'clerk'], 1)); put(0.7, chairs(-16, -99.8, -27.2, ['clerk', 'aunt']));
 }
@@ -57,6 +62,10 @@ if (ISLAND.on) { // ---- at the school: the caretaker by the gate, a driver at t
   put(9, [one('serve', 'elder', 399.2, 225.3, PI, { voice: 'ong', always: true })]); put(1.3, [one('rest', 'driver', SCHOOL_FARE.x - 0.22, SCHOOL_FARE.z, 0, { voice: 'chu' })]); put(0.8, [one('exercise', 'aunt', 408.2, 246.4, 0), one('exercise', 'elder', 413, 246.6, 0)]);
   put(1.6, tag(410.7, 250.6, 2.5, 406.3, 253.4, ['pupil', 'pupil']), { ring: [410.7, 250.6, 2.5] }); put(1.5, shuttle(404.4, 226.4, 407.5, 226.2, 409.2, 226.7, ['pupil', 'pupil'])); put(1.3, [one('watch', 'clerk', 401.6, 226.5, -0.4), one('watch', 'guest', 402.6, 226.3, 0.5)]);
   put(1.2, [one('sip', 'aunt', 418.9, 243.1, PI + 0.12, { mate: 0, reach: 0.62 }), one('sip', 'guest', 417.66, 243.1, PI - 0.12, { mate: 1, reach: 0.62 })], { table: true }); put(1, shuttle(403.4, 259.4, 406.4, 259.8, 405, 257.6, ['kid', 'pupil']));
+  // parents on their scooters with the helmet still on, pupils in twos and threes, and the snack cart by the gate
+  put(1.7, [one('rest', 'parent', 417.31, 227.34, PI / 2), one('rest', 'parent', 419.84, 227.34, -PI / 2)]); put(1.4, [one('rest', 'parent', 380.74, 228.77, -PI / 2), one('rest', 'parent', 382.41, 228.78, PI / 2)]);
+  put(1.8, [one('serve', 'keeper', SNACKS.x, SNACKS.z - 0.75, PI), one('watch', 'pupil', SNACKS.x - 0.35, SNACKS.z + 0.95, 0.15), one('watch', 'pupil', SNACKS.x + 0.4, SNACKS.z + 1, -0.2)]);
+  put(1.6, [one('watch', 'pupil', 395.2, 227, -1.5), one('watch', 'pupil', 396.3, 226.6, 1.4), one('watch', 'pupil', 395.9, 227.8, 0.4)]); put(1.2, [one('watch', 'pupil', 398.6, 243.6, -1.4), one('watch', 'pupil', 399.7, 243.8, 1.5)]); put(1, [one('sweep', 'sweeper', 388.4, 243.4, -1.2)]);
   put(1.2, [one('tend', 'farmer', 364, 222.7, 0), one('tend', 'aunt', 361.6, 222.7, 0)]); put(1.1, [one('tend', 'farmer', 364.4, 247.2, PI), one('watch', 'kid', 362.8, 247.2, PI)]);
 }
 if (ISLAND.on) for (const { who, worth, ...more } of VILLAGE) put(worth, who, more);

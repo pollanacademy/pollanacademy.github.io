@@ -26,8 +26,9 @@ let lines: Stop[] | undefined;
 export function stops(net: Net = streets()): readonly Stop[] {
   if (lines) return lines; lines = []; for (const l of net.lanes) if (l.car && !l.turn && l.node.lit) { const n = l.x.length - 1, d = Math.hypot(l.x[n] - l.x[n - 1], l.z[n] - l.z[n - 1]) || 1, dx = (l.x[n] - l.x[n - 1]) / d, dz = (l.z[n] - l.z[n - 1]) / d; lines.push({ x: l.x[n] + dx * 0.5, z: l.z[n] + dz * 0.5, dx, dz, half: 1.75, axis: l.axis, shift: l.node.shift, town: l.area !== 'city' }); } return lines;
 }
-/** m/s allowed: 50 in the town, the city and by the school, 60 on small roads, 80 on the main ones. */
-export function limitAt(x: number, z: number): number { const k = 1 / 3.6; if ((Math.abs(x) < 95 && z > -160 && z < -45) || (x > 700 && x < 1300 && z > -220 && z < 420) || (x > 350 && x < 470 && z > 190 && z < 270)) return 50 * k; const r = roadAt(x, z, 4); return (r?.road.kind === 'main' ? 80 : 60) * k; }
+export const GATE = { x: 400, z: 226 };
+/** m/s allowed: 40 within 80 m of the school gate, 50 in the town, the city and by the school, 60 on small roads, 80 on the main ones. */
+export function limitAt(x: number, z: number): number { const k = 1 / 3.6; if (Math.hypot(x - GATE.x, z - GATE.z) < 80) return 40 * k; if ((Math.abs(x) < 95 && z > -160 && z < -45) || (x > 700 && x < 1300 && z > -220 && z < 420) || (x > 350 && x < 470 && z > 190 && z < 270)) return 50 * k; const r = roadAt(x, z, 4); return (r?.road.kind === 'main' ? 80 : 60) * k; }
 /** Where people walk and nobody drives: pavements and squares of the town, and before the school. */
 const walked = (x: number, z: number) => (Math.abs(x) < 63 && z > -142 && z < -62) || (x > 372 && x < 452 && z > 224 && z < 262);
 

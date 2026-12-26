@@ -110,7 +110,6 @@
 
 .pause .sheet { width: min(21em, 100%); }
 .pause-body { display: grid; gap: .65em; padding: 1.3em 1.4em 1.4em; } .pause-body .fine { margin-top: .4em; text-align: center; }
-.travel { display: grid; grid-template-columns: repeat(auto-fit, minmax(6em, 1fr)); gap: .5em; } .travel-h { grid-column: 1 / -1; font-size: .88em; color: var(--muted); margin-top: .2em; } .travel .btn { padding-inline: .4em; }
 .in-town .bag, .in-town .guide, .in-town .t-cut { display: none !important; }
 
 /* shop */

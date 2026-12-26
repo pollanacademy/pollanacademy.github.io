@@ -110,13 +110,20 @@ function solids(): Collider[] {
   return o;
 }
 
+/** Small things a phone need not draw from afar: shown only within `d` metres. */
+export class Near {
+  private all = new Set<{ o: THREE.Object3D; x: number; z: number; d: number }>();
+  add(o: THREE.Object3D, x: number, z: number, d: number): () => void { const e = { o, x, z, d }; this.all.add(e); return () => this.all.delete(e); }
+  see(eye: THREE.Vector3): void { for (const e of this.all) e.o.visible = Math.hypot(eye.x - e.x, eye.z - e.z) < e.d * (e.o.visible ? 1.06 : 1); }
+}
+const near = new Near();
 let host: Host | undefined, sheet: THREE.Material | undefined;
 register({
-  id: 'lookout', radius: { low: 190, medium: 280, high: 380, ultra: 450 }, start(h) { host = h; }, stop() { host = undefined; (sheet as THREE.MeshStandardMaterial | undefined)?.map?.dispose(); sheet?.dispose(); sheet = undefined; },
+  id: 'lookout', radius: { low: 190, medium: 280, high: 380, ultra: 450 }, start(h) { host = h; }, update(eye) { near.see(eye); }, stop() { host = undefined; (sheet as THREE.MeshStandardMaterial | undefined)?.map?.dispose(); sheet?.dispose(); sheet = undefined; },
   *make(sq) {
-    if (!host || !sq.holds(LOOKOUT.x, LOOKOUT.z)) return null; const h = host, fine = sq.tier > 0, k = new Kit(() => 0, [0.5, 0.8, 1][sq.tier], 31), pl = new Plants(() => 0, [0, 0.35, 0.7][sq.tier], 9), sg = new Signs(1024), g = new THREE.Group(); k.lean = true; g.name = 'lookout'; yield* draw(k, pl, sg, fine); yield;
-    let gone = false; const add = (b: THREE.BufferGeometry, m: THREE.Material, name: string) => { const o = new THREE.Mesh(b, m); o.name = name; o.castShadow = name !== 'lookout signs' && fine; o.receiveShadow = true; g.add(o); return o; }, own = [add(k.build(), h.built, 'lookout')]; if (pl.n) own.push(add(pl.build(), h.plant, 'lookout plants'));
-    void sg.build(4).then(m => { if (host !== h || gone) { m.geometry.dispose(); return; } sheet = m.material as THREE.Material; m.matrixAutoUpdate = false; m.updateMatrixWorld(true); g.add(m); own.push(m as (typeof own)[0]); });
-    return { group: g, colliders: solids(), dispose() { gone = true; for (const o of own) o.geometry.dispose(); } };
+    if (!sq.holds(LOOKOUT.x, LOOKOUT.z)) return null; if (!host) return { colliders: solids() }; const h = host, fine = sq.tier > 1, off: (() => void)[] = [], late = (o: THREE.Object3D, d: number) => { if (!fine) off.push(near.add(o, LOOKOUT.x, LOOKOUT.z, d)); }, k = new Kit(() => 0, [0.5, 0.8, 1][sq.tier], 31), pl = new Plants(() => 0, [0, 0.35, 0.7][sq.tier], 9), sg = new Signs(1024), g = new THREE.Group(); k.lean = true; g.name = 'lookout'; yield* draw(k, pl, sg, fine); yield;
+    let gone = false; const add = (b: THREE.BufferGeometry, m: THREE.Material, name: string) => { const o = new THREE.Mesh(b, m); o.name = name; o.castShadow = name === 'lookout' ? sq.tier > 0 : fine; o.receiveShadow = true; g.add(o); return o; }, own = [add(k.build(), h.built, 'lookout')]; if (pl.n) { const o = add(pl.build(), h.plant, 'lookout plants'); own.push(o); late(o, 130); }
+    void sg.build(4).then(m => { if (host !== h || gone) { m.geometry.dispose(); return; } sheet = m.material as THREE.Material; m.matrixAutoUpdate = false; m.updateMatrixWorld(true); g.add(m); own.push(m as (typeof own)[0]); late(m, 100); });
+    return { group: g, colliders: solids(), dispose() { gone = true; for (const f of off) f(); for (const o of own) o.geometry.dispose(); } };
   },
 });

@@ -3,10 +3,10 @@ import './card.css';
 import { h } from '../ui/dom.ts';
 import { vnd } from '../ui/strings.ts';
 import { due, type Ticket } from './rules.ts';
-import { WORDS } from './words.ts';
+import { DESK, OFFICERS, WORDS } from './words.ts';
 
-/** A sand-coloured peaked cap with a wide red band and a plain made-up star. */
-const CAP = '<svg viewBox="0 0 40 32" aria-hidden="true"><path d="M4 13C6 5 14 2 20 2s14 3 16 11c.5 2-1 4-3 4H7c-2 0-3.500-2-3-4Z" fill="#ecc79a"/><path d="M8 15h24v7c-7-2-17-2-24 0Z" fill="#d8281f"/><path d="M7 22c8-3 18-3 26 0 1 3-4 7-13 7S6 25 7 22Z" fill="#16202c"/><circle cx="20" cy="13" r="4.300" fill="#f0bf4c"/><path d="m20 9.800 1 2.200 2.300.2-1.800 1.500.6 2.300-2.100-1.200-2.100 1.200.6-2.300-1.800-1.500 2.300-.2Z" fill="#fff"/></svg>';
+/** A sand-coloured peaked cap with a wide red band and a plain round badge. */
+const CAP = '<svg viewBox="0 0 40 32" aria-hidden="true"><path d="M4 13C6 5 14 2 20 2s14 3 16 11c.5 2-1 4-3 4H7c-2 0-3.500-2-3-4Z" fill="#ecc79a"/><path d="M8 15h24v7c-7-2-17-2-24 0Z" fill="#d8281f"/><path d="M7 22c8-3 18-3 26 0 1 3-4 7-13 7S6 25 7 22Z" fill="#16202c"/><circle cx="20" cy="13" r="4.300" fill="#f0bf4c"/><circle cx="20" cy="13" r="2.300" fill="#1d4fa8"/></svg>';
 const svg = (on = true) => { const t = document.createElement('template'); t.innerHTML = CAP; const s = t.content.firstElementChild!; if (on) s.classList.add('on'); return s; };
 export class Card {
   readonly root = h('div', { class: 'police', hidden: true }); private call = h('div', { class: 'pc-call', hidden: true, role: 'status' }); private caps = h('div', { class: 'pc-caps', hidden: true }); private paper: HTMLElement | null = null; private bar: HTMLElement | null = null; private till = 0; private level = 0; private lang: 'vi' | 'en' = 'vi'; private done: (() => void) | null = null;
@@ -25,10 +25,10 @@ export class Card {
   dim(on: boolean) { this.root.classList.toggle('dim', on); }
   update(dt: number) { if (this.till > 0 && (this.till -= dt) <= 0) this.call.hidden = true; }
   /** `take` once the one button is pressed. */
-  ticket(t: Ticket, money: number, touch: boolean, take: () => void) {
-    this.close(); const w = WORDS[this.lang], d = due(t, money), at = t.times > 1, V = (n: number) => vnd(this.lang, n), row = (a: string, b: string, c = '') => h('div', { class: c }, h('dt', {}, a), h('dd', {}, b)), button = h('button', { type: 'button', onclick: () => this.take() }, at ? w.back : w.pay, ...(touch ? [] : [h('small', {}, w.key)]));
-    this.paper = h('section', { class: 'pc-card', role: 'dialog', 'aria-label': w.card }, h('header', {}, svg() as unknown as Node, h('div', {}, h('h2', {}, at ? w.station : w.card), h('small', {}, new Date(t.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })))), h('p', {}, at ? w.caught : w.hello),
-      h('dl', {}, row(w.offence, w.what[t.what]), row(w.vehicle, w.on[t.on]), ...(d.fee ? [row(w.price, V(d.fine)), row(w.fee, V(d.fee))] : []), row(d.fee ? w.total : w.price, V(d.sum), 'sum')), ...(at ? [h('p', { class: 'note' }, w.times(t.times))] : t.again ? [h('p', { class: 'note' }, w.again)] : []), button);
+  ticket(t: Ticket, money: number, touch: boolean, who: number, take: () => void) {
+    this.close(); const w = WORDS[this.lang], o = OFFICERS[t.times > 1 ? DESK : who], d = due(t, money), at = t.times > 1, V = (n: number) => vnd(this.lang, n), row = (a: string, b: string, c = '') => h('div', { class: c }, h('dt', {}, a), h('dd', {}, b)), button = h('button', { type: 'button', onclick: () => this.take() }, at ? w.back : w.pay, ...(touch ? [] : [h('small', {}, w.key)]));
+    this.paper = h('section', { class: 'pc-card', role: 'dialog', 'aria-label': w.card }, h('header', {}, svg() as unknown as Node, h('div', {}, h('h2', {}, at ? w.station : w.card), h('small', {}, new Date(t.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })))), h('p', {}, w.hi(o.name), ' ', at ? w.caught : ''),
+      h('dl', {}, row(w.offence, w.what[t.what]), row(w.vehicle, w.on[t.on]), row(w.by, `${o.name} · ${o.no}`), ...(d.fee ? [row(w.price, V(d.fine)), row(w.fee, V(d.fee))] : []), row(d.fee ? w.total : w.price, V(d.sum), 'sum')), ...(at ? [h('p', { class: 'note' }, w.times(t.times))] : t.again ? [h('p', { class: 'note' }, w.again)] : []), button);
     this.root.append(this.paper); this.done = take; this.hush(); if (!document.pointerLockElement) button.focus({ preventScroll: true });
   }
   close() { this.paper?.remove(); this.paper = null; this.done = null; }

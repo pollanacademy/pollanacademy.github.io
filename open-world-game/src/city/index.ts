@@ -30,7 +30,7 @@ export function mixed(lots: readonly Lot[], tier: number): Lot[] {
 /** How many of each kind the library holds, for phones, medium and high. */
 /** Width of four columns of signs, and how many columns there may be. */
 export const SHEET = (tier: number) => [2048, TOUCH ? 2048 : 2560, 3072][tier], COLS = 7;
-export const COUNT: Record<CityKind, [number, number, number]> = { office: [2, 3, 3], 'chung cư': [2, 3, 4], 'shop block': [3, 3, 4], mall: [1, 1, 2], hotel: [1, 2, 2], 'khu tập thể': [1, 1, 2], landmark: [1, 1, 1] };
+export const COUNT: Record<CityKind, [number, number, number]> = { office: [2, 3, 3], 'chung cư': [2, 3, 4], 'shop block': [3, 3, 4], mall: [1, 1, 2], hotel: [1, 2, 2], 'khu tập thể': [1, 1, 2], landmark: [1, 1, 1], petrol: [1, 1, 1], clinic: [1, 1, 1], bank: [1, 1, 1], site: [1, 1, 1] };
 /** Metres from the walls to where the near and the middle version end. Phones have no near version. */
 const REACH: [number, number][] = [[-1, 90], [20, 110], [60, 260]];
 const LIST = ['wall', 'solid', 'small', 'plant', 'sign'] as const; type Part = (typeof LIST)[number];
@@ -51,13 +51,13 @@ export class City {
     const put = (l: Part, g: THREE.BufferGeometry) => geo[l].push(g) - 1;
     for (const kind of kinds) for (let i = 0; i < COUNT[kind][tier]; i++) {
       const ids = Object.fromEntries(LIST.map(l => [l, [-1, -1, -1]])) as Proto['ids'], proto: Proto = { ids, roof: 0 }, versions = tier ? [0, 1, 2] as const : [1, 2] as const;
-      for (const v of versions) { const f0 = sg.faces, run = raising(kind, i, v, v ? low : detail, [.1, .3, .5][tier], v === versions[0] ? sg : new Signs(4096, COLS)); let s: Site; for (;;) { await breathe(); const r = run.next(); if (r.done) { s = r.value; break; } } if (v === versions[0]) { faces.push([f0, sg.faces, proto]); proto.roof = s.roof ?? 0; } for (const [l, k] of [['wall', s.w], ['solid', s.k], ['small', s.f], ['plant', s.pl]] as const) if (k.n) { await breathe(); ids[l][v] = put(l, k.build()); } }
+      for (const v of versions) { const f0 = sg.faces, run = raising(kind, i, v, v ? low : detail, [.1, .3, .5][tier], v === versions[0] ? sg : new Signs(4096, COLS)); let s: Site; for (;;) { await breathe(); const r = run.next(); if (r.done) { s = r.value; break; } } if (v === versions[0]) { faces.push([f0, sg.faces, proto]); proto.roof = s.roof ?? 0; } if (!tier && s.f.n) { s.k.join(s.f); s.f = new Kit(() => 0, low, 1); } /* one batch less on phones */ for (const [l, k] of [['wall', s.w], ['solid', s.k], ['small', s.f], ['plant', s.pl]] as const) if (k.n) { await breathe(); ids[l][v] = put(l, k.build()); } }
       if (!tier) for (const l of LIST) ids[l][0] = ids[l][1]; this.lib.set(kind, [...(this.lib.get(kind) ?? []), proto]);
     }
     for (const draw of CROWNS) { await breathe(); const ids = Object.fromEntries(LIST.map(l => [l, [-1, -1, -1]])) as Proto['ids'], proto: Proto = { ids, roof: 0, boards: true }, zero = () => 0; for (const lod of [1, 2] as const) { const kit = () => { const k = new Kit(zero, low, 5); k.lean = true; return k; }, k = kit(), f0 = sg.faces; draw({ w: k, k, f: k, gl: k, pl: new Plants(zero, .1, 1), sg: lod === 1 ? sg : new Signs(4096, 1), lod }); if (lod === 1) faces.push([f0, sg.faces, proto]); ids.solid[lod] = put('solid', k.build()); } ids.solid[0] = ids.solid[1]; this.crowns.push(proto); }
     const board = await sg.build(Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy())), bm = board.material as THREE.MeshStandardMaterial; bm.emissiveMap = bm.map; bm.emissive.set(0xffffff); bm.onBeforeRender = () => { bm.emissiveIntensity = .05 + .85 * uNight.value; }; for (const [a, b, p] of faces) if (b > a) p.ids.sign = [0, 0, p.boards ? 0 : -1].map(v => v < 0 ? -1 : geo.sign.length) as [number, number, number], put('sign', faceRange(board.geometry, a, b)); board.geometry.dispose();
     const mats: Record<Part, THREE.Material> = { wall: facadeMaterial(tier), solid: m.built, small: m.built, plant: m.plant, sign: bm };
-    for (const l of LIST) { if (!geo[l].length) put(l, dot(l)); const v = geo[l].reduce((a, g) => a + g.attributes.position.count, 0), i = geo[l].reduce((a, g) => a + g.index!.count, 0), B = this.batch[l] = new THREE.BatchedMesh(room, v, i, mats[l]); B.name = `city ${l}`; B.sortObjects = false; B.castShadow = l === 'wall' || l === 'solid' || (l === 'small' && tier > 0); B.receiveShadow = true; for (const g of geo[l]) { await breathe(); B.addGeometry(g); g.dispose(); } this.group.add(B); }
+    for (const l of LIST) { const none = !geo[l].length; if (none) put(l, dot(l)); const v = geo[l].reduce((a, g) => a + g.attributes.position.count, 0), i = geo[l].reduce((a, g) => a + g.index!.count, 0), B = this.batch[l] = new THREE.BatchedMesh(room, v, i, mats[l]); B.name = `city ${l}`; B.sortObjects = false; B.castShadow = l === 'wall' || l === 'solid' || (l === 'small' && tier > 0); B.receiveShadow = true; for (const g of geo[l]) { await breathe(); B.addGeometry(g); g.dispose(); } B.visible = !none; this.group.add(B); }
     await warm(ctx, this.group, bm.map);
   }
   /** Puts buildings up; hand what comes back to `remove` when their square goes. */
@@ -91,6 +91,10 @@ export function lotColliders(lots: readonly Lot[]): Collider[] {
     if (p.kind === 'mall') return [back(-5), ...[-1, 1].flatMap(e => Array.from({ length: 4 }, (_, i) => at(e * (8.5 + 16.5 * i / 3), -4.5, .35, .7))), at(0, -4.8, 8.5, 3), ...[-4.6, 4.6].map(x => at(x, 1.8, .13, .13))];
     if (p.kind === 'hotel') return [back(-2.6), ...Array.from({ length: 5 }, (_, i) => at(-w / 2 + .45 + (w - .9) * i / 4, -2.15, .45, .65)), ...[-4.8, 4.8].map(x => at(x, 2.2, .25, .25))];
     if (p.kind === 'landmark') return [at(0, -20, 17.4, 14.8), ...[-1, 1].flatMap(s => [-2.4, 2.4].map(e => at(s * 6.6 + e, -.9, .16, .16)))];
+    if (p.kind === 'petrol') return [at(0, -d + 2.5, 7.5, 2.4), at(-w / 2 + 2, -1.6, .45, 1.5), ...[-5.6, 5.6].flatMap(x => [-11.7, -5.5].map(z => at(x, z, 3.3, .58)))];
+    if (p.kind === 'clinic') return [back(-5.4, w / 2 - .5), at(9.6, -.2, 2, .05), ...[-6.4, -2.2, 2.2, 6.4].map(x => at(x, -1.4, .1, .1)), ...[-3.6, 3.6].map(x => at(x, -4.5, 1.2, .25))];
+    if (p.kind === 'bank') { const x0 = w / 2 - 5.2; return [at((x0 - w / 2) / 2, (-1.2 - d) / 2, (x0 + w / 2) / 2 + .3, (d - 1.2) / 2), at(0, (-3.6 - d) / 2, w / 2, (d - 3.6) / 2), at(w / 2 - .4, -2.4, .4, 1.3), at(x0 + 2.6, -3.1, 1.5, .4)]; }
+    if (p.kind === 'site') return [at(0, -d / 2 - .1, w / 2, d / 2 - .1)];
     return [back(p.kind === 'khu tập thể' ? -1.2 : -.35)];
   });
 }

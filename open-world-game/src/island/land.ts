@@ -8,16 +8,18 @@ import type { Ctx, QualityId } from '../core/types.ts';
 import type { Shared } from '../world/materials.ts';
 import { amount } from './grid.ts';
 import { RIVERS, eachRoad } from './plan.ts';
-import { HOLE, soilMaterial, type Maps } from './soil.ts';
+import { HOLE, soilMaterial, type Maps, type Tiles } from './soil.ts';
 
 /** The smallest tile is 128 m, the largest 2048 m. */
 const LEAF = 128, TOP = 4, EDGE = 4096;
 /** Cells along a side of every tile, whatever its size, and `cut`: a tile is cut in four when it is nearer than this many times its own size. */
 const FINE: Record<QualityId, { cells: number; cut: number }> = { low: { cells: 48, cut: 0.6 }, medium: { cells: 56, cut: 0.8 }, high: { cells: 64, cut: 1.2 }, ultra: { cells: 80, cut: 1.6 } };
+/** So many tiles of land are kept at once, each a layer of one picture. A graphics card has at least 256. */
+const SLOTS: Record<QualityId, number> = { low: 144, medium: 176, high: 256, ultra: 256 };
 /** Open sea is one drawing for all tiles together: squares of 4 x 4 cells each. */
 const SEA_N = 4, SEA_TILES = 220;
 
-interface Tile { l: number; i: number; j: number; x: number; z: number; size: number; y0: number; y1: number; land?: THREE.Mesh; water?: THREE.Mesh; open?: boolean; kids?: Tile[]; ready: boolean; used: number }
+interface Tile { l: number; i: number; j: number; x: number; z: number; size: number; y0: number; y1: number; slot: number; hole: boolean; water: number; ball: THREE.Sphere; open?: boolean; kids?: Tile[]; ready: boolean; used: number }
 
 /** The ground must not show through the asphalt: where a road runs, the mesh lies a little lower than what feet and wheels stand on. */
 function sunk(x: number, z: number, cell: number): number {
@@ -28,81 +30,99 @@ function sunk(x: number, z: number, cell: number): number {
 export class Land {
   readonly group = new THREE.Group();
   private soil: THREE.Material; private soilHole: THREE.Material; private sea: THREE.Material; private cut: number; private view = 1; private n: number; private ocean: THREE.Mesh; private rivers: THREE.Mesh[] = []; private spread = ''; private run?: Generator<void, void>; private shadow: boolean;
-  private roots: Tile[] = []; private index: THREE.BufferAttribute; private frame = 0; private made = 0; private list: Tile[] = [];
+  private roots: Tile[] = []; private frame = 0; private made = 0; private busy?: Tile; /** No room for finer pieces until this frame. */ private tight = 0; private list: Tile[] = []; private ctx: Ctx; private frustum = new THREE.Frustum();
+  private pic: THREE.DataArrayTexture; private slots: number[]; private nets: { mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; at: THREE.InstancedBufferAttribute; span: THREE.InstancedBufferAttribute }[]; private wet: THREE.BatchedMesh; private room = { v: 60000, i: 240000 };
   constructor(ctx: Ctx, shared: Shared, maps: Maps) {
-    const q = ctx.quality.id, low = q === 'low'; this.group.name = 'land'; this.cut = FINE[q].cut; const N = this.n = FINE[q].cells; this.shadow = true;
-    this.soil = soilMaterial(shared, maps, low, false); this.soilHole = soilMaterial(shared, maps, low, true); this.sea = seaMaterial(ctx, true); this.streams();
-    const w = N + 1, idx: number[] = [], quad = (a: number, b: number, c: number, d: number) => idx.push(a, c, b, b, c, d);
+    const q = ctx.quality.id, low = q === 'low', N = this.n = FINE[q].cells, w = N + 1; this.ctx = ctx; this.group.name = 'land'; this.cut = FINE[q].cut; this.shadow = true;
+    this.pic = new THREE.DataArrayTexture(new Uint8Array(w * w * 4 * SLOTS[q]), w, w, SLOTS[q]); this.pic.needsUpdate = true; this.slots = Array.from({ length: SLOTS[q] }, (_, i) => SLOTS[q] - 1 - i); const tiles: Tiles = { cells: N, uTiles: { value: this.pic } };
+    this.soil = soilMaterial(shared, maps, low, false, tiles); this.soilHole = soilMaterial(shared, maps, low, true, tiles); this.sea = seaMaterial(ctx, true); this.streams();
+    const idx: number[] = [], net: number[] = [], quad = (a: number, b: number, c: number, d: number) => idx.push(a, c, b, b, c, d);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * w + i; if ((i + j) & 1) quad(a, a + 1, a + w, a + w + 1); else idx.push(a, a + w, a + w + 1, a, a + w + 1, a + 1); }
+    for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) net.push(i, j, 0); for (const f of [(i: number) => [i, 0], (i: number) => [i, N], (i: number) => [0, i], (i: number) => [N, i]]) for (let i = 0; i < w; i++) net.push(...f(i), 1);
     // skirts: a hanging edge hides the small gaps between tiles of different size
     const s = w * w; for (let i = 0; i < N; i++) { const t = [i, i + 1], b = [N * w + i, N * w + i + 1], l = [i * w, (i + 1) * w], r = [i * w + N, (i + 1) * w + N]; quad(s + i, s + i + 1, t[0], t[1]); quad(b[0], b[1], s + w + i, s + w + i + 1); idx.push(l[0], s + 2 * w + i, l[1], l[1], s + 2 * w + i, s + 2 * w + i + 1); idx.push(r[0], r[1], s + 3 * w + i, r[1], s + 3 * w + i + 1, s + 3 * w + i); }
-    this.index = new THREE.BufferAttribute(new Uint16Array(idx), 1);
+    const corner = new THREE.Float32BufferAttribute(net, 3), index = new THREE.BufferAttribute(new Uint16Array(idx), 1);
+    this.nets = [this.soil, this.soilHole].map(m => { const geo = new THREE.InstancedBufferGeometry(), dyn = (n: number) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(SLOTS[q] * n), n); a.setUsage(THREE.DynamicDrawUsage); return a; }, at = dyn(4), span = dyn(2); geo.setAttribute('position', corner); geo.setAttribute('aTile', at); geo.setAttribute('aSpan', span); geo.setIndex(index); geo.instanceCount = 0;
+      const mesh = new THREE.Mesh(geo, m); mesh.name = 'soil'; mesh.frustumCulled = mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false; mesh.receiveShadow = this.shadow; this.group.add(mesh); return { mesh, geo, at, span }; });
+    this.wet = new THREE.BatchedMesh(300, this.room.v, this.room.i, this.sea); this.wet.name = 'water'; this.wet.sortObjects = false; this.wet.frustumCulled = this.wet.matrixAutoUpdate = this.wet.matrixWorldAutoUpdate = false; this.wet.renderOrder = 1; this.wet.receiveShadow = this.shadow; this.group.add(this.wet);
     const og = new THREE.BufferGeometry(), sw = SEA_N + 1, count = SEA_TILES * sw * sw, oi: number[] = []; for (let t = 0; t < SEA_TILES; t++) for (let j = 0; j < SEA_N; j++) for (let i = 0; i < SEA_N; i++) { const a = t * sw * sw + j * sw + i; oi.push(a, a + sw, a + 1, a + 1, a + sw, a + sw + 1); }
     const fill = (n: number, v: number[]) => { const f = new Float32Array(count * n); for (let i = 0; i < count; i++) f.set(v, i * n); return new THREE.BufferAttribute(f, n); };
     og.setAttribute('position', fill(3, [0, 0, 0])); og.setAttribute('normal', fill(3, [0, 1, 0])); og.setAttribute('aDepth', fill(1, [9])); og.setAttribute('aFresh', fill(1, [0])); og.setIndex(oi); og.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 9000);
     this.ocean = new THREE.Mesh(og, this.sea); this.ocean.name = 'open sea'; this.ocean.frustumCulled = this.ocean.matrixAutoUpdate = false; this.ocean.renderOrder = 1; this.group.add(this.ocean);
     const size = LEAF << TOP; for (let x = -EDGE; x < EDGE; x += size) for (let z = -EDGE; z < EDGE; z += size) this.roots.push(this.tile(TOP, x / size, z / size));
   }
-  private tile(l: number, i: number, j: number): Tile { const size = LEAF << l; return { l, i, j, size, x: i * size, z: j * size, y0: -12, y1: 200, ready: false, used: 0 }; }
+  private tile(l: number, i: number, j: number): Tile { const size = LEAF << l; return { l, i, j, size, x: i * size, z: j * size, y0: -12, y1: 200, ready: false, used: 0, slot: -1, hole: false, water: -1, ball: new THREE.Sphere() }; }
 
   /** Works out one tile, a few rows at a time. */
   private *make(t: Tile): Generator<void, void> {
-    const N = this.n, c = t.size / N, w = N + 1, W = w + 2, H = new Float32Array(W * W), e = c; let lo = 1e9, hi = -1e9; this.made++;
+    const N = this.n, c = t.size / N, w = N + 1, W = w + 2, H = new Float32Array(W * W), e = c; let lo = 1e9, hi = -1e9; this.made++; this.busy = t;
     for (let j = 0; j < W; j++) { for (let i = 0; i < W; i++) H[j * W + i] = heightAt(t.x + (i - 1) * e, t.z + (j - 1) * e); if (j % 6 === 5) yield; }
-    const n = w * w, pos = new Float32Array((n + 4 * w) * 3), nor = new Int8Array((n + 4 * w) * 4), dep = new Float32Array(n), fresh = new Uint8Array(n), wet = new Uint8Array(n); let deep = true;
+    const n = w * w, Y = new Float32Array(n), nor = new Uint8Array(n * 2), dep = new Float32Array(n), fresh = new Uint8Array(n), wet = new Uint8Array(n); let deep = true;
     for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) {
-      if (!i && j % 12 === 11) yield; const k = j * w + i, q = (j + 1) * W + i + 1, h = H[q], x = t.x + i * c, z = t.z + j * c; lo = Math.min(lo, h); hi = Math.max(hi, h); if (h > SEA_Y - 7.5) deep = false;
+      if (!i && j % 12 === 11) yield; const k = j * w + i, q = (j + 1) * W + i + 1, h = H[q], x = t.x + i * c, z = t.z + j * c; if (h > SEA_Y - 7.5) deep = false;
       const dx = (H[q + 1] - H[q - 1]) / (2 * e), dz = (H[q + W] - H[q - W]) / (2 * e), m = 127 / Math.hypot(dx, 1, dz);
-      pos[k * 3] = x; pos[k * 3 + 1] = h - (h > SEA_Y - 1 ? Math.max(sunk(x, z, c), dipAt(x, z)) : 0); pos[k * 3 + 2] = z; nor[k * 4] = -dx * m; nor[k * 4 + 1] = m; nor[k * 4 + 2] = -dz * m;
+      Y[k] = h - (h > SEA_Y - 1 ? Math.max(sunk(x, z, c), dipAt(x, z)) : 0); lo = Math.min(lo, Y[k]); hi = Math.max(hi, Y[k]); nor[k * 2] = Math.round(128 - dx * m); nor[k * 2 + 1] = Math.round(128 - dz * m);
       dep[k] = SEA_Y - h; wet[k] = h < SEA_Y + 0.35 ? 1 : 0; fresh[k] = h < SEA_Y + 1 ? 255 * amount('fresh', x, z) : 0;
     }
-    const drop = c * 0.9 + 0.4, hang = (at: number, k: number) => { const p = n + at; pos[p * 3] = pos[k * 3]; pos[p * 3 + 1] = pos[k * 3 + 1] - drop; pos[p * 3 + 2] = pos[k * 3 + 2]; for (let a = 0; a < 3; a++) nor[p * 4 + a] = nor[k * 4 + a]; };
-    for (let i = 0; i < w; i++) { hang(i, i); hang(w + i, N * w + i); hang(2 * w + i, i * w); hang(3 * w + i, i * w + N); }
-    t.y0 = lo - drop; t.y1 = hi; const sphere = new THREE.Sphere(new THREE.Vector3(t.x + t.size / 2, (lo + hi) / 2, t.z + t.size / 2), Math.hypot(t.size * 0.7072, (hi - lo) / 2 + drop));
-    const put = (g: THREE.BufferGeometry, m: THREE.Material, name: string) => { g.boundingSphere = sphere; const o = new THREE.Mesh(g, m); o.name = name; o.matrixAutoUpdate = o.matrixWorldAutoUpdate = false; o.visible = false; o.receiveShadow = this.shadow; this.group.add(o); return o; };
-    if (!deep) {
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setIndex(this.index);
-      // left out: what lies under water too deep to look through, and close by also what a district covers with ground of its own
-      const under = !t.l && Array.from({ length: 25 }, (_, k) => k).some(k => covered(t.x + (k % 5) * t.size / 4, t.z + Math.floor(k / 5) * t.size / 4));
+    const low = lo; t.y1 = hi; if (!deep) {
+      // sunk away: what lies under water too deep to look through, and close by also what a district covers with ground of its own
+      const under = !t.l && Array.from({ length: 25 }, (_, k) => k).some(k => covered(t.x + (k % 5) * t.size / 4, t.z + Math.floor(k / 5) * t.size / 4)); let left = true;
       if (under || lo < SEA_Y - 6.2) {
-        const hid = new Uint8Array(n), own: number[] = [], all = this.index.array; for (let j = 0; j < w; j++) { if (under && j % 12 === 11) yield; for (let i = 0; i < w; i++) hid[j * w + i] = dep[j * w + i] > 6.2 || under && covered(t.x + i * c, t.z + j * c) ? 1 : 0; }
-        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * w + i; if (hid[a] && hid[a + 1] && hid[a + w] && hid[a + w + 1]) continue; const q = a - j; for (let k = q * 6; k < q * 6 + 6; k++) own.push(all[k]); }
-        if (own.length < N * N * 6) { if (own.length) for (let k = N * N * 6; k < all.length; k++) own.push(all[k]); g.setIndex(own); }
+        const hid = new Uint8Array(n); for (let j = 0; j < w; j++) { if (under && j % 12 === 11) yield; for (let i = 0; i < w; i++) hid[j * w + i] = dep[j * w + i] > 6.2 || under && covered(t.x + i * c, t.z + j * c) ? 1 : 0; }
+        left = hid.includes(0); for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { let all = true; for (let b = Math.max(0, j - 1); b <= Math.min(N, j + 1) && all; b++) for (let a = Math.max(0, i - 1); a <= Math.min(N, i + 1) && all; a++) all = !!hid[b * w + a]; if (all) { Y[j * w + i] -= 30; lo = Math.min(lo, Y[j * w + i]); } }
       }
-      const hole = t.x < HOLE.x1 && t.x + t.size > HOLE.x0 && t.z < HOLE.z1 && t.z + t.size > HOLE.z0; if (g.index!.count) t.land = put(g, hole ? this.soilHole : this.soil, 'soil'); else g.dispose();
+      if (left) {
+        if (!this.slots.length) this.spare(); const slot = this.slots.pop(); if (slot === undefined) { this.tight = this.frame + 120; return; } // no room: the coarser piece stays until something further away is given up
+        const d = this.pic.image.data as Uint8Array, o = slot * n * 4, r = Math.max(0.01, hi - lo); for (let k = 0; k < n; k++) { const v = Math.round((Y[k] - lo) / r * 65535); d[o + k * 4] = v >> 8; d[o + k * 4 + 1] = v & 255; d[o + k * 4 + 2] = nor[k * 2]; d[o + k * 4 + 3] = nor[k * 2 + 1]; }
+        this.pic.addLayerUpdate(slot); this.pic.needsUpdate = true; t.slot = slot; t.hole = t.x < HOLE.x1 && t.x + t.size > HOLE.x0 && t.z < HOLE.z1 && t.z + t.size > HOLE.z0;
+      }
     }
-    t.open = deep && t.l > 0; if (lo < SEA_Y + 0.35 && !t.open) {
-      const p = new Float32Array(n * 3), idx: number[] = []; for (let k = 0; k < n; k++) { p[k * 3] = pos[k * 3]; p[k * 3 + 1] = SEA_Y; p[k * 3 + 2] = pos[k * 3 + 2]; }
-      const cell = (i: number, j: number, st: number) => { const a = j * w + i, b = a + st, d = a + w * st, f = d + st; if (wet[a] + wet[b] + wet[d] + wet[f]) idx.push(a, d, b, b, d, f); };
+    t.y0 = lo; t.y1 = hi; t.ball.set(new THREE.Vector3(t.x + t.size / 2, (low + hi) / 2, t.z + t.size / 2), Math.hypot(t.size * 0.7072, (hi - low) / 2 + c + 1));
+    t.open = deep && t.l > 0; if (low < SEA_Y + 0.35 && !t.open) {
+      const idx: number[] = [], cell = (i: number, j: number, st: number) => { const a = j * w + i, b = a + st, d = a + w * st, f = d + st; if (wet[a] + wet[b] + wet[d] + wet[f]) idx.push(a, d, b, b, d, f); };
       for (let j = 0; j < N; j += 4) for (let i = 0; i < N; i += 4) { let calm = deep; if (!calm && t.l) { calm = true; for (let q = 0; q < 25 && calm; q++) calm = dep[(j + Math.floor(q / 5)) * w + i + (q % 5)] > 2.5; } if (calm) cell(i, j, 4); else for (let q = 0; q < 16; q++) cell(i + (q & 3), j + (q >> 2), 1); } // far out, over deep water, one piece does for sixteen
       if (idx.length) {
-        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aDepth', new THREE.BufferAttribute(dep, 1)); g.setAttribute('aFresh', new THREE.BufferAttribute(fresh, 1, true));
-        const up = new Int8Array(n * 4); for (let k = 0; k < n; k++) up[k * 4 + 1] = 127; g.setAttribute('normal', new THREE.BufferAttribute(up, 4, true)); g.setIndex(idx); t.water = put(g, this.sea, 'water'); t.water.renderOrder = 1;
+        const to = new Map<number, number>(), p: number[] = [], D: number[] = [], F: number[] = []; for (let q = 0; q < idx.length; q++) { const k = idx[q]; let v = to.get(k); if (v === undefined) { to.set(k, v = to.size); p.push(t.x + (k % w) * c, SEA_Y, t.z + Math.floor(k / w) * c); D.push(dep[k]); F.push(fresh[k]); } idx[q] = v; } // only the corners that are used
+        const g = new THREE.BufferGeometry(), up = new Int8Array(D.length * 4); for (let k = 1; k < up.length; k += 4) up[k] = 127; g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(up, 4, true)); g.setAttribute('aDepth', new THREE.Float32BufferAttribute(D, 1)); g.setAttribute('aFresh', new THREE.BufferAttribute(new Uint8Array(F), 1, true)); g.setIndex(idx); t.water = this.pour(g);
       }
     }
     t.ready = true;
   }
-  private free(t: Tile) { for (const k of t.kids ?? []) this.free(k); t.kids = undefined; for (const m of [t.land, t.water]) if (m) { this.group.remove(m); m.geometry.dispose(); } t.land = t.water = undefined; t.ready = t.open = false; }
-  private show(t: Tile) { this.list.push(t); if (t.land) t.land.visible = true; if (t.water) t.water.visible = true; t.used = this.frame; }
+  /** Puts one more piece of water into the drawing of all of them. */
+  private pour(g: THREE.BufferGeometry): number {
+    const b = this.wet, add = () => { const id = b.addGeometry(g); const at = b.addInstance(id); b.setVisibleAt(at, false); return at; }, full = () => b.unusedVertexCount < g.attributes.position.count || b.unusedIndexCount < g.index!.count;
+    if (b.instanceCount >= b.maxInstanceCount) b.setInstanceCount(b.maxInstanceCount * 2); if (full()) b.optimize(); if (full()) { this.room.v = Math.ceil(this.room.v * 1.5) + g.attributes.position.count; this.room.i = Math.ceil(this.room.i * 1.5) + g.index!.count; b.setGeometrySize(this.room.v, this.room.i); }
+    return add();
+  }
+  private drop(t: Tile) { if (t.slot >= 0) this.slots.push(t.slot); if (t.water >= 0) this.wet.deleteGeometry(this.wet.getGeometryIdAt(t.water)); t.slot = t.water = -1; t.ready = t.open = false; }
+  private free(t: Tile) { if (t === this.busy) { this.run = this.busy = undefined; } for (const k of t.kids ?? []) this.free(k); t.kids = undefined; this.drop(t); }
+  /** Gives up the pieces that have not been seen for longest, to make room for one. */
+  private spare() { let old: Tile | undefined, when = this.frame - 2; const look = (t: Tile) => { if (!t.kids) return; const last = Math.max(...t.kids.map(k => k.used)); if (last < when && t.kids.every(k => !k.kids && k !== this.busy)) { when = last; old = t; } t.kids.forEach(look); }; this.roots.forEach(look); if (old) { for (const k of old.kids!) this.free(k); old.kids = undefined; } }
+  private show(t: Tile) { this.list.push(t); t.used = this.frame; }
+  /** Of the pieces chosen, those the camera sees, the near ones first. */
+  private lay(eye: { x: number; z: number }) {
+    const cam = this.ctx.camera, seen: Tile[] = []; this.frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const far = (t: Tile) => Math.hypot(t.ball.center.x - eye.x, t.ball.center.z - eye.z) - t.size * 0.7;
+    for (const t of this.list) if (t.slot >= 0 && this.frustum.intersectsSphere(t.ball)) seen.push(t); seen.sort((a, b) => far(a) - far(b)); this.nets.forEach((o, h) => { let n = 0; for (const t of seen) if (t.hole === !!h) { o.at.setXYZW(n, t.x, t.z, t.size, t.slot); o.span.setXY(n++, t.y0, Math.max(0.01, t.y1 - t.y0)); } o.geo.instanceCount = n; o.mesh.visible = n > 0; if (n) for (const a of [o.at, o.span]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } });
+  }
 
-  /** Picks the tiles for this eye. `ms`: how long it may go on making new ones. True when nothing is missing. */
-  update(eye: { x: number; y: number; z: number }, ms: number): boolean {
+  /** Picks the tiles for this eye. `ms`: how long it may go on making new ones. True when nothing is missing within `near` metres; further out a coarser piece may stand for a while. */
+  update(eye: { x: number; y: number; z: number }, ms: number, near = Infinity): boolean {
     this.frame++; { const k = openness(eye.x, eye.y, eye.z); this.view = this.frame < 3 ? k : this.view + Math.max(-0.01, Math.min(0.01, k - this.view)); }
-    for (const t of this.list) { if (t.land) t.land.visible = false; if (t.water) t.water.visible = false; } this.list.length = 0;
+    const was = new Set(this.list.filter(t => t.water >= 0)); this.list.length = 0;
     const want: { t: Tile; d: number }[] = [], gap = (t: Tile) => Math.hypot(Math.max(t.x - eye.x, 0, eye.x - t.x - t.size), Math.max(t.y0 - eye.y, 0, eye.y - t.y1), Math.max(t.z - eye.z, 0, eye.z - t.z - t.size));
     const walk = (t: Tile) => {
       t.used = this.frame; const d = gap(t);
       if (t.l > 0 && d < t.size * this.cut * this.view) {
         t.kids ??= [0, 1, 2, 3].map(k => this.tile(t.l - 1, t.i * 2 + (k & 1), t.j * 2 + (k >> 1)));
         if (t.kids.every(k => k.ready)) { for (const k of t.kids) walk(k); return; }
-        for (const k of t.kids) if (!k.ready) want.push({ t: k, d: gap(k) / k.size });
+        for (const k of t.kids) k.used = this.frame; for (const k of t.kids) if (!k.ready) want.push({ t: k, d: gap(k) / k.size });
       }
       this.show(t);
     };
-    const end = performance.now() + ms; for (const t of this.roots) { if (!t.ready) for (const _ of this.make(t)); walk(t); } this.sheet();
-    want.sort((a, b) => a.d - b.d); let i = 0; while (this.run || i < want.length) { this.run ??= this.make(want[i++].t); if (this.run.next().done) { this.run = undefined; while (i < want.length && want[i].t.ready) i++; } if (performance.now() > end) break; }
+    const end = performance.now() + ms; for (const t of this.roots) { if (!t.ready) for (const _ of this.make(t)); walk(t); } this.sheet(); this.lay(eye); for (const t of this.list) if (t.water >= 0 && !was.delete(t)) this.wet.setVisibleAt(t.water, true); for (const t of was) if (t.water >= 0) this.wet.setVisibleAt(t.water, false);
+    want.sort((a, b) => a.d - b.d); let i = 0; if (this.tight > this.frame) want.length = 0; while (this.run || i < want.length) { this.run ??= this.make(want[i++].t); if (this.run.next().done) { this.run = undefined; while (i < want.length && want[i].t.ready) i++; } if (performance.now() > end) break; }
     if (this.frame % 120 === 0) for (const t of this.roots) this.tidy(t);
-    return !want.length && !this.run;
+    return near < Infinity ? !want.some(w => !w.t.ready && w.d * w.t.size < near) : !want.length && !this.run;
   }
   /** Puts the open sea of all tiles in view into one drawing. */
   private sheet() {
@@ -134,6 +154,6 @@ export class Land {
   }
   /** Forgets what has not been seen for a while. */
   private tidy(t: Tile) { if (!t.kids) return; if (t.kids.every(k => this.frame - k.used > 600)) { for (const k of t.kids) this.free(k); t.kids = undefined; return; } for (const k of t.kids) this.tidy(k); }
-  stats() { return { shown: this.list.length, made: this.made, kept: this.group.children.length }; }
-  dispose() { this.run = undefined; for (const t of this.roots) this.free(t); this.ocean.geometry.dispose(); for (const r of this.rivers) r.geometry.dispose(); this.soil.dispose(); this.soilHole.dispose(); this.sea.dispose(); }
+  stats() { return { shown: this.list.length, made: this.made, kept: this.pic.image.depth - this.slots.length, water: [this.wet.unusedVertexCount, this.room.v] }; }
+  dispose() { this.run = undefined; this.pic.dispose(); this.wet.dispose(); this.nets[0].geo.dispose(); this.nets[1].geo.dispose(); this.ocean.geometry.dispose(); for (const r of this.rivers) r.geometry.dispose(); this.soil.dispose(); this.soilHole.dispose(); this.sea.dispose(); }
 }
