@@ -69,7 +69,7 @@ const patch = (src: string, find: string, to: string) => {
 
 /** Everything solid: one material over the texture arrays, driven by per-vertex attributes. */
 export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ shadowSide: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ shadowSide: THREE.DoubleSide }); m.defines = { ...m.defines, FACING: 1 };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, s, NOISE_UNIFORMS);
     sh.vertexShader = patch(sh.vertexShader, '#include <common>', `#include <common>
@@ -126,7 +126,7 @@ export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
 
 /** Leaves and petals as real geometry: vertex colours, wind and light coming through. */
 export function plantMaterial(ctx: Ctx): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.62 });
+  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.62 }); m.defines = { ...m.defines, ONE_LOOK: 1 };
   const u = ctx.uniforms;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { uTime: u.uTime, uWind: u.uWind, uSunDir: u.uSunDir, uSunColor: u.uSunColor, uPlayer: u.uPlayer });

@@ -136,7 +136,7 @@ export class Terrain {
         vec3 cT = aT.rgb*mix(tint, vec3(.125, .175, .040), .35)*3.1*(.86 + .28*n1);
         vec3 cD = aD.rgb*(.78 + .4*n1); cD *= mix(vec3(1.), vec3(.40, .37, .31), mud);
         vec3 cG = aG.rgb*mix(vec3(1.02, 1., .97), vec3(1.05, .97, .86), n0)*(.80 + .36*n0)*mix(1., .74, smoothstep(.45, .8, n1*.7 + n0*.3));
-        cM = mix(cM, grassTint(P*.3)*(.55 + .85*aM.r)*(.85 + .3*n1), smoothstep(6., 40., outD));
+        ${TOUCH ? 'if (outD > 6.) ' : ''}cM = mix(cM, grassTint(P*.3)*(.55 + .85*aM.r)*(.85 + .3*n1), smoothstep(6., 40., outD));
         diffuseColor.rgb = cG*W.x + cD*W.y + cT*W.z + cM*W.w;
         vec4 aS = vec4(0.), nS = vec4(.5,.5,.9,1.); float damp = 0.;
         if (wS > .004) { layer(${L.sand}, P, dPx, dPy, aS, nS); damp = smoothstep(${f1(SEA_Y + 0.42)}, ${f1(SEA_Y + 0.10)}, vWp.y + (n0 - .5)*.22); vec3 cS = aS.rgb*(.84 + .26*n0)*(.92 + .14*n1);
@@ -149,7 +149,7 @@ export class Terrain {
         float wet = mud*smoothstep(1.30, 1.02, vPond);`);
       f = f.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(nn.b, .28, wet*.8);');
       f = f.replace('#include <normal_fragment_maps>', `
-        { vec2 t = (nn.xy*2. - 1.)*mix(1., .35, smoothstep(12., 60., dist)); t += (vec2(gNoise(P*2.1 + .4) - gNoise(P*2.1 - .4), gNoise(P*2.1 + vec2(-.4,.4)) - gNoise(P*2.1 + vec2(.4,-.4))))*.35*W.w;
+        { vec2 t = (nn.xy*2. - 1.)*mix(1., .35, smoothstep(12., 60., dist)); ${TOUCH ? 'if (W.w > .01) ' : ''}t += (vec2(gNoise(P*2.1 + .4) - gNoise(P*2.1 - .4), gNoise(P*2.1 + vec2(-.4,.4)) - gNoise(P*2.1 + vec2(.4,-.4))))*.35*W.w;
           normal = normalize((viewMatrix*vec4(normalize(vWn + vec3(t.x, 0., t.y)), 0.)).xyz); }`);
       f = f.replace('#include <aomap_fragment>', `
         float gc = mix(.5, 1., nn.a)*gAo; reflectedLight.indirectDiffuse *= gc; reflectedLight.indirectSpecular *= gc*mix(.5, 1., W.x + wet); reflectedLight.directDiffuse *= mix(.62, 1., nn.a); reflectedLight.directSpecular *= mix(.35, 1., min(1., W.x + wet + damp*wS));`);

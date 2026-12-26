@@ -37,7 +37,7 @@ export async function selfTest({ ctx, env, stand }: Bench) {
   const rows: Row[] = [
     { vi: 'Đủ hết', en: 'everything', set: () => none },
     { vi: 'Bỏ quầng sáng', en: 'no glow', set: () => (q.bloom ? other({ bloom: false }) : null) },
-    { vi: 'Bỏ SMAA', en: 'no SMAA', set: () => (q.antialias === 'smaa' ? other({ antialias: 'msaa' }) : null) },
+    { vi: 'Bỏ SMAA', en: 'no SMAA', set: () => (q.antialias === 'smaa' && !q.beat ? other({ antialias: 'msaa' }) : null) },
     { vi: 'Bỏ MSAA', en: 'no MSAA', set: () => (q.antialias !== 'none' ? other({}, t => { t.samples = 0; }) : null) },
     { vi: 'Màu 32 bit', en: '32 bit colour', set: () => other({}, t => { t.texture.format = THREE.RGBFormat; t.texture.type = THREE.UnsignedInt101111Type; }) },
     { vi: 'Bỏ nhận bóng', en: 'shadows not read', set: () => { const l = all().filter(o => o.receiveShadow); for (const o of l) o.receiveShadow = false; return () => { for (const o of l) o.receiveShadow = true; }; } },

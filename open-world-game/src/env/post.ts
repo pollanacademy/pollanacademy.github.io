@@ -108,7 +108,34 @@ void main(){
   gl_FragColor = vec4(c, 1.);
 }`;
 
+/** For a phone, where every change of target costs a trip through memory: edges, glow and film in one go, straight to the screen. Edges are found in the light itself, pressed into 0 to 1, so the film is worked out once. */
+const LEAN = /* glsl */ `
+varying vec2 vUv; uniform sampler2D tScene, tBloom; uniform vec2 uTexel; uniform float uExposure, uBloom, uAspect;
+${FILM_GLSL}
+vec3 S(vec2 o){ vec3 c = clamp(texture2D(tScene, vUv + o * uTexel).rgb * uExposure, 0., 400.); return c / (1. + max(c.r, max(c.g, c.b))); }
+float L(vec3 c){ return sqrt(dot(c, vec3(.3, .6, .1))); }
+void main(){
+  vec3 c = S(vec2(0.)); float m = L(c), nw = L(S(vec2(-.5, .5))), ne = L(S(vec2(.5, .5))), sw = L(S(vec2(-.5, -.5))), se = L(S(vec2(.5, -.5)));
+  float lo = min(m, min(min(nw, ne), min(sw, se))), hi = max(m, max(max(nw, ne), max(sw, se)));
+  if (hi - lo > max(.035, hi * .09)) { // walk along the edge, a few dots at most
+    vec2 d = vec2(sw + se - nw - ne, nw + sw - ne - se); d = clamp(d / (min(abs(d.x), abs(d.y)) + max((nw + ne + sw + se) * .03125, .0078)), -6., 6.);
+    vec3 a = .5 * (S(d * -.16667) + S(d * .16667)), b = a * .5 + .25 * (S(d * -.5) + S(d * .5)); float l = L(b); c = l < lo || l > hi ? a : b;
+  }
+  c /= max(1. - max(c.r, max(c.g, c.b)), .0025);
+  if (uBloom > 0.) c += texture2D(tBloom, vUv).rgb * (uBloom * uExposure);
+  vec2 q = (vUv - .5) * vec2(mix(1., uAspect, .5), 1.); c *= 1. - .34 * smoothstep(.18, 1.05, dot(q, q) * 1.9);
+  c = filmGrade(c);
+  c = mix(c * 12.92, 1.055 * pow(max(c, 0.0031308), vec3(1. / 2.4)) - .055, step(.0031308, c));
+  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;
+  gl_FragColor = vec4(c, 1.);
+}`;
+
 const LEVELS = 5;
+
+/** 32 bits a colour or 64: nobody can tell them apart once the film is laid over it, and half as much goes through memory. (One sample a dot would be quicker still, but wires and curtains break up.) */
+export interface Way { small: boolean }
+export const WAYS: readonly Way[] = [{ small: true }, { small: false }];
+const SMALL = { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type } as const;
 
 /** The frame after the scene is drawn: occlusion, bloom, film response, antialiasing. */
 export class Post {
@@ -132,7 +159,26 @@ export class Post {
     uExposure: { value: 1 }, uBloom: { value: 0 }, uUseAo: { value: 0 }, uAspect: { value: 1 },
   }, FINAL);
 
-  constructor(r: THREE.WebGLRenderer, q: Quality) { this.r = r; this.q = q; }
+  private mLean = quadMat({ tScene: { value: null }, tBloom: { value: null }, uTexel: { value: new THREE.Vector2() }, uExposure: { value: 1 }, uBloom: { value: 0 }, uAspect: { value: 1 } }, LEAN);
+  /** How a phone keeps the picture until it is shown; `tune.ts` finds out which way is the quickest on this one. */
+  way: Way = WAYS[0];
+
+  constructor(r: THREE.WebGLRenderer, q: Quality) { this.r = r; this.q = q; if (TOUCH) this.forget(); }
+  /** Several samples a dot are only needed until they are one, and the depth not even that long. Said in time, the chip never writes them to memory. */
+  private forget() {
+    const gl = this.r.getContext() as WebGL2RenderingContext, blit = gl.blitFramebuffer.bind(gl);
+    gl.blitFramebuffer = (...a) => {
+      const own = this.busy && a[8] === gl.COLOR_BUFFER_BIT; if (own) { gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]); gl.invalidateFramebuffer(gl.DRAW_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); } // nor is what was there before fetched
+      blit(...a); if (own) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]);
+    };
+  }
+  /** Can this chip draw into 32 bit colour, with two samples? */
+  private get fits() { const gl = this.r.getContext() as WebGL2RenderingContext, n = this.r.extensions.has('EXT_color_buffer_float') && (gl.getInternalformatParameter(gl.RENDERBUFFER, gl.R11F_G11F_B10F, gl.SAMPLES) as Int32Array | null); return !!n && [...n].some(k => k >= 2); }
+  /** How many ways there are to choose from here. */
+  get ways() { return this.fits ? WAYS.length : 1; }
+  private busy = false; private made?: Way;
+  /** The lean path: one step from the light to the screen. */
+  private get lean() { return !!this.q.beat && !this.q.ao; }
   /** A phone that started on a better level: its canvas does not smooth edges, so on low a target of its own does. */
   private get bare() { return TOUCH && this.r.getContextAttributes()?.antialias !== true; }
   /** Are leaf edges resolved by several samples? */
@@ -154,11 +200,17 @@ export class Post {
 
   /** (Re)allocate everything for a drawing-buffer size and quality. */
   setup(q: Quality, w: number, h: number) {
-    if (this.scene && q === this.q && this.scene.width === w && this.scene.height === h) return;
-    this.free(); this.q = q;
+    if (this.scene && q === this.q && this.made === this.way && this.scene.width === w && this.scene.height === h) return;
+    this.free(); this.q = q; this.made = this.way;
     if (this.direct) return;
+    if (this.lean) {
+      const small = this.fits ? SMALL : {};
+      this.scene = this.rt(w, h, { depthBuffer: true, samples: 2, ...(this.way.small ? small : {}) });
+      if (q.bloom) for (let i = 1; i < LEVELS; i++) { const s = 2 ** (i + 1); this.down.push(this.rt(w / s, h / s, small)); if (i < LEVELS - 1) this.up.push(this.rt(w / s, h / s, small)); }
+      return;
+    }
     // MSAA is what keeps thin grass calm; SMAA then cleans what the leaf masks leave behind
-    const samples = q.antialias === 'none' ? (this.bare ? 2 : 0) : q.id === 'medium' || q.id === 'phone' ? 2 : 4;
+    const samples = q.antialias === 'none' ? (this.bare ? 2 : 0) : q.id === 'medium' ? 2 : 4;
     this.scene = this.rt(w, h, { depthBuffer: true, samples });
     if (q.ao) {
       this.scene.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
@@ -169,19 +221,17 @@ export class Post {
     if (q.bloom) for (let i = 0; i < LEVELS; i++) {
       const s = 2 ** (i + 1); this.down.push(this.rt(w / s, h / s)); if (i < LEVELS - 1) this.up.push(this.rt(w / s, h / s));
     }
-    if (q.antialias === 'smaa') { this.ldr = this.rt(w, h, { type: THREE.UnsignedByteType }); this.smaa = new SMAAPass(); if (q.beat) for (const t of this.smaaTargets()) t.texture.type = THREE.UnsignedByteType; this.smaa.setSize(w, h); this.smaa.renderToScreen = this.smaa.clear = true; }
+    if (q.antialias === 'smaa') { this.ldr = this.rt(w, h, { type: THREE.UnsignedByteType }); this.smaa = new SMAAPass(); this.smaa.setSize(w, h); this.smaa.renderToScreen = this.smaa.clear = true; }
   }
 
-  /** Its edges and weights lie between 0 and 1: bytes hold them in half the memory. */
-  private smaaTargets() { const s = this.smaa as unknown as { _edgesRT: THREE.WebGLRenderTarget; _weightsRT: THREE.WebGLRenderTarget }; return [s._edgesRT, s._weightsRT]; }
-  private pass(m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) { this.quad.material = m; this.r.setRenderTarget(to); this.quad.render(this.r); }
+  private pass(m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) { this.quad.material = m; this.r.setRenderTarget(to); if (this.lean) this.r.clear(true, false, false); this.quad.render(this.r); } // a tile that starts empty need not be fetched from memory
 
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, dt: number) {
     const r = this.r;
     r.toneMappingExposure = this.exposure;
     if (this.direct || !this.scene) { r.setRenderTarget(null); r.render(scene, cam); return; }
     const src = this.scene, u = this.mFinal.uniforms, w = src.width, h = src.height;
-    r.setRenderTarget(src); r.render(scene, cam);
+    this.busy = TOUCH && !this.q.ao; r.setRenderTarget(src); r.render(scene, cam); this.busy = false;
     const calls = { ...r.info.render }, auto = r.autoClear; r.autoClear = false;
     this.nf.value.set(cam.near, cam.far);
     const t = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) / cam.zoom; this.proj.value.set(t * cam.aspect, t, 0, 0);
@@ -198,15 +248,19 @@ export class Post {
     u.uBloom.value = 0;
     if (this.down.length) {
       let from: THREE.WebGLRenderTarget = src;
-      this.down.forEach((d, i) => { this.mDown.uniforms.tSrc.value = from.texture; this.mDown.uniforms.uTexel.value.set(1 / from.width, 1 / from.height); this.mDown.uniforms.uFirst.value = i ? 0 : 1; this.pass(this.mDown, d); from = d; });
-      for (let i = LEVELS - 2; i >= 0; i--) { this.mUp.uniforms.tSrc.value = from.texture; this.mUp.uniforms.tAdd.value = this.down[i].texture; this.mUp.uniforms.uTexel.value.set(1 / from.width, 1 / from.height); this.pass(this.mUp, this.up[i]); from = this.up[i]; }
+      this.down.forEach((d, i) => { this.mDown.uniforms.tSrc.value = from.texture; const k = this.lean && !i ? 2 : 1; this.mDown.uniforms.uTexel.value.set(k / from.width, k / from.height); this.mDown.uniforms.uFirst.value = i ? 0 : 1; this.pass(this.mDown, d); from = d; });
+      for (let i = this.up.length - 1; i >= 0; i--) { this.mUp.uniforms.tSrc.value = from.texture; this.mUp.uniforms.tAdd.value = this.down[i].texture; this.mUp.uniforms.uTexel.value.set(1 / from.width, 1 / from.height); this.pass(this.mUp, this.up[i]); from = this.up[i]; }
       u.tBloom.value = from.texture; u.uBloom.value = 0.055;
     }
+    if (this.lean) {
+      const v = this.mLean.uniforms; v.tScene.value = src.texture; v.tBloom.value = u.tBloom.value; v.uTexel.value.set(1 / w, 1 / h); v.uBloom.value = u.uBloom.value * 1.15; v.uExposure.value = this.exposure; v.uAspect.value = cam.aspect; this.pass(this.mLean, null);
+    } else {
     u.tScene.value = src.texture; u.uExposure.value = this.exposure; u.uAspect.value = cam.aspect;
     this.pass(this.mFinal, this.ldr ?? null);
     if (this.smaa && this.ldr) this.smaa.render(r, this.ldr, this.ldr, dt, false);
+    }
     r.setRenderTarget(null); r.autoClear = auto;
     Object.assign(r.info.render, { calls: calls.calls, triangles: calls.triangles }); // so callers see the scene's cost, not the last quad's
   }
-  dispose() { this.free(); this.quad.dispose(); for (const m of [this.mDepth, this.mAo, this.mBlur, this.mDown, this.mUp, this.mFinal]) m.dispose(); }
+  dispose() { this.free(); this.quad.dispose(); for (const m of [this.mDepth, this.mAo, this.mBlur, this.mDown, this.mUp, this.mFinal, this.mLean]) m.dispose(); }
 }

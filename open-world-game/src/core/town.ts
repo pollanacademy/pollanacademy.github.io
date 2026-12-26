@@ -1,5 +1,5 @@
 /**
- * Bến Nắng, the seaside town north of the gardens: where every street, building and tree stands.
+ * Pollan Town, the seaside town north of the gardens: where every street, building and tree stands.
  * Same rules as layout.ts: metres, north = -Z. Rendering and gameplay both read from here.
  *
  *   sea ........ z -166 and beyond, pier at x = 34

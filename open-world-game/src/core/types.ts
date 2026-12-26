@@ -73,6 +73,8 @@ export interface EnvironmentModule extends GameModule {
   render(dt: number): void;
   /** Prepare every material before the first frame needs it. */
   warm(progress: (p: number) => void): Promise<void>;
+  /** Phones: take, or find out, the quickest way to keep the picture. */
+  recall?(shelf: { get(k: string): string | null; set(k: string, v: string): void }): void; tune?(shelf: { get(k: string): string | null; set(k: string, v: string): void }): Promise<void>;
   resize(w: number, h: number): void;
 }
 /** src/grass/index.ts -> class Grass */

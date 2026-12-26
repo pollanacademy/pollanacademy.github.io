@@ -31,7 +31,7 @@ import { body as setBody, buy as buyItem, wear as wearItem, type Slot } from '..
 import type { AudioModule, Ctx, EnvironmentModule, FxModule, DriveHud, GameApi, GameModule, GameState, InputModule, LoadStep, Prompt, Quality, QualityId, TrafficSound, TownCard, TownScene, Settings, ToolState, ToolsModule, UiModule, VehicleShow, WorldModule } from './types.ts';
 
 // The town keeps its own save. The first time, it picks up what was earned while the two games were one, and leaves that save alone.
-const SAVE = 'bennang-save-v1', PREFS = 'bennang-settings-v1', OLD_SAVE = 'catco-save-v1', OLD_PREFS = 'catco-settings-v1', OPEN = 'pollan-world-open', FELL = 'pollan-world-fell', FRESH = 'pollan-world-phone', AGAIN = 'pollan-world-again';
+const SAVE = 'bennang-save-v1', PREFS = 'bennang-settings-v1', OLD_SAVE = 'catco-save-v1', OLD_PREFS = 'catco-settings-v1', OPEN = 'pollan-world-open', FELL = 'pollan-world-fell', FRESH = 'pollan-world-phone', AGAIN = 'pollan-world-again', PACE = 'pollan-pace';
 const store = {
   get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* private mode or full: play on without saving */ } },
@@ -225,11 +225,13 @@ export class Game implements GameApi {
       gl.deleteSync(s);
     };
     this.titleCamera(0); ctx.scene.updateMatrixWorld(true); progress(0.05);
-    await parts.env.warm(p => progress(0.05 + p * 0.45));
+    if (this.isTouch && !TEST) { this.floor(); this.sized(this.pacer.from(store.get(PACE), this.ctx.quality.id)); }
+    parts.env.recall?.(store); await parts.env.warm(p => progress(0.05 + p * 0.45));
     for (const title of [false, true]) {
       if (title) this.titleCamera(0); else this.camera(0, true);
       ctx.camera.updateMatrixWorld(true); parts.world.setTown(null); parts.world.update(0); parts.env.update(0); parts.env.render(0);
       await drawn(); progress(title ? 1 : 0.75);
+      if (!title && !TEST) await parts.env.tune?.(store); // in the street, where there is most to draw
     }
   }
 
@@ -258,7 +260,7 @@ export class Game implements GameApi {
     this.keepSpot();
     const at = this.home?.street, p = at ?? this.player.pos;
     const d: eco.SaveData = { v: 1, s: this.state, mask: GARDEN ? this.ctx.mask.serialize() : (this.lawnText ??= this.ctx.mask.serialize()), pos: [p.x, p.z, at?.yaw ?? this.player.yaw] }, c = this.jobs.carry; if (c) d.carry = { to: c.to, left: c.left };
-    store.set(SAVE, JSON.stringify(d));
+    store.set(SAVE, JSON.stringify(d)); if (this.isTouch) store.set(PACE, this.pacer.note(this.ctx.quality.id));
     this.hasSave = true; this.saveIn = 15;
   }
 
@@ -628,10 +630,11 @@ export class Game implements GameApi {
 
   /** A phone: a few more or fewer pixels, whatever level was picked. The level itself changes only on 'auto', and never to one that would build the town again. */
   private keepPace(raw: number) {
-    const p = this.pacer; p.least = this.strong ? 1.5 / this.level(this.ctx.quality.id).pixelRatio : 0.6; // below 1.5 a good phone's picture turns soft and wins nothing
-    if (p.frame(raw)) { this.ctx.quality = { ...this.ctx.quality, pixelRatio: this.level(this.ctx.quality.id).pixelRatio * p.scale }; this.parts.env.setQuality?.(this.ctx.quality); }
+    const p = this.pacer; this.floor(); if (p.frame(raw)) this.sized(p.scale);
     else if (p.stuck > 8 && this.settings.quality === 'auto' && this.ctx.quality.id === 'phone') { this.auto = 'medium'; this.setQuality('medium'); }
   }
+  private floor() { this.pacer.least = this.strong ? 1.5 / this.level(this.ctx.quality.id).pixelRatio : 0.6; } // below 1.5 a good phone's picture turns soft and wins nothing
+  private sized(k: number) { const r = this.level(this.ctx.quality.id).pixelRatio * k; if (r === this.ctx.quality.pixelRatio) return; this.ctx.quality = { ...this.ctx.quality, pixelRatio: r }; this.parts.env.setQuality?.(this.ctx.quality); }
   /** On 'auto', step the graphics down if this device cannot hold about 45 frames a second. */
   private watchSpeed(raw: number) {
     const p = this.perf; if (this.isTouch) return this.keepPace(raw);

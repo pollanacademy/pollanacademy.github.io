@@ -7,10 +7,11 @@ import { makeAtlas, type Atlas } from './atlas.ts';
 import { Bushes, Drift, litterGeometry } from './bushes.ts';
 import { foliageDepthMaterial, foliageMaterial, foliageUniforms } from './foliage.ts';
 import { makeHills } from './hills.ts';
-import { Post } from './post.ts';
+import { Post, WAYS } from './post.ts';
 import { Sky } from './sky.ts';
 import { PASSES, Sun } from './sun.ts';
 import { Trees } from './trees.ts';
+import { recall, tune, type Shelf } from './tune.ts';
 
 export { BUSH_COLLIDERS } from './bushes.ts';
 
@@ -113,6 +114,20 @@ export class Environment implements EnvironmentModule {
     this.post.setup(this.quality, ...this.buffer());
   }
 
+  private device() { const gl = this.ctx.renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return [navigator.userAgent, x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : '', this.quality.id, screen.width * screen.height, devicePixelRatio].join('|'); }
+  private use(i: number) { this.post.way = WAYS[i]; this.resize(this.size.x, this.size.y); }
+  /** Before anything is made ready: the way of keeping the picture that was the quickest on this phone. */
+  recall(shelf: Shelf) { const w = this.quality.beat ? recall(shelf, this.device(), this.post.ways) : null; if (w) this.use(w); }
+  /** Behind the loading picture, once on every phone: find that way, among those that look alike. */
+  async tune(shelf: Shelf) {
+    const r = this.ctx.renderer, gl = r.getContext(), dot = new Uint8Array(4), device = this.device(); if (!this.quality.beat || this.post.ways < 2 || recall(shelf, device, this.post.ways) !== null) return;
+    const w = await tune({
+      ways: this.post.ways, now: () => performance.now(), pause: () => new Promise(k => setTimeout(k)), use: i => this.use(i),
+      draw: n => { const t = performance.now(); for (let i = 0; i < n; i++) this.render(0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); return performance.now() - t; }, // reading one dot waits for all of it
+    }, shelf, device);
+    if (w) this.handOver(); // what is not in view has only met the first way
+  }
+
   update(dt: number) {
     const { uniforms: u, camera } = this.ctx;
     this.time += dt;
@@ -137,7 +152,7 @@ export class Environment implements EnvironmentModule {
 
   /** Give the graphics chip every mesh and picture now. Left to when something first comes into view, each would hold up a frame of the game. */
   private handOver() {
-    const { renderer: r, scene, camera } = this.ctx, was: { o: THREE.Object3D; seen: boolean; cull: boolean; cast: boolean; g?: THREE.BufferGeometry; n: number }[] = [], sm = r.shadowMap, auto = sm.autoUpdate, real = this.post.target, rt = real && new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: real.samples }); // as many samples as the real one: chips keep a finished shader for each
+    const { renderer: r, scene, camera } = this.ctx, was: { o: THREE.Object3D; seen: boolean; cull: boolean; cast: boolean; g?: THREE.BufferGeometry; n: number }[] = [], sm = r.shadowMap, auto = sm.autoUpdate, real = this.post.target, rt = real && new THREE.WebGLRenderTarget(4, 4, { format: real.texture.format as THREE.PixelFormat, type: real.texture.type, samples: real.samples }); // as many samples as the real one: chips keep a finished shader for each
     scene.traverse(o => { if ((o as THREE.Light).isLight) return; const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; was.push({ o, seen: o.visible, cull: o.frustumCulled, cast: o.castShadow, g, n: g?.drawRange.count ?? 0 }); });
     for (const w of was) { w.o.visible = true; w.o.frustumCulled = false; if (w.g) w.g.drawRange.count = Math.min(3, w.n); }
     const old = r.getRenderTarget(); sm.autoUpdate = false; r.setRenderTarget(rt);

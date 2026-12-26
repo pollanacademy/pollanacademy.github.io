@@ -9,7 +9,7 @@ export type Lang = 'vi' | 'en';
 
 const vi = {
   title: 'Pollan World',
-  tagline: 'Bến Nắng, thị trấn nhỏ bên biển. Giao hàng, câu cá, tìm sao biển, hay chỉ dạo chơi.',
+  tagline: 'Thế giới mở bên bờ biển. Giao hàng, câu cá, tìm sao biển, hay chỉ dạo chơi.',
   docTitle: 'Pollan World | Pollan Academy',
   loading: 'Đang dựng thị trấn',
   goTown: 'Vào thị trấn', goGarden: 'Về vườn cắt cỏ',
@@ -20,8 +20,8 @@ const vi = {
   bagFullMsg: 'Túi cỏ đã đầy', bagFullSub: 'Mang cỏ về quầy thu mua để bán, rồi cắt tiếp.',
   travel: 'Đi nhanh đến', travelTo: { garden: 'Vườn nhà', town: 'Thị trấn', beach: 'Bãi biển', pier: 'Cầu tàu', showroom: 'Showroom xe' } as Record<TravelId, string>,
   places: {
-    lane: ['Đường làng', 'Lối đi giữa vườn và thị trấn'], gateGreen: ['Cổng thị trấn', 'Bến Nắng'], plaza: ['Quảng trường', 'Đài phun nước và cây cổ thụ'], lanternStreet: ['Phố Đèn Lồng', 'Hoa, đèn lồng và quán trà'],
-    courtyard: ['Sân giếng cổ', 'Góc yên tĩnh sau phố'], market: ['Chợ Bến', 'Trái cây, rau và cá tươi'], seafront: ['Đường biển', 'Quán ăn nhìn ra vịnh'], beach: ['Bãi biển', 'Cát mịn và thuyền thúng'], pier: ['Cầu tàu', 'Ngắm vịnh từ chòi lá'], palmRoad: ['Đường Hàng Dừa', 'Vòng quanh thị trấn'], showroom: ['Showroom Bến Nắng', 'Xe máy, xe hơi và xưởng xe'],
+    lane: ['Đường làng', 'Lối đi giữa vườn và thị trấn'], gateGreen: ['Cổng thị trấn', 'Thị trấn Pollan'], plaza: ['Quảng trường', 'Đài phun nước và cây cổ thụ'], lanternStreet: ['Phố Đèn Lồng', 'Hoa, đèn lồng và quán trà'],
+    courtyard: ['Sân giếng cổ', 'Góc yên tĩnh sau phố'], market: ['Chợ Bến', 'Trái cây, rau và cá tươi'], seafront: ['Đường biển', 'Quán ăn nhìn ra vịnh'], beach: ['Bãi biển', 'Cát mịn và thuyền thúng'], pier: ['Cầu tàu', 'Ngắm vịnh từ chòi lá'], palmRoad: ['Đường Hàng Dừa', 'Vòng quanh thị trấn'], showroom: ['Showroom Pollan', 'Xe máy, xe hơi và xưởng xe'],
   } as Record<PlaceId, [string, string]>,
   todo: 'Việc ở thị trấn', todoRow: { parcel: 'Nhận gói hàng', fish: 'Câu cá ở cầu tàu', door: 'Giao gói hàng', stars: 'Sao biển vàng', fare: 'Đón khách xe ôm', drop: 'Đưa khách tới nơi' },
   taxi: { calls: 'Có khách gọi xe ôm!', callsSub: 'Chạy tới chỗ khách vẫy tay rồi dừng sát lề.', lost: 'Khách đã xuống xe', lostSub: 'Đừng xuống xe khi đang chở khách nhé.', to: (n: string) => `Đưa khách tới ${n}`, off: (n: string) => `Đã đưa khách tới ${n}`, level: (n: number) => `Tài xế cấp ${n}` },
@@ -48,7 +48,7 @@ const vi = {
   bench: { sit: 'Ngồi xuống', sitSub: 'Nghỉ chân ngắm phố', rise: 'Đứng dậy', riseSub: 'Hoặc bước đi' },
   closet: { title: 'Tủ đồ', kinds: 'Loại đồ', drag: 'Kéo để xoay người', body: 'Dáng người', skin: 'Màu da', colour: 'Màu', trim: 'Màu phối', wearing: 'Đang mặc', yours: 'Của bạn', free: 'Miễn phí', buy: 'Mua', earn: 'Làm thêm vài việc là đủ.', hint: 'Bấm vào món đồ để mặc thử.', trying: (n: string) => `Đang thử: ${n}.`, bought: (n: string) => `${n} đã là của bạn. Hợp lắm!` },
   book: {
-    title: 'Sổ tay Bến Nắng', stamps: 'Tem', pages: 'Các trang', page: { today: 'Hôm nay', fish: 'Cá', vehicles: 'Xe', clothes: 'Quần áo' } as Record<'today' | 'fish' | 'vehicles' | 'clothes', string>, open: (n: number) => (n ? `Mở sổ tay, có ${n} phần thưởng` : 'Mở sổ tay'),
+    title: 'Sổ tay Pollan', stamps: 'Tem', pages: 'Các trang', page: { today: 'Hôm nay', fish: 'Cá', vehicles: 'Xe', clothes: 'Quần áo' } as Record<'today' | 'fish' | 'vehicles' | 'clothes', string>, open: (n: number) => (n ? `Mở sổ tay, có ${n} phần thưởng` : 'Mở sổ tay'),
     day: 'Việc nhỏ hôm nay', week: 'Việc lớn tuần này', rest: 'Lịch trên máy vừa thay đổi. Ngày mai lại có việc mới.', restWeek: 'Tuần sau lại có việc lớn mới.', take: 'Nhận', got: 'Đã nhận', yours: 'Của bạn', due: 'Thưởng còn để dành', dueSub: 'Của những việc bạn đã làm xong hôm trước.',
     taken: (c: string, n: number) => `Đã nhận ${c} xu và ${n} tem.`, hint: 'Ngày mới có việc mới. Thưởng chưa nhận vẫn được giữ cho bạn.', fishHint: 'Kéo được loài nào, trang của loài đó sẽ hiện ra. Tỉ lệ ghi trên trang là tỉ lệ thật.', stampHint: 'Tem có từ việc mỗi ngày và từ các trang sổ. Tem đổi được màu không bán ở tiệm.',
     streak: (n: number) => (n ? `Đều tay ${n} ngày` : 'Bắt đầu lại từ hôm nay'), streakSub: (p: number) => `Thưởng việc nhỏ đang thêm ${p}%. Nghỉ một ngày chỉ lùi một bậc.`,
@@ -66,7 +66,7 @@ const vi = {
   step2: 'Bán cỏ', step2How: 'Quay lại sân sỏi, đến quầy thu mua.',
   step3: 'Nâng cấp máy', step3How: 'Vào cửa hàng ở góc kia của sân.',
   lot: {
-    dealer: 'Showroom Bến Nắng', garage: 'Xưởng xe', vehicles: 'Chọn xe', kinds: 'Loại xe', kind: { bike: 'Xe máy', car: 'Xe hơi', sport: 'Siêu xe', bicycle: 'Xe đạp' }, legs: 'Sức đôi chân', colour: 'Màu sơn', speed: 'Tốc độ tối đa', power: 'Công suất', hp: (n: string) => `${n} mã lực`, left: 'Xoay sang trái', right: 'Xoay sang phải', drag: 'Kéo để xoay xe',
+    dealer: 'Showroom Pollan', garage: 'Xưởng xe', vehicles: 'Chọn xe', kinds: 'Loại xe', kind: { bike: 'Xe máy', car: 'Xe hơi', sport: 'Siêu xe', bicycle: 'Xe đạp' }, legs: 'Sức đôi chân', colour: 'Màu sơn', speed: 'Tốc độ tối đa', power: 'Công suất', hp: (n: string) => `${n} mã lực`, left: 'Xoay sang trái', right: 'Xoay sang phải', drag: 'Kéo để xoay xe',
     buy: 'Mua xe', anyColour: 'Chọn màu bạn thích, màu nào cũng cùng một giá.', earn: 'Cứ giao hàng hay câu cá thêm, xe vẫn đợi bạn ở đây.', mine: 'Xe của bạn', already: 'Xe này là của bạn rồi. Muốn đổi màu thì sang xưởng bên cạnh nhé.', bought: (n: string) => `Chúc mừng! ${n} là của bạn rồi.`,
     isOut: 'Đang ở ngoài', stored: 'Trong xưởng', waiting: 'Xe đang đợi bạn ở bên ngoài.', ready: 'Xe đã sẵn sàng lên đường.', swap: 'Chiếc đang ở ngoài sẽ được cất vào xưởng.', takeOut: 'Lấy xe ra sân', store: 'Cất xe vào xưởng', storedNow: 'Đã cất xe vào xưởng.',
     repaint: 'Sơn lại', try: 'Màu này chỉ là xem thử. Bấm sơn lại nếu bạn thích.', painted: 'Đã sơn xong, màu mới đẹp lắm!', none: 'Bạn chưa có chiếc xe nào. Ghé quầy bên cạnh xem xe trước nhé.',
@@ -109,7 +109,7 @@ export type Strings = typeof vi;
 
 const en: Strings = {
   title: 'Pollan World',
-  tagline: 'Bến Nắng, a small town by the sea. Deliver parcels, go fishing, find starfish, or just wander.',
+  tagline: 'An open world by the sea. Deliver parcels, go fishing, find starfish, or just wander.',
   docTitle: 'Pollan World | Pollan Academy',
   loading: 'Building the town',
   goTown: 'Go to town', goGarden: 'Mow the garden',
@@ -120,8 +120,8 @@ const en: Strings = {
   bagFullMsg: 'Your bag is full', bagFullSub: 'Take the grass to the buying stall, then carry on.',
   travel: 'Travel to', travelTo: { garden: 'Garden', town: 'Town', beach: 'Beach', pier: 'Pier', showroom: 'Showroom' },
   places: {
-    lane: ['Country lane', 'From the gardens to town'], gateGreen: ['Town gate', 'Bến Nắng'], plaza: ['Town square', 'The fountain and the old tree'], lanternStreet: ['Lantern Street', 'Flowers, lanterns and tea'],
-    courtyard: ['Old Well Courtyard', 'A quiet corner behind the street'], market: ['Market', 'Fruit, vegetables and fresh fish'], seafront: ['Seafront', 'Cafés facing the bay'], beach: ['Beach', 'Soft sand and basket boats'], pier: ['Pier', 'The bay from the thatched shelter'], palmRoad: ['Coconut Road', 'All the way round town'], showroom: ['Bến Nắng Showroom', 'Scooters, cars and a garage'],
+    lane: ['Country lane', 'From the gardens to town'], gateGreen: ['Town gate', 'Pollan Town'], plaza: ['Town square', 'The fountain and the old tree'], lanternStreet: ['Lantern Street', 'Flowers, lanterns and tea'],
+    courtyard: ['Old Well Courtyard', 'A quiet corner behind the street'], market: ['Market', 'Fruit, vegetables and fresh fish'], seafront: ['Seafront', 'Cafés facing the bay'], beach: ['Beach', 'Soft sand and basket boats'], pier: ['Pier', 'The bay from the thatched shelter'], palmRoad: ['Coconut Road', 'All the way round town'], showroom: ['Pollan Showroom', 'Scooters, cars and a garage'],
   },
   todo: 'Things to do in town', todoRow: { parcel: 'Pick up a parcel', fish: 'Fish from the pier', door: 'Deliver the parcel', stars: 'Golden starfish', fare: 'Pick up a passenger', drop: 'Take them there' },
   taxi: { calls: 'Someone needs a ride!', callsSub: 'Ride to whoever is waving and stop at the kerb.', lost: 'Your passenger got off', lostSub: 'Stay on the bike until you arrive.', to: n => `Take them to ${n}`, off: n => `Dropped off at ${n}`, level: n => `Driver level ${n}` },
@@ -148,7 +148,7 @@ const en: Strings = {
   bench: { sit: 'Sit down', sitSub: 'Rest and watch the town', rise: 'Stand up', riseSub: 'Or just walk away' },
   closet: { title: 'Wardrobe', kinds: 'Kind of clothing', drag: 'Drag to turn around', body: 'Body', skin: 'Skin', colour: 'Colour', trim: 'Second colour', wearing: 'Wearing', yours: 'Yours', free: 'Free', buy: 'Buy', earn: 'A few more jobs will do it.', hint: 'Pick something to try it on.', trying: n => `Trying on: ${n}.`, bought: n => `${n}: all yours. It suits you!` },
   book: {
-    title: 'Bến Nắng notebook', stamps: 'Stamps', pages: 'Pages', page: { today: 'Today', fish: 'Fish', vehicles: 'Vehicles', clothes: 'Clothes' }, open: n => (n ? `Open the notebook, rewards waiting: ${n}` : 'Open the notebook'),
+    title: 'Pollan notebook', stamps: 'Stamps', pages: 'Pages', page: { today: 'Today', fish: 'Fish', vehicles: 'Vehicles', clothes: 'Clothes' }, open: n => (n ? `Open the notebook, rewards waiting: ${n}` : 'Open the notebook'),
     day: 'Small jobs today', week: 'Big job this week', rest: 'The date on this device has changed. New jobs come tomorrow.', restWeek: 'A new big job comes next week.', take: 'Collect', got: 'Collected', yours: 'Yours', due: 'Kept for you', dueSub: 'From jobs you finished on an earlier day.',
     taken: (c, n) => `Collected ${c} coins and ${n} ${n === 1 ? 'stamp' : 'stamps'}.`, hint: 'A new day brings new jobs. Rewards you leave here are kept for you.', fishHint: 'Pull one up and its page fills in. The odds on a page are the real odds.', stampHint: 'Stamps come from daily jobs and from these pages. They buy colours no shop sells.',
     streak: n => (n ? `${n} ${n === 1 ? 'day' : 'days'} running` : 'Start again today'), streakSub: p => `Small jobs pay ${p}% more now. A day off only takes one step back.`,
@@ -166,7 +166,7 @@ const en: Strings = {
   step2: 'Sell the grass', step2How: 'Go back to the gravel yard and find the buying stall.',
   step3: 'Upgrade your mower', step3How: 'Visit the shop in the other corner of the yard.',
   lot: {
-    dealer: 'Bến Nắng Showroom', garage: 'Garage', vehicles: 'Choose a vehicle', kinds: 'Kind of vehicle', kind: { bike: 'Motorbikes', car: 'Cars', sport: 'Supercars', bicycle: 'Bicycles' }, legs: 'Your legs', colour: 'Paint', speed: 'Top speed', power: 'Power', hp: n => `${n} hp`, left: 'Turn left', right: 'Turn right', drag: 'Drag to turn it',
+    dealer: 'Pollan Showroom', garage: 'Garage', vehicles: 'Choose a vehicle', kinds: 'Kind of vehicle', kind: { bike: 'Motorbikes', car: 'Cars', sport: 'Supercars', bicycle: 'Bicycles' }, legs: 'Your legs', colour: 'Paint', speed: 'Top speed', power: 'Power', hp: n => `${n} hp`, left: 'Turn left', right: 'Turn right', drag: 'Drag to turn it',
     buy: 'Buy', anyColour: 'Pick the colour you like. They all cost the same.', earn: 'Deliver a few more parcels or go fishing. It will wait for you here.', mine: 'Yours', already: 'This one is yours. For a new colour, visit the garage next door.', bought: n => `Congratulations! The ${n} is yours.`,
     isOut: 'Outside', stored: 'In the garage', waiting: 'It is waiting for you outside.', ready: 'Ready for the road.', swap: 'The one outside will go back into the garage.', takeOut: 'Bring it out', store: 'Put it away', storedNow: 'Put away safely.',
     repaint: 'Repaint', try: 'This is only a preview. Repaint it if you like the colour.', painted: 'All done. The new colour looks great!', none: 'You don’t own a vehicle yet. Have a look at the showroom next door first.',
