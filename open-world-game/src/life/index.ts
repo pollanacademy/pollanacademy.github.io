@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { Collider, Collision } from '../core/collide.ts';
 import type { Ctx, Quality, QualityId } from '../core/types.ts';
+import { lens } from '../core/device.ts';
 import { ARCADE, BUILDINGS } from '../core/town.ts';
 import { BENCH, Human } from '../people/human.ts';
 import type { Emote, Motion } from '../people/types.ts';
@@ -43,7 +44,7 @@ class Figure {
   hide() { if (this.now) { this.now.root.visible = false; this.now = undefined; } }
   /** Which of the two is on show from here; null while there is none yet. */
   show(p: Plan, d: number): THREE.Object3D | null {
-    const edge = this.now === this.fine ? 1.15 : 1, h = (this.fine && d < p.near * edge ? this.fine : this.plain) ?? this.plain; if (!h) return null; this.fresh = h !== this.now; if (this.fresh) { this.hide(); this.now = h; h.root.visible = true; }
+    const edge = this.now === this.fine ? 1.15 : 1, h = (this.fine && d * lens.k < p.near * edge ? this.fine : this.plain) ?? this.plain; if (!h) return null; this.fresh = h !== this.now; if (this.fresh) { this.hide(); this.now = h; h.root.visible = true; }
     const cast = d < p.shade; if (cast !== this.shade || this.fresh) { this.shade = cast; h.root.traverse(cast ? SHADE : BARE); } return h.root;
   }
   /** Once the root is in its place. `beat` counts frames: far away the pose is worked out less often, but the figure still moves every frame and the legs keep up. */

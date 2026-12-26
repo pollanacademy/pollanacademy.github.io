@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { AREAS, COTTAGE, TREES, YARD, type TreeKind } from '../core/layout.ts';
 import { cleared, TOWN_TREES } from '../core/town.ts';
+import { lens } from '../core/device.ts';
 import { heightAt } from '../core/ground.ts';
 import { fbm, rng, vnoise } from '../core/noise.ts';
 import type { Ctx, Quality } from '../core/types.ts';
@@ -148,9 +149,9 @@ export class Trees {
     for (const p of this.placed) {
       // from the plaza on, houses and the wood stand before the low trees of the gardens
       if (lean) { const on = p.z < -20 || p.high > 10.5 || eye.z > -76; p.leaves.visible = p.bark.visible = on; if (!on) continue; }
-      const d = Math.hypot(eye.x - p.x, eye.z - p.z) - p.model.height * 0.5; // nearest card, roughly
-      p.leaves.geometry = p.geos[d < 40 ? 0 : d < 62 ? 1 : 2];
-      p.bark.geometry = d < (this.low ? 4 : 24) ? p.model.bark : p.coarse;
+      const d = Math.hypot(eye.x - p.x, eye.z - p.z) - p.model.height * 0.5, D = d * lens.k; // nearest card, roughly
+      p.leaves.geometry = p.geos[D < 40 ? 0 : D < 62 ? 1 : 2];
+      p.bark.geometry = D < (this.low ? 4 : 24) ? p.model.bark : p.coarse;
     }
   }
   stats() {

@@ -1,4 +1,4 @@
-/** The cloth on the chest of a man or a boy hangs flat: no corner in the side view and no swell beside the armpit, whatever he does. */
+/** The cloth on everybody's chest hangs flat, children play this game: no corner in the side view and no swell beside the armpit, whatever he does. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
@@ -37,8 +37,8 @@ function profile(D: Float32Array, x: number): { out: number; bend: number; line:
 }
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Between chest and sleeve at the height of the armpit: how far the side of the chest stands in front of the sleeve, and how deep the groove between them is. */
-function pit(D: Float32Array, y: number): { step: number; groove: number; line: number[] } {
-  const j = Math.round((y - Y0) / G); let step = -9, groove = 0; const line: number[] = []; for (const sg of [-1, 1]) { const at = (x: number) => D[j * NX + Math.round((sg * x - X0) / G)]; let sleeve = -9; for (let x = 0.17; x <= 0.23; x += G) sleeve = Math.max(sleeve, at(x)); for (let x = 0.10; x <= 0.17; x += G) step = Math.max(step, Math.min(at(x), 1) - sleeve);
+function pit(D: Float32Array, y: number, top: number /* where the sleeve is highest, by the width of the shoulders */): { step: number; groove: number; line: number[] } {
+  const j = Math.round((y - Y0) / G); let step = -9, groove = 0; const line: number[] = []; for (const sg of [-1, 1]) { const at = (x: number) => D[j * NX + Math.round((sg * x - X0) / G)]; let sleeve = -9; for (let x = top; x <= 0.23; x += G) sleeve = Math.max(sleeve, at(x)); for (let x = 0.10; x <= 0.17; x += G) step = Math.max(step, Math.min(at(x), 1) - sleeve);
     for (let x = 0.08; x <= 0.20; x += G) { let l = -9, r = -9; for (let k = 0.012; k <= 0.032; k += G) { l = Math.max(l, at(x - k)); r = Math.max(r, at(x + k)); } groove = Math.max(groove, Math.min(l, r) - at(x)); } if (sg > 0) for (let x = 0.06; x <= 0.23; x += 0.01) line.push(+(at(x) * 100).toFixed(1)); } return { step, groove, line };
 }
 /** Beside the armpit, whatever the arm does: how far the cloth comes forward of the middle of the chest at the same height, and how far the arm has pushed it since standing. */
@@ -47,10 +47,17 @@ function swell(D: Float32Array, rest: Float32Array, wide: number): { out: number
 }
 const POSES: [string, (i: number) => Motion, number[]][] = [['stands', () => STILL, [60]], ['walks', () => ({ ...STILL, speed: 1.6 }), [90, 105, 120, 135]], ['runs', () => ({ ...STILL, speed: 5.2 }), [90, 98, 106, 114]], ['rides', (m => () => m)(riding()), [60]]];
 const TOPS: Partial<Look>[] = [{ top: 'tee' }, { top: 'office' }, { top: 'shirt' }, { top: 'polo' }, { top: 'hoodie' }], show = !!process.env.SHOW;
-for (const who of [{}, { age: 'old', girth: 0.6, face: 2 }, { age: 'child' }] as Partial<Look>[]) test(`flat chest: ${who.age ?? 'man'}`, () => {
-  for (const t of TOPS) for (const [name, m, at] of POSES) { if (who.age && t.top !== 'tee' && t.top !== 'office') continue; if (who.age === 'child' && name === 'rides') continue;
-    const h = new Human({ ...DEFAULT_LOOK, build: 'a', bottom: 'jeans', hair: 'short', bag: 'none', ...who, ...t }, 1); let k = 0, q = 0; for (; q < 60; q++) h.update(1 / 60, STILL); const rest = front(h, false); for (const n of at) { for (; k < n; k++) h.update(1 / 60, m(k)); const body = front(h, false), all = front(h, true), tag = `${who.age ?? 'man'} ${t.top} ${name} ${n}`;
-      for (const x of who.age === 'child' ? [0, 0.047, 0.094] /* as far out on narrower shoulders */ : [0, 0.06, 0.12]) { const r = profile(body, x); if (show) console.log(tag, x, 'out', (r.out * 1000).toFixed(0), 'bend', (r.bend * 57.3).toFixed(0), n === at[0] ? r.line.join(' ') : ''); else { assert.ok(r.out < 0.015, `${tag}: ${(r.out * 1000).toFixed(0)} mm out at x ${x}`); assert.ok(r.bend < 0.35, `${tag}: a corner of ${(r.bend * 57.3).toFixed(0)} degrees at x ${x}`); } }
-      const w = swell(body, rest, who.age === 'child' ? 0.78 : 1); if (show) console.log(tag, 'swell', (w.out * 1000).toFixed(0), 'push', (w.push * 1000).toFixed(0)); else { assert.ok(w.out < 0.006, `${tag}: a swell of ${(w.out * 1000).toFixed(0)} mm beside the armpit`); assert.ok(w.push < 0.03, `${tag}: the arm pushes the cloth ${(w.push * 1000).toFixed(0)} mm forward`); }
-      if (name !== 'rides') for (const y of [0.05, 0.08, 0.10, 0.12]) { const r = pit(all, y); if (show) console.log(tag, 'pit', y, 'step', (r.step * 1000).toFixed(0), 'groove', (r.groove * 1000).toFixed(0), n === at[0] ? r.line.join(' ') : ''); else if (name === 'stands' && y > 0.06) { assert.ok(r.step < 0.014, `${tag}: the chest stands ${(r.step * 1000).toFixed(0)} mm before the sleeve`); if (y > 0.11) assert.ok(r.groove < 0.014, `${tag}: a groove of ${(r.groove * 1000).toFixed(0)} mm at the armpit`); } } } h.dispose(); }
+for (const who of [{}, { age: 'old', girth: 0.6, face: 2 }, { age: 'child' }, { build: 'b' }, { build: 'b', age: 'teen' }, { build: 'b', age: 'child' }] as Partial<Look>[]) test(`flat chest: ${who.build ?? 'a'} ${who.age ?? 'adult'}`, () => {
+  const small = who.age === 'child' || who.build === 'b';
+  for (const t of who.build === 'b' ? [...TOPS, { top: 'aodai' }, { top: 'baba' }, { top: 'sunjacket' }] as Partial<Look>[] : TOPS) for (const [name, m, at] of POSES) { if (who.age && t.top !== 'tee' && t.top !== 'office') continue; if (who.age === 'child' && name === 'rides') continue;
+    const h = new Human({ ...DEFAULT_LOOK, build: 'a', bottom: 'jeans', hair: 'short', bag: 'none', ...who, ...t }, 1); let k = 0, q = 0; for (; q < 60; q++) h.update(1 / 60, STILL); const rest = front(h, false); for (const n of at) { for (; k < n; k++) h.update(1 / 60, m(k)); const body = front(h, false), all = front(h, true), tag = `${who.build ?? 'a'} ${who.age ?? 'adult'} ${t.top} ${name} ${n}`;
+      for (const x of small ? [0, 0.047, 0.094] /* as far out on narrower shoulders */ : [0, 0.06, 0.12]) { const r = profile(body, x); if (show) console.log(tag, x, 'out', (r.out * 1000).toFixed(0), 'bend', (r.bend * 57.3).toFixed(0), n === at[0] ? r.line.join(' ') : ''); else { assert.ok(r.out < 0.015, `${tag}: ${(r.out * 1000).toFixed(0)} mm out at x ${x}`); assert.ok(r.bend < 0.35, `${tag}: a corner of ${(r.bend * 57.3).toFixed(0)} degrees at x ${x}`); } }
+      const w = swell(body, rest, small ? (who.age === 'child' ? 0.78 : 0.70) : 1); if (show) console.log(tag, 'swell', (w.out * 1000).toFixed(0), 'push', (w.push * 1000).toFixed(0)); else { assert.ok(w.out < 0.006, `${tag}: a swell of ${(w.out * 1000).toFixed(0)} mm beside the armpit`); assert.ok(w.push < 0.03, `${tag}: the arm pushes the cloth ${(w.push * 1000).toFixed(0)} mm forward`); }
+      if (name !== 'rides') for (const y of [0.05, 0.08, 0.10, 0.12]) { const r = pit(all, y, who.build === 'b' && who.age !== 'child' ? 0.135 : 0.17); if (show) console.log(tag, 'pit', y, 'step', (r.step * 1000).toFixed(0), 'groove', (r.groove * 1000).toFixed(0), n === at[0] ? r.line.join(' ') : ''); else if (name === 'stands' && y > 0.06) { assert.ok(r.step < 0.014, `${tag}: the chest stands ${(r.step * 1000).toFixed(0)} mm before the sleeve`); if (y > 0.11) assert.ok(r.groove < 0.014, `${tag}: a groove of ${(r.groove * 1000).toFixed(0)} mm at the armpit`); } } } h.dispose(); }
+});
+test('no skin shines through a head of hair, unless it is clipped short', () => {
+  for (const build of ['a', 'b'] as const) for (const hair of ['short', 'curtain', 'curly', 'long', 'bob', 'ponytail', 'braid', 'bun'] as const) for (const d of [1, 0.45, 0.25]) {
+    const h = new Human({ ...DEFAULT_LOOK, build, hair, hat: 'none' }, d); let bare = 0;
+    h.root.traverse(o => { const s = (o as THREE.Mesh).geometry?.attributes.aSurf; if (s) for (let i = 0; i < s.count; i++) if (s.array[i * 4] === Z.hair && s.array[i * 4 + 3] > 0.997 * 255) bare++; }); h.dispose(); assert.equal(bare, 0, `${build} ${hair} ${d}`);
+  }
 });

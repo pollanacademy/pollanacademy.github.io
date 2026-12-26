@@ -38,3 +38,41 @@ export function shade(list: { geo: THREE.BufferGeometry; marks: ArrayLike<number
   for (const { P, idx } of parts) { const to = new Int32Array(P.length / 3).fill(-1); for (const i of idx) { let k = to[i]; if (k < 0) { k = to[i] = n++; pos[k * 3] = P[i * 3]; pos[k * 3 + 1] = P[i * 3 + 1]; pos[k * 3 + 2] = P[i * 3 + 2]; } out[o++] = k; } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, n * 3), 3)); g.setIndex(new THREE.BufferAttribute(out, 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g;
 }
+
+const _f = new THREE.Frustum(), _m = new THREE.Matrix4();
+/** Many still meshes of one material, drawn with one call. They keep deciding for themselves what is seen (`visible`, `castShadow`, `drawRange`) but hang nowhere any more; all of them stand at the origin.
+ * It speaks to the renderer as a batch does, with one matrix that changes nothing. */
+export class Strip extends THREE.Mesh {
+  readonly isBatchedMesh = true; _multiDrawStarts: Int32Array; _multiDrawCounts: Int32Array; _multiDrawCount = 0; _multiDrawInstances = null; _colorsTexture = null;
+  _matricesTexture = new THREE.DataTexture(new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), 4, 1, THREE.RGBAFormat, THREE.FloatType); _indirectTexture: THREE.DataTexture;
+  private from: Int32Array; private ball: THREE.Sphere[];
+  readonly list: THREE.Mesh[];
+  constructor(list: THREE.Mesh[], name: string) {
+    super(new THREE.BufferGeometry(), list[0].material); this.name = name; this.list = list; const n = list.length, side = Math.ceil(Math.sqrt(n)), g = this.geometry;
+    this._multiDrawStarts = new Int32Array(n); this._multiDrawCounts = new Int32Array(n); this.from = new Int32Array(n);
+    this._indirectTexture = new THREE.DataTexture(new Uint32Array(side * side), side, side, THREE.RedIntegerFormat, THREE.UnsignedIntType); this._matricesTexture.needsUpdate = this._indirectTexture.needsUpdate = true;
+    this.ball = list.map(m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); return m.geometry.boundingSphere!; });
+    // many of them share their corners: each set goes in once
+    const sets = new Map<THREE.BufferAttribute, { at: number; g: THREE.BufferGeometry }>(); let corners = 0, all = 0;
+    for (const m of list) { const p = m.geometry.attributes.position as THREE.BufferAttribute; if (!sets.has(p)) { sets.set(p, { at: corners, g: m.geometry }); corners += p.count; } all += m.geometry.index!.count; }
+    const idx = new Uint32Array(all); let o = 0;
+    list.forEach((m, i) => { const pos = m.geometry.attributes.position as THREE.BufferAttribute, I = m.geometry.index!.array, at = sets.get(pos)!.at; this.from[i] = o * 4; m.userData.all = I.length; for (let k = 0; k < I.length; k++) idx[o++] = I[k] + at; m.geometry.setIndex(null); });
+    const of = [...sets.values()];
+    for (const k of Object.keys(of[0].g.attributes)) {
+      const a = of[0].g.attributes[k] as THREE.BufferAttribute, to = new (a.array.constructor as { new(n: number): THREE.TypedArray })(corners * a.itemSize);
+      for (const s of of) to.set(s.g.attributes[k].array, s.at * a.itemSize);
+      for (const m of list) m.geometry.deleteAttribute(k); // the old corners go as the new ones come: a phone has no room for both
+      g.setAttribute(k, new THREE.BufferAttribute(to, a.itemSize, a.normalized));
+    }
+    g.setIndex(new THREE.BufferAttribute(idx, 1)); g.boundingBox = new THREE.Box3(); for (const b of this.ball) g.boundingBox.union(b.getBoundingBox(new THREE.Box3())); g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
+    g.addEventListener('dispose', () => { this._matricesTexture.dispose(); this._indirectTexture.dispose(); });
+    this.frustumCulled = this.matrixAutoUpdate = false; this.receiveShadow = list[0].receiveShadow; this.castShadow = list.some(m => m.castShadow);
+  }
+  private fill(cam: THREE.Camera, dark: boolean) {
+    _f.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); let n = 0;
+    for (let i = 0; i < this.list.length; i++) { const m = this.list[i]; if (!m.visible || (dark && !m.castShadow) || !_f.intersectsSphere(this.ball[i])) continue; const c = Math.min(m.geometry.drawRange.count, m.userData.all as number); if (c <= 0) continue; this._multiDrawStarts[n] = this.from[i]; this._multiDrawCounts[n++] = c; }
+    this._multiDrawCount = n;
+  }
+  onBeforeRender = (r: THREE.WebGLRenderer, s: THREE.Scene, c: THREE.Camera) => { for (const m of this.list) m.onBeforeRender(r, s, c, m.geometry, this.material as THREE.Material, null as unknown as THREE.Group); this.fill(c, false); };
+  onBeforeShadow = (_r: unknown, _o: unknown, _c: unknown, light: THREE.Camera) => this.fill(light, true);
+}

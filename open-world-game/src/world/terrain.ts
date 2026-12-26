@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import type { Ctx } from '../core/types.ts';
 import { heightAt } from '../core/ground.ts';
 import { SEA_Y } from '../core/town.ts';
+import { TOUCH } from '../core/device.ts';
+import { Strip } from '../town/bands.ts';
 import { COTTAGE, PATHS, POND, WATER_Y, YARD, pondDist } from '../core/layout.ts';
 import { NOISE_FAST, NOISE_GLSL, NOISE_UNIFORMS } from '../core/noise.ts';
 import { L, LAYERS } from './bake.ts';
@@ -64,6 +66,7 @@ export class Terrain {
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.name = 'terrain'; m.matrixAutoUpdate = false; m.userData.lod = name; out.add(m);
     };
     for (let j = 0; j + 1 < CZ.length; j++) { const garden = Z[CZ[j + 1]] > -24; for (let i = 0; i + 1 < CX.length; i++) { piece(CX[i], CX[i + 1], CZ[j], CZ[j + 1], 1, garden ? 'fine' : ''); if (garden) piece(CX[i], CX[i + 1], CZ[j], CZ[j + 1], 4, 'coarse'); } }
+    if (TOUCH || ctx.quality.beat) { const l = [...out.children] as THREE.Mesh[]; out.clear(); const strip = new Strip(l, 'terrain'); strip.userData.tiles = l; out.add(strip); }
     return out;
   }
 

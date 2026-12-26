@@ -18,7 +18,7 @@ import { Ride, detailFor } from '../vehicles/ride.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import type { Emote, Look, Motion } from '../people/types.ts';
 import { QUALITY, guessQuality, levelFor, lower, safeQuality } from './quality.ts';
-import { TOUCH } from './device.ts';
+import { setLens, TOUCH } from './device.ts';
 import { Pacer } from './pace.ts';
 import { Speed } from '../ui/speed.ts';
 import { MOVING, PASSES } from '../env/sun.ts';
@@ -30,7 +30,7 @@ import { body as setBody, buy as buyItem, wear as wearItem, type Slot } from '..
 import type { AudioModule, Ctx, EnvironmentModule, FxModule, DriveHud, GameApi, GameModule, GameState, InputModule, LoadStep, Prompt, Quality, QualityId, TrafficSound, TownCard, TownScene, Settings, ToolState, ToolsModule, UiModule, VehicleShow, WorldModule } from './types.ts';
 
 // The town keeps its own save. The first time, it picks up what was earned while the two games were one, and leaves that save alone.
-const SAVE = 'bennang-save-v1', PREFS = 'bennang-settings-v1', OLD_SAVE = 'catco-save-v1', OLD_PREFS = 'catco-settings-v1', OPEN = 'pollan-world-open', FELL = 'pollan-world-fell', FRESH = 'pollan-world-phone';
+const SAVE = 'bennang-save-v1', PREFS = 'bennang-settings-v1', OLD_SAVE = 'catco-save-v1', OLD_PREFS = 'catco-settings-v1', OPEN = 'pollan-world-open', FELL = 'pollan-world-fell', FRESH = 'pollan-world-phone', AGAIN = 'pollan-world-again';
 const store = {
   get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* private mode or full: play on without saving */ } },
@@ -183,15 +183,18 @@ export class Game implements GameApi {
     PASSES.add(w => { if (!this.ctx.quality.beat || !this.body) return; if (w === 'far') this.body.root.visible = false; });
     MOVING.add(() => this.body?.root).add(() => (this.ride.busy ? this.ride.model?.root : null)); // the wide shadow map of a phone; camera() shows it again
     this.resize();
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) return;
+    let back = -1e9; document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { back = performance.now(); return; }
       this.save();
       if (this.ui.screen === 'play') this.open('pause');
     });
     addEventListener('pagehide', () => this.save());
     this.ctx.renderer.domElement.addEventListener('webglcontextlost', e => {
       e.preventDefault(); this.save(); this.ctx.renderer.setAnimationLoop(null);
-      ui.fatal('context');
+      // Safari takes the graphics away from a page in the background: start again by itself when it is looked at, but not over and over
+      const aside = document.hidden || performance.now() - back < 4000, again = Math.abs(Date.now() - Number(store.get(AGAIN))) < 120000;
+      if (!aside || again) return ui.fatal('context');
+      const go = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', go); store.set(AGAIN, String(Date.now())); location.reload(); }; document.addEventListener('visibilitychange', go); go();
     });
     await this.firstFrames(p => ui.setLoading(done + (1 - done) * p, p < 0.5 ? 'light' : 'ready'));
     if (this.isTouch) this.pacer.screen(await pulse());
@@ -643,7 +646,7 @@ export class Game implements GameApi {
     c.aspect = w / h;
     // keep a useful sideways view on a phone held upright
     c.fov = w < h ? Math.min(88, this.settings.fov * 1.18) : this.settings.fov;
-    c.updateProjectionMatrix();
+    c.updateProjectionMatrix(); setLens(h, c.fov);
     this.parts?.env.resize(w, h);
   };
 }

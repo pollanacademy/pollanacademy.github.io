@@ -97,7 +97,7 @@ export class World implements WorldModule {
   update(dt: number) {
     this.town.update(); this.play?.update(dt);
     // the wood hides the gardens from town
-    const near = this.ctx.camera.position.z > -58; if (this.root.children[0]) for (const o of this.root.children[0].children) if (/^(solid|plants)-(yard|orchard|pond|estate)$|^(pond|gate|glass)$/.test(o.name)) o.visible = near; else if (o.name === 'land') for (const t of o.children) if (t.userData.lod) t.visible = (t.userData.lod === 'fine') === near;
+    const near = this.ctx.camera.position.z > -58; if (this.root.children[0]) for (const o of this.root.children[0].children) if (/^(solid|plants)-(yard|orchard|pond|estate)$|^(pond|gate|glass)$/.test(o.name)) o.visible = near; else if (o.name === 'land') for (const t of (o.children[0].userData.tiles as THREE.Object3D[] | undefined) ?? o.children) if (t.userData.lod) t.visible = (t.userData.lod === 'fine') === near;
     for (const g of this.gates) {
       const o = this.open.get(g.id); if (o === undefined || o >= 1) continue;
       const n = Math.min(1, o + dt / 2.2); this.open.set(g.id, n); g.set(n);

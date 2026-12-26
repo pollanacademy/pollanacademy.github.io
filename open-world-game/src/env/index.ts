@@ -148,7 +148,7 @@ export class Environment implements EnvironmentModule {
     const { renderer: r, scene, camera } = this.ctx, seen = new Set<string>(), list: THREE.Object3D[] = [];
     scene.traverse(o => {
       const m = (o as THREE.Mesh).material; if (!m) return;
-      const key = [m].flat().map(x => x.uuid).join() + (o as THREE.InstancedMesh).isInstancedMesh + o.receiveShadow;
+      const key = [m].flat().map(x => x.uuid).join() + (o as THREE.InstancedMesh).isInstancedMesh + (o as THREE.BatchedMesh).isBatchedMesh + o.receiveShadow;
       if (!seen.has(key)) { seen.add(key); list.push(o); }
     });
     let ready = 0, t = performance.now(); const all: Promise<unknown>[] = [];

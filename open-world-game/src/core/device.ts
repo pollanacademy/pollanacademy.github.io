@@ -3,6 +3,10 @@ import type * as THREE from 'three';
 /** Phones and tablets. */
 export const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
+/** How much smaller things look than on a phone held upright, 1 to 2: a phone on its side shows the same height with half the dots, so every step with distance can come that much sooner. Always 1 on computers. */
+export const lens = { k: 1 };
+export function setLens(h: number, fov: number) { lens.k = TOUCH ? Math.min(2, Math.max(1, (600 * Math.tan((fov * Math.PI) / 360)) / (h / 2))) : 1; }
+
 /** Phones close a page that holds too much. Once the graphics chip has a picture or a mesh, the page's own copy goes; after a lost context the page starts afresh anyway. */
 export function lighten(t: THREE.Texture) {
   if (!TOUCH) return;
