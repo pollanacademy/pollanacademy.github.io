@@ -31,7 +31,7 @@ export function wheel(k: Kit, s: WheelSpec) {
     k.pop();
   }
 }
-const HORSE: [number, number][] = [[35, 3], [38, 10], [50, 16], [57, 35], [70, 48], [80, 64], [84, 50], [80, 30], [90, 12], [99, 13], [91, 33], [95, 55], [80, 78], [73, 93], [80, 104], [75, 120], [63, 120], [70, 105], [52, 82], [41, 93], [44, 106], [36, 117], [28, 117], [36, 104], [32, 92], [41, 76], [36, 68], [17, 84], [8, 82], [22, 66], [36, 58], [11, 59], [2, 51], [23, 44], [37, 46], [34, 32], [16, 36], [11, 31], [24, 13]];
+const SWALLOW: [number, number][] = [[50, 34], [60, 20], [78, 10], [98, 2], [90, 22], [74, 42], [60, 56], [66, 82], [84, 110], [62, 98], [52, 78], [48, 78], [38, 98], [16, 110], [34, 82], [40, 56], [26, 42], [10, 22], [2, 2], [22, 10], [40, 20]];
 /** Forged rim: a thin bright lip, and pairs of slim arms that part at a knee and meet the lip close together. Drawn with the axle along Y. */
 function forged(k: Kit, s: WheelSpec, h: number) {
   const low = k.detail < .6, n = (q: number) => (low ? q * .55 : q), { rim: R } = s, lip = h * 0.92, P = Math.PI, metal = () => (s.kind === 'star' ? on(k, Z.chrome, 0xc9cdd2, 0.32, 0.78) : STEEL(k, 0.3, 0xd3d6da)), hub = lip - 0.052, cap = R * 0.118;
@@ -41,12 +41,12 @@ function forged(k: Kit, s: WheelSpec, h: number) {
   const face = (r: number) => hub + (lip - 0.010 - hub) * Math.pow(Math.min(1, Math.max(0, (r / R - 0.2) / 0.76)), 0.75);
   metal().lathe(low ? [[R * 0.25, hub - 0.03], [R * 0.235, hub - 0.004], [cap + 0.006, hub - 0.002], [cap, hub + 0.007]] : [[R * 0.27, hub - 0.045], [R * 0.255, hub - 0.012], [R * 0.235, hub - 0.004], [cap + 0.006, hub - 0.002], [cap + 0.004, hub + 0.006], [cap, hub + 0.007]], n(40));
   BLACK(k, 0.9).lathe([[R * 0.44, hub - 0.05], [0.001, hub - 0.046]], n(24));
-  const star = s.kind === 'star'; // centre cap: yellow with a horse, or black with a gold shield and a bull
-  (star ? on(k, Z.plain, 0xf2c500, 0.3) : GLOSS(k)).lathe([[cap, hub + 0.007], [cap - 0.003, hub + 0.011], [0.001, hub + 0.012]], n(28));
-  if (star) { if (!low) { k.push(0, hub + 0.0125, 0, P, -P / 2, 0, cap * 1.35 / 120); GLOSS(k).poly(HORSE.map(([x, y]): [number, number] => [x - 50, 60 - y]).reverse(), 6, { b: 0, back: false }); k.pop(); } } else {
+  const star = s.kind === 'star'; // centre cap: blue with a swallow, or black with a gold shield and a bolt
+  (star ? on(k, Z.plain, 0x1f6fb8, 0.3) : GLOSS(k)).lathe([[cap, hub + 0.007], [cap - 0.003, hub + 0.011], [0.001, hub + 0.012]], n(28));
+  if (star) { if (!low) { k.push(0, hub + 0.0125, 0, P, -P / 2, 0, cap * 1.35 / 120); GLOSS(k).poly(SWALLOW.map(([x, y]): [number, number] => [x - 50, 60 - y]).reverse(), 6, { b: 0, back: false }); k.pop(); } } else {
   k.push(0, hub + 0.0125, 0, P, -P / 2, 0, cap * 1.5 / 120); on(k, Z.plain, 0xd9a93a, 0.35, 0.6);
   k.poly([[-42, -44], [0, -52], [42, -44], [39, 12], [24, 40], [0, 57], [-24, 40], [-39, 12]].map(([x, y]) => [x, -y] as [number, number]).reverse(), 6, { b: 0, back: false }); if (!low) GLOSS(k).poly([[-36, -38], [0, -45], [36, -38], [33, 10], [20, 34], [0, 49], [-20, 34], [-33, 10]].map(([x, y]) => [x, -y] as [number, number]).reverse(), 10, { b: 0, back: false });
-  if (!low) on(k, Z.plain, 0xe6b94a, 0.35, 0.6).poly([[-27, 4], [-20, -10], [-24, -17], [-13, -13], [4, -21], [24, -14], [30, -25], [31, -9], [25, 6], [28, 21], [22, 22], [14, 8], [10, 26], [5, 25], [4, 7], [-9, 9], [-19, 22], [-24, 18], [-15, 6], [-25, 8]].map(([x, y]) => [x, -y] as [number, number]).reverse(), 13, { b: 0, back: false }); k.pop(); }
+  if (!low) on(k, Z.plain, 0xe6b94a, 0.35, 0.6).poly([[16, -34], [5, -8], [22, -8], [-10, 36], [-3, 6], [-20, 6], [4, -34]].map(([x, y]) => [x, -y] as [number, number]).reverse(), 13, { b: 0, back: false }); k.pop(); }
   for (let i = 0; i < 5 && !low; i++) { // bolts in dark wells, one between the arms of each pair
     const t = (i / 5) * P * 2, c = Math.sin(t) * R * 0.193, q = Math.cos(t) * R * 0.193; BLACK(k, 1).lathe([[0.0145, hub - 0.0025], [0.0001, hub - 0.0025]], 12, c, 0, q); STEEL(k, 0.4, 0x54575b).lathe([[0.0085, hub - 0.003], [0.0085, hub + 0.004], [0.007, hub + 0.0055], [0.0001, hub + 0.0055]], 6, c, 0, q);
   }

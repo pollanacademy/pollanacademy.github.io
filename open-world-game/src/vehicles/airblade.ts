@@ -95,9 +95,9 @@ function letters(g: CanvasRenderingContext2D, size: number, pale: boolean, body:
   q(L.stripe, [.15, .489], [.267, .558], [.344, .587], [.467, .643], [.408, .612], [.326, .543], [.185, .499]); q(L.line, [.212, .55], [.276, .598], [.326, .604], [.443, .657], [.672, .731], [.561, .692], [.385, .618], [.279, .574]);
   const cell = (b: Box, w: number, f: (h: number) => void) => { g.save(); g.translate(b[0] * size, b[1] * size); const k = ((b[2] - b[0]) * size) / w; g.scale(k, k); f(((b[3] - b[1]) * size) / k); g.restore(); };
   cell(CELL.n160, 100, h => { g.strokeStyle = L.number; word(g, '160', 3, 4, h - 8, 29, 7.4, .4); });
-  cell(CELL.word, 100, h => { g.strokeStyle = L.word; word(g, 'AIRBLADE', 1.5, 2, h - 4, 10.4, 2.7, .35); });
-  cell(CELL.honda, 100, () => { g.strokeStyle = '#e6e8eb'; word(g, 'HONDA', 3, 1.8, 9.8, 16.2, 2.8, 0, 2); });
-  cell(CELL.esp, 100, h => { g.fillStyle = '#1f58b0'; g.fillRect(0, 0, 100, h); g.fillStyle = '#f2f5f8'; g.font = `italic 700 ${h * .8}px Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('eSP+', 50, h * .54); });
+  cell(CELL.word, 100, h => { g.strokeStyle = L.word; word(g, 'GIO LOC', 1.5, 2, h - 4, 10.4, 2.7, .35); });
+  cell(CELL.honda, 100, () => { g.strokeStyle = '#e6e8eb'; word(g, 'LASEN', 3, 1.8, 9.8, 16.2, 2.8, 0, 2); });
+  cell(CELL.esp, 100, h => { g.fillStyle = '#1f58b0'; g.fillRect(0, 0, 100, h); g.fillStyle = '#f2f5f8'; g.font = `italic 700 ${h * .8}px Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ECO+', 50, h * .54); });
   cell(CELL.dial, 100, h => {
     g.fillStyle = '#090a0c'; g.fillRect(0, 0, 100, h); g.fillStyle = '#0d1720'; g.fillRect(8, 8, 84, h - 16); g.fillStyle = '#dce8f2'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 20px Arial, sans-serif'; g.fillText('0', 50, h * .46); g.font = '600 4.4px Arial, sans-serif'; g.fillText('km/h', 68, h * .54); g.fillText('ODO 01234', 50, h * .76); g.fillText('10:08', 80, 14);
     for (let i = 0; i < 6; i++) { g.fillStyle = i < 4 ? '#dce8f2' : '#33434e'; g.fillRect(14, h - 18 - i * 5, 7, 3.4); } g.fillStyle = '#48c06a'; g.fillRect(12, 11, 5, 3); g.fillRect(24, 11, 5, 3); g.fillStyle = '#e6a020'; g.fillRect(84, h - 18, 4, 3);

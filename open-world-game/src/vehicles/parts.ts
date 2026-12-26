@@ -183,19 +183,19 @@ export function word(g: CanvasRenderingContext2D, t: string, x: number, y: numbe
   g.restore();
 }
 export const poly = (g: CanvasRenderingContext2D, p: number[][], c: string) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
-const WING = [[70, 5, 34, 16, 9, 31], [1, 36, 1, 43, 9, 45], [23, 48], [28, 54, 27, 61, 20, 68], [53, 68], [53, 60, 58, 55, 67, 52], [58, 49], [69, 48, 77, 44, 82, 38], [71, 36], [81, 34, 88, 29, 92, 22], [82, 22], [91, 16, 98, 8, 100, 0]];
-/** The same wing, with its name, drawn in a picture. */
+const FLOWER = [50, 0], WING = [[58, 6, 62, 14, 63, 23], [68, 14, 74, 9, 81, 6], [83, 17, 82, 26, 78, 34], [85, 30, 92, 28, 99, 28], [95, 50, 78, 66, 50, 68], [22, 66, 5, 50, 1, 28], [8, 28, 15, 30, 22, 34], [18, 26, 17, 17, 19, 6], [26, 9, 32, 14, 37, 23], [38, 14, 42, 6, 50, 0]];
+/** A lotus flower, the mark of Lasen, with its name, drawn in a picture. */
 export function wingOn(g: CanvasRenderingContext2D, x: number, y: number, w: number, c: string) {
-  g.save(); g.translate(x, y); g.scale(w / 100, w / 100); g.fillStyle = g.strokeStyle = c; g.beginPath(); g.moveTo(100, 0); for (const p of WING) if (p.length < 3) g.lineTo(p[0], p[1]); else g.bezierCurveTo(p[0], p[1], p[2], p[3], p[4], p[5]); g.fill(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 2.6; for (const [a, b, c, d] of [[60, 50, 24, 40], [73, 37, 36, 28], [84, 23, 50, 16]]) { g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + c) / 2, (b + d) / 2 + 3, c, d); g.stroke(); } g.globalCompositeOperation = 'source-over'; word(g, 'HONDA', 8, 76, 15, 15.6, 4, 0, 1.4); g.restore();
+  g.save(); g.translate(x, y); g.scale(w / 100, w / 100); g.fillStyle = g.strokeStyle = c; g.beginPath(); g.moveTo(FLOWER[0], FLOWER[1]); for (const p of WING) if (p.length < 3) g.lineTo(p[0], p[1]); else g.bezierCurveTo(p[0], p[1], p[2], p[3], p[4], p[5]); g.fill(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 2.6; for (const [a, b, c, d] of [[63, 23, 53, 66], [37, 23, 47, 66], [78, 34, 56, 66], [22, 34, 44, 66]]) { g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + c) / 2, (b + d) / 2 + 3, c, d); g.stroke(); } g.globalCompositeOperation = 'source-over'; word(g, 'LASEN', 8, 76, 15, 15.6, 4, 0, 1.4); g.restore();
 }
-/** The wing and the name under it as thin plates, x to the right and y up, `w` wide, in one plain red so that low sun does not bleach them. */
+/** The flower and the name under it as thin plates, x to the right and y up, `w` wide, in one plain red so that low sun does not bleach them. */
 export function wing(k: Kit, w: number, color = 0x860710) {
-  const o: [number, number][] = [[100, 0]], q = w / 100, n = low(k) ? 3 : 7, X = (x: number) => (x - 50) * q, Y = (y: number) => (48 - y) * q; let [a, b] = o[0];
+  const o: [number, number][] = [[FLOWER[0], FLOWER[1]]], q = w / 100, n = low(k) ? 3 : 7, X = (x: number) => (x - 50) * q, Y = (y: number) => (48 - y) * q; let [a, b] = o[0];
   for (const c of WING) {
     const [x1, y1, x2, y2, x, y] = c; if (c.length < 3) o.push([a = x1, b = y1]); else { for (let i = 1; i <= n; i++) { const t = i / n, m = 1 - t; o.push([m ** 3 * a + 3 * m * m * t * x1 + 3 * m * t * t * x2 + t ** 3 * x, m ** 3 * b + 3 * m * m * t * y1 + 3 * m * t * t * y2 + t ** 3 * y]); } a = x; b = y; }
   }
-  o.pop(); on(k, Z.plain, color, 1); k.poly(o.map(([x, y]): [number, number] => [X(x), Y(y)]), .0016, { b: .0004, back: false });
-  [...'HONDA'].forEach((ch, i) => { for (const s of GLYPH[ch]) for (let j = 1; j < s.length; j++) {
+  o.pop(); o.reverse(); on(k, Z.plain, color, 1); k.poly(o.map(([x, y]): [number, number] => [X(x), Y(y)]), .0016, { b: .0004, back: false });
+  [...'LASEN'].forEach((ch, i) => { for (const s of GLYPH[ch]) for (let j = 1; j < s.length; j++) {
     const P = s.slice(j - 1, j + 1).map(([u, v]) => [X(15 + i * 15 + u * 10.4), Y(77 + v * 9)]), d = [P[1][0] - P[0][0], P[1][1] - P[0][1]], l = Math.hypot(d[0], d[1]), e = 1.4 * q, dx = (d[0] / l) * e, dy = (d[1] / l) * e, V = (p: number[], f: number, g: number) => k.v(p[0] + dx * f - dy * g, p[1] + dy * f + dx * g, .0006, 0, 0, 1, 0, 0);
     k.quad(V(P[0], -1, -1), V(P[1], 1, -1), V(P[1], 1, 1), V(P[0], -1, 1));
   } });

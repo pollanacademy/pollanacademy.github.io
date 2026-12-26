@@ -366,7 +366,7 @@ export class Ui implements UiModule {
       if (!off) price = worth;
     } else if (p.kind === 'ride') { title = t.ride[VEHICLES[p.id].kind]; sub = VEHICLES[p.id].name; }
     else if (p.kind === 'sit' || p.kind === 'rise') { title = t.bench[p.kind]; sub = t.bench[p.kind === 'rise' ? 'riseSub' : p.home ? 'sitHome' : 'sitSub']; }
-    else if (p.kind === 'pet') { title = t.pet[p.who]; sub = t.pet.sub; }
+    else if (p.kind === 'pet') { title = p.food ? t.pet.feed[p.who] : t.pet[p.who]; sub = p.food ? t.pet.meals(p.food) : t.pet.shop; }
     else if (p.kind === 'dealer') { title = t.openDealer; sub = t.openDealerSub; } else if (p.kind === 'garage') { title = t.openGarage; sub = t.openGarageSub; }
     else if (p.kind === 'shop') { title = t.openShop; sub = t.openShopSub; }
     else if (p.kind === 'school') { title = t.goSchool; sub = 'Anh ngữ Pollan Academy'; }
@@ -474,6 +474,7 @@ export class Ui implements UiModule {
   clearedArea(id: AreaId, bonus: number): void { this.say({ kind: 'clear', title: this.t.cleared(this.t.areas[id]), sub: this.t.clearedSub, coins: bonus }); }
   gearShop(id: CounterId): void { this.counter = id; }
   private gearPurse(): void { const b = this.modals.gear.querySelector('.shop-purse b')!, v = vnd(this.lang, Math.floor(this.api.state.money)); if (b.textContent !== v) b.textContent = v; }
+  fed(who: 'cat' | 'dog', left: number): void { this.news({ kind: 'info', title: this.t.pet.fed[who], sub: left ? this.t.pet.meals(left) : this.t.pet.shop }); }
   lacking(g: GearId, at: CounterId): void { this.news({ kind: 'info', title: GEAR_WORDS[this.lang].need(GEAR_WORDS[this.lang].it[g][0]), sub: gearAt(g, at, this.lang) }); }
   phoneApp(app: App | null): void { this.app = app; }
   pocket(): void { const w = WORDS[this.lang]; if (!this.banners.some(b => b.title === w.pocket)) this.say({ kind: 'info', title: w.pocket, sub: w.pocketSub }); }

@@ -78,8 +78,8 @@ function wheel(k: Kit, r: number, h: number, rear: boolean) {
 const CELL = { name: [.01, .01, .99, .23], honda: [.01, .26, .66, .4], small: [.01, .42, .4, .5], dial: [.01, .52, .8, .99] } satisfies Record<string, Box>;
 function letters(g: CanvasRenderingContext2D, size: number, pale: boolean) {
   g.clearRect(0, 0, size, size); const cell = (b: Box, w: number, f: (h: number) => void) => { g.save(); g.translate(b[0] * size, b[1] * size); const k = ((b[2] - b[0]) * size) / w; g.scale(k, k); f(((b[3] - b[1]) * size) / k); g.restore(); };
-  cell(CELL.name, 100, () => { for (const [c, d] of [['rgba(0,0,0,.5)', .9], [pale ? '#6d7379' : '#d5d9dc', 0]] as [string, number][]) { g.strokeStyle = c; word(g, 'VARIO', 2 + d * .4, 2 + d, 16, 16.4, 2.8, .35); } });
-  cell(CELL.honda, 100, () => { g.strokeStyle = pale ? '#25272a' : '#f0f2f4'; word(g, 'HONDA', 3, 2.4, 15, 16.2, 3.6, 0, 2.2); }); cell(CELL.small, 100, () => { g.strokeStyle = pale ? '#33363a' : '#e4e7ea'; word(g, 'HONDA', 3, 2, 14, 16.2, 3.4, 0, 2.2); });
+  cell(CELL.name, 100, () => { for (const [c, d] of [['rgba(0,0,0,.5)', .9], [pale ? '#6d7379' : '#d5d9dc', 0]] as [string, number][]) { g.strokeStyle = c; word(g, 'TOCDO', 2 + d * .4, 2 + d, 16, 16.4, 2.8, .35); } });
+  cell(CELL.honda, 100, () => { g.strokeStyle = pale ? '#25272a' : '#f0f2f4'; word(g, 'LASEN', 3, 2.4, 15, 16.2, 3.6, 0, 2.2); }); cell(CELL.small, 100, () => { g.strokeStyle = pale ? '#33363a' : '#e4e7ea'; word(g, 'LASEN', 3, 2, 14, 16.2, 3.4, 0, 2.2); });
   cell(CELL.dial, 100, h => { g.fillStyle = '#07090b'; g.fillRect(0, 0, 100, h); g.fillStyle = '#101a20'; g.fillRect(8, 8, 84, h - 16); g.fillStyle = '#dfe9ee'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 26px Arial, sans-serif'; g.fillText('0', 50, h * .46); g.font = '600 6px Arial, sans-serif'; g.fillText('km/h', 74, h * .52); g.fillText('00015', 50, h * .78); for (let i = 0; i < 12; i++) { g.fillStyle = i < 7 ? '#3f8fd0' : '#2a3a43'; g.fillRect(14 + i * 6.1, 12, 4.4, 4); } g.fillStyle = '#37c871'; g.fillRect(12, h * .4, 7, 4); g.fillRect(81, h * .4, 7, 4); });
 }
 

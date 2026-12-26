@@ -184,10 +184,10 @@ const LOOKS: Record<number, Look> = {
 };
 const TBOX: Box = [.04, .86, .93, .41], LBOX: Box = [-.56, .9, -.17, .51];
 const CELL = { tail: [.002, .002, .998, .5], leg: [.002, .504, .395, .897], name: [.4, .504, .998, .585], hatch: [.4, .59, .73, .672], fuel: [.735, .59, .998, .64], num: [.735, .645, .998, .77], yamaha: [.4, .77, .73, .85], ring: [.735, .775, .86, .9], plate: [.4, .855, .73, .998], dial: [.002, .9, .27, .998], fender: [.3, .92, .35, .97] } satisfies Record<string, Box>;
-/** Yamaha's ring with three tuning forks, radius `r`. */
+/** Kivang's ring with its K, radius `r`. */
 export function forks(g: CanvasRenderingContext2D, x: number, y: number, r: number, ink: string, ground?: string) {
   g.save(); g.translate(x, y); if (ground) { g.fillStyle = ground; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); } g.strokeStyle = ink; g.lineWidth = r * .085; g.beginPath(); g.arc(0, 0, r * .92, 0, 7); g.stroke();
-  for (let i = 0; i < 3; i++) { g.save(); g.rotate((i * 2 * Math.PI) / 3); g.lineWidth = r * .1; g.beginPath(); g.moveTo(0, r * .62); g.lineTo(0, -r * .3); g.moveTo(-r * .16, -r * .88); g.lineTo(-r * .16, -r * .46); g.quadraticCurveTo(-r * .15, -r * .32, 0, -r * .3); g.quadraticCurveTo(r * .15, -r * .32, r * .16, -r * .46); g.lineTo(r * .16, -r * .88); g.stroke(); g.restore(); }
+  g.lineWidth = r * .17; for (const p of [[[-.34, -.52], [-.34, .52]], [[.42, -.52], [-.3, .06]], [[-.08, -.1], [.44, .52]]]) { g.beginPath(); p.forEach(([a, b], i) => (i ? g.lineTo(a * r, b * r) : g.moveTo(a * r, b * r))); g.stroke(); }
   g.restore();
 }
 function letters(g: CanvasRenderingContext2D, size: number, _: boolean, body: number) {
@@ -208,7 +208,7 @@ function letters(g: CanvasRenderingContext2D, size: number, _: boolean, body: nu
   const cell = (b: Box, w: number, f: (h: number) => void) => { g.save(); g.beginPath(); g.rect(b[0] * size, b[1] * size, (b[2] - b[0]) * size, (b[3] - b[1]) * size); g.clip(); g.translate(b[0] * size, b[1] * size); const k = ((b[2] - b[0]) * size) / w; g.scale(k, k); f(((b[3] - b[1]) * size) / k); g.restore(); };
   const ink = (c: string, t: string, x: number, y: number, h: number, w: number, pen: number, slant = 0) => { g.strokeStyle = c; word(g, t, x, y, h, w, pen, slant); };
   cell(CELL.name, 335, h => {
-    const y = h - 27; for (const [c, p] of [[L.rim ?? '#f4f5f6', 9], [L.name, 5]] as const) { g.strokeStyle = c; const o = (9 - p) / 2; word(g, 'SIRIUS', 4 + o, y + o, 22 - o * 2, 36 - o * 2, p, .55); }
+    const y = h - 27; for (const [c, p] of [[L.rim ?? '#f4f5f6', 9], [L.name, 5]] as const) { g.strokeStyle = c; const o = (9 - p) / 2; word(g, 'SAOMAI', 4 + o, y + o, 22 - o * 2, 36 - o * 2, p, .55); }
     for (const [c, p] of [[L.rim ?? '#141517', 20], [L.hot === '#f2f3f5' ? '#e8191c' : L.hot, 16.5], ['#eceef0', 10.5], ['#c3c7cc', 5]] as const) { const o = (21 - p) / 2; ink(c, 'RC', 205 + o, 6 + o, h - 7 - o * 2, 54 - o * 2, p, .6); }
   });
   cell(CELL.hatch, 250, h => { ink(L.hatch, 'RC', 2, 2, h - 4, 98, 24, .55); g.globalCompositeOperation = 'destination-out'; g.strokeStyle = '#000'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i < 50; i++) { const x = i * 9 - 120; g.moveTo(x, h); g.lineTo(x + h * 1.5, 0); } g.stroke(); });
@@ -218,8 +218,8 @@ function letters(g: CanvasRenderingContext2D, size: number, _: boolean, body: nu
     g.save(); g.beginPath(); g.moveTo(0, 0); g.lineTo(130, 0); g.lineTo(130, y + H * .36); g.lineTo(0, y + H * .72); g.clip(); ink(L.hot, '11s', 0, y, H, 50, 13, .5); g.restore();
     g.save(); g.beginPath(); g.moveTo(0, h); g.lineTo(130, h); g.lineTo(130, y + H * .42); g.lineTo(0, y + H * .78); g.clip(); ink('#cfd2d6', '11s', 0, y, H, 50, 13, .5); g.restore();
   });
-  cell(CELL.yamaha, 125, h => ink('#cdd0d4', 'YAMAHA', 1, 1, h - 2, 18, 5.6)); cell(CELL.ring, 100, h => forks(g, 50, h / 2, 48, L.ring[1], L.ring[0]));
-  cell(CELL.plate, 100, h => { forks(g, 17, h * .4, 8.4, '#f4f5f6', '#c4161f'); ink('#d3202c', 'YAMAHA', 29, h * .4 - 5.5, 11, 9, 2.8); ink('#77797d', 'SIRIUS FI', 29, h * .4 + 10, 6, 6, 1); });
+  cell(CELL.yamaha, 125, h => ink('#cdd0d4', 'KIVANG', 1, 1, h - 2, 18, 5.6)); cell(CELL.ring, 100, h => forks(g, 50, h / 2, 48, L.ring[1], L.ring[0]));
+  cell(CELL.plate, 100, h => { forks(g, 17, h * .4, 8.4, '#f4f5f6', '#c4161f'); ink('#d3202c', 'KIVANG', 29, h * .4 - 5.5, 11, 9, 2.8); ink('#77797d', 'SAOMAI FI', 29, h * .4 + 10, 6, 6, 1); });
   cell(CELL.dial, 200, h => {
     g.fillStyle = '#0a0c12'; g.beginPath(); g.ellipse(100, h / 2, 99, h * .49, 0, 0, 7); g.fill(); g.fillStyle = '#1a34c4'; g.beginPath(); g.ellipse(100, h / 2, 95, h * .45, 0, 0, 7); g.fill();
     for (const [x, r, a0, a1, n] of [[66, 31, 2.4, 6.9, 9], [139, 24, 3.4, 6.6, 5]] as const) {
@@ -317,7 +317,7 @@ function engine(k: Kit, fine: boolean) {
   STEEL(k, .3, 0xa6abb0); turned(k, .298, .008, [[.0615, .09], [.0615, .1005], [.058, .104], [.052, .104], [.05, .1015]], 32, -1); CASE(k); turned(k, .298, .008, [[.05, .1015], [.047, .103], [.0001, .1045]], 28, -1);
   STEEL(k, .3, 0xa6abb0); turned(k, .305, .136, [[.0385, .086], [.0385, .0965], [.035, .1], [.03, .1], [.028, .0975]], 26, -1); CASE(k); turned(k, .305, .136, [[.028, .0975], [.0001, .099]], 22, -1); STEEL(k, .32, 0xb0b4b9); turned(k, .307, .067, [[.0165, .09], [.0165, .1025], [.013, .106], [.0001, .1065]], 18, -1); DARK(k).box(.001, .0035, .018, -.1068, .307, .067, { b: 0, r: [-.9, 0, 0] });
   STEEL(k, .3, 0xb9bdc2); if (fine) for (const [z, y] of [[.028, .405], [-.036, .351], [.076, .368], [-.062, .278], [.076, .256], [.112, .256], [.13, .352], [-.03, .247]] as const) { k.cyl([-.088, y, z], [-.0945, y, z], .009, .0085, 12); bolt(k, [-.0945, y, z], [-1, 0, 0], .0055, .004); }
-  if (fine) { STEEL(k, .4, 0x9da2a7); [...'YAMAHA'].forEach((_, i) => k.box(.0012, .0085, .0052, -.1048, .3, -.02 + i * .0098, { b: 0 })); }
+  if (fine) { STEEL(k, .4, 0x9da2a7); [...'KIVANG'].forEach((_, i) => k.box(.0012, .0085, .0052, -.1048, .3, -.02 + i * .0098, { b: 0 })); }
   // exhaust: black, out under the head, low round the front of the engine to the right
   BLACK(k, .45); k.tube(curve([[0, .27, -.19], [-.01, .232, -.168], [.0, .212, -.125], [.045, .2, -.06], [.09, .178, .02], [.108, .168, .11], [.125, .178, .19], [.148, .2, .25]], k), .0145, 12); k.cyl([0, .29, -.19], [0, .262, -.19], .025, .023, 14);
   // brake pedal on the right, long zinc rocker on the left

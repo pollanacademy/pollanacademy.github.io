@@ -110,7 +110,7 @@ const SPORT: Record<number, string> = { 0x1f3f7a: '#b3202c', 0x4d555c: '#a8702e'
 /** The two joined letters of the name, 100 wide and 44 high. */
 function monogram(g: CanvasRenderingContext2D, c: string, x: number, y: number, w: number) {
   g.save(); g.translate(x, y); g.scale(w / 100, w / 100);
-  poly(g, [[22, 0], [58, 0], [55, 7], [30, 7], [27, 12], [50, 18], [51, 24], [44, 38], [40, 41], [-2, 41], [1, 34], [35, 34], [39, 26], [14, 19], [13, 14], [18, 3]], c); poly(g, [[74, -3], [84, -3], [71, 17], [92, 13], [98, 15], [98, 20], [84, 41], [74, 41], [86, 21], [66, 25], [56, 41], [46, 41]], c);
+  poly(g, [[14, 0], [25, 0], [19, 16], [34, 16], [40, 0], [51, 0], [36, 41], [25, 41], [31, 24], [16, 24], [10, 41], [-1, 41]], c); poly(g, [[55, 0], [66, 0], [66, 27], [87, 0], [99, 0], [66, 41], [55, 41]], c);
   g.restore();
 }
 function letters(g: CanvasRenderingContext2D, size: number, pale: boolean, body: number) {
@@ -120,7 +120,7 @@ function letters(g: CanvasRenderingContext2D, size: number, pale: boolean, body:
   if (SPORT[body]) cell(CELL.low, 100, () => { g.scale(1, .55); monogram(g, SPORT[body], 0, 3, 100); });
   cell(CELL.sh, 112, () => { monogram(g, 'rgba(0,0,0,.55)', 7, 3.2, 98); monogram(g, SPORT[body] && body !== 0x1f3f7a ? '#b98a3c' : pale ? '#33363a' : '#c9cdd2', 6, 2, 98); });
   cell(CELL.n160, 100, () => { g.strokeStyle = pale ? '#4a4e53' : '#c3c7cb'; word(g, '160i', 5, 3, 12, 22, 3.6, .35); });
-  for (const [b, c] of [[CELL.honda, '#c6cacf'], [CELL.red, '#c91f2b']] as [Box, string][]) cell(b, 100, () => { g.strokeStyle = c; word(g, 'HONDA', 3, 2, 11, 16.2, 3, 0, 2); });
+  for (const [b, c] of [[CELL.honda, '#c6cacf'], [CELL.red, '#c91f2b']] as [Box, string][]) cell(b, 100, () => { g.strokeStyle = c; word(g, 'LASEN', 3, 2, 11, 16.2, 3, 0, 2); });
   cell(CELL.dial, 100, h => {
     g.fillStyle = '#0a0b0d'; g.fillRect(0, 0, 100, h); g.fillStyle = '#04060a'; g.fillRect(16, 9, 68, h - 20); g.strokeStyle = '#3b6fd0'; g.lineWidth = 2; g.beginPath(); g.moveTo(17, 20); g.quadraticCurveTo(30, 12, 78, 11); g.stroke(); g.fillStyle = '#eef2f6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 17px Arial, sans-serif'; g.fillText('0', 58, h * .5); g.font = '600 4px Arial, sans-serif'; g.fillText('km/h', 58, h * .67); g.fillText('14:17', 76, h - 15);
     g.font = '600 3.4px Arial, sans-serif'; ['0', '2', '4', '6', '8', '10', '12'].forEach((t, i) => g.fillText(t, 21 + i * 9, 18 - i * .5)); g.fillStyle = '#48c06a'; g.fillRect(6, 14, 5, 3); g.fillRect(89, 14, 5, 3); g.fillStyle = '#e6a020'; for (let i = 0; i < 3; i++) g.fillRect(90, 24 + i * 7, 4, 2.4);

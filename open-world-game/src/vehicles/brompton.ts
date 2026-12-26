@@ -19,9 +19,9 @@ const WHEEL: WheelSpec = { r: P.r, tyre: .0172, deep: .019, half: .0125, spokes:
 const CELL = { name: [0, 0, 1, .16], crest: [0, .2, .3, .5], line: [.34, .2, .98, .28] } satisfies Record<string, Box>;
 function letters(g: CanvasRenderingContext2D, size: number, pale: boolean) {
   g.clearRect(0, 0, size, size); const ink = pale ? '#1b1c1e' : '#f3f4f4', text = (t: string, x: number, y: number, h: number, w: number) => { g.fillStyle = ink; g.font = `800 ${h}px Arial, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(t, x, y, w); };
-  sheet(g, size, CELL.name, 200, h => text('BROMPTON', 100, h * .54, h * .92, 194));
+  sheet(g, size, CELL.name, 200, h => text('GẤP GỌN', 100, h * .54, h * .92, 194));
   sheet(g, size, CELL.crest, 100, () => { g.strokeStyle = ink; g.lineWidth = 7; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(12, 66); g.lineTo(34, 40); g.lineTo(68, 40); g.lineTo(88, 66); g.moveTo(68, 40); g.lineTo(72, 18); g.moveTo(30, 40); g.lineTo(26, 22); g.stroke(); for (const x of [18, 84]) { g.beginPath(); g.arc(x, 72, 11, 0, 7); g.stroke(); } });
-  sheet(g, size, CELL.line, 160, h => text('MADE IN LONDON', 80, h * .54, h * .74, 154));
+  sheet(g, size, CELL.line, 160, h => text('XẾP LẠI LÀ ĐI', 80, h * .54, h * .74, 154));
 }
 
 export function brompton(detail: number): Built {

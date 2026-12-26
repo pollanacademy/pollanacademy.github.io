@@ -11,7 +11,7 @@ import { cartsAt } from '../src/city/towers.ts';
 const near = (x: number, z: number) => Math.min(...SELLERS.map(s => Math.hypot(s.x - x, s.z - z)));
 test('every cart, stall and fruit stand has somebody behind it', () => {
   const all = [...ITEMS.filter(i => i.kind === 'cart'), ...STALLS, ...quarterSpots.filter(s => /^cart|^stall/.test(s.id))]; assert.ok(all.length > 37, `${all.length}`); for (const c of all) assert.ok(near(c.x, c.z) < 1.4, `nobody at ${c.x.toFixed(1)}, ${c.z.toFixed(1)}`);
-  const fruit = STOPS_AT.filter(s => s.kind === 'fruit'); assert.ok(fruit.length > 10); for (const c of fruit) assert.ok(near(c.x, c.z) < 3.1, `nobody at the fruit stand ${c.x}, ${c.z}`); assert.ok([0, 1, 2, 3].some(k => cartsAt('shop block', k, 24).length > 0));
+  const fruit = STOPS_AT.filter(s => s.kind === 'fruit'); assert.ok(fruit.length > 10); for (const c of fruit) assert.ok(near(c.x, c.z) < 3.1, `nobody at the fruit stand ${c.x}, ${c.z}`); for (const c of STOPS_AT) if (c.kind === 'rest' || c.kind === 'repair') assert.ok(near(c.x, c.z) < 6.9, `nobody at the ${c.kind} shop ${c.x}, ${c.z}`); assert.ok([0, 1, 2, 3].some(k => cartsAt('shop block', k, 24).length > 0));
 });
 test('sellers have room and do not stand in each other', () => {
   const c = new Collision([...townColliders(), ...quarterSolids()]); SELLERS.forEach((s, i) => { const p = { x: s.x, z: s.z }; c.resolve(p, 0.2); assert.ok(Math.hypot(p.x - s.x, p.z - s.z) < 0.06, `${s.role} ${i} at ${s.x.toFixed(2)}, ${s.z.toFixed(2)} stands in something: ${Math.hypot(p.x - s.x, p.z - s.z).toFixed(2)}`); SELLERS.forEach((o, k) => { if (k > i) assert.ok(Math.hypot(o.x - s.x, o.z - s.z) > 0.7, `two at ${s.x.toFixed(1)}, ${s.z.toFixed(1)}`); }); });

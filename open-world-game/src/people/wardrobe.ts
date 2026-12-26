@@ -37,8 +37,8 @@ export const RACKS: Rack[] = [
     i('baba', 'Áo bà ba, kèm quần lụa', 'Áo bà ba with silk trousers', 900, [AUBERGINE, EARTH, SILK, c('Xanh lam', 'Indigo blue', 0x3a5a7c), JADE, c('Hồng phấn', 'Powder pink', 0xd7a0aa), c('Trắng ngà', 'Ivory', 0xeee7d8)]), i('dobo', 'Đồ bộ (áo và quần)', 'Đồ bộ, a matching house set', 500, PRINTED),
     i('office', 'Sơ mi ngắn tay', 'Short-sleeved shirt', 400, [WHITE, SKY, c('Xanh nhạt', 'Pale blue', 0xc4d3de), SAND, NAVY]), i('star', 'Áo thun đỏ sao vàng', 'Red shirt with a yellow star', 300, [c('Đỏ cờ', 'Flag red', 0xc9202a)]),
     i('nguthan', 'Áo ngũ thân, kèm quần trắng', 'Áo ngũ thân for men, with white trousers', 3000, [c('Xanh lam', 'Indigo blue', 0x1f3a5c), c('Đen the', 'Black gauze', 0x1f1f24), c('Đỏ son', 'Lacquer red', 0x8e2430), c('Xanh rêu', 'Moss', 0x37513f), c('Vàng nghệ', 'Turmeric', 0xb98324)]),
-    i('dirtycoins', 'Áo thun DirtyCoins', 'DirtyCoins tee', 850, [INK, CREAM, PLUM, MOSS]), i('levents', 'Áo thun Levents', 'Levents tee', 900, [INK, CREAM, ROSE, SKY]), i('champion', 'Áo thun Champion', 'Champion tee', 1600, [WHITE, SAND, SKY, INK]),
-    i('supreme', 'Áo thun Supreme', 'Supreme tee', 7000, [WHITE, INK, SEA]), i('offwhite', 'Áo thun Off-White', 'Off-White tee', 16000, [INK, WHITE, NAVY]),
+    i('dirtycoins', 'Áo thun Xu Lẻ', 'Xu Lẻ tee', 850, [INK, CREAM, PLUM, MOSS]), i('levents', 'Áo thun Hẻm 64', 'Hẻm 64 tee', 900, [INK, CREAM, ROSE, SKY]), i('champion', 'Áo thun Sóng Nam', 'Sóng Nam tee', 1600, [WHITE, SAND, SKY, INK]),
+    i('supreme', 'Áo thun Miền Tây', 'Miền Tây tee', 7000, [WHITE, INK, SEA]), i('offwhite', 'Áo thun Gió Chướng', 'Gió Chướng tee', 16000, [INK, WHITE, NAVY]),
     i('sunjacket', 'Áo khoác chống nắng', 'Sun jacket with hood', 500, [c('Hồng bông nhí', 'Pink, small blossoms', 0xe7b9c1), c('Xanh chấm bi', 'Navy, dots', 0x3b3f63), c('Xanh mát', 'Pale green, leaves', 0xc9d8c4), INK, SKY]),
   ] },
   { slot: 'bottom', vi: 'Quần và váy', en: 'Trousers and skirts', tint: 'bottomColor', items: [

@@ -255,7 +255,7 @@ export type Prompt =
   | { kind: 'home'; id: string; price: number; owned: boolean } | { kind: 'leaveHome' } | /** the door of Pollan Academy */ { kind: 'school' } | { kind: 'decorate' } | { kind: 'closet' } | { kind: 'buyHome'; id: string; price: number; /** the level it takes, when the player is not there yet */ need: number; /** the player's own */ level: number; canAfford: boolean; /** pressed once, waiting for the second press */ sure: boolean }
   | { kind: 'stairs'; /** a further room of this home */ to: string } | { kind: 'till'; sum: number } | { kind: 'fit'; /** something for the shop below one's home */ id: string; price: number; canAfford: boolean; sure: boolean } | { kind: 'stand'; /** place in the showroom garage */ n: number; /** what comes there next */ id: VehicleId }
   | { kind: 'sit'; /** on one's own furniture */ home?: boolean } | { kind: 'rise' }
-  | { kind: 'pet'; who: 'cat' | 'dog' }
+  | { kind: 'pet'; who: 'cat' | 'dog'; /** meals in the bag */ food: number }
   | { kind: 'counter'; id: CounterId } | { kind: 'need'; gear: GearId; at: CounterId }
   | { kind: 'dealer' } | { kind: 'garage' } | { kind: 'ride'; id: VehicleId }
   | { kind: 'gate'; area: AreaId; price: number; canAfford: boolean }
@@ -365,6 +365,7 @@ export interface UiModule {
   /** Which counter the gear shop shows the next time. */
   gearShop(id: CounterId): void;
   /** Something has to be bought first, and the way there is on the map. */
+  /** A cat or dog got a meal; so many are left. */ fed(who: 'cat' | 'dog', left: number): void;
   lacking(g: GearId, at: CounterId): void;
   /** The phone stays in the pocket while the vehicle moves. */
   pocket(): void;

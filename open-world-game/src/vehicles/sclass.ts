@@ -13,12 +13,12 @@ import { brake } from './wheel.ts';
 export const SCLASS = { wheels: [[-.822, R, FZ], [.822, R, FZ], [-.830, R, RZ], [.830, R, RZ]] as V3[], radius: [R, R] as [number, number], seat: [-.385, .545, .16] as V3 };
 const HIDE = 0x8d7860, SEAM = 0x6d5b47, CHROME = (k: Kit) => on(k, Z.chrome, 0xe9ecef, .16, .62);
 
-/** The three-pointed star in its ring, `r` across the half, standing in the plane that faces z. */
+/** The four-pointed star in its ring, `r` across the half, standing in the plane that faces z. */
 function emblem(k: Kit, r: number, thick: number) {
   const low = k.detail < .6, n = low ? 14 : 30; CHROME(k).tube(Array.from({ length: n + 1 }, (_, i): V3 => { const a = (i / n) * Math.PI * 2; return [Math.cos(a) * r, Math.sin(a) * r, 0]; }), r * .075, low ? 4 : 7);
   // every arm is a ridge: two faces falling away from its middle, on both sides
-  const P = STAR(.16).map(([x, y]): P2 => [x * r * .97, y * r * .97]); k.fresh1();
-  for (const s of [1, -1]) for (let i = 0; i < 6; i++) { const a = P[i], b = P[(i + 1) % 6], A: V3 = [a[0], a[1], 0], B: V3 = [b[0], b[1], 0], C: V3 = [0, 0, s * thick], e = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...e), N = unit([e[1] / l, -e[0] / l, s * 1.1]), id = [A, B, C].map(p => k.v(...p, ...N, 0, 0)); if (s > 0) k.tri(id[0], id[1], id[2]); else k.tri(id[0], id[2], id[1]); }
+  const P = STAR(.2).map(([x, y]): P2 => [x * r * .97, y * r * .97]); k.fresh1();
+  for (const s of [1, -1]) for (let i = 0; i < 8; i++) { const a = P[i], b = P[(i + 1) % 8], A: V3 = [a[0], a[1], 0], B: V3 = [b[0], b[1], 0], C: V3 = [0, 0, s * thick], e = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...e), N = unit([e[1] / l, -e[0] / l, s * 1.1]), id = [A, B, C].map(p => k.v(...p, ...N, 0, 0)); if (s > 0) k.tri(id[0], id[1], id[2]); else k.tri(id[0], id[2], id[1]); }
 }
 function cabin(k: Kit, roof: (x: number, z: number) => number) {
   const low = k.detail < .6;

@@ -22,10 +22,10 @@ const WHEEL: WheelSpec = { r: P.r, tyre: .0295, deep: .02, half: .0165, rim: k =
 const CELL = { name: [0, 0, 1, .22], model: [0, .24, .6, .34], crest: [.66, .24, 1, .6], bar: [0, .37, .6, .47] } satisfies Record<string, Box>;
 function letters(g: CanvasRenderingContext2D, size: number, pale: boolean) {
   g.clearRect(0, 0, size, size); const ink = pale ? '#17181a' : '#f3f4f4', cut = pale ? '#f3f4f4' : '#17181a'; g.strokeStyle = ink;
-  sheet(g, size, CELL.name, 400, h => wide(g, 'HARO', 18, h * .1, 356, h * .8, 25, 12, .16)); g.fillStyle = ink;
-  sheet(g, size, CELL.model, 240, h => { g.font = `italic 900 ${h * .82}px Arial, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('DOWNTOWN', 120, h * .54, 226); });
+  sheet(g, size, CELL.name, 400, h => wide(g, 'HEMO', 18, h * .1, 356, h * .8, 25, 12, .16)); g.fillStyle = ink;
+  sheet(g, size, CELL.model, 240, h => { g.font = `italic 900 ${h * .82}px Arial, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('HẺM PHỐ', 120, h * .54, 226); });
   sheet(g, size, CELL.crest, 100, h => { g.beginPath(); g.arc(50, h / 2, 44, 0, Math.PI * 2); g.fill(); g.strokeStyle = cut; g.lineWidth = 3; g.beginPath(); g.arc(50, h / 2, 38, 0, Math.PI * 2); g.stroke(); wide(g, 'H', 28, h / 2 - 22, 42, 44, 26, 0, .14); });
-  g.strokeStyle = '#f3f4f4'; sheet(g, size, CELL.bar, 240, h => wide(g, 'HARO', 40, h * .12, 160, h * .76, 24, 12, .16));
+  g.strokeStyle = '#f3f4f4'; sheet(g, size, CELL.bar, 240, h => wide(g, 'HEMO', 40, h * .12, 160, h * .76, 24, 12, .16));
 }
 
 /** Steel tube over the end of an axle to stand and slide on, open at its outer end. */

@@ -84,19 +84,18 @@ const CELL = { name: [.01, .01, .99, .27], maker: [.01, .3, .5, .38], abs: [.52,
 /** The name as it is written by hand, 100 wide. */
 function script(g: CanvasRenderingContext2D, x: number, y: number, c: string, pen: number) {
   g.save(); g.translate(x, y); g.strokeStyle = c; g.lineCap = 'round'; g.lineJoin = 'round'; g.transform(1, 0, -.22, 1, 5, 0); g.lineWidth = pen * 1.15; g.beginPath(); g.moveTo(-1, 15.5); g.lineTo(17, 13.4); g.stroke(); g.lineWidth = pen; g.beginPath();
-  g.moveTo(35, 5.5); g.bezierCurveTo(31, .5, 20, 5, 19, 13); g.bezierCurveTo(18.6, 19, 27, 19, 32, 11.8); g.lineTo(26, 12.4); g.moveTo(32.4, 11.4); g.bezierCurveTo(33, 18, 30, 25, 24, 24.4);
-  g.moveTo(36, 18.4); g.lineTo(39.5, 10.6); g.bezierCurveTo(41, 13, 43.5, 11.4, 44.6, 11); g.bezierCurveTo(42.6, 15, 42, 18.8, 46.5, 17.4); // r
-  g.moveTo(56.4, 11.6); g.bezierCurveTo(52, 9.4, 47.4, 14.6, 48.6, 17.4); g.bezierCurveTo(50.4, 19.8, 55, 15, 56.6, 11.4); g.bezierCurveTo(55, 16, 55.4, 19.4, 59.4, 17); // a
-  g.moveTo(61, 18.6); g.lineTo(64, 11); g.moveTo(62.8, 14.4); g.bezierCurveTo(66, 10.4, 70.6, 9.6, 69, 14); g.bezierCurveTo(68, 17.6, 69, 19.4, 72.6, 17); // n
-  g.moveTo(81.4, 11.8); g.bezierCurveTo(77, 9.6, 72.6, 14.4, 73.8, 17.4); g.bezierCurveTo(75.6, 19.8, 80.4, 15, 85, 2); g.moveTo(82.6, 9.6); g.bezierCurveTo(80, 16, 80.4, 19.4, 84.6, 17); // d
-  g.bezierCurveTo(90, 15.6, 93.6, 11, 90.4, 10.6); g.bezierCurveTo(87, 11, 85, 18.6, 89.6, 18.4); g.bezierCurveTo(93.4, 18, 96, 16, 98, 14.2); g.stroke(); g.restore(); // e
+  g.moveTo(24, 3); g.lineTo(19, 18); g.moveTo(22, 3.4); g.bezierCurveTo(38, 1, 37, 18, 18, 18); g.moveTo(17.5, 10.6); g.lineTo(27, 10); // D with its bar
+  g.moveTo(41, 10.6); g.bezierCurveTo(38, 15, 37, 19, 41, 18.4); g.bezierCurveTo(45, 17.6, 47, 14, 48.6, 10.6); g.bezierCurveTo(47, 15, 47, 19, 51, 17.4); // u
+  g.moveTo(54, 10.6); g.lineTo(58, 17.6); g.moveTo(63, 10.6); g.bezierCurveTo(60, 17, 56, 24, 51, 24); // y
+  g.moveTo(66, 15); g.bezierCurveTo(73, 14, 74, 10, 70.4, 10.4); g.bezierCurveTo(66, 11, 64, 18.4, 69, 18.4); g.bezierCurveTo(72, 18.2, 74, 16.6, 76, 14.6); g.moveTo(67.5, 7.6); g.lineTo(70.6, 5); g.lineTo(73.4, 7.6); // ê
+  g.moveTo(79, 10.6); g.lineTo(77, 18.4); g.moveTo(78.4, 14); g.bezierCurveTo(82, 10, 87, 9.6, 85.6, 13.6); g.bezierCurveTo(84.6, 17, 85, 19, 90, 17); g.bezierCurveTo(94, 15.6, 96, 14.6, 98, 13.6); g.stroke(); g.restore(); // n
 }
 function letters(g: CanvasRenderingContext2D, size: number, light: boolean, body: number) {
   const pale = light || ((body >> 8) & 255) > 150;
   g.clearRect(0, 0, size, size); const cell = (b: Box, w: number, f: (h: number) => void) => { g.save(); g.translate(b[0] * size, b[1] * size); const k = ((b[2] - b[0]) * size) / w; g.scale(k, k); f(((b[3] - b[1]) * size) / k); g.restore(); };
   cell(CELL.name, 104, () => { if (!pale) script(g, 2.3, 1.7, 'rgba(0,0,0,.5)', 1.9); script(g, 2, 1, pale ? '#1b1c1f' : '#c9cdd1', 1.9); });
-  cell(CELL.maker, 100, () => { g.strokeStyle = '#c9cdd1'; word(g, 'YAMAHA', 3, 2, 11.5, 13.4, 3, 0); }); cell(CELL.abs, 100, h => { g.strokeStyle = pale ? '#5b6167' : '#cfd3d7'; word(g, 'ABS', 3, 3, h - 6, 26, 5, .3); });
-  cell(CELL.seal, 100, () => { g.fillStyle = '#c9ced3'; g.beginPath(); g.arc(50, 50, 48, 0, 7); g.fill(); g.fillStyle = '#17181b'; g.beginPath(); g.arc(50, 50, 42, 0, 7); g.fill(); g.strokeStyle = '#dfe3e6'; g.lineWidth = 4; for (let i = 0; i < 3; i++) { g.save(); g.translate(50, 50); g.rotate((i * 2 * Math.PI) / 3); g.beginPath(); g.moveTo(0, 6); g.lineTo(0, -10); g.moveTo(-9, -36); g.lineTo(-9, -16); g.quadraticCurveTo(0, -8, 9, -16); g.lineTo(9, -36); g.stroke(); g.restore(); } });
+  cell(CELL.maker, 100, () => { g.strokeStyle = '#c9cdd1'; word(g, 'KIVANG', 3, 2, 11.5, 13.4, 3, 0); }); cell(CELL.abs, 100, h => { g.strokeStyle = pale ? '#5b6167' : '#cfd3d7'; word(g, 'ABS', 3, 3, h - 6, 26, 5, .3); });
+  cell(CELL.seal, 100, () => { g.fillStyle = '#c9ced3'; g.beginPath(); g.arc(50, 50, 48, 0, 7); g.fill(); g.fillStyle = '#17181b'; g.beginPath(); g.arc(50, 50, 42, 0, 7); g.fill(); g.strokeStyle = '#dfe3e6'; g.lineWidth = 4; g.lineWidth = 8; for (const p of [[36, 27, 36, 73], [69, 27, 38, 53], [47, 46, 70, 73]]) { g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[2], p[3]); g.stroke(); } });
   cell(CELL.dial, 100, h => {
     g.fillStyle = '#0b0d10'; g.fillRect(0, 0, 100, h); g.strokeStyle = '#d9dee2'; g.lineWidth = 1.4; g.beginPath(); g.arc(50, 42, 34, 0, 7); g.stroke(); g.fillStyle = '#e8edf0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 26px Arial, sans-serif'; g.fillText('0', 50, 40); g.font = '600 6px Arial, sans-serif'; g.fillText('km/h', 50, 58); for (let i = 0; i <= 20; i++) { const a = Math.PI * (1.2 - (i / 20) * 1.4); g.strokeStyle = i < 4 ? '#58b9e6' : '#5a666e'; g.lineWidth = 2; g.beginPath(); g.moveTo(50 + Math.cos(a) * 31, 42 - Math.sin(a) * 31); g.lineTo(50 + Math.cos(a) * 27, 42 - Math.sin(a) * 27); g.stroke(); }
     g.fillStyle = '#26333a'; g.fillRect(28, h - 9, 44, 7); g.fillStyle = '#e8edf0'; g.fillText('00015 km', 50, h - 5); g.fillStyle = '#37c871'; g.fillRect(6, 14, 7, 4); g.fillRect(87, 14, 7, 4);

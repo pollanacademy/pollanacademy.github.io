@@ -106,7 +106,7 @@ export function stopModel(kind: Kind, tier: number, far: boolean): THREE.BufferG
   for (const f of FACE[kind]) k.mat(L.plain, 0x8f8a7e, { weather: 2 }).box(f.w + 0.08, f.h + 0.08, 0.05, f.x, f.y, f.z - 0.035, flat); return k.build();
 }
 const FACE: Record<Kind, readonly { w: number; h: number; x: number; y: number; z: number; a: string; b: string; look: Look }[]> = {
-  rest: [{ w: 4.6, h: 0.86, x: -1.6, y: 2.2, z: -0.05, a: 'VÕNG · DỪA TƯƠI', b: 'Hammocks & fresh coconuts', look: { bg: '#f3e6c4', ink: '#1f6a4a', sub: '#6b4a2a', line: '#1f6a4a' } }], bus: [{ w: 3.2, h: 0.5, x: 0, y: 2.44, z: 0, a: 'TRẠM XE BUÝT', b: 'Bus stop', look: { bg: '#0a4ea2', ink: '#ffffff', sub: '#dfeaf6' } }],
+  rest: [{ w: 4.6, h: 0.86, x: -1.6, y: 2.2, z: 0.16, a: 'VÕNG · DỪA TƯƠI', b: 'Hammocks & fresh coconuts', look: { bg: '#f3e6c4', ink: '#1f6a4a', sub: '#6b4a2a', line: '#1f6a4a' } }], bus: [{ w: 3.2, h: 0.5, x: 0, y: 2.44, z: 0, a: 'TRẠM XE BUÝT', b: 'Bus stop', look: { bg: '#0a4ea2', ink: '#ffffff', sub: '#dfeaf6' } }],
   charge: [{ w: 4.4, h: 0.7, x: 0, y: 3.66, z: -1.2, a: 'TRẠM SẠC XE ĐIỆN', b: 'Electric vehicle charging', look: { bg: '#1f9a5e', ink: '#ffffff', sub: '#e4f6ea' } }], fruit: [{ w: 3.0, h: 0.62, x: 0, y: 2.62, z: -0.04, a: 'TRÁI CÂY VƯỜN', b: 'Fruit from the garden', look: { bg: '#f7d84a', ink: '#b5281e', sub: '#4a3a1a', line: '#b5281e' } }],
   repair: [{ w: 3.0, h: 0.62, x: 0, y: 2.62, z: -0.02, a: 'SỬA XE · BƠM VÁ', b: 'Bike repair', look: { bg: '#f4f1e8', ink: '#c0341f', sub: '#2a4a7a' } }], view: [{ w: 0.78, h: 0.52, x: 2.52, y: 1.66, z: -0.44, a: 'NGẮM CẢNH', b: 'Viewpoint', look: { bg: '#5a3f26', ink: '#f7ead0', sub: '#e0cba4' } }],
 };

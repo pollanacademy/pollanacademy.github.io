@@ -163,11 +163,10 @@ const CELL = { body: [.002, .002, .998, .42], leg: [.002, .43, .33, .69], name: 
 function script(g: CanvasRenderingContext2D, ink: string, pen: number) {
   g.strokeStyle = ink; g.lineWidth = pen; g.lineJoin = g.lineCap = 'round'; g.beginPath();
   const m = (...p: number[]) => g.moveTo(p[0], p[1]), b = (...p: number[]) => g.bezierCurveTo(p[0], p[1], p[2], p[3], p[4], p[5]), l = (...p: number[]) => g.lineTo(p[0], p[1]);
-  m(17, 3); l(36, 2); m(33, 2.5); b(28, 10, 25, 17, 20, 22); b(15, 26, 8, 25, 2, 26.5); // J with its long tail
-  m(44, 10.5); b(37, 9.5, 31, 14, 29.5, 18.5); b(29, 22, 35, 21.5, 38, 18.5); b(41, 15.5, 43, 12.5, 44, 10.5); b(42, 15, 39, 20.5, 43, 20.5); // a
-  m(51, 10.5); l(46.5, 20.5); m(49, 15); b(53, 11, 59, 9, 58.5, 12.5); b(58, 15, 54, 20.5, 58, 20.5); // n
-  m(67, 10.5); b(65, 14.5, 61, 20, 65, 20.5); b(69, 20.5, 73, 15.5, 75, 10.5); b(73, 15, 70.5, 20.5, 74.5, 20.5); // u
-  m(94, 10.5); b(88, 9, 82, 10, 82, 13); b(82, 15.8, 89, 14.6, 88, 17.6); b(87, 21, 80, 21, 75.5, 20.3); // s
+  m(8, 24); l(14, 4); l(27, 23); l(33, 4); // N
+  m(50, 11.5); b(43, 9, 35, 15, 37, 20); b(39, 24, 47, 18, 50.5, 11.5); b(49, 17, 48, 22, 53, 21); m(40, 7.5); b(43, 10, 48, 9, 50, 5); m(45, 3.5); l(49, .5); // a with its two marks
+  m(57, 11.5); l(54, 21.5); m(56, 16); b(60, 11, 67, 9.5, 66, 13.5); b(65, 17, 63, 21.5, 67, 21); // n
+  m(82, 11.5); b(76, 9.5, 69, 15, 71, 19.5); b(73, 22.5, 80, 17, 82.5, 11.5); b(81, 18, 78, 27, 71, 26.5); b(67, 26, 70, 23, 78, 22); b(86, 21, 92, 17, 97, 14); // g
   g.stroke();
 }
 function letters(g: CanvasRenderingContext2D, size: number, _: boolean, body: number) {
@@ -187,8 +186,8 @@ function letters(g: CanvasRenderingContext2D, size: number, _: boolean, body: nu
   const ink = (c: string, t: string, x: number, y: number, h: number, w: number, pen: number, slant = 0) => { g.strokeStyle = c; word(g, t, x, y, h, w, pen, slant); };
   cell(CELL.name, 102, () => { g.translate(1, 0); script(g, L.name, 3.1); }); cell(CELL.small, 102, () => { g.translate(1, 1); script(g, L.name, 3.5); g.fillStyle = L.hot === '#0f1012' ? '#f0f1f2' : L.hot; g.beginPath(); g.moveTo(4, 29); g.lineTo(88, 24.5); g.lineTo(88, 26.5); g.lineTo(4, 30.5); g.fill(); });
   cell(CELL.floor, 270, h => { ink('#e3e6e8', 'LIMITED', 2, h * .3, h * .42, 7.6, 2.4, .3); ink('#c4161f', 'EDITION', 66, h * .3, h * .42, 7.6, 2.4, .3); g.fillStyle = '#b3121f'; const bar = (x: number, w: number) => { g.beginPath(); g.moveTo(x, h * .72); g.lineTo(x + 5, h * .3); g.lineTo(x + w + 5, h * .3); g.lineTo(x + w, h * .72); g.fill(); }; for (let i = 0; i < 4; i++) bar(134 + i * 5, 2.6); bar(154, 64); for (let i = 0; i < 9; i++) bar(221 + i * 5, 2.6); });
-  cell(CELL.plate, 200, h => { forks(g, 35, h * .4, 14, '#e8eaec', '#c4161f'); ink('#d11826', 'YAMAHA', 56, h * .4 - 10, 20, 17, 5.2); g.save(); g.translate(82, h * .58); g.scale(.62, .62); script(g, '#d5d8da', 2.4); g.restore(); });
-  cell(CELL.yamaha, 125, h => ink('#33363a', 'YAMAHA', 2, h * .2, h * .6, 17, 5)); cell(CELL.ring, 100, h => forks(g, 50, h / 2, 47, '#d6dadd', '#17181a'));
+  cell(CELL.plate, 200, h => { forks(g, 35, h * .4, 14, '#e8eaec', '#c4161f'); ink('#d11826', 'KIVANG', 56, h * .4 - 10, 20, 17, 5.2); g.save(); g.translate(82, h * .58); g.scale(.62, .62); script(g, '#d5d8da', 2.4); g.restore(); });
+  cell(CELL.yamaha, 125, h => ink('#33363a', 'KIVANG', 2, h * .2, h * .6, 17, 5)); cell(CELL.ring, 100, h => forks(g, 50, h / 2, 47, '#d6dadd', '#17181a'));
   cell(CELL.dial, 100, h => {
     const c = Math.min(50, h / 2); g.fillStyle = '#0b0c0f'; g.beginPath(); g.arc(50, c, 49, 0, 7); g.fill(); g.strokeStyle = '#8d939a'; g.lineWidth = 1.2; g.beginPath(); g.arc(50, c, 47, 0, 7); g.stroke(); g.strokeStyle = '#eef1f4';
     for (let i = 0; i <= 28; i++) { const a = lerp(2.75, 6.68, i / 28), r = i % 4 ? 38 : 34; g.lineWidth = i % 4 ? .8 : 1.8; g.beginPath(); g.moveTo(50 + Math.cos(a) * r, c + Math.sin(a) * r); g.lineTo(50 + Math.cos(a) * 43, c + Math.sin(a) * 43); g.stroke(); }

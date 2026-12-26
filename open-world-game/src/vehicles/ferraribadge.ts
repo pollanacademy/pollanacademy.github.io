@@ -1,9 +1,9 @@
-/** The Ferrari's badges: yellow shield, chrome horse, the long-F name, plates and instruments, drawn as paths into one picture. */
+/** The Rondini's badges: blue shield, chrome swallow, the name, plates and instruments, drawn as paths into one picture. */
 import { type Cell, plate } from './carbadge.ts';
 import { lineOf, numberOf } from './plates.ts';
 export const CELLS: Record<'shield' | 'horse' | 'nose' | 'name' | 'plate' | 'square' | 'screen', Cell> = { shield: [.01, .01, .25, .33], horse: [.27, .01, .52, .33], nose: [.01, .62, .19, .88], name: [.54, .03, .99, .14], plate: [.54, .17, .99, .28], square: [.01, .36, .37, .54], screen: [.39, .36, .99, .60] };
-/** The horse rearing up to the left, in a box 100 wide and 120 tall. */
-export const HORSE = 'M35,3L38,10Q50,14 55,28Q59,41 68,47Q78,53 80,64Q85,56 82,44Q78,28 87,17Q93,9 99,13Q91,20 91,33Q96,52 89,67Q86,75 80,78Q78,88 73,93L80,104L73,115L75,120H63L67,113L70,105L61,97Q54,91 52,82Q47,88 41,93L44,106L36,112L36,117L28,117L30,109L36,104L32,92Q38,84 41,76Q37,72 36,68L26,72L17,84L8,85L8,80L14,79L22,66L36,60L36,56L24,52L11,59L2,53L4,48L11,52L23,44L37,46Q38,38 34,32L27,31Q22,37 16,36L11,31Q14,22 22,16Q27,9 32,10Z';
+/** A swallow in flight seen from above, in a box 100 wide and 120 tall. */
+export const SWALLOW = 'M50,34Q58,18 78,10Q92,5 98,2Q92,24 74,42Q66,50 60,56Q64,78 84,110Q62,98 52,78L50,72L48,78Q38,98 16,110Q36,78 40,56Q34,50 26,42Q8,24 2,2Q8,5 22,10Q42,18 50,34Z';
 const SHIELD = 'M5,5Q50,12 95,5Q97,52 88,84Q78,110 50,126Q22,110 12,84Q3,52 5,5Z';
 
 export function ferrariLettering(g: CanvasRenderingContext2D, size: number, pale = false) {
@@ -12,17 +12,16 @@ export function ferrariLettering(g: CanvasRenderingContext2D, size: number, pale
   g.lineCap = 'butt'; g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
   cell(CELLS.shield, (w, h) => {
     g.scale(w / 100, h / 130); const p = new Path2D(SHIELD); g.fillStyle = '#c9ced2'; g.fill(p); g.save(); g.translate(50, 64); g.scale(.945, .955); g.translate(-50, -64); g.fillStyle = '#17181a'; g.fill(p); g.restore();
-    g.save(); g.translate(50, 64); g.scale(.91, .925); g.translate(-50, -64); g.fillStyle = '#f7d000'; g.fill(p); g.clip(p); for (const [i, c] of ['#0a8f3c', '#f4f4f0', '#d2141c'].entries()) { g.fillStyle = c; g.fillRect(0, 3 + i * 5.4, 100, 5.4); }
-    g.fillStyle = '#121212'; g.save(); g.translate(22, 25); g.scale(.56, .62); g.fill(new Path2D(HORSE)); g.restore(); g.font = '700 21px Georgia, "Times New Roman", serif'; g.fillText('S', 28, 96); g.fillText('F', 72, 96); g.restore();
+    g.save(); g.translate(50, 64); g.scale(.91, .925); g.translate(-50, -64); g.fillStyle = '#1f6fb8'; g.fill(p); g.clip(p); for (const [i, c] of ['#f4f4f0', '#1f6fb8', '#f4f4f0'].entries()) { g.fillStyle = c; g.fillRect(0, 3 + i * 5.4, 100, 5.4); }
+    g.fillStyle = '#f7f8f6'; g.save(); g.translate(20, 26); g.scale(.6, .62); g.fill(new Path2D(SWALLOW)); g.restore(); g.restore();
   });
   cell(CELLS.nose, (w, h) => { // the small upright badge on the bonnet
-    g.scale(w / 100, h / 144); g.fillStyle = '#c9ced2'; g.beginPath(); g.roundRect(0, 0, 100, 144, 6); g.fill(); g.fillStyle = '#f7d000'; g.fillRect(4, 4, 92, 136); for (const [i, c] of ['#0a8f3c', '#f4f4f0', '#d2141c'].entries()) { g.fillStyle = c; g.fillRect(4, 4 + i * 5, 92, 5); }
-    g.fillStyle = '#121212'; g.save(); g.translate(16, 24); g.scale(.68, .76); g.fill(new Path2D(HORSE)); g.restore(); g.font = '700 22px Georgia, "Times New Roman", serif'; g.translate(50, 128); g.scale(80 / g.measureText('Ferrari').width, 1); g.fillText('Ferrari', 0, 0);
+    g.scale(w / 100, h / 144); g.fillStyle = '#c9ced2'; g.beginPath(); g.roundRect(0, 0, 100, 144, 6); g.fill(); g.fillStyle = '#1f6fb8'; g.fillRect(4, 4, 92, 136); for (const [i, c] of ['#f4f4f0', '#1f6fb8', '#f4f4f0'].entries()) { g.fillStyle = c; g.fillRect(4, 4 + i * 5, 92, 5); }
+    g.fillStyle = '#f7f8f6'; g.save(); g.translate(16, 24); g.scale(.68, .76); g.fill(new Path2D(SWALLOW)); g.restore(); g.font = '700 22px Georgia, "Times New Roman", serif'; g.translate(50, 128); g.scale(80 / g.measureText('Rondini').width, 1); g.fillText('Rondini', 0, 0);
   });
-  cell(CELLS.horse, (w, h) => { g.scale(w / 100, h / 124); g.translate(0, 2); const p = new Path2D(HORSE); if (!pale) { g.save(); g.translate(1.4, 1.6); g.fillStyle = 'rgba(8,8,10,.75)'; g.fill(p); g.restore(); } g.fillStyle = chrome(120); g.fill(p); });
-  cell(CELLS.name, (w, h) => { // the F's top bar runs over the whole word
-    const word = (dx: number, dy: number, c: string | CanvasGradient) => { g.save(); g.translate(dx, dy); g.fillStyle = c; g.fillRect(w * .02, h * .10, w * .96, h * .12); g.fillRect(w * .055, h * .10, w * .036, h * .82); g.fillRect(w * .02, h * .85, w * .105, h * .08); g.fillRect(w * .08, h * .46, w * .075, h * .09); g.fillRect(w * .140, h * .38, w * .020, h * .25); g.fillRect(w * .02, h * .10, w * .018, h * .24);
-      g.textBaseline = 'alphabetic'; g.font = `700 ${h * .82}px Georgia, "Times New Roman", serif`; g.translate(w * .575, h * .93); g.scale((w * .80) / g.measureText('errari').width, 1); g.fillText('errari', 0, 0); g.restore(); };
+  cell(CELLS.horse, (w, h) => { g.scale(w / 100, h / 124); g.translate(0, 2); const p = new Path2D(SWALLOW); if (!pale) { g.save(); g.translate(1.4, 1.6); g.fillStyle = 'rgba(8,8,10,.75)'; g.fill(p); g.restore(); } g.fillStyle = chrome(120); g.fill(p); });
+  cell(CELLS.name, (w, h) => {
+    const word = (dx: number, dy: number, c: string | CanvasGradient) => { g.save(); g.translate(w / 2 + dx, h * .5 + dy); g.fillStyle = c; g.font = `italic 700 ${h * .92}px Georgia, "Times New Roman", serif`; g.scale((w * .9) / g.measureText('Rondini').width, 1); g.fillText('Rondini', 0, 0); g.restore(); };
     if (!pale) word(size * .001, size * .0015, 'rgba(8,8,10,.8)'); word(0, 0, chrome(h));
   });
   cell(CELLS.plate, (w, h) => plate(g, w, h, lineOf('ferrari')));

@@ -200,7 +200,7 @@ function letters(g: CanvasRenderingContext2D, size: number, pale = false) {
       poly(g, [[262, 502], [322, 470], [350, 468], [496, 397], [500, 400], [352, 473], [308, 502]], white); poly(g, [[312, 502], [356, 476], [502, 404], [504, 409], [360, 482], [326, 503]], dark);
       poly(g, [[318, 512], [410, 511], [474, 474], [476, 469], [408, 504], [336, 504]], white);
     }, turn => {
-      turn(364, 444, 24, 70, () => { g.strokeStyle = edge; word(g, 'HONDA', -.7, -.7, 10.9, 11.9, 3.8, 0, 1.6); g.strokeStyle = white; word(g, 'HONDA', 0, 0, 9.5, 11.6, 2.4, 0, 1.4); });
+      turn(364, 444, 24, 70, () => { g.strokeStyle = edge; word(g, 'LASEN', -.7, -.7, 10.9, 11.9, 3.8, 0, 1.6); g.strokeStyle = white; word(g, 'LASEN', 0, 0, 9.5, 11.6, 2.4, 0, 1.4); });
       turn(376, 480, 26, 98, () => { g.lineJoin = 'miter'; g.strokeStyle = edge; word(g, '160', -1, -1, 27, 36, 9.6, lean); g.strokeStyle = white; word(g, '160', 0, 0, 25, 35, 7.2, lean); });
     });
     side(ART[1], right, () => {
@@ -208,13 +208,13 @@ function letters(g: CanvasRenderingContext2D, size: number, pale = false) {
       poly(g, [[904, 497], [960, 478], [1036, 476], [1004, 497]], dark); poly(g, [[872, 507], [900, 501], [986, 501], [976, 512], [880, 512]], grey);
       poly(g, [[1006, 534], [1046, 532], [1232, 437], [1240, 426], [1040, 524], [1014, 526]], white);
     }, turn => {
-      turn(...(right ? [1058, 467] : [990, 499]) as [number, number], 25.5, 156, () => { g.strokeStyle = edge; word(g, 'VARIO', -1, -1, 27, 31, 8.4, lean); g.strokeStyle = white; word(g, 'VARIO', 0, 0, 25, 30.4, 6, lean); });
+      turn(...(right ? [1058, 467] : [990, 499]) as [number, number], 25.5, 156, () => { g.strokeStyle = edge; word(g, 'TOCDO', -1, -1, 27, 31, 8.4, lean); g.strokeStyle = white; word(g, 'TOCDO', 0, 0, 25, 30.4, 6, lean); });
       turn(...(right ? [990, 505] : [1164, 422]) as [number, number], 25.5, 56, () => { g.strokeStyle = edge; word(g, '160', -1, 0, 18, 21, 6, lean); g.strokeStyle = white; word(g, '160', 0, 1, 16, 20.4, 3.8, lean); });
     });
   }
   const cell = (b: Box, w: number, f: (h: number) => void) => { g.save(); g.translate(b[0] * size, b[1] * size); const k = ((b[2] - b[0]) * size) / w; g.scale(k, k); f(((b[3] - b[1]) * size) / k); g.restore(); };
-  cell(TAG.honda, 100, () => { g.strokeStyle = '#d5d9de'; word(g, 'HONDA', 3, 2, 14, 16.4, 3.6, 0, 2); });
-  cell(TAG.esp, 100, () => { g.fillStyle = '#5f9be8'; g.font = 'italic 900 27px Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText('eSP+', 8, 16); });
+  cell(TAG.honda, 100, () => { g.strokeStyle = '#d5d9de'; word(g, 'LASEN', 3, 2, 14, 16.4, 3.6, 0, 2); });
+  cell(TAG.esp, 100, () => { g.fillStyle = '#5f9be8'; g.font = 'italic 900 27px Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText('ECO+', 8, 16); });
   cell(TAG.abs, 100, () => { g.fillStyle = pale ? '#1d1f23' : '#c9ced4'; g.font = 'italic 900 27px Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText('ABS', 12, 18); });
   cell(TAG.dash, 100, h => {
     g.fillStyle = '#0a1118'; g.fillRect(0, 0, 100, h); g.fillStyle = '#132430'; g.fillRect(5, 4, 90, h - 8); g.strokeStyle = '#d9f1ff'; word(g, '0', 43, 10, 22, 14, 3.4, .08); g.fillStyle = '#bfe6f8'; g.font = '700 6px Arial, sans-serif'; g.fillText('km/h', 62, 31); g.fillText('07:30', 9, 13); g.fillText('ECO', 78, 13); g.fillStyle = '#5fd07a'; for (let i = 0; i < 6; i++) g.fillRect(9 + i * 4.4, 32 - i * .8, 3.2, 4 + i * .8); g.fillStyle = '#d9f1ff'; for (let i = 0; i < 5; i++) g.fillRect(70 + i * 4.6, 34, 3.4, 4);

@@ -25,7 +25,7 @@ const ROWS: Record<Pack, Row[]> = {
     ['co', 'phone', 'Alô? Nói lớn lên coi! Hả? Cá kho xong rồi, về ăn lẹ đi!', 'Hello? Speak up! What? The fish is done, come home and eat!', 31104, 5.12],
     ['teen', 'phone', 'Alô, má hả? Dạ con biết rồi... dạ... dạ con về liền mà!', 'Hello, Mum? Yes, I know... yes... I\'m coming home right now!', 33048, 5.47],
     ['trai', 'phone', 'Tui đứng ngay tiệm bánh mì nè. Hả, tiệm nào hả? Ờ... hỏi hay á.', 'I\'m right by the bánh mì shop. Which one? Uh... good question.', 30456, 5.04],
-    ['ong', 'bicycle', 'Ui chà, xe Thống Nhất! Hồi trẻ ông cũng có một chiếc y chang.', 'Well now, a Thống Nhất! I had one just like it when I was young.', 30240, 4.97],
+    ['ong', 'bicycle', 'Ui chà! Hồi trẻ ông cũng có một chiếc y chang.', 'Well now! I had one just like it when I was young.', 24192, 3.96],
     ['chu', 'bicycle', 'Xe cũ mà còn ngon dữ ta!', 'An old one, and still so good!', 13176, 2.16],
     ['teen', 'scooter', 'Xe xinh quá trời, cho đi ké với!', 'What a pretty scooter, give me a lift!', 16200, 2.66],
     ['co', 'scooter', 'Đội nón đàng hoàng vậy là giỏi đó con!', 'Wearing your helmet, good for you!', 18144, 2.96],

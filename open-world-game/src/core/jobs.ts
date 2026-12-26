@@ -52,6 +52,7 @@ export class Jobs {
   float = { x: 0, z: 0 }; t = 0;
   private wait = 0; private from = { x: 0, z: 0 }; private recent: number[] = []; private rnd: () => number;
   /** A box on the bike: without one only light parcels for the streets near the desk, and those always. */ box: () => boolean = () => true;
+  /** A carbon rod shortens the wait, a landing net gives twice the time to pull. What is caught and what it pays stay the same. */ tackle: () => { carbon: boolean; net: boolean } = () => ({ carbon: false, net: false });
   constructor(save: TownSave, rnd: () => number = Math.random) { this.save = save; this.rnd = rnd; }
 
   nearPost(x: number, z: number) { return Math.hypot(x - POST.x, z - POST.z) < 2.6; }
@@ -81,7 +82,7 @@ export class Jobs {
   }
   throwLine(x: number, z: number, yaw: number): boolean {
     const p = this.cast(x, z, yaw); if (!p || this.phase !== 'off') return false;
-    this.float = p; this.from = { x, z }; this.phase = 'wait'; this.t = 0; this.wait = 3 + this.rnd() * 5; return true;
+    this.float = p; this.from = { x, z }; this.phase = 'wait'; this.t = 0; this.wait = 3 + this.rnd() * (this.tackle().carbon ? 3.2 : 5); return true;
   }
   /** Pull the line in: a fish if it was biting, nothing if it was too early. */
   pull(): Catch | null {
@@ -98,7 +99,7 @@ export class Jobs {
     this.t += dt;
     if (Math.hypot(x - this.from.x, z - this.from.z) > 1.2) { this.phase = 'off'; return 'left'; }
     if (this.phase === 'wait' && this.t > this.wait) { this.phase = 'bite'; this.t = 0; return 'bite'; }
-    if (this.phase === 'bite' && this.t > 1.5) { this.phase = 'off'; return 'gone'; }
+    if (this.phase === 'bite' && this.t > (this.tackle().net ? 3 : 1.5)) { this.phase = 'off'; return 'gone'; }
     return null;
   }
   /** Picks up a starfish underfoot. Returns its number, or -1. */

@@ -2,11 +2,11 @@
 import { type Cell, plate } from './carbadge.ts';
 /** Runs a drawing inside one cell of the picture, moved to its corner. */
 export const painter = (g: CanvasRenderingContext2D, size: number) => { g.lineCap = 'butt'; g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle'; return (c: Cell, fn: (w: number, h: number) => void) => { g.save(); g.translate(c[0] * size, c[1] * size); fn((c[2] - c[0]) * size, (c[3] - c[1]) * size); g.restore(); }; };
-/** Toyota's three ovals. On the grille they stand on black, on the boot they are bare chrome with a dark edge. */
+/** Tomaru's oval with two hills in it. On the grille they stand on black, on the boot they are bare chrome with a dark edge. */
 export function emblem(g: CanvasRenderingContext2D, w: number, h: number, black: boolean) {
   const k = Math.min(w / 106, h / 72); g.translate(w / 2, h / 2); g.scale(k, k);
   const ring = (x: number, y: number, a: number, b: number, a2: number, b2: number, y2 = y) => { const p = new Path2D(); p.ellipse(x, y, a, b, 0, 0, 7); p.ellipse(x, y2, a2, b2, 0, 0, 7); return p; };
-  const parts = [ring(0, 0, 50, 34, 44, 28.6), ring(0, -12.5, 34, 13.8, 27.5, 9.6), ring(0, .5, 13.4, 30.6, 7.6, 25.4)];
+  const parts = [ring(0, 0, 50, 34, 44, 28.6), new Path2D('M-34,14L-12,-17L0,-1L10,-12L34,14L25,14L10,-3L0,9L-12,-7L-25,14Z')];
   if (black) { g.fillStyle = '#0b0c0e'; g.beginPath(); g.ellipse(0, 0, 51, 35, 0, 0, 7); g.fill(); }
   g.save(); g.translate(.7, 1.1); g.strokeStyle = g.fillStyle = black ? '#000' : 'rgba(40,44,50,.85)'; g.lineWidth = black ? 1 : 2; for (const p of parts) { g.fill(p, 'evenodd'); g.stroke(p); } g.restore();
   const q = g.createLinearGradient(0, -34, 0, 34); for (const [t, c] of [[0, '#ffffff'], [.3, '#d3d7db'], [.5, '#8b9197'], [.62, '#c2c7cb'], [1, '#f2f4f5']] as const) q.addColorStop(t, c); g.fillStyle = q; for (const p of parts) g.fill(p, 'evenodd');

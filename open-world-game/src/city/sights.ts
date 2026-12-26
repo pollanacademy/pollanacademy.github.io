@@ -1,6 +1,6 @@
 /**
  * Places of Saigon everybody knows, a little smaller than they are: Bến Thành market, the cathedral, the post office, the opera house, the city hall,
- * the Independence Palace, Bitexco and Landmark 81. Each stands on the ground of one building of the city: front at z = 0, looking along +z.
+ * the Independence Palace, a lotus tower and a bamboo tower. Each stands on the ground of one building of the city: front at z = 0, looking along +z.
  */
 import * as THREE from 'three';
 import type { Collider } from '../core/collide.ts';
@@ -12,7 +12,7 @@ import { F, rounded, skin, wrap, type P2 } from './facade.ts';
 export type Sight = 'market' | 'cathedral' | 'post' | 'opera' | 'hall' | 'palace' | 'bitexco' | 'landmark81';
 export const SIGHTS: Record<Sight, { name: string; /** which building of the city makes room */ seed: number; w: number; d: number }> = {
   market: { name: 'Chợ Bến Thành', seed: 59, w: 30, d: 20 }, cathedral: { name: 'Nhà thờ Đức Bà', seed: 107, w: 22, d: 28 }, post: { name: 'Bưu điện Trung tâm Sài Gòn', seed: 108, w: 38, d: 12 }, opera: { name: 'Nhà hát Thành phố', seed: 17, w: 28, d: 20 },
-  hall: { name: 'Trụ sở UBND Thành phố', seed: 37, w: 38, d: 12 }, palace: { name: 'Dinh Độc Lập', seed: 96, w: 38, d: 12 }, bitexco: { name: 'Tòa nhà Bitexco', seed: 12, w: 28, d: 26 }, landmark81: { name: 'Landmark 81', seed: 18, w: 30, d: 28 },
+  hall: { name: 'Trụ sở UBND Thành phố', seed: 37, w: 38, d: 12 }, palace: { name: 'Dinh Độc Lập', seed: 96, w: 38, d: 12 }, bitexco: { name: 'Tháp Búp Sen', seed: 12, w: 28, d: 26 }, landmark81: { name: 'Tháp Bó Tre', seed: 18, w: 30, d: 28 },
 };
 export interface Built { body: THREE.BufferGeometry; walls?: THREE.BufferGeometry; signs?: THREE.BufferGeometry }
 const flat = { b: 0 };
@@ -93,12 +93,12 @@ const MAKE: Record<Sight, (m: Mason) => boolean | void> = {
     const pts = (t: number): P2[] => Array.from({ length: ring }, (_, i): P2 => { const a = -Math.PI * 2 * i / ring, [x, z] = at(t), e = 1 + .06 * Math.cos(2 * a); return [Math.sin(a) * x * e * -1, zc + Math.cos(a) * z]; });
     for (let j = 0; j < N; j++) wrap(w, pts((j + .5) / N), j ? 8 + (H - 8) * j / N : .2, 8 + (H - 8) * (j + 1) / N, { kind: j ? F.curtain : F.lobby, color: 0x7fa6bf, v: 1, age: 0, from: j * 3 }); k.mat(L.metal, 0xb9c7cf, { metal: .6, rough: .5, weather: 0 }); for (let j = 1; j <= N; j++) { const [x, z] = at(j / N), y = 8 + (H - 8) * j / N; k.push(0, y, zc); k.lathe([[.001, .12], [x * 1.07, .12], [x * 1.07, -.12]], ring, 0, 0, 0, 1, z / x); k.pop(); }
     for (const s of [-1, 1]) { const p = Array.from({ length: 13 }, (_, i): [number, number, number] => { const t = i / 12, [, z] = at(t); return [s * .5, 8 + (H + 6 - 8) * t, zc + z * 1.05 + .2]; }); k.tube(p, .22, 5); }
-    k.push(0, 0, zc); m.plain(0xe4e8ea).lathe([[.001, 118.6], [3, 118.2], [8.2, 120], [8.4, 120.6], [.001, 120.6]], 32, 0, 0, 15.2); m.plain(0x3f6f5a).lathe([[.001, 120.7], [7.6, 120.7], [7.6, 120.66]], 32, 0, 0, 15.2); m.plain(0xffffff).box(.7, .05, 5, -1.6, 120.75, 15.2, flat).box(.7, .05, 5, 1.6, 120.75, 15.2, flat).box(3.2, .05, .7, 0, 120.75, 15.2, flat); k.mat(L.metal, 0xc9d3d8, { metal: .7, weather: 0 }).cyl([0, H, 0], [0, H + 16, 0], .5, .08, 8); k.pop(); m.s.put('bitexco', 6, 1.5, 0, 6, zc + 12.4); m.plain(0xdfe4e6).box(9, .4, 3.6, 0, 5, zc + 12.1, flat).box(6.2, 1.7, .16, 0, 6, zc + 12.31, flat); return true;
+    k.push(0, 0, zc); m.plain(0xe4e8ea).lathe([[.001, 118.6], [3, 118.2], [8.2, 120], [8.4, 120.6], [.001, 120.6]], 32, 0, 0, 15.2); m.plain(0x3f6f5a).lathe([[.001, 120.7], [7.6, 120.7], [7.6, 120.66]], 32, 0, 0, 15.2); m.plain(0xffffff).box(.7, .05, 5, -1.6, 120.75, 15.2, flat).box(.7, .05, 5, 1.6, 120.75, 15.2, flat).box(3.2, .05, .7, 0, 120.75, 15.2, flat); k.mat(L.metal, 0xc9d3d8, { metal: .7, weather: 0 }).cyl([0, H, 0], [0, H + 16, 0], .5, .08, 8); k.pop(); m.s.put('lotus', 6, 1.5, 0, 6, zc + 12.4); m.plain(0xdfe4e6).box(9, .4, 3.6, 0, 5, zc + 12.1, flat).box(6.2, 1.7, .16, 0, 6, zc + 12.31, flat); return true;
   },
   landmark81(m) { // a bundle of square towers of different heights, the tallest of the city, bright at the top
     const { k, w } = m, zc = -14, c = 4.6, HS = [[96, 128, 104], [142, 206, 166], [112, 184, 120]]; HS.forEach((r, i) => r.forEach((h, j) => { const x = (j - 1) * c * 1.34, z = zc + (1 - i) * c * 1.34, a = c * .67 + .04, q: P2[] = [[x - a, z + a], [x + a, z + a], [x + a, z - a], [x - a, z - a]]; for (let s = 0; s < 4; s++) skin(w, q[s], q[(s + 1) % 4], .2, h, { kind: F.curtain, color: 0x9db4bd, v: 2, age: 0 });
       k.mat(L.metal, 0xdfe5e8, { metal: .5, rough: .5, weather: 0 }).box(a * 2 + .1, .5, a * 2 + .1, x, h, z, flat); for (const e of [-1, 1]) for (const f of [-1, 1]) k.box(.34, h, .34, x + e * a, h / 2, z + f * a, flat); m.plain(0xfff3d6, .9).box(a * 2 - .6, 1.4, a * 2 - .6, x, h + .9, z, flat); }));
-    k.mat(L.metal, 0xdfe5e8, { metal: .6, weather: 0 }).cyl([0, 206, zc], [0, 236, zc], 1.4, .12, 8); m.plain(0xd9dde0).box(26, 8, 1, 0, 4, zc + 11.4, flat); skin(w, [-12.6, zc + 12], [12.6, zc + 12], .2, 6, { kind: F.lobby, color: 0x6a7478 }); m.wall(0xe4e2da, 1).box(26, 9, 21, 0, 4.5, zc + .4, flat).box(27, .6, 24, 0, 8.6, zc + .4, flat); for (const s of [-1, 1]) { const a: P2 = [s * 13.05, zc + 11], b: P2 = [s * 13.05, zc - 10]; skin(w, s > 0 ? a : b, s > 0 ? b : a, .4, 8, { kind: F.shop, color: 0xd9dde0 }); } m.s.put('l81', 8, 2, 0, 7.1, zc + 12.03); return true;
+    k.mat(L.metal, 0xdfe5e8, { metal: .6, weather: 0 }).cyl([0, 206, zc], [0, 236, zc], 1.4, .12, 8); m.plain(0xd9dde0).box(26, 8, 1, 0, 4, zc + 11.4, flat); skin(w, [-12.6, zc + 12], [12.6, zc + 12], .2, 6, { kind: F.lobby, color: 0x6a7478 }); m.wall(0xe4e2da, 1).box(26, 9, 21, 0, 4.5, zc + .4, flat).box(27, .6, 24, 0, 8.6, zc + .4, flat); for (const s of [-1, 1]) { const a: P2 = [s * 13.05, zc + 11], b: P2 = [s * 13.05, zc - 10]; skin(w, s > 0 ? a : b, s > 0 ? b : a, .4, 8, { kind: F.shop, color: 0xd9dde0 }); } m.s.put('bamboo', 8, 2, 0, 7.1, zc + 12.03); return true;
   },
 };
 export function build(s: Sight, fine = 1): Built { const m = new Mason(fine), walls = MAKE[s](m); return m.done(!!walls); }

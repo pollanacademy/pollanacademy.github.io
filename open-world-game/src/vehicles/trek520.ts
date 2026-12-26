@@ -21,8 +21,8 @@ const WHEEL: WheelSpec = { r: P.r, tyre: .0190, deep: .020, half: .0130, rim: k 
 const CELL = { name: [0, 0, .7, .22], num: [.72, 0, 1, .12], crest: [.72, .16, 1, .44], bag: [0, .26, .5, .38] } satisfies Record<string, Box>;
 function letters(g: CanvasRenderingContext2D, size: number, pale: boolean) {
   g.clearRect(0, 0, size, size); const ink = pale ? '#1b1c1e' : '#f1f2f2', text = (t: string, x: number, y: number, h: number, w: number, c = ink) => { g.fillStyle = c; g.font = `italic 900 ${h}px Arial, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(t, x, y, w); };
-  sheet(g, size, CELL.name, 200, h => { g.translate(100, h * .54); g.scale(1.5, 1); text('TREK', 0, 0, h * .98, 128); }); sheet(g, size, CELL.num, 80, h => text('520', 40, h * .54, h * .9, 74));
-  sheet(g, size, CELL.crest, 100, h => { g.fillStyle = ink; g.beginPath(); g.moveTo(8, 8); g.lineTo(92, 8); g.lineTo(84, h * .72); g.lineTo(50, h - 6); g.lineTo(16, h * .72); g.closePath(); g.fill(); text('T', 48, h * .46, h * .62, 60, pale ? '#f1f2f2' : '#1b1c1e'); });
+  sheet(g, size, CELL.name, 200, h => { g.translate(100, h * .54); g.scale(1.5, 1); text('ĐƯỜNG DÀI', 0, 0, h * .7, 128); }); sheet(g, size, CELL.num, 80, h => text('520', 40, h * .54, h * .9, 74));
+  sheet(g, size, CELL.crest, 100, h => { g.fillStyle = ink; g.beginPath(); g.moveTo(8, 8); g.lineTo(92, 8); g.lineTo(84, h * .72); g.lineTo(50, h - 6); g.lineTo(16, h * .72); g.closePath(); g.fill(); text('Đ', 48, h * .46, h * .62, 60, pale ? '#f1f2f2' : '#1b1c1e'); });
   sheet(g, size, CELL.bag, 160, h => { g.fillStyle = '#eef0f0'; g.fillRect(0, h * .4, 160, h * .2); });
 }
 /** Roll-top bag on one side: outline from the side at its widest, thickness from `x0` to `x1`. */

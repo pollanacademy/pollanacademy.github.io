@@ -27,13 +27,20 @@ const ROADSIDE: [number, number, number][] = [
   [-1795.79, -96.54, -1.36], [-46.42, 99.77, -0.38], [-1222.88, -241.01, 0.88], [1474.5, 194.86, 1.55], [-1402.34, 859.47, 0.9],
   [-1148.67, 791.15, -2.52], [-812.77, 925.12, 3.05], [782.62, -317.64, -1.97],
 ];
+/** Hammock shops and tyre menders by the same roads: behind the counter, and among the tools. */
+const RESTS: [number, number, number][] = [
+  [1092.15, 770.58, 0.39], [92.94, 566.5, 3.08], [-1234.44, 416.87, -2.77], [1252.09, -614.56, -2.44], [-245.45, 1.68, -2.57], [1477.2, -25.01, 1.57],
+], MENDERS: [number, number, number][] = [
+  [476.11, 740.99, 2.47], [1794.77, -985.39, 0.24], [-709.54, 1484.3, -3.11], [265.47, -206.1, -2.41], [11.91, 427.16, 2.25], [1475.25, 415.06, 1.6],
+];
 const town = (): Seller[] => [
   ...ITEMS.filter(i => i.kind === 'cart').map(i => seller(i.x, i.z, i.rot, 0, -1.2, 'food')), ...STALLS.map(s => seller(s.x, s.z, s.z < -84 ? PI : 0, 0.2, -1.3, s.goods === 'fruit' ? 'fruit' : undefined)),
   seller(-9.9, -89.3, 2.75, 0, -0.85, 'food'), seller(-6, -80.1, 0, 0.1, -0.95), seller(TACKLE.x, TACKLE.z, TACKLE.rot, 0.2, -1.05), seller(SNACKS.x, SNACKS.z, 0, 0, -0.75, 'food'),
 ];
 const island = (): Seller[] => [...QUARTER.map(([x, z, rot, sells]) => seller(x, z, rot, 0.2, sells === 'food' ? -1.2 : -1.15, sells)), ...ROADSIDE.map(([x, z, rot]) => seller(x, z, rot, 0.1, -2.95, 'fruit'))];
 /** Those who are always at the same place. */
-export const SELLERS: readonly Seller[] = [...town(), ...(ISLAND.on ? island() : []), ...SERVING.map(e => ({ ...e, always: undefined, scene: -1, n: count++ }))];
+export const SELLERS: readonly Seller[] = [...town(), ...(ISLAND.on ? island() : []), ...SERVING.map(e => ({ ...e, always: undefined, scene: -1, n: count++ })),
+  ...(ISLAND.on ? [...RESTS.map(([x, z, rot]) => seller(x, z, rot, 3.2, -5.95)), ...MENDERS.map(([x, z, rot]) => seller(x, z, rot, 0.35, -2.95))] : [])];
 
 /** The city puts up its houses square by square, and with them who sells before their doors. */
 const streets = new Set<readonly Seller[]>();

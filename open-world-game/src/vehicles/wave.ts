@@ -216,14 +216,14 @@ function letters(g: CanvasRenderingContext2D, size: number, pale = false, body =
     const text = (z: number, y: number, deg: number, len: number, f: () => void) => { g.save(); g.translate(X(z), Y(y)); g.rotate((-deg * Math.PI) / 180); if (right) { g.translate(len, 0); g.scale(-1, 1); } f(); g.restore(); };
     text(.243, .5885, 18.5, 251, () => { g.lineJoin = 'round'; g.lineCap = 'butt'; for (const [col, w, o] of [[edge, 6.6, 1.2], [gold, 5.8, 0]] as const) { g.strokeStyle = col; g.lineWidth = w; for (const p of BIG) { g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x + o, y + o) : g.moveTo(x + o, y + o))); g.stroke(); } } });
     text(.457, .664, 16, 266, () => {
-      g.strokeStyle = deep; word(g, 'WAVE', -1.8, -1.8, 23.6, 36.6, 9.4, .4); g.strokeStyle = gold; word(g, 'WAVE', 0, 0, 20, 36, 5.4, .4);
+      g.strokeStyle = deep; word(g, 'SONG', -1.8, -1.8, 23.6, 36.6, 9.4, .4); g.strokeStyle = gold; word(g, 'SONG', 0, 0, 20, 36, 5.4, .4);
       g.lineCap = 'butt'; g.lineJoin = 'round'; for (const [col, w] of [[deep, 12.5], [gold, 8], [deep, 1.5]] as const) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(264, 4); g.lineTo(251, 5.5); g.bezierCurveTo(243, 8, 236, 15, 226, 18.5); g.bezierCurveTo(214, 22, 199, 22.5, 187, 21); g.bezierCurveTo(173, 19, 172, 12, 181, 6.5); g.bezierCurveTo(191, 1, 214, 0, 224, 5); g.bezierCurveTo(234, 10, 240, 20, 250, 21); g.lineTo(264, 21); g.stroke(); }
     }); g.restore();
   }
   const box = (b: Box, w: number, f: (h: number) => void) => { g.save(); g.translate(b[0] * size, b[1] * size); const k = ((b[2] - b[0]) * size) / w; g.scale(k, k); f(((b[3] - b[1]) * size) / k); g.restore(); };
   // name on the side cover: black with a light edge, so that it reads on silver and on dark grey
-  box(TAG.name, 116, () => { g.strokeStyle = 'rgba(255,255,255,.8)'; word(g, 'HONDA', 3.5, 2, 15.4, 18.3, 5.4, 0, 2.4); g.strokeStyle = '#0d0e10'; word(g, 'HONDA', 3, 1.5, 15, 18.3, 4.3, 0, 2.2); });
-  box(TAG.nose, 100, () => { g.strokeStyle = ink; word(g, 'HONDA', 3, 3, 16, 16.4, 4.2, 0, 2); }); box(TAG.rear, 100, () => { g.strokeStyle = '#cfd3d8'; word(g, 'HONDA', 3, 1, 11, 16.4, 3.4, 0, 2); });
+  box(TAG.name, 116, () => { g.strokeStyle = 'rgba(255,255,255,.8)'; word(g, 'LASEN', 3.5, 2, 15.4, 18.3, 5.4, 0, 2.4); g.strokeStyle = '#0d0e10'; word(g, 'LASEN', 3, 1.5, 15, 18.3, 4.3, 0, 2.2); });
+  box(TAG.nose, 100, () => { g.strokeStyle = ink; word(g, 'LASEN', 3, 3, 16, 16.4, 4.2, 0, 2); }); box(TAG.rear, 100, () => { g.strokeStyle = '#cfd3d8'; word(g, 'LASEN', 3, 1, 11, 16.4, 3.4, 0, 2); });
   box(TAG.leaf, 100, h => { g.save(); g.scale(1, h / 72); g.fillStyle = pale ? '#2a2c30' : '#c8ccd2'; g.beginPath(); g.moveTo(3, 68); g.quadraticCurveTo(22, 14, 90, 3); g.quadraticCurveTo(100, 36, 62, 54); g.quadraticCurveTo(36, 66, 3, 68); g.fill(); g.strokeStyle = pale ? '#e9ebee' : '#23262b'; g.lineWidth = 3; for (const y of [16, 30, 44]) { g.beginPath(); g.moveTo(24, 66 - (44 - y) * .3); g.quadraticCurveTo(44, y + 12, 88, y - 4); g.stroke(); } g.strokeStyle = gold; g.lineWidth = 4; g.beginPath(); g.moveTo(30, 52); g.quadraticCurveTo(50, 36, 78, 28); g.stroke(); g.restore(); });
 }
 

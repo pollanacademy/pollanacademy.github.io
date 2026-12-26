@@ -17,13 +17,11 @@ export const MARLIN = { wheels: P.wheels, radius: [P.r, P.r] as [number, number]
 const RIM = (k: Kit) => on(k, Z.plain, 0x18191b, .4, .35), BLK = TONE(0x17181a, .5, .25), SATIN = TONE(0x1d1e20, .36, .35);
 const WHEEL: WheelSpec = { r: P.r, tyre: .0295, deep: .021, half: .0155, rim: RIM, spokes: 32, hub: .0165, flange: .029, end: .050, shell: DARK, knobs: [5, 58, .0036], disc: [-.041, .080], wire: .001 };
 const CELL = { name: [0, 0, 1, .27], model: [0, .29, .5, .38], crest: [.6, .29, 1, .62], fork: [0, .4, .5, .47] } satisfies Record<string, Box>;
-/** The maker's upright block letters, 0..1 wide and high. */
-const TREK: [number, string][] = [[.92, 'M0 0H.92V.26H.6V1H.3V.26H0Z'], [.9, 'M0 0H.56C.98 0 .98 .6 .64 .64L.94 1H.6L.36 .68H.29V1H0ZM.29 .24V.45H.5C.62 .45 .62 .24 .5 .24Z'], [.8, 'M0 0H.78V.23H.29V.385H.72V.6H.29V.77H.8V1H0Z'], [.98, 'M0 0H.29V.37L.6 0H.95L.55 .46L.98 1H.62L.29 .58V1H0Z']];
 function letters(g: CanvasRenderingContext2D, size: number, pale: boolean) {
   g.clearRect(0, 0, size, size); const ink = pale ? '#1b1c1e' : '#eef0f1', word = (t: string, x: number, y: number, h: number, w: number, c = ink) => { g.fillStyle = c; g.font = `700 ${h}px Arial, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(t, x, y, w); };
-  sheet(g, size, CELL.name, 400, h => { const H = h * .86, W = H * 1.02; let x = (400 - TREK.reduce((a, q) => a + q[0] * W + 9, -9)) / 2; g.fillStyle = ink; for (const [w, d] of TREK) { g.save(); g.translate(x, (h - H) / 2); g.scale(W, H); g.fill(new Path2D(d), 'evenodd'); g.restore(); x += w * W + 9; } });
-  sheet(g, size, CELL.model, 160, h => word('MARLIN 5', 80, h * .54, h * .72, 150)); sheet(g, size, CELL.fork, 160, h => word('SUNTOUR XCT', 80, h * .54, h * .72, 152, '#c9cccf'));
-  sheet(g, size, CELL.crest, 100, h => { g.fillStyle = ink; g.beginPath(); g.moveTo(14, 4); g.lineTo(86, 4); g.lineTo(80, h * .68); g.lineTo(50, h - 4); g.lineTo(20, h * .68); g.closePath(); g.fill(); g.fillStyle = pale ? '#eef0f1' : '#1b1c1e'; g.fillRect(28, h * .2, 44, h * .11); g.fillRect(43, h * .2, 14, h * .5); });
+  sheet(g, size, CELL.name, 400, h => word('ĐÈO MÂY', 200, h * .54, h * .74, 384));
+  sheet(g, size, CELL.model, 160, h => word('ĐÈO MÂY 5', 80, h * .54, h * .72, 150)); sheet(g, size, CELL.fork, 160, h => word('PHUỘC NHÚN', 80, h * .54, h * .72, 152, '#c9cccf'));
+  sheet(g, size, CELL.crest, 100, h => { g.fillStyle = ink; g.beginPath(); g.moveTo(14, 4); g.lineTo(86, 4); g.lineTo(80, h * .68); g.lineTo(50, h - 4); g.lineTo(20, h * .68); g.closePath(); g.fill(); g.fillStyle = pale ? '#eef0f1' : '#1b1c1e'; g.beginPath(); g.moveTo(24, h * .56); g.lineTo(42, h * .24); g.lineTo(52, h * .4); g.lineTo(60, h * .3); g.lineTo(76, h * .56); g.fill(); });
 }
 
 export function marlin(detail: number): Built {

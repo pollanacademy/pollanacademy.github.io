@@ -1,4 +1,4 @@
-/** State Core-Line: single speed on a slim steel frame, deep coloured rims, bullhorn bar, nothing on it that it does not need. */
+/** Một Líp: single speed on a slim steel frame, deep coloured rims, bullhorn bar, nothing on it that it does not need. */
 import { Kit, type V3 } from '../world/kit.ts';
 import { ALLOY, arms, cable, chain, CHROME, cog, DARK, FRAME, pedal, S, V, wheel, type WheelSpec } from './cycle.ts';
 import { along, caliper, crest, diamond, fork, plan, rails, saddle, sheet, TONE, turning } from './diamond.ts';
@@ -16,9 +16,9 @@ const WHEEL: WheelSpec = { r: P.r, tyre: .0145, deep: .041, half: .0108, rim: RI
 const CELL = { name: [0, 0, 1, .12], crest: [0, .14, .2, .4], steel: [.24, .14, .7, .22] } satisfies Record<string, Box>;
 function letters(g: CanvasRenderingContext2D, size: number, pale: boolean) {
   g.clearRect(0, 0, size, size); const ink = pale ? '#17181a' : '#f2f3f3', text = (t: string, x: number, y: number, h: number, w: number, weight = 800) => { g.font = `${weight} ${h}px "Arial Narrow", Arial, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(t, x, y, w); };
-  sheet(g, size, CELL.name, 330, h => { g.fillStyle = ink; text('STATE BICYCLE CO.', 165, h * .52, h * .62, 318); });
-  sheet(g, size, CELL.crest, 100, h => { g.fillStyle = ink; g.lineWidth = 4; g.strokeStyle = ink; g.beginPath(); g.moveTo(10, 10); g.lineTo(90, 10); g.lineTo(90, h * .62); g.quadraticCurveTo(86, h * .84, 50, h - 8); g.quadraticCurveTo(14, h * .84, 10, h * .62); g.closePath(); g.stroke(); text('STATE', 50, h * .34, 25, 68); text('BICYCLE CO.', 50, h * .56, 11, 66, 700); });
-  sheet(g, size, CELL.steel, 150, h => { g.fillStyle = ink; text('CORE-LINE', 75, h * .54, h * .6, 140); });
+  sheet(g, size, CELL.name, 330, h => { g.fillStyle = ink; text('MỘT LÍP SÀI GÒN', 165, h * .52, h * .62, 318); });
+  sheet(g, size, CELL.crest, 100, h => { g.fillStyle = ink; g.lineWidth = 4; g.strokeStyle = ink; g.beginPath(); g.moveTo(10, 10); g.lineTo(90, 10); g.lineTo(90, h * .62); g.quadraticCurveTo(86, h * .84, 50, h - 8); g.quadraticCurveTo(14, h * .84, 10, h * .62); g.closePath(); g.stroke(); text('MỘT', 50, h * .34, 25, 68); text('LÍP', 50, h * .56, 11, 66, 700); });
+  sheet(g, size, CELL.steel, 150, h => { g.fillStyle = ink; text('THÉP NHẸ', 75, h * .54, h * .6, 140); });
 }
 
 export function coreline(detail: number): Built {

@@ -18,8 +18,8 @@ const WHEEL: WheelSpec = { r: P.r, tyre: .0142, deep: .04, half: .0118, rim: k =
 const CELL = { name: [0, 0, 1, .16], model: [0, .18, .5, .28], adv: [.5, .18, 1, .26], crest: [.72, .3, 1, .56], cup: [0, .3, .6, .42] } satisfies Record<string, Box>;
 function letters(g: CanvasRenderingContext2D, size: number, pale: boolean) {
   g.clearRect(0, 0, size, size); const ink = pale ? '#17181a' : '#f4f5f5', words = (c: Box, t: string, w: number, color: string, pen = 21) => { g.strokeStyle = color; sheet(g, size, c, 300, h => wide(g, t, (300 - w) / 2, h * .12, w, h * .76, pen, 14)); };
-  words(CELL.name, 'GIANT', 270, ink); words(CELL.cup, 'GIANT', 220, '#f4f5f5');
-  g.fillStyle = ink; sheet(g, size, CELL.model, 200, h => { g.font = `italic 900 ${h * .95}px Arial, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('TCR', 100, h * .54, 150); }); sheet(g, size, CELL.adv, 200, h => { g.font = `600 ${h * .72}px Arial, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('ADVANCED', 100, h * .54, 180); });
+  words(CELL.name, 'CAOCAO', 270, ink); words(CELL.cup, 'CAOCAO', 220, '#f4f5f5');
+  g.fillStyle = ink; sheet(g, size, CELL.model, 200, h => { g.font = `italic 900 ${h * .95}px Arial, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('ĐUA', 100, h * .54, 150); }); sheet(g, size, CELL.adv, 200, h => { g.font = `600 ${h * .72}px Arial, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('SIÊU NHẸ', 100, h * .54, 180); });
   sheet(g, size, CELL.crest, 100, h => { g.strokeStyle = ink; g.lineWidth = 11; g.beginPath(); g.moveTo(74, h * .26); g.bezierCurveTo(52, h * .08, 20, h * .2, 20, h * .5); g.bezierCurveTo(20, h * .8, 52, h * .92, 78, h * .74); g.lineTo(78, h * .52); g.lineTo(50, h * .52); g.stroke(); });
 }
 

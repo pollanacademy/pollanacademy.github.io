@@ -154,10 +154,10 @@ function skins(k: Kit) {
   label(k, fair, CELL.n155, [-.362, .533], [-.196, .567], .05); label(k, fair, CELL.yamaha, [-.295, .482], [-.207, .497], .0205, 5); label(k, fair, CELL.diasil, [-.268, .459], [-.196, .469], .0095, 4); label(k, fair, CELL.speed, [-.254, .441], [-.186, .451], .0085, 4);
   label(k, nose, CELL.gp, [-.575, .826], [-.395, .877], .014); label(k, rail, CELL.vva, [.115, .66], [.335, .694], .0165); label(k, rail, CELL.tail, [.555, .757], [.705, .81], .014); label(k, fair, CELL.ring, [-.4975, .664], [-.4505, .664], .047, 4); label(k, flap, CELL.abs, [-.638, .492], [-.603, .5], .009, 2);
 }
-/** Yamaha's ring with three tuning forks. */
+/** Kivang's ring with its K. */
 function forks(g: CanvasRenderingContext2D, x: number, y: number, r: number, c: string) {
   g.save(); g.translate(x, y); g.strokeStyle = c; g.lineWidth = r * .13; g.beginPath(); g.arc(0, 0, r * .9, 0, 7); g.stroke();
-  for (let i = 0; i < 3; i++) { g.save(); g.rotate((i * 2 * Math.PI) / 3); g.lineWidth = r * .12; g.beginPath(); g.moveTo(0, r * .5); g.lineTo(0, -r * .2); g.moveTo(-r * .17, -r * .8); g.lineTo(-r * .17, -r * .32); g.quadraticCurveTo(0, -r * .1, r * .17, -r * .32); g.lineTo(r * .17, -r * .8); g.stroke(); g.restore(); }
+  g.lineWidth = r * .17; for (const p of [[[-.34, -.52], [-.34, .52]], [[.42, -.52], [-.3, .06]], [[-.08, -.1], [.44, .52]]]) { g.beginPath(); p.forEach(([a, b], i) => (i ? g.lineTo(a * r, b * r) : g.moveTo(a * r, b * r))); g.stroke(); }
   g.restore();
 }
 function letters(g: CanvasRenderingContext2D, size: number, pale: boolean, body: number) {
@@ -171,10 +171,10 @@ function letters(g: CanvasRenderingContext2D, size: number, pale: boolean, body:
   q(L.stripe, [-.425, .541], [-.33, .558], [-.17, .592], [.05, .621], [.034, .601], [-.172, .55], [-.315, .511]); g.restore();
   const cell = (b: Box, w: number, f: (h: number) => void) => { g.save(); g.translate(b[0] * size, b[1] * size); const k = ((b[2] - b[0]) * size) / w; g.scale(k, k); f(((b[3] - b[1]) * size) / k); g.restore(); };
   const text = (b: Box, t: string, c: string, w: number, pen: number, slant = .3, h0 = .8) => cell(b, 100, h => { g.strokeStyle = c; const H = h * h0; word(g, t, 1, (h - H) / 2, H, w, pen, slant); });
-  text(CELL.n155, '155', L.number, 33, 5.4, .45, .7); text(CELL.yamaha, 'YAMAHA', L.word, 13, 3.5, 0); text(CELL.diasil, 'DIASIL', L.word, 15.5, 2.4); text(CELL.speed, '6-SPEED', L.word, 11.2, 1.8); text(CELL.gp, body === 0x1d1fa8 ? 'EXCITER GP' : 'EXCITER', L.thin, 9.2, 1.3, .5); text(CELL.tail, body === 0x1d1fa8 ? 'EXCITER GP' : body === 0x17181a ? 'EXCITER RC' : 'EXCITER', L.fair ?? (body === 0x9a9bb0 ? '#1f3658' : '#f4f5f6'), 9, 1.5, .5); text(CELL.abs, 'ABS', pale ? '#33363a' : '#c3c7cb', 26, 5, .3);
+  text(CELL.n155, '155', L.number, 33, 5.4, .45, .7); text(CELL.yamaha, 'KIVANG', L.word, 13, 3.5, 0); text(CELL.diasil, 'HOPKIM', L.word, 15.5, 2.4); text(CELL.speed, '6-SPEED', L.word, 11.2, 1.8); text(CELL.gp, body === 0x1d1fa8 ? 'TIACHOP S' : 'TIACHOP', L.thin, 9.2, 1.3, .5); text(CELL.tail, body === 0x1d1fa8 ? 'TIACHOP S' : body === 0x17181a ? 'TIACHOP R' : 'TIACHOP', L.fair ?? (body === 0x9a9bb0 ? '#1f3658' : '#f4f5f6'), 9, 1.5, .5); text(CELL.abs, 'ABS', pale ? '#33363a' : '#c3c7cb', 26, 5, .3);
   cell(CELL.vva, 100, h => { g.strokeStyle = g.fillStyle = L.thin; word(g, 'VVA', .5, h * .1, h * .76, 7.2, 1.25, .4); g.font = `italic 600 ${h * .62}px Arial, sans-serif`; g.textBaseline = 'middle'; g.fillText('Variable Valve Actuation', 29, h * .5, 70); });
   cell(CELL.ring, 100, h => { g.fillStyle = '#0c0d0f'; g.beginPath(); g.arc(50, h / 2, 49, 0, 7); g.fill(); forks(g, 50, h / 2, 48, '#cdd1d6'); });
-  cell(CELL.plate, 100, h => { g.fillStyle = '#b5121e'; g.beginPath(); g.arc(20, h * .42, 8.6, 0, 7); g.fill(); forks(g, 20, h * .42, 8.4, '#e4e7ea'); g.strokeStyle = '#d3202c'; word(g, 'YAMAHA', 31, h * .42 - 5, 10, 8.4, 2.6); g.fillStyle = '#d9dce0'; g.font = 'italic 700 6.6px Arial, sans-serif'; g.fillText('Revs Your Heart', 32, h * .42 + 13, 52); });
+  cell(CELL.plate, 100, h => { g.fillStyle = '#b5121e'; g.beginPath(); g.arc(20, h * .42, 8.6, 0, 7); g.fill(); forks(g, 20, h * .42, 8.4, '#e4e7ea'); g.strokeStyle = '#d3202c'; word(g, 'KIVANG', 31, h * .42 - 5, 10, 8.4, 2.6); g.fillStyle = '#d9dce0'; g.font = 'italic 700 6.6px Arial, sans-serif'; g.fillText('Chạy là thích', 32, h * .42 + 13, 52); });
   cell(CELL.dial, 100, h => {
     g.fillStyle = '#07090b'; g.fillRect(0, 0, 100, h); g.fillStyle = '#10181c'; g.fillRect(4, 6, 92, h - 12); g.fillStyle = '#dfe9ee'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 22px Arial, sans-serif'; g.fillText('0', 62, h * .48); g.font = '600 5px Arial, sans-serif'; g.fillText('km/h', 82, h * .56); g.fillText('ODO 1550', 62, h * .78); g.font = '700 14px Arial, sans-serif'; g.fillStyle = '#3cd27a'; g.fillText('N', 18, h * .55);
     for (let i = 0; i < 22; i++) { g.fillStyle = i > 17 ? '#d8303a' : i < 5 ? '#dfe9ee' : '#33444c'; g.fillRect(8 + i * 3.9, 9 + 3 * Math.cos(i / 7), 2.7, 7); } g.fillStyle = '#e6a020'; g.fillText('', 0, 0);

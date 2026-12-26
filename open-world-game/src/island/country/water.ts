@@ -6,6 +6,7 @@ import type { Ctx } from '../../core/types.ts';
 import { C, CANAL_W, ROW, S, TRACK_W, hasTrack, plotsOf } from '../fields.ts';
 import { amount } from '../grid.ts';
 import { CANAL, canalAt } from '../height.ts';
+import { roadAt } from '../plan.ts';
 import { claimed, type Square } from '../squares.ts';
 
 /** Metres of the water in a canal below its banks. */
@@ -47,8 +48,19 @@ export function* waterOf(sq: Square, cell: number): Generator<void, THREE.Buffer
       }
     }
     for (const p of plotsOf(row, cu - r, cu + r)) { // plots under water
-      if (p.crop !== 'flooded' && p.crop !== 'young') continue; const nu = Math.max(1, Math.round(p.w / cell)), nv = Math.max(1, Math.round((ROW - 1) / cell)), at = (i: number, j: number) => { const key = `p${p.col},${row},${i},${j}`; if (seen.has(key)) return seen.get(key)!; work++; const [U, V] = p.at(i / nu, j / nv); return put(key, U, V, heightAt(...W(U, V)) + STAND, mud); };
-      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const [X, Z] = W(...p.at((i + 0.5) / nu, (j + 0.5) / nv)); if (!sq.holds(X, Z) || amount('farm', X, Z) < 0.55 || claimed(X, Z, -1.2)) continue; const q = [at(i, j), at(i, j + 1), at(i + 1, j), at(i + 1, j + 1)]; idx.push(q[0], q[1], q[2], q[2], q[1], q[3]); if (work > 90) { work = 0; yield; } }
+      if (p.crop !== 'flooded' && p.crop !== 'young') continue; const nu = Math.max(1, Math.round(p.w / cell)), nv = Math.max(1, Math.round((ROW - 1) / cell)), at = (i: number, j: number) => { const key = `p${p.col},${row},${i.toFixed(2)},${j.toFixed(2)}`; if (seen.has(key)) return seen.get(key)!; work++; const [U, V] = p.at(i / nu, j / nv); return put(key, U, V, heightAt(...W(U, V)) + STAND, mud); };
+      const mid = (i: number, j: number) => W(...p.at(i / nu, j / nv));
+      // where a road, a path or a yard begins the sheet is split and cut along it: it lies higher than the ground and would cover the way
+      const taken = (i: number, j: number, more: number) => { const [x, z] = mid(i, j); return claimed(x, z, more - 0.6) || !!roadAt(x, z, more + 1.2); }, sheet = (i: number, j: number, s: number) => {
+        const r = s * cell * 0.71; if (taken(i + s / 2, j + s / 2, -r)) return; const c = [[i, j], [i, j + s], [i + s, j + s], [i + s, j]], near = taken(i + s / 2, j + s / 2, r), o: number[] = [];
+        if (near && s > 0.6) { for (const [a, b] of c) sheet((a + i) / 2, (b + j) / 2, s / 2); return; } const off = c.map(([a, b]) => near && taken(a, b, 0));
+        c.forEach((A, n) => {
+          const m = (n + 1) % 4; if (!off[n]) o.push(at(A[0], A[1])); if (off[n] === off[m]) return; let lo = 0, hi = 1; const [F, T] = off[n] ? [c[m], A] : [A, c[m]], on = (t: number) => [F[0] + (T[0] - F[0]) * t, F[1] + (T[1] - F[1]) * t] as const; // from free to taken, so that both neighbours find the same point
+          for (let q = 0; q < 5; q++) { const t = (lo + hi) / 2; if (taken(...on(t), 0)) hi = t; else lo = t; } o.push(at(...on(lo)));
+        });
+        for (let n = 2; n < o.length; n++) idx.push(o[0], o[n - 1], o[n]);
+      };
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const [X, Z] = mid(i + 0.5, j + 0.5); if (!sq.holds(X, Z) || amount('farm', X, Z) < 0.55) continue; sheet(i, j, 1); if (work > 90) { work = 0; yield; } }
     }
   }
   if (!idx.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g;

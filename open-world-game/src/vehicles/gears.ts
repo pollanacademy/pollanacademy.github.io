@@ -44,7 +44,7 @@ export function stem(k: Kit, foot: V3, axis: V3, C: V3, r = .016, paint: (k: Kit
 const PEN: Record<string, [number, string]> = {
   A: [92, 'M9 100L46 12L83 100M25 72H67'], C: [82, 'M76 24C66 9 50 9 44 9C20 9 9 28 9 50C9 72 20 91 44 91C50 91 66 91 76 76'], G: [88, 'M78 22C68 9 52 9 46 9C20 9 9 28 9 50C9 72 20 91 46 91H79V53H50'], H: [80, 'M10 0V100M70 0V100M10 50H70'], I: [20, 'M10 0V100'],
   M: [102, 'M10 100V6L51 74L92 6V100'], N: [84, 'M10 100V6L74 94V0'], O: [94, 'M47 9C20 9 9 28 9 50C9 72 20 91 47 91C74 91 85 72 85 50C85 28 74 9 47 9Z'], R: [80, 'M10 100V10H46C76 10 76 56 46 56H10M40 56L72 100'], T: [78, 'M0 10H78M39 10V100'],
-  U: [82, 'M10 0V56C10 80 22 91 41 91C60 91 72 80 72 56V0'], E: [70, 'M68 10H10V90H68M10 50H60'],
+  Y: [84, 'M4 0L42 52L80 0M42 50V100'], D: [84, 'M10 10H38C62 10 75 28 75 50C75 72 62 90 38 90H10Z'], U: [82, 'M10 0V56C10 80 22 91 41 91C60 91 72 80 72 56V0'], E: [70, 'M68 10H10V90H68M10 50H60'],
 };
 /** Writes `word` as wide as `w` and `h` high from [x, y]; `pen` is the stroke in hundredths of the height. */
 export function wide(g: CanvasRenderingContext2D, word: string, x: number, y: number, w: number, h: number, pen = 20, gap = 14, lean = 0) {

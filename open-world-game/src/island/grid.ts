@@ -47,10 +47,22 @@ function load(): Float32Array {
 }
 /** Control numbers of the smooth surface through the heights (a cubic B-spline). */
 export function controls(): Float32Array { return heights ??= load(); }
+/** Sand where the map picture still has rice fields: the fishing village and the shore on both sides of it. Middle, half sizes, turn in degrees as on the map. */
+const SANDS = [{ x: -13, z: 1508, hx: 59, hz: 68, turn: 0 }, { x: 18, z: 1546, hx: 170, hz: 34, turn: 6 }] as const;
+function sanded(l: Uint8Array, sand: boolean): Uint8Array {
+  for (const q of SANDS) {
+    const a = q.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), r = Math.hypot(q.hx, q.hz) + 16, g = (v: number, o: number) => Math.round((v - o) / GRID.step);
+    for (let j = g(q.z - r, GRID.z); j <= g(q.z + r, GRID.z); j++) for (let i = g(q.x - r, GRID.x); i <= g(q.x + r, GRID.x); i++) {
+      const x = GRID.x + i * GRID.step - q.x, z = GRID.z + j * GRID.step - q.z, d = Math.hypot(Math.max(0, Math.abs(x * c + z * s) - q.hx), Math.max(0, Math.abs(z * c - x * s) - q.hz)), k = Math.max(0, 1 - d / 16), n = j * W + i;
+      l[n] = sand ? Math.max(l[n], 15 * k) : l[n] * (1 - k);
+    }
+  }
+  return l;
+}
 /** One kind of ground, 0..15 on each grid point. */
 export function layer(name: Layer): Uint8Array {
   let l = layers.get(name);
-  if (!l) layers.set(name, l = Uint8Array.from(unpack(SQUEEZED[1 + LAYERS.indexOf(name)])));
+  if (!l) { l = Uint8Array.from(unpack(SQUEEZED[1 + LAYERS.indexOf(name)])); layers.set(name, name === 'sand' || name === 'farm' ? sanded(l, name === 'sand') : l); }
   return l;
 }
 /** How much of a kind of ground there is at a point, 0..1. */

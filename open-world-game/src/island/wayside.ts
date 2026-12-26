@@ -74,6 +74,10 @@ export function wayside() {
       }
       put();
     }
+    for (const end of [0, 1] as const) { // a road that simply stops in open country has a barrier across its end
+      if (r.joins.some(j => j.end === end)) continue; const p = along(r, end ? r.length : 0), way = end ? 1 : -1, dx = p.dx * way, dz = p.dz * way, x = p.x + dx * 1.4, z = p.z + dz * 1.4; if (settledAt(x, z, 20) || claimed(x, z, 12) || toMouth(x, z, 12) < 12 || Math.hypot(x, z + 100) < 110) continue;
+      const n = Math.ceil((p.half * 2) / RAIL), ry = facing(-dx, -dz); for (let i = -1; i <= n; i++) { const u = (i - (n - 1) / 2) * RAIL, X = x - dz * u, Z = z + dx * u; puts.push({ kind: i < 0 ? 'railFrom' : i === n ? 'railTo' : 'rail', x: X, y: heightAt(X, Z), z: Z, ry }); if (i >= 0 && i < n) solid.push({ t: 'b', x: X, z: Z, hx: RAIL / 2 + 0.05, hz: 0.1, rot: ry, top: 0.8 }); }
+    }
     for (let m = 500; m < r.length - 60; m += 500) for (const e of [0, 6, -6, 14, -14, 24]) { // a post every half kilometre, counted from the start of the road
       const s = m + e, side = main ? 1 : -1, p = along(r, s), q = along(r, s, side * (p.half + 1.0)); if (onBridge(r, s, 5) || rails[side].has(Math.floor(s / RAIL)) || !free(r, q.x, q.z, 2)) continue;
       const ry = facing(p.dx, p.dz); puts.push({ kind: 'km', x: q.x, y: q.y, z: q.z, ry }); stones.push({ x: q.x, y: q.y, z: q.z, ry, a: `Km ${Math.floor(m / 1000)}${m % 1000 ? `+${m % 1000}` : ''}`, b: r.vi.replace(/^(Đường|Đại lộ|Quốc lộ|Phố) /, '') }); solid.push({ t: 'c', x: q.x, z: q.z, r: 0.24, top: 1 }); break;

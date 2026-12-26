@@ -1,4 +1,4 @@
-/** Thống Nhất New 24: step-through city bicycle with a woven basket, a padded seat over the rear wheel and a big white chain case. */
+/** Đồng Quê: step-through city bicycle with a woven basket, a padded seat over the rear wheel and a big white chain case. */
 import { Kit, type V3 } from '../world/kit.ts';
 import * as C from './cycle.ts';
 import { lerp, mix3, Net } from './body.ts';
@@ -30,15 +30,17 @@ const CELL = { name: [.002, .002, .7, .22], case: [.002, .24, .5, .32], since: [
 /** Joined handwriting: strokes of curves over a base line, and the width of each letter. */
 const HAND: Record<string, [number, string]> = {
   T: [20, 'M-6 -14C-5 -20 2 -20 9 -18.5C14 -17.5 18 -18 21 -21M10 -18C7 -9 9 4 2 5C-4 5 -5 0 -1 -2'], h: [11, 'M-1 -5C2 -12 5 -22 3 -22C0 -22 1 -8 1 0M1 -5C3 -10 8 -12 8 -7L8 -2C8 0 10 0 12 -3'], o: [11, 'M7 -9C3 -11 1 -8 1 -5C1 -1 3 0 5 0C8 0 9 -3 9 -5C9 -8 7 -10 5 -9M8 -8C9 -6 10 -7 12 -8'],
+  D: [20, 'M8 -19C7 -11 6 -5 3 0M1 -17C16 -25 23 -3 0 0M2 -10L12 -11'], Q: [18, 'M9 -19C-2 -18 -2 0 7 0C17 0 18 -19 8 -19M8 -5C11 -5 13 1 18 -1'], u: [11, 'M1 -10C-1 -2 3 2 8 -5M9 -10L8.8 -2C9 0 11 0 12 -3'], 'ồ': [11, 'M7 -9C3 -11 1 -8 1 -5C1 -1 3 0 5 0C8 0 9 -3 9 -5C9 -8 7 -10 5 -9M8 -8C9 -6 10 -7 12 -8M2 -13L5 -15.5L8 -13M7 -19L10 -16.5'],
+  'ê': [11, 'M1 -4C8 -5 9 -10 5 -10C0 -10 0 0 5 0C8 0 10 -2 12 -3M2 -13L5 -15.5L8 -13'], 'ả': [11, 'M9 -8C6 -11 1 -9 1 -5C1 0 6 1 8 -4M9 -10L9 -2C9 0 11 0 12 -3M3 -16C5 -19 9 -17 6 -13'],
   n: [11, 'M1 -9L1 0M1 -5C3 -10 8 -12 8 -7L8 -2C8 0 10 0 12 -3'], g: [11, 'M9 -8C6 -11 1 -9 1 -5C1 0 6 1 8 -4M9 -10L8.6 5C8 10 2 10 0 6M8.8 2C10 0 11 -1 12 -3'], a: [11, 'M9 -8C6 -11 1 -9 1 -5C1 0 6 1 8 -4M9 -10L9 -2C9 0 11 0 12 -3'], t: [9, 'M5 -18L4 -3C4 0 7 0 10 -4M0 -11L9 -12'],
-  C: [13, 'M12 -16C9 -21 1 -15 1 -7C1 1 9 1 13 -4'], y: [11, 'M1 -9C1 -2 5 1 8 -5M9 -10L7 5C6 9 1 9 0 6M8 1L12 -3'], c: [9, 'M7 -8C3 -11 1 -7 1 -4C1 0 6 0 10 -4'], l: [6, 'M0 -4C5 -12 5 -21 3 -21C0 -21 0 0 3 0L7 -4'], i: [6, 'M1 -9L1 -2C1 0 4 0 7 -3M2 -14L2 -13'], '&': [14, 'M12 0C7 -5 2 -13 6 -16C10 -18 11 -12 6 -9C1 -6 2 0 6 0C10 0 11 -4 12 -7'], ' ': [7, ''],
+  ' ': [7, ''],
 };
 function hand(g: CanvasRenderingContext2D, t: string, ink: string, pen: number) { g.strokeStyle = ink; g.lineWidth = pen; g.lineCap = g.lineJoin = 'round'; g.save(); g.transform(1, 0, -.22, 1, 0, 0); for (const c of t) { const [w, d] = HAND[c]; if (d) g.stroke(new Path2D(d)); g.translate(w, 0); } g.restore(); }
 function letters(g: CanvasRenderingContext2D, size: number, pale: boolean) {
   g.clearRect(0, 0, size, size); const cell = (b: Box, w: number, f: (h: number) => void) => { g.save(); g.beginPath(); g.rect(b[0] * size, b[1] * size, (b[2] - b[0]) * size, (b[3] - b[1]) * size); g.clip(); g.translate(b[0] * size, b[1] * size); const k = ((b[2] - b[0]) * size) / w; g.scale(k, k); f(((b[3] - b[1]) * size) / k); g.restore(); };
-  cell(CELL.name, 114, h => { g.translate(13, h - 11); hand(g, 'Thongnhat', pale ? '#5b3423' : '#eef0f1', 2.5); });
-  cell(CELL.case, 150, h => { g.translate(8, h - 9); g.scale(.92, .8); hand(g, 'Cycling & Chili', '#4a4d50', 1.2); });
-  cell(CELL.since, 100, h => { g.fillStyle = pale ? '#5b3423' : '#e2e4e6'; g.font = `700 ${h * .82}px sans-serif`; g.textBaseline = 'middle'; g.fillText('SINCE 1960', 2, h * .54, 96); });
+  cell(CELL.name, 114, h => { g.translate(13, h - 11); hand(g, 'Dồng Quê', pale ? '#5b3423' : '#eef0f1', 2.5); });
+  cell(CELL.case, 150, h => { g.translate(8, h - 9); g.scale(.92, .8); hand(g, 'Thong thả', '#4a4d50', 1.2); });
+  cell(CELL.since, 100, h => { g.fillStyle = pale ? '#5b3423' : '#e2e4e6'; g.font = `700 ${h * .82}px sans-serif`; g.textBaseline = 'middle'; g.fillText('ĐI ĐỒNG ĐI CHỢ', 2, h * .54, 96); });
 }
 
 // --- the bicycle --------------------------------------------------------------------------------------------------------------------
