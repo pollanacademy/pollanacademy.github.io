@@ -1,1 +1,0 @@
-export{t as ACADEMY,n as ACADEMY_DOORS,r as HOUSES,i as penguinStatue,a as schoolBikes,o as streetSolids}from"./academy-Dq9KYA4x.js";
