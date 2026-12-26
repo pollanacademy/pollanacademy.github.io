@@ -24,7 +24,7 @@ test('only southern words, and nothing a child should not hear', () => {
 });
 test('loudness: full within three metres, gone at eighteen, always falling', () => { assert.equal(loudAt(0), 1); assert.equal(loudAt(FULL), 1); assert.equal(loudAt(GONE), 0); let p = 1; for (let d = FULL; d <= GONE; d += 0.5) { const g = loudAt(d); assert.ok(g <= p); p = g; } assert.ok(loudAt(10) < 0.35 && loudAt(10) > 0.1); const s = shapeOf(Float32Array.from({ length: 32000 }, (_, i) => i > 16000 ? Math.sin(i * 0.05) * 0.5 : 0), 32000); assert.ok(s[2] === 0 && s[20] > 0.8); });
 test('a voice fits years and build, and stays the same', () => {
-  const men = new Set(['ong', 'chu', 'anh', 'trai', 'tu', 'be']), women = new Set(['ba', 'co', 'chi', 'teen', 'be']); for (let i = 0; i < 60; i++) { const l = townLook(i), v = voiceFor(l, i); assert.ok((l.build === 'a' ? men : women).has(v), `${i} ${v}`); assert.equal(v, voiceFor(townLook(i), i)); }
+  const men = new Set(['ong', 'chu', 'anh', 'trai', 'tu', 'bo']), women = new Set(['ba', 'co', 'chi', 'teen', 'be']); for (let i = 0; i < 60; i++) { const l = townLook(i), v = voiceFor(l, i); assert.ok((l.build === 'a' ? men : women).has(v), `${i} ${v}`); assert.equal(v, voiceFor(townLook(i), i)); }
   EXTRAS.forEach((e, i) => { const l = roleLook(e.role, 30 + i), v = e.voice ?? voiceFor(l, i); assert.ok((l.build === 'a' ? men : women).has(v), `${e.does} ${i} ${l.build} ${v}`); });
 });
 test('ten minutes in a small crowd: pauses, no line twice, tales told to the end by two people', () => {

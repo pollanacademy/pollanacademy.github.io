@@ -9,7 +9,7 @@ export const FULL = 3, GONE = 18, CARRIES = 2.6;
 export function loudAt(d: number, far = false): number { const x = d / (far ? CARRIES : 1); if (x <= FULL) return 1; if (x >= GONE) return 0; const u = (x - FULL) / (GONE - FULL); return (FULL / x) ** 1.05 * (1 - u * u); }
 const BED = 0.05;
 /** Lines whose sound, muddled together, is the chatter of people further off. */
-const CHAT = LINES.filter(l => l.pack === 'street' && (l.when === 'alone' || l.when === 'phone') && l.who !== 'be');
+const CHAT = LINES.filter(l => l.pack === 'street' && (l.when === 'alone' || l.when === 'phone') && l.who !== 'be' && l.who !== 'bo');
 /** Loudness of a recording in steps of `STEP` seconds, 0 to 1: how far the mouth opens. */
 export const STEP = 0.04;
 export function shapeOf(a: Float32Array, sr: number): Float32Array {

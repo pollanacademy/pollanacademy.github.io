@@ -29,6 +29,7 @@ export type Level = QualityId | 'phone';
 export interface Quality {
   id: QualityId; /** only when it differs from `id` */ name?: Level;
   pixelRatio: number;      // cap on devicePixelRatio
+  /** What stands still is drawn into the sharp shadow map only every so many pictures; whoever moves, in each. `beat` does the same on a phone, and more. */ rest?: number;
   grassDensity: number;    // 0..1 multiplier on blades per square metre
   grassDistance: number;   // metres
   shadowMap: number;       // px, 0 = no shadow map

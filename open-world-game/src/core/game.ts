@@ -36,7 +36,7 @@ import type { VehicleId } from '../vehicles/types.ts';
 import type { Emote, Look, Motion } from '../people/types.ts';
 import { QUALITY, guessQuality, levelFor, lower, nameOf, safeQuality } from './quality.ts';
 import { setLens, TOUCH } from './device.ts';
-import { Pacer } from './pace.ts';
+import { Beats, Pacer } from './pace.ts';
 import { Speed } from '../ui/speed.ts';
 import { selfTest, TEST } from '../ui/selftest.ts';
 import { MOVING, PASSES } from '../env/sun.ts';
@@ -151,7 +151,7 @@ export class Game implements GameApi {
   private last = 0; private titleT = 0; private readied: Ride['id'] = null;
 
   private level(id: Level) { return levelFor(id, this.isTouch, this.strong); }
-  private pacer = new Pacer(); private speed: Speed | null = null;
+  private beats = new Beats(); private pacer = new Pacer(); private speed: Speed | null = null;
   /** Set while the page is in front, gone when it is left in the ordinary way: still there at the next start, it was cut off. */
   private watchOpen() { const mark = () => (document.hidden ? store.del(OPEN) : store.set(OPEN, '1')); mark(); document.addEventListener('visibilitychange', mark); addEventListener('pageshow', mark); addEventListener('pagehide', () => store.del(OPEN)); }
 
@@ -789,7 +789,7 @@ export class Game implements GameApi {
   }
 
   private frame = (now: number) => {
-    const raw = (now - this.last) / 1000; this.last = now;
+    if (!this.beats.due(now)) return; const raw = (now - this.last) / 1000; this.last = now;
     const dt = Math.min(0.05, Math.max(0, raw)), { parts, ctx, ui } = this, from = this.speed ? performance.now() : 0;
     ctx.uniforms.uTime.value += dt;
     const playing = ui.screen === 'play' || ui.screen === 'phone', title = ui.screen === 'title' || (ui.screen === 'settings' && !this.started);

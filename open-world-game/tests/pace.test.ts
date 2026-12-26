@@ -22,3 +22,11 @@ test('the next visit starts where the last one ended, on the same level only', (
   const p = new Pacer(0.75); run(p, 30, s => 0.02 * s * s); const s = p.scale; assert.ok(s < 1); const n = new Pacer(0.75), note = p.note('phone'); assert.ok(Math.abs(n.from(note, 'phone') - s) < 1e-3);
   for (const bad of [null, '', '0|phone|0.8', '1|medium|0.8', '1|phone|x', '1|phone|0', '1|phone|-2']) assert.equal(new Pacer(0.75).from(bad, 'phone'), 1); assert.equal(new Pacer(0.75).from('1|phone|0.1', 'phone'), 0.75); assert.equal(new Pacer(0.75).from('1|phone|9', 'phone'), 1);
 });
+
+test('a fast screen gets an even share of pictures, a slow one all of them', async () => {
+  const { Beats } = await import('../src/core/pace.ts');
+  for (const [hz, want] of [[30, 30], [59.94, 59.94], [75, 75], [100, 100], [120, 60], [144, 72], [165, 82.5], [240, 60], [360, 60]] as const) {
+    const b = new Beats(); let now = 1000, n = 0; const at: number[] = []; for (let i = 0; i < hz * 6; i++) { now += 1000 / hz + (i % 3 - 1) * 0.2; if (b.due(now) && i > hz * 3) { n++; at.push(now); } }
+    assert.ok(Math.abs(n / 3 - want) < 1.5, `${hz}: ${n / 3}`); const gaps = at.slice(1).map((t, i) => t - at[i]); assert.ok(Math.max(...gaps) - Math.min(...gaps) < 1, `${hz} evenly`);
+  }
+});

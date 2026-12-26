@@ -211,7 +211,7 @@ export class Post {
     }
     // MSAA is what keeps thin grass calm; SMAA then cleans what the leaf masks leave behind
     const samples = q.antialias === 'none' ? (this.bare ? 2 : 0) : q.id === 'medium' ? 2 : 4;
-    this.scene = this.rt(w, h, { depthBuffer: true, samples });
+    const small = this.fits ? SMALL : {}; this.scene = this.rt(w, h, { depthBuffer: true, samples, ...small });
     if (q.ao) {
       this.scene.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
       const o = { format: THREE.RGFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter } as const;
@@ -219,7 +219,7 @@ export class Post {
       this.aoA = this.rt(w / 2, h / 2, o); this.aoB = this.rt(w / 2, h / 2, o);
     }
     if (q.bloom) for (let i = 0; i < LEVELS; i++) {
-      const s = 2 ** (i + 1); this.down.push(this.rt(w / s, h / s)); if (i < LEVELS - 1) this.up.push(this.rt(w / s, h / s));
+      const s = 2 ** (i + 1); this.down.push(this.rt(w / s, h / s, small)); if (i < LEVELS - 1) this.up.push(this.rt(w / s, h / s, small));
     }
     if (q.antialias === 'smaa') { this.ldr = this.rt(w, h, { type: THREE.UnsignedByteType }); this.smaa = new SMAAPass(); this.smaa.setSize(w, h); this.smaa.renderToScreen = this.smaa.clear = true; }
   }

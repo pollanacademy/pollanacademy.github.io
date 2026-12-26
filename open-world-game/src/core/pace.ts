@@ -45,3 +45,17 @@ export class Pacer implements Pace {
   }
   private to(s: number, up: boolean) { s = Math.max(this.least, s > 0.96 ? 1 : s); if (s === this.scale) return false; this.scale = s; this.since = up ? 0 : 1e9; this.calm = 0; this.settle(0.6); return true; }
 }
+
+/** A screen of 144 or 240 pictures a second needs no more than 60 to 90 to look smooth, and each picture costs the same work again. Every second, third or fourth beat of the screen then gets one, always evenly. */
+export class Beats {
+  /** One picture for so many beats of the screen. */ every = 1;
+  /** Seconds from one beat to the next. */ beat = 1 / 60;
+  private last = 0; private drawn = -1e9; private list: number[] = [];
+  /** `now` in ms, once for each beat. True when this one gets a picture. */
+  due(now: number): boolean {
+    const d = (now - this.last) / 1000; this.last = now; if (d > 0.001 && d < 0.1) this.list.push(d);
+    // late pictures only make the time longer, so the quick ones tell how fast the screen is
+    if (this.list.length >= 90) { this.beat = this.list.sort((a, b) => a - b)[18]; this.list = []; this.every = Math.max(1, Math.floor(1 / this.beat / 60 + 0.1)); }
+    if (this.every > 1 && now - this.drawn < (this.every - 0.5) * this.beat * 1000) return false; this.drawn = now; return true;
+  }
+}

@@ -12,6 +12,7 @@ async function player(who, name) {
   await on(() => document.querySelector('.title [data-account]').click()); await p.fill('#acc-id', who); await p.fill('#acc-pw', 'matkhau-thu'); await p.keyboard.press('Enter');
   if (await until(() => document.querySelector('.acc:not([hidden]) .acc-page')?.dataset.view === 'name' || !document.querySelector('.acc:not([hidden])'), null, 40000) && await on(() => !!document.querySelector('.acc:not([hidden]) #acc-name'))) { await p.fill('#acc-name', name); await p.keyboard.press('Enter'); }
   check(name + ': logged in', await until(() => !document.querySelector('.acc:not([hidden])'), null, 40000), await on(() => document.querySelector('.acc:not([hidden]) .acc-page')?.innerText.slice(0, 200)));
+  await p.waitForTimeout(1500); check(name + ': the game is back with what is saved online', await ready()); // signing in may load the page again
   return { p, on, until };
 }
 const [an, binh] = await Promise.all([player('0900000001', 'An'), player('0900000005', 'Binh')]);

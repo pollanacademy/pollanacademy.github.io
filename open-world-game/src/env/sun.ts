@@ -71,7 +71,7 @@ export class Sun {
   renew() { this.how = 'whole'; this.farAt.x = this.nearAt.x = 1e9; this.near.shadow.needsUpdate = true; if (this.cascades) this.far.shadow.needsUpdate = true; }
 
   setQuality(q: Quality) {
-    this.cascades = q.shadowMap >= 1536; this.beat = this.cascades ? q.beat ?? 1 : 1; this.nearAt.x = 1e9; this.how = 'whole';
+    this.cascades = q.shadowMap >= 1536; this.beat = this.cascades ? q.beat ?? q.rest ?? 1 : 1; this.nearAt.x = 1e9; this.how = 'whole';
     if (this.still && (this.beat < 2 || this.still.width !== q.shadowMap)) { this.still.depthTexture?.dispose(); this.still.dispose(); this.still = undefined; }
     const set = (l: THREE.DirectionalLight, half: number, size: number, bias: number, nb: number, radius: number) => {
       const c = l.shadow.camera;

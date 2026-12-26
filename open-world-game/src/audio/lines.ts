@@ -1,5 +1,5 @@
 /** Everything people say, as spoken in the south, with the recording of each line: `talk/<pack>.mp3` holds them one after another, in this order. */
-export type Voice = 'co' | 'chu' | 'ba' | 'ong' | 'chi' | 'anh' | 'teen' | 'trai' | 'tu' | 'be' | /** the market's loudspeaker */ 'loa' | /** the player, by build */ 'nam' | 'nu';
+export type Voice = 'co' | 'chu' | 'ba' | 'ong' | 'chi' | 'anh' | 'teen' | 'trai' | 'tu' | /** a girl */ 'be' | /** a boy */ 'bo' | /** the market's loudspeaker */ 'loa' | /** the player, by build */ 'nam' | 'nu';
 export type Pack = 'street' | 'tales' | 'work';
 export interface Line { id: number; who: Voice; /** What it is about. A number at the end: the turns of one short scene for two. */ when: string; vi: string; en: string; pack: Pack; /** first byte and number of bytes */ at: number; size: number; /** seconds */ len: number }
 type Row = [who: Voice, when: string, vi: string, en: string, size: number, len: number];
@@ -67,6 +67,10 @@ const ROWS: Record<Pack, Row[]> = {
     ['anh', 'phone', 'Alô, em giao hàng nè! Nhà mình số mấy vậy chị?', 'Hello, delivery here! What\'s your house number?', 18576, 3.04],
     ['teen', 'phone', 'Cho con một ly trà sữa ít đường, nhiều trân châu nghen!', 'One milk tea please, less sugar and lots of pearls!', 19440, 3.19],
     ['ba', 'phone', 'Alô, con hả? Ủa, sao má thấy có cái trần nhà không hà?', 'Hello, is that you? Why can I only see the ceiling?', 26784, 4.42],
+    ['bo', 'hi', 'Hế lô! Đi chơi với em hông?', 'Hello! Want to come and play with me?', 17064, 2.81],
+    ['bo', 'bump', 'Đụng trúng em rồi nè!', 'You bumped into me!', 14472, 2.38],
+    ['bo', 'run', 'Chạy thi hả? Cho em chạy với!', 'Is it a race? Let me run too!', 12528, 2.05],
+    ['bo', 'pet', 'Nó chịu bạn rồi đó, nhìn cái đuôi kìa!', 'It likes you, look at that tail!', 15984, 2.64],
   ],
   tales: [
     ['co', 'cat1', 'Bà Sáu ơi, con mèo nhà bà mới tha con cá của tui rồi!', 'Mrs Sáu, your cat just ran off with my fish!', 24408, 4.0],
@@ -93,9 +97,9 @@ const ROWS: Record<Pack, Row[]> = {
     ['ba', 'specs1', 'Ông ơi, cái mắt kiếng của tui đâu rồi?', 'Dear, where are my glasses?', 15120, 2.46],
     ['ong', 'specs2', 'Bà đang đeo đó chớ đâu.', 'You\'re wearing them.', 13392, 2.17],
     ['ba', 'specs3', 'Ủa... hèn chi nãy giờ thấy đường!', 'Oh... no wonder I could see where I was going!', 21600, 3.56],
-    ['be', 'ice1', 'Chị Hai ơi, cà rem của em nó chảy hết trơn rồi!', 'Big sister, my ice cream has all melted!', 20088, 3.28],
+    ['bo', 'ice1', 'Chị Hai ơi, cà rem của em nó chảy hết trơn rồi!', 'Big sister, my ice cream has all melted!', 20304, 3.34],
     ['teen', 'ice2', 'Tại em nói nhiều quá chi. Ăn lẹ đi!', 'Because you talk so much. Eat up!', 16416, 2.69],
-    ['be', 'ice3', 'Dạ, em hông nói nữa... ủa mà chị Hai ơi!', 'Okay, no more talking... oh, but big sister!', 21816, 3.57],
+    ['bo', 'ice3', 'Dạ, em hông nói nữa... ủa mà chị Hai ơi!', 'Okay, no more talking... oh, but big sister!', 22032, 3.63],
     ['tu', 'fish1', 'Hồi sáng tui câu được con cá bự bằng vầy nè!', 'I caught a fish this big this morning!', 17712, 2.9],
     ['chu', 'fish2', 'Đâu, đâu? Cho coi coi!', 'Where, where? Let me see!', 10368, 1.68],
     ['tu', 'fish3', 'Nó... nó mắc cỡ, nó về biển lại rồi.', 'It... it got shy and went back to the sea.', 21816, 3.57],

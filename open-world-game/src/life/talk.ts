@@ -22,7 +22,7 @@ const REACH = 13;
 
 /** A voice to fit years and build, the same for each person always. */
 export function voiceFor(l: Pick<Look, 'build' | 'age'>, i = 0): Voice {
-  const age = l.age ?? 'adult', b = l.build === 'b'; if (age === 'child') return 'be'; if (age === 'old') return b ? 'ba' : 'ong'; if (age === 'teen') return b ? 'teen' : 'trai';
+  const age = l.age ?? 'adult', b = l.build === 'b'; if (age === 'child') return b ? 'be' : 'bo'; if (age === 'old') return b ? 'ba' : 'ong'; if (age === 'teen') return b ? 'teen' : 'trai';
   if (age === 'mid') return b ? 'co' : i & 1 ? 'chu' : 'tu'; return b ? (i >> 1) & 1 ? 'chi' : 'teen' : (i >> 1) & 1 ? 'trai' : 'anh';
 }
 /** What is sold at a keeper's place. */

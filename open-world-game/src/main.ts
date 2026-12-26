@@ -29,6 +29,8 @@ try {
   const account = Account.make(); if (enabled) game.account = account;
   ui = new Ui($('ui'), game);
   ui.show('loading');
+  // signs are painted once: with a letter whose part of the font is still on its way, the browser would put in one of its own
+  await Promise.race([Promise.allSettled([...document.fonts].map(f => f.load())), new Promise(r => setTimeout(r, 5000))]);
   const c = game.ctx, world = new World(c);
   const law = ISLAND.on ? await import('./police/index.ts') : null;
   // without the files of the library the old figures stand in
