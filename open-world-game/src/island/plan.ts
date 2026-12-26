@@ -130,6 +130,7 @@ export const DISTRICTS: readonly District[] = [
   d('lantern', 'homes', 'Làng Đèn Lồng', 'Lantern Village', -280, 470, 150, 95, -10, [80, 50], 2.2),
   d('scouts', 'homes', 'Trại Cánh Cụt Con', 'Scout Camp', -640, 380, 130, 70, 6, [76, 50], 6.5),
   d('snowflake', 'homes', 'Thị trấn Bông Tuyết', 'Snowflake Town', -1180, -690, 120, 75, 32, [74, 48], 42),
+  d('farm', 'homes', 'Nông trại Từ vựng', 'Pollan Farm', -9, 1038, 48, 36, 18.335, [96, 72], -0.36), // along a track of the rice plain, see ./fields.ts
   d('works', 'works', 'Nhà máy Kem', 'Ice Cream Factory', 210, 430, 110, 110, 8, [74, 56], 5),
 ];
 /** Level ground for one big thing. Homes on the keys have no level ground: build them on stilts. */
@@ -188,7 +189,7 @@ export const PLACES: readonly Place[] = [
   spot('airport', 'Sân bay Cánh Cụt', 'Penguin Airport', 735, 1062, 300), spot('circuit', 'Trường đua Trượt Bụng', 'Belly Slide Circuit', 650, 585, 170), spot('stadium', 'Sân vận động Pollan', 'Pollan Stadium', 915, 482, 80), spot('factory', 'Nhà máy Kem', 'Ice Cream Factory', 210, 430, 150),
   spot('pass', 'Đèo Lạch Bạch', 'Waddle Pass', 60, 180, 130), spot('egg', 'Đảo Trứng Vàng', 'Golden Egg Island', 40, -640, 110), spot('harbour', 'Cảng Cá Cơm', 'Anchovy Harbour', -1660, 30, 200), spot('snowflake', 'Thị trấn Bông Tuyết', 'Snowflake Town', -1180, -690, 150),
   spot('light', 'Hải đăng Mỏ Vàng', 'Yellow Beak Light', -1608, -832, 100), spot('terraces', 'Ruộng bậc thang', 'Rice Terraces', -830, 130, 170), spot('scouts', 'Trại Cánh Cụt Con', 'Scout Camp', -640, 380, 140), spot('lantern', 'Làng Đèn Lồng', 'Lantern Village', -280, 470, 160),
-  spot('market', 'Chợ Nổi', 'Floating Market', -640, 1450, 130), spot('fishing', 'Làng Chài', 'Fishing Village', 20, 1440, 150), spot('redDune', 'Biển Đồi Đỏ', 'Red Dune Beach', -1610, 1350, 180), spot('farm', 'Nông trại Từ vựng', 'Pollan Farm', -30, 1010, 200),
+  spot('market', 'Chợ Nổi', 'Floating Market', -640, 1450, 130), spot('fishing', 'Làng Chài', 'Fishing Village', 20, 1440, 150), spot('redDune', 'Biển Đồi Đỏ', 'Red Dune Beach', -1610, 1350, 180), spot('farm', 'Nông trại Từ vựng', 'Pollan Farm', -9, 1038, 90),
   spot('oldQuarter', 'Chợ Cũ', 'Old Quarter', 720, -180, 190), spot('rocks', 'Hòn Cánh Cụt Con', 'Baby Penguin Rocks', -700, -650, 160), spot('lastStep', 'Bước Chân Cuối', 'Last Step', 1960, -1010, 110),
   spot('city', 'Thành phố Pollan', 'Pollan City', 985, 120, 420, 'area'), spot('mountain', 'Núi Cánh Cụt', 'Penguin Mountain', -1380, -330, 480, 'area'), spot('delta', 'Đồng bằng Sông Nắng', 'Rice Delta', -420, 1250, 520, 'area'), spot('mangrove', 'Mê cung Rừng Đước', 'Mangrove Maze', 600, 1330, 380, 'area'),
   spot('lake', 'Hồ Tập Bơi', 'Swim School Lake', -720, 690, 270, 'area'), spot('keys', 'Chuỗi Dấu Chân', 'Footprint Keys', 1560, -860, 560, 'area'), spot('hills', 'Đồi Mầm Xanh', 'Sprout Hills', -535, 95, 400, 'area'),

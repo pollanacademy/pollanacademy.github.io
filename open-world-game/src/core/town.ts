@@ -183,6 +183,9 @@ export function bays(b: Building): number[] { const n = b.w > 9 ? 4 : b.w > 6.7 
 
 /** Open market hall on the south side of market street. */
 export const MARKET = { x0: 25, x1: 57, z0: -88.4, z1: -80 };
+/** Low tables by the coffee cart on the square, and the four stools round each: people sit on these, so nothing about them is left to chance. */
+export const COFFEE: readonly (readonly [number, number])[] = [[-10.9, -85.6], [-7.6, -84.7], [-6.5, -87.4]];
+export const coffeeStool = (i: number, j: number) => { const a = j * 1.5708 + i + 0.22 * Math.sin(i * 5 + j * 3), r = 0.7 + 0.05 * Math.sin(i * 7 + j * 2), [x, z] = COFFEE[i]; return { x: x + Math.sin(a) * r, z: z + Math.cos(a) * r, yaw: Math.atan2(Math.sin(a), Math.cos(a)), reach: r }; };
 export const STALLS: { x: number; z: number; goods: 'fruit' | 'veg' | 'fish' | 'spice' | 'baskets' | 'flowers' }[] = [
   ...(['fruit', 'veg', 'spice', 'fruit', 'baskets'] as const).map((goods, i) => ({ x: 29 + i * 6, z: -86.6, goods })),
   ...(['fish', 'fruit', 'veg', 'flowers', 'fish'] as const).map((goods, i) => ({ x: 29 + i * 6, z: -81.9, goods })),

@@ -32,6 +32,7 @@ const drink = (t: number) => ss(0.15, 1.05, t) * (1 - ss(2.15, 3.05, t)), put = 
 const SLOW = [[0.205, -0.345, -0.10, 0.05, -1, -0.15, 0.3, 0.05, -1], [0.165, 0.150, -0.440, 0, 0.10, -1, 1, 0, 0], [0.500, 0.130, -0.165, 0.9, 0.12, -0.35, 0.35, 0.1, -0.9], [0.150, -0.110, -0.300, -0.55, -0.25, -0.8, 0.8, 0, -0.6]];
 
 /** These end by themselves after so many seconds; the others go on until they are stopped. */
+const turns = (t: number) => Math.abs(Math.sin(t * 1.95));
 const LASTS: Partial<Record<Emote, number>> = { wave: 3.2, cheer: 2.6, bow: 2.5, pet: 3.4, sip: 3.4, move: 2.3 }, ROUND = 8, BEAT = 0.52;
 /** Joints of the legs, which keep their size. */ const LEG = Array.from({ length: COUNT }, (_, j) => ([0, 1] as const).some(s => [S.hip, S.thigh, S.knee, S.shin, S.foot, S.toe].some(k => side(s, k) === j)));
 export class Mover {
@@ -197,6 +198,9 @@ export class Mover {
       lean(0, 0.09 - dip * 2.2, 0.03 * Math.sin(t * 5)); nod(0, 0.16 + dip, 0); this.hip.y += (hop - dip) * k; if (hop > 0) for (const f of F) { f.pos.y += (hop + 0.012) * k; f.pos.z += 0.03 * hop / 0.1 * k; f.rot.multiply(q0.setFromAxisAngle(X, -0.5 * (hop / 0.105) * k)); f.toe *= 1 - k; }
     } else if (e === 'sip') { const u = drink(t); lean(0, -0.03 * u, 0); nod(0, 0.11 * u, -0.02 * u); }
     else if (e === 'move') { const u = put(t); lean(0.06 * u, -0.20 * u, 0, 0); nod(0, -0.24 - 0.04 * Math.sin(t * 2), 0); }
+    else if (e === 'sort') { const u = turns(t); lean(0.20 * Math.sin(t * 0.9), -0.24 - 0.05 * u, 0.03 * Math.sin(t * 0.9), 0.55); nod(0.16 * Math.sin(t * 0.9), -0.20, 0); if (legs) this.hip.z += 0.03 * k; }
+    else if (e === 'wipe') { lean(0.12 * Math.sin(t * 1.3), -0.24, 0, 0.55); nod(0.10 * Math.sin(t * 1.3), -0.18, 0); if (legs) this.hip.z += 0.03 * k; }
+    else if (e === 'call') { lean(0.05 * Math.sin(t * 1.2), 0.05, 0); nod(0.20 * Math.sin(t * 0.9), 0.10, 0.03); }
     else if (e === 'exercise') { // knees give as the hands come down
       const u = t % ROUND / ROUND, sink = ss(0.52, 0.80, u) * (1 - ss(0.86, 1, u)), open = ss(0.30, 0.46, u) * (1 - ss(0.52, 0.72, u));
       if (legs) { this.hip.y -= (0.014 + 0.105 * sink) * k; this.hip.z += 0.035 * sink * k; for (const s of [0, 1]) { const f = F[s], sg = s ? -1 : 1; f.s = -1; f.y = 0; f.x = mix(f.x, sg * 0.165, k); f.z = mix(f.z, 0.005, k); f.yaw = mix(f.yaw, -sg * 0.16, k); f.pitch = f.toe = 0; this.ankle(f, f.x, 0.03 * Math.sin(Math.PI * k), f.z, 0, q0.setFromAxisAngle(Y, f.yaw)); f.knee.set(sg * 0.24, 0.05, -1); } }
@@ -239,6 +243,11 @@ export class Mover {
     if (e === 'pet') { const w = Math.sin(t * 3.4), b = this.low(t); if (b < 0.02) return false; if (s) { v0.set(-0.13, -0.26, -0.27); v1.set(0.30, -0.45, -0.85); v2.set(0.75, 0.55, 0); pole.set(-1, -0.4, 0.3); a.curl = mix(a.curl, 0.35, k); } else { const up = this.above ? 1 : 0; v0.set(0.10 - 0.03 * up, mix(-0.32, -0.12 + 0.345 * up, b) + 0.012 * w, mix(-0.10, -0.50 + 0.05 * up, b) + 0.045 * w); v1.set(-0.12, -0.42 + 0.25 * up - 0.16 * w, -0.9); v2.set(-0.95, 0.25, 0); pole.set(0.7, -0.8, 0.4); a.curl = mix(a.curl, 0.14, k); } return true; }
     if (e === 'sip') { if (s) return false; const u = drink(t); v0.set(mix(0.15, 0.092, u), mix(-0.17, 0.232, u), mix(-0.30, -0.232, u)); v1.set(-0.62, mix(0.10, 0.62, u), mix(-0.85, -0.10, u)); v2.set(mix(0.05, 0.30, u), 0.95, mix(-0.05, 0.30, u)); pole.set(0.5, -1, 0); a.curl = mix(a.curl, 0.60, k); return true; }
     if (e === 'move') { if (s) return false; const u = put(t), dab = bell(t - 1.05, 0.16); v0.set(mix(0.13, 0.045, u), mix(-0.26, -0.150, u) + 0.05 * Math.sin(Math.PI * u) - 0.030 * dab, mix(-0.24, -0.465, u)); v1.set(-0.10, mix(-0.25, -0.62, u), -0.9); v2.set(-0.92, 0.25, 0.10); pole.set(0.7, -0.8, 0.4); a.curl = mix(a.curl, mix(0.35, 0.50, u), k); return true; }
+    if (e === 'sort') { // one hand after the other goes out over the goods, picks one up and lays it down a little further
+      const p = t * 0.62 + s * 0.5, n = Math.floor(p), f = p - n, u = Math.sin(Math.PI * f) ** 2, side = Math.sin(n * 2.4 + s) * 0.10, up = 0.05 * Math.sin(Math.PI * 2 * f) ** 2; v0.set(sg * mix(0.13, 0.12, u) + side * u, mix(-0.24, -0.27, u) + up, mix(-0.30, -0.50, u)); v1.set(-sg * 0.12, mix(-0.35, -0.60, u), -0.85); v2.set(-sg * 0.92, 0.25, 0.05); pole.set(sg * 0.7, -0.8, 0.4); a.curl = mix(a.curl, 0.28 + 0.34 * ss(0.35, 0.6, f), k); return true; }
+    if (e === 'wipe') { if (s) { v0.set(-0.17, -0.31, -0.33); v1.set(0.12, -0.35, -0.93); v2.set(0.92, 0.3, 0); pole.set(-0.9, -0.6, 0.4); a.curl = mix(a.curl, 0.12, k); return true; } v0.set(0.05 + 0.15 * Math.sin(t * 3.6), -0.29, -0.43 + 0.055 * Math.cos(t * 3.6)); v1.set(-0.20, -0.25, -0.95); v2.set(-0.95, 0.2, 0); pole.set(0.8, -0.7, 0.4); a.curl = mix(a.curl, 0.12, k); return true; }
+    if (e === 'call') { // palm down, the fingers wave people closer; the other hand beside the mouth
+      if (!s) { const w = 0.5 + 0.5 * Math.sin(t * 7); v0.set(0.24, 0.13 - 0.02 * w, -0.40); v1.set(-0.05, mix(0.35, -0.85, w), mix(-0.94, -0.52, w)); v2.set(-0.97, 0.05, -0.05); pole.set(0.8, -0.9, 0.2); a.curl = mix(a.curl, 0.10 + 0.25 * w, k); } else { v0.set(-0.115, 0.235, -0.155); v1.set(0.30, 0.90, -0.30); v2.set(0.35, 0.10, 0.92); pole.set(-0.8, -1, 0.1); a.curl = mix(a.curl, 0.14, k); } return true; }
     if (e === 'exercise') {
       const u = t % ROUND / ROUND * 4, i = Math.floor(u) % 4, f = ease(u - Math.floor(u)), A = SLOW[i], B = SLOW[(i + 1) % 4]; v0.set(sg * mix(A[0], B[0], f), mix(A[1], B[1], f) + 0.03 * Math.sin(Math.PI * f), mix(A[2], B[2], f)); v1.set(sg * mix(A[3], B[3], f), mix(A[4], B[4], f), mix(A[5], B[5], f)); v2.set(-sg * mix(A[6], B[6], f), mix(A[7], B[7], f), mix(A[8], B[8], f)); pole.set(sg * 0.9, -0.9, 0.30); a.curl = mix(a.curl, 0.14, k); return true;
     }

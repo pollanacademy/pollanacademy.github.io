@@ -21,7 +21,7 @@ export interface Look {
   glasses?: 'none' | 'round' | 'square' | 'sun'; glassesColor?: number;
   bag?: 'none' | 'backpack'; bagColor?: number;
 }
-export type Emote = 'wave' | 'cheer' | 'dance' | 'think' | 'bow' | 'phone' | /** down on one knee to a cat or dog: not in the list of gestures, it comes with petting one */ 'pet' | /** slow morning exercise, for as long as it is set */ 'exercise' | /** on a bench or stool: a sip of tea */ 'sip' | /** on a bench or stool: moving a piece on a board */ 'move' | /** what traffic officers do: stop, show the way, wave through, point, salute, write a ticket, hold the speed camera, speak into the radio on the shoulder */ Signal;
+export type Emote = 'wave' | 'cheer' | 'dance' | 'think' | 'bow' | 'phone' | /** down on one knee to a cat or dog: not in the list of gestures, it comes with petting one */ 'pet' | /** slow morning exercise, for as long as it is set */ 'exercise' | /** on a bench or stool: a sip of tea */ 'sip' | /** on a bench or stool: moving a piece on a board */ 'move' | /** behind a stall: putting the goods in order, wiping the board, calling to whoever comes by */ 'sort' | 'wipe' | 'call' | /** what traffic officers do: stop, show the way, wave through, point, salute, write a ticket, hold the speed camera, speak into the radio on the shoulder */ Signal;
 export type Signal = 'halt' | 'direct' | 'usher' | 'point' | 'salute' | 'write' | 'measure' | 'radio';
 export interface Motion {
   /** Ground speed in m/s, forward positive, and sideways to the right. */ speed: number; side: number;

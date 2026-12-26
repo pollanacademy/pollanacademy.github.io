@@ -2,9 +2,9 @@
 import { ITEMS, STALLS, TACKLE } from '../core/town.ts';
 import { ISLAND } from '../core/config.ts';
 import { SERVING, SNACKS, type Extra } from './scenes.ts';
+import { FRUIT_CART, type Ware } from './talk.ts';
 
 const PI = Math.PI, ROLES = ['aunt', 'keeper', 'keeper', 'aunt'] as const;
-type Ware = 'fruit' | 'food';
 /** The number tells one from another: it picks who it is. */
 export interface Seller extends Extra { n: number }
 let count = 0;
@@ -18,7 +18,7 @@ const QUARTER: [number, number, number, Ware | undefined][] = [
   [747.61, -199.57, -0.39, 'fruit'], [751.59, -197.95, -0.39, 'fruit'], [755.58, -196.33, -0.39, undefined], [759.56, -194.71, -0.39, undefined], [763.54, -193.09, -0.39, undefined],
   [745.09, -193.36, -3.53, undefined], [749.07, -191.74, -3.53, 'fruit'], [753.05, -190.12, -3.53, undefined], [757.03, -188.5, -3.53, undefined], [761.02, -186.88, -3.53, undefined],
   [743.58, -189.65, -3.53, undefined], [747.56, -188.03, -3.53, undefined], [751.54, -186.41, -3.53, 'fruit'], [755.53, -184.79, -3.53, undefined], [759.51, -183.17, -3.53, undefined],
-  [749.92, -210.56, -1.61, 'food'], [739.07, -183.88, -2.31, 'food'], [744.63, -182.16, -3.53, 'food'],
+  [749.92, -210.56, -1.61, 'fruit'], [739.07, -183.88, -2.31, undefined], [744.63, -182.16, -3.53, undefined],
 ];
 /** Fruit stands by the roads of the island, see island/stops.ts. */
 const ROADSIDE: [number, number, number][] = [
@@ -34,10 +34,10 @@ const RESTS: [number, number, number][] = [
   [476.11, 740.99, 2.47], [1794.77, -985.39, 0.24], [-709.54, 1484.3, -3.11], [265.47, -206.1, -2.41], [11.91, 427.16, 2.25], [1475.25, 415.06, 1.6],
 ];
 const town = (): Seller[] => [
-  ...ITEMS.filter(i => i.kind === 'cart').map(i => seller(i.x, i.z, i.rot, 0, -1.2, 'food')), ...STALLS.map(s => seller(s.x, s.z, s.z < -84 ? PI : 0, 0.2, -1.3, s.goods === 'fruit' ? 'fruit' : undefined)),
-  seller(-9.9, -89.3, 2.75, 0, -0.85, 'food'), seller(-6, -80.1, 0, 0.1, -0.95), seller(TACKLE.x, TACKLE.z, TACKLE.rot, 0.2, -1.05), seller(SNACKS.x, SNACKS.z, 0, 0, -0.75, 'food'),
+  ...ITEMS.filter(i => i.kind === 'cart').map(i => seller(i.x, i.z, i.rot, 0, -1.2, i.c === FRUIT_CART ? 'fruit' : undefined)), ...STALLS.map(s => seller(s.x, s.z, s.z < -84 ? PI : 0, 0.2, -1.3, s.goods === 'fruit' ? 'fruit' : undefined)),
+  seller(-9.9, -89.3, 2.75, 0, -0.85, 'coffee'), seller(-6, -80.1, 0, 0.1, -0.95), seller(TACKLE.x, TACKLE.z, TACKLE.rot, 0.2, -1.05), seller(SNACKS.x, SNACKS.z, 0, 0, -0.75),
 ];
-const island = (): Seller[] => [...QUARTER.map(([x, z, rot, sells]) => seller(x, z, rot, 0.2, sells === 'food' ? -1.2 : -1.15, sells)), ...ROADSIDE.map(([x, z, rot]) => seller(x, z, rot, 0.1, -2.95, 'fruit'))];
+const island = (): Seller[] => [...QUARTER.map(([x, z, rot, sells], i) => seller(x, z, rot, 0.2, i >= 20 ? -1.2 : -1.15, sells)), ...ROADSIDE.map(([x, z, rot]) => seller(x, z, rot, 0.1, -2.95, 'fruit'))];
 /** Those who are always at the same place. */
 export const SELLERS: readonly Seller[] = [...town(), ...(ISLAND.on ? island() : []), ...SERVING.map(e => ({ ...e, always: undefined, scene: -1, n: count++ })),
   ...(ISLAND.on ? [...RESTS.map(([x, z, rot]) => seller(x, z, rot, 3.2, -5.95)), ...MENDERS.map(([x, z, rot]) => seller(x, z, rot, 0.35, -2.95))] : [])];

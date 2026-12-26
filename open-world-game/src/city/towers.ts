@@ -91,6 +91,8 @@ export function roofs(o: Site, w: number, d: number, y: number, zc: number, r: R
 }
 /** Where the food carts stand before such a row, along the front. */
 export const cartsAt = (kind: string, look: number, W: number): number[] => { const [n, from] = kind === 'shop block' ? [4, [0, 1, 2, 12][look % 4]] : [6, 12 + look]; return Array.from({ length: n }, (_, i) => i).filter(i => GOODS[(from + i * 3) % SHOPS.length] === 'cart').map(i => -W / 2 + (i + .5) * W / n); };
+/** What is on those carts, in the same order. */
+export const dishesAt = (kind: string, look: number): string[] => { const [n, from] = kind === 'shop block' ? [4, [0, 1, 2, 12][look % 4]] : [6, 12 + look]; return Array.from({ length: n }, (_, i) => (from + i * 3) % SHOPS.length).filter(g => GOODS[g] === 'cart').map(g => SELLS[g] ?? ''); };
 /** Row of shops along a front from x0 to x1: windows with rooms behind, piers, boards, awnings and shutter boxes. */
 export function shops(o: Site, x0: number, x1: number, z: number, h: number, n: number, r: R, pier: number, from: number) {
   const { k, f, lod } = o, s = (x1 - x0) / n, bh = 1.05; for (let i = 0; i < n; i++) skin(o.w, [x0 + i * s, z - .35], [x0 + (i + 1) * s, z - .35], .12, h - bh, { kind: F.shop, color: 0xd8d2c4, age: .2, cell: [s / 2, h - bh - .12], ao: .75, v: TRADE[(from + i * 3) % SHOPS.length] });

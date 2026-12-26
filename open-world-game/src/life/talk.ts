@@ -7,7 +7,8 @@ import type { VehicleId } from '../vehicles/types.ts';
 
 /** Somebody who can speak. `still`: stands or sits; `free`: may take out a phone; `sells`: a tradesperson, and of what. */
 export interface Soul { id: number; who: Voice; x: number; y: number; z: number; still: boolean; free: boolean; sells?: Ware }
-export type Ware = 'fruit' | 'food';
+/** Only what there are words for; whoever sells anything else calls out nothing. */
+export type Ware = 'fruit' | 'banhmi' | 'coffee' | 'noodles' | 'che';
 /** What the rules need of the figures. */
 export interface Cast { souls(x: number, z: number, r: number): readonly Soul[]; /** eyes on the player, a phone at the ear, or just staying where they are, for some seconds */ act(id: number, what: 'look' | 'phone' | 'stay', secs: number): void }
 export interface Facts {
@@ -25,8 +26,10 @@ export function voiceFor(l: Pick<Look, 'build' | 'age'>, i = 0): Voice {
   const age = l.age ?? 'adult', b = l.build === 'b'; if (age === 'child') return b ? 'be' : 'bo'; if (age === 'old') return b ? 'ba' : 'ong'; if (age === 'teen') return b ? 'teen' : 'trai';
   if (age === 'mid') return b ? 'co' : i & 1 ? 'chu' : 'tu'; return b ? (i >> 1) & 1 ? 'chi' : 'teen' : (i >> 1) & 1 ? 'trai' : 'anh';
 }
+/** The colour of the cart that sells fruit, see town/cart.ts; the others have cane juice, corn, coconuts or rice paper. */
+export const FRUIT_CART = 0xc9503a;
 /** What is sold at a keeper's place. */
-export function wareAt(x: number, z: number): Ware | undefined { if (ITEMS.some(i => i.kind === 'cart' && Math.hypot(i.x - x, i.z - z) < 1.6)) return 'food'; return STALLS.some(s => s.goods === 'fruit' && Math.hypot(s.x - x, s.z - z) < 1.8) ? 'fruit' : undefined; }
+export function wareAt(x: number, z: number): Ware | undefined { const cart = ITEMS.find(i => i.kind === 'cart' && Math.hypot(i.x - x, i.z - z) < 1.6); if (cart) return cart.c === FRUIT_CART ? 'fruit' : undefined; return STALLS.some(s => s.goods === 'fruit' && Math.hypot(s.x - x, s.z - z) < 1.8) ? 'fruit' : undefined; }
 /** What people call the vehicle. */
 export function talkOf(id: VehicleId): string { const g = groupOf(id); return g === 'bicycle' ? 'bicycle' : VEHICLES[id].kind === 'car' ? (g === 'sport' ? 'supercar' : 'car') : id === 'exciter155' || id === 'winnerr' ? 'sport' : 'scooter'; }
 
@@ -128,7 +131,7 @@ export class Talk {
         can.push({ w: 5, go: () => { this.tale = { lines, at: 0, cast: new Map([[a, p.id], [b, q.id]]), wait: 0 }; const all = lines.reduce((n, l) => n + l.len + 0.5, 1); this.cast.act(p.id, 'stay', all); this.cast.act(q.id, 'stay', all); return true; } }); break; }
     }
     for (const s of near) {
-      const d = far(s, f); if (s.sells && d < 11) { const l = s.sells === 'fruit' ? this.pick('sell-fruit', s.who) : ['banhmi', 'coffee', 'noodles', 'che'].map(k => this.pick('sell-' + k, s.who)).find(Boolean) ?? null; one(s, l, 4, d < 5 ? () => this.cast.act(s.id, 'look', l!.len) : undefined); }
+      const d = far(s, f); if (s.sells && d < 11) { const l = this.pick('sell-' + s.sells, s.who); one(s, l, 4, d < 5 ? () => this.cast.act(s.id, 'look', l!.len) : undefined); }
       if (d < 4.2 && slow && this.clock >= Math.max(this.rest.get('hi') ?? 0, this.rest.get('hi' + s.id) ?? 0)) one(s, this.pick('hi', s.who), 3, () => { this.due('hi', 45); this.due('hi' + s.id, 420); this.cast.act(s.id, 'look', 3); }); if (d < 8) one(s, this.pick('alone', s.who), 1.2);
       if (d < 9 && s.free && !s.sells) { const l = this.pick('phone', s.who); one(s, l, 1.6, () => this.cast.act(s.id, 'phone', l!.len + 0.8)); }
     }

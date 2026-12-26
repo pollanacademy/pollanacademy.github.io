@@ -19,5 +19,5 @@ test('sellers have room and do not stand in each other', () => {
 test('the nearest places are staffed, each by one, also in streets that come and go', () => {
   const S = new Shift(24), on = new Map<number, unknown>(); S.onPlace = (f, s) => { if (s) { assert.ok(!on.has(f)); assert.ok(![...on.values()].includes(s)); on.set(f, s); } else on.delete(f); };
   for (let t = 0; t < 400; t++) { const x = 753 + 60 * Math.sin(t * 0.05), z = -194 + 40 * Math.cos(t * 0.04); S.update(1, x, z, 55); for (const s of SELLERS) if (Math.hypot(s.x - x, s.z - z) < 8) assert.ok(S.at.includes(s)); }
-  const e = seller(5000, 0, 0, 0, 0, 'food'), shut = openStreet([e]); S.update(1, 5001, 0, 55); assert.ok(S.at.includes(e)); assert.ok(SELLERS.every(s => !s.always)); shut(); S.update(1, 5001, 0, 55); assert.ok(S.at.every(s => !s));
+  const e = seller(5000, 0, 0, 0, 0, 'coffee'), shut = openStreet([e]); S.update(1, 5001, 0, 55); assert.ok(S.at.includes(e)); assert.ok(SELLERS.every(s => !s.always)); shut(); S.update(1, 5001, 0, 55); assert.ok(S.at.every(s => !s));
 });

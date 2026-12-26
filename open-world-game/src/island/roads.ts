@@ -28,6 +28,8 @@ function rows(r: Road): Row[] {
     }
     if (s >= r.length) break; s = Math.min(r.length, s + (gap < 22 || toMouth(p.x, p.z, 24) < 12 ? 2 : 5));
   }
+  // the town's streets end square to the map, the road comes in at a slant: its last cross section turns to lie along theirs and goes a hand's width under it, or a wedge of grass is left between
+  for (const q of [o[0], o[o.length - 1]]) if (q && Math.abs(q.x) < 70 && q.z > -134 && q.z < -57) { const side = Math.abs(q.x) > 60, sx = Math.sign(q.dx), sz = Math.sign(q.dz); q.dx = side ? sx : 0; q.dz = side ? 0 : sz; if (side) q.x -= Math.sign(q.x) * 0.1; else q.z -= 0.1; }
   return o;
 }
 

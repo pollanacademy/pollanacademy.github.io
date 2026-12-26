@@ -8,6 +8,7 @@ import type { Brush, Model } from './library.ts';
 import { busStop, namePlates, trafficPost } from './street.ts';
 import { flat } from './towers.ts';
 import { TREES } from './trees.ts';
+import { css, FIRM_IDS, FIRMS, type Firm } from '../life/couriers.ts';
 
 export const SPAN = 30;
 export const STOPS = ['Đại Lộ Pollan', 'Công Viên Hoa Sứ', 'Chợ Bến Mới', 'Nhà Hát Sao Mai', 'Bến Tàu Cánh Diều'];
@@ -33,10 +34,10 @@ function scooters({ k, sg, lod }: Brush) {
   k.mat(L.plain, 0xf6f3ea, { weather: 4, vary: 0 }); for (let i = 0; i <= 4; i++) k.box(.05, .008, 1.7, -1.68 + i * .84, .006, .1, flat); if (!lod) for (let i = 0; i < 4; i++) { k.push(-1.26 + i * .84, .006, 1.1, 0, -Math.PI / 2); sg.face(k, .3, .22, 0, 0, .006, String(12 + i), '', { bg: '#77736b', ink: '#f6f3ea', chalk: true }); k.pop(); } // chalk on the flagstones
   k.mat(L.plain, 0x2f6fc0, { weather: 1, rough: .5 }).box(.3, .03, .3, 2.05, .43, -.55, flat); for (const [x, z] of [[-.11, -.11], [.11, -.11], [-.11, .11], [.11, .11]]) k.box(.035, .42, .035, 2.05 + x, .21, -.55 + z, flat); k.mat(L.plain, 0xc8332a, { weather: 0 }).box(.2, .07, .14, 2.05, .48, -.55, flat); k.mat(L.plain, 0xf0e2a0, { weather: 0 }).box(.13, .02, .08, 2.05, .525, -.55, flat); // stool with the ticket block
 }
-/** The insulated boxes of the town's own service, on the seats of two parked scooters: they stand as in furnish.ts and lean as in src/life/parked.ts. */
-function delivery({ k, sg, lod }: Brush) {
-  for (const e of [-1, 1]) { k.push(e * .5, 0, -.1, .07 * e, 0, .13).push(0, 0, .5); k.mat(L.plain, 0x0f9a8d, { weather: 1, vary: 0, rough: .8 }).box(.44, .44, .44, 0, 1.03, 0, lod ? flat : { b: .025 }); if (lod < 2) { k.mat(L.plain, 0xf3f4f0, { weather: 0, vary: 0 }).box(.45, .025, .45, 0, 1.17, 0, flat); sg.face(k, .4, .2, 0, 1.02, .226, 'CÁNH CỤT', 'giao tận nhà', { bg: '#0f9a8d', ink: '#ffffff', sub: '#ffe27a' }); } k.pop().pop(); }
-}
+/** The insulated boxes of the delivery services, on the seats of two parked scooters: they stand as in furnish.ts and lean as in src/life/parked.ts. */
+const delivery = (firm: Firm) => ({ k, sg, lod }: Brush) => {
+  for (const e of [-1, 1]) { k.push(e * .5, 0, -.1, .07 * e, 0, .13).push(0, 0, .5); k.mat(L.plain, firm.body, { weather: 1, vary: 0, rough: .8 }).box(.44, .44, .44, 0, 1.03, 0, lod ? flat : { b: .025 }); if (lod < 2) { k.mat(L.plain, 0xf3f4f0, { weather: 0, vary: 0 }).box(.45, .025, .45, 0, 1.17, 0, flat); sg.face(k, .4, .2, 0, 1.02, .226, firm.name, firm.sub, { bg: css(firm.body), ink: firm.ink, sub: firm.small }); } k.pop().pop(); }
+};
 /** Charging post for a car at the kerb. */
 function charge({ k, sg, lod }: Brush) {
   k.mat(L.stone, 0x9f9a8e, { weather: 4 }).box(.6, .1, .5, 0, .05, 0, flat); k.mat(L.plain, 0xf1f3f2, { metal: .2, rough: .5, weather: 1, vary: 0 }).box(.44, 1.6, .28, 0, .9, 0, lod ? flat : { b: .03 }); k.mat(L.plain, 0x1f7fd0, { weather: 0, vary: 0, glow: .3 }).box(.45, .05, .29, 0, 1.55, 0, flat); if (lod === 2) return; k.mat(L.plain, 0x10181d, { weather: 0, rough: .2, vary: 0 }).box(.28, .2, .01, 0, 1.32, .143, flat); sg.face(k, .4, .18, 0, .98, .144, 'SẠC XE HƠI', '', { bg: '#1f7fd0', ink: '#ffffff' });
@@ -55,7 +56,7 @@ export const THINGS: Record<string, Model> = {
   lamp: { draw: lamp, reach: [22, 80, 320] },
   pole: { draw: b => { b.k.push(0, 0, 94.3); if (b.lod < 2) item(b.k, b.k, b.pl, b.sg, { kind: 'lamp', x: 0, z: -94.3, rot: 0, r: .18, zone: 'east' }, 0); else b.k.mat(L.stone, 0xb9b7b0, { weather: 4 }).cyl([0, 0, -94.3], [0, 8.3, -94.3], .17, .1, 5, false).box(1.5, .08, .08, 0, 7.75, -94.18, flat); b.k.pop(); }, reach: [22, 70, 260] },
   wires: { draw: wires, reach: [34, 90, 190] },
-  scooters: { draw: scooters, reach: [16, 48, 150] }, delivery: { draw: delivery, reach: [16, 40, 75] }, charge: { draw: charge, reach: far }, bins: { draw: bins, reach: [16, 50, 120] }, planter: { draw: planter, reach: [16, 55, 150] },
+  scooters: { draw: scooters, reach: [16, 48, 150] }, ...Object.fromEntries(FIRM_IDS.map(id => [`delivery ${id}`, { draw: delivery(FIRMS[id]), reach: [16, 40, 75] as [number, number, number] }])), charge: { draw: charge, reach: far }, bins: { draw: bins, reach: [16, 50, 120] }, planter: { draw: planter, reach: [16, 55, 150] },
   ...Object.fromEntries(STOPS.map((n, i) => [`stop ${i}`, { draw: (b: Brush) => busStop(b.k, b.gl, b.sg, n, LINES[i], b.lod === 0), reach: [24, 90, 260] }])),
   corner: { draw: b => { b.k.mat(L.metal, 0xb9bcb8, steel).cyl([0, 0, 0], [0, 3.32, 0], .038, .038, b.lod ? 5 : 10); }, reach: far },
   ...Object.fromEntries(NAMES.map(n => [`name ${n}`, { draw: (b: Brush) => namePlates(b.k, b.sg, n), reach: far }])),

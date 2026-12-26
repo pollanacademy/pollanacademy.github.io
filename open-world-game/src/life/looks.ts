@@ -1,6 +1,7 @@
 /** Which of the people in people/folk.ts goes where. The cuts decide the meshes, so the casts are short lists; colours, faces and years are free. */
 import { folkLook, roleOf, type Area } from '../people/folk.ts';
 import type { Look } from '../people/types.ts';
+import { FIRMS, type FirmId } from './couriers.ts';
 
 /** elder: at the board or at morning exercise; driver: xe ôm; rider, sunny: on a motorbike, the second wrapped up against the sun; cyclist: of the cyclo; vendor: with the carrying pole. */
 export type Role = 'elder' | 'aunt' | 'guest' | 'driver' | 'rider' | 'sunny' | 'cyclist' | 'vendor' | 'child' | 'clerk' | 'courier' | 'kid' | 'pupil' | 'keeper' | 'farmer' | 'student' | 'bather' | 'splash' | 'sweeper' | 'parent' | /** in the snow */ 'warm' | 'warmkid' | /** at the scout camp */ 'camper' | 'leader' | /** at the works */ 'maker' | 'guard';
@@ -22,6 +23,8 @@ function dress([id, shape = 0, but]: Cast, i: number, rides: boolean): Look { co
 export const townLook = (i: number, rides = false): Look => (rides ? roleLook(i % 3 ? 'rider' : 'sunny', i, true) : dress(WALKERS.town[i % WALKERS.town.length], i, false));
 /** Somebody for a job, a different one for each number. */
 export const roleLook = (role: Role, i: number, rides = false): Look => dress(CAST[role][i % CAST[role].length], i + 40, rides);
+/** The same person in the jacket of a delivery service, cap or helmet to match. */
+export const courierLook = (firm: FirmId, i: number, rides = false): Look => ({ ...roleLook('courier', i, rides), topColor: FIRMS[firm].body, hatColor: FIRMS[firm].body, ...(rides ? {} : { hat: 'cap' }) });
 /** Outside the old town: offices and young people in the city, older sellers in the old quarter, parents round the school, farmers and neighbours in the country. Mostly cut like the clothes of the town, which are made already. */
 const YOUNG: Cast[] = [['clerk', 0], ['guest', 1, { bottom: 'chinos' }], ['guest', 2], ['clerk', 1]], NEW: Cast[] = [['student', 1], ['farmer', 0], ['farmer', 1]];
 const ELSEWHERE: Record<string, Cast[]> = { city: [...YOUNG, NEW[0], ['owner', 1], ['seller', 1], ['grandpa']], quarter: [['seller', 0], YOUNG[1], ['grandpa'], ['clerk', 1], ['owner', 1], YOUNG[2], ['seller', 1], ['grandma']], school: [['clerk', 1], ['owner', 1], NEW[0], YOUNG[1], ['grandma'], ['clerk', 0], ['seller', 1]], land: [NEW[1], ['owner', 1], NEW[2], ['seller', 1], ['seller', 0], NEW[0]] };

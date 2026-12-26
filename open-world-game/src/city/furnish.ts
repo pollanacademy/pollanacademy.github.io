@@ -6,6 +6,7 @@ import type { Lot } from './index.ts';
 import { PARK } from './park.ts';
 import type { Spot } from './library.ts';
 import type { Post } from './street.ts';
+import { FIRM_IDS } from '../life/couriers.ts';
 
 /** Half the way in that stays open before these. */
 const SERVES: Partial<Record<Lot['kind'], number>> = { petrol: 16, clinic: 11, bank: 4, site: 7 }, SPAN = 30, STEP = 10.5, STOPS = 5;
@@ -43,7 +44,7 @@ export function* furnishing(lots: readonly Lot[]): Generator<void, Street> {
         if (!old) { put('lamp', a.x, a.z, a.rot, .5); round(a.x, a.z, .12); continue; } }
       if (!wide) continue; const u = r();
       if (u < .10 + .24 * busy) { const many = 3 + Math.floor(r() * 4), flip = r() < .2; for (let j = 0; j < many; j++) { const b = spot(m + (j - (many - 1) / 2) * .84 + (r() - .5) * .06, WALK - 1.32 + (r() - .5) * .16); o.bikes.push({ x: b.x, z: b.z, rot: b.rot + (flip ? Math.PI : 0) + (r() - .5) * .16 }); } hold(a.x, a.z, 2.6); }
-      else if (u < .72 && busy > .1) { const id = ['planter', 'scooters', 'bins', 'delivery', 'charge', 'planter', 'delivery'][at[0]++ % 7], q = spot(m, id === 'charge' ? WALK - .55 : id === 'scooters' ? WALK - 1.22 : id === 'delivery' ? WALK - 1.0 : WALK - .75), s1 = Math.sin(q.rot), c1 = Math.cos(q.rot); put(id, q.x, q.z, q.rot, 1.9); const leave = (x: number, z: number, turn: number, box?: true) => o.bikes.push({ x: q.x + c1 * x + s1 * z, z: q.z - s1 * x + c1 * z, rot: q.rot + turn, box }); if (id === 'delivery') { leave(-.5, -.1, -.07, true); leave(.5, -.1, .07, true); continue; } if (id === 'scooters') for (const j of [0, 1, 3]) leave(-1.26 + j * .84, .2, .02 * j);
+      else if (u < .72 && busy > .1) { const id = ['planter', 'scooters', 'bins', 'delivery', 'charge', 'planter', 'delivery'][at[0]++ % 7], q = spot(m, id === 'charge' ? WALK - .55 : id === 'scooters' ? WALK - 1.22 : id === 'delivery' ? WALK - 1.0 : WALK - .75), s1 = Math.sin(q.rot), c1 = Math.cos(q.rot); put(id === 'delivery' ? `delivery ${FIRM_IDS[(at[0] >> 2) % FIRM_IDS.length]}` : id, q.x, q.z, q.rot, 1.9); const leave = (x: number, z: number, turn: number, box?: true) => o.bikes.push({ x: q.x + c1 * x + s1 * z, z: q.z - s1 * x + c1 * z, rot: q.rot + turn, box }); if (id === 'delivery') { leave(-.5, -.1, -.07, true); leave(.5, -.1, .07, true); continue; } if (id === 'scooters') for (const j of [0, 1, 3]) leave(-1.26 + j * .84, .2, .02 * j);
         const [hx, hz, back] = id === 'planter' ? [1.3, .4, 0] : id === 'scooters' ? [1.75, .15, -.95] : id === 'bins' ? [.76, .21, 0] : [.24, .16, 0]; o.solid.push({ t: 'b', x: q.x + s1 * back, z: q.z + c1 * back, hx, hz, rot: q.rot }); }
     }
   }

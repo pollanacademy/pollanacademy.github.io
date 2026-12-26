@@ -72,10 +72,15 @@ export function stoneWall(k: Kit, a: P2, b: P2, h: number, th = 0.4, cope = true
     const x = a[0] + ux * l * e, z = a[1] + uz * l * e, y = k.ground(x, z), o = e ? 1 : -1, st = k.n; for (let j = 0; j <= rows; j++) for (const s of [-1, 1]) { const v = (j / rows) * (h + 0.3) - 0.3, w = th / 2 + 0.05 * (1 - j / rows) + 0.018; k.v(x - uz * s * w, y + v, z + ux * s * w, ux * o, 0.05, uz * o, s * w, v, j === rows ? 0.75 : 1); }
     for (let j = 0; j < rows; j++) { const p = st + j * 2; if (e) k.quad(p, p + 2, p + 3, p + 1); else k.quad(p, p + 1, p + 3, p + 2); }
   }
+  if (cope) { // a bed of mortar under the slabs: without it one looks through the joints between them
+    k.mat(L.concrete, 0xa39a88, { weather: 5, vary: 0.03 }); const st = k.n, w = th / 2 + 0.03; for (let i = 0; i <= n; i++) { const t = (i / n) * l, x = a[0] + ux * t, z = a[1] + uz * t, y = k.ground(x, z) + h; for (const s of [1, -1]) for (const [v, up] of [[-0.03, 0], [0.065, 0], [0.065, 1]]) k.v(x - uz * s * w, y + v, z + ux * s * w, up ? 0 : -uz * s, up, up ? 0 : ux * s, t, up ? s * w : v, 0.7); }
+    for (let i = 0; i < n; i++) { const p = st + i * 6, q = p + 6; k.quad(p, p + 1, q + 1, q); k.quad(p + 3, q + 3, q + 4, p + 4); k.quad(p + 2, p + 5, q + 5, q + 2); }
+  }
   if (cope) { let t = 0; while (t < l - 0.08) { const w = Math.min(l - t, 0.3 + r() * 0.26), m = t + w / 2, x = a[0] + ux * m, z = a[1] + uz * m; k.mat(L.stone, [STONE, 0xd9ccb2, 0xcfc4ae][Math.floor(r() * 3)], { weather: 7, vary: 0.1 }).box(w - 0.012, 0.1 + r() * 0.035, th + 0.1 + r() * 0.03, x, k.ground(x, z) + h + 0.045, z, { r: [(r() - 0.5) * 0.05, -Math.atan2(uz, ux), (r() - 0.5) * 0.05], b: 0.022, top: [0.97, 0.9] }); t += w; } }
 }
 export function pier(k: Kit, x: number, z: number, h: number, w = 0.56, ball = true) {
-  const y = k.ground(x, z); k.push(x, y, z); k.mat(L.rubble, 0xffffff, { weather: 7, vary: 0.02 }).box(w, h + 0.3, w, 0, h / 2 - 0.15, 0, { uv: 'local', b: 0.02, g: 'x' });
+  const y = k.ground(x, z); k.push(x, y, z); k.mat(L.rubble, 0xffffff, { weather: 7, vary: 0.02 });
+  for (let f = 0; f < 4; f++) { k.push(0, 0, 0, f * Math.PI / 2); const at = k.n; for (const v of [-0.3, h]) for (const e of [-1, 1]) k.v(e * w / 2, v, w / 2, 0, 0, 1, e * w / 2 + f * 1.37, v, v < 0 ? 1 : 0.8); k.quad(at, at + 1, at + 3, at + 2); k.pop(); } // each side with its stones lying flat, and no thin bevel that drags them out
   k.mat(L.stone, STONE, { weather: 6 }); k.box(w + 0.12, 0.2, w + 0.12, 0, 0.08, 0, { b: 0.02 }); k.box(w + 0.09, 0.07, w + 0.09, 0, h - 0.02, 0, { b: 0.02 }); k.box(w + 0.2, 0.09, w + 0.2, 0, h + 0.055, 0, { b: 0.02 }); k.box(w + 0.1, 0.12, w + 0.1, 0, h + 0.155, 0, { top: [0.5, 0.5], b: 0.012 });
   if (ball) k.lathe([[0.001, 0], [0.12, 0], [0.09, 0.05], ...Array.from({ length: 13 }, (_, i): P2 => { const t = -1.17 + (i / 12) * 2.74; return [Math.max(0.001, 0.18 * Math.cos(t)), 0.27 + 0.18 * Math.sin(t)]; })], 24, 0, h + 0.2, 0); k.pop();
 }

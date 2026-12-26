@@ -36,7 +36,7 @@ import type { Lang, Strings } from './strings.ts';
 import { accountLine, companyLine, paintAccount, titleScreen } from './title.ts';
 
 type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor' | 'book' | 'phone' | 'gear';
-type Gesture = Exclude<Emote, Signal | 'pet' | 'exercise' | 'sip' | 'move'>;
+type Gesture = Exclude<Emote, Signal | 'pet' | 'exercise' | 'sip' | 'move' | 'sort' | 'wipe' | 'call'>;
 const EMOTES: Gesture[] = ['wave', 'bow', 'cheer', 'dance', 'think', 'phone'];
 /** A panel at the side with something live beside it. */
 const isLot = (s: UiScreen): s is 'dealer' | 'garage' | 'closet' | 'decor' => s === 'dealer' || s === 'garage' || s === 'closet' || s === 'decor';

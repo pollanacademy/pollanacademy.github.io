@@ -6,19 +6,21 @@ import { VENUES } from '../venues/people.ts';
 import type { Collider } from '../core/collide.ts';
 import type { Voice } from '../audio/lines.ts';
 import { ISLAND } from '../core/config.ts';
-import { PIER, SHOWROOM } from '../core/town.ts';
+import { PIER, SHOWROOM, coffeeStool } from '../core/town.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import type { Role } from './looks.ts';
+import type { Ware } from './talk.ts';
+import type { FirmId } from './couriers.ts';
 import type { Load } from './wares.ts';
 
 const { PI } = Math;
 /**
  * chess: at the board, moving by turns. sip: now and then from a glass. eat: over a bowl of phở. rest: on the saddle of a parked motorbike, waiting for a fare. exercise: standing, each in their own time.
  * fish: standing, with a rod. serve: standing behind a desk or a stall. tag: children, one after the other round a ring. shuttle: two of them keep a feathered shuttlecock in the air with their feet. kite: a child with a kite up.
- * watch: a grown-up who has an eye on them. tend: on one knee by a garden bed, up again now and then.
+ * watch: a grown-up who has an eye on them. bring: a courier at a door with a parcel in both arms. tend: on one knee by a garden bed, up again now and then.
  */
-export type Does = 'sweep' | 'chess' | 'sip' | 'eat' | 'rest' | 'exercise' | 'fish' | 'serve' | 'tag' | 'shuttle' | 'kite' | 'watch' | 'tend';
-export interface Extra { does: Does; role: Role; x: number; z: number; yaw: number; /** the other one at the table */ mate?: 0 | 1; /** how they sound, where build and age do not say */ voice?: Voice; /** there on every level of detail */ always?: true; /** what a seller sells */ sells?: 'fruit' | 'food'; /** what they sit on where it is no stool of ours: one that is there, or a chair */ on?: 'there' | 'chair'; /** metres to the middle of their table */ reach?: number; /** which of SCENES */ scene: number }
+export type Does = 'sweep' | 'chess' | 'sip' | 'eat' | 'rest' | 'exercise' | 'fish' | 'serve' | 'tag' | 'shuttle' | 'kite' | 'watch' | 'tend' | 'bring';
+export interface Extra { does: Does; role: Role; x: number; z: number; yaw: number; /** the other one at the table */ mate?: 0 | 1; /** how they sound, where build and age do not say */ voice?: Voice; /** there on every level of detail */ always?: true; /** what a seller sells */ sells?: Ware; /** the service a courier rides for */ firm?: FirmId; /** what they sit on where it is no stool of ours: one that is there, or a chair */ on?: 'there' | 'chair'; /** metres to the middle of their table */ reach?: number; /** which of SCENES */ scene: number }
 type Who = Omit<Extra, 'scene'>;
 /** Those who are there together or not at all. The more it is worth, the sooner it is on; `ring` is where children run: x, z, radius. */
 export interface Scene { who: Extra[]; worth: number; x: number; z: number; ring?: readonly [number, number, number]; /** a low table of ours between the seats */ table?: boolean }
@@ -43,10 +45,16 @@ const LIST: Omit<Scene, 'x' | 'z'>[] = [], put = (worth: number, who: Who[], mor
   put(1.6, shuttle(3.9, -88.8, 6.5, -90.4, 4.2, -91.2));
   // first thing one sees: a family at the balloons, guests at the coffee cart's own stools
   put(2.4, [one('watch', 'kid', 5.5, -82.85, toward(5.5, -82.85, 5.9, -81.7)), one('watch', 'guest', 4.7, -82.5, toward(4.7, -82.5, 5.9, -81.7)), one('serve', 'keeper', 6.9, -81.4, 1.2)]);
-  put(2, [one('sip', 'clerk', -6, -87.93, 2.39, { mate: 0, on: 'there', reach: 0.73 }), one('sip', 'guest', -7.19, -87.01, -1.05, { mate: 1, on: 'there', reach: 0.79 })]); put(1.3, [one('sip', 'aunt', -10.19, -85.53, 1.47, { mate: 0, on: 'there', reach: 0.71 }), one('sip', 'clerk', -11.64, -85.85, -1.89, { mate: 1, on: 'there', reach: 0.78 })]);
+  const stools = (i: number, roles: [Role, Role], first = 0): Who[] => roles.map((role, n) => { const { x, z, yaw, reach } = coffeeStool(i, first + n * 2); return one('sip', role, x, z, yaw, { mate: n as 0 | 1, on: 'there', reach }); });
+  put(2, stools(2, ['clerk', 'guest'])); put(1.3, stools(0, ['aunt', 'clerk'], 1));
   put(1.1, [one('sweep', 'sweeper', -13.4, -94.6, 0.6)]);
   put(0.9, tag(1, -98.4, 1.9, 4, -100.6), { ring: [1, -98.4, 1.9] }); put(0.9, pair('eat', { x: -6.7, z: -103.2 }, ['clerk', 'guest'], [], 0.56, 'there'));
   put(1, chairs(6.7, -103.4, 11.39, ['guest', 'clerk'])); put(0.9, chairs(9.8, -103.2, 16.66, ['aunt', 'guest'], 1)); put(0.6, chairs(17, -103.2, 28.9, ['clerk', 'guest'])); put(0.8, chairs(-14.2, -102.6, -24.14, ['guest', 'clerk'], 1)); put(0.7, chairs(-16, -99.8, -27.2, ['clerk', 'aunt']));
+}
+{ // ---- couriers: one waits for the soup at the noodle house, two hand over a parcel at a door
+  put(1.25, [one('watch', 'courier', -6.6, -106.1, PI, { firm: 'le' })]);
+  put(1.3, [one('bring', 'courier', -37.5, -93.05, 0, { firm: 'cam', mate: 0 }), one('watch', 'aunt', -37.5, -94.1, PI, { mate: 1 })]);
+  put(1.2, [one('bring', 'courier', -47.5, -66.15, PI, { firm: 'hoatoc', mate: 0 }), one('watch', 'guest', -47.5, -65.1, 0, { mate: 1 })]);
 }
 { // ---- the market: somebody behind the stalls, and a bite at the corner
   put(1, pair('eat', { x: 52, z: -93.6 }, ['guest', 'clerk'], [], 0.56, 'there'));
@@ -83,7 +91,7 @@ export const roomOf = (e: Extra): { x: number; z: number; r: number } => { const
 export const extraColliders = (many: number): Extract<Collider, { t: 'c' }>[] => [...EXTRAS.slice(0, many).map(e => ({ t: 'c' as const, ...roomOf(e) })), { t: 'c', ...BOARD, r: 0.3 }];
 
 /** One vehicle on the road: the rider, who sits behind, whether a child sits between the two, and the goods. Never more than two grown-ups. */
-export interface Trip { id: VehicleId | 'cyclo' | 'bus'; /** only in the old town, or only outside it */ where?: 'town' | 'road'; role?: Role; behind?: Role; child?: true; load?: Load }
+export interface Trip { id: VehicleId | 'cyclo' | 'bus'; /** only in the old town, or only outside it */ where?: 'town' | 'road'; role?: Role; behind?: Role; child?: true; load?: Load; /** the delivery service, for a courier: its colours are on the box and the jacket */ firm?: FirmId }
 /** In the order they are sent out: `low` has the first three, `medium` six. Everyday bikes; a supercar only as the last on `high`. */
 export const TRIPS: readonly (Trip & { id: VehicleId | 'cyclo' })[] = [
   { id: 'wavealpha110', role: 'rider', load: 'crates' }, { id: 'vision110', role: 'sunny', behind: 'rider' }, { id: 'cyclo', role: 'cyclist', behind: 'aunt' },
@@ -92,7 +100,8 @@ export const TRIPS: readonly (Trip & { id: VehicleId | 'cyclo' })[] = [
 ];
 /** On the island, where they drive on every road: mostly scooters, often two or three together. The first few are made on `low`, more on the others; there are always more than may be out, so that the same one does not come by again and again. */
 export const FLEET: readonly Trip[] = [
-  { id: 'vision110', role: 'sunny', behind: 'rider' }, { id: 'wavealpha110', role: 'courier', load: 'meal' }, { id: 'vario160', role: 'rider' }, { id: 'bicycle', role: 'student' }, { id: 'vios', role: 'clerk' },
+  { id: 'vision110', role: 'sunny', behind: 'rider' }, { id: 'wavealpha110', role: 'courier', load: 'meal', firm: 'le' }, { id: 'sirius', role: 'courier', load: 'parcels', firm: 'cam' }, { id: 'bicycle', role: 'student' }, { id: 'vios', role: 'clerk' },
   { id: 'vision110', role: 'rider', behind: 'sunny', child: true }, { id: 'bus', role: 'clerk', where: 'road' }, { id: 'cyclo', role: 'cyclist', behind: 'aunt', where: 'town' }, { id: 'sirius', role: 'sunny', load: 'box' },
-  { id: 'phuonghoang', role: 'farmer' }, { id: 'exciter155', role: 'rider', behind: 'rider' }, { id: 'wavealpha110', role: 'rider', load: 'crates' }, { id: 'vario160', role: 'courier', load: 'meal' },
+  { id: 'phuonghoang', role: 'farmer' }, { id: 'exciter155', role: 'rider', behind: 'rider' }, { id: 'wavealpha110', role: 'rider', load: 'crates' }, { id: 'vision110', role: 'courier', load: 'meal', firm: 'ong' },
+  { id: 'vario160', role: 'rider' }, { id: 'sirius', role: 'courier', load: 'parcels', firm: 'hoatoc' }, { id: 'wavealpha110', role: 'courier', load: 'meal', firm: 'canh' },
 ];

@@ -112,6 +112,11 @@ export function patchChunks() {
 ` + src.slice(end);
   }
 
+  // the flatter the light falls on a wall, the further its own shadow dots reach along it: with the sun low over the street whole walls were covered in specks.
+  // The third row of the shadow's matrix looks along the light. Straight on, less is needed than before.
+  const PUSH = 'shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias'; if (!C.shadowmap_vertex.includes(PUSH)) console.warn('env: shadow chunk changed, low light shows specks');
+  C.shadowmap_vertex = C.shadowmap_vertex.replace(PUSH, `${PUSH} * slantOf( shadowWorldNormal, vec3( directionalShadowMatrix[ i ][ 0 ].z, directionalShadowMatrix[ i ][ 1 ].z, directionalShadowMatrix[ i ][ 2 ].z ) )`);
+  C.shadowmap_pars_vertex += `\n#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0\nfloat slantOf( vec3 n, vec3 d ) { float c = dot( n, d ); return .8 + 2.2 * clamp( 1. - c * c / max( dot( n, n ) * dot( d, d ), 1e-12 ), 0., 1. ); }\n#endif`;
   // a fixed tap pattern: the stock per-pixel rotation shows as dots without temporal antialiasing
   C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace('float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;', 'float phi = .7;');
   // a phone's dots are too fine to tell four looks from five, and leaves are too busy to tell one
