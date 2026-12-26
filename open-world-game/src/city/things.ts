@@ -57,6 +57,6 @@ export const THINGS: Record<string, Model> = {
   wires: { draw: wires, reach: [34, 90, 190] },
   scooters: { draw: scooters, reach: [16, 48, 150] }, delivery: { draw: delivery, reach: [16, 40, 75] }, charge: { draw: charge, reach: far }, bins: { draw: bins, reach: [16, 50, 120] }, planter: { draw: planter, reach: [16, 55, 150] },
   ...Object.fromEntries(STOPS.map((n, i) => [`stop ${i}`, { draw: (b: Brush) => busStop(b.k, b.gl, b.sg, n, LINES[i], b.lod === 0), reach: [24, 90, 260] }])),
-  corner: { draw: b => { b.k.mat(L.metal, 0xb9bcb8, steel).cyl([0, 0, 0], [0, 3.1, 0], .038, .038, b.lod ? 5 : 10); }, reach: far },
+  corner: { draw: b => { b.k.mat(L.metal, 0xb9bcb8, steel).cyl([0, 0, 0], [0, 3.32, 0], .038, .038, b.lod ? 5 : 10); }, reach: far },
   ...Object.fromEntries(NAMES.map(n => [`name ${n}`, { draw: (b: Brush) => namePlates(b.k, b.sg, n), reach: far }])),
 };

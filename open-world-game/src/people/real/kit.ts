@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { CHIN, EYE, HEAD_F, J, shapeOf, type Shape } from '../rig.ts';
 import type { Look } from '../types.ts';
 import { assemble, read, type People } from './data.ts';
+import { yoke } from './wear.ts';
 
 type Files = readonly [colour: string, small: string, folds: string];
 const PICS: Record<string, Files> = {
@@ -28,7 +29,7 @@ const FIRST = ['tee-m', 'polo-m', 'h-nam', 'tee-f', 'h-linh'], FOLK = new URL('.
 /** The traffic police, with everything they carry. */ const LAW = ['csgt-m', 'h-bao'], COP = new URL('./cop.bin', import.meta.url).href, GEAR = [new URL('./gear.webp', import.meta.url).href, new URL('./gear-s.webp', import.meta.url).href] as const, FACES = ['h-bao', 'h-nam', 'h-minh', 'h-bao', 'h-nam', 'h-minh'];
 export type Hat = 'cap' | 'helmet'; export type Held = 'baton' | 'radar' | 'pad' | null;
 export interface Outfit { fig: 'm' | 'f' | 'c'; body: string; head: string }
-const HANG: Record<Outfit['fig'], Shape['hang']> = { m: [0.09, -0.035, 0.17, 0.6, 0.20], f: [0.09, -0.04, 0.14, 0.6, 0.18], c: [0.05, -0.02, 0.14, 0.5, 0.18] }, GATHERED: Partial<Record<Look['hair'], 1>> = { bun: 1, curly: 1 }, TIED: Partial<Record<Look['hair'], 1>> = { ponytail: 1, braid: 1 }, SHIRTS: Partial<Record<Look['top'], 1>> = { shirt: 1, linen: 1, office: 1, nguthan: 1, baba: 1, dobo: 1 }, LOOSE: Partial<Record<Look['top'], 1>> = { dobo: 1, baba: 1 };
+const HANG: Record<Outfit['fig'], Shape['hang']> = { m: [0.09, -0.035, 0.17, 0.6, 0.20], f: [0.09, -0.04, 0.14, 0.6, 0.18], c: [0.05, -0.02, 0.14, 0.5, 0.18] }, GATHERED: Partial<Record<Look['hair'], 1>> = { bun: 1, curly: 1 }, TIED: Partial<Record<Look['hair'], 1>> = { ponytail: 1, braid: 1 }, SHIRTS: Partial<Record<Look['top'], 1>> = { shirt: 1, linen: 1, office: 1, baba: 1, dobo: 1 }, LOOSE: Partial<Record<Look['top'], 1>> = { dobo: 1, baba: 1 };
 export class Kit {
   private files: People[] = []; private pics = new Map<string, THREE.Texture>(); private made = new Map<string, THREE.BufferGeometry>(); private shapes = new Map<string, Shape>(); readonly folds: boolean;
   private constructor(folds: boolean) { this.folds = folds; }
@@ -61,8 +62,8 @@ export class Kit {
   /** The body carries the plain figure that throws the shadow behind its own triangles: `userData.main` and `userData.shadow` are the spans. */
   geo(o: Outfit, part: 'body' | 'head', level: number) {
     const key = o.fig + o[part] + (part === 'body' ? o.head : '') + level; let g = this.made.get(key); if (g) return g; if (part === 'head') { this.made.set(key, g = assemble(this.files, o.fig, [[o.head, level]])); return g; }
-    const far = Math.min(2, level + 1), count = (n: string, l: number) => { const p = this.files.find(f => f.figures[o.fig]?.parts[n])!.figures[o.fig].parts[n]; return p[Math.min(l, p.length - 1)].t * 3; }, main = count(o.body, level), shadow = count(o.body, far) + count(o.head, far);
-    g = assemble(this.files, o.fig, [[o.body, level], [o.body, far], [o.head, far]]); g.setDrawRange(0, main); g.userData = { main, shadow }; this.made.set(key, g); return g;
+    const far = Math.min(2, level + 1), count = (n: string, l: number) => { const p = this.files.find(f => f.figures[o.fig]?.parts[n])!.figures[o.fig].parts[n]; return p[Math.min(l, p.length - 1)].t * 3; }; let main = count(o.body, level); const shadow = count(o.body, far) + count(o.head, far);
+    g = assemble(this.files, o.fig, [[o.body, level], [o.body, far], [o.head, far]]); if (o.body === 'tee-f') ({ g, main } = yoke(g, main)); g.setDrawRange(0, main); g.userData = { main, shadow }; this.made.set(key, g); return g;
   }
   private bones(o: Outfit) { return this.files.find(f => f.figures[o.fig])!.figures[o.fig].rest; }
   /** hats and glasses were made for the old head: from there to the place of the new eyes, and how much larger */

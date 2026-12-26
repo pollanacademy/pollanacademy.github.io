@@ -20,7 +20,7 @@ export interface Board { x: number; y: number; z: number; ry: number; w: number;
 const BEND = 190, RAIL = 4;
 const REACH = [130, 230, 380];
 /** Stops are seen so many times further than the rest. */
-const FAR = 1.9, STOP = new Set<string>(KINDS);
+const BEYOND = 1.9, STOP = new Set<string>(KINDS);
 let made: { puts: Put[]; boards: Board[]; solid: Collider[]; stones: Stone[] } | undefined;
 /** A kilometre post: what stands on it. */
 interface Stone { x: number; y: number; z: number; ry: number; a: string; b: string }
@@ -35,7 +35,7 @@ const bend = (r: Road, s: number): number => { const a = along(r, Math.max(0, s 
 /** A mountain road has a barrier wherever the land drops away beside it. */
 const falls = (r: Road, s: number, side: number): boolean => { const h = along(r, s).half, y = along(r, s).y; return [7, 12].some(d => { const p = along(r, s, side * (h + d)); return heightAt(p.x, p.z) < y - d * 0.24; }); };
 /** Roads named after a place that is still to be built are not named on signs either. */
-const LEADS: Record<string, string> = { airport: 'airport', port: 'docks', fishing: 'fishing', beach: 'beach', mangrove: 'mangrove', oldQuarter: 'oldQuarter', avenue: 'city', snow: 'snowflake' };
+const LEADS: Record<string, string> = { airport: 'airport', stadium: 'stadium', port: 'docks', fishing: 'fishing', beach: 'beach', mangrove: 'mangrove', oldQuarter: 'oldQuarter', avenue: 'city', snow: 'snowflake' };
 const UNBUILT = { has: (id: string) => id in LEADS && !READY.has(LEADS[id]) };
 const isSpot = (p: Place) => p.kind === 'spot' && READY.has(p.id);
 
@@ -100,9 +100,9 @@ export function wayside() {
     }
     // signs: where one leaves a place, and before every road that turns off
     const sign = (s: number, way: 1 | -1, lines: Line[]) => {
-      const p = along(r, s), w = main ? 3.4 : 2.5, h = 0.35 + lines.length * (main ? 0.72 : 0.56);
-      for (const e of [0, 12, -12, 24, -24]) { const t = s + e * way, o = along(r, t, way * (p.half + 0.75 + w / 2)); if (t < 4 || t > r.length - 4 || onBridge(r, t, 6) || rails[way].has(Math.floor(t / RAIL)) || !free(r, o.x, o.z, 2.5 + w / 2) || puts.some(q => Math.abs(q.x - o.x) + Math.abs(q.z - o.z) < 3.4 && q.kind !== 'post') || boards.some(b => Math.hypot(b.x - o.x, b.z - o.z) < 16)) continue;
-        const ry = facing(-way * p.dx, -way * p.dz), y = o.y; boards.push({ x: o.x, y: y + 2.1 + h / 2, z: o.z, ry, w, h, lines }); puts.push({ kind: main ? 'legsBig' : 'legs', x: o.x, y, z: o.z, ry }); for (const k of [-1, 1]) solid.push({ t: 'c', x: o.x + Math.cos(ry) * k * w * 0.32, z: o.z - Math.sin(ry) * k * w * 0.32, r: 0.08, top: 3 }); return; }
+      const p = along(r, s), sizes = main ? [5, 4] : [4, 3.3]; // big enough to read from a moving bike; a smaller one only where there is no room
+      for (const w of sizes) for (const e of [0, 12, -12, 24, -24]) { const h = lines.length > 1 ? w / SHAPE : w * 0.3, leg = (w > 4.5 ? 5 : 4) * 0.32, t = s + e * way, o = along(r, t, way * (p.half + 0.75 + w / 2)); if (t < 4 || t > r.length - 4 || onBridge(r, t, 6) || rails[way].has(Math.floor(t / RAIL)) || !free(r, o.x, o.z, 2.5 + w / 2) || puts.some(q => Math.abs(q.x - o.x) + Math.abs(q.z - o.z) < 2 + w / 2 && q.kind !== 'post') || boards.some(b => Math.hypot(b.x - o.x, b.z - o.z) < 16)) continue;
+        const ry = facing(-way * p.dx, -way * p.dz), y = o.y; boards.push({ x: o.x, y: y + 2.1 + h / 2, z: o.z, ry, w, h, lines }); puts.push({ kind: w > 4.5 ? 'legsBig' : 'legs', x: o.x, y, z: o.z, ry }); for (const k of [-1, 1]) solid.push({ t: 'c', x: o.x + Math.cos(ry) * k * leg, z: o.z - Math.sin(ry) * k * leg, r: 0.08, top: 3 }); return; }
     };
     const line = (arrow: Line['arrow'], to: ReturnType<typeof ahead>, more = 0): Line | undefined => to && { arrow, vi: to.place.vi, en: to.place.en, far: metres(to.far + more) };
     const me = ROADS.indexOf(r), turns = ROADS.flatMap(o => o.joins.filter(j => j.to === me).map(j => ({ o, j })));
@@ -148,28 +148,37 @@ export function model(kind: (typeof THINGS)[number], tier: number): THREE.Buffer
     k.tube([[0, 8.1, 0], [0, 8.55, 0.12], [0, 8.78, 0.55], [0, 8.86, 1.5]], 0.034, n - 2); k.mat(L.plain, 0x3a4044, { rough: 0.5, weather: 1 }).box(0.3, 0.06, 0.72, 0, 8.87, 1.72, { b: 0.02 }); k.box(0.2, 0.05, 0.3, 0, 8.92, 1.62, { b: 0 });
     k.mat(L.plain, 0xf6fbff, { glow: 0.22, weather: 0, vary: 0 }).box(0.24, 0.012, 0.52, 0, 8.835, 1.76, { b: 0 }); k.mat(L.plain, 0x5a6266, { weather: 1 }).box(0.09, 0.3, 0.02, 0, 0.95, 0.088, { b: 0 });
   } else {
-    const big = kind === 'legsBig', w = big ? 3.4 : 2.5; for (const s of [-1, 1]) zinc().cyl([s * w * 0.32, -0.2, -0.09], [s * w * 0.32, 2.75, -0.09], big ? 0.06 : 0.05, big ? 0.06 : 0.05, 8);
+    const big = kind === 'legsBig', w = big ? 5 : 4; for (const s of [-1, 1]) zinc().cyl([s * w * 0.32, -0.2, -0.09], [s * w * 0.32, 2.75, -0.09], big ? 0.075 : 0.06, big ? 0.075 : 0.06, 8);
   }
   return k.build();
 }
 
-const BLUE = '#0a4ea2', WHITE = '#f7faff';
-/** All boards share one picture, written once. */
-async function paint(boards: Board[], size: number, aniso: number): Promise<{ map: THREE.CanvasTexture; at: number[][] }> {
-  await Promise.all([document.fonts.load('700 40px "Be Vietnam Pro"', 'Đèn Lồng Phở'), document.fonts.load('500 20px "Be Vietnam Pro"', 'Đèn')]).catch(() => {});
-  const c = document.createElement('canvas'), g = c.getContext('2d')!, slots = new Map<string, number>(), rows: Line[] = [];
-  for (const b of boards) for (const l of b.lines) { const k = JSON.stringify(l); if (!slots.has(k)) { slots.set(k, rows.length); rows.push(l); } }
-  // three columns of lines, each line 5 wide and 1 high
-  const C = 3, n = Math.ceil((rows.length + 1) / C), W = size / C, H = Math.min(W / 4.7, size / n); c.width = size; c.height = Math.ceil(H * n / 4) * 4; g.fillStyle = BLUE; g.fillRect(0, 0, c.width, c.height);
-  rows.forEach((l, i) => {
-    const x = (i % C) * W, y = Math.floor(i / C) * H, q = H * 0.36, X = x + W * 0.09, Y = y + H * 0.5; g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); g.translate(X, Y); g.rotate(l.arrow === 'ahead' ? 0 : l.arrow === 'right' ? Math.PI / 2 : -Math.PI / 2); g.fillStyle = WHITE;
-    g.beginPath(); g.moveTo(0, -q * 0.95); g.lineTo(q * 0.72, -q * 0.1); g.lineTo(q * 0.26, -q * 0.1); g.lineTo(q * 0.26, q * 0.9); g.lineTo(-q * 0.26, q * 0.9); g.lineTo(-q * 0.26, -q * 0.1); g.lineTo(-q * 0.72, -q * 0.1); g.closePath(); g.fill(); g.restore();
-    g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); g.fillStyle = WHITE; g.textBaseline = 'middle'; let s = H * 0.24; g.font = `600 ${s}px "Be Vietnam Pro", sans-serif`; g.textAlign = 'right'; const room = W * 0.79 - g.measureText(l.far).width - W * 0.03; g.fillText(l.far, x + W * 0.965, y + H * 0.36);
-    g.textAlign = 'left'; s = H * 0.42; do { g.font = `700 ${s}px "Be Vietnam Pro", sans-serif`; s *= 0.96; } while (g.measureText(l.vi).width > room); g.fillText(l.vi, x + W * 0.175, y + H * 0.36); if (l.en !== l.vi) { s = H * 0.23; do { g.font = `500 ${s}px "Be Vietnam Pro", sans-serif`; s *= 0.96; } while (g.measureText(l.en).width > W * 0.79); g.fillText(l.en, x + W * 0.175, y + H * 0.76); } g.restore();
-  });
-  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = aniso;
-  const cell = (i: number) => { const x = (i % C) * W + 1.5, y = Math.floor(i / C) * H + 1.5; return [x / c.width, 1 - (y + H - 3) / c.height, (x + W - 3) / c.width, 1 - y / c.height]; };
-  const at = boards.map(b => b.lines.flatMap(l => cell(slots.get(JSON.stringify(l))!))); at.push(cell(rows.length)); return { map, at };
+const BLUE = '#1b74b8', WHITE = '#f7faff';
+/** Names as the boards in Vietnam write them: capitals, a town (thị trấn) short. */
+const official = (t: string) => t.replace(/^Thị trấn /, 'TT. ').toUpperCase();
+/** Letters on road boards are narrow. */
+const NARROW = 0.84;
+/** A long name is broken where its two halves are most alike. */
+export function halves(t: string): string[] { if (t.length < 15) return [t]; let best = [t], d = 99; for (let i = t.indexOf(' '); i > 0; i = t.indexOf(' ', i + 1)) { const e = Math.abs(t.length - 1 - 2 * i); if (e < d) { d = e; best = [t.slice(0, i), t.slice(i + 1)]; } } return best; }
+type Spot = [u0: number, v0: number, u1: number, v1: number];
+/** Sizes on a board, in heights of a board with two directions (100 of 160 by 100 cm): a name over the whole width, a name at the side, a distance, the drawn road. */
+const TOP = [1.5, 0.19], SIDE = [0.84, 0.3], FAR = [0.42, 0.105], DRAWN = [1.06, 0.66], SHAPE = 1.6;
+/** All boards share one picture: every name, distance and drawn road is painted once and put together on the boards, as on sign I.414 of the Vietnamese rules. */
+async function paint(boards: Board[], size: number, aniso: number): Promise<{ map: THREE.CanvasTexture; at(k: string): Spot }> {
+  await document.fonts.load('700 40px "Be Vietnam Pro"', 'Đèn Lồng Phở').catch(() => {});
+  const H = Math.floor((size - 8) / 3 / TOP[0]), jobs: { k: string; w: number; h: number; draw(w: number, h: number): void }[] = [], c = document.createElement('canvas'), g = c.getContext('2d')!, spots = new Map<string, Spot>(), add = (k: string, s: number[], draw: (w: number, h: number) => void) => { if (!jobs.some(j => j.k === k)) jobs.push({ k, w: Math.floor(s[0] * H), h: Math.floor(s[1] * H), draw }); };
+  const fit = (t: string, x: number, y: number, s: number, w: number) => { do { g.font = `700 ${s}px "Be Vietnam Pro", sans-serif`; s *= 0.97; } while (g.measureText(t).width * NARROW > w); g.save(); g.translate(x, y); g.scale(NARROW, 1); g.fillText(t, 0, 0); g.restore(); };
+  const all = boards.flatMap(b => b.lines.map((l, i) => ({ l, side: i > 0 || b.lines.length < 2 })));
+  for (const { l, side } of all) if (!side) add(`top ${l.vi}`, TOP, (w, h) => fit(official(l.vi), w / 2, h * 0.56, h * 0.82, w * 0.98));
+  for (const { l, side } of all) if (side) add(`side ${l.vi}`, SIDE, (w, h) => { const two = halves(official(l.vi)); if (two.length < 2) fit(two[0], w / 2, h * 0.7, h * 0.52, w * 0.98); else two.forEach((t, i) => fit(t, w / 2, h * (0.27 + i * 0.48), h * 0.46, w * 0.98)); });
+  for (const { l } of all) add(l.far, FAR, (w, h) => fit(l.far.replace(' km', ' Km'), w / 2, h * 0.53, h * 0.95, w * 0.98));
+  const tip = (x: number, y: number, a: number, q: number) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.lineTo(q * 0.62, q); g.lineTo(-q * 0.62, q); g.fill(); g.restore(); };
+  add('drawn', DRAWN, (w, h) => { const q = H * 0.17, x = w - q * 0.72, t = H * 0.085; g.fillRect(x - t / 2, q * 0.9, t, h); g.fillRect(q * 0.9, h * 0.74 - t * 0.42, x - q * 0.9, t * 0.84); tip(x, 0, 0, q); tip(0, h * 0.74, -Math.PI / 2, q * 0.9); });
+  for (const [k, a] of [['ahead', 0], ['right', Math.PI / 2], ['left', -Math.PI / 2]] as const) add(k, [0.36, 0.36], (w, h) => { g.translate(w / 2, h / 2); g.rotate(a); tip(0, -h * 0.46, 0, h * 0.46); g.fillRect(-h * 0.1, -h * 0.05, h * 0.2, h * 0.5); });
+  add('blank', [0.05, 0.05], () => undefined);
+  let x = 0, y = 0, tall = 0; const at = jobs.map(j => { if (x + j.w > size) { x = 0; y += tall + 2; tall = 0; } const o = [x, y]; x += j.w + 2; tall = Math.max(tall, j.h); return o; }); c.width = size; c.height = Math.ceil((y + tall) / 4) * 4; g.fillStyle = BLUE; g.fillRect(0, 0, c.width, c.height);
+  jobs.forEach((j, i) => { const [a, b] = at[i], e = 1; g.save(); g.beginPath(); g.rect(a, b, j.w, j.h); g.clip(); g.translate(a, b); g.fillStyle = WHITE; g.textAlign = 'center'; g.textBaseline = 'middle'; j.draw(j.w, j.h); g.restore(); spots.set(j.k, [(a + e) / c.width, 1 - (b + j.h - e) / c.height, (a + j.w - e) / c.width, 1 - (b + e) / c.height]); });
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = aniso; return { map, at: k => spots.get(k)! };
 }
 
 export class Wayside {
@@ -191,19 +200,21 @@ export class Wayside {
   }
   private key(i: number, j: number) { return (i + 256) * 512 + j + 256; }
   private async boards(tier: number) {
-    const B = wayside().boards, { map, at } = await paint(B, tier ? 2048 : 1024, tier ? 8 : 4), blank = at[B.length], pos: number[] = [], nor: number[] = [], uv: number[] = [], col: number[] = [], idx: number[] = []; if (this.gone) { map.dispose(); return; }
-    B.forEach((b, n) => {
+    const B = wayside().boards, { map, at } = await paint(B, tier ? 2048 : 1536, tier ? 16 : 8), blank = at('blank'), pos: number[] = [], nor: number[] = [], uv: number[] = [], col: number[] = [], idx: number[] = []; if (this.gone) { map.dispose(); return; }
+    B.forEach(b => {
       const c = Math.cos(b.ry), s = Math.sin(b.ry), quad = (x0: number, x1: number, y0: number, y1: number, z: number, t: number[], shade: number[], back = false) => { const i = pos.length / 3; for (const [q, r] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const x = q ? x1 : x0, y = r ? y1 : y0; pos.push(b.x + x * c + z * s, b.y + y, b.z - x * s + z * c); nor.push(back ? -s : s, 0, back ? -c : c); uv.push(t[q * 2], t[r * 2 + 1]); col.push(...shade); } if (back) idx.push(i, i + 2, i + 1, i, i + 3, i + 2); else idx.push(i, i + 1, i + 2, i, i + 2, i + 3); };
-      const w = b.w / 2, h = b.h / 2, e = 0.045, mid = [(blank[0] + blank[2]) / 2, (blank[1] + blank[3]) / 2], solid = [mid[0], mid[1], mid[0], mid[1]], one = (b.h - 0.35) / b.lines.length;
+      const w = b.w / 2, h = b.h / 2, e = 0.045, mid = [(blank[0] + blank[2]) / 2, (blank[1] + blank[3]) / 2], solid = [mid[0], mid[1], mid[0], mid[1]];
       quad(-w, w, -h, h, 0, solid, [22, 6, 2.2]); quad(-w + e, w - e, -h + e, h - e, 0.006, solid, [1, 1, 1]); quad(-w, w, -h, h, -0.03, solid, [12, 1.7, 0.75], true); // white rim, blue field, grey back
-      b.lines.forEach((_, i) => { const y = h - 0.175 - (i + 1) * one; quad(-w + 0.08, w - 0.08, y, y + one, 0.012, at[n].slice(i * 4, i * 4 + 4), [1, 1, 1]); });
+      const H = b.w / SHAPE, on = [1, 1, 1], put = (k: string, s: number[], x: number, y: number, z = 0.012, flip = false, big = 1) => { const [u0, v0, u1, v1] = at(k), p = s[0] * H * big / 2, q = s[1] * H * big / 2; quad(x * H - p, x * H + p, y * H - q, y * H + q, z, flip ? [u1, v0, u0, v1] : [u0, v0, u1, v1], on); }, [l, m] = b.lines;
+      if (!m) { put(l.arrow, [0.36, 0.36], 0.56, 0); put(`side ${l.vi}`, SIDE, -0.2, 0.06, 0.012, false, 1.16); put(l.far, FAR, -0.2, -0.165, 0.016); return; } // one direction: name and arrow
+      const f = m.arrow === 'right' ? -1 : 1; put(`top ${l.vi}`, TOP, 0, 0.385); put(l.far, FAR, 0, 0.25, 0.016); put('drawn', DRAWN, f * -0.06, -0.15, 0.012, f < 0); put(`side ${m.vi}`, SIDE, f * -0.33, 0.035, 0.018); put(m.far, FAR, f * -0.33, -0.175, 0.016); // the road drawn, names at the points of its arrows
     });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeBoundingSphere();
     const m = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.45 }), o = new THREE.Mesh(g, m); o.name = 'direction signs'; o.receiveShadow = tier > 0; o.matrixAutoUpdate = false; this.own.push(g, m, map); this.group.add(o);
   }
   update(eye: THREE.Vector3) {
-    if (Math.hypot(eye.x - this.at.x, eye.z - this.at.z) < 16) return; this.at.copy(eye); const n = Math.ceil(this.reach * FAR / SQUARE), ci = Math.floor(eye.x / SQUARE), cj = Math.floor(eye.z / SQUARE), near: { p: Put; d: number }[] = [];
-    for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) for (const p of this.cells.get(this.key(i, j)) ?? []) { const d = Math.hypot(p.x - eye.x, p.z - eye.z); if (d < this.reach * (p.kind === 'post' || p.kind === 'km' || p.kind === 'h' ? 0.6 : p.kind === 'lamp' ? 1.3 : STOP.has(p.kind) ? FAR : 1)) near.push({ p, d }); }
+    if (Math.hypot(eye.x - this.at.x, eye.z - this.at.z) < 16) return; this.at.copy(eye); const n = Math.ceil(this.reach * BEYOND / SQUARE), ci = Math.floor(eye.x / SQUARE), cj = Math.floor(eye.z / SQUARE), near: { p: Put; d: number }[] = [];
+    for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) for (const p of this.cells.get(this.key(i, j)) ?? []) { const d = Math.hypot(p.x - eye.x, p.z - eye.z); if (d < this.reach * (p.kind === 'post' || p.kind === 'km' || p.kind === 'h' ? 0.6 : p.kind === 'lamp' ? 1.3 : STOP.has(p.kind) ? BEYOND : 1)) near.push({ p, d }); }
     if (near.length > this.ids.length) near.sort((a, b) => a.d - b.d); const M = new THREE.Matrix4();
     this.ids.forEach((id, i) => { const o = near[i]?.p, far = o && STOP.has(o.kind) && near[i].d > this.near; this.batch.setVisibleAt(id, !!o); if (!o) return; M.makeRotationY(o.ry).setPosition(o.x, o.y, o.z); this.batch.setGeometryIdAt(id, this.geo[far ? `${o.kind} far` : o.kind]); this.batch.setMatrixAt(id, M); });
   }

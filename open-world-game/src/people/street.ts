@@ -26,6 +26,9 @@ const DRAW: Record<Street, (g: G) => void> = {
   levents(g) { word(g, 'HẺM 64', 160, 114, 78, 280, '#f5f2ea', '#20242a', 9); word(g, 'VĨNH LONG', 160, 168, 26, 200, '#f5f2ea', '#20242a', 6); },
   dirtycoins(g) { italic(g, 'Xu Lẻ', 160, 122, 104, 280, '#ffffff', .12, '#1d1f24', 14); },
 };
+/** The number of the football shirt, on the cell that is left; it is on the chest and the back alike. */
+export const NUMBER = 8;
+const number = (g: G) => { word(g, 'POLLAN', 160, 84, 40, 220, '#ffffff', '#1d2530', 7); word(g, '10', 160, 188, 170, 230, '#ffffff', '#1d2530', 14); };
 /** Larger ones on the back, on the cells after those of the chest. */
 const BACK: readonly [Street, (g: G) => void][] = [
   ['offwhite', g => { waves(g, 110, 118, 24, '#23262b'); waves(g, 110, 118, 17, '#ffffff'); }],
@@ -35,8 +38,8 @@ const BACK: readonly [Street, (g: G) => void][] = [
 export const PRINT: { value: THREE.Texture | null } = { value: null };
 export function sheet(): void {
   if (PRINT.value || typeof document === 'undefined') return; const c = document.createElement('canvas'); c.width = CELL * COLS; c.height = CELL * ROWS; const g = c.getContext('2d')!, t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  const draw = () => { g.clearRect(0, 0, c.width, c.height); [...STREET.map(s => DRAW[s]), ...BACK.map(b => b[1])].forEach((art, i) => { g.save(); g.translate(i % COLS * CELL, Math.floor(i / COLS) * CELL); g.beginPath(); g.rect(0, 0, CELL, CELL); g.clip(); art(g); g.restore(); }); t.needsUpdate = true; };
+  const draw = () => { g.clearRect(0, 0, c.width, c.height); [...STREET.map(s => DRAW[s]), ...BACK.map(b => b[1]), number].forEach((art, i) => { g.save(); g.translate(i % COLS * CELL, Math.floor(i / COLS) * CELL); g.beginPath(); g.rect(0, 0, CELL, CELL); g.clip(); art(g); g.restore(); }); t.needsUpdate = true; };
   draw(); PRINT.value = t; void document.fonts?.load(FONT(40), 'Sóng Nam Hẻm').then(draw, () => {});
 }
 /** In the shader of the new people: `uStar` is 4 for the first drawing. Chest, and back where there is one, 26 cm wide. */
-export const STREET_GLSL = `if (uStar > 3.5 && vZ == 2) { vec2 q = vec2(vP.z < 0. ? -vP.x : vP.x, vP.y - 1.235)/.26 + .5; float n = floor(uStar - 3.5), show = 1.; if (vP.z >= 0.) { ${BACK.map(([s], i) => `if (n == ${STREET.indexOf(s)}.) n = ${STREET.length + i}.; else `).join('')}show = 0.; } vec2 g = vec2((q.x + mod(n, ${COLS}.))/${COLS}., 1. - (floor(n/${COLS}.) + 1. - q.y)/${ROWS}.); vec4 k = texture2D(uPrint, g); float on = show*step(abs(q.x - .5), .49)*step(abs(q.y - .5), .49); c = mix(c, k.rgb*(l/.214), k.a*on*.96); }`;
+export const STREET_GLSL = `if (uStar > 3.5 && vZ == 2) { vec2 q = vec2(vP.z < 0. ? -vP.x : vP.x, vP.y - 1.235)/.26 + .5; float n = floor(uStar - 3.5), show = 1.; if (vP.z >= 0.) { if (n == ${NUMBER - 1}.) {} else ${BACK.map(([s], i) => `if (n == ${STREET.indexOf(s)}.) n = ${STREET.length + i}.; else `).join('')}show = 0.; } vec2 g = vec2((q.x + mod(n, ${COLS}.))/${COLS}., 1. - (floor(n/${COLS}.) + 1. - q.y)/${ROWS}.); vec4 k = texture2D(uPrint, g); float on = show*step(abs(q.x - .5), .49)*step(abs(q.y - .5), .49); c = mix(c, k.rgb*(l/.214), k.a*on*.96); }`;

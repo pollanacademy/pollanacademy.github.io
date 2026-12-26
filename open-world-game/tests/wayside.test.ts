@@ -11,3 +11,11 @@ test('barriers, lamps and signs stand beside the asphalt of every road, on the g
   for (const p of puts) { const g = heightAt(p.x, p.z) - p.y; if (Math.abs(g) > 0.45) bad.push(`${p.kind} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)} stands ${g.toFixed(2)} m wrong`); }
   assert.ok(HALF.main > 6); assert.deepEqual(bad.slice(0, 12), []); assert.ok(boards.length > 20 && n.rail > 150 && n.lamp > 40);
 });
+test('direction signs can be read from a moving bike, and no tree hides them', async () => {
+  const { halves } = await import('../src/island/wayside.ts'), { growthAt } = await import('../src/island/woods.ts'); await import('../src/island/signplaces.ts'); let hidden = 0;
+  for (const b of wayside().boards) {
+    assert.ok(b.w >= 3.3 && b.h > 0.9); for (const l of b.lines) for (const t of halves(l.vi)) assert.ok(t.length < 16, t);
+    const fx = Math.sin(b.ry), fz = Math.cos(b.ry); for (const m of [6, 14, 24]) { const x = b.x + fx * m - fz * m / 12, z = b.z + fz * m + fx * m / 12, f = growthAt(Math.floor(x / 64), Math.floor(z / 64)); for (let k = 0; k < f.length; k += 7) if (f[k + 5] < 9 && Math.hypot(f[k] - x, f[k + 2] - z) < 3) hidden++; }
+  }
+  assert.equal(hidden, 0);
+});

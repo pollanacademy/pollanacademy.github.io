@@ -4,10 +4,11 @@ import type { Collider } from '../core/collide.ts';
 import { ISLAND } from '../core/config.ts';
 import { floorAt } from '../core/ground.ts';
 import { Kit } from '../world/kit.ts';
-import { SignFaces, paintSigns, signMaterial, type Plate, type SignPlace } from '../town/roadsigns.ts';
+import { SignFaces, TOWNS, paintSigns, signMaterial, type Plate, type SignPlace } from '../town/roadsigns.ts';
 import { HALF, ROADS, along, type Road } from './plan.ts';
 import { register, type Host } from './squares.ts';
 import { verge, wayside } from './wayside.ts';
+import { VIEW } from './woods.ts';
 
 /** Speed limits as the police know them (police/place.ts): km/h, where the post stands, and the way one drives past it. */
 export const LIMITS: readonly (readonly [number, number, number, number, number])[] = [
@@ -34,7 +35,7 @@ const TOWN: readonly Mine[] = [
   // lights at Palm Road and the harbour street
   ['W.209', IN_E, -122, 0, 1], ['W.209', 27, E, 1, 0, { plate: 'cameras' }],
   // no parking before the square and the gate, parking for motorbikes at the market
-  ['P.131a', -16.4, W, -1, 0], ['P.130', 14.5, E, 1, 0], ['I.408', 61, W, -1, 0, { plate: 'bikes' }], ['P.131a', 20, SEA_E, 1, 0],
+  ['P.131a', -16.4, W, -1, 0], ['P.130', 14.5, E, 1, 0], ['I.408', 61, W, -1, 0, { plate: 'bikes' }], ['P.131a', 20, SEA_E, 1, 0], ['I.443', 35, W, -1, 0], ['I.431', 44, SEA_E, 1, 0],
   ['W.225', -33, E, 1, 0], ['W.245a', -56, SEA_E, 1, 0], ['W.245a', 56, SEA_W, -1, 0]];
 /** Pollan City: every spot is on the pavement, clear of trees, lamps and doors. */
 const CITY: readonly Mine[] = [
@@ -58,13 +59,15 @@ const near = (l: readonly SignPlace[], x: number, z: number, d: number) => l.som
 const turn = (r: Road, s: number): number => { const a = along(r, Math.max(0, s - 12)), b = along(r, Math.min(r.length, s + 12)); return Math.atan2(a.dx * b.dz - a.dz * b.dx, a.dx * b.dx + a.dz * b.dz) / 24; };
 /** 50 on the way into a town stands with "built-up area begins", the higher limit across the road with "ends". */
 const edgeOf = ([v, x, z, dx, dz]: (typeof LIMITS)[number]) => v === 50 ? 'R.420' : v > 50 && LIMITS.some(o => o[0] === 50 && Math.hypot(o[1] - x, o[2] - z) < 30 && o[3] * dx + o[4] * dz < -0.6) ? 'R.421' : undefined;
+/** The place an edge belongs to, by the code of its name in TOWNS. */
+const named = (x: number, z: number): keyof typeof TOWNS => Math.hypot(x, z + 100) < 150 ? 'tt' : z < -90 && x < 850 ? 'old' : z < -190 && x < 1090 ? 'north' : x < 760 && z > 0 ? 'west' : 'tp';
 let made: SignPlace[] | undefined;
 /** Everything that stands, always the same. */
 export function signPlaces(): readonly SignPlace[] {
   if (made) return made; const o: SignPlace[] = made = [];
   if (ISLAND.on) for (const l of LIMITS) {
     // where a town begins or ends its own sign stands on top
-    const [v, x, z, dx, dz] = l, edge = edgeOf(l); o.push({ x, y: floorAt(x, z), z, ry: Math.atan2(-dx, -dz), code: edge ?? `P.127-${v}`, ...(edge && { below: `P.127-${v}` }) });
+    const [v, x, z, dx, dz] = l, edge = edgeOf(l); o.push({ x, y: floorAt(x, z), z, ry: Math.atan2(-dx, -dz), code: edge ? `${edge} ${named(x, z)}` : `P.127-${v}`, ...(edge && { below: `P.127-${v}` }) });
   }
   for (const [code, x, z, dx, dz, more] of ISLAND.on ? [...TOWN, ...CITY] : TOWN) o.push({ x, y: floorAt(x, z), z, ry: Math.atan2(-dx, -dz), code, ...more });
   if (!ISLAND.on) return o;
@@ -95,12 +98,22 @@ export function signPlaces(): readonly SignPlace[] {
   return o;
 }
 
+/** Lines from every sign to somebody who comes along the road, by squares of 64 m. */
+let sight: Map<string, [x: number, z: number, x1: number, z1: number, half: number][]> | undefined;
+VIEW.hides = (x, z, tall) => {
+  if (!sight) { sight = new Map(); for (const [l, far] of [[wayside().boards.map(b => ({ ...b, half: b.w / 2 })), 48], [signPlaces().map(s => ({ ...s, half: 0.4 })), 28]] as const) for (const s of l) {
+    const fx = Math.sin(s.ry), fz = Math.cos(s.ry), x1 = s.x + fx * far - fz * 4, z1 = s.z + fz * far + fx * 4, e = 7; for (let i = Math.floor((Math.min(s.x, x1) - e) / 64); i <= Math.floor((Math.max(s.x, x1) + e) / 64); i++) for (let j = Math.floor((Math.min(s.z, z1) - e) / 64); j <= Math.floor((Math.max(s.z, z1) + e) / 64); j++) { const k = `${i},${j}`, o = sight.get(k) ?? []; o.push([s.x, s.z, x1, z1, s.half]); sight.set(k, o); }
+  } }
+  for (const [a, b, c, d, half] of sight.get(`${Math.floor(x / 64)},${Math.floor(z / 64)}`) ?? []) { const ux = c - a, uz = d - b, t = Math.min(1, Math.max(0, ((x - a) * ux + (z - b) * uz) / (ux * ux + uz * uz))); if (Math.hypot(x - a - ux * t, z - b - uz * t) < half * (1 - t) + (tall ? 3.8 : 1.2)) return true; }
+  return false;
+};
+
 /** Slim posts: nobody rides through them. */
 const solid = (s: SignPlace): Collider => ({ t: 'c', x: s.x - Math.sin(s.ry) * 0.06, z: s.z - Math.cos(s.ry) * 0.06, r: 0.07, top: s.y + 2.6 });
 let host: Host | undefined, sheet: THREE.MeshStandardMaterial | undefined;
 register({
   id: 'road signs', radius: { low: 95, medium: 140, high: 220, ultra: 280 },
-  async start(h) { host = h; const map = await paintSigns(h.tier ? 192 : 128, h.tier ? 8 : 4); if (host !== h) { map.dispose(); return; } sheet = signMaterial(map); sheet.name = 'road signs'; },
+  async start(h) { host = h; const map = await paintSigns(h.tier ? 256 : 192, h.tier ? 16 : 8); if (host !== h) { map.dispose(); return; } sheet = signMaterial(map); sheet.name = 'road signs'; },
   stop() { host = undefined; sheet?.map?.dispose(); sheet?.dispose(); sheet = undefined; },
   has: sq => signPlaces().some(s => sq.holds(s.x, s.z)),
   make(sq) {

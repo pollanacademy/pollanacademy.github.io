@@ -65,7 +65,7 @@ const BLUE: Look = { bg: '#1a4fa0', ink: '#ffffff', sub: '#ffffff', line: '#ffff
 const pole = (k: Kit, h: number, r = .038) => { k.mat(L.stone, 0x9f9a8e, { weather: 4 }).cyl([0, 0, 0], [0, .05, 0], .16, .15, 12); k.mat(L.metal, STEEL, { metal: .6, rough: .8, weather: 2, vary: .02 }).cyl([0, .04, 0], [0, h, 0], r, r, 10); };
 /** Name plate of a street, read along x from both sides; it sticks out from its pole at 0. */
 export function namePlates(k: Kit, sg: Signs, name: string) {
-  k.mat(L.plain, 0x1a4fa0, { metal: .2, rough: .7, weather: 1, vary: 0 }).box(1.36, .36, .03, .74, 0, 0, { b: .008 }); k.mat(L.metal, STEEL, { metal: .6 }); for (const e of [-.1, .1]) k.box(.1, .03, .1, 0, e, 0, flat); for (const s of [1, -1]) { k.push(.74, 0, s * .017, s > 0 ? 0 : Math.PI); sg.face(k, 1.32, .32, 0, 0, 0, name.toUpperCase(), '', BLUE); k.pop(); }
+  k.mat(L.plain, 0x1a4fa0, { metal: .2, rough: .7, weather: 1, vary: 0 }).box(1.98, .52, .03, 1.05, 0, 0, { b: .008 }); k.mat(L.metal, STEEL, { metal: .6 }); for (const e of [-.1, .1]) k.box(.1, .03, .1, 0, e, 0, flat); for (const s of [1, -1]) { k.push(1.05, 0, s * .017, s > 0 ? 0 : Math.PI); sg.face(k, 1.92, .48, 0, 0, 0, name.toUpperCase(), 'P. Hoa Sứ', BLUE); k.pop(); }
 }
 /** Bus stop: steel shelter with a glass back, bench, route board and the blue plate at the kerb. Opens towards +z; 5 m wide, 1.6 m deep. */
 export function busStop(k: Kit, gl: Kit, sg: Signs, name: string, lines: string, fine = true) {
@@ -79,5 +79,5 @@ export function busStop(k: Kit, gl: Kit, sg: Signs, name: string, lines: string,
   // screen with the minutes to the next bus, a socket for phones below it
   k.mat(L.metal, 0x16191b, { metal: .3, rough: .6, weather: 0, vary: 0 }).box(1.5, .4, .1, -1.2, 2.3, -.2, { b: .015 }); if (fine) for (const e of [-1.7, -.7]) k.box(.03, .3, .03, e, 2.6, -.2, flat); sg.face(k, 1.42, .34, -1.2, 2.3, -.147, lines.split(' · ').slice(0, 2).map((l, i) => `${l}  ${3 + i * 5} phút`).join('   '), '', { bg: '#0b0d0e', ink: '#ffb52e' }); if (fine) k.mat(L.plain, 0xf0f2f1, { weather: 0 }).box(.16, .1, .03, .06, .9, -.56, { b: .008 });
   // plate at the kerb
-  k.push(W / 2 + .75, 0, 1.1); pole(k, 2.9); k.mat(L.plain, 0x1a4fa0, { metal: .2, weather: 1, vary: 0 }).box(.52, .82, .035, 0, 2.45, .03, { b: .012 }); sg.face(k, .5, .8, 0, 2.45, .05, 'XE BUÝT', lines, BLUE); k.pop();
+  k.push(W / 2 + .75, 0, 1.1); pole(k, 2.9); k.mat(L.plain, 0x1a4fa0, { metal: .2, weather: 1, vary: 0 }).box(.72, 1.1, .035, 0, 2.4, .03, { b: .012 }); sg.face(k, .69, 1.06, 0, 2.4, .05, 'XE BUÝT', lines, BLUE); k.pop();
 }

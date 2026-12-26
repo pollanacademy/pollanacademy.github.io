@@ -29,12 +29,14 @@ const REAL = 1.12;
 export type Put = (x: number, z: number, y: number, size: number, kind: Kind) => void;
 /** More trees for a square, on ground of your own such as a rock: give x, z, the height of the foot, a size round 1 and a kind. Add yours when the module loads; the same square must always give the same trees. */
 export const EXTRA: ((i: number, j: number, put: Put) => void)[] = [];
+/** Says where nothing may grow because it would hide a road sign. Set by signplaces.ts. */
+export const VIEW: { hides?: (x: number, z: number, tall: boolean) => boolean } = {};
 /** Trees of one square, seven numbers each: x, y, z, size, turn, kind, tone (whole part warm 0..9, rest brightness). */
 const STEP = 7, cells = new Map<number, Float32Array>(), key = (i: number, j: number) => (i + 256) * 512 + j + 256;
 export function growthAt(i: number, j: number): Float32Array {
   const k = key(i, j), old = cells.get(k); if (old) return old;
   const o: number[] = [], x0 = i * SQUARE, z0 = j * SQUARE, R = rng((i + 512) * 7919 + (j + 512) * 104729), G = 9, c = SQUARE / G;
-  const put = (x: number, z: number, y: number, s: number, kind: number) => o.push(x, y, z, s, R() * 6.283, kind, Math.floor(R() ** 3 * 9.99) + 0.72 + R() * 0.27);
+  const put = (x: number, z: number, y: number, s: number, kind: number) => { const turn = R() * 6.283, tone = Math.floor(R() ** 3 * 9.99) + 0.72 + R() * 0.27; if (!VIEW.hides?.(x, z, kind !== K.fern && kind !== K.shrub && kind !== K.bloom)) o.push(x, y, z, s, turn, kind, tone); };
   if (x0 < BOUNDS.x1 && x0 + SQUARE > BOUNDS.x0 && z0 < BOUNDS.z1 && z0 + SQUARE > BOUNDS.z0) for (let a = 0; a < G; a++) for (let b = 0; b < G; b++) {
     const x = x0 + (a + 0.5 + (R() - 0.5) * 0.9) * c, z = z0 + (b + 0.5 + (R() - 0.5) * 0.9) * c, w = R(), u = R(), s = 0.74 + R() * 0.5; // always the same draws
     if (x > HOLE.x0 - 3 && x < HOLE.x1 + 3 && z > HOLE.z0 && z < HOLE.z1 + 3) continue;
