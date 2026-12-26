@@ -1,6 +1,7 @@
 /** Living grass for the green, the roadside verges and the tree pits: broad tropical blades and small flowers, drawn as instanced square metres. High quality only. */
 import * as THREE from 'three';
-import { BUILDINGS, ITEMS, KERB, TOWN_TREES } from '../core/town.ts';
+import { ISLAND } from '../core/config.ts';
+import { BUILDINGS, HEDGE_GAPS, ITEMS, KERB, TOWN_TREES } from '../core/town.ts';
 import { heightAt } from '../core/ground.ts';
 import { fbm, NOISE_GLSL, vnoise } from '../core/noise.ts';
 import type { Ctx } from '../core/types.ts';
@@ -13,7 +14,7 @@ const ss = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max
 const green = BUILDINGS.filter(b => b.zone === 'green');
 
 /** Grass height in metres, surface height, how thick it stands and how many flowers, at one point. */
-function site(x: number, z: number, o: number[]) {
+export function site(x: number, z: number, o: number[]) {
   o[0] = o[1] = o[2] = o[3] = 0; const ax = Math.abs(x);
   if (z > -66.42 && z < -56.2) {
     if (ax < 5.18 || paved(x, z)) return;
@@ -24,7 +25,7 @@ function site(x: number, z: number, o: number[]) {
     for (const i of ITEMS) if (i.zone === 'green' && i.kind === 'bench') { const d = Math.hypot(x - i.x, z - i.z + 0.55); dens *= 0.12 + 0.88 * ss(0.35, 1.15, d + 0.3 * (a - 0.5)); h *= 0.5 + 0.5 * ss(0.3, 1.2, d); }
     o[0] = h; o[1] = Math.max(0, heightAt(x, z)); o[2] = dens; o[3] = 0.34 + 0.75 * rough + 0.75 * back; return;
   }
-  if (ax > 71.14 && ax < 73.8 && z < -56 && z > -135) { const a = vnoise(x * 0.9, z * 0.6); o[0] = 0.12 + 0.12 * a + 0.24 * ss(72.2, 73.2, ax) * (0.5 + a); o[1] = Math.max(0, heightAt(x, z)); o[2] = 1; o[3] = 0.55; return; }
+  if (ax > 71.14 && ax < 73.8 && z < -56 && z > -135) { if (ISLAND.on && !HEDGE_GAPS.some(([a, b]) => z < a + 0.6 && z > b)) return; /* the roads out of town */ const a = vnoise(x * 0.9, z * 0.6); o[0] = 0.12 + 0.12 * a + 0.24 * ss(72.2, 73.2, ax) * (0.5 + a); o[1] = Math.max(0, heightAt(x, z)); o[2] = 1; o[3] = 0.55; return; }
   for (const p of PITS) { const d = Math.max(Math.abs(x - p.x), Math.abs(z - p.z)); if (d < p.r) { const q = Math.hypot(x - p.x, z - p.z); if (q < 0.2) return; o[0] = 0.10 + 0.12 * vnoise(x * 3, z * 3); o[1] = KERB + 0.01; o[2] = 0.75; o[3] = 0.7; return; } }
 }
 

@@ -9,6 +9,7 @@ import { potPlant, shrub } from './bits.ts';
 import { basket, crate, hat, heap } from './fronts.ts';
 import { lights } from './streets.ts';
 import { PITS } from './pits.ts';
+import { ISLAND } from '../core/config.ts';
 import { paved } from '../home/plot.ts';
 
 type Zones = Record<string, { k: Kit; f: Kit; pl: Plants }>;
@@ -32,7 +33,7 @@ export function ground(Z: Zones, pl: Plants) {
   let i2 = 0; const along = (x0: number, z0: number, x1: number, z1: number, step: number, y = KERB) => { const l = Math.hypot(x1 - x0, z1 - z0); for (let t = r() * step; t < l; t += step * (0.2 + r() * r() * 3)) weed(x0 + ((x1 - x0) * t) / l, z0 + ((z1 - z0) * t) / l, y); };
   for (const b of BUILDINGS) { const s = b.face === 's' ? 1 : -1, zb = b.z - s * (b.d + 0.05), y = b.zone === 'green' ? 0 : KERB; along(b.x - b.w / 2, zb, b.x + b.w / 2, zb, 0.42, y); for (const e of [-1, 1]) if (!inside(b.x + e * (b.w / 2 + 0.3), b.z - (s * b.d) / 2)) along(b.x + e * (b.w / 2 + 0.05), b.z, b.x + e * (b.w / 2 + 0.05), zb, 0.4, y); if (b.style === 'hoian') along(b.x - b.w / 2, b.z + s * 0.06, b.x + b.w / 2, b.z + s * 0.06, 1.1); }
   for (const [x0, z0, x1, z1] of WALLS) for (const e of [-0.16, 0.16]) { const v = Math.abs(x1 - x0) < 0.1; along(x0 + (v ? e : 0), z0 + (v ? 0 : e), x1 + (v ? e : 0), z1 + (v ? 0 : e), 0.45); }
-  for (const s of [-1, 1]) { along(s * 5.14, -66.5, s * 5.14, -57.8, 0.7, 0.02); along(s * 69.05, -69, s * 69.05, -136, 0.7, 0.03); along(s * 2.68, -68.6, s * 2.68, -58, 0.9, 0.03); along(s * 62.13, -77, s * 62.13, -129, 0.55, 0.01); } along(-68, -68.94, 68, -68.94, 1.1, 0.03); along(-61, -129.55, 61, -129.55, 0.5, 0.01); along(-70, -136.4, 70, -136.4, 0.5, 0.01); along(-70, -142.95, 70, -142.95, 0.9);
+  for (const s of [-1, 1]) { along(s * 5.14, -66.5, s * 5.14, -57.8, 0.7, 0.02); for (const [a, b] of ISLAND.on ? [[-77, -128]] : [[-69, -136]]) along(s * 69.05, a, s * 69.05, b, 0.7, 0.03); along(s * 2.68, -68.6, s * 2.68, -58, 0.9, 0.03); along(s * 62.13, -77, s * 62.13, -129, 0.55, 0.01); } along(-68, -68.94, 68, -68.94, 1.1, 0.03); along(-61, -129.55, 61, -129.55, 0.5, 0.01); along(-70, -136.4, 70, -136.4, 0.5, 0.01); along(-70, -142.95, 70, -142.95, 0.9);
   for (const p of PITS) if (p.r > 0.6) for (let i = 0; i < 5; i++) weed(p.x + (r() - 0.5) * p.r * 1.6, p.z + (r() - 0.5) * p.r * 1.6, KERB + 0.02);
   { const T = BIG_TREE; for (let i = 0; i < 26; i++) { const a = r() * 6.283; weed(T.x + Math.sin(a) * 2.02, T.z + Math.cos(a) * 2.02, KERB); } }
   // iron grates in the gutter

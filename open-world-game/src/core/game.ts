@@ -118,6 +118,8 @@ const TITLE_SPOT = { bike: { x: -50.2, z: -139.3, yaw: 0.9 }, car: { x: -44, z: 
 
 /** Wheels off the road sound like gravel. */
 const out = (x: number, z: number) => { const s = surfaceAt(x, z); return s === 'grass' ? 'gravel' : s; };
+/** Pages that lie over the world while it goes on; the others bring a camera of their own. */
+const MENUS: ReadonlySet<string> = new Set(['pause', 'settings', 'shop', 'book', 'gear']);
 
 export class Game implements GameApi {
   readonly ctx: Ctx;
@@ -226,7 +228,7 @@ export class Game implements GameApi {
     MOVING.add(() => this.body?.root).add(() => (this.ride.busy ? this.ride.model?.root : null)); // the wide shadow map of a phone; camera() shows it again
     this.resize();
     let back = -1e9; document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) { back = performance.now(); return; }
+      this.parts.audio.setPaused(document.hidden); if (!document.hidden) { back = performance.now(); return; }
       this.save(); keep.leave(false);
       if (this.ui.screen === 'play' || this.ui.screen === 'phone') this.open('pause');
     });
@@ -420,7 +422,7 @@ export class Game implements GameApi {
   /** What people say: who is heard, from where, what is written below, and whose mouth moves. */
   private chat(dt: number) {
     const T = this.talk, { audio } = this.parts, screen = this.ui.screen, f = this.facts, list = this.said, life = this.life; if (!T || !life) return; list.length = 0;
-    if (!this.started || screen === 'title') { if (T.now.length) { T.clear(); audio.talk(list); this.ui.speech(list); } return; } if (screen === 'pause' || screen === 'settings') return;
+    if (!this.started || screen === 'title') { if (T.now.length) { T.clear(); audio.talk(list); this.ui.speech(list); } return; }
     if (this.voices > 0 && this.settings.voice > 0 && this.settings.volume > 0 && (this.voices -= dt) <= 0) { const n = (navigator as { connection?: { saveData?: boolean; type?: string } }).connection; audio.loadVoices(this.isTouch || !!n?.saveData || n?.type === 'cellular'); } const at = this.street, d = this.ride.busy ? this.ride.drive : null, me = this.player.pos, p = at ?? d ?? me, s = this.state;
     f.x = p.x; f.z = p.z; f.speed = d ? 0 : this.player.speed; f.on = d && this.ride.riding ? this.ride.id : null; f.v = d?.v ?? 0; f.horn = this.horn; f.hush = screen !== 'play' || !!this.home?.fading || !!this.hall?.fading; f.inside = !!at; f.build = s.wardrobe.look.build;
     const homes = s.home.owned.length; if (this.homes >= 0 && homes > this.homes) this.moved = true; this.homes = homes; if (this.moved && !at && !f.hush) { this.moved = false; T.event('homeSold', { x: me.x + 1.6, y: me.y + 1.5, z: me.z + 1 }); }
@@ -464,7 +466,6 @@ export class Game implements GameApi {
     this.ui.show(screen);
     this.parts.input.setActive(false);
     this.parts.audio.play('open');
-    if (screen === 'pause') this.parts.audio.setPaused(true);
     this.save();
   }
   /** The step before the school, while the player is inside: it is no home, and the map and the name of the place stay with it. */
@@ -791,26 +792,27 @@ export class Game implements GameApi {
     const raw = (now - this.last) / 1000; this.last = now;
     const dt = Math.min(0.05, Math.max(0, raw)), { parts, ctx, ui } = this, from = this.speed ? performance.now() : 0;
     ctx.uniforms.uTime.value += dt;
-    const playing = ui.screen === 'play' || ui.screen === 'phone';
+    const playing = ui.screen === 'play' || ui.screen === 'phone', title = ui.screen === 'title' || (ui.screen === 'settings' && !this.started);
+    /** Everybody plays together, so no menu stops the world: the player just stands there, and a vehicle rolls to a halt. */
+    const live = this.started && !title && ui.screen !== 'loading', on = playing || (live && MENUS.has(ui.screen));
     this.home?.update(dt); this.hall?.update(dt, playing && !this.ride.busy && !this.bench.at && !this.home?.inside); if (this.barefoot !== !!this.home?.inside && !this.mirror) this.dress();
-    if (playing) { this.home?.trade(dt); if (!this.home?.fading && !this.hall?.fading) this.step(dt); this.watchSpeed(raw); }
+    if (on) { this.home?.trade(dt); if (!this.home?.fading && !this.hall?.fading) this.step(dt); if (playing) this.watchSpeed(raw); }
     else { this.tool.running = this.tool.blocked = false; this.tool.load = this.tool.speed = this.tool.forward = this.tool.lookDX = this.tool.lookDY = 0; this.bar.on = false; ctx.uniforms.uBlade.value.z = 0; }
-    const title = ui.screen === 'title' || (ui.screen === 'settings' && !this.started);
     if (playing && !this.started) { this.started = true; const d = this.saved; if (d && this.place() && !this.jobs.carry && !this.ride.busy) this.home?.wake?.(); if (!d || d.gift) this.ui.firstRide(!d ? 'square' : this.state.garage.out?.id === FIRST.id ? 'yard' : 'garage'); }
     if (this.body && title) this.body.root.visible = false;
     if (this.titled && !title) { this.titled = false; this.resize(); this.ride.sync(this.state.garage); } // everything back where it belongs
-    this.company?.update(dt); if (title) this.titleCamera(dt); else this.camera(playing || this.mirror ? dt : 0, this.calm);
+    this.company?.update(dt); if (title) this.titleCamera(dt); else this.camera(on || this.mirror ? dt : 0, this.calm);
     ctx.camera.updateMatrixWorld(true); this.company?.settled();
-    this.folk((playing || title) && !this.indoor ? dt : 0); if (this.police) { const d = this.ride.riding ? this.ride.drive : null, p = this.player.pos; this.police.update((playing || title) && !this.indoor ? dt : 0, { x: d?.x ?? p.x, z: d?.z ?? p.z, yaw: d?.yaw ?? this.player.body, v: d?.v ?? this.player.speed, id: d ? this.ride.id : null, playing: playing && !title, safe: this.indoor || !!this.state.here }); } this.chat(dt);
+    this.folk((playing || live || title) && !this.indoor ? dt : 0); if (this.police) { const d = this.ride.riding ? this.ride.drive : null, p = this.player.pos; this.police.update((playing || live || title) && !this.indoor ? dt : 0, { x: d?.x ?? p.x, z: d?.z ?? p.z, yaw: d?.yaw ?? this.player.body, v: d?.v ?? this.player.speed, id: d ? this.ride.id : null, playing: on && !title, menu: !playing, safe: this.indoor || !!this.state.here }); } this.chat(dt);
     ctx.mask.tick(dt);
     if (GARDEN) parts.tools.setState(this.tool);
     this.showTool(!title && !this.handsFree);
     parts.world.setTown(title ? null : this.scene());
-    parts.world.update(dt); if (GARDEN) { parts.grass.update(dt); parts.tools.update(dt); } parts.fx.update(dt); this.day(dt, playing && this.started); parts.env.update(dt);
+    parts.world.update(dt); if (GARDEN) { parts.grass.update(dt); parts.tools.update(dt); } parts.fx.update(dt); this.day(dt, (playing || live) && this.started); parts.env.update(dt);
     const ear = this.street ?? this.player.pos; parts.audio.setPosition(ear.x, ear.z); parts.audio.update(dt, this.tool);
     if (this.started && this.pocket.bank.off) { const n = this.state.home.owned.length; this.pocket.bank.note(n !== this.homesN ? 'home' : this.home?.decor ? 'furniture' : 'other', n !== this.homesN ? this.state.home.owned.at(-1) : undefined); }
     this.homesN = this.state.home.owned.length;
-    ui.update(dt, ui.screen === 'play' ? this.prompt : null, playing ? this.driving() : null);
+    ui.update(dt, ui.screen === 'play' ? this.prompt : null, on ? this.driving() : null);
     if (!this.pacer.resting) { parts.env.render(dt); this.pocket.drawn(); }
     this.speed?.frame(raw, performance.now() - from);
   };

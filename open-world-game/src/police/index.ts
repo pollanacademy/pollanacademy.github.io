@@ -32,9 +32,9 @@ export interface Beat {
   /** Takes the fine out of the purse and writes it down. */ pay(n: number): void; save(): void; /** The job that runs is over. */ off(): void; /** Player and vehicle to the yard. */ bring(car: Spot, foot: Spot): void;
   life(): Folk | null;
 }
-export interface Folk { /** 2 in the picture, 1 hidden, less behind the camera */ sight?(x: number, z: number): number; /** no house between two places */ clear?(ax: number, az: number, bx: number, bz: number): boolean; /** those with blue lights, whom others let pass */ sirens?: { x: number; z: number }[]; /** where an officer holds up the traffic */ stopped?: { x: number; z: number }[]; /** the traffic, for stopping somebody */ readonly stream?: Stream | null; /** an officer is at the school's zebra */ led?: { on: boolean }; /** nobody drives over it now */ zebra?(c: { x: number; z: number; alongZ: boolean }): boolean }
+export interface Folk { /** 2 in the picture, 1 hidden, less behind the camera */ sight?(x: number, z: number): number; /** no house between two places */ clear?(ax: number, az: number, bx: number, bz: number): boolean; /** those with blue lights, whom others let pass */ sirens?: { x: number; z: number }[]; /** where an officer holds up the traffic */ stopped?: { x: number; z: number }[]; /** the traffic, for stopping somebody */ readonly stream?: Stream | null; /** an officer is at the school's zebra */ led?: { on: boolean }; /** who is near, on the road or on foot */ around?(x: number, z: number, r: number, what: 'car' | 'foot'): { x: number; z: number } | null; /** nobody drives over it now */ zebra?(c: { x: number; z: number; alongZ: boolean }): boolean }
 /** The player in this frame. `id` is what they drive, null on foot. */
-export interface Me { x: number; z: number; yaw: number; v: number; id: VehicleId | null; /** no menu is open */ playing: boolean; safe: boolean }
+export interface Me { x: number; z: number; yaw: number; v: number; id: VehicleId | null; playing: boolean; /** a menu lies over the picture */ menu?: boolean; safe: boolean }
 /** Where a squad does its duty: who directs, and what stands beside them. */
 interface Duty { x: number; z: number; lead: Spot; bikes: readonly [Spot, Spot | null]; car: Spot | null; what: 'lights' | 'zebra' | 'road'; /** counts as so much nearer */ near: number }
 const DUTIES: readonly Duty[] = [{ ...CROSS, lead: OFFICER, bikes: [BIKE, null], car: CAR, what: 'lights', near: 0.6 },
@@ -86,7 +86,7 @@ export class Police {
   private back() { for (const c of this.chasers) c.leave(); for (const g of this.men) g.motion.seat = null; this.blocked = false; for (const b of this.blocks.splice(0)) { const i = this.host.col.loose.indexOf(b); if (i >= 0) this.host.col.loose.splice(i, 1); } this.still.cones.count = this.still.bars.count = 0; this.duty = null; this.wait = this.taken = 0; const s = this.host.life()?.sirens; if (s) s.length = 0; }
 
   update(dt: number, me: Me) {
-    if (!this.ready) return; const c = this.case, { card } = this; this.t += dt; card.show(me.playing, this.host.lang()); if (dt <= 0) return; if (!me.playing) { this.siren.play(0, dt); if (c.phase === 'calm') { this.duties(dt, me); this.draw(dt, me); } return; }
+    if (!this.ready) return; const c = this.case, { card } = this; this.t += dt; card.show(me.playing && !me.menu, this.host.lang()); if (dt <= 0) return; if (!me.playing) { this.siren.play(0, dt); if (c.phase === 'calm') { this.duties(dt, me); this.draw(dt, me); } return; }
     card.update(dt); if (this.said && (this.said.left -= dt) <= 0) this.said = null;
     // what the player does, and who sees it
     const v = Math.abs(me.v), s = me.v < 0 ? -1 : 1, place = this.road.step(dt, this.clock, me.x, me.z, -Math.sin(me.yaw) * s, -Math.cos(me.yaw) * s, v, !!me.id && groupOf(me.id) === 'bicycle'); if (!me.id) this.judge.clear(); this.offence = me.id ? this.judge.step(place, dt) : null;
@@ -104,22 +104,26 @@ export class Police {
   private begin(D: Duty) { this.check.end(this.host.life()?.stream); this.check.wait = 5; this.duty = D; const b = this.men[0], a = this.men[LEAD], s = this.beside(D.bikes[0]); a.put(D.lead.x, D.lead.z, D.lead.yaw); b.put(s.x, s.z, s.yaw); }
   private duties(dt: number, me: Me) {
     const c = this.case; if (c.phase === 'calm' && (this.wait -= dt) <= 0) { this.wait = 0.5; let d = 1e9, D = DUTIES[0]; for (const q of DUTIES) { const e = hypot(q.x - me.x, q.z - me.z) * q.near; if (e < d) { d = e; D = q; } } const old = this.duty, seen = (q: Duty) => hypot(q.x - me.x, q.z - me.z) < 70 && this.sight(q.x, q.z) === 2; if (d > 190) this.duty = null; else if (d < 170 && old !== D && !(old && (seen(old) || seen(D)))) this.begin(D); }
-    const D = this.duty, F = this.host.life(); if (F?.led) F.led.on = D?.what === 'zebra'; if (!D) { if (F?.stopped) F.stopped.length = 0; return; } if (D.what === 'zebra') this.helping(dt, F); else if (F?.stopped) F.stopped.length = 0; this.thanks = Math.max(0, this.thanks - dt); const turn = (g: Guard, yaw: number) => { const a = yaw - g.yaw; g.yaw += Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 3)); };
+    const D = this.duty, F = this.host.life(); if (F?.led) F.led.on = D?.what === 'zebra'; if (!D) { if (F?.stopped) F.stopped.length = 0; return; } if (D.what === 'zebra') this.helping(dt, F, me); else if (F?.stopped) F.stopped.length = 0; this.thanks = Math.max(0, this.thanks - dt); const turn = (g: Guard, yaw: number) => { const a = yaw - g.yaw; g.yaw += Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 3)); };
     for (const i of [0, LEAD]) {
       const g = this.men[i]; if (i === (D.what === 'road' ? LEAD : 0) && (c.phase === 'calm' && !(D.what === 'zebra' && this.halting && !this.check.step) ? this.check.run(dt, g, F?.stream, this.say, this.solve, () => { const d = hypot(g.x - me.x, g.z - me.z); if (d < 60) this.siren.whistle(0.5 * (1 - d / 60)); }) : (this.check.end(F?.stream), false))) continue;
       if (this.thanks > 0 && hypot(g.x - me.x, g.z - me.z) < 5) { g.goal = null; g.motion.speed = 0; g.pose = 'waveon'; g.face(me.x, me.z, dt); continue; } const quiet = c.phase !== 'stop' && !(D.what === 'zebra' && (this.halting || i)) && !(i && D.what === 'lights'), at = i ? D.lead : this.beside(D.bikes[0]), post = quiet ? { ...g.beat(at, dt), yaw: at.yaw } : at;
       if (quiet && !me.id && hypot(g.x - me.x, g.z - me.z) < 3.2 && !g.goal) { g.motion.speed = 0; g.face(me.x, me.z, dt); g.pose = (this.met[i] = (this.met[i] ?? 0) + dt) < 2.2 ? 'salute' : null; continue; } if (hypot(g.x - me.x, g.z - me.z) > 9) this.met[i] = 0;
       if (hypot(g.x - post.x, g.z - post.z) > 0.45) { if (this.sight(g.x, g.z) < 2 && this.sight(post.x, post.z) < 2) g.put(post.x, post.z, post.yaw); else g.goal ??= { x: post.x, z: post.z }; } if (!g.walk(dt, this.solve)) continue;
-      if (c.phase === 'stop' && hypot(g.x - me.x, g.z - me.z) < LAW.sight) { g.pose = 'point'; g.face(me.x, me.z, dt); } else if (D.what === 'zebra') { g.pose = this.halting ? 'halt' : i ? 'waveon' : g.watch; turn(g, this.halting ? post.yaw + (i ? 1 : -1) * 0.9 : post.yaw); } else if (i && D.what === 'lights') { const l = signal(this.clock, 0), change = l.lamp === 'yellow' || (l.lamp === 'red' && l.left > 27); turn(g, l.lamp === 'red' ? -PI / 2 : 0); g.pose = change ? 'halt' : l.left % 9 < 3 ? 'waveon' : 'direct'; } else { g.pose = g.watch; turn(g, post.yaw); }
+      if (c.phase === 'stop' && hypot(g.x - me.x, g.z - me.z) < LAW.sight) { g.pose = 'point'; g.face(me.x, me.z, dt); } else if (D.what === 'zebra') { g.pose = this.halting ? this.by(me, g, 34, 'car') ? 'halt' : null : i ? this.by(me, SCHOOL_ZEBRA, 6, 'foot') ? 'waveon' : null : this.quietly(g, me); turn(g, this.halting ? post.yaw + (i ? 1 : -1) * 0.9 : post.yaw); } else if (i && D.what === 'lights') { const l = signal(this.clock, 0), change = l.lamp === 'yellow' || (l.lamp === 'red' && l.left > 27); turn(g, l.lamp === 'red' ? -PI / 2 : 0); g.pose = !this.by(me, g, 32, 'car') ? null : change ? 'halt' : l.left % 9 < 3 ? 'waveon' : 'direct'; } else { g.pose = this.quietly(g, me); const q = g.pose && this.by(me, g, 45, 'car'); if (q) g.face(q.x, q.z, dt); else turn(g, post.yaw); }
     }
   }
+  /** The nearest of the traffic or of those on foot, the player among them. Every gesture is for somebody. */
+  private by(me: Me, p: { x: number; z: number }, r: number, what: 'car' | 'foot') { const F = this.host.life(), q = F?.around?.(p.x, p.z, r, what) ?? null; return q ?? (!me.id === (what === 'foot') && hypot(me.x - p.x, me.z - p.z) < r ? me : null); }
+  /** What goes with the watch, if there is anybody to check or to wave on. */
+  private quietly(g: Guard, me: Me) { const w = g.watch; return w && this.by(me, g, w === 'measure' ? 42 : 15, 'car') ? w : null; }
   /** licence and registration, please */ readonly check = new Check(); private said: { line: Line; x: number; z: number; left: number } | null = null; private say: Speech = (_who, line, x, _y, z, secs) => { this.said = { line, x, z, left: secs }; };
   /** What an officer or a driver says within earshot, for the subtitles. */ heard(x: number, z: number): string | null { const s = this.said; return s && hypot(s.x - x, s.z - z) < 14 ? STOP[this.host.lang()][s.line] : null; }
   /** how long each has had one near */ private met: number[] = [];
   /** At the school: they stop the traffic for ten seconds in every twenty-four and see the pupils over. */
   private halting = false; private turn = 0;
-  private helping(dt: number, F: Folk | null) {
-    this.turn += dt; if (this.halting ? this.turn > 10 : this.turn > 14 && ((F?.zebra?.(SCHOOL_ZEBRA) ?? true) || this.turn > 20)) { this.halting = !this.halting; this.turn = 0; if (this.halting) this.siren.whistle(0.25); }
+  private helping(dt: number, F: Folk | null, me: Me) {
+    this.turn += dt; if (this.halting ? this.turn > 10 : this.turn > 14 && (!F?.around || this.by(me, SCHOOL_ZEBRA, 7, 'foot')) && ((F?.zebra?.(SCHOOL_ZEBRA) ?? true) || this.turn > 20)) { this.halting = !this.halting; this.turn = 0; if (this.halting) this.siren.whistle(0.25); }
     const S = F?.stopped; if (!S) return; S.length = 0; if (this.halting) for (const s of [-1.8, 1.8]) S.push({ x: SCHOOL_ZEBRA.x, z: SCHOOL_ZEBRA.z + s });
   }
   private write(dt: number, me: Me) {

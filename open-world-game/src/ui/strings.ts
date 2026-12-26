@@ -21,7 +21,7 @@ const vi = {
   loading: 'Đang dựng thị trấn',
   goGarden: 'Về vườn cắt cỏ',
   settings: 'Cài đặt', language: 'Ngôn ngữ', site: 'Về trang Pollan', back: 'Quay lại', close: 'Đóng',
-  pause: 'Tạm dừng', resume: 'Chơi tiếp', pauseNote: 'Trò chơi tự lưu, bạn thoát lúc nào cũng được.',
+  pause: 'Menu', resume: 'Chơi tiếp', pauseNote: 'Trò chơi vẫn đang chạy. Game tự lưu, bạn thoát lúc nào cũng được.',
   money: 'Tiền', coins: 'đồng', bag: 'Túi cỏ', bagWorth: 'Bán được', bagFull: 'Đầy túi, về quầy bán', bagFullShort: 'Đã đầy túi', bagNear: 'Sắp đầy túi',
   bagFullMsg: 'Túi cỏ đã đầy', bagFullSub: 'Mang cỏ về quầy thu mua để bán, rồi cắt tiếp.',
   places: {
@@ -146,7 +146,7 @@ const en: Strings = {
   loading: 'Building the town',
   goGarden: 'Mow the garden',
   settings: 'Settings', language: 'Language', site: 'Back to Pollan', back: 'Back', close: 'Close',
-  pause: 'Paused', resume: 'Continue', pauseNote: 'The game saves by itself, so you can leave at any time.',
+  pause: 'Menu', resume: 'Continue', pauseNote: 'The world keeps going. The game saves by itself, so you can leave at any time.',
   money: 'Money', coins: 'đồng', bag: 'Grass bag', bagWorth: 'Worth', bagFull: 'Bag full, go and sell', bagFullShort: 'Bag full', bagNear: 'Nearly full',
   bagFullMsg: 'Your bag is full', bagFullSub: 'Take the grass to the buying stall, then carry on.',
   places: {

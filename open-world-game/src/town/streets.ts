@@ -6,7 +6,7 @@ import { L } from '../world/bake.ts';
 import type { Kit, V3 } from '../world/kit.ts';
 import { GREEN, type Plants } from '../world/plants.ts';
 import { ridge, tiledSlope } from '../world/joinery.ts';
-import { rusticFence, stoneWall } from '../world/fences.ts';
+import { pier, rusticFence, stoneWall } from '../world/fences.ts';
 import { shrub, bananaPlant, silkLantern, stall } from './bits.ts';
 import type { Signs } from './signs.ts';
 import { awning } from './house.ts';
@@ -199,7 +199,7 @@ export function entrance(k: Kit, f: Kit, pl: Plants, sg: Signs) {
   const T = 0.6, S = Math.hypot(1, T); for (const s of [0, Math.PI]) { k.push(0, 0, 0, s); tiledSlope(k, [-3.6, 5.02, 1.0], [1, 0, 0], [0, T / S, -1 / S], 7.2, 1.0 * S, { w: 0.2, ex: 0.24, colors: [0x8d5a45, 0x7a4c3c, 0x9a6650], moss: 6 }); k.mat(L.wood, 0x8a5a3c, { weather: 1 }); k.ao = 0.6; k.sheet(6, 1, (u, v) => [-3.6 + 7.2 * u, 5.56 - v * 0.6, v * 1.0], { two: true }); k.ao = 1; k.mat(L.wood, 0x6b2f22, { weather: 2 }); for (let i = -9; i <= 9; i++) k.beam([i * 0.38, 5.5, 0.03], [i * 0.38, 4.93, 0.97], 0.06, 0.09, { b: 0 }); k.box(7.2, 0.1, 0.07, 0, 4.92, 0.95, { b: 0.01 }); k.mat(L.wood, 0x4a2a1e, { weather: 1 }).box(3.9, 0.86, 0.08, 0, 4.42, 0.2, { b: 0.02 }); sg.face(k, 3.7, 0.72, 0, 4.42, 0.245, s && GARDEN ? 'Vườn Cỏ' : 'Thị trấn Pollan', s ? (GARDEN ? 'Gardens and countryside' : 'The town by the sea') : 'Welcome to town', { bg: '#7d2f22', ink: '#f6d27c', sub: '#f3e3c0', line: '#d9a850' }); k.pop(); } ridge(k, [-3.7, 5.72, 0], [3.7, 5.72, 0], 0.12); for (const s of [-1, 1]) k.mat(L.tile, 0x7a4c3c, { weather: 4 }).tube([[s * 3.5, 5.74, 0], [s * 3.9, 5.84, 0], [s * 4.15, 6.14, 0]], t => 0.11 * (1 - 0.75 * t), 7);
   if (!GARDEN && !ISLAND.on) gateDoors(k);
   k.pop(); const r = rng(5), fences = ISLAND.on ? [] : LANE_FENCES; for (const F of fences) for (let i = 0; i + 1 < F.length; i++) rusticFence(k, F[i], F[i + 1], r);
-  for (const s of [-1, 1]) { stoneWall(k, [s * 4.1, -56.6], [s * 73.4, -56.6], 1.15); for (const [a, b] of ISLAND.on ? HEDGE_GAPS : [[-56.6, -141.5]]) stoneWall(k, [s * 73.4, a], [s * 73.4, b], 1.15); bougain(pl, s * 6.4, 0.5, -56.9, 3.6, 1.6, -1, 0xd9307a, 40 + s); bougain(pl, s * 6.4, 0.6, -56.3, 3.6, 1.5, 1, 0xd9307a, 44 + s); }
+  for (const s of [-1, 1]) { stoneWall(k, [s * 4.1, -56.6], [s * 73.4, -56.6], 1.15); for (const [a, b] of ISLAND.on ? HEDGE_GAPS : [[-56.6, -141.5]]) stoneWall(k, [s * 73.4, a], [s * 73.4, b], 1.15); if (ISLAND.on) for (const z of HEDGE_GAPS.flat().slice(1)) pier(k, s * 73.4, z, 1.3, 0.56, false); bougain(pl, s * 6.4, 0.5, -56.9, 3.6, 1.6, -1, 0xd9307a, 40 + s); bougain(pl, s * 6.4, 0.6, -56.3, 3.6, 1.5, 1, 0xd9307a, 44 + s); }
   // flowers and long grass along the lane
   const g = pl.ground; for (const F of fences) for (let i = 0; i + 1 < F.length; i++) { const [ax, az] = F[i], [bx, bz] = F[i + 1], l = Math.hypot(bx - ax, bz - az); for (let t = 0; t < l; t += 0.36 + r() * 0.3) { const x = ax + ((bx - ax) * t) / l + (r() - 0.5) * 1.1, z = az + ((bz - az) * t) / l + (r() - 0.5) * 0.7; if (z > -10.3) continue; const y = g(x, z); if (r() < 0.14) pl.daisies(x, z, 1.1, [0xf6f3e8, 0xf0c84a, 0xe88fb0][Math.floor(r() * 3)], 0xe0a821, y); else pl.tuft(x, z, 0.4 + r() * 0.5, 16, [GREEN.mid, GREEN.fresh, GREEN.olive, 0x9aa84f], { y, wid: 0.016, spread: 0.2, tilt: 0.5, sway: 0.3 }); } }
 }

@@ -284,6 +284,11 @@ export class Life {
   }
 
   /** For the police: 2 where the player can see a vehicle, less where not; whether no house stands between two places; and whose blue lights the others let pass. */
+  /** The nearest one on the road, or the nearest passer-by, within `r` metres: nobody waves at an empty street. */
+  around(x: number, z: number, r: number, what: 'car' | 'foot'): { x: number; z: number } | null {
+    let best: { x: number; z: number } | null = null; const see = (o: { x: number; z: number }) => { const d = Math.hypot(o.x - x, o.z - z); if (d < r) { r = d; best = o; } };
+    if (what === 'car') for (const m of this.traffic) see(m); else for (const w of [this.crowd, this.out]) if (w) for (let i = 0; i < w.count; i++) see(w.people[i]); return best;
+  }
   sight(x: number, z: number) { return this.look(x, z, this.plan.road); } clear(ax: number, az: number, bx: number, bz: number) { return !this.hidden(ax, az, bx, bz); } readonly sirens: { x: number; z: number }[] = [];
   /** An officer stands at the zebra before the school; `stopped` is where they hold up the traffic. */ readonly led = { on: false }; get stopped() { return this.drive?.stopped; } /** the police wave somebody in, and let them go */ get stream() { return this.drive; } /** nobody drives over this zebra now */ zebra(c: { x: number; z: number; alongZ: boolean }) { return this.drive?.clear(c, 9) ?? true; }
   setQuality(q: Quality) {

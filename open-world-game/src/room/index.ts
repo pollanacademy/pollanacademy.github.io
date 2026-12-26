@@ -56,6 +56,12 @@ export class Together implements Company {
   private until(ok: () => boolean, f: () => void) { const i = setInterval(() => { if (ok()) { clearInterval(i); f(); } }, 200); }
   private async back(n = 0): Promise<void> { if (this.room.on || (await this.room.back())) return; const w = this.room.why; this.room.why = null; if (w === 'offline' && n < 6) setTimeout(() => void this.back(n + 1), 3000 + n * 3000); else put(localStorage, KEEP, null); }
 
+  /** Nobody plays alone: whoever is in no room goes in with the others, and whoever is alone there looks now and then for a fuller one. */ private look = 0;
+  private meet() {
+    const { room } = this, t = now(), s = keep.status; if (!this.started || document.hidden || room.busy || t < this.look || !storedUid() || s === 'guest' || s === 'ended' || s === 'name' || !keep.note.name || (!room.on && (room.why === 'else' || get(sessionStorage, ASK) !== null))) return;
+    if (room.on && !(room.told!.mixed && !room.mates.size && !room.rest)) return; const typed = this.panel.shown && !room.on; if (typed) return; this.look = t + (room.on ? 45 : 20); void room.auto().then(ok => { if (!ok && !room.on && room.why !== 'else') { this.look = now() + (room.why === 'closed' || room.why === 'version' || room.why === 'waiting' ? 300 : 40); room.why = null; } });
+  }
+
   // ---------- for the menus ----------
   line() { const n = this.room.mates.size; return !this.room.on ? this.t.title : n ? this.t.inRoom(n) : this.t.alone; }
   name() { return this.t.app; }
@@ -77,6 +83,7 @@ export class Together implements Company {
   }
   /** Once a second, also while nothing is drawn. */
   private second() {
+    this.meet();
     this.room.tick(document.hidden); const s = this.api.state, v = s.garage.owned.length, n = s.home.owned.length, k = this.known; this.known = { v, h: n };
     // one new thing is a purchase; many at once are another save
     if (k && this.started && this.room.on) { if (v === k.v + 1) this.room.got('vehicle', s.garage.owned[v - 1].id); if (n === k.h + 1) this.room.got('home', s.home.owned[n - 1]); }

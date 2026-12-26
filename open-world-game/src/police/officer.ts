@@ -8,13 +8,13 @@ import { DEFAULT_LOOK } from '../people/look.ts';
 export type Pose = 'halt' | 'direct' | 'waveon' | 'point' | 'salute' | 'write' | 'measure' | 'radio';
 const POSES: Record<Pose, Signal> = { halt: 'halt', direct: 'direct', waveon: 'usher', point: 'point', salute: 'salute', write: 'write', measure: 'measure', radio: 'radio' }, HELD: Partial<Record<Pose, Held>> = { salute: null, write: 'pad', measure: 'radar' };
 const look = (n: number): Look => ({ ...DEFAULT_LOOK, duty: n, face: n, build: 'a', hair: 'crew', top: 'office', topColor: 0xcfae6c, bottom: 'slacks', bottomColor: 0xc2a262, shoes: 'sneakers', shoeColor: 0x1a1a1b, hat: 'none', neck: 'none', bag: 'none' }) as Look;
-/** pose, seconds, metres along the kerb */ const WATCH: readonly (readonly [Pose | null, number, number])[] = [[null, 4, 0], ['measure', 7, 0], [null, 3, 1.5], ['write', 6, 1.5], [null, 3, -1.2], ['radio', 5, -1.2], [null, 3, 0], ['waveon', 4, 0]];
+/** pose, seconds, metres along the kerb */ const WATCH: readonly (readonly [Pose | null, number, number])[] = [[null, 4, 0], ['measure', 7, 0], [null, 4, 1.5], [null, 4, -1.2], ['waveon', 5, -1.2], [null, 5, 0]];
 /** One officer in the world: walks, stands, rides. */
 export class Guard {
   x = 0; z = 0; y = 0; yaw = 0; pose: Pose | null = null; goal: { x: number; z: number; run?: boolean } | null = null; readonly motion: Motion = { speed: 0, side: 0, air: null, seat: null, helmet: true, hold: null, emote: null }; readonly body: Human; private worn = ''; private readonly rider: boolean;
   /** `n`: which officer. `rider`: keeps the helmet on. */
   constructor(n: number, rider: boolean, detail: number, home: THREE.Object3D) { this.rider = rider; this.body = new Human(look(n), detail); this.body.root.name = 'officer'; this.body.root.visible = false; home.add(this.body.root); }
-  /** What one does on a quiet watch: looks about, checks the speed, takes notes, speaks on the radio, walks a few steps. */
+  /** What one does on a quiet watch: looks about, checks the speed of who comes, waves them on, walks a few steps. */
   private rota = 0; private left = 0; private step = 0;
   /** Where to stand now, given the post: along the kerb and back. */
   beat(p: { x: number; z: number; yaw: number }, dt: number): { x: number; z: number } { if ((this.left -= dt) <= 0) { this.rota = (this.rota + 1) % WATCH.length; const w = WATCH[this.rota]; this.left = w[1] * (0.8 + 0.4 * Math.random()); this.step = w[2]; } return { x: p.x + Math.cos(p.yaw) * this.step, z: p.z - Math.sin(p.yaw) * this.step }; }

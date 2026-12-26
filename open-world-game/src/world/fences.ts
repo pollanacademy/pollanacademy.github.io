@@ -68,6 +68,10 @@ export function stoneWall(k: Kit, a: P2, b: P2, h: number, th = 0.4, cope = true
     for (let i = 0; i <= n; i++) for (let j = 0; j <= rows; j++) { const t = (i / n) * l, x = a[0] + ux * t, z = a[1] + uz * t, y = k.ground(x, z), v = (j / rows) * (h + 0.3) - 0.3, w = th / 2 + 0.05 * (1 - j / rows) + 0.018 * Math.sin(t * 3.1 + j * 2 + s); k.v(x + nx * w, y + v, z + nz * w, nx, 0.05, nz, t * -s, v, j === rows ? 0.75 : 1); }
     for (let i = 0; i < n; i++) for (let j = 0; j < rows; j++) { const p = st + i * (rows + 1) + j, q = p + rows + 1; if (s > 0) k.quad(p, p + 1, q + 1, q); else k.quad(p, q, q + 1, p + 1); }
   }
+  for (const e of [0, 1]) { // closed at both ends
+    const x = a[0] + ux * l * e, z = a[1] + uz * l * e, y = k.ground(x, z), o = e ? 1 : -1, st = k.n; for (let j = 0; j <= rows; j++) for (const s of [-1, 1]) { const v = (j / rows) * (h + 0.3) - 0.3, w = th / 2 + 0.05 * (1 - j / rows) + 0.018; k.v(x - uz * s * w, y + v, z + ux * s * w, ux * o, 0.05, uz * o, s * w, v, j === rows ? 0.75 : 1); }
+    for (let j = 0; j < rows; j++) { const p = st + j * 2; if (e) k.quad(p, p + 2, p + 3, p + 1); else k.quad(p, p + 1, p + 3, p + 2); }
+  }
   if (cope) { let t = 0; while (t < l - 0.08) { const w = Math.min(l - t, 0.3 + r() * 0.26), m = t + w / 2, x = a[0] + ux * m, z = a[1] + uz * m; k.mat(L.stone, [STONE, 0xd9ccb2, 0xcfc4ae][Math.floor(r() * 3)], { weather: 7, vary: 0.1 }).box(w - 0.012, 0.1 + r() * 0.035, th + 0.1 + r() * 0.03, x, k.ground(x, z) + h + 0.045, z, { r: [(r() - 0.5) * 0.05, -Math.atan2(uz, ux), (r() - 0.5) * 0.05], b: 0.022, top: [0.97, 0.9] }); t += w; } }
 }
 export function pier(k: Kit, x: number, z: number, h: number, w = 0.56, ball = true) {

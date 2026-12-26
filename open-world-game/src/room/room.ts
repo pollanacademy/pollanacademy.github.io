@@ -8,7 +8,7 @@ import type { Wire, WireSide } from './wire.ts';
 
 export type World = 'town' | 'island';
 interface Row { seat: number; name: string; host: boolean; sid: string; v: number; world: World; here: boolean }
-export interface Told { wire: string; seat: number; host: boolean; locked: boolean; /** devices may connect to each other */ direct: boolean; /** ms between two messages of this player, on average, for friends who are not reached directly; 0: none any more */ gap: number; /** the school's share is used up, for today or for this month */ rest?: 'day' | 'month' | null; world: World; code: string | null; until: number | null; members: Row[] }
+export interface Told { wire: string; seat: number; host: boolean; locked: boolean; /** anybody of the school may come in: no code, no host */ mixed?: boolean; /** devices may connect to each other */ direct: boolean; /** ms between two messages of this player, on average, for friends who are not reached directly; 0: none any more */ gap: number; /** the school's share is used up, for today or for this month */ rest?: 'day' | 'month' | null; world: World; code: string | null; until: number | null; members: Row[] }
 /** What the room needs of the world outside, so that it can be tried without one. */
 export interface Net {
   call(fn: string, body: object): Promise<Answer<Told>>; wire(id: string, seat: number, on: WireSide): Promise<Wire>; /** null: this browser cannot */ link: ((on: LinkSide) => Link) | null;
@@ -50,9 +50,10 @@ export class Room {
   // ---------- in and out ----------
   private async first(fn: string, body: object): Promise<boolean> {
     if (this.busy) return false; this.busy = true; this.why = null; this.more = {}; this.onChange(); const r = await this.net.call(fn, { page: this.net.page, place: this.net.world, proto: PROTO, ...body }); this.busy = false;
-    if (r.ok) { if (this.told) this.close(); await this.apply(r); } else { this.why = r.why as Why; this.more = r as unknown as Room['more']; } this.onChange(); return r.ok;
+    if (r.ok) { if (this.told && this.told.wire !== r.wire) this.close(); await this.apply(r); } else { this.why = r.why as Why; this.more = r as unknown as Room['more']; } this.onChange(); return r.ok;
   }
   open() { return this.first('pw_room_open', {}); }
+  /** In with whoever of the school is playing now; alone in such a room, over to the others. */ auto() { return this.first('pw_room_auto', {}); }
   join(word: string) { return this.first('pw_room_join', { word }); }
   /** After a reload: still in it? */ back() { return this.first('pw_room_back', {}); }
   async leave(): Promise<void> { if (!this.told) return; for (const m of this.mates.values()) m.link?.tell('{"t":"bye"}'); this.post({ k: 'ask' }); await new Promise<void>(ok => this.net.later(ok, 60)); this.close(); this.onChange(); await this.net.call('pw_room_leave', {}); this.why = null; this.onChange(); }
