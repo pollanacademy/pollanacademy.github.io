@@ -38,7 +38,7 @@ void townGround(int la, vec2 p, float cav, inout vec3 alb, inout float wet){
     float k1 = abs(gNoise(p*.42 + 9.) - .5), k2 = abs(gNoise(p*1.1 + 33.) - .5); alb *= 1. - .55*smoothstep(.013, .005, k1)*smoothstep(.45, .6, a) - .4*smoothstep(.02, .006, k2)*smoothstep(.52, .66, b);
     float gut = smoothstep(2.35, 3.15, rd); alb = mix(alb, dust*(.55 + .5*c), gut*.30*smoothstep(.25, .75, b + .25*gut));
     float oil = smoothstep(.76, .86, gNoise(p*1.9 + 71.))*smoothstep(1.1, .3, lane); alb *= 1. - .5*oil;
-    wet = smoothstep(.655, .70, gNoise(p*.47 + 60.)*.62 + gNoise(p*1.05 + 8.)*.32 + .07*gut + .05*c);
+    wet = smoothstep(.80, .85, gNoise(p*.47 + 60.)*.62 + gNoise(p*1.05 + 8.)*.32 + .07*gut + .05*c);
   } else {
     bool gran = la == ${L.granite}, tile = la == ${L.relief}, conc = la == ${L.concrete}; float use = gran ? .42 : tile ? .62 : 1., stall = smoothstep(23., 26., p.x)*smoothstep(-95.6, -94.8, p.y)*smoothstep(-79., -80.5, p.y); // the market is hosed down
     alb *= mix(1. - .20*use, 1. + .16*use, a)*mix(1. - .11*use, 1. + .10*use, b); alb = mix(alb, alb*mix(vec3(1.05, .99, .92), vec3(.93, .99, 1.04), gNoise(p*.4 + 3.)), .75);
@@ -113,7 +113,7 @@ export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
         else if (vLayer == ${L.paint} && up > .9 && vWp.y < .05) { // flakes: turned and bent so the noise grid never shows, down to grain finer than the stones
           mat2 tw = mat2(.82, .57, -.57, .82); vec2 q = tw*vWp.xz; q += (vec2(gNoise(q*11.), gNoise(q*11. + 7.)) - .5)*.13; float near = smoothstep(16., 4., length(vViewPosition));
           float pf = gNoise(q*4.3)*.40 + gNoise(tw*q*11.)*.26 + gNoise(tw*tw*q*29.)*.20 + mix(.5, gNoise(tw*q*83.), near)*.14 + .16*(gNoise(vWp.xz*.7) - .5);
-          alb = mix(alb*.86, vec3(.10, .095, .085), smoothstep(.535, .60, pf)*.88); }
+          alb = mix(alb*.86, vec3(.10, .095, .085), smoothstep(.60, .67, pf)*.80); }
         else if (vLayer == ${L.plaster} && abs(up) < .35 && vWeather > .5) townWall(vWp, normalize(vWn), vH, alb);
       }
       // splash dirt near the ground, then moss on ledges and in damp hollows

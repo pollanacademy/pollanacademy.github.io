@@ -1,4 +1,5 @@
 import type { Feat } from './feats.ts';
+import type { PoliceSave } from '../police/rules.ts';
 import type { BankSave } from './bank.ts';
 import type { App, PhoneLink } from './link.ts';
 import type { Route, Target } from './route.ts';
@@ -132,6 +133,8 @@ export interface TalkSound { line: number; dx: number; dz: number; d: number; in
 export interface AudioModule {
   /** Must be called from a user gesture. Safe to call again. */
   unlock(): void;
+  /** Where other parts may let their own tones out: the channel of the effects. */
+  channel?(): { ac: BaseAudioContext; out: AudioNode } | null;
   setVolume(master: number, music: number, voices?: number): void;
   play(s: Sfx, strength?: number): void;
   footstep(surface: Surface): void;
@@ -211,6 +214,8 @@ export interface GameState {
   garage: GarageState;
   /** What came in and went out, for the bank on the phone. */
   bank: BankSave;
+  /** Tickets of the traffic police. */
+  police: PoliceSave;
 }
 export interface TownScene {
   stars: readonly number[]; pins: ({ x: number; z: number } | null)[]; carrying: boolean; rod: boolean;
@@ -281,6 +286,8 @@ export interface GameApi {
   account?: { line(): string; open(what?: 'reset'): void } | null;
   /** Friends of the same room (src/room), or null: then nothing of it is shown. */
   company?: Company | null;
+  /** The traffic police (src/police): who follows the player, where they look, and a ticket paid on the phone. */
+  police?: { dots(): readonly { x: number; z: number }[]; readonly search: { x: number; z: number; r: number } | null; settle(i: number): void } | null;
   /** Buy, paint again, take out and put away. True if it happened; if not, the game calls Ui.denied when money was short. */
   buyVehicle(id: VehicleId, paint: string): boolean;
   repaintVehicle(id: VehicleId, paint: string): boolean;

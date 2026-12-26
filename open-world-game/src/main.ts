@@ -19,6 +19,7 @@ import { Rooms } from './town/visit.ts';
 import { Visit } from './showroom/visit.ts';
 import { homeColliders } from './home/home.ts';
 import { parkedColliders } from './life/parking.ts';
+import { ISLAND } from './core/config.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 const canvas = $('view') as HTMLCanvasElement;
@@ -29,8 +30,9 @@ try {
   ui = new Ui($('ui'), game);
   ui.show('loading');
   const c = game.ctx, world = new World(c);
+  const law = ISLAND.on ? await import('./police/index.ts') : null;
   await game.start(
-    { world, env: new Environment(c), grass: new Grass(c), tools: new Tools(c), fx: new Fx(c), audio: new GameAudio(), input: new Input(canvas, $('touch')), human: (d, look) => new Human(look, d), life: (ctx, col) => new Life(ctx, col), home: h => new Rooms(h, world), hall: h => new Visit(h) },
+    { world, env: new Environment(c), grass: new Grass(c), tools: new Tools(c), fx: new Fx(c), audio: new GameAudio(), input: new Input(canvas, $('touch')), human: (d, look) => new Human(look, d), life: (ctx, col) => new Life(ctx, col), home: h => new Rooms(h, world), hall: h => new Visit(h), ...(law && { police: b => new law.Police({ ...b, built: world.built }, document.body) }) },
     ui, [...COLLIDERS, ...BUSH_COLLIDERS.map(b => ({ t: 'c' as const, ...b })), ...townColliders(), ...homeColliders(), ...parkedColliders()],
   );
   if (enabled && (ROOMS.live || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) void import('./room/index.ts').then(m => { game!.company = m.together(game!, game!.companion()); paintAccount(game!, document); });

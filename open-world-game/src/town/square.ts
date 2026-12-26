@@ -8,7 +8,7 @@ import { GREEN, type Plants } from '../world/plants.ts';
 import { plasticStool, potPlant } from './bits.ts';
 import type { Look, Signs } from './signs.ts';
 
-const COFFEE: [number, number][] = [[-10.9, -85.6], [-7.6, -84.7], [-6.5, -87.4]], CART = { x: -9.9, z: -89.3, rot: 2.75 }, BALLOONS = { x: 5.9, z: -81.7 }, FLOWERS = { x: -6, z: -80.1 }, NAME = { x: 0, z: -140.95 }, CLOCK = { x: 74.1, z: -92 }, WATER = { x: -74.6, z: -92 };
+const COFFEE: [number, number][] = [[-10.9, -85.6], [-7.6, -84.7], [-6.5, -87.4]], CART = { x: -9.9, z: -89.3, rot: 2.75 }, BALLOONS = { x: 5.9, z: -81.7 }, FLOWERS = { x: -6, z: -80.1 }, NAME = { x: 0, z: -141.3 }, CLOCK = { x: 74.1, z: -92 }, WATER = { x: -74.6, z: -92 };
 export const squareColliders = (): Collider[] => [
   ...COFFEE.map(([x, z]): Collider => ({ t: 'c', x, z, r: 0.45 })), { t: 'b', x: CART.x, z: CART.z, hx: 0.75, hz: 0.4, rot: CART.rot }, { t: 'c', x: BALLOONS.x, z: BALLOONS.z, r: 0.45 }, { t: 'b', x: FLOWERS.x, z: FLOWERS.z, hx: 0.95, hz: 0.45, rot: 0 },
   { t: 'b', x: NAME.x, z: NAME.z, hx: 4.7, hz: 0.4, rot: 0, top: 1.9 }, { t: 'b', x: CLOCK.x, z: CLOCK.z, hx: 1.75, hz: 1.75, rot: 0 }, { t: 'c', x: WATER.x, z: WATER.z, r: 2.2 }, ...[-1, 1].map((s): Collider => ({ t: 'c', x: s * 7.3, z: -77.25, r: 0.12 })),
@@ -18,15 +18,18 @@ const flat = { b: 0 }, PLASTIC = [0xc9402f, 0x2f6fb0, 0x2f8f6a, 0xe0a03a];
 
 /** Letters as strokes on a field one high, `w` its width. */
 const ABC: Record<string, { w: number; s: [number, number][][] }> = {
-  B: { w: 0.62, s: [[[0, 0], [0, 1]], [[0, 1], [0.38, 1], [0.52, 0.9], [0.52, 0.64], [0.38, 0.54], [0, 0.54]], [[0.38, 0.54], [0.58, 0.42], [0.58, 0.13], [0.42, 0], [0, 0]]] },
-  'Ế': { w: 0.56, s: [[[0, 0], [0, 1]], [[0, 1], [0.54, 1]], [[0, 0.53], [0.46, 0.53]], [[0, 0], [0.54, 0]], [[0.04, 1.16], [0.24, 1.33], [0.44, 1.16]], [[0.44, 1.32], [0.62, 1.5]]] },
+  P: { w: 0.6, s: [[[0, 0], [0, 1]], [[0, 1], [0.38, 1], [0.56, 0.88], [0.56, 0.6], [0.38, 0.46], [0, 0.46]]] },
+  O: { w: 0.76, s: [[[0.38, 1], [0.14, 0.9], [0, 0.64], [0, 0.36], [0.14, 0.1], [0.38, 0], [0.62, 0.1], [0.76, 0.36], [0.76, 0.64], [0.62, 0.9], [0.38, 1]]] },
+  L: { w: 0.5, s: [[[0, 1], [0, 0]], [[0, 0], [0.5, 0]]] },
+  A: { w: 0.76, s: [[[0, 0], [0.38, 1], [0.76, 0]], [[0.14, 0.34], [0.62, 0.34]]] },
   N: { w: 0.66, s: [[[0, 0], [0, 1]], [[0, 1], [0.64, 0]], [[0.64, 0], [0.64, 1]]] },
-  'Ắ': { w: 0.76, s: [[[0, 0], [0.38, 1], [0.76, 0]], [[0.14, 0.34], [0.62, 0.34]], [[0.16, 1.3], [0.24, 1.18], [0.38, 1.14], [0.52, 1.18], [0.6, 1.3]], [[0.4, 1.34], [0.56, 1.52]]] },
-  G: { w: 0.7, s: [[[0.66, 0.8], [0.52, 0.97], [0.3, 1], [0.1, 0.88], [0, 0.62], [0, 0.36], [0.1, 0.12], [0.3, 0], [0.52, 0.03], [0.68, 0.18], [0.68, 0.46], [0.38, 0.46]]] },
+  W: { w: 0.96, s: [[[0, 1], [0.24, 0], [0.48, 0.8], [0.72, 0], [0.96, 1]]] },
+  R: { w: 0.6, s: [[[0, 0], [0, 1]], [[0, 1], [0.38, 1], [0.56, 0.88], [0.56, 0.62], [0.38, 0.5], [0, 0.5]], [[0.3, 0.5], [0.6, 0]]] },
+  D: { w: 0.66, s: [[[0, 0], [0, 1]], [[0, 1], [0.32, 1], [0.56, 0.88], [0.66, 0.64], [0.66, 0.36], [0.56, 0.12], [0.32, 0], [0, 0]]] },
 };
 function letters(k: Kit, pl: Plants, text: string, h: number) {
   const gap = 0.24, wide = [...text].reduce((a, c) => a + (c === ' ' ? 0.42 : ABC[c].w + gap), -gap) * h; k.mat(L.granite, 0xd8d2c6, { weather: 4 }).box(wide + 0.7, 0.34, 0.78, 0, 0.17, 0, { b: 0.02 }); let x = -wide / 2;
-  for (const c of text) { if (c === ' ') { x += 0.42 * h; continue; } const g = ABC[c]; for (const [col, t, d, z] of [[0xf7f3ea, 0.25, 0.2, -0.02], [0xe23b2e, 0.17, 0.24, 0.02]] as const) for (const line of g.s) for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, e = (t * 0.5) / h, ux = ((b[0] - a[0]) / l) * e, uy = ((b[1] - a[1]) / l) * e, P = (p: [number, number], s: number): V3 => [x + (p[0] + s * ux) * h, 0.42 + (p[1] + s * uy) * h, z]; k.mat(L.plain, col, { weather: 1, vary: 0, rough: 0.5 }).beam(P(a, -1), P(b, 1), t, d, flat); } x += (g.w + gap) * h; }
+  for (const c of text) { if (c === ' ') { x += 0.42 * h; continue; } const g = ABC[c]; for (const [col, t, d, z] of [[0xf7f3ea, 0.25, 0.2, -0.03], [0xe23b2e, 0.17, 0.24, 0.02]] as const) for (const line of g.s) { k.mat(L.plain, col, { weather: 1, vary: 0, rough: 0.5 }); for (const p of line) k.cyl([x + p[0] * h, 0.42 + p[1] * h, z - d / 2 + 0.004], [x + p[0] * h, 0.42 + p[1] * h, z + d / 2 - 0.004], t / 2, t / 2, 12); for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, e = 0, ux = ((b[0] - a[0]) / l) * e, uy = ((b[1] - a[1]) / l) * e, P = (p: [number, number], s: number): V3 => [x + (p[0] + s * ux) * h, 0.42 + (p[1] + s * uy) * h, z]; k.beam(P(a, -1), P(b, 1), t, d, flat); } } x += (g.w + gap) * h; }
   for (let i = pl.count(90); i--;) { const q = (pl.rnd() - 0.5) * (wide + 0.5), s = pl.rnd() < 0.7 ? 1 : -1, o: V3 = [NAME.x + q, KERB, NAME.z + s * (0.46 + pl.rnd() * 0.14)]; pl.tuft(o[0], o[2], 0.24 + pl.rnd() * 0.16, 5, [GREEN.mid, GREEN.fresh], { y: KERB, wid: 0.02, spread: 0.1, tilt: 0.4, sway: 0.1 }); pl.flower([o[0], KERB + 0.24 + pl.rnd() * 0.12, o[2]], [0, 1, 0.4 * s], 0.07, 5, [0xe8503a, 0xf0b63a, 0xe0559a][i % 3], 0xf6e8b8, { cup: 0.4, sway: 0.08 }); }
 }
 
@@ -63,7 +66,7 @@ export function square(z: Z, sg: Signs) {
   // a ring of marigolds and roses at the foot of the fountain
   { const F = FOUNTAIN; k.push(F.x, KERB, F.z); k.mat(L.granite, 0xd8d2c6, { weather: 4 }).lathe([[3.62, 0], [3.62, 0.13], [3.5, 0.13], [3.48, 0.02]], 48); k.mat(L.dirt, 0xb9a48c, { weather: 0, vary: 0 }).lathe([[3.5, 0.08], [3.08, 0.09]], 40); k.pop(); for (let i = pl.count(420); i--;) { const a = r() * 6.2832, q = 3.14 + r() * 0.34, x = F.x + Math.sin(a) * q, w = F.z + Math.cos(a) * q, h = 0.12 + r() * 0.14, sec = Math.floor((a / 6.2832) * 12) % 3; if (i % 3 === 0) pl.tuft(x, w, 0.2, 4, [GREEN.mid, GREEN.fresh], { y: KERB + 0.08, wid: 0.022, spread: 0.1, tilt: 0.4, sway: 0.08 }); pl.flower([x, KERB + 0.1 + h, w], [Math.sin(a) * 0.5, 1, Math.cos(a) * 0.5], 0.062, 5, [0xf0a02e, 0xe8503a, 0xf3ce4a][sec], 0xb5601e, { cup: 0.35, sway: 0.06 }); } }
   // cloth banners on both sides of the way in
-  for (const s of [-1, 1]) { k.push(s * 7.3, KERB, -77.25); k.mat(L.metal, 0xe4e6e4, { metal: 0.3, weather: 1 }).cyl([0, 0, 0], [0, 5.2, 0], 0.045, 0.035, 9, false); k.box(0.9, 0.035, 0.035, s * -0.42, 5.0, 0, flat); k.mat(L.concrete, 0xd0cdc6).box(0.42, 0.2, 0.42, 0, 0.1, 0, { b: 0.02 }); for (const e of [-1, 1]) { k.push(s * -0.44, 0, 0, e > 0 ? 0 : Math.PI); sg.face(k, 0.8, 2.3, 0, 3.8, 0.012, s < 0 ? 'Bến\nNắng' : 'Xin\nchào', '', print(s < 0 ? '#c8322a' : '#0f7f86', '#fff3cf')); k.pop(); } k.pop(); }
+  for (const s of [-1, 1]) { k.push(s * 7.3, KERB, -77.25); k.mat(L.metal, 0xe4e6e4, { metal: 0.3, weather: 1 }).cyl([0, 0, 0], [0, 5.2, 0], 0.045, 0.035, 9, false); k.box(0.9, 0.035, 0.035, s * -0.42, 5.0, 0, flat); k.mat(L.concrete, 0xd0cdc6).box(0.42, 0.2, 0.42, 0, 0.1, 0, { b: 0.02 }); for (const e of [-1, 1]) { k.push(s * -0.44, 0, 0, e > 0 ? 0 : Math.PI); sg.face(k, 0.8, 2.3, 0, 3.8, 0.012, s < 0 ? 'Pollan\nWorld' : 'Xin\nchào', '', print(s < 0 ? '#c8322a' : '#0f7f86', '#fff3cf')); k.pop(); } k.pop(); }
   for (const [x, q, s] of [[-12.6, -78.7, 0.9], [-8.4, -78.6, 0.8], [12.4, -78.7, 0.9], [7.9, -78.7, 0.8], [15.6, -86.9, 1], [15.9, -88, 0.8]]) potPlant(f, pl, x, KERB, q, s, [0xb5643c, 0x4f7a86, 0xd9cbb0][Math.abs(Math.round(x)) % 3], Math.abs(Math.round(q * 3)) % 4);
-  z.front.k.push(NAME.x, KERB, NAME.z); letters(z.front.k, z.front.pl, 'BẾN NẮNG', 1.02); z.front.k.pop(); clockTower(z.east.k); waterTower(z.west.k);
+  z.front.k.push(NAME.x, KERB, NAME.z); letters(z.front.k, z.front.pl, 'POLLAN WORLD', 0.86); z.front.k.pop(); clockTower(z.east.k); waterTower(z.west.k);
 }

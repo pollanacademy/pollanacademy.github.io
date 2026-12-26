@@ -10,6 +10,7 @@ import { floorAt } from '../core/ground.ts';
 import { asphalt as level, CITY, CROSSINGS, HALF_STREET, WALK, beyond, kerb, lift, onRoads, sides } from '../city/grid.ts';
 import { unfold } from '../city/squeeze.ts';
 import { signal } from '../city/street.ts';
+import { VILLAGE_LANE } from '../island/country/hamlet.ts';
 import { ROADS, VERGE, along, onBridge, roadAt } from '../island/plan.ts';
 import { ashore } from '../island/shore.ts';
 import type { Edge, Stop, StopKind } from './paths.ts';
@@ -55,6 +56,7 @@ export class Ways {
       for (const [a, b, zone] of paved) L.push({ zone, from: a, length: b - a, step: 7, shops: 0.8, at: s => at(VERGE + 1.75)(a + s), ok });
       L.push({ zone: 'land', length: r.length, step: 10, shops: 0, at: at(0.85), ok: (x, z) => { if (paved.length) { const q = roadAt(x, z, 2); if (q?.road === r && paved.some(p => q.s > p[0] - 2 && q.s < p[1] + 2)) return false; } return ok(x, z); } });
     }
+    { const { from: f, to: t, half } = VILLAGE_LANE, d = Math.hypot(t[0] - f[0], t[1] - f[1]), x = (t[0] - f[0]) / d, z = (t[1] - f[1]) / d; L.push({ zone: 'land', length: d, step: 9, shops: 0, at: s => ({ x: f[0] + x * s - z * half * 0.4, z: f[1] + z * s + x * half * 0.4, nx: z, nz: -x }), ok: () => true }); } // through the first village: no road, only walked
     for (const l of L) { w.lay(l); await pause(); } await w.join(pause); await w.places(L, spots, doors, pause); return w;
   }
 

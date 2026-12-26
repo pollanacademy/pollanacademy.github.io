@@ -110,7 +110,7 @@ export class Traffic {
       }
     }
   }
-  private done: boolean[] = [];
+  private done: boolean[] = []; /** blue lights: whoever is near slows down and keeps to the kerb */ sirens: readonly { x: number; z: number }[] = [];
   private top = 0;
   /** No faster than still stops `gap` metres on, or falls in behind something doing `v`. */
   private cap(m: Rover, gap: number, v: number) { const g = gap - m.v * 0.35, a = Math.max(0, g > 0 ? Math.sqrt(Math.max(0, v) ** 2 + 5.6 * g) : Math.min(v, m.v) * 0.6); if (a < this.top) this.top = a; }
@@ -133,6 +133,7 @@ export class Traffic {
     if (m.aside !== m.rest) { let free = true; this.each(m, -m.tail - 1.5, m.nose + 9, m.rest, t => { if (t.kind !== 'person' && (t.kind !== 'mover' || t.of!.easy || t.of!.still > 14)) free = false; }); if (free) { m.aside = m.rest; m.passing = false; } }
     else if (slow || m.held > 2.6) for (const e of slow ? (m.car ? [1.1, 1.45, 1.8] : [0.45, 0.7, 0.95]) : [0.6, 1.2, 1.9, 2.6, 3.3, 4.1, -0.6]) { const room = W[0].room + 0.1; if (slow && e > room && !m.car) break; if (W[0].turn && (!slow || m.car)) break; let free = true; this.each(m, m.nose - 0.4, m.nose + 13, m.rest + e, () => { free = false; }); if (!free || (e > room && !this.empty(m, m.rest + e))) continue; m.aside = m.rest + e; m.passing = !slow; m.held = 0; break; }
 
+    for (const s of this.sirens) if (!m.passing && Math.abs(s.x - m.x) + Math.abs(s.z - m.z) < 42) { this.top = Math.min(this.top, 2.6); if (!W[0].turn && m.aside === m.rest) m.aside = m.rest - 0.5; }
     const a = clamp((this.top - m.v) / dt, -7.5, m.half > 0.6 ? 2.6 : 2.3), v = Math.max(0, m.v + a * dt); m.braking = a < -0.6 || (v < 0.1 && this.top < 0.3); m.nod += (clamp(a, -4, 3) * 0.006 - m.nod) * Math.min(1, dt * 6); m.v = v < 0.02 && this.top < 0.05 ? 0 : v; m.still = m.v < 0.1 ? m.still + dt : 0;
     const rate = m.passing ? 1.4 : 0.7; m.left += clamp(m.aside - m.left, -rate * dt, rate * dt) * Math.min(1, m.v / 1.2); this.pose(m, dt);
   }

@@ -8,6 +8,7 @@
  * &event=sold|full|unlock|clear|money|max|two &fatal=webgl|other &auto &dbg &sim (walking near things is simulated by keys 1-5)
  */
 import { newBank } from '../src/core/bank.ts';
+import { newRecord } from '../src/police/rules.ts';
 import { Book, claim, newBook, stamp } from '../src/core/book.ts';
 import { goBy } from '../src/core/feats.ts';
 import { FISH, STARS } from '../src/core/jobs.ts';
@@ -61,7 +62,7 @@ const fresh = (): GameState => ({
   unlocked: rec(id => id === 'garden' || list('open').includes(id)), cleared: rec(id => list('cleared').includes(id)),
   progress: rec(id => list('cleared').includes(id) ? 0.97 : id === here ? Number(q.get('p') ?? 0) : list('open').includes(id) ? 0.35 : 0),
   rounds: rec(() => 0), here, tool: toolForWidth(lv[1]), totalEarned: Number(q.get('earned') ?? 0), totalCut: Number(q.get('cut') ?? 0), town: { runs: 0, fish: {}, stars: [], fares: 0, happy: 0 },
-  wardrobe: newWardrobe(), book: newBook(), bank: newBank(),
+  wardrobe: newWardrobe(), book: newBook(), bank: newBank(), police: newRecord(),
   home: newHomes(), garage: { owned: list('own').filter(Boolean).map(o => { const [id, paint] = o.split(':'); return { id: id as VehicleId, paint }; }), out: q.has('out') ? { id: q.get('out') as VehicleId, x: 0, z: 0, yaw: 0 } : null },
 });
 let state = fresh();

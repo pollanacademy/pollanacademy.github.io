@@ -45,11 +45,13 @@ const reach: Model['reach'] = [22, 80];
 export const GABLES: Record<string, Model> = { 'gable 0': { draw: plainSide(0xa9cbd2, 0x6f8f98, 0xf4f1e6, 0x3f6b8a, 1), reach }, 'gable 1': { draw: plainSide(0xe8c06a, 0xa86a3c, 0xf6efdc, 0xb5523c, 2, SHOPS[0]), reach }, 'gable 2': { draw: mural, reach }, 'gable 3': { draw: green, reach }, 'gable 4': { draw: plainSide(0xe0a48c, 0x8c5a4a, 0xf6efe4, 0x3f7f6a, 5, UPPER[1]), reach }, 'gable 5': { draw: plainSide(0xbcd0a6, 0x6d8260, 0xf6f3e6, 0x8a9a96, 9), reach } };
 
 /** The open side walls that can be seen from a street, each with its picture; the numbers of their houses go into `open`. */
-export function gables(houses: readonly { x: number; y?: number; z: number; rot: number; w: number }[], lots: readonly Lot[], open?: Set<number>): Spot[] {
+export function gables(...a: Parameters<typeof gabling>): Spot[] { const g = gabling(...a); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+/** The same with pauses. */
+export function* gabling(houses: readonly { x: number; y?: number; z: number; rot: number; w: number }[], lots: readonly Lot[], open?: Set<number>): Generator<void, Spot[]> {
   const all = [...houses.map(h => ({ ...h, d: 12 })), ...lots.map(l => ({ ...l, ...FOOT[l.kind] }))], out: Spot[] = []; let n = 0;
-  for (const h of all.slice(0, houses.length)) for (const e of [-1, 1]) {
-    const c = Math.cos(h.rot), s = Math.sin(h.rot), at = (u: number, v: number): P => { const a = e * (h.w / 2 + u); return [h.x + a * c + v * s, h.z - a * s + v * c]; }, near = all.filter(b => b !== h && Math.abs(b.x - h.x) < 45 && Math.abs(b.z - h.z) < 45), free = (u: number, v: number) => { const [x, z] = at(u, v); return near.every(b => { const dx = x - b.x, dz = z - b.z, C = Math.cos(b.rot), S = Math.sin(b.rot), q = dx * C - dz * S, t = dx * S + dz * C; return !(Math.abs(q) < b.w / 2 && t < 0 && t > -b.d); }); };
-    if (![-.8, -4, -8, -11.5].every(v => free(1.2, v)) || ![4, 8, 13].some(u => kerb(...at(u, -5)) > 0)) continue; const [x, z] = at(.005, -6); open?.add(all.indexOf(h)); out.push({ id: `gable ${[1, 0, 5, 3, 4, 0, 2, 5, 1, 4][n++ % 10]}`, x, y: h.y ?? 0, z, rot: h.rot + e * Math.PI / 2 });
-  }
+  for (const [i, h] of all.slice(0, houses.length).entries()) { if (i % 50 === 49) yield; const near = all.filter(b => b !== h && Math.abs(b.x - h.x) < 45 && Math.abs(b.z - h.z) < 45); for (const e of [-1, 1]) {
+    const c = Math.cos(h.rot), s = Math.sin(h.rot), at = (u: number, v: number): P => { const a = e * (h.w / 2 + u); return [h.x + a * c + v * s, h.z - a * s + v * c]; }, free = (u: number, v: number) => { const [x, z] = at(u, v); return near.every(b => { const dx = x - b.x, dz = z - b.z, C = Math.cos(b.rot), S = Math.sin(b.rot), q = dx * C - dz * S, t = dx * S + dz * C; return !(Math.abs(q) < b.w / 2 && t < 0 && t > -b.d); }); };
+    if (![-.8, -4, -8, -11.5].every(v => free(1.2, v)) || ![4, 8, 13].some(u => kerb(...at(u, -5)) > 0)) continue; const [x, z] = at(.005, -6); open?.add(i); out.push({ id: `gable ${[1, 0, 5, 3, 4, 0, 2, 5, 1, 4][n++ % 10]}`, x, y: h.y ?? 0, z, rot: h.rot + e * Math.PI / 2 });
+  } }
   return out;
 }

@@ -1,4 +1,4 @@
-/** The town of Bến Nắng. Built once at the start, split by district; each district is only drawn when it can be seen. */
+/** The town. Built once at the start, split by district; each district is only drawn when it can be seen. */
 import * as THREE from 'three';
 import { BUILDINGS, ITEMS, KERB, PALMS, type Zone, shoreZ } from '../core/town.ts';
 import { lens, lightenAll, TOUCH } from '../core/device.ts';

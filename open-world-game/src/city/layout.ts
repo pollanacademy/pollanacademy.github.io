@@ -28,6 +28,8 @@ export function plan(): { lots: Lot[]; houses: Plot[] } {
   const free = (o: Rect, gap: number) => { const c = corners(o, gap), mx = (c[0][0] + c[2][0]) / 2, mz = (c[0][1] + c[2][1]) / 2, r = Math.hypot(o.w, o.d) / 2 + gap; return near(mx, mz).every(p => Math.hypot(p.x - mx, p.z - mz) > p.r + r || !meet(c, p.c)); };
   const put = (o: Rect) => { const c = corners(o), x = (c[0][0] + c[2][0]) / 2, z = (c[0][1] + c[2][1]) / 2, k = `${Math.floor(x / 60)}:${Math.floor(z / 60)}`; cells.set(k, [...(cells.get(k) ?? []), { c, x, z, r: Math.hypot(o.w, o.d) / 2 }]); };
   let n = 0; const all = sides(), y = FLOOR, malls: [number, number][] = [];
+  // the landmark first: on the avenue, as near to the middle of the towers as its ground allows
+  { let best: { x: number; z: number; rot: number } | undefined, near = 1e9; const { w, d } = FOOT.landmark; for (const side of all.filter(s => s.rank === 0)) for (let s = w / 2; s < side.length - w / 2; s += .5) { const m = side.at(s), q = Math.hypot(m.x - 1066, m.z - 128); if (q < near && firm({ ...m, w, d })) { near = q; best = m; } } if (best) { put({ ...best, w: w + .5, d }); lots.push({ ...best, y, kind: 'landmark', seed: ++n }); } }
   all.forEach((side, si) => {
     const r = rng(si * 97 + 11); let s = 2, last: CityKind | '' = '', run = 0; const quota = side.rank === 0 ? 1 : side.rank === 1 ? .9 : side.rank === 2 ? .62 : .3;
     while (s < side.length - 2) {

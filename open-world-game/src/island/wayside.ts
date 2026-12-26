@@ -4,6 +4,7 @@ import type { Collider } from '../core/collide.ts';
 import { L } from '../world/bake.ts';
 import { Kit, type V3 } from '../world/kit.ts';
 import { DISTRICTS, PLACES, READY, ROADS, SITES, SQUARE, along, eachRoad, onBridge, placeNear, settledAt, type Place, type Road } from './plan.ts';
+import { heightAt } from '../core/ground.ts';
 import { claimed, register, toMouth } from './squares.ts';
 
 export const THINGS = ['rail', 'railFrom', 'railTo', 'post', 'lamp', 'legs', 'legsBig'] as const;
@@ -24,6 +25,8 @@ function free(r: Road, x: number, z: number, gap: number): boolean {
   return ok;
 }
 const bend = (r: Road, s: number): number => { const a = along(r, Math.max(0, s - 12)), b = along(r, Math.min(r.length, s + 12)); return Math.atan2(a.dx * b.dz - a.dz * b.dx, a.dx * b.dx + a.dz * b.dz) / 24; };
+/** A mountain road has a barrier wherever the land drops away beside it. */
+const falls = (r: Road, s: number, side: number): boolean => { const h = along(r, s).half, y = along(r, s).y; return [7, 12].some(d => { const p = along(r, s, side * (h + d)); return heightAt(p.x, p.z) < y - d * 0.24; }); };
 /** Roads named after a place that is still to be built are not named on signs either. */
 const LEADS: Record<string, string> = { airport: 'airport', port: 'docks', fishing: 'fishing', beach: 'beach', mangrove: 'mangrove', oldQuarter: 'oldQuarter', avenue: 'city', snow: 'snowflake' };
 const UNBUILT = { has: (id: string) => id in LEADS && !READY.has(LEADS[id]) };
@@ -47,7 +50,7 @@ export function wayside() {
     const main = r.kind === 'main', rails: Record<string, Set<number>> = { '-1': new Set(), 1: new Set() };
     for (const side of [-1, 1] as const) {
       const on: number[] = []; const n = Math.floor(r.length / RAIL);
-      for (let i = 4; i < n - 4; i++) { const s = (i + 0.5) * RAIL, k = bend(r, s); if (Math.abs(k) < 1 / BEND || Math.sign(k) === side || onBridge(r, s, 5)) continue; on.push(i); }
+      for (let i = 4; i < n - 4; i++) { const s = (i + 0.5) * RAIL, k = bend(r, s); if (r.id === 'summit' ? !falls(r, s, side) : Math.abs(k) < 1 / BEND || Math.sign(k) === side || onBridge(r, s, 5)) continue; on.push(i); }
       // runs shorter than 24 m are left out, small gaps closed
       let run: number[] = []; const put = () => {
         if (run.length >= 6) for (let q = 0; q < run.length; q++) {

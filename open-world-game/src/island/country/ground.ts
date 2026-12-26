@@ -7,6 +7,7 @@ import type { Shared } from '../../world/materials.ts';
 import { C, CANAL_W, ROW, S, TRACK, TRACK_W } from '../fields.ts';
 import { CANAL, canalAt } from '../height.ts';
 import type { Square } from '../squares.ts';
+import { ORCHARD, bedAt, orchardY } from './hamlet.ts';
 import { SKIRT, YARD, spot, type Farm } from './place.ts';
 
 /** Vertex colour: red earth instead of grass, green light. */
@@ -40,6 +41,13 @@ function yard(m: Mesh, f: Farm, tier: number) {
   }
   const w = X.length; for (let j = 0; j + 1 < Z.length; j++) for (let i = 0; i + 1 < w; i++) { const a = ids[j * w + i], b = ids[j * w + i + 1], c = ids[(j + 1) * w + i + 1], d = ids[(j + 1) * w + i]; m.quad(a, b, c, d); }
 }
+/** The raised beds of the orchard: earth under the trees and where the banks fall to the water. */
+function* orchard(m: Mesh, tier: number): Generator<void> {
+  const { w, d, beds, half, top, rot } = ORCHARD, U: number[] = [], V: number[] = [2.6, 1.9, 1.2, 0.2, -2.2, -4.6, -5.2, -5.5, -5.9, -6.3], y0 = orchardY(), s = Math.sin(rot), c = Math.cos(rot); U.push(-w / 2 - 1.6, -w / 2 - 0.8); for (const b of beds) U.push(b - half - 0.95, b - half - 0.5, b - half - 0.2, b - half, b - half * 0.5, b, b + half * 0.5, b + half, b + half + 0.2, b + half + 0.5, b + half + 0.95); U.push(w / 2 + 0.8, w / 2 + 1.6);
+  const us = [...new Set(U.map(q => +Math.max(-w / 2 - 1.6, Math.min(w / 2 + 1.6, q)).toFixed(2)))].sort((a, b) => a - b), step = tier ? 1.8 : 3.6; for (let v = -8; v > -d + 3.2; v -= step) V.push(v); V.push(-d + 2.6, -d + 2.1, -d + 1.6, -d + 0.8, -d, -d - 0.8, -d - 1.6);
+  const ids: number[] = []; for (const v of V) { for (const u of us) { const y = bedAt(u, v), a = bedAt(u - 0.15, v) - bedAt(u + 0.15, v), b = bedAt(u, v - 0.15) - bedAt(u, v + 0.15), l = Math.hypot(a, b, 0.3), [x, z] = spot(ORCHARD, u, v), r = (vnoise(x * 0.9, z * 0.9) - 0.5) * 0.07; ids.push(m.v(x, y0 + y + r, z, [(a * c + b * s) / l, 0.3 / l, (-a * s + b * c) / l], y < top - 0.1 ? 0.85 : Math.abs(u - 2.6) < 1.6 && v > -4.6 ? 0.8 : 0.32, y < 0 ? 0.6 : 1)); } yield; }
+  const n = us.length; for (let j = 0; j + 1 < V.length; j++) for (let i = 0; i + 1 < n; i++) m.quad(ids[j * n + i], ids[j * n + i + 1], ids[(j + 1) * n + i + 1], ids[(j + 1) * n + i]);
+}
 /** Metres from the edge of a canal towards its middle, height, earth. */
 const SHORE = [[-0.55, 0.035, 0], [0.05, 0, 0.1], [0.45, -0.16, 0.55], [0.85, -0.42, 1], [1.05, -0.62, 1]] as const;
 function* banks(m: Mesh, sq: Square, step: number): Generator<void> {
@@ -54,5 +62,7 @@ function* banks(m: Mesh, sq: Square, step: number): Generator<void> {
     }
   }
 }
+/** The ground of the orchard, a piece of its own. */
+export function* orchardGround(tier: number): Generator<void, THREE.BufferGeometry> { const m = new Mesh(); yield* orchard(m, tier); return m.build(); }
 /** All laid ground of one square; `farms`: those whose yard belongs to it. */
 export function* groundOf(sq: Square, farms: readonly Farm[]): Generator<void, THREE.BufferGeometry | null> { const m = new Mesh(); for (const f of farms) { yard(m, f, sq.tier); yield; } yield* banks(m, sq, sq.tier ? 1.5 : 3); return m.idx.length ? m.build() : null; }

@@ -63,7 +63,7 @@ export class Play {
     if (this.parcel.parent !== inArms) inArms.add(this.parcel); if (this.rod.parent !== inHand) inHand.add(this.rod); if (!v) this.parcel.visible = this.rod.visible = false;
     this.root.visible = cam.position.z < -12; this.held.visible = !!v; if (!this.root.visible) return;
     this.t += dt; const t = this.t;
-    this.stars.forEach((m, i) => { m.visible = !v?.stars.includes(i) && Math.abs(m.position.z - cam.position.z) < 60; if (!m.visible) return; m.rotation.set(0.35, t * 0.9 + i, 0); m.position.y = floorAt(m.position.x, m.position.z) + 0.24 + Math.sin(t * 1.7 + i) * 0.05; });
+    this.stars.forEach((m, i) => { m.visible = !v?.stars.includes(i) && Math.abs(m.position.z - cam.position.z) < 60 && Math.abs(m.position.x - cam.position.x) < 250; if (!m.visible) return; m.rotation.set(0.35, t * 0.9 + i, 0); m.position.y = floorAt(m.position.x, m.position.z) + 0.24 + Math.sin(t * 1.7 + i) * 0.05; });
     this.pins.forEach((g, i) => { const p = v?.pins[i], d = p ? Math.hypot(p.x - cam.position.x, p.z - cam.position.z) : 0; g.visible = !!p && d > 2.4; if (!p) return; g.position.set(p.x, floorAt(p.x, p.z) + 0.03, p.z); const o = g.children[0]; o.position.y = 2.55 + Math.sin(t * 2.2 + i) * 0.09; o.rotation.y = t; o.scale.setScalar(Math.min(3.2, Math.max(1, d / 20))); });
     this.lift += ((v?.carrying ? 1 : 0) - this.lift) * (1 - Math.exp(-dt * 9)); const walk = v ? Math.sin(v.step) * Math.min(1, v.speed / 3) : 0;
     this.parcel.visible = this.lift > 0.02; this.parcel.position.set(walk * 0.006, -0.43 - 0.45 * (1 - this.lift) + Math.abs(walk) * 0.012, -0.68); this.parcel.rotation.set(0.24, walk * 0.02, 0);

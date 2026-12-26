@@ -15,7 +15,7 @@ import { TOUCH } from '../core/device.ts';
 import { Signs } from '../town/signs.ts';
 import { FOOT, MAKE, type CityKind } from './blocks.ts';
 import { CROWNS, crownsOf, tall } from './crowns.ts';
-import { faceRange } from './library.ts';
+import { breather, faceRange, warm } from './library.ts';
 import { facadeMaterial, uNight } from './facade.ts';
 import type { Site } from './towers.ts';
 
@@ -30,7 +30,7 @@ export function mixed(lots: readonly Lot[], tier: number): Lot[] {
 /** How many of each kind the library holds, for phones, medium and high. */
 /** Width of four columns of signs, and how many columns there may be. */
 export const SHEET = (tier: number) => [2048, TOUCH ? 2048 : 2560, 3072][tier], COLS = 7;
-export const COUNT: Record<CityKind, [number, number, number]> = { office: [2, 3, 3], 'chung cư': [2, 3, 4], 'shop block': [3, 3, 4], mall: [1, 1, 2], hotel: [1, 2, 2], 'khu tập thể': [1, 1, 2] };
+export const COUNT: Record<CityKind, [number, number, number]> = { office: [2, 3, 3], 'chung cư': [2, 3, 4], 'shop block': [3, 3, 4], mall: [1, 1, 2], hotel: [1, 2, 2], 'khu tập thể': [1, 1, 2], landmark: [1, 1, 1] };
 /** Metres from the walls to where the near and the middle version end. Phones have no near version. */
 const REACH: [number, number][] = [[-1, 90], [20, 110], [60, 260]];
 const LIST = ['wall', 'solid', 'small', 'plant', 'sign'] as const; type Part = (typeof LIST)[number];
@@ -38,24 +38,27 @@ interface Proto { ids: Record<Part, [number, number, number]>; roof: number; /**
 interface One { lot: Lot; proto: Proto; ids: Record<Part, number>; lod: number; r: number; cx: number; cz: number }
 
 /** One building of the library, in its own frame. */
-export function raise(kind: CityKind, seed: number, lod: 0 | 1 | 2, detail: number, density: number, sg: Signs): Site {
-  const kit = (n: number) => { const k = new Kit(() => 0, lod === 2 ? 0.45 : detail, seed * 9 + n); k.lean = true; k.far = lod === 2; return k; }, s: Site = { w: kit(1), k: kit(2), f: kit(3), gl: kit(4), pl: new Plants(() => 0, density, seed), sg, lod }, { w, d } = FOOT[kind]; MAKE[kind](s, seed, w, d); return s;
+export function raise(...a: Parameters<typeof raising>): Site { const g = raising(...a); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+/** The same with pauses between its parts. */
+export function* raising(kind: CityKind, seed: number, lod: 0 | 1 | 2, detail: number, density: number, sg: Signs): Generator<void, Site> {
+  const kit = (n: number) => { const k = new Kit(() => 0, lod === 2 ? 0.45 : detail, seed * 9 + n); k.lean = true; k.far = lod === 2; return k; }, s: Site = { w: kit(1), k: kit(2), f: kit(3), gl: kit(4), pl: new Plants(() => 0, density, seed), sg, lod }, { w, d } = FOOT[kind]; yield* MAKE[kind](s, seed, w, d); return s;
 }
 
 export class City {
   readonly group = new THREE.Group(); private batch = {} as Record<Part, THREE.BatchedMesh>; private lib = new Map<CityKind, Proto[]>(); private crowns: Proto[] = []; private all = new Set<One>(); private reach = REACH[0]; private room = 0; private used = 0;
   async build(ctx: Ctx, m: { built: THREE.Material; plant: THREE.Material }, tier: number, room = 256, kinds = Object.keys(COUNT) as CityKind[]) {
-    this.reach = REACH[tier]; this.room = room; const geo = Object.fromEntries(LIST.map(l => [l, [] as THREE.BufferGeometry[]])) as Record<Part, THREE.BufferGeometry[]>, sg = new Signs(SHEET(tier), COLS), faces: [number, number, Proto][] = [], detail = [.45, .8, 1][tier], low = Math.min(detail, .8);
+    this.reach = REACH[tier]; this.room = room; const geo = Object.fromEntries(LIST.map(l => [l, [] as THREE.BufferGeometry[]])) as Record<Part, THREE.BufferGeometry[]>, sg = new Signs(SHEET(tier), COLS), faces: [number, number, Proto][] = [], detail = [.45, .8, 1][tier], low = Math.min(detail, .8), breathe = breather();
     const put = (l: Part, g: THREE.BufferGeometry) => geo[l].push(g) - 1;
     for (const kind of kinds) for (let i = 0; i < COUNT[kind][tier]; i++) {
       const ids = Object.fromEntries(LIST.map(l => [l, [-1, -1, -1]])) as Proto['ids'], proto: Proto = { ids, roof: 0 }, versions = tier ? [0, 1, 2] as const : [1, 2] as const;
-      for (const v of versions) { const f0 = sg.faces, s = raise(kind, i, v, v ? low : detail, [.1, .3, .5][tier], v === versions[0] ? sg : new Signs(4096, COLS)); if (v === versions[0]) { faces.push([f0, sg.faces, proto]); proto.roof = s.roof ?? 0; } for (const [l, k] of [['wall', s.w], ['solid', s.k], ['small', s.f], ['plant', s.pl]] as const) if (k.n) ids[l][v] = put(l, k.build()); await new Promise(r => setTimeout(r)); }
+      for (const v of versions) { const f0 = sg.faces, run = raising(kind, i, v, v ? low : detail, [.1, .3, .5][tier], v === versions[0] ? sg : new Signs(4096, COLS)); let s: Site; for (;;) { await breathe(); const r = run.next(); if (r.done) { s = r.value; break; } } if (v === versions[0]) { faces.push([f0, sg.faces, proto]); proto.roof = s.roof ?? 0; } for (const [l, k] of [['wall', s.w], ['solid', s.k], ['small', s.f], ['plant', s.pl]] as const) if (k.n) { await breathe(); ids[l][v] = put(l, k.build()); } }
       if (!tier) for (const l of LIST) ids[l][0] = ids[l][1]; this.lib.set(kind, [...(this.lib.get(kind) ?? []), proto]);
     }
-    for (const draw of CROWNS) { const ids = Object.fromEntries(LIST.map(l => [l, [-1, -1, -1]])) as Proto['ids'], proto: Proto = { ids, roof: 0, boards: true }, zero = () => 0; for (const lod of [1, 2] as const) { const kit = () => { const k = new Kit(zero, low, 5); k.lean = true; return k; }, k = kit(), f0 = sg.faces; draw({ w: k, k, f: k, gl: k, pl: new Plants(zero, .1, 1), sg: lod === 1 ? sg : new Signs(4096, 1), lod }); if (lod === 1) faces.push([f0, sg.faces, proto]); ids.solid[lod] = put('solid', k.build()); } ids.solid[0] = ids.solid[1]; this.crowns.push(proto); }
+    for (const draw of CROWNS) { await breathe(); const ids = Object.fromEntries(LIST.map(l => [l, [-1, -1, -1]])) as Proto['ids'], proto: Proto = { ids, roof: 0, boards: true }, zero = () => 0; for (const lod of [1, 2] as const) { const kit = () => { const k = new Kit(zero, low, 5); k.lean = true; return k; }, k = kit(), f0 = sg.faces; draw({ w: k, k, f: k, gl: k, pl: new Plants(zero, .1, 1), sg: lod === 1 ? sg : new Signs(4096, 1), lod }); if (lod === 1) faces.push([f0, sg.faces, proto]); ids.solid[lod] = put('solid', k.build()); } ids.solid[0] = ids.solid[1]; this.crowns.push(proto); }
     const board = await sg.build(Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy())), bm = board.material as THREE.MeshStandardMaterial; bm.emissiveMap = bm.map; bm.emissive.set(0xffffff); bm.onBeforeRender = () => { bm.emissiveIntensity = .05 + .85 * uNight.value; }; for (const [a, b, p] of faces) if (b > a) p.ids.sign = [0, 0, p.boards ? 0 : -1].map(v => v < 0 ? -1 : geo.sign.length) as [number, number, number], put('sign', faceRange(board.geometry, a, b)); board.geometry.dispose();
     const mats: Record<Part, THREE.Material> = { wall: facadeMaterial(tier), solid: m.built, small: m.built, plant: m.plant, sign: bm };
-    for (const l of LIST) { if (!geo[l].length) put(l, dot(l)); const v = geo[l].reduce((a, g) => a + g.attributes.position.count, 0), i = geo[l].reduce((a, g) => a + g.index!.count, 0), B = this.batch[l] = new THREE.BatchedMesh(room, v, i, mats[l]); B.name = `city ${l}`; B.sortObjects = false; B.castShadow = l === 'wall' || l === 'solid' || (l === 'small' && tier > 0); B.receiveShadow = true; for (const g of geo[l]) { B.addGeometry(g); g.dispose(); } this.group.add(B); }
+    for (const l of LIST) { if (!geo[l].length) put(l, dot(l)); const v = geo[l].reduce((a, g) => a + g.attributes.position.count, 0), i = geo[l].reduce((a, g) => a + g.index!.count, 0), B = this.batch[l] = new THREE.BatchedMesh(room, v, i, mats[l]); B.name = `city ${l}`; B.sortObjects = false; B.castShadow = l === 'wall' || l === 'solid' || (l === 'small' && tier > 0); B.receiveShadow = true; for (const g of geo[l]) { await breathe(); B.addGeometry(g); g.dispose(); } this.group.add(B); }
+    await warm(ctx, this.group, bm.map);
   }
   /** Puts buildings up; hand what comes back to `remove` when their square goes. */
   add(lots: readonly Lot[]): object[] {
@@ -87,6 +90,7 @@ export function lotColliders(lots: readonly Lot[]): Collider[] {
     if (p.kind === 'office') { const wb = w / 2 - 1.6, db = d - 3.2, o = [at(0, -d / 2, wb - 1.5, db / 2 - 1.5)]; for (const [x0, z0, x1, z1] of [[-1, 0, 1, 0], [1, 0, 1, -1], [1, -1, -1, -1], [-1, -1, -1, 0]]) for (let i = 0; i < 5; i++) o.push(at((x0 + (x1 - x0) * i / 5) * (wb - .8), -2.4 + (z0 + (z1 - z0) * i / 5) * (db - 1.6), .53, .53)); return [...o, ...[-4.2, 4.2].map(x => at(x, 2.2, .14, .14))]; }
     if (p.kind === 'mall') return [back(-5), ...[-1, 1].flatMap(e => Array.from({ length: 4 }, (_, i) => at(e * (8.5 + 16.5 * i / 3), -4.5, .35, .7))), at(0, -4.8, 8.5, 3), ...[-4.6, 4.6].map(x => at(x, 1.8, .13, .13))];
     if (p.kind === 'hotel') return [back(-2.6), ...Array.from({ length: 5 }, (_, i) => at(-w / 2 + .45 + (w - .9) * i / 4, -2.15, .45, .65)), ...[-4.8, 4.8].map(x => at(x, 2.2, .25, .25))];
+    if (p.kind === 'landmark') return [at(0, -20, 17.4, 14.8), ...[-1, 1].flatMap(s => [-2.4, 2.4].map(e => at(s * 6.6 + e, -.9, .16, .16)))];
     return [back(p.kind === 'khu tập thể' ? -1.2 : -.35)];
   });
 }

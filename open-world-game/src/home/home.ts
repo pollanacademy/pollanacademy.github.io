@@ -93,7 +93,7 @@ export const HOMES: readonly Home[] = [
   },
   {
     // a tube house on the promenade: living room and kitchen below, a bedroom, a room for the ancestors, and the roof
-    id: 'tube', vi: 'Nhà ống Bến Nắng', en: 'Bến Nắng tube house', price: 400000, need: 35, building: 'homeF3', off: 1.7, w: 4, d: 8.2, h: 3.4, floor: 0.12,
+    id: 'tube', vi: 'Nhà ống phố biển', en: 'Seaside tube house', price: 400000, need: 35, building: 'homeF3', off: 1.7, w: 4, d: 8.2, h: 3.4, floor: 0.12,
     openings: [{ wall: 'n', a: 1.1, y: 0, w: 1.1, h: 2.3, kind: 'front' }, { wall: 'n', a: -0.75, y: 0.5, w: 1.5, h: 1.95, kind: 'open' }, { wall: 's', a: -1.4, y: 0, w: 0.86, h: 2.15, kind: 'inner', to: 'tube-2' }, { wall: 's', a: 0.7, y: 1.66, w: 1.4, h: 0.6, kind: 'vent' }],
     fixed: [{ x: -0.85, z: -0.29, w: 2.1, d: 0.58, yaw: 0, h: 0.88, top: [0.02, 1.02] }], look: { ...TUBE, tile: 0x6f7f86 }, plate: ['27', 'Đường Biển'],
     bays: [{ x: 61.2, z: -128.75, yaw: -Math.PI / 2, big: true }, { x: 50, z: -128.75, yaw: -Math.PI / 2, big: true }, { x: 58, z: -128.3, yaw: 0.35 }],
@@ -108,7 +108,7 @@ export const HOMES: readonly Home[] = [
 ];
 const floorOf = (o: Partial<Home> & Pick<Home, 'id' | 'vi' | 'en' | 'part' | 'openings'>): Home => ({ price: 0, need: 0, building: '', w: 4, d: 8.2, h: 3.2, floor: 0, fixed: [], look: TUBE, plate: ['', ''], bays: [], ...o });
 const seaside = (down: string, up?: string): Opening[] => [{ wall: 'n', a: -1, y: 0.42, w: 1.16, h: 2.04, kind: 'open' }, { wall: 'n', a: 1, y: 0.42, w: 1.16, h: 2.04, kind: 'open' }, { wall: 's', a: -1.4, y: 0, w: 0.86, h: 2.1, kind: 'inner', to: down }, ...(up ? [{ wall: 's', a: 1.4, y: 0, w: 0.86, h: 2.1, kind: 'inner', to: up } as Opening] : [])];
-const big = (x: number, z: number, yaw: number): Bay => ({ x, z, yaw, big: true }), small = (x: number, z: number, yaw: number): Bay => ({ x, z, yaw }), SHOWN: Look = { wall: 0x7d8286, dado: 0x2b2e31, line: 0xc9a55c, tile: 0x24272a, border: 0x3a3e42, wood: 0x6b4630, paint: 0x33383c };
+const big = (x: number, z: number, yaw: number): Bay => ({ x, z, yaw, big: true }), small = (x: number, z: number, yaw: number): Bay => ({ x, z, yaw }), SHOWN: Look = { wall: 0xb4b6b4, dado: 0x5a5e61, line: 0xc9a55c, tile: 0x50555a, border: 0x5a5e62, wood: 0x6b4630, paint: 0x33383c };
 /** Further rooms of the homes above. **New ones at the end**, their place in this list is their place in the world. */
 export const PARTS: readonly Home[] = [
   floorOf({ id: 'tube-2', part: 'tube', vi: 'Lầu 1', en: 'First floor', building: 'homeF3', off: 1.7, floor: 3.72, openings: seaside('tube', 'tube-3'), look: { ...TUBE, dado: 0xc9d9d2 } }),

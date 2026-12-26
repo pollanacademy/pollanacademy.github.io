@@ -117,11 +117,12 @@ export class Friends {
   }
   private hide = true; private now = 0;
   /** Names, once the camera stands. */
-  names() { for (const [s, f] of this.list) this.name(s, f, this.now, this.hide); }
+  names() { const was = this.speaks, top = this.over; this.speaks = this.over = false; for (const [s, f] of this.list) this.name(s, f, this.now, this.hide); if (was !== this.speaks) document.body.classList.toggle('rm-said', this.speaks); if (top !== this.over) document.body.classList.toggle('rm-over', this.over); }
+  /** somebody says something; a name stands where a phone shows the street */ private speaks = false; private over = false;
   private name(s: number, f: Friend, now: number, hide: boolean) {
     let e = this.tag.get(s); if (!e) { e = document.createElement('div'); e.className = 'rm-tag'; e.append(document.createElement('p'), document.createElement('b')); this.tag.set(s, e); this.tags.append(e); }
     const say = e.firstChild as HTMLElement, name = e.lastChild as HTMLElement, n = f.mate.row.name; if (name.textContent !== n) name.textContent = n; const q = f.mate.said, on = q && now - q.at < 5.5 ? q.at : -1; if (this.said.get(s) !== on) { this.said.set(s, on); say.textContent = on < 0 ? '' : this.phrase(q!.i); }
     const c = this.ctx.camera, d = SPOT.copy(f.head).sub(c.position).length(), v = HOT.copy(f.head).project(c), seen = !hide && f.shown && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.15, o = seen ? clamp((NAME[1] - d) / (NAME[1] - NAME[0]), 0, 1) : 0;
-    e.style.opacity = o.toFixed(2); if (o > 0) e.style.transform = `translate(${((v.x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - v.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%, -100%) scale(${clamp(1.08 - d * 0.008, 0.72, 1).toFixed(3)})`;
+    e.style.opacity = o.toFixed(2); if (o > 0.3) { if (on >= 0) this.speaks = true; if (Math.abs(v.x) < 0.7 && v.y > 0.1 && v.y < 0.6) this.over = true; } if (o > 0) e.style.transform = `translate(${((v.x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - v.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%, -100%) scale(${clamp(1.08 - d * 0.008, 0.72, 1).toFixed(3)})`;
   }
 }

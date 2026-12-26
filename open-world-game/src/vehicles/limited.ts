@@ -10,7 +10,7 @@ export const LIMITED_PAINTS: readonly LimitedPaint[] = [
   p('vision110', 'hoagiay', 'Hồng hoa giấy', 'Bougainvillea pink', 0xb8336f, 0x2a2c2f, 40, 1040),
   p('vario160', 'hoanghon', 'Cam hoàng hôn', 'Sunset orange', 0xd9591f, 0x1a1b1e, 45, 1680),
   p('exciter155', 'tim', 'Tím chiều vịnh', 'Bay dusk violet', 0x4c2c86, 0x1a1b1e, 60, 1360),
-  p('gt3', 'ngoc', 'Xanh ngọc Bến Nắng', 'Bến Nắng jade', 0x1f8f86, 0x17181a, 150, 19200),
+  p('gt3', 'ngoc', 'Xanh ngọc Pollan', 'Pollan jade', 0x1f8f86, 0x17181a, 150, 19200),
   p('huracan', 'san', 'Hồng san hô', 'Coral pink', 0xe0586a, 0x17181a, 180, 20800),
   p('ferrari488', 'dem', 'Xanh đêm rằm', 'Full moon blue', 0x17264f, 0x17181a, 180, 20000),
 ];

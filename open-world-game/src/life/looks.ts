@@ -3,12 +3,12 @@ import { folkLook, roleOf, type Area } from '../people/folk.ts';
 import type { Look } from '../people/types.ts';
 
 /** elder: at the board or at morning exercise; driver: xe ôm; rider, sunny: on a motorbike, the second wrapped up against the sun; cyclist: of the cyclo; vendor: with the carrying pole. */
-export type Role = 'elder' | 'aunt' | 'guest' | 'driver' | 'rider' | 'sunny' | 'cyclist' | 'vendor' | 'child' | 'clerk' | 'courier' | 'kid' | 'pupil' | 'keeper' | 'farmer' | 'student';
+export type Role = 'elder' | 'aunt' | 'guest' | 'driver' | 'rider' | 'sunny' | 'cyclist' | 'vendor' | 'child' | 'clerk' | 'courier' | 'kid' | 'pupil' | 'keeper' | 'farmer' | 'student' | 'bather' | 'splash';
 /** Role in folk.ts, which of its shapes, and what differs. */
 type Cast = [id: string, shape?: number, but?: Partial<Look>];
 const CAST: Record<Role, Cast[]> = {
   elder: [['elder', 0], ['elder', 2]], aunt: [['seller', 1], ['elder', 1]], guest: [['guest', 2], ['guest', 1, { bottom: 'chinos' }]], driver: [['xeom', 0, { hat: 'none' }]], rider: [['clerk', 0], ['clerk', 1]], sunny: [['rider', 0]],
-  cyclist: [['farmer', 0, { top: 'office', bottom: 'slacks', topColor: 0x9dbfd2, bottomColor: 0x3a4048, neck: 'none', shoes: 'honeycomb' }]], vendor: [['pole']], child: [['kid', 0]], clerk: [['clerk', 0]], courier: [['courier', 0, { bag: 'none', topColor: 0x0f9a8d }]], kid: [['kid', 0], ['kid', 1]], pupil: [['pupil', 0], ['pupil', 1]], keeper: [['seller', 1], ['owner', 1], ['seller', 0]], farmer: [['farmer', 0], ['farmer', 1]], student: [['student', 1]],
+  cyclist: [['farmer', 0, { top: 'office', bottom: 'slacks', topColor: 0x9dbfd2, bottomColor: 0x3a4048, neck: 'none', shoes: 'honeycomb' }]], vendor: [['pole']], child: [['kid', 0]], clerk: [['clerk', 0]], courier: [['courier', 0, { bag: 'none', topColor: 0x0f9a8d }]], kid: [['kid', 0], ['kid', 1]], pupil: [['pupil', 0], ['pupil', 1]], keeper: [['seller', 1], ['owner', 1], ['seller', 0]], farmer: [['farmer', 0], ['farmer', 1]], student: [['student', 1]], bather: [['guest', 2, { bottom: 'shorts', shoes: 'flipflops', hat: 'none', bag: 'none' }], ['guest', 1, { bottom: 'shorts', shoes: 'flipflops', hat: 'none', bag: 'none' }]], splash: [['kid', 0, { top: 'jersey', shoes: 'bare', hat: 'none' }], ['kid', 1, { top: 'jersey', shoes: 'bare', hat: 'none' }]],
 };
 /** Who strolls about, in turn: neighbours never look alike. */
 const WALKERS: Record<'town', Cast[]> = { town: [['seller', 0], ['guest', 2], ['grandma'], ['clerk', 0], ['guest', 1, { bottom: 'chinos' }], ['grandpa'], ['festive', 0], ['owner', 1], ['seller', 1], ['kid', 0], ['clerk', 1]] };

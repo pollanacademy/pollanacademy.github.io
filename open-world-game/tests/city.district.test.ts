@@ -8,7 +8,7 @@ Object.assign(globalThis, { document: { documentElement: {}, fonts: { load: asyn
 
 for (const q of ['low', 'medium', 'high'] as const) test(`the city stands on level ${q}`, async () => {
   const wrong: string[] = [], old = console.error; console.error = (...a: unknown[]) => { wrong.push(a.map(String).join(' ')); };
-  const root = new THREE.Group(), m = () => new THREE.MeshStandardMaterial(), ctx = { renderer: { capabilities: { getMaxAnisotropy: () => 1 } }, uniforms: { uTime: { value: 0 } }, quality: QUALITY[q] }, host = { root, ctx, quality: q, tier: q === 'low' ? 0 : q === 'medium' ? 1 : 2, built: m(), plant: m(), glass: m(), shared: {} };
+  const root = new THREE.Group(), m = () => new THREE.MeshStandardMaterial(), ctx = { scene: { onBeforeRender() {} }, renderer: { capabilities: { getMaxAnisotropy: () => 1 }, initTexture() {}, getRenderTarget: () => null, setRenderTarget() {}, compileAsync: async () => {} }, uniforms: { uTime: { value: 0 } }, quality: QUALITY[q] }, host = { root, ctx, quality: q, tier: q === 'low' ? 0 : q === 'medium' ? 1 : 2, built: m(), plant: m(), glass: m(), shared: {} };
   const s = new Squares(root, q, undefined, host as never), eye = new THREE.Vector3(1034, 1.7, -39);
   try { for (let i = 0; i < 4000; i++) { s.update(eye.x, eye.z, 50, eye, .016); await new Promise(r => setTimeout(r)); if (!s.open) break; } } finally { console.error = old; }
   assert.deepEqual(wrong, []); assert.equal(s.open, 0); const names: Record<string, number> = {}; root.traverse(o => { if ((o as InstanceType<typeof THREE.Mesh>).isMesh) names[o.name] = (names[o.name] ?? 0) + 1; }); for (const n of ['city wall', 'city ground', 'traffic lamps', 'city street built']) assert.ok(names[n], `${n} in ${Object.keys(names)}`);

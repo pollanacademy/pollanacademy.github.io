@@ -32,7 +32,7 @@ const row = (list: string[], z: number, rot: number) => {
   for (const i of items) {
     const kit = (n: number) => { const k = new Kit(zero, detail, i.seed * 9 + n); k.lean = true; k.far = lod === 2; return k; }, cx = (x + i.w / 2) * (rot ? -1 : 1), s: Site = { w: kit(1), k: kit(2), f: kit(3), gl: kit(4), pl: new Plants(zero, [0.16, 0.5, 0.8][tier], i.seed), sg, lod };
     // signs are gathered in one mesh, so the frame they are written in must be the street's
-    const T = new THREE.Matrix4().makeRotationY(rot).setPosition(cx, 0, z); for (const k of [s.w, s.k, s.f, s.gl]) k.pushM(T); MAKE[i.kind](s, i.seed, i.w, i.d); const id = `${i.kind} ${i.seed}`;
+    const T = new THREE.Matrix4().makeRotationY(rot).setPosition(cx, 0, z); for (const k of [s.w, s.k, s.f, s.gl]) k.pushM(T); for (const _ of MAKE[i.kind](s, i.seed, i.w, i.d)); const id = `${i.kind} ${i.seed}`;
     put(s.w.build(), mats.wall, id + ' walls', 0, 0, 0); put(s.k.build(), mats.built, id + ' solid', 0, 0, 0); if (s.f.n) put(s.f.build(), mats.built, id + ' small', 0, 0, 0); if (s.gl.n) put(s.gl.build(), mats.glass, 'glass', 0, 0, 0); if (s.pl.n) put(s.pl.build(), mats.plant, id + ' plants', 0, 0, 0); x += i.w + 3;
   }
 };

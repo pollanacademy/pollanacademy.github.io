@@ -36,7 +36,7 @@ export function today(o: Out, W: number, zf: number, ey: number, t: number, d: n
 export function motorSampan(k: Kit) {
   sampan(k); k.mat(L.plain, 0xb8342a, { weather: 2, rough: 0.4 }).box(0.42, 0.26, 0.3, -2.45, 0.78, 0, { b: 0.03 }); k.mat(L.metal, 0x3a3d3e, { metal: 0.5, weather: 3 }).cyl([-2.45, 0.9, 0], [-2.45, 1.02, 0], 0.09, 0.09, 8); k.cyl([-2.6, 0.7, 0], [-4.1, 0.1, 0.1], 0.03, 0.025, 6); k.cyl([-2.3, 0.86, 0], [-1.75, 1.05, 0.12], 0.018, 0.018, 5); k.box(0.02, 0.2, 0.05, -4.1, 0.1, 0.1, { r: [0.6, 0, 0], b: 0 });
 }
-export function nipa(o: Out) { for (const [x, z, s] of [[0, 0, 1.5], [1.5, 0.35, 1.2], [-1.4, 0.25, 1.35], [2.8, 0.1, 1.0], [0.7, 0.75, 1.1]]) waterCoconut(o.pl, x, 0, z, s, Math.round(x * 7 + 40)); }
+export function nipa(o: Out) { for (const [x, z, s] of [[0, 0, 1.5], [1.5, 0.35, 1.2], [-1.4, 0.25, 1.35], [2.8, 0.1, 1.0], [0.7, 0.75, 1.1]].slice(0, o.near === 2 ? 3 : 5)) waterCoconut(o.pl, x, 0, z, s, Math.round(x * 7 + 40)); }
 /** A flock, some heads down. Water or ground at y = 0. */
 export function ducks(k: Kit, near: 0 | 1 | 2) {
   const r = k.rnd, n = near === 2 ? 5 : 11, det = near ? 0 : 2, seg = near ? 5 : 9; for (let i = 0; i < n; i++) {

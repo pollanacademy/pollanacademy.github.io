@@ -46,14 +46,16 @@ export function models(tier: number): Record<string, Model> {
   for (let n = 0; n < HOMES; n++) o[`home ${n}`] = { draw: home(n), reach, keep: low }; for (let n = 0; n < UPS[tier]; n++) o[`up ${n}`] = { draw: upper(n), reach, keep: high }; return o;
 }
 /** Who lives where. `open`: houses with a painted side wall, which is three floors high. */
-export function assign(houses: readonly House[], tier: number, open: ReadonlySet<number>): Row[] {
-  const out: Row[] = [], cells = new Map<number, number[]>(), key = (i: number, j: number) => i * 1000 + j, S = 70; houses.forEach((h, i) => {
+export function assign(...a: Parameters<typeof assigning>): Row[] { const g = assigning(...a); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+/** The same with pauses. */
+export function* assigning(houses: readonly House[], tier: number, open: ReadonlySet<number>): Generator<void, Row[]> {
+  const out: Row[] = [], cells = new Map<number, number[]>(), key = (i: number, j: number) => i * 1000 + j, S = 70; for (const [i, h] of houses.entries()) { if (i % 50 === 49) yield;
     const r = rng(h.seed * 13 + 5), ci = Math.floor(h.x / S), cj = Math.floor(h.z / S), near: [Row, number, boolean][] = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const j of cells.get(key(ci + a, cj + b)) ?? []) { const q = houses[j]; near.push([out[j], Math.hypot(q.x - h.x, q.z - h.z), Math.cos(q.rot - h.rot) > .9 && Math.abs((q.x - h.x) * Math.sin(h.rot) + (q.z - h.z) * Math.cos(h.rot)) < 6]); }
     const best = (n: number, cost: (v: number) => number) => { let m = 0, c = Infinity; for (let v = 0; v < n; v++) { const e = cost(v) + r(); if (e < c) { c = e; m = v; } } return m; }, close = (d: number, far: number) => d < far ? 1 + 3 * (1 - d / far) : 0;
     const up = best(UPS[tier], v => (open.has(i) && FLOORS[v] !== 3 ? 1e4 : 0) + near.reduce((a, [q, d]) => a + (q.up === v ? 9 * close(d, 26) : 0) + (FLOORS[q.up] === FLOORS[v] && d < 5 ? 2 : 0), 0)), row: Row = { firm: -1, name: 0, up, home: Math.floor(r() * HOMES) };
     if (r() < .8) { const look = (v: number) => near.reduce((a, [q, d, line]) => a + (q.firm === v ? 60 * close(d, line ? 66 : 24) + 5 * close(d, 66) : 0) + (q.firm >= 0 && line && d < 9 && FIRMS[q.firm].room === FIRMS[v].room ? 25 : 0), 0); row.firm = best(FIRMS.length, look); const f = row.firm; row.name = best(2, v => near.reduce((a, [q, d]) => a + (q.firm === f && q.name === v ? 9 * close(d, 95) : 0), 0)); if (near.some(([q, d, line]) => q.firm === f && (line && d < 60 || q.name === row.name && d < 45))) row.firm = -1; }
     out.push(row); const k = key(ci, cj), c = cells.get(k); if (c) c.push(i); else cells.set(k, [i]);
-  }); return out;
+  } return out;
 }
 /** The three pieces of a house as they stand in the library. */
 export function pieces(h: House, r: Row, tier: number): Spot[] {

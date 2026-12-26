@@ -37,7 +37,7 @@ const LOOP: Make = {
     const W = 5, D = 4, n = [16, 26, 40][k.detail < 0.6 ? 0 : k.detail < 0.9 ? 1 : 2], m = Math.round(n * 0.8), q = k.n; const flow = (x: number, z: number) => Math.sin(x * 1.5 + 1.1 * Math.sin(z * 0.9 + 0.6) + z * 1.9); wool(k, 0xe9dfcf); const a: V3 = [0.93, 0.89, 0.83], b: V3 = [0.8, 0.72, 0.62];
     for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const x = (i / n - 0.5) * W, z = (j / m - 0.5) * D, e = Math.min(W / 2 - Math.abs(x), D / 2 - Math.abs(z)), t = Math.max(0, flow(x, z) - 0.15) ** 1.5 * Math.min(1, e / 0.4), h = 0.021 * Math.sqrt(Math.min(1, e / 0.05)); k.setTint([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); k.v(x, h, z, 0, 1, 0, x * 0.55, z * 0.55); } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const s = q + j * (n + 1) + i; k.quad(s, s + n + 1, s + n + 2, s + 1); }
   },
-  vrunner(k) { wool(k, 0x8f8468); k.box(4.6, 0.012, 1.3, 0, 0.007, 0, { b: 0.004, uv: 'local' }); },
+  vrunner(k) { wool(k, 0xd2c6b0); k.box(4.6, 0.012, 1.3, 0, 0.007, 0, { b: 0.004, uv: 'local' }); },
   vdchair(k) { wool(k, 0xcfc8b6); pad(k, 0.5, 0.11, 0.48, 0, 0.455, 0.02, 4, 0.012); wrap(k, t => { const a = (t - 0.5) * 3.5; return [Math.sin(a) * 0.265, 0.02 - Math.cos(a) * 0.255]; }, t => 0.44 + 0.02 * Math.cos((t - 0.5) * 6), t => 0.62 + 0.24 * Math.cos((t - 0.5) * Math.PI) ** 0.7, 0.065, 22, 10, (_, u) => -0.05 * u * u); },
   vstool(k) { wool(k, SAND); soft(k, 0.44, 0.1, 0.42, 0, 0.67, 0, { r: 0.045, puff: 0.014, n: 8 }); wrap(k, t => { const a = (t - 0.5) * 2.9; return [Math.sin(a) * 0.23, 0.01 - Math.cos(a) * 0.215]; }, () => 0.7, t => 0.8 + 0.14 * Math.cos((t - 0.5) * Math.PI) ** 0.7, 0.05, 18, 10); },
   vbed(k) { // the padded head in upright rolls, and the frame
@@ -72,7 +72,7 @@ const legs = (k: Kit, x: number, z: number, H: number, r: number, out = 1.14) =>
 
 /** All the rest. */
 export const LUX: Make = {
-  vrunner(k) { k.mat(L.plain, 0x3d3a2e, { weather: 0, vary: 0, rough: 1.8 }); for (const [o, w] of [[0.07, 0.05], [0.15, 0.012]]) { for (const q of S) { k.box(4.6 - 2 * o, 0.003, w, 0, 0.0135, q * (0.65 - o), { b: 0 }); k.box(w, 0.003, 1.3 - 2 * o, q * (2.3 - o), 0.0135, 0, { b: 0 }); } } },
+  vrunner(k) { k.mat(L.plain, 0x6e5138, { weather: 0, vary: 0, rough: 1.8 }); for (const [o, w] of [[0.07, 0.05], [0.15, 0.012]]) { for (const q of S) { k.box(4.6 - 2 * o, 0.003, w, 0, 0.0135, q * (0.65 - o), { b: 0 }); k.box(w, 0.003, 1.3 - 2 * o, q * (2.3 - o), 0.0135, 0, { b: 0 }); } } },
   vsofa(k) {
     coal(k).box(3.2, 0.08, 0.96, 0, 0.05, 0, { b: 0 }); brass(k).box(3.24, 0.014, 1, 0, 0.1, 0, { b: 0.003 }); wool(k, 0xcdbfa9); for (let i = 0; i < 3; i++) piped(k, 0.95, 0.19, (i - 1) * 0.955, 0.375, 0.553, 0.0035);
     silk(k, 0xa85a38); plump(k, 0.52, 0.5, 0.17, -1.13, 0.68, 0.03, [-0.34, 0.3, 0.06], 5); silk(k, 0x2f5a52); plump(k, 0.5, 0.48, 0.16, 1.16, 0.67, 0.02, [-0.34, -0.3, -0.05], 6); silk(k, 0xc9a56a); plump(k, 0.56, 0.32, 0.14, -0.72, 0.6, 0.1, [-0.36, 0.12, 0], 7); silk(k, 0xd9cdb8); plump(k, 0.46, 0.44, 0.15, 0.76, 0.65, 0.06, [-0.36, -0.12, 0.04], 9);

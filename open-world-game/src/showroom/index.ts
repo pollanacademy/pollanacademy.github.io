@@ -34,8 +34,8 @@ export class Hall {
     const fm = floorMaterial(this.u, q.value, this.seen, this.view); this.mats.push(sm, gm, fm); for (const m of this.mats) (m.uniforms.uOrigin.value as THREE.Vector3).copy(this.group.position);
     this.group.add(new THREE.Mesh(solid, sm)); const g = new THREE.Mesh(glass, gm); g.renderOrder = 4; this.group.add(g);
     this.floor = new THREE.Mesh(new THREE.PlaneGeometry(R.x1 - R.x0, R.z1 - R.z0).rotateX(-Math.PI / 2).translate((R.x0 + R.x1) / 2, 0, (R.z0 + R.z1) / 2), fm); this.floor.onBeforeRender = this.reflect; this.group.add(this.floor);
-    await document.fonts.load('600 40px "Be Vietnam Pro"', 'Showroom Bến Nắng').catch(() => {});
-    const W = 6.2, H = 1.2, [sharp, soft] = lettering('Showroom Bến Nắng', 2048, 396), cx = (WALL.x0 + WALL.x1) / 2 + 1.05 /* clear of the words at the top left of the shop */, put = (m: THREE.Material, z: number, o = 0) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), m); p.position.set(cx, 2.95, R.z0 + z); p.renderOrder = o; this.group.add(p); };
+    await document.fonts.load('600 40px "Be Vietnam Pro"', 'Showroom Pollan').catch(() => {});
+    const W = 6.2, H = 1.2, [sharp, soft] = lettering('Showroom Pollan', 2048, 396), cx = (WALL.x0 + WALL.x1) / 2 + 1.05 /* clear of the words at the top left of the shop */, put = (m: THREE.Material, z: number, o = 0) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), m); p.position.set(cx, 2.95, R.z0 + z); p.renderOrder = o; this.group.add(p); };
     put(glowMaterial(soft, 0xffd2a0, 0.85, 1, true), 0.006, 1); for (let i = 0; i < 5; i++) put(glowMaterial(sharp, i < 4 ? 0x2a2420 : 0xfff3df, i < 4 ? 0.8 : 1.9, 1), 0.05 + i * 0.008, 2);
     const c = PARKED.find(p => p.id === 'gt3')!; this.under(1, c.x, c.z, c.yaw, 0.84, 2.12);
     for (const [i, p] of [...PARKED, LIFTED].entries()) { this.model(p.id, p.paint, p.x, 'y' in p ? (p.y as number) : 0, p.z, p.yaw); await rest(0.7 + (0.3 * i) / PARKED.length); }

@@ -11,10 +11,10 @@ export class RoomHud {
   private lift = h('button', { class: 'rm-lift', type: 'button', tabindex: -1, hidden: true, onclick: () => this.hop() }, h('span', { class: 'k-key' }, 'J'), h('span'));
   constructor(touch: boolean, say: (i: number) => void, hop: () => void) {
     this.hop = hop;
-    this.say = say; this.touch = touch; this.talk = h('button', { class: 'rm-talk', type: 'button', tabindex: -1, html: `${TALK}<span class="k-key">Y</span>`, onclick: () => this.toggle() }); this.root = h('div', { class: `rm-hud${touch ? ' touch' : ''}`, hidden: true }, this.weak, this.news, this.talk, this.lift, this.tray); document.body.append(this.root);
+    this.say = say; this.touch = touch; this.talk = h('button', { class: 'rm-talk', type: 'button', tabindex: -1, html: `${TALK}<span class="k-key">Y</span>`, onclick: () => this.toggle() }); this.root = h('div', { class: `rm-hud${touch ? ' touch' : ''}`, hidden: true }, this.weak, this.news, this.talk, this.lift, this.tray); document.body.append(this.root); this.tray.addEventListener('pointerdown', e => { if (!(e.target as Element).closest('button')) this.toggle(false); });
   }
   get open() { return !this.tray.hidden; }
-  toggle(on = this.tray.hidden) { if (on) { this.page = 0; this.fill(); if (document.pointerLockElement && this.touch) document.exitPointerLock(); } this.tray.hidden = !on; this.talk.hidden = on; }
+  toggle(on = !!this.tray.hidden) { if (on) { this.page = 0; this.fill(); if (document.pointerLockElement && this.touch) document.exitPointerLock(); } this.tray.hidden = !on; this.talk.hidden = on; document.body.classList.toggle('rm-saying', on); }
   private fill() {
     const t = WORDS[this.lang]; this.pages.replaceChildren(...t.pages.map((p, i) => h('button', { type: 'button', tabindex: -1, 'aria-pressed': String(i === this.page), onclick: () => { this.page = i; this.fill(); } }, p)));
     this.list.replaceChildren(...t.phrases.slice(this.page * PAGE, (this.page + 1) * PAGE).map((p, i) => h('li', {}, h('button', { type: 'button', tabindex: -1, onclick: () => this.pick(i) }, h('span', { class: 'k-key' }, String(i + 1)), h('span', {}, p)))));
@@ -29,7 +29,7 @@ export class RoomHud {
   }
   /** The button for a friend's second seat: up, or down again. Empty: none near. */
   ride(text: string) { if (text === this.rideText) return; this.rideText = text; this.lift.hidden = !text; this.lift.lastElementChild!.textContent = text; }
-  tell(text: string) { const e = h('li', {}, text); this.news.append(e); while (this.news.children.length > 3) this.news.firstChild!.remove(); setTimeout(() => e.classList.add('off'), 5200); setTimeout(() => e.remove(), 5700); }
+  tell(text: string, secs = 5.2) { const e = h('li', {}, text); this.news.append(e); while (this.news.children.length > 3) this.news.firstChild!.remove(); setTimeout(() => e.classList.add('off'), secs * 1000); setTimeout(() => e.remove(), secs * 1000 + 500); }
   paint(show: boolean, mates: boolean, weak: string, lang: Lang) {
     if (this.root.hidden === show) { this.root.hidden = !show; if (!show) this.toggle(false); } if (this.lang !== lang || this.made !== lang) { this.lang = lang; this.made = lang; this.talk.setAttribute('aria-label', WORDS[lang].say); if (this.open) this.fill(); }
     const none = !mates || this.open; if (this.talk.hidden !== none) this.talk.hidden = none; if (this.weak.textContent !== weak) this.weak.textContent = weak;

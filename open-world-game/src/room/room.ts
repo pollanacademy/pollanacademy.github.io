@@ -8,7 +8,7 @@ import type { Wire, WireSide } from './wire.ts';
 
 export type World = 'town' | 'island';
 interface Row { seat: number; name: string; host: boolean; sid: string; v: number; world: World; here: boolean }
-export interface Told { wire: string; seat: number; host: boolean; locked: boolean; /** devices may connect to each other */ direct: boolean; /** ms between two messages of this player, on average, for friends who are not reached directly; 0: none any more today */ gap: number; world: World; code: string | null; until: number | null; members: Row[] }
+export interface Told { wire: string; seat: number; host: boolean; locked: boolean; /** devices may connect to each other */ direct: boolean; /** ms between two messages of this player, on average, for friends who are not reached directly; 0: none any more */ gap: number; /** the school's share is used up, for today or for this month */ rest?: 'day' | 'month' | null; world: World; code: string | null; until: number | null; members: Row[] }
 /** What the room needs of the world outside, so that it can be tried without one. */
 export interface Net {
   call(fn: string, body: object): Promise<Answer<Told>>; wire(id: string, seat: number, on: WireSide): Promise<Wire>; /** null: this browser cannot */ link: ((on: LinkSide) => Link) | null;
@@ -44,6 +44,7 @@ export class Room {
   /** Friends that can be seen now. */ way(m: Mate): Way { const r = m.row, now = this.net.now(); return r.v !== PROTO || r.world !== this.net.world ? 'other' : m.link?.open ? 'direct' : !r.here && now - m.heard > 25 ? 'away' : this.told?.direct === false || !this.net.link || m.tries > 1 || now - m.born > PATIENCE ? 'weak' : 'coming'; }
   /** Nobody is reached directly, on purpose: that is the usual way, and no fault. */ get relay() { return !this.net.link || this.told?.direct === false; }
   /** Somebody who is here is reached through the server. */ get weak() { for (const m of this.mates.values()) if (!m.cut && this.way(m) === 'weak') return true; return false; }
+  /** Nobody moves for anybody until tomorrow or next month. */ get rest(): 'day' | 'month' | null { return this.told?.gap === 0 ? this.told.rest ?? 'day' : null; }
   /** The share for the slow way is used up: friends there do not see this player move. */ get dry() { return this.weak && (this.told?.gap === 0 || this.spent.weak >= WEAK_MOST); }
 
   // ---------- in and out ----------

@@ -1,5 +1,5 @@
 /**
- * Bến Nắng, the seaside town north of the gardens: where every street, building and tree stands.
+ * Pollan Town, the seaside town north of the gardens: where every street, building and tree stands.
  * Same rules as layout.ts: metres, north = -Z. Rendering and gameplay both read from here.
  *
  *   sea ........ z -166 and beyond, pier at x = 34
@@ -203,7 +203,7 @@ const put = (kind: Thing, x: number, z: number, rot = 0, zone: Zone = 'plaza', c
   for (const [x, z] of [[-17.6, -79.4], [17.6, -79.4], [-17.6, -104.6], [17.6, -104.6], [-5.6, -84], [5.6, -84], [-5.6, -100], [5.6, -100]]) put('lamp', x, z);
   for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i * Math.PI) / 2, r = 6.1; put('bench', F.x + Math.sin(a) * r, F.z + Math.cos(a) * r, a + Math.PI); }
   for (const s of [-1, 1]) { put('planter', s * 3.4, -79, 0); put('planter', s * 3.4, -105.6, 0); for (const z of [-81.8, -86.2]) put('bench', s * 17.4, z, (-s * Math.PI) / 2); put('bin', s * 17.5, -84); }
-  for (const [x, z, c] of [[-17, -103.2, 0xd8893c], [-14.2, -102.6, 0xd8893c], [-16, -99.8, 0xd8893c], [-9.6, -103.4, 0x2f6b66], [-6.7, -103.2, 0x2f6b66], [7, -103.4, 0xb8503c], [9.8, -103.2, 0xb8503c], [16.4, -103.2, 0x4f8fae]] as const) { put('table', x, z, x * 1.7, 'plaza', c); put('chairs', x, z, x * 1.7); if (c !== 0x2f6b66) put('umbrella', x, z, 0, 'plaza', c); }
+  for (const [x, z, c] of [[-17, -103.2, 0xd8893c], [-14.2, -102.6, 0xd8893c], [-16, -99.8, 0xd8893c], [-9.6, -103.4, 0x2f6b66], [-6.7, -103.2, 0x2f6b66], [6.7, -103.4, 0xb8503c], [9.8, -103.2, 0xb8503c], [17, -103.2, 0x4f8fae]] as const) { put('table', x, z, x * 1.7, 'plaza', c); put('chairs', x, z, x * 1.7); if (c !== 0x2f6b66) put('umbrella', x, z, 0, 'plaza', c); }
   put('cart', 13.6, -84.4, -0.5, 'plaza', 0xc9503a); put('cart', -13.2, -82.4, 0.45, 'plaza', 0x3a7f8c); put('signpost', 3.6, -77.9); put('board', -13.4, -106.3, 0.2); put('board', 6.2, -106.4, -0.2);
   for (const x of [-6, -4.5, -3, 3, 4.5, 6]) put('bollard', x, -77.0);
   // gap to the sea between the two pairs of houses
@@ -211,8 +211,8 @@ const put = (kind: Thing, x: number, z: number, rot = 0, zone: Zone = 'plaza', c
 }
 { // lantern street
   for (const x of [-22.6, -34.6, -46.4, -58.6]) { put('lamp', x, -94.2, 0, 'west'); }
-  for (const [x, z, k, r] of [[-25.4, -89.6, 'pots', 0], [-31.8, -89.5, 'bench', Math.PI], [-37.2, -89.4, 'pots', 1], [-43.5, -89.5, 'bench', Math.PI], [-49, -89.4, 'pots', 2], [-55, -89.5, 'pots', 3], [-30, -94.6, 'pots', 4], [-41.8, -94.6, 'bench', 0], [-52.8, -94.6, 'pots', 5]] as const) put(k, x, z, r, 'west');
-  put('board', -33.6, -94.4, 0.3, 'west'); put('board', -39.4, -89.5, 2.9, 'west'); put('cart', -59.4, -90.2, 1.2, 'west', 0xd9a43a);
+  for (const [x, z, k, r] of [[-25.4, -89.6, 'pots', 0], [-31.35, -89.5, 'bench', Math.PI], [-37.2, -89.4, 'pots', 1], [-43, -89.5, 'bench', Math.PI], [-49, -89.4, 'pots', 2], [-55, -89.5, 'pots', 3], [-30, -94.6, 'pots', 4], [-41.8, -94.6, 'bench', 0], [-52.8, -94.6, 'pots', 5]] as const) put(k, x, z, r, 'west');
+  put('board', -34.7, -94.4, 0.3, 'west'); put('board', -40.5, -89.5, 2.9, 'west'); put('cart', -59.4, -90.2, 1.2, 'west', 0xd9a43a);
   put('well', -41, -110.4, 0, 'west'); for (const [x, z] of [[-36, -108], [-46, -112.4]]) put('bench', x, z, x < -40 ? 0.6 : -0.8, 'west'); put('table', -52.6, -109.6, 0, 'west', 0x9a7a52); put('chairs', -52.6, -109.6, 0, 'west');
 }
 { // market street
@@ -225,10 +225,10 @@ const put = (kind: Thing, x: number, z: number, rot = 0, zone: Zone = 'plaza', c
   put('bench', 55.2, -117.3, 0, 'east'); put('planter', S.x + 0.75, S.z - 5.5, 0, 'east');
 }
 { // promenade, sea road and beach
-  for (let i = 0; i < 9; i++) put('lamp', -64 + i * 16, -137.4, 0, 'front');
+  for (const x of [-64, -48, -32, -16, -6.4, 6.4, 16, 32, 48, 64]) put('lamp', x, -137.4, 0, 'front');
   for (let i = 0; i < 8; i++) put('bench', -56 + i * 16, -141.8, Math.PI, 'front');
-  for (const x of [-34, -30, -26.6]) { put('table', x, -128.4, x, 'front', 0x35566f); put('chairs', x, -128.4, x, 'front'); }
-  for (const x of [35.6, 39.6, 43.6]) { put('table', x, -128.5, x, 'front', 0xe3d6b4); put('chairs', x, -128.5, x, 'front'); put('umbrella', x, -128.5, 0, 'front', 0xf0e4c8); }
+  for (const x of [-34.4, -28.7, -25.8]) { put('table', x, -128.4, x, 'front', 0x35566f); put('chairs', x, -128.4, x, 'front'); }
+  for (const x of [35.6, 43.6, 46.5]) { put('table', x, -128.5, x, 'front', 0xe3d6b4); put('chairs', x, -128.5, x, 'front'); put('umbrella', x, -128.5, 0, 'front', 0xf0e4c8); }
   put('cart', -8, -139.2, 0.2, 'front', 0xe0b23f); put('cart', 24, -139.4, -0.2, 'front', 0x3f8f86);
   for (const [x, z, c] of [[-38, -153, 0xd9583f], [-33.4, -153.6, 0xeec35a], [-28.6, -152.8, 0x3f8fa8], [-4, -153.4, 0xeec35a], [1, -152.8, 0xd9583f], [6, -153.6, 0x3f8fa8]] as const) { put('umbrella', x, z, 0.1, 'front', c); put('lounger', x - 1.1, z - 0.3, Math.PI / 2, 'front', c); put('lounger', x + 1.1, z - 0.3, Math.PI / 2, 'front', c); }
   for (const [x, z, r] of [[45, -152, 0.3], [47.6, -153.4, 1.2], [44.2, -155, 2.2], [50.4, -151.6, 0]]) put('thung', x, z, r, 'front');

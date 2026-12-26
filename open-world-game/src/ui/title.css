@@ -1,6 +1,7 @@
 /* The menu after the loading picture, and the pause and settings that speak the same way. The town carries it; the name stays small, exactly where the loading picture had it. */
 .title { color: var(--k-white); --side: calc(max(5vw, 56px) + var(--sl)); }
 .title-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(var(--k-night) / .8), rgb(var(--k-night) / .72) 20%, rgb(var(--k-night) / .46) 36%, rgb(var(--k-night) / .16) 52%, rgb(var(--k-night) / .04) 64%, transparent 76%); }
+@media (max-height: 480px) and (orientation: landscape) { .title-shade { background: linear-gradient(0deg, rgb(var(--k-night) / .84), rgb(var(--k-night) / .72) 34%, rgb(var(--k-night) / .2) 58%, transparent 74%), linear-gradient(90deg, rgb(var(--k-night) / .6), transparent 60%); } }
 .title .ld-mark { position: absolute; left: var(--side); top: calc(max(6vh, 24px) + var(--st)); }
 .title-in { position: absolute; left: var(--side); bottom: calc(max(8vh, 18px) + var(--sb)); right: var(--k-margin); pointer-events: none; }
 .title-menu { display: grid; justify-items: start; text-shadow: 0 1px 3px rgb(var(--k-night) / .6); }

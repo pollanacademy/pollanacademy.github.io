@@ -25,7 +25,7 @@ export function fingerLine(i: number): V3[] {
   return o;
 }
 
-export interface Shape { build: Build; /** a body of its own: child */ kid: boolean; /** narrow limbs and neck */ slim: boolean; /** for caches */ id: string; sho: number; rest: Float64Array; armR: (t: number) => number; torso: (x: number, y: number, z: number) => number; arm: (x: number, y: number, z: number) => number; leg: (x: number, y: number, z: number) => number; legAt: (y: number) => [number, number] }
+export interface Shape { build: Build; /** how the arms hang at rest: rise of the collar bone, away from the side, elbow, palm turned back, curl of the fingers */ hang?: readonly [number, number, number, number, number]; /** a body of its own: child */ kid: boolean; /** narrow limbs and neck */ slim: boolean; /** for caches */ id: string; sho: number; rest: Float64Array; armR: (t: number) => number; torso: (x: number, y: number, z: number) => number; arm: (x: number, y: number, z: number) => number; leg: (x: number, y: number, z: number) => number; legAt: (y: number) => [number, number] }
 const made: Record<string, Shape> = {};
 export const shapeFor = (l: { build: Build; age?: string }) => shapeOf(l.build, l.age === 'child');
 /** Arm space of a point on the right: along the arm, forward, outward. */

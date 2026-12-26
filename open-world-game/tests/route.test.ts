@@ -22,6 +22,9 @@ const total = (r: Route) => lengthOf(r);
 test('every pavement can be walked and every road driven', () => {
   const bad = TOWN_WAYS.flatMap((w, i) => { const e = bumps(w.pts.map(([x, z]) => ({ x, z })), w.use === 'drive' ? 0.8 : 0.3, 0.02); return e ? [`way ${i}: ${e}`] : []; }); assert.deepEqual(bad, []);
 });
+test('a straight way 1.5 m wide leads up to every door', () => {
+  const bad: string[] = []; BUILDINGS.forEach((b, i) => { const d = door(i), f = b.face === 's' ? 1 : -1; for (let t = 0; t <= 4; t += 0.25) { const p = { x: d.x, z: d.z + f * t }, q = { ...p }; col.resolve(q, 0.75); if (Math.hypot(q.x - p.x, q.z - p.z) > 0.02) { bad.push(`${b.id}: ${at(p.x, p.z)}`); break; } } }); assert.deepEqual(bad, []);
+});
 test('on foot: from everywhere to everywhere, both ends right, no wall in between, over the road only at crossings', () => {
   let bad = new Set<string>(), n = 0, worst = 0, worstAt = ''; const from = [TRAVEL.town, TRAVEL.pier, TRAVEL.beach, TRAVEL.showroom, door(0), door(5), door(12), door(20), door(27), ...PLACES.filter((_, i) => i % 6 === 0)];
   for (const a of from) for (const b of PLACES) { const d = Math.hypot(a.x - b.x, a.z - b.z); if (d < 1) continue; n++; const r = route(a, b, 'foot'), l = total(r);

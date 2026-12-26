@@ -32,8 +32,8 @@ function make(city: boolean): Net {
 
   // ---- the town: four roads round the block, and the way in from the south
   const ring = TOWN.filter(r => Math.abs(r.b - r.a) > 40), xs = ring.filter(r => r.axis === 'z').map(r => r.c).sort((a, b) => a - b), zs = ring.filter(r => r.axis === 'x').map(r => r.c).sort((a, b) => b - a), entry = TOWN.find(r => !ring.includes(r))!, [w, e] = xs, [s0, n0] = zs, h = ring[0].half;
-  const town = (id: string, ax: number, az: number, bx: number, bz: number, half = h) => { const l = straight(id, 'town', ax, az, bx, bz, half, CAN.town, 1, 0); put(l, 0, node(ax, az, 'town')); put(l, l.length, node(bx, bz, 'town')); return l; };
-  put(town('ring s', w, s0, e, s0), entry.c - w, node(entry.c, s0, 'town')); town('ring e', e, s0, e, n0); town('ring n', e, n0, w, n0); town('ring w', w, n0, w, s0); town('entry', entry.c, s0, entry.c, entry.b, entry.half);
+  const town = (id: string, ax: number, az: number, bx: number, bz: number, half = h, axis: 0 | 1 = 0) => { const l = straight(id, 'town', ax, az, bx, bz, half, CAN.town, 1, axis); put(l, 0, node(ax, az, 'town')); put(l, l.length, node(bx, bz, 'town')); return l; };
+  put(town('ring s', w, s0, e, s0), entry.c - w, node(entry.c, s0, 'town')); node(e, s0, 'town', true); /* the lights of src/police/place.ts */ town('ring e', e, s0, e, n0, h, 1); town('ring n', e, n0, w, n0); town('ring w', w, n0, w, s0); town('entry', entry.c, s0, entry.c, entry.b, entry.half);
 
   // ---- the island
   const land = new Map<Road, Line>(); for (const r of ROADS) { const main = r.kind === 'main', l: Line = { id: r.id, area: 'land', rank: main ? 3 : 1, length: r.length, v: main ? CAN.country : CAN.lane, axis: 0, stops: [], at: (s, side) => along(r, s, side) }; if (r.id === 'avenue') l.v = CAN.avenue; land.set(r, l); lines.push(l); }

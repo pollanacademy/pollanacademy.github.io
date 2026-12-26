@@ -39,4 +39,4 @@ export function crownsOf(kind: CityKind, seed: number, proto: number): { n: numb
   if (kind === 'shop block') return [...(u < .5 ? [at(ad, -5, -1.3, 0, .82)] : u < .65 ? [at(4, -8, -3.5, 0, .7)] : []), ...(r() < .5 ? [at(u < .75 ? 5 : 6, -5.6, -5.4, 0, .6)] : [])]; return [];
 }
 /** Towers of the same kind are not all as high as each other. */
-export const tall = (kind: CityKind, seed: number): number => { const a = { office: .16, 'chung cư': .17, hotel: .08, 'shop block': 0, mall: 0, 'khu tập thể': 0 }[kind]; return 1 + a * (rng(seed * 19 + 1)() * 2 - 1); };
+export const tall = (kind: CityKind, seed: number): number => { const a = { office: .16, 'chung cư': .17, hotel: .08, 'shop block': 0, mall: 0, 'khu tập thể': 0, landmark: 0 }[kind]; return 1 + a * (rng(seed * 19 + 1)() * 2 - 1); };

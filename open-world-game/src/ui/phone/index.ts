@@ -21,6 +21,8 @@ import { APP_ICON, I, SIDE_VIEW, WALLPAPER } from './icons.ts';
 import { MapView, TINT } from './map.ts';
 import { houseName, spotName, targetName } from './names.ts';
 import { WORDS, type Words } from './words.ts';
+import { due } from '../../police/rules.ts';
+import { WORDS as POLICE } from '../../police/words.ts';
 
 type Gesture = 'wave' | 'bow' | 'cheer' | 'dance' | 'think';
 const MOVES: Gesture[] = ['wave', 'bow', 'cheer', 'dance', 'think'], KINDS: SpotKind[] = ['place', 'food', 'shop', 'home', 'work'];
@@ -92,7 +94,7 @@ export class Phone {
   }
 
   // ---- words for places and ways
-  private where(p: { x: number; z: number }): string { const room = this.api.indoors(), id = placeAt(p.x, p.z); return room ? homeOf(room)![this.lang] : id ? this.t.places[id][0] : 'Bến Nắng'; }
+  private where(p: { x: number; z: number }): string { const room = this.api.indoors(), id = placeAt(p.x, p.z); return room ? homeOf(room)![this.lang] : id ? this.t.places[id][0] : 'Thị trấn Pollan'; }
   private house(i: number): string { return houseName(i, this.t, this.lang); }
   private name = (s: MapSpot): string => spotName(s, this.t, this.lang);
   private far(d: number): string { return d < 995 ? this.w.m(num(this.lang, Math.max(1, d < 100 ? Math.round(d) : Math.round(d / 10) * 10))) : this.w.km(num(this.lang, Math.round(d / 100) / 10)); }
@@ -134,11 +136,16 @@ export class Phone {
   private bank(): Page {
     const b = this.w.bank, day = (t: number) => { const d = new Date(t), n = new Date(); const k = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 864e5); return k <= 0 ? b.today : k === 1 ? b.yesterday : d.toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' }); };
     const what = (e: Entry): string | null => { const r = e.ref; if (!r) return null; if (e.why === 'parcel' || e.why === 'fare') return BUILDINGS[+r] ? this.house(+r) : null; if (e.why === 'fish') return FISH.some(f => f.id === r) ? this.t.fish[r as keyof Strings['fish']] : null; if (isVehicle(r)) return VEHICLES[r].name; if (e.why === 'home') return homeOf(r)?.[this.lang] ?? null; if (e.why === 'clothes') { const [slot, id] = r.split(':'); return itemOf(slot as Parameters<typeof itemOf>[0], id)?.[this.lang] ?? null; } return null; };
-    return this.live(() => { const s = this.api.state; return `${s.money}|${s.bank.list[0]?.t}|${s.bank.list.length}`; }, () => {
+    return this.live(() => { const s = this.api.state; return `${s.money}|${s.bank.list[0]?.t}|${s.bank.list.length}|${s.police.owed.length}`; }, () => {
       const s = this.api.state, d = bankToday(s.bank); return [
         h('div', { class: 'pb-card' }, h('small', {}, b.have), h('b', { class: 'k-num' }, vnd(this.lang, Math.floor(s.money))), h('span', { class: 'pb-rule' }), h('div', {}, h('span', {}, h('small', {}, b.in), h('em', { class: 'k-num ph-plus' }, `+${vndShort(this.lang, d.in)}`)), h('span', {}, h('small', {}, b.out), h('em', { class: 'k-num' }, d.out ? `−${vndShort(this.lang, d.out)}` : vnd(this.lang, 0))))),
-        h('h3', {}, b.last), s.bank.list.length ? h('ul', { class: 'ph-rows' }, ...s.bank.list.map(e => { const q = what(e), at = new Date(e.t); return h('li', {}, h('span', {}, h('b', {}, b.why[e.why]), h('small', {}, [q, `${day(e.t)} ${at.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false })}`].filter(Boolean).join(' · '))), h('em', { class: `k-num${e.n > 0 ? ' ph-plus' : ''}` }, `${e.n > 0 ? '+' : '−'}${vnd(this.lang, Math.abs(e.n))}`)); })) : h('p', { class: 'ph-none' }, b.none)];
+        ...this.tickets(), h('h3', {}, b.last), s.bank.list.length ? h('ul', { class: 'ph-rows' }, ...s.bank.list.map(e => { const q = what(e), at = new Date(e.t); return h('li', {}, h('span', {}, h('b', {}, b.why[e.why]), h('small', {}, [q, `${day(e.t)} ${at.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false })}`].filter(Boolean).join(' · '))), h('em', { class: `k-num${e.n > 0 ? ' ph-plus' : ''}` }, `${e.n > 0 ? '+' : '−'}${vnd(this.lang, Math.abs(e.n))}`)); })) : h('p', { class: 'ph-none' }, b.none)];
     });
+  }
+
+  /** What a camera or a lost chase left behind (src/police). */
+  private tickets() {
+    const s = this.api.state, w = POLICE[this.lang]; return !s.police.owed.length ? [] : [h('h3', {}, w.owed), h('ul', { class: 'ph-rows' }, ...s.police.owed.map((t, i) => h('li', {}, h('span', {}, h('b', {}, w.what[t.what]), h('small', {}, `${w.on[t.on]} · ${new Date(t.at).toLocaleString('vi-VN', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}`)), h('button', { type: 'button', class: 'ph-fine', onclick: () => this.api.police?.settle(i) }, `${w.pay} ${vnd(this.lang, due(t, s.money).sum)}`))))];
   }
 
   // ---- jobs

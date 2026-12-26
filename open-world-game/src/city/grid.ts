@@ -18,9 +18,14 @@ const road = (id: string): Road => { const r = ROADS.find(o => o.id === id); if 
 export const AVENUE = road('avenue'), PALM = road('palm'), PENGUIN = road('penguin'), KEYS = road('keys');
 /** Metres inside the asphalt of the island's own roads (below 0: outside). */
 export function onRoads(x: number, z: number): number { let m = -30; eachRoad(x, z, (r, i, t, d) => { m = Math.max(m, r.half[i] + (r.half[i + 1] - r.half[i]) * t - d); }); return m; }
+const EAST = [PENGUIN, KEYS].flatMap(r => Array.from({ length: r.n - 1 }, (_, i) => ({ ax: r.x[i], az: r.z[i], vx: r.x[i + 1] - r.x[i], vz: r.z[i + 1] - r.z[i], s: r === PENGUIN ? 1 : -1 }))), hop = (e: (typeof EAST)[number], x: number, z: number) => { const t = Math.min(1, Math.max(0, ((x - e.ax) * e.vx + (z - e.az) * e.vz) / (e.vx * e.vx + e.vz * e.vz))); return Math.hypot(x - e.ax - e.vx * t, z - e.az - e.vz * t); };
+/** The pieces of those roads that can be the nearest within a cell of 16 m. */
+const nearest = new Map<number, typeof EAST>(); function pieces(x: number, z: number): typeof EAST {
+  const i = Math.floor(x / 16), j = Math.floor(z / 16), k = i * 4096 + j, l = nearest.get(k); if (l) return l; const cx = i * 16 + 8, cz = j * 16 + 8, d = EAST.map(e => hop(e, cx, cz)), m = Math.min(...d) + 23, o = EAST.filter((_, q) => d[q] <= m); nearest.set(k, o); return o;
+}
 /** Metres past the eastern roads, which are the end of the city (above 0: outside). */
 export function beyond(x: number, z: number): number {
-  if (x < 1000) return Math.max(BOX.x0 - x, BOX.z0 - z, z - BOX.z1); let best = 1e9, side = -1; for (const r of [PENGUIN, KEYS]) for (let i = 0; i + 1 < r.n; i++) { const ax = r.x[i], az = r.z[i], vx = r.x[i + 1] - ax, vz = r.z[i + 1] - az; if (Math.abs(ax - x) > 160 || Math.abs(az - z) > 160) continue; const t = Math.min(1, Math.max(0, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz))), d = Math.hypot(x - ax - vx * t, z - az - vz * t); if (d < best) { best = d; const s = (x - ax) * vz - (z - az) * vx; side = (r === PENGUIN ? s : -s) >= 0 ? 1 : -1; } }
+  if (x < 1000) return Math.max(BOX.x0 - x, BOX.z0 - z, z - BOX.z1); let best = 1e9, side = -1; for (const e of pieces(x, z)) { if (Math.abs(e.ax - x) > 160 || Math.abs(e.az - z) > 160) continue; const d = hop(e, x, z); if (d < best) { best = d; side = ((x - e.ax) * e.vz - (z - e.az) * e.vx) * e.s >= 0 ? 1 : -1; } }
   return Math.max(BOX.x0 - x, BOX.z0 - z, z - BOX.z1, best > 1e8 ? -1e3 : side * best);
 }
 /** Metres inside the asphalt of the city's own streets. */

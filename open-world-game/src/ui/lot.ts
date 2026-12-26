@@ -7,6 +7,8 @@ import { h, reducedMotion, replay, svg } from './dom.ts';
 import { ICON } from './icons.ts';
 import { num, vnd, vndShort } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
+import { onSheet } from '../showroom/sheet.ts';
+import SHEET_URL from '../showroom/vehicles.webp';
 import './look.css';
 import './dealer.css';
 
@@ -33,9 +35,10 @@ export class Lot {
     this.api = api; this.t = t; this.lang = lang; this.kind = kind; const x = t.lot;
     this.stage = h('div', { class: 'dl-free', tabindex: '0', role: 'slider', 'aria-label': x.drag, 'aria-valuemin': '0', 'aria-valuemax': '360', 'aria-valuenow': '0', onkeydown: (e: Event) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[(e as KeyboardEvent).key]; if (!d) return; e.preventDefault(); this.spin(d * 0.2); } });
     for (const id of this.ids) {
-      const v = VEHICLES[id], input = h('input', { type: 'radio', name: `lot-${kind}`, value: id, 'aria-label': v.name, onchange: () => this.pick(id) }), note = h('span'), pic = h('span', { class: 'dl-pic' }, svg(ICON[groupOf(id)]));
-      this.cars[id] = { label: h('label', { class: 'dl-car', title: v.name }, input, pic, h('p', {}, h('b', {}, nameOf(id)[1]), note)), input, pic, note, done: false };
+      const v = VEHICLES[id], input = h('input', { type: 'radio', name: `lot-${kind}`, value: id, 'aria-label': v.name, onchange: () => this.pick(id) }), note = h('span'), at = onSheet(id), pic = h('span', { class: 'dl-pic' }, at ? h('i', { style: `background:url(${SHEET_URL}) ${at.at}/${at.size}` }) : svg(ICON[groupOf(id)]));
+      this.cars[id] = { label: h('label', { class: 'dl-car', title: v.name }, input, pic, h('p', {}, h('b', {}, nameOf(id)[1]), note)), input, pic, note, done: !!at };
     }
+    new Image().src = SHEET_URL; // there before the shop is opened
     this.bar = h('div', { class: 'dl-tabs', role: 'radiogroup', 'aria-label': x.kinds }, ...GROUPS.map(g => { const input = h('input', { type: 'radio', name: `kind-${kind}`, value: g, onchange: () => this.pick(this.last[g] ?? this.shelf(g)[0]) }), label = h('label', {}, input, x.kind[g]); this.tabs[g] = { label, input }; return label; }));
     this.list.setAttribute('aria-label', x.vehicles); this.list.addEventListener('scroll', () => this.fade()); new ResizeObserver(() => { this.seek = true; }).observe(this.list);
     this.list.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { this.list.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });

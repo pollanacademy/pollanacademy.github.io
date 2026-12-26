@@ -74,3 +74,4 @@
 @media (max-width: 560px) { .phone .ph-bar .ph-x { opacity: 1; overflow: visible; width: 48px; height: 48px; right: 6px; top: 2px; display: grid; place-items: center; background: none; } .ph-x .ico { width: 15px; height: 15px; } .ph-at { margin-right: 28px; } }
 /* parts of the display stand out to the right; moving the focus must never scroll the whole layer sideways */
 .cc { overflow: hidden; overflow: clip; }
+.ph-fine { flex: none; min-height: 40px; padding: 0 .9em; border: 0; border-radius: 6px; background: #fff; color: #14201b; font: 700 .9em/1 var(--k-font); font-variant-numeric: tabular-nums; }

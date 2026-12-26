@@ -1,4 +1,6 @@
 /** Who stands and sits about the town, and who rides what. Data only, so that the game, the paths and the tests all see the same. */
+import { COAST } from '../coast/people.ts';
+import { VILLAGE } from '../island/country/folk.ts';
 import type { Collider } from '../core/collide.ts';
 import type { Voice } from '../audio/lines.ts';
 import { ISLAND } from '../core/config.ts';
@@ -35,9 +37,9 @@ const LIST: Omit<Scene, 'x' | 'z'>[] = [], put = (worth: number, who: Who[], mor
   put(1.2, pair('chess', BOARD, ['elder', 'elder'], ['ong', 'tu'])); put(1.5, [one('rest', 'driver', FARE.x + 0.22, FARE.z, PI, { voice: 'chu' })]);
   put(1.15, pair('eat', TABLES[0], ['guest', 'guest'], ['teen', 'trai'])); put(0.5, [one('exercise', 'aunt', -3.9, -83.4, 0), one('exercise', 'elder', -2.4, -84.2, 0)]);
   put(1.1, pair('sip', TABLES[1], ['guest', 'aunt'], ['chi', 'co'])); put(0.4, [one('exercise', 'aunt', -3.9, -85.2, 0), one('exercise', 'elder', -2.4, -86, 0)]);
-  put(1.6, shuttle(1.2, -85.1, 4.2, -84.6, 3.1, -82.4)); put(1.3, [one('serve', 'keeper', 14.2, -85.5, 2.64)]); put(1.2, [one('serve', 'keeper', -13.7, -83.5, 3.59)]);
+  put(1.6, shuttle(4.4, -87.4, 7.4, -86.6, 5.6, -84.7)); put(1.3, [one('serve', 'keeper', 14.2, -85.5, 2.64)]); put(1.2, [one('serve', 'keeper', -13.7, -83.5, 3.59)]);
   put(0.9, tag(1, -98.4, 1.9, 4, -100.6), { ring: [1, -98.4, 1.9] }); put(0.9, pair('eat', { x: -6.7, z: -103.2 }, ['clerk', 'guest'], [], 0.56, 'there'));
-  put(1, chairs(7, -103.4, 11.9, ['guest', 'clerk'])); put(0.9, chairs(9.8, -103.2, 16.66, ['aunt', 'guest'], 1)); put(0.6, chairs(16.4, -103.2, 27.88, ['clerk', 'guest'])); put(0.8, chairs(-14.2, -102.6, -24.14, ['guest', 'clerk'], 1)); put(0.7, chairs(-16, -99.8, -27.2, ['clerk', 'aunt']));
+  put(1, chairs(6.7, -103.4, 11.39, ['guest', 'clerk'])); put(0.9, chairs(9.8, -103.2, 16.66, ['aunt', 'guest'], 1)); put(0.6, chairs(17, -103.2, 28.9, ['clerk', 'guest'])); put(0.8, chairs(-14.2, -102.6, -24.14, ['guest', 'clerk'], 1)); put(0.7, chairs(-16, -99.8, -27.2, ['clerk', 'aunt']));
 }
 { // ---- the market: somebody behind the stalls, and a bite at the corner
   for (let i = 0; i < 5; i++) { put(1.35 - 0.1 * i, [one('serve', 'keeper', 29.2 + i * 6, -85.3, 0)]); put(1.3 - 0.1 * i, [one('serve', 'keeper', 29.2 + i * 6, -83.2, PI)]); }
@@ -47,7 +49,7 @@ const LIST: Omit<Scene, 'x' | 'z'>[] = [], put = (worth: number, who: Who[], mor
   put(1.5, shuttle(-46.6, -140.4, -43.6, -139.9, -44.9, -138.3)); put(1.4, [one('serve', 'keeper', 24.2, -140.6, 2.94)]);
   for (const [x, a, b] of [[-28, 'guest', 'clerk'], [4.3, 'aunt', 'guest'], [20, 'clerk', 'aunt']] as const) put(1.2, [one('sip', a, x - 0.62, -141.9, -0.12, { mate: 0, reach: 0.62 }), one('sip', b, x + 0.62, -141.9, 0.12, { mate: 1, reach: 0.62 })], { table: true });
   put(1.4, [one('kite', 'kid', -40.6, -148.6, -0.5), one('watch', 'clerk', -41.9, -148, -0.6)]); put(1.1, [one('kite', 'kid', 10.4, -149.4, 0.35), one('watch', 'aunt', 11.7, -148.8, 0.4)]); put(1, tag(-13.6, -153.6, 2.1, -10.6, -152.2), { ring: [-13.6, -153.6, 2.1] });
-  put(0.9, chairs(-34, -128.4, -34, ['guest', 'aunt'])); put(0.8, chairs(-30, -128.4, -30, ['clerk', 'guest'], 1)); put(0.9, chairs(43.6, -128.5, 43.6, ['aunt', 'guest'])); put(0.8, chairs(35.6, -128.5, 35.6, ['guest', 'clerk'], 1));
+  put(0.9, chairs(-34.4, -128.4, -34.4, ['guest', 'aunt'])); put(0.8, chairs(-28.7, -128.4, -28.7, ['clerk', 'guest'], 1)); put(0.9, chairs(43.6, -128.5, 43.6, ['aunt', 'guest'])); put(0.8, chairs(35.6, -128.5, 35.6, ['guest', 'clerk'], 1));
   put(1.1, [one('fish', 'elder', 32.75, -188.4, PI / 2), one('watch', 'kid', 32.75, -187.3, PI / 2)]); put(1, [one('fish', 'driver', 9.6, -162.2, 0.1)]);
   put(9, [one('fish', 'driver', PIER.x + 4.5, -203.4, -0.35, { voice: 'tu', always: true })]); put(9, [one('serve', 'clerk', SHOWROOM.seller.x, SHOWROOM.seller.z, SHOWROOM.seller.yaw, { voice: 'anh', always: true })]);
 }
@@ -57,6 +59,8 @@ if (ISLAND.on) { // ---- at the school: the caretaker by the gate, a driver at t
   put(1.2, [one('sip', 'aunt', 418.9, 243.1, PI + 0.12, { mate: 0, reach: 0.62 }), one('sip', 'guest', 417.66, 243.1, PI - 0.12, { mate: 1, reach: 0.62 })], { table: true }); put(1, shuttle(403.4, 259.4, 406.4, 259.8, 405, 257.6, ['kid', 'pupil']));
   put(1.2, [one('tend', 'farmer', 364, 222.7, 0), one('tend', 'aunt', 361.6, 222.7, 0)]); put(1.1, [one('tend', 'farmer', 364.4, 247.2, PI), one('watch', 'kid', 362.8, 247.2, PI)]);
 }
+if (ISLAND.on) for (const { who, worth, ...more } of VILLAGE) put(worth, who, more);
+for (const { worth, who, ...more } of COAST) put(worth, who, more);
 export const SCENES: readonly Scene[] = LIST.map(s => ({ ...s, x: s.who.reduce((n, e) => n + e.x, 0) / s.who.length, z: s.who.reduce((n, e) => n + e.z, 0) / s.who.length }));
 /** Everybody in them. How many are on at the same time is up to stage.ts. */
 export const EXTRAS: readonly Extra[] = SCENES.flatMap(s => s.who);

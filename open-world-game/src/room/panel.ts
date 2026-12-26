@@ -12,7 +12,7 @@ export interface Desk {
   /** put the player beside this friend; false: no room there now */ visit(seat: number): boolean; aim(seat: number): void; aimed(): number; indoors(seat: number): boolean; cross(world: World, code: string): void;
 }
 export class Panel {
-  private root = h('div', { class: 'cc acc rm', hidden: true }); private desk: Desk; private before: HTMLElement | null = null; private typed = ''; private bad = ''; private sure = 0; private stuck = 0; private was = ''; shown = false;
+  private root = h('div', { class: 'cc acc rm', hidden: true }); private desk: Desk; private before: HTMLElement | null = null; private typed = ''; private bad = ''; private sure = 0; private stuck = 0; private sent = 0; private was = ''; shown = false;
   constructor(desk: Desk) {
     this.desk = desk; document.body.append(this.root); for (const e of ['keyup', 'keypress'] as const) addEventListener(e, k => { if (this.shown) k.stopImmediatePropagation(); }, true);
     for (const e of ['resize', 'scroll'] as const) visualViewport?.addEventListener(e, () => this.fit()); setInterval(() => { if (this.shown) this.refresh(); }, 1000);
@@ -24,7 +24,7 @@ export class Panel {
 
   /** Made again only when something it shows is different; what is typed and where the focus is stay. */
   refresh(): void {
-    if (!this.shown) return; const { room } = this.desk, now = JSON.stringify([this.lang, this.desk.ready(), room.told, room.why, room.more, room.busy, room.lost, room.dry, this.bad, this.sure, this.stuck, this.desk.playing(), this.desk.aimed(), [...room.mates.values()].map(m => [this.state(m), m.muted])], (k, v) => (k === 'until' ? Math.ceil(v / 60) : k === 'gap' || k === 'wire' ? 0 : v)); if (now === this.was) return; this.was = now;
+    if (!this.shown) return; const { room } = this.desk, now = JSON.stringify([this.lang, this.desk.ready(), room.told, room.why, room.more, room.busy, room.lost, room.dry, this.bad, this.sure, this.stuck, performance.now() < this.sent, this.desk.playing(), this.desk.aimed(), [...room.mates.values()].map(m => [this.state(m), m.muted])], (k, v) => (k === 'until' ? Math.ceil(v / 60) : k === 'gap' || k === 'wire' ? 0 : v)); if (now === this.was) return; this.was = now;
     const a = document.activeElement as HTMLElement | null, id = this.root.contains(a) ? a!.dataset.id : null, old = this.root.firstElementChild, y = old?.scrollTop ?? 0, { t } = this, body = room.told ? this.room() : this.start();
     const x = h('button', { class: 'acc-x', type: 'button', 'data-id': 'x', 'aria-label': t.close, html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>', onclick: () => this.close() });
     const page = h('section', { class: 'sheet acc-page', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rm-h', 'data-view': room.told ? 'room' : 'start' }, h('header', {}, h('h2', { id: 'rm-h', class: 'k-title', tabindex: -1 }, t.title), x), ...body); this.root.replaceChildren(page); page.scrollTop = y;
@@ -45,16 +45,22 @@ export class Panel {
   }
   private room(): (Node | null)[] {
     const { t, desk } = this, { room } = desk, o = room.told!, all = [...room.mates.values()].sort((a, b) => a.row.seat - b.row.seat), host = o.members.find(m => m.host)?.name ?? '';
-    const code = o.locked ? this.sub(t.shut) : !o.host ? this.sub(t.guest(host)) : o.code ? h('div', { class: 'rm-key' }, h('b', { class: 'k-num', 'aria-label': [...o.code].join(' ') }, o.code.slice(0, 3), h('i'), o.code.slice(3)), this.sub(t.read(Math.max(1, Math.ceil((o.until ?? 0) / 60))))) : this.sub(t.old);
-    const note = room.lost ? t.lost : room.dry ? t.dry : this.stuck ? t.cannot : room.why ? t.why[room.why] : '';
+    const code = o.locked ? this.sub(t.shut) : !o.host ? this.sub(t.guest(host)) : o.code ? h('div', { class: 'rm-key' }, h('b', { class: 'k-num', 'aria-label': [...o.code].join(' ') }, o.code.slice(0, 3), h('i'), o.code.slice(3)), h('button', { class: 'rm-share', type: 'button', 'data-id': 'share', onclick: () => void this.share(o.code!) }, performance.now() < this.sent ? t.copied : t.share), this.sub(t.read(Math.max(1, Math.ceil((o.until ?? 0) / 60))))) : this.sub(t.old);
+    const note = room.lost ? t.lost : room.rest ? t.rest[room.rest] : room.dry ? t.dry : this.stuck ? t.cannot : room.why ? t.why[room.why] : '';
     return [code, note ? h('p', { class: 'acc-sub rm-note', role: 'status' }, note) : null,
       h('div', { class: 'acc-row' }, this.go('play', desk.playing() ? t.go : t.play, () => { this.close(); desk.play(); }, true), ...(o.host ? [this.link('lock', o.locked ? t.unlock : t.lock, () => void room.lock(!o.locked)), this.link('recode', t.recode, () => void room.recode())] : [])),
       h('ul', { class: 'rm-list' }, h('li', {}, h('b', {}, room.me?.name ?? ''), h('small', {}, o.host ? `${t.you}, ${t.host}` : t.you)), ...all.map(m => this.mate(m, o.host))), all.length ? null : this.sub(t.wait), o.direct && !room.relay ? h('p', { class: 'acc-foot' }, t.near) : null,
       h('div', { class: 'acc-out' }, this.link('leave', t.leave, () => void room.leave()))];
   }
-  private state(m: Mate): string { const { t, desk } = this, { room } = desk, w = room.way(m), here = w === 'direct' || w === 'weak'; return m.cut ? t.cutOff : w === 'other' && m.row.v === room.me?.v ? t.elsewhere[m.row.world] : here && m.track.empty ? t.arriving : here && desk.indoors(m.row.seat) ? t.indoor : w === 'weak' && room.relay ? t.state.direct : t.state[w]; }
+  /** The phone's own way of sending something, or a copy to paste. */
+  private async share(code: string): Promise<void> {
+    const text = this.t.invite(`${code.slice(0, 3)} ${code.slice(3)}`), url = location.origin + location.pathname;
+    if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); this.sent = performance.now() + 3000; this.refresh(); } catch { const b = this.root.querySelector('.rm-key b'); if (b) getSelection()?.selectAllChildren(b); }
+  }
+  private state(m: Mate): string { const { t, desk } = this, { room } = desk, w = room.way(m), here = w === 'direct' || w === 'weak'; return m.cut ? t.cutOff : room.rest ? t.resting : w === 'other' && m.row.v === room.me?.v ? t.elsewhere[m.row.world] : here && m.track.empty ? t.arriving : here && desk.indoors(m.row.seat) ? t.indoor : w === 'weak' && room.relay ? t.state.direct : t.state[w]; }
   private mate(m: Mate, host: boolean): HTMLElement {
-    const { t, desk } = this, { room } = desk, s = m.row.seat, way = room.way(m), there = !m.cut && (way === 'direct' || way === 'weak') && !m.track.empty, state = this.state(m);
+    const { t, desk } = this, { room } = desk, s = m.row.seat, way = room.way(m), there = !m.cut && !room.rest && (way === 'direct' || way === 'weak') && !m.track.empty, state = this.state(m);
     return h('li', { 'data-way': m.cut ? 'cut' : way, style: `--dot: var(--rm-${s})` }, h('b', {}, m.row.name), h('small', {}, m.row.host ? `${t.host}, ${state}` : state),
       h('div', { class: 'rm-do' }, there && desk.playing() ? this.link(`to${s}`, t.to, () => { if (desk.visit(s)) { this.close(); desk.play(); } else { this.stuck = s; this.refresh(); } }) : null, there ? this.link(`way${s}`, desk.aimed() === s ? t.noWay : t.way, () => { desk.aim(s); this.refresh(); }) : null, this.link(`mute${s}`, m.muted ? t.unmute : t.mute, () => room.mute(s, !m.muted)),
         host ? this.link(`out${s}`, this.sure === s ? t.outSure(m.row.name) : t.out, () => { if (this.sure !== s) { this.sure = s; return this.refresh(); } this.sure = 0; void room.remove(s); }) : null));

@@ -13,7 +13,7 @@ export const CELL: [number, number][] = [[1.5, 3.9], [1.5, 3.7], [3.3, 3.2], [3.
 export const uNight = { value: 0 };
 export type P2 = [number, number];
 export interface Skin { kind: number; color: number; /** 0..7: tint of the glass, colour of shutters or frames */ v?: number; /** soot and rain 0..1 */ age?: number; /** floor the first row counts as */ from?: number; /** size of a window if not the usual one */ cell?: P2; ao?: number }
-const paint = (k: Kit, s: Skin, w: number, h: number) => k.mat(s.kind, s.color, { weather: s.v ?? 0, metal: s.age ?? .3, rough: w / 5, glow: h / 10, vary: 0 });
+export const paint = (k: Kit, s: Skin, w: number, h: number) => k.mat(s.kind, s.color, { weather: s.v ?? 0, metal: s.age ?? .3, rough: w / 5, glow: h / 10, vary: 0 });
 
 /** One upright wall from `a` to `b`, [x, z]: seen from outside, `a` is on the left. */
 export function skin(k: Kit, a: P2, b: P2, y0: number, y1: number, s: Skin) {

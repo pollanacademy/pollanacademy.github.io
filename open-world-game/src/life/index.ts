@@ -268,6 +268,8 @@ export class Life {
     for (let i = 0; i < H.length; i += 4) { let a = 0, b = 1; const x0 = (H[i] - ex) / dx, x1 = (H[i + 2] - ex) / dx, z0 = (H[i + 1] - ez) / dz, z1 = (H[i + 3] - ez) / dz; a = Math.max(a, Math.min(x0, x1), Math.min(z0, z1)); b = Math.min(b, Math.max(x0, x1), Math.max(z0, z1)); if (a < b) return true; } return this.screens?.hidden(x, z, ex, ez) ?? false;
   }
 
+  /** For the police: 2 where the player can see a vehicle, less where not; whether no house stands between two places; and whose blue lights the others let pass. */
+  sight(x: number, z: number) { return this.look(x, z, this.plan.road); } clear(ax: number, az: number, bx: number, bz: number) { return !this.hidden(ax, az, bx, bz); } readonly sirens: { x: number; z: number }[] = [];
   setQuality(q: Quality) {
     const p = planOf(q); this.rack?.setQuality(q.id); if (p === this.plan) return; const old = this.plan; this.plan = p; const w = this.crowd; if (!w) return;
     // different figures are made again one by one; vehicles keep the shape they have
@@ -300,7 +302,7 @@ export class Life {
   private roads(dt: number, player: Watcher, on?: Ridden | null, seat?: { x: number; z: number } | null) {
     const o = this.out, w = this.crowd!, d = this.drive!, s = this.seenAs, l = this.walkers, C = this.ctx.camera; this.high = floorAt(this.cam.x, this.cam.z) + 5.5; o?.update(dt, player, on, seat); l.length = 0; for (let i = 0; i < w.count; i++) l.push(w.people[i]); if (o) for (let i = 0; i < o.count; i++) l.push(o.people[i]);
     const x = on?.x ?? player.x, z = on?.z ?? player.z; if (x > INDOORS) { s.x = s.z = 1e4; s.vx = s.vz = 0; } else { s.x = x; s.z = z; s.yaw = on?.yaw ?? 0; s.vx = on ? -Math.sin(on.yaw) * on.v : player.vx; s.vz = on ? -Math.cos(on.yaw) * on.v : player.vz; } s.wide = on ? on.r ?? 0.4 : 0.33; s.long = on ? (s.wide > 0.7 ? 2.1 : 0.95) : 0;
-    d.loose = w.left; d.update(dt, this.ctx.uniforms.uTime.value, s); if (C) this.lay(this.cam.x, this.cam.z);
+    d.sirens = this.sirens; d.loose = w.left; d.update(dt, this.ctx.uniforms.uTime.value, s); if (C) this.lay(this.cam.x, this.cam.z);
   }
   /** Those outside the town: the last figures first, dressed for where they are. */
   private others(dt: number) {

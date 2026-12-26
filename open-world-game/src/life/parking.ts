@@ -3,6 +3,8 @@ import type { Collider } from '../core/collide.ts';
 import { BIKES } from '../city/lots.ts';
 import { unfold } from '../city/squeeze.ts';
 import { ISLAND } from '../core/config.ts';
+import { beachBikes } from '../coast/beach.ts';
+import { open } from '../coast/open.ts';
 import { FARE, SCHOOL_FARE } from './scenes.ts';
 import { STANDS } from './stands.ts';
 import type { VehicleId } from '../vehicles/types.ts';
@@ -45,6 +47,8 @@ const stand = ([x, z, yaw, what]: readonly [number, number, number, number]) => 
 if (ISLAND.on) unfold(STANDS).forEach(stand);
 // on the pavements of Pollan City, see src/city/furnish.ts
 if (ISLAND.parts.includes('city')) unfold(BIKES).forEach(stand);
+// under the roof at the beach, see src/coast/beach.ts
+if (open('beach')) beachBikes.forEach(b => stand([b.x, b.z, b.rot, 0]));
 /** Bicycles of the town, one by one: which, number of its paint, where, turned how. The last two are in the window of the bicycle shop. */
 const PEDALS: [id: VehicleId, paint: number, x: number, z: number, yaw: number][] = [
   // the two ends of the square and lantern street

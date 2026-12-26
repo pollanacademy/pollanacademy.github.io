@@ -141,6 +141,7 @@ export class GameAudio implements AudioModule {
     if (p) { g.linearRampToValueAtTime(0, now + 0.16); if (ac) this.pauseTimer = window.setTimeout(() => { if (this.paused) void ac.suspend().catch(() => {}); }, 220); }
     else { if (ac) void ac.resume().catch(() => {}); g.linearRampToValueAtTime(this.vol ** 1.6 * 1.25, now + 0.22); }
   }
+  channel() { const k = this.kit; return k && !this.paused ? { ac: k.ac, out: k.sfx } : null; }
   play(s: Sfx, strength = 1) { const k = this.kit; if (!k || this.paused && this.ac?.state !== 'running') return; try {
     const now = k.ac.currentTime; let id = this.ride.kind, wait = 0; if (s === 'engineStart') wait = this.ride.crank(now); else if (s === 'engineStop') id = this.ride.cut(now) ?? id;
     playSfx(k, s, Math.min(1.5, Math.max(0.1, strength)), id ? voiceOf(id).starter : 'quiet', wait); } catch { /* a missed sound must never stop the game */ } }

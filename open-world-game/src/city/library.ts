@@ -13,17 +13,28 @@ export interface Mats { built: THREE.Material; plant: THREE.Material; glass: THR
 const PARTS = ['built', 'plant', 'glass', 'sign'] as const; type Part = (typeof PARTS)[number]; type Ids = Record<Part, [number, number, number]>;
 interface One { x: number; z: number; ids: Ids; at: Record<Part, number>; lod: number; reach: Model['reach'] }
 
+/** Await what comes back between two pieces of work: it lets the game draw a frame once `ms` milliseconds are used up. */
+export function breather(ms = 5): () => Promise<void> | void { let t = performance.now(); return () => { if (performance.now() - t > ms) return new Promise<void>(r => setTimeout(r)).then(() => { t = performance.now(); }); }; }
+/** Hands a finished group to the graphics chip piece by piece before it is shown: the picture first, then the materials for the surface the game draws on. */
+export async function warm({ renderer: r, scene, camera }: Ctx, g: THREE.Object3D, map?: THREE.Texture | null) {
+  const wait = (ms = 0) => new Promise<void>(k => setTimeout(k, ms)); if (map) { await wait(); r.initTexture(map); }
+  let on: THREE.WebGLRenderTarget | null = null, seen = false; const was = scene.onBeforeRender; scene.onBeforeRender = (...a) => { seen = true; on = a[3] as unknown as typeof on; scene.onBeforeRender = was; was.apply(scene, a); };
+  for (let i = 0; i < 20 && !seen; i++) await wait(16); if (!seen) scene.onBeforeRender = was;
+  for (const o of g.children) { await wait(); const old = r.getRenderTarget(); r.setRenderTarget(on); const p = r.compileAsync(o, camera, scene); r.setRenderTarget(old); await p.catch(() => {}); }
+}
+
 export class Library {
   readonly group = new THREE.Group(); private batch = {} as Record<Part, THREE.BatchedMesh | undefined>; private lib = new Map<string, { ids: Ids; reach: Model['reach'] }>(); private all = new Set<One>(); private room = {} as Record<Part, number>; private far = 1;
   async build(ctx: Ctx, m: Mats, tier: number, models: Record<string, Model>, room: number, name: string, sheet = tier ? 2048 : 1024, leaves = 1) {
-    const geo = Object.fromEntries(PARTS.map(p => [p, [] as THREE.BufferGeometry[]])) as Record<Part, THREE.BufferGeometry[]>, sg = new Signs(sheet, 7), faces: [number, number, Ids, boolean][] = [], detail = [.45, .8, 1][tier], zero = () => 0; this.far = [.62, .7, 1][tier]; let n = 0;
+    const geo = Object.fromEntries(PARTS.map(p => [p, [] as THREE.BufferGeometry[]])) as Record<Part, THREE.BufferGeometry[]>, sg = new Signs(sheet, 7), faces: [number, number, Ids, boolean][] = [], breathe = breather(), detail = [.45, .8, 1][tier], zero = () => 0; this.far = [.62, .7, 1][tier]; let n = 0;
     for (const [id, model] of Object.entries(models)) {
       const ids = Object.fromEntries(PARTS.map(p => [p, [-1, -1, -1]])) as Ids; n++;
-      for (const lod of [0, 1, 2] as const) { const K = (q: number) => { const k = new Kit(zero, lod === 2 ? .45 : lod ? Math.min(.8, detail) : detail, n * 7 + q); k.lean = true; k.far = lod === 2; return k; }, f = sg.faces, b: Brush = { k: K(1), pl: new Plants(zero, leaves, n * 7 + 3), gl: K(2), sg: lod ? new Signs(4096) : sg, lod, tier }; model.draw(b); if (!lod) faces.push([f, sg.faces, ids, !!model.boards]); for (const [p, k] of [['built', b.k], ['plant', b.pl], ['glass', b.gl]] as const) { if (!k.n) continue; let g = k.build(); if (model.keep) { g = sieve(g, model.keep); if (!g.index!.count) continue; } ids[p][lod] = geo[p].push(g) - 1; } }
-      this.lib.set(id, { ids, reach: model.reach }); if (n % 4 === 0) await new Promise(r => setTimeout(r));
+      for (const lod of [0, 1, 2] as const) { const K = (q: number) => { const k = new Kit(zero, lod === 2 ? .45 : lod ? Math.min(.8, detail) : detail, n * 7 + q); k.lean = true; k.far = lod === 2; return k; }, f = sg.faces, b: Brush = { k: K(1), pl: new Plants(zero, leaves, n * 7 + 3), gl: K(2), sg: lod ? new Signs(4096) : sg, lod, tier }; await breathe(); model.draw(b); if (!lod) faces.push([f, sg.faces, ids, !!model.boards]); for (const [p, k] of [['built', b.k], ['plant', b.pl], ['glass', b.gl]] as const) { if (!k.n) continue; await breathe(); let g = k.build(); if (model.keep) { g = sieve(g, model.keep); if (!g.index!.count) continue; } ids[p][lod] = geo[p].push(g) - 1; } }
+      this.lib.set(id, { ids, reach: model.reach });
     }
     const mats: Partial<Record<Part, THREE.Material>> = { ...m }; if (sg.faces) { const board = await sg.build(Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy())); const bm = mats.sign = board.material as THREE.MeshStandardMaterial; bm.emissiveMap = bm.map; bm.emissive.set(0xffffff); bm.onBeforeRender = () => { bm.emissiveIntensity = .06 + .5 * uNight.value; }; for (const [a, b, ids, all] of faces) if (b > a) { ids.sign = [geo.sign.length, geo.sign.length, all ? geo.sign.length : -1]; geo.sign.push(faceRange(board.geometry, a, b)); } board.geometry.dispose(); }
-    for (const p of PARTS) { if (!geo[p].length) continue; const v = geo[p].reduce((a, g) => a + g.attributes.position.count, 0), i = geo[p].reduce((a, g) => a + g.index!.count, 0), B = this.batch[p] = new THREE.BatchedMesh(this.room[p] = room, v, i, mats[p]!); B.name = `${name} ${p}`; B.sortObjects = false; B.receiveShadow = p !== 'glass'; B.castShadow = p === 'built' || p === 'plant'; if (p === 'glass') B.renderOrder = 2; for (const g of geo[p]) { B.addGeometry(g); g.dispose(); } this.group.add(B); }
+    for (const p of PARTS) { if (!geo[p].length) continue; const v = geo[p].reduce((a, g) => a + g.attributes.position.count, 0), i = geo[p].reduce((a, g) => a + g.index!.count, 0), B = this.batch[p] = new THREE.BatchedMesh(this.room[p] = room, v, i, mats[p]!); B.name = `${name} ${p}`; B.sortObjects = false; B.receiveShadow = p !== 'glass'; B.castShadow = p === 'built' || p === 'plant'; if (p === 'glass') B.renderOrder = 2; for (const g of geo[p]) { await breathe(); B.addGeometry(g); g.dispose(); } this.group.add(B); }
+    await warm(ctx, this.group, (mats.sign as THREE.MeshStandardMaterial | undefined)?.map);
   }
   add(list: readonly Spot[]): object[] {
     const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1); return list.map(o => {

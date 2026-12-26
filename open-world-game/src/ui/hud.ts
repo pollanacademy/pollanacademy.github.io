@@ -241,8 +241,9 @@ export class Hud {
       { const to = this.api.target(); if (to) { for (const m of marks) if (m.kind === 'goal') m.kind = 'job'; marks.unshift({ x: to.x, z: to.z, kind: 'goal' }); } }
       if (p.car && !d) marks.push({ ...p.car, kind: 'mine' });
       for (const o of this.api.company?.dots() ?? []) marks.splice(marks[0]?.kind === 'goal' ? 1 : 0, 0, { x: o.x, z: o.z, kind: 'friend', colour: SEAT[o.seat] });
+      { const q = this.api.police, s = q?.search; for (const o of q?.dots() ?? []) marks.push({ x: o.x, z: o.z, kind: 'police', colour: performance.now() % 700 < 350 ? '#3b82ff' : '#cfe0ff' }); if (s) marks.push({ x: s.x, z: s.z, r: s.r, kind: 'search' }); }
       if (this.wayOf !== way) { this.wayOf = way; this.wayN++; }
-      const key = `${this.wayN} ${Math.round(this.reach)} ${marks.map(m => m.kind[0] + Math.round(m.x) + ',' + Math.round(m.z)).join(' ')} ${innerWidth}x${innerHeight}`, e = this.mapEye;
+      const key = `${this.wayN} ${Math.round(this.reach)} ${marks.map(m => m.kind[0] + (m.colour ?? '') + Math.round(m.x) + ',' + Math.round(m.z)).join(' ')} ${innerWidth}x${innerHeight}`, e = this.mapEye;
       if (!this.mapWhole || key !== e.key || Math.hypot(p.x - e.x, p.z - e.z) > 0.12 || Math.abs(turn) > 0.004) {
         if (this.changed('mapPx', `${innerWidth}x${innerHeight}`)) this.last.set('mapSize', Math.max(80, Math.round(this.map.canvas.clientWidth * Math.min(2, devicePixelRatio))));
         this.mapWhole = this.map.draw(this.last.get('mapSize') as number, p, this.reach, marks, way); this.mapEye = { x: p.x, z: p.z, yaw: p.yaw, key }; this.mapIn = this.mapWhole ? 0.1 : 0.05;

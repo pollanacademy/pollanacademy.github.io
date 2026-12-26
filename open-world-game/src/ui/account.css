@@ -1,5 +1,6 @@
 /* The school account, in the shared look (look.css): words on the picture, thin lines, one accent. */
 .cc.acc { z-index: 40; font-family: var(--k-font); color: var(--k-white); text-shadow: var(--k-edge); pointer-events: auto; background: linear-gradient(90deg, rgb(var(--k-night) / .9), rgb(var(--k-night) / .8) 34%, rgb(var(--k-night) / .4) 62%, rgb(var(--k-night) / .12)); animation: acc-in var(--k-soft) var(--k-ease); }
+@media (orientation: portrait) { .cc.acc { background: linear-gradient(0deg, rgb(var(--k-night) / .86), rgb(var(--k-night) / .8) 60%, rgb(var(--k-night) / .62)); } }
 @keyframes acc-in { from { opacity: 0; } }
 /* the menus step back while it is open */
 #ui { transition: opacity var(--k-fast); } .with-account #ui { opacity: 0; }

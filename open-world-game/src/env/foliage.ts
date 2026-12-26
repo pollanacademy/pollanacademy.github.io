@@ -59,7 +59,7 @@ export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: b
         #endif
         vThin = aData.w; vAt = wp.xyz; vRed = 0.;
         #ifdef USE_INSTANCING_COLOR
-          if (instanceColor.r > 1.5) vRed = aData.w > .01 && fract(aData.y*7.3) < .30 + .55*smoothstep(-.1, .7, normal.y) ? 1. : .4; // a tree in flower
+          if (instanceColor.r > 1.5) vRed = aData.w > .01 && fract(aData.y*7.3) < .16 + .56*smoothstep(.0, .8, normal.y) ? 1. : .4; // a tree in flower
         #endif
         vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = wp;');
@@ -80,7 +80,7 @@ export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: b
         diffuseColor *= tx;`)
       .replace('#include <color_fragment>', `diffuseColor.rgb *= vColor.rgb * 2.; leafAo = vColor.a;
         if (vThin > .01) { float lg = dot(diffuseColor.rgb, vec3(.3, .6, .1)); diffuseColor.rgb = mix(vec3(lg), diffuseColor.rgb, .86) * vec3(.93, .88, .90); }
-        if (vRed > .1) { diffuseColor.r *= .5; if (vRed > .9) { float lr = dot(diffuseColor.rgb, vec3(.35, .55, .1)); diffuseColor.rgb = mix(vec3(.50, .020, .008), vec3(.95, .16, .025), smoothstep(.02, .22, lr))*(.55 + 2.*lr); } }`)
+        if (vRed > .1) { diffuseColor.r *= .5; if (vRed > .9) { float lr = dot(diffuseColor.rgb, vec3(.35, .55, .1)); diffuseColor.rgb = mix(vec3(.30, .010, .006), vec3(.78, .075, .014), smoothstep(.02, .20, lr))*(.42 + 2.4*lr); } }`)
       .replace('#include <alphatest_fragment>', o.a2c
         ? 'diffuseColor.a = clamp((diffuseColor.a - alphaTest) / max(fwidth(diffuseColor.a), 1e-3) + .5, 0., 1.); if (diffuseColor.a < .02) discard;'
         : 'if (diffuseColor.a < alphaTest) discard;')
@@ -110,7 +110,8 @@ export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: b
         void RE_IndirectDiffuse_Leaf(const in vec3 irr, const in vec3 gp, const in vec3 n, const in vec3 v, const in vec3 cn, const in LambertMaterial material, inout ReflectedLight r){
           vec3 wn = (vec4(n, 0.) * viewMatrix).xyz;
           vec3 e = irr + mix(${v3(AMB_GROUND)}, ${v3(AMB_SKY)}, wn.y * .5 + .5);
-          r.indirectDiffuse += e * leafAo * RECIPROCAL_PI * material.diffuseColor * (1. + vec3(.24, .28, .06) * vThin);
+          e += vec3(.62, .56, .40)*saturate(.35 - wn.y)*(1. + vRed); // light that the bright ground sends up
+          r.indirectDiffuse += e * mix(leafAo, 1., .35*saturate(-wn.y)) * RECIPROCAL_PI * material.diffuseColor * (1. + vec3(.24, .28, .06) * vThin);
         }
         #define RE_Direct RE_Direct_Leaf
         #define RE_IndirectDiffuse RE_IndirectDiffuse_Leaf`);

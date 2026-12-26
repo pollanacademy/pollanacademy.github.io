@@ -6,13 +6,14 @@ import { addFloor } from '../island/deck.ts';
 import { ready, SQUARE } from '../island/plan.ts';
 import { claim, cover, dip, mouth, register, shelter, type Square } from '../island/squares.ts';
 import { Kit } from '../world/kit.ts';
+import { distant } from './beacon.ts';
 import { City, lotColliders, mixed, type Lot } from './index.ts';
 import { furnishing, type Street } from './furnish.ts';
-import { gables } from './gables.ts';
+import { gabling } from './gables.ts';
 import { beyond, CITY, cityDeck, FLOOR, MOUTHS, under } from './grid.ts';
 import { ground, inCity } from './ground.ts';
-import { Library, type Spot } from './library.ts';
-import { assign, models, pieces, rowColliders, type House, type Row } from './rows.ts';
+import { breather, Library, type Spot } from './library.ts';
+import { assigning, models, pieces, rowColliders, type House, type Row } from './rows.ts';
 import { BIG, KINDS, SMALL } from './lots.ts';
 import { unfold } from './squeeze.ts';
 import { Lamps } from './street.ts';
@@ -21,14 +22,17 @@ import { THINGS } from './things.ts';
 export const lots: readonly Lot[] = unfold(BIG).map(([x, z, rot, k], i) => ({ x, y: FLOOR, z, rot, kind: KINDS[k], seed: i + 1 }));
 const houses: readonly House[] = unfold(SMALL).map(([x, z, rot, w], i) => ({ x, y: FLOOR, z, rot, w: w / 10, seed: i * 3 + 1 }));
 /** Painted side walls, and who lives in which house; worked out once. */
-const sides = () => { const open = new Set<number>(), walls = gables(houses, lots, open); return { open, walls }; }; let walls: ReturnType<typeof sides> | undefined, rows = new Map<House, Row>();
+const drain = async <T>(g: Generator<void, T>): Promise<T> => { const breathe = breather(); for (;;) { const r = g.next(); if (r.done) return r.value; await breathe(); } };
+const sides = async () => { const open = new Set<number>(), walls = await drain(gabling(houses, lots, open)); return { open, walls }; }; let walls: ReturnType<typeof sides> | undefined, rows = new Map<House, Row>();
 const key = (x: number, z: number) => Math.floor(x / SQUARE) * 1000 + Math.floor(z / SQUARE);
 function sorted<T extends { x: number; z: number }>(l: readonly T[]): Map<number, T[]> { const m = new Map<number, T[]>(); for (const o of l) { const k = key(o.x, o.z), q = m.get(k); if (q) q.push(o); else m.set(k, [o]); } return m; }
-const bigAt = sorted(lots), smallAt = sorted(houses), here = (sq: Square) => sq.i * 1000 + sq.j, pause = () => new Promise(r => setTimeout(r));
+const bigAt = sorted(lots), smallAt = sorted(houses), here = (sq: Square) => sq.i * 1000 + sq.j;
 
 let looks = new Map<Lot, Lot>(), city: City | undefined, quarter: Library | undefined, things: Library | undefined, lamps: Lamps | undefined, spotsAt = new Map<number, Spot[]>(), solidAt = new Map<number, Collider[]>();
 /** What the ground of the whole city takes; tests/city.district.test.ts counts it again. */
 export const SQUARES = 72, CORNERS = 134535, INDEX = 201861;
+/** The tall tower from far away, while the city itself is not built. */
+let far: THREE.Mesh | undefined, near = false;
 let tier = 0, floor: THREE.BatchedMesh | undefined; const laid = new Map<number, number>();
 
 if (ISLAND.parts.includes('city')) {
@@ -51,20 +55,25 @@ if (ISLAND.parts.includes('city')) {
   register({
     id: 'city towers', radius: { low: 520, medium: 760, high: 1100, ultra: 1500 },
     async start(h) { const c = city = new City(), list = mixed(lots, h.tier); looks = new Map(lots.map((l, i) => [l, list[i]])); await c.build(h.ctx, h, h.tier, lots.length * 2); if (city !== c) return c.dispose(); h.root.add(c.group); },
-    make(sq) { const l = bigAt.get(here(sq)); if (!l) return null; const c = city!, on = c.add(l.map(o => looks.get(o)!)); return { colliders: lotColliders(l), dispose: () => c.remove(on) }; },
+    make(sq) { const l = bigAt.get(here(sq)); if (!l) return null; const c = city!, on = c.add(l.map(o => looks.get(o)!)), tall = l.some(o => o.kind === 'landmark'); if (tall) near = true; return { colliders: lotColliders(l), dispose: () => { c.remove(on); if (tall) near = false; } }; },
     update(eye) { city!.update(eye); }, stop() { city?.dispose(); city = undefined; },
   });
   register({
+    id: 'city landmark', radius: 1, always: true, make: () => null,
+    start(h) { const l = lots.find(o => o.kind === 'landmark')!; far = new THREE.Mesh(distant(), h.built); far.name = 'city landmark'; far.position.set(l.x, l.y!, l.z); far.rotation.y = l.rot; far.updateMatrixWorld(true); far.matrixAutoUpdate = false; h.root.add(far); },
+    update() { far!.visible = !near; }, stop() { far?.removeFromParent(); far?.geometry.dispose(); far = undefined; near = false; },
+  });
+  register({
     id: 'city houses', radius: { low: 260, medium: 380, high: 560, ultra: 760 },
-    async start(h) { const q = quarter = new Library(); walls ??= sides(); await pause(); const list = assign(houses, h.tier, walls.open); rows = new Map(houses.map((o, i) => [o, list[i]])); await q.build(h.ctx, h, h.tier, models(h.tier), 1500, 'city houses', [1536, 2048, 2560][h.tier], [.16, .45, .8][h.tier]); if (quarter !== q) return q.dispose(); for (const m of q.group.children) if (m.name.endsWith('plant')) m.castShadow = h.tier > 1; h.root.add(q.group); tier = h.tier; },
+    async start(h) { const q = quarter = new Library(); const { open } = await (walls ??= sides()), list = await drain(assigning(houses, h.tier, open)); if (quarter !== q) return; rows = new Map(houses.map((o, i) => [o, list[i]])); await q.build(h.ctx, h, h.tier, models(h.tier), 1500, 'city houses', [1536, 2048, 2560][h.tier], [.16, .45, .8][h.tier]); if (quarter !== q) return q.dispose(); for (const m of q.group.children) if (m.name.endsWith('plant')) m.castShadow = h.tier > 1; h.root.add(q.group); tier = h.tier; },
     make(sq) { const l = smallAt.get(here(sq)); if (!l) return null; const q = quarter!, on = q.add(l.flatMap(o => pieces(o, rows.get(o)!, tier))); return { colliders: l.flatMap(o => rowColliders(o, rows.get(o)!)), dispose: () => q.remove(on) }; },
     update(eye) { quarter!.update(eye); }, stop() { quarter?.dispose(); quarter = undefined; },
   });
   register({
     id: 'city street', radius: { low: 170, medium: 260, high: 380, ultra: 480 },
     async start(h) {
-      const t = things = new Library(), run = furnishing(lots); let s: Street; for (;;) { const r = run.next(); if (r.done) { s = r.value; break; } await pause(); } if (things !== t) return;
-      spotsAt = sorted([...s.spots, ...(walls ??= sides()).walls]); solidAt = sorted(s.solid); await t.build(h.ctx, h, h.tier, THINGS, 900, 'city street'); if (things !== t) return t.dispose();
+      const t = things = new Library(), s: Street = await drain(furnishing(lots)), side = (await (walls ??= sides())).walls; if (things !== t) return;
+      spotsAt = sorted([...s.spots, ...side]); solidAt = sorted(s.solid); await t.build(h.ctx, h, h.tier, THINGS, 900, 'city street'); if (things !== t) return t.dispose();
       lamps = new Lamps(h.ctx.uniforms.uTime, s.posts); h.root.add(t.group, lamps.mesh);
     },
     make(sq) { const l = spotsAt.get(here(sq)), c = solidAt.get(here(sq)); if (!l && !c) return null; const t = things!, on = t.add(l ?? []); return { colliders: c, dispose: () => t.remove(on) }; },

@@ -1,5 +1,5 @@
 /** What came in and what went out, for the bank on the phone. Rules only, no drawing. */
-export const WHYS = ['parcel', 'fare', 'fish', 'star', 'book', 'vehicle', 'paint', 'clothes', 'home', 'furniture', 'cafe', 'fit', 'other'] as const;
+export const WHYS = ['parcel', 'fare', 'fish', 'star', 'book', 'vehicle', 'paint', 'clothes', 'home', 'furniture', 'cafe', 'fit', 'fine', 'other'] as const;
 export type Why = (typeof WHYS)[number];
 /** One line of the account: when (ms), how many coins, what for, and which one: a house, a fish, a vehicle. */
 export interface Entry { t: number; n: number; why: Why; ref?: string }

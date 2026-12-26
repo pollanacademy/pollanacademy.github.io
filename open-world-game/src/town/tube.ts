@@ -2,14 +2,14 @@
  * Nhà ống: narrow tube houses, one family upstairs and usually a shop below. A plot of the old town is cut into two of
  * them. The ground floor keeps the covered walk and the pillars of the arcade it replaces, so nothing solid moves.
  */
-import { ARCADE, bays, type Building, type Trade } from '../core/town.ts';
+import { ARCADE, BUILDINGS, ROT, bays, type Building, type Trade } from '../core/town.ts';
 import { rng } from '../core/noise.ts';
 import { L } from '../world/bake.ts';
 import type { Kit } from '../world/kit.ts';
 import { wall, type Hole } from '../world/joinery.ts';
 import { at, bananaPlant } from './bits.ts';
 import type { Plants } from '../world/plants.ts';
-import { aircon, room, type Out } from './house.ts';
+import { aircon, awning, room, type Out } from './house.ts';
 import type { Look } from './signs.ts';
 import { camera, charger, heater, led, panels, qr } from './south.ts';
 
@@ -29,6 +29,27 @@ export interface Unit {
 export function flank(k: Kit, u: Unit, top: number) {
   const w = u.x1 - u.x0, n = ((u.wall >> 4) + (u.trim >> 9) * 7 + u.floors * 13 + Math.round(w * 10) * 5) % 9, mix = (a: number, b: number, t: number) => [16, 8, 0].reduce((o, q) => o | (Math.round(((a >> q) & 255) * (1 - t) + ((b >> q) & 255) * t) << q), 0);
   k.mat(n === 5 ? L.brick : L.plaster, n === 5 ? 0xd09a80 : n > 6 ? mix(u.wall, 0xb8b4aa, 0.35) : [0xb9b5ab, 0xa9aaa7, 0xc6bfaf, 0xb3aea2, 0xbdbbb4, 0, 0xafb0aa][n], { weather: 7, vary: 0, glow: Math.min(25.5, top) / 25.5 });
+}
+/** Is there open space beside this end of a town plot, so that its wall is seen from the street? */
+export function open(b: Building, s: number): boolean {
+  if (b.id[0] === '#') return false; const c = Math.cos(ROT[b.face]), x = b.x + s * c * (b.w / 2 + 1.4), z = b.z - (c * b.d) / 2; return !BUILDINGS.some(o => o.id !== b.id && Math.abs(o.x - x) < o.w / 2 && Math.abs(o.z - (Math.cos(ROT[o.face]) * o.d) / 2 - z) < o.d / 2);
+}
+export const sidePaint = (u: Unit) => u.tiled && u.wall === 0xf3efe4 ? 0xe9c66a : u.wall;
+/** A painted end wall that looks on to a street or a passage: windows with grilles and tin hoods, air conditioners, a drain pipe, a flowering creeper. Origin at the foot of its middle, `D` long, facing +Z; `f` 1 or -1 is the way to the front. */
+function side(o: Out, b: Building, u: Unit, D: number, top: number, fr: number) {
+  const { k, f, pl } = o, trim = u.trim === WHITE ? 0xf6f3ea : u.trim, r = rng(b.seed * 11 + (fr > 0 ? 5 : 9)), n = 3, pitch = (D - 1.7) / n;
+  k.mat(L.plain, sidePaint(u), { weather: 3, vary: 0.01 }).box(D, top + 0.6, 0.02, 0, (top + 0.6) / 2, 0.01, { b: 0, uv: 'local' }); k.mat(L.stone, 0xb9a58c, { weather: 4 }).box(D, 0.85, 0.05, 0, 0.425, 0.02, { b: 0, uv: 'local' });
+  k.mat(L.plain, trim, { weather: 3, vary: 0 }); for (let i = 0; i < u.floors; i++) k.box(D, 0.16, 0.1, 0, H0 + i * H1 - 0.02, 0.04, flat);
+  for (let fl = 0; fl < u.floors; fl++) for (let i = 0; i < n; i++) {
+    const x = fr * (D / 2 - 1.45 - (i + 0.5) * pitch), y = fl ? H0 + (fl - 1) * H1 + 0.95 : 1.15, big = !fl && !i, w = big ? 1.7 : 1.15, h = big ? 1.35 : 1.4; if (fl && i === 1 && (fl + b.seed) % 2) { if (!k.far) { aircon(f, x, y + 0.75, 0.05); f.mat(L.plain, 0xe9e6dc, { weather: 2 }).cyl([x + 0.4, y + 0.6, 0.08], [x + 0.4, y - 0.9, 0.08], 0.022, 0.022, 5, false); } continue; }
+    k.mat(L.plain, 0x26323a, { weather: 0, rough: 0.25, vary: 0 }).box(w, h, 0.03, x, y + h / 2, 0.03, flat); k.mat(L.plain, trim, { weather: 1, vary: 0 }); for (const s of [-1, 0, 1]) k.box(s ? 0.09 : 0.05, h + 0.09, 0.08, x + (s * w) / 2, y + h / 2, 0.05, flat); for (const s of [0, 1]) k.box(w + 0.16, 0.09, s ? 0.08 : 0.2, x, y + s * h, s ? 0.05 : 0.1, flat);
+    if (big) { awning(f, w + 0.7, x, y + h + 0.55, 0.05, 0.85, 0.42, u.sign ? parseInt(u.sign[2].bg.slice(1), 16) : u.tin); continue; } tin(k, w + 0.35, x, y + h + 0.32, 0.03, 0.55, 0.18, u.tin); if (k.far) continue;
+    if (k.detail > 0.6) { k.mat(L.metal, u.rail, { metal: 0.3, weather: 1, vary: 0 }); for (let j = 1; j < 7; j++) k.box(0.018, h, 0.018, x - w / 2 + (w * j) / 7, y + h / 2, 0.17, flat); for (const q of [0.02, 0.5, 0.98]) k.box(w, 0.025, 0.03, x, y + h * q, 0.17, flat); }
+    if (fl && r() < 0.6) { k.mat(L.plain, 0xb5643c, { weather: 3 }).box(w * 0.9, 0.2, 0.22, x, y - 0.03, 0.26, flat); const [a, c, d] = at(k, x, y + 0.08, 0.26), q = at(k, x + 1, y, 0.26), dx = q[0] - a, dz = q[2] - d; for (let j = -1; j <= 1; j++) { const e = j * w * 0.3; pl.bushy(a + dx * e, d + dz * e, 0.2, 0.3, 30, [0x3f7030, 0x5f9040], 0.09, c); for (let m = pl.count(9); m--;) pl.flower([a + dx * e + pl.r(-0.2, 0.2), c + pl.r(0.12, 0.34), d + dz * e + pl.r(-0.15, 0.15)], [pl.r(-1, 1), 0.8, pl.r(-1, 1)], 0.045, 5, [0xd9356a, 0xf2f0ea, 0xf0a02a][(fl + i) % 3], 0xf3e08a, { sway: 0.05 }); } }
+  }
+  k.mat(L.plain, 0xdedbd0, { weather: 3 }).cyl([-fr * (D / 2 - 0.35), 0.1, 0.09], [-fr * (D / 2 - 0.35), top + 0.3, 0.09], 0.055, 0.055, k.far ? 4 : 7, false); if (k.far) return;
+  const big = k.detail > 0.9 ? 1.35 : 1.9, up = Math.min(top * 0.6, 5.6), foot = fr * (D / 2 - 0.75), N = at(k, 0, 0, 1), Q = at(k, 0, 0, 0), nn: [number, number, number] = [N[0] - Q[0], 0.25, N[2] - Q[2]], spot = () => { const h = Math.pow(pl.rnd(), 0.8) * up; return at(k, foot + (pl.rnd() - 0.5) * (0.4 + (h / up) * 1.3) - fr * (h / up) * 0.5, h + 0.15, 0.06 + pl.rnd() * 0.12); };
+  pl.climber(k.detail > 0.9 ? 900 : 520, 0, () => ({ p: spot(), n: nn }), [0x3f7030, 0x4f8a3a, 0x5f9040, 0x7fa848], [0], 0.1 * big); const c = b.seed % 2 ? 0xd9307a : 0xe8603a; for (let i = pl.count(260); i--;) { const p = spot(); if (p[1] > up * 0.5 || pl.rnd() < 0.2) pl.flower([p[0] + nn[0] * 0.08, p[1], p[2] + nn[2] * 0.08], [nn[0] + pl.r(-0.5, 0.5), 0.4, nn[2] + pl.r(-0.5, 0.5)], 0.06 * Math.sqrt(big), 5, c, 0xf6e6c0, { sway: 0.04 }); }
 }
 /** How far those floors lean out. */
 export const LEAN = 0.75;
@@ -185,6 +206,7 @@ export function tubes(o: Out, b: Building, units: Unit[], r: () => number) {
       const x = s * (w / 2 - T / 2), z0 = Math.abs(cx + (s * w) / 2) > W / 2 - 0.01 ? 0 : -A; flank(k, u, top + 0.66); k.box(T, H0, D - O + z0, x, H0 / 2, (z0 - D + O) / 2, long); k.box(T, top - H0 + 0.66, D - DEEP, x, (H0 + top + 0.66) / 2, O - (D + DEEP) / 2, long);
       k.mat(L.plain, u.wall, { weather: 4, vary: 0 }).box(T, top - H0 + 0.6, DEEP + 0.06, x, (H0 + top + 0.6) / 2, O + 0.03 - DEEP / 2, { b: 0, uv: 'local' });
     }
+    for (const s of [-1, 1]) if (Math.abs(cx + (s * w) / 2) > W / 2 - 0.01 && open(b, s)) { k.push((s * w) / 2, 0, -D / 2, (s * PI) / 2); f.m.copy(k.m); side(o, b, u, D, top, -s); k.pop(); f.m.copy(k.m); }
     k.push(0, 0, O - D, PI); flank(k, u, top); wall(k, -w / 2, 0, w / 2, top, [], 0, 2.4);
     for (let fl = 0; fl < u.floors; fl++) { const y = (fl ? H0 + (fl - 1) * H1 : 0) + 1.2, x = -w * 0.18; k.mat(L.plain, 0x2a2f30, { weather: 0, rough: 0.3 }).box(1.0, 1.1, 0.03, x, y + 0.5, 0, flat); k.mat(L.metal, 0x9aa09e, { metal: 0.4, weather: 3 }); if (!k.far && k.detail > 0.6) for (let j = 0; j <= 7; j++) k.box(0.014, 1.1, 0.014, x - 0.5 + j / 7, y + 0.5, 0.1, flat); for (const q of [0, 1.1]) k.box(1.04, 0.03, 0.12, x, y - 0.05 + q, 0.05, flat); } k.pop();
     ground(o, u, r); k.push(0, 0, O); f.push(0, 0, O); for (let j = 0; j < u.floors - 1; j++) storey(o, b, u, j, r); roof(o, b, u, r);

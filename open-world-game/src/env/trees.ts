@@ -106,12 +106,12 @@ export class Trees {
   }
 
   private street(leafMat: THREE.Material, leafDepth: THREE.Material, barks: Record<BarkKind, THREE.Material>, barkDepth: THREE.Material, lod: (g: THREE.BufferGeometry, keep: number) => THREE.BufferGeometry) {
-    for (const [kind, mi, wide] of [['phượng', 0, 1.22], ['sao', 9, 1.05]] as const) {
-      const list = SHADE.filter(t => t.kind === kind), m = this.models[mi], q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = list.map(t => { const s = t.height / m.height; return { x: t.x, z: t.z, m: new THREE.Matrix4().compose(new THREE.Vector3(t.x, 0.12, t.z), q.setFromAxisAngle(up, t.seed * 2.4), new THREE.Vector3(s * wide, s, s * wide)) }; });
+    for (const [kind, mi, wide, tall] of [['phượng', 0, 1.22, 0.9], ['sao', 9, 0.74, 1]] as const) {
+      const list = SHADE.filter(t => t.kind === kind), m = this.models[mi], q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = list.map(t => { const s = t.height / m.height; return { x: t.x, z: t.z, m: new THREE.Matrix4().compose(new THREE.Vector3(t.x, 0.12, t.z), q.setFromAxisAngle(up, t.seed * 2.4), new THREE.Vector3(s * wide, s * tall, s * wide)) }; });
       const coarse = lod(m.bark, 1); coarse.computeBoundingSphere(); coarse.setDrawRange(0, m.bark.userData.coarse as number);
       const make = (g: THREE.BufferGeometry, mat: THREE.Material, depth: THREE.Material) => { const o = new THREE.InstancedMesh(g, mat, at.length); o.name = kind; o.frustumCulled = o.matrixAutoUpdate = false; o.receiveShadow = true; o.customDepthMaterial = depth; this.group.add(o); return o; };
       const leaves = make(lod(m.leaves, 0.78), leafMat, leafDepth), bark = make(this.ctx.quality.id === 'high' ? m.bark : coarse, barks[BARK[m.kind]], barkDepth), mid = make(lod(m.mid, 1), leafMat, leafDepth), c = new THREE.Color();
-      at.forEach((_, i) => { const v = 0.94 + ((i * 7) % 5) * 0.03; if (kind === 'phượng') c.setRGB(2, 1, 1); else c.setRGB(v * 0.95, v, v * 0.92); leaves.setColorAt(i, c); mid.setColorAt(i, c); });
+      at.forEach((_, i) => { const v = 0.94 + ((i * 7) % 5) * 0.03; if (kind === 'phượng') c.setRGB(2, 1, 1); else c.setRGB(v * 0.80, v * 0.92, v * 0.86); leaves.setColorAt(i, c); mid.setColorAt(i, c); });
       this.rows.push({ at, leaves, bark, mid, near: -1 });
     }
   }
@@ -177,7 +177,7 @@ export class Trees {
     this.pass('main');
     for (const p of this.placed) {
       // from the plaza on, houses and the wood stand before the low trees of the gardens
-      if (lean) { const on = p.z < -20 || p.high > 10.5 || eye.z > -76; p.leaves.visible = p.bark.visible = on; if (!on) continue; }
+      { const on = this.town && (!lean || p.z < -20 || p.high > 10.5 || eye.z > -76); p.leaves.visible = p.bark.visible = on; if (!on) continue; }
       const d = Math.hypot(eye.x - p.x, eye.z - p.z) - p.model.height * 0.5, D = d * lens.k; // nearest card, roughly
       p.leaves.geometry = p.geos[D < 40 ? 0 : D < 62 ? 1 : 2];
       p.bark.geometry = D < (this.low ? 4 : 24) ? p.model.bark : p.coarse;

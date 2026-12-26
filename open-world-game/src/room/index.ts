@@ -10,10 +10,8 @@ import { groupOf, VEHICLES } from '../vehicles/garage.ts';
 import type { Model } from '../vehicles/model.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import { ISLAND } from '../core/config.ts';
-import { ROOMS } from './config.ts';
 import { beside, Friends, seats } from './friends.ts';
 import { RoomHud } from './hud.ts';
-import { canLink, openLink } from './link.ts';
 import { Panel } from './panel.ts';
 import { still, tidyCode, type Pose } from './proto.ts';
 import { Room, type Told } from './room.ts';
@@ -31,13 +29,13 @@ const now = () => performance.now() / 1000;
 
 export class Together implements Company {
   readonly room: Room; readonly friends: Friends; readonly panel: Panel; readonly hud: RoomHud;
-  private api: GameApi; private host: Host; private pose = still(); private names = new Map<number, string>(); private known: { v: number; h: number } | null = null; private aimed = 0; private chased = 0; private aimAt = { x: 0, z: 0 }; private was = false; private marks: Dot[] = []; private kept = 0;
+  private api: GameApi; private host: Host; private pose = still(); private names = new Map<number, string>(); private known: { v: number; h: number } | null = null; private rested = false; private aimed = 0; private chased = 0; private aimAt = { x: 0, z: 0 }; private was = false; private marks: Dot[] = []; private kept = 0;
   constructor(api: GameApi, host: Host) {
     this.api = api; this.host = host;
     // a word of its own for every page, so that a second page or device of the same player is noticed
     const page = [...crypto.getRandomValues(new Uint8Array(12))].map(b => (b % 36).toString(36)).join('');
     this.room = new Room({
-      call: async (fn, body) => { const uid = storedUid(); return uid ? rpc<Told>(uid, fn as `pw_room_${string}`, JSON.stringify(body)) : { ok: false, why: 'login' }; }, wire: openWire, link: ROOMS.direct && canLink() ? openLink : null, now, later: (f, ms) => { setTimeout(f, ms); }, page, world: ISLAND.on ? 'island' : 'town',
+      call: async (fn, body) => { const uid = storedUid(); return uid ? rpc<Told>(uid, fn as `pw_room_${string}`, JSON.stringify(body)) : { ok: false, why: 'login' }; }, wire: openWire, /* devices never connect to each other: openLink from link.ts would go here, and the server would have to allow it as well */ link: null, now, later: (f, ms) => { setTimeout(f, ms); }, page, world: ISLAND.on ? 'island' : 'town',
     });
     this.friends = new Friends(host.ctx, this.room, host.build); this.friends.phrase = i => this.t.phrases[i]; this.friends.onHonk = (id, x, z) => host.honk(id, x, z); this.hud = new RoomHud(api.isTouch, i => { this.room.say(i); }, () => this.hop());
     this.panel = new Panel({
@@ -73,6 +71,7 @@ export class Together implements Company {
     if (room.on) {
       for (const [s, n] of this.names) if (room.mates.get(s)?.row.name !== n) { this.names.delete(s); this.hud.tell(this.t.went(n)); if (this.aimed === s) this.aim(s); }
       for (const [s, m] of room.mates) if (!this.names.has(s)) { this.names.set(s, m.row.name); if (this.started) this.hud.tell(this.t.came(m.row.name)); }
+      if (room.rest && !this.rested && this.started && room.mates.size) this.hud.tell(this.t.rest[room.rest], 12); this.rested = !!room.rest;
     } this.panel.refresh();
     for (const e of document.querySelectorAll<HTMLElement>('[data-company]')) if (e.lastElementChild) e.lastElementChild.textContent = this.line();
   }
@@ -107,9 +106,9 @@ export class Together implements Company {
 
   /** Every frame, after the player and before the camera. */
   update(dt: number) {
-    const { room, host, pose } = this, t = now(), there = host.pose(pose, dt); this.started ||= there; if (pose.kind === 3) pose.with = this.aboard; if (room.on && there) { room.wear(host.look()); room.move(pose); } const hide = host.hidden(); this.friends.update(t, dt, host.own(), hide || !there); this.carry(there && !hide && pose.kind === 1 && pose.air === null && !pose.sits);
-    const dots: Dot[] = []; for (const [s, f] of this.friends.list) { const p = f.pose, by = p.kind === 3 && p.with !== room.told?.seat ? this.friends.list.get(p.with)?.pose : null; if (f.mate.track.empty || f.mate.cut || room.way(f.mate) === 'other' || room.way(f.mate) === 'away') continue; dots.push({ seat: s, name: f.mate.row.name, x: (by ?? p).x, z: (by ?? p).z }); } this.marks = dots;
-    const sc = this.screen; this.hud.paint(room.on && sc === 'play' && there, room.mates.size > 0, !room.on || !room.mates.size ? '' : room.lost ? this.t.lost : room.dry ? this.t.dry : room.weak && !room.relay ? this.t.weak : '', this.lang);
+    const { room, host, pose } = this, t = now(), there = host.pose(pose, dt); this.started ||= there; if (pose.kind === 3) pose.with = this.aboard; if (room.on && there) { room.wear(host.look()); room.move(pose); } const hide = host.hidden(); this.friends.update(t, dt, host.own(), hide || !there || !!room.rest); this.carry(there && !hide && pose.kind === 1 && pose.air === null && !pose.sits);
+    const dots: Dot[] = []; for (const [s, f] of this.friends.list) { const p = f.pose, by = p.kind === 3 && p.with !== room.told?.seat ? this.friends.list.get(p.with)?.pose : null; if (room.rest || f.mate.track.empty || f.mate.cut || room.way(f.mate) === 'other' || room.way(f.mate) === 'away') continue; dots.push({ seat: s, name: f.mate.row.name, x: (by ?? p).x, z: (by ?? p).z }); } this.marks = dots;
+    const sc = this.screen; this.hud.paint(room.on && sc === 'play' && there, room.mates.size > 0 && !room.rest, !room.on || !room.mates.size || room.rest ? '' : room.lost ? this.t.lost : room.dry ? this.t.dry : room.weak && !room.relay ? this.t.weak : '', this.lang);
     const w = this.aboard || this.offer, m = w ? this.friends.list.get(w) : null; this.hud.ride(!m ? '' : this.aboard ? this.t.off : this.t.ride(m.mate.row.name));
   }
   settled() { this.friends.names(); }

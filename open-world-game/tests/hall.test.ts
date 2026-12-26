@@ -7,7 +7,8 @@ import { playerLevel } from '../src/core/levels.ts';
 import { INDOORS } from '../src/core/town.ts';
 import { ENTRY, EXHIBIT, HALL, SPOTS, solids, throughDoor } from '../src/showroom/floor.ts';
 import { DOOR, PARKED, ROOM } from '../src/showroom/plan.ts';
-import { BUILD } from '../src/vehicles/catalog.ts';
+import { onSheet } from '../src/showroom/sheet.ts';
+import { BUILD, READY } from '../src/vehicles/catalog.ts';
 import * as G from '../src/vehicles/garage.ts';
 
 const col = new Collision([]); col.loose.push(...solids());
@@ -33,4 +34,7 @@ test('the shop opens on something the player has the level for', () => {
     const s: G.Buyer = { money, garage: G.newGarage(), town: { ...newTown(), runs } }; for (const id of ids.slice(0, own)) if (!G.ownedOf(s.garage, id)) s.garage.owned.push({ id, paint: G.VEHICLES[id].paints[0].id });
     const first = G.opensOn(s, ids); assert.ok(G.needOf(first) <= playerLevel(s.town), `${first} at level ${playerLevel(s.town)}`);
   }
+});
+test('every vehicle for sale has its small picture (else run node dev/pictures.mjs <url>)', () => {
+  const seen = new Set<string>(); for (const id of G.onSale(READY)) { const at = onSheet(id); assert.ok(at, id); assert.ok(!seen.has(at.at), id); seen.add(at.at); }
 });

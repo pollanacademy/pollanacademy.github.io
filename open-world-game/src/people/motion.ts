@@ -36,7 +36,7 @@ export class Mover {
   readonly parcel = { pos: V(), rot: Q() }; readonly rod = { pos: V(), rot: Q() }; /** Where a carrying pole lies on the right shoulder. */ readonly yoke = { pos: V(), rot: Q() };
   private rest: THREE.Vector3[]; private step: THREE.Vector3[]; private out: Float32Array; private shape: Shape;
   private feet = [new Foot(), new Foot()]; private arms = [new Arm(), new Arm()]; private time: number; private phase = 0; private yaw = NaN; private speed = 0; private accel = 0; private spin = 0;
-  private weight = 0; private go = 0; private fly = 0; private box = 0; private pole = 0; private load = 0; private stand = 0; private look = 0; private wheel = 0; private crouch = new Spring(150, 17); private sway = new Spring(60, 6); private swing = new Spring(60, 6); private drop = 0; private dropV = 0; private vy = 0; private wasAir = false;
+  private hang: NonNullable<Shape['hang']> = [0, 0, 0, 0, 0]; private weight = 0; private go = 0; private fly = 0; private box = 0; private pole = 0; private load = 0; private stand = 0; private look = 0; private wheel = 0; private crouch = new Spring(150, 17); private sway = new Spring(60, 6); private swing = new Spring(60, 6); private drop = 0; private dropV = 0; private vy = 0; private wasAir = false;
   private blink = 2; /** eyelids, 0 open to 1 shut */ lid = 0; private dart = 1; private eyeX = 0; private eyeY = 0; private ex = 0; private ey = 0;
   private seated = false; private shift = V(); private shiftYaw = 0; private lastHip = V(); private lastYaw = 0; private lastWorld = new THREE.Matrix4(); private fresh = true;
   private asked: Emote | null = null; private over = false; private act: Emote | null = null; private since = 0; private raise = 0; private above = false; private em = 0; private benched = false; private pole3 = V(); private readonly habit: number;
@@ -50,7 +50,7 @@ export class Mover {
   constructor(shape: Shape, out: Float32Array, seed = 0) { this.shape = shape; this.out = out; this.rest = []; this.step = []; this.uR = []; this.fit(shape); this.time = seed * 3.7; this.habit = seed % 3; for (const s of [0, 1]) this.home(s, true); }
   fit(shape: Shape) {
     this.shape = shape; const r = shape.rest; this.rest = Array.from({ length: COUNT }, (_, j) => new THREE.Vector3(r[j * 3], r[j * 3 + 1], -r[j * 3 + 2]));
-    this.step = this.rest.map((p, j) => PARENT[j] < 0 ? p.clone() : p.clone().sub(this.rest[PARENT[j]])); if (!shape.slim || shape.kid) this.step[J.head].z += 0.013; this.uR = [0, 1].map(s => this.rest[side(s as 0 | 1, S.fore)].clone().sub(this.rest[side(s as 0 | 1, S.arm)]).normalize());
+    this.hang = shape.hang ?? [0, 0, 0, 0, 0]; this.step = this.rest.map((p, j) => PARENT[j] < 0 ? p.clone() : p.clone().sub(this.rest[PARENT[j]])); if (!shape.slim || shape.kid) this.step[J.head].z += 0.013; this.uR = [0, 1].map(s => this.rest[side(s as 0 | 1, S.fore)].clone().sub(this.rest[side(s as 0 | 1, S.arm)]).normalize());
     for (const s of [0, 1] as const) { this.dT[s].copy(this.step[side(s, S.shin)]).normalize(); this.dS[s].copy(this.step[side(s, S.foot)]).normalize(); }
   }
   private home(s: number, put = false) { const f = this.feet[s], m = s ? -1 : 1; v0.set(m * 0.094, 0, s ? -0.012 : 0.010); if (put) { f.x = v0.x; f.z = v0.z; f.yaw = -m * 0.13; f.s = -1; f.pitch = f.y = 0; } return v0; }
@@ -130,8 +130,8 @@ export class Mover {
     for (let s = 0; s < 2; s++) {
       // the arm follows the leg across a little late; it goes further back than forward, and the elbow gives
       const a = this.arms[s], sg = s ? -1 : 1, wave = Math.cos((this.phase - 0.035) * Math.PI * 2) * this.go * (1 - this.fly), late = Math.cos((this.phase - 0.10) * Math.PI * 2) * this.go * (1 - this.fly), k = s ? wave : -wave, kf = (s ? late : -late), size = mix(0.55, 1, Math.abs(fwd)) * fwd, fast = ss(3.4, 6.8, sp), sw = k * mix(0.10 + 0.24 * stroll, 0.46 + 0.30 * fast, run) * size - mix(0.05 * this.go, 0.20 + 0.04 * fast, run) * fwd, calm = 1 - Math.min(1, Math.max(box, this.pole * 0.4, load * (s ? 0.25 : 1)) + this.pole * (s ? 0 : 1));
-      const up = this.fly * mix(0.75, 0.45, ss(2, -4, this.vy)); this.reach(s, sw * calm + run * 0.02 + (s ? 0.05 : 0) * idle + up * 0.35 + breath * 0.006, 0.13 + 0.05 * Math.max(0, this.girth) + 0.11 * run * this.go + up * 0.75 - low * 0.8 + 0.02 * breath * idle + 0.03 * Math.max(0, -sg * W), mix(0.24 + 0.05 * idle + 0.08 * Math.max(0, sg * W), mix(0.27 + 0.16 * kf * size, 1.62 + 0.26 * kf * size, run), this.go) + up * 0.45, mix(mix(0.35, 0.42 + 0.12 * k * size, this.go), 0.20 + 0.26 * k * size, run));
-      a.curl = mix(0.28, 0.58, run * this.go);
+      const up = this.fly * mix(0.75, 0.45, ss(2, -4, this.vy)); this.reach(s, sw * calm + run * 0.02 + (s ? 0.05 : 0) * idle + up * 0.35 + breath * 0.006, 0.13 + this.hang[1] * (1 - run * this.go) + 0.05 * Math.max(0, this.girth) + 0.11 * run * this.go + up * 0.75 - low * 0.8 + 0.02 * breath * idle + 0.03 * Math.max(0, -sg * W), mix(0.24 + this.hang[2] + 0.05 * idle + 0.08 * Math.max(0, sg * W), mix(0.27 + 0.16 * kf * size, 1.62 + 0.26 * kf * size, run), this.go) + up * 0.45, mix(mix(0.35, 0.42 + 0.12 * k * size, this.go), 0.20 + 0.26 * k * size, run));
+      a.curl = mix(0.28 + this.hang[4], 0.58, run * this.go);
     }
   }
   /** What the trunk and the legs do in a gesture. The arms follow in `hands`. */
@@ -206,7 +206,7 @@ export class Mover {
   private reach(s: number, swing: number, away: number, elbow: number, inward: number) {
     if (!s) elbow += this.speak * (0.4 + 0.35 * Math.sin(this.time * 2.7)); /* one hand talks along */ const a = this.arms[s], sg = s ? -1 : 1; a.u.set(sg * Math.sin(away), -Math.cos(away) * Math.cos(swing), -Math.cos(away) * Math.sin(swing)); a.f.set(0, Math.sin(swing), -Math.cos(swing)); a.f.addScaledVector(a.u, -a.f.dot(a.u)).normalize().applyAxisAngle(a.u, -sg * inward);
     a.w.copy(a.u).multiplyScalar(Math.cos(elbow)).addScaledVector(a.f, Math.sin(elbow)); a.u.applyQuaternion(this.qChest); a.f.applyQuaternion(this.qChest); a.w.applyQuaternion(this.qChest);
-    v1.copy(a.f).multiplyScalar(Math.cos(elbow)).addScaledVector(a.u, -Math.sin(elbow)).applyAxisAngle(a.w, sg * inward * 0.9); this.palm(s, v0.copy(a.w).addScaledVector(v1, 0.10), v1, a.hand);
+    v1.copy(a.f).multiplyScalar(Math.cos(elbow)).addScaledVector(a.u, -Math.sin(elbow)).applyAxisAngle(a.w, sg * inward * (0.9 - this.hang[3])); this.palm(s, v0.copy(a.w).addScaledVector(v1, 0.10), v1, a.hand);
   }
   /** Turn of a hand whose fingers point along `dir` and whose thumb side is `thumb`. */
   private palm(s: number, dir: THREE.Vector3, thumb: THREE.Vector3, out: THREE.Quaternion) { return frame(this.uR[s], this.fR, dir, thumb, out); }
@@ -285,7 +285,7 @@ export class Mover {
         v0.applyQuaternion(this.qChest).add(P[J.chest]); this.palm(s, v1.applyQuaternion(this.qChest), v2.applyQuaternion(this.qChest), q2); if (w > 0.003) { this.grip[s].lerp(v0, e); this.gripQ[s].slerp(q2, e); w = Math.max(w, e); if (rests) part = Math.max(part, e); } else { this.grip[s].copy(v0); this.gripQ[s].slerpQuaternions(a.hand, q2, e); w = 1; part = e; } } else this.pole3.set(0, 0, 0); } else this.pole3.set(0, 0, 0);
       // the shoulder follows a raised or reaching arm a little
       if (w > 0.5) { v0.copy(this.grip[s]).sub(P[J.chest]).normalize(); if (part < 1) v0.lerp(a.u, 1 - part); } else v0.copy(a.u); q0.copy(this.qChest).invert(); v0.applyQuaternion(q0); const fwd = clamp(-v0.z, -0.4, 1), rise = clamp(v0.y + 0.55, 0, 1);
-      R[clav].copy(this.qChest).multiply(q1.setFromEuler(e0.set(0, sg * fwd * 0.20, sg * (rise * 0.33 - 0.14)))); this.link(clav); this.link(A);
+      R[clav].copy(this.qChest).multiply(q1.setFromEuler(e0.set(0, sg * fwd * 0.20, sg * (rise * 0.33 - 0.14 + this.hang[0])))); this.link(clav); this.link(A);
       if (w > 0.003) { // elbow by the two-bone rule, down and out
         const U = v0.copy(this.grip[s]).sub(P[A]); if (part < 1) U.lerp(v1.copy(a.u).multiplyScalar(A1).addScaledVector(a.w, A2), 1 - part); const d = clamp(U.length(), 0.12, A1 + A2 - 0.002), pole = v1.set(sg * (m.seat ? 0.55 : 0.42), -1, m.seat ? 0.25 : 0.55).lerp(this.pole4, rests).lerp(this.pole3, this.pole3.lengthSq() > 0 ? e : 0).applyQuaternion(this.qChest); if (part < 1) pole.normalize().lerp(a.u, 1 - part); U.normalize(); pole.addScaledVector(U, -pole.dot(U)).normalize();
         const c = clamp((A1 * A1 + d * d - A2 * A2) / (2 * A1 * d), -1, 1), sn = Math.sqrt(1 - c * c), u = v2.copy(U).multiplyScalar(c).addScaledVector(pole, sn), wv = v3.copy(U).multiplyScalar(d).addScaledVector(u, -A1).normalize(), f = v4.copy(wv).addScaledVector(u, -wv.dot(u)); if (f.lengthSq() < 1e-6) f.copy(pole).negate(); f.normalize();

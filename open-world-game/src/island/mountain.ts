@@ -44,17 +44,17 @@ function rockMaterial(s: Shared, block: THREE.Data3DTexture, q: QualityId): THRE
       // where the stone is pale: a fresh wall in front, a scar round each cave
       float k0 = length(vec2((as + w*.55)/(66. + 20.*smoothstep(150., 50., y + w*.6)), (y + w*.6 - 92.)/100.)), pale = smoothstep(1.03, .95, k0)*smoothstep(0., 20., P.z + w*.5);
       vec2 q0 = vec2(as - ${f1(EYES[1][0])}, y - ${f1(EYES[1][1])}); float front = smoothstep(22., 34., P.z), scar = length(vec2(q0.x + 1., q0.y + 2.)/(q0.y > 0. ? vec2(18.5, 15.) : vec2(20.5, 22.))) + w*.026;
-      pale = max(pale, smoothstep(1.12, .9, scar)*front); float scar0 = smoothstep(1.12, .9, scar)*front; float cave = smoothstep(1.2, .8, length(q0*vec2(1., q0.y > 0. ? 1.25 : .9))/8.)*front;
-      float bt = clamp((P.z - 40.)/62., 0., 1.), by = 226. - 13.*bt*bt, beak = smoothstep(47., 57., P.z + w*.1)*smoothstep(20.5, 16., length(vec2(P.x/1.9, y - by))), feet = smoothstep(100., 112., P.z + w*.5)*smoothstep(44., 30., y + w*.5)*.35;
+      pale = max(max(pale, smoothstep(1.12, .9, scar)*front), smoothstep(92., 106., P.z + w*.4)*smoothstep(58., 40., y + w*.4)*.85); float scar0 = smoothstep(1.12, .9, scar)*front; float cave = smoothstep(1.2, .8, length(q0*vec2(1., q0.y > 0. ? 1.25 : .9))/8.)*front;
+      float bt = clamp((P.z - 40.)/62., 0., 1.), by = 226. - 13.*bt*bt, beak = smoothstep(47., 57., P.z + w*.1)*smoothstep(20.5, 16., length(vec2(P.x/1.9, y - by))), feet = smoothstep(100., 112., P.z + w*.5)*smoothstep(44., 30., y + w*.5)*.12;
       // beds of stone, streaks where water runs, rust
       float bed = e.x*.45 + g.x*.55, k = (.50 + .88*bed)*(.82 + .36*c.x)*(.86 + .28*b.y), up = N.y + (b.z - .5)*.40 + (h.z - .5)*.22, steep = smoothstep(.78, .42, N.y);
-      vec4 v = rk(P/vec3(9., 95., 9.) + 3.); vec3 dark = mix(vec3(.092, .090, .082), vec3(.185, .176, .152), b.y)*k, white = mix(vec3(.56, .53, .47), vec3(.72, .695, .64), bed)*(.50 + .50*k), rust = vec3(.46, .30, .15)*k;
+      vec4 v = rk(P/vec3(9., 95., 9.) + 3.); vec3 dark = mix(vec3(.092, .090, .082), vec3(.185, .176, .152), b.y)*k*mix(1.75, 1., smoothstep(180., 650., dist)), white = mix(vec3(.56, .53, .47), vec3(.72, .695, .64), bed)*(.50 + .50*k), rust = vec3(.46, .30, .15)*k;
       white = mix(white, rust, smoothstep(.56, .82, c.y*.6 + b.y*.4)*.65); white = mix(white, vec3(.150, .148, .140), smoothstep(.50, .74, c.z*.68 + b.w*.32)*.55*(1. - scar0)); white = mix(white, vec3(.20, .20, .19), smoothstep(.52, .70, v.x)*.6*(1. - scar0));
       vec3 col = mix(dark, white, pale); col = mix(col, mix(vec3(.40, .225, .075), vec3(.56, .345, .12), bed)*k, max(beak, feet));
       // height of the stone in metres: ribs and gullies worn by rain, broken beds, chips. Light and dirt both follow from it
       float wv = a.y*2.6 + e.y*3. + b.w*.8, tb = y/9.5 + wv*1.5, qb = fract(tb), wide = clamp(dist*.0011, 0., .5), ln = (smoothstep(.15 + wide, 0., qb) + smoothstep(.95 - wide, 1., qb))*smoothstep(.48, .70, b.w*.6 + h.w*.4)*(1. - .6*wide); vec4 jv = rk(P/vec3(7., 40., 7.) + 11.);
-      float jt = smoothstep(.05 + wide*.1, 0., abs(jv.x - .5))*smoothstep(.40, .62, b.x); col *= (1. - .38*min(ln, 1.)*steep)*(1. - .45*jt*steep);
-      float px = max(length(dFdx(vWp)), length(dFdy(vWp))), w1 = 1. - smoothstep(.5, 1.7, px), w3 = 1. - smoothstep(.6, 1.9, px), w4 = 1. - smoothstep(.2, .7, px); vec4 h3 = rk(P/vec3(1.9, 2.6, 1.9) + 5.); float r1 = abs(c.x*2. - 1.), r2 = abs(b.z*2. - 1.), r3 = abs(h.y*2. - 1.), r4 = abs(h3.x*2. - 1.), Hm = r1*1.9*steep*w1 + r2*2.4*(1. - smoothstep(1.4, 5., px)) + r3*1.5*w3 + r4*.75*w4 - (min(ln, 1.)*.7 + jt*.8)*steep*w3, rough = .92;
+      float jt = smoothstep(.05 + wide*.1, 0., abs(jv.x - .5))*smoothstep(.40, .62, b.x); col *= (1. - .30*min(ln, 1.)*steep)*(1. - .12*jt*steep);
+      float px = max(length(dFdx(vWp)), length(dFdy(vWp))), w1 = 1. - smoothstep(.5, 1.7, px), w3 = 1. - smoothstep(.6, 1.9, px), w4 = 1. - smoothstep(.2, .7, px); vec4 h3 = rk(P/vec3(1.9, 2.6, 1.9) + 5.); float r1 = abs(c.x*2. - 1.), r2 = abs(b.z*2. - 1.), r3 = abs(h.y*2. - 1.), r4 = abs(h3.x*2. - 1.), Hm = r1*1.9*steep*w1 + r2*2.4*(1. - smoothstep(1.4, 5., px)) + r3*1.5*w3 + r4*.75*w4 - (min(ln, 1.)*.55 + jt*.2)*steep*w3, rough = .92;
       float cav = smoothstep(.55, .06, r1*.35*steep + r2*.35 + r3*.3 + r4*.12); col *= 1. - .42*cav;
       vec3 tn = vec3(0.); if (near > 0.) { // close by: the stone itself
         vec4 h2 = rk(P/1.3 + 7.); col *= mix(1., .80 + .40*h2.x, near); Hm += (abs(h2.y*2. - 1.)*.30 + h2.z*.12)*near*(1. - smoothstep(.08, .3, px)); vec3 an = abs(N); vec2 R = an.x > an.z ? vWp.zy : vWp.xy, X = dFdx(R), Y = dFdy(R); if (an.y > .75) { R = vWp.xz; X = dFdx(R); Y = dFdy(R); }
@@ -63,12 +63,12 @@ function rockMaterial(s: Shared, block: THREE.Data3DTexture, q: QualityId): THRE
       float fx = P.x - (80. + 9.*sin(y/27.) + .05*(120. - y)) + w*.12, wet = exp(-fx*fx/150.)*smoothstep(174., 160., y)*smoothstep(0., 10., P.z); col = mix(col, col*.34 + vec3(.004, .006, .003), wet*.9); rough = mix(rough, .38, wet);
       // moss and bushes wherever rain stays; from afar they are the forest
       float veil = smoothstep(${low ? '260., 520.' : '900., 1900.'}, dist), gr = smoothstep(.20 - .14*veil, .54 - .16*veil, up)*(1. - .8*pale*(1. - smoothstep(.45, .72, up)))*(1. - .55*beak)*(1. - .75*feet)*(1. - cave);
-      vec3 moss = mix(vec3(.034, .056, .014), vec3(.082, .112, .026), h.x*.6 + b.x*.4)*(.7 + .6*b.y); moss = mix(moss, vec3(.026, .050, .016)*(.6 + .9*h.y), veil); col = mix(col, moss, gr); col = mix(col, vec3(.011, .011, .013), cave); Hm += gr*(h.w*1.6*w3 + h3.y*.9*w4);
+      vec3 moss = mix(vec3(.034, .056, .014), vec3(.082, .112, .026), h.x*.6 + b.x*.4)*(.7 + .6*b.y)*mix(2.1, 1., smoothstep(180., 650., dist)); moss = mix(moss, vec3(.026, .050, .016)*(.6 + .9*h.y), veil); col = mix(col, moss, gr); col = mix(col, vec3(.011, .011, .013), cave); Hm += gr*(h.w*1.6*w3 + h3.y*.9*w4);
       diffuseColor.rgb = col;`);
     f = put(f, '#include <roughnessmap_fragment>', 'float roughnessFactor = rough;');
     f = put(f, '#include <normal_fragment_maps>', `{ vec3 n0 = normalize((viewMatrix*vec4(normalize(N + tn), 0.)).xyz), sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), rx = cross(sy, n0), ry = cross(n0, sx); float det = dot(sx, rx); vec3 gd = sign(det)*(dFdx(Hm)*rx + dFdy(Hm)*ry); float gl = length(gd)/max(abs(det), 1e-6); gd *= min(1., 1.15/max(gl, 1e-4)); normal = normalize(abs(det)*n0 - gd*mix(1., .7, smoothstep(300., 1500., dist))); }`);
     f = put(f, '#include <aomap_fragment>', `
-      float dk = max(vLit.x, .95*scar0*(1. - cave))*(1. - .45*jt*steep)*(1. - .35*min(ln, 1.)*steep); reflectedLight.indirectDiffuse *= dk; reflectedLight.indirectSpecular *= dk*mix(.25, 1., wet); reflectedLight.directDiffuse *= vLit.y*mix(.65, 1., vLit.x); reflectedLight.directSpecular *= vLit.y*mix(.3, 1., wet);
+      float dk = max(vLit.x, .95*scar0*(1. - cave))*(1. - .12*jt*steep)*(1. - .3*min(ln, 1.)*steep); dk = mix(dk, 1., .38*(1. - smoothstep(180., 650., dist))*(1. - cave)); reflectedLight.indirectDiffuse *= dk; reflectedLight.indirectSpecular *= dk*mix(.25, 1., wet); reflectedLight.directDiffuse *= vLit.y*mix(.65, 1., vLit.x); reflectedLight.directSpecular *= vLit.y*mix(.3, 1., wet);
       // light thrown back by the bright land in front
       reflectedLight.indirectDiffuse += diffuseColor.rgb*(vec3(.20, .19, .14)*vLit.x + vec3(.34)*scar0 + vec3(.14)*pale);`);
     sh.fragmentShader = f;
@@ -78,7 +78,7 @@ function rockMaterial(s: Shared, block: THREE.Data3DTexture, q: QualityId): THRE
 
 /** Waterfall, pool and mist in one draw. aWhat: 0 pool, 1 falling water, 2 mist (aAt is the middle of the puff, uv its corners). */
 function waterMaterial(ctx: Ctx, block: THREE.Data3DTexture, q: QualityId): THREE.MeshBasicMaterial {
-  const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
   m.onBeforeCompile = sh => {
     sh.uniforms.uRock = { value: block }; sh.uniforms.uTime = ctx.uniforms.uTime;
     const put = (t: string, a: string, b: string) => { if (!t.includes(a)) throw new Error('fall shader: ' + a); return t.replace(a, b); };
@@ -88,7 +88,7 @@ function waterMaterial(ctx: Ctx, block: THREE.Data3DTexture, q: QualityId): THRE
     sh.fragmentShader = put(put(sh.fragmentShader, '#include <common>', `#include <common>\nvarying vec4 vWhat; varying vec3 vWp; varying vec2 vQ; uniform float uTime; ${NOISE}`), '#include <map_fragment>', `
       vec3 V = normalize(cameraPosition - vWp); float D = distance(cameraPosition, vWp);
       if (vWhat.x < .5) { // pool: green and clear, broken by rings where the water comes down
-        float r = length(vQ), foam = smoothstep(.55, .12, r + (rk(vec3(vWp.xz*.35, uTime*.5)).x - .5)*.5); vec4 n = rk(vec3(vWp.xz*.6 + uTime*.12, uTime*.35)), n2 = rk(vec3(vWp.zx*1.7 - uTime*.2, uTime*.6)); vec3 N = normalize(vec3((n.x + n2.x - 1.)*.22, 1., (n.y + n2.y - 1.)*.22)); float fr = .03 + .97*pow(1. - max(dot(N, V), 0.), 5.);
+        float r = length(vQ), foam = smoothstep(.55, .12, r + (rk(vec3(vWp.xz*.35, uTime*.5)).x - .5)*.5); vec4 n = rk(vec3(vWp.xz*.6 + uTime*.12, uTime*.35)), n2 = rk(vec3(vWp.zx*1.7 - uTime*.2, uTime*.6)); vec3 N = normalize(vec3((n.x + n2.x - 1.)*.12, 1., (n.y + n2.y - 1.)*.12)); float fr = .03 + .97*pow(1. - max(dot(N, V), 0.), 5.);
         vec3 R = reflect(-V, N); vec3 sky = mix(vec3(.62, .84, 1.05), vec3(.18, .38, .85), clamp(R.y, 0., 1.)); diffuseColor = vec4(mix(mix(vec3(.030, .135, .110), sky, fr), vec3(1.5, 1.7, 1.75), foam*(.35 + .65*n.z)), mix(.80, 1., max(fr, foam)));
       } else if (vWhat.x < 1.5) { // veils that fall and break up
         float run = vWhat.y, sp = uTime*13.; vec4 n = rk(vec3(vQ.x*3.2, (run + sp)*.055, 1.5)), n2 = rk(vec3(vQ.x*9., (run + sp*1.15)*.16, 7.5)), n3 = rk(vec3(vQ.x*2., run*.05, uTime*.1)); float s = n.x*.5 + n2.x*.5, edge = 1. - abs(vQ.x), al = smoothstep(.0, .55, edge + (s - .5)*.9)*smoothstep(.16, .46, s + .20*n3.x);
