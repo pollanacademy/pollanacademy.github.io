@@ -1,5 +1,6 @@
 // Buying, the plate machine, the number on the bike and in the save, in the real page: node tests/plate.mjs <base url> <outDir> [quality] [w] [h]
 import { createRequire } from 'node:module';
+import { HALL, SPOTS } from '../src/showroom/floor.ts';
 const { chromium } = createRequire('/')('playwright'); const [base, out, q = 'low', w = '844', h = '390'] = process.argv.slice(2);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: true, isMobile: true });
 await c.addInitScript(q => { if (!localStorage.getItem('bennang-settings-v1')) localStorage.setItem('bennang-settings-v1', JSON.stringify({ quality: q, volume: 0 })); }, q);
@@ -8,7 +9,9 @@ const t0 = Date.now(), check = (n, ok, x = '') => { console.log(((Date.now() - t
 const ready = () => p.waitForFunction(() => window.__game?.player && window.__game.ui.screen === 'title', null, { timeout: 150000 }), PLATE = /^64-[A-Z][0-9] [0-9]{5}$/;
 const noDraw = () => on(() => { const e = __game.parts.env; e.__draw = e.render.bind(e); e.render = () => {}; }), shot = async n => { await on(() => new Promise(r => { const e = __game.parts.env; e.render = d => { e.__draw(d); e.render = () => {}; r(); }; })); await p.screenshot({ path: `${out}/plate-${n}.png`, timeout: 60000 }); };
 await p.goto(base + '?debug&lang=vi', { waitUntil: 'commit' }); await ready(); await noDraw(); await p.locator('#ui .title button').first().click(); await p.waitForTimeout(400);
-await on(() => { const g = __game; g.state.money = 2e7; Object.assign(g.state.town, { runs: 1e4, fares: 1e4, fish: { crab: 1e4 } }); g.player.place(44.3, -111.65, Math.PI / 2); });
+await on(() => { const g = __game; g.state.money = 2e7; Object.assign(g.state.town, { runs: 1e4, fares: 1e4, fish: { crab: 1e4 } }); g.player.place(54.6, -111.9, Math.PI / 2); }); await p.waitForTimeout(1500);
+await on(() => __game.player.place(51.2, -111.9, Math.PI / 2)); check('the doors lead into the hall', await until(() => __game.hall?.inside && !__game.hall.fading, 60000));
+await p.evaluate(([x, z]) => __game.player.place(x, z, Math.PI), [HALL.x + SPOTS.dealer.x, HALL.z + SPOTS.dealer.z]);
 await until(() => document.body.dataset.prompt === 'dealer'); await p.locator('.t-use').dispatchEvent('pointerdown', { pointerId: 5, pointerType: 'touch', bubbles: true }); check('the shop opens', await until(() => __game.ui.screen === 'dealer'));
 await on(() => { const i = [...document.querySelectorAll('.dealer input[type=radio][name^=kind]')].find(e => e.value === 'bike'); i.click(); }); await p.waitForTimeout(300); await on(() => document.querySelector('.dealer input[value=vario160]').click()); await p.waitForTimeout(300);
 const main = '.dealer .lot-main, .dealer .dl-main'; await p.locator(main).first().click(); check('the machine opens after buying', await until(() => !!document.querySelector('.pm:not([hidden])'))); await shot('1machine');
