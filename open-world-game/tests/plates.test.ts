@@ -7,7 +7,7 @@ import { VEHICLES } from '../src/vehicles/garage.ts';
 import type { VehicleId } from '../src/vehicles/types.ts';
 
 test('64, one letter, one digit, five digits: nothing else', () => {
-  for (const bad of ['64-22 12345', '64-KL 12345', '64-K5 1234', '64-K5 123456', '65-K5 12345', '64-k5 12345', '64K5 12345', '64-O1 12345', '', null, 7]) assert.equal(readPlate(bad), null, String(bad));
+  for (const bad of ['64-22 12345', '64-KL 12345', '64-K5 1234', '64-K5 123456', '65-K5 12345', '64-k5 12345', '64K5 12345', '64-O1 12345', '64-Z7 12345', '', null, 7]) assert.equal(readPlate(bad), null, String(bad));
   for (const ok of ['64-K5 12345', '64-L2 00000', '64-B7 88888']) assert.equal(readPlate(ok), ok);
   for (let i = 0; i < 20000; i++) { const p = drawPlate([]); assert.match(p, PATTERN); assert.equal(readPlate(p), p); }
   assert.match(drawPlate([], () => 0), PATTERN); assert.match(drawPlate([], () => 0.999999999), PATTERN);

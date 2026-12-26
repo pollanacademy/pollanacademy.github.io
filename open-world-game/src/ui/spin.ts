@@ -3,7 +3,7 @@ import { h, reducedMotion, replay } from './dom.ts';
 import type { Strings } from './strings.ts';
 import './spin.css';
 
-const LETTERS = 'BCDEFGHKLMNPRSTUVXYZ', DIGITS = '0123456789';
+const LETTERS = 'BCDEFGHKLMNPRSTUVXY', DIGITS = '0123456789';
 /** Seconds until the first reel stops, and between one and the next. The last one keeps everybody waiting. */
 const FIRST = .7, STEP = .34, LAST = .9;
 
