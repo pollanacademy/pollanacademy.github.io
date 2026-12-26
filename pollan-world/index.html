@@ -11,9 +11,15 @@
   <meta property="og:description" content="Trò chơi 3D thế giới mở: dạo quanh thị trấn biển, giao hàng, câu cá và tìm sao biển vàng.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <script>
+    // Chrome on iPhone keeps a page beside the notch by itself yet still reports the notch: do not leave room for it twice. The strip it keeps is black
+    if (/iPhone.*CriOS/.test(navigator.userAgent)) { document.documentElement.classList.add('boxed'); document.querySelector('meta[name=theme-color]').content = '#000'; }
+    // Android can hide the browser's bars; the first tap may ask for it
+    if (/Android/.test(navigator.userAgent)) addEventListener('click', () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {}); }, { once: true });
+  </script>
   <link rel="icon" href="./assets/game-ben-nang-vuIW3DRc.svg" type="image/svg+xml">
-  <style>html,body{color:#f3ebd8;background:#0c2620;height:100%;margin:0;overflow:hidden}#view{touch-action:none;outline:0;width:100%;height:100%;display:block;position:fixed;inset:0}</style>
-  <script type="module" crossorigin src="./assets/index-IgyV7mA-.js"></script>
+  <style>:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}@media (orientation:landscape){html.boxed{--sl:0px;--sr:0px}html.boxed,.boxed body{background:#000!important}}html,body{color:#f3ebd8;background:#0c2620;height:100%;margin:0;overflow:hidden}#view{touch-action:none;outline:0;width:100%;height:100%;display:block;position:fixed;inset:0}</style>
+  <script type="module" crossorigin src="./assets/index-DnF5j_s3.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/noise-wOgQjcZc.js">
   <link rel="modulepreload" crossorigin href="./assets/paint-DTgjrSim.js">
   <link rel="modulepreload" crossorigin href="./assets/config-DZGiuL3y.js">
@@ -55,7 +61,7 @@
   <link rel="modulepreload" crossorigin href="./assets/streets-CH05BKui.js">
   <link rel="modulepreload" crossorigin href="./assets/words-CDa9ndZl.js">
   <link rel="modulepreload" crossorigin href="./assets/crowd-A-Gi_KM-.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-DwAimcet.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-C9PEpIC4.css">
 </head>
 <body>
   <canvas id="view"></canvas>
