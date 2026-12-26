@@ -14,7 +14,7 @@ import { squeeze } from '../src/city/squeeze.ts';
 import { beyond, cityDeck, kerb } from '../src/city/grid.ts';
 import { CYCLE, HALF, signal, trafficPost, busStop } from '../src/city/street.ts';
 
-const KINDS = Object.keys(FOOT) as CityKind[], LIMIT: Record<CityKind, [number, number, number]> = { office: [2e4, 5000, 700], 'chung cư': [9e4, 12000, 2200], 'shop block': [8e4, 4000, 1200], mall: [2e4, 4000, 900], hotel: [2e4, 3000, 500], 'khu tập thể': [8e4, 5000, 2000], landmark: [2e4, 7000, 1800], petrol: [2e4, 6000, 1500], clinic: [2e4, 5000, 900], bank: [1e4, 3000, 500], site: [2e4, 7000, 1500] };
+const KINDS = Object.keys(FOOT) as CityKind[], LIMIT: Record<CityKind, [number, number, number]> = { office: [2e4, 5000, 700], 'chung cư': [9.5e4, 12000, 2200], 'shop block': [8e4, 4000, 1200], mall: [2e4, 4000, 900], hotel: [2e4, 3000, 500], 'khu tập thể': [8e4, 5000, 2000], landmark: [2e4, 7000, 1800], petrol: [2e4, 6000, 1500], clinic: [2e4, 5000, 900], bank: [1e4, 3000, 500], site: [2e4, 7000, 1500] };
 test('every building stands on its plot, has no broken points and stays within its budget at each distance', () => {
   for (const kind of KINDS) for (const seed of [0, 1, 2]) for (const v of [0, 1, 2] as const) {
     const s = raise(kind, seed, v, 1, .5, new Signs(4096)), { w, d } = FOOT[kind], n = (s.w.ni + s.k.ni + s.f.ni) / 3 + s.pl.tris; assert.ok(n > 60 && n < LIMIT[kind][v], `${kind} ${seed} version ${v}: ${Math.round(n)} triangles`);

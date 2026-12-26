@@ -4,17 +4,19 @@ import type { Collider, Collision } from '../core/collide.ts';
 import { floorAt } from '../core/ground.ts';
 import type { Ctx, GameState } from '../core/types.ts';
 import { signal } from '../city/street.ts';
+import { onRoad } from '../life/paths.ts';
 import { streets, type Lane } from '../life/streets.ts';
-import { SCHOOL_ZEBRA } from '../life/ways.ts';
+import { plainBike } from '../life/parked.ts';
+import { asphalt, SCHOOL_ZEBRA } from '../life/ways.ts';
 import { groupOf, VEHICLES } from '../vehicles/garage.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import { Card } from './card.ts';
 import { Chaser, Trail } from './chaser.ts';
-import { Garage, SIZE, type Kind, type Patrol } from './livery.ts';
+import { Garage, SIZE, type Kind, type Patrol } from './vehicles/index.ts';
 import { Guard } from './officer.ts';
 import { BIKE, CAR, CROSS, OFFICER, Road, type Spot } from './place.ts';
 import { Case, classOf, Judge, LAW, type News, type Offence, type Sight } from './rules.ts';
-import { DOOR, solids, Still, YARD } from './scene.ts';
+import { DOOR, LORRY, solids, Still, YARD } from './scene.ts';
 import { Siren } from './siren.ts';
 import { OFFICERS, WORDS } from './words.ts';
 
@@ -36,20 +38,20 @@ interface Duty { x: number; z: number; lead: Spot; bikes: readonly [Spot, Spot |
 const DUTIES: readonly Duty[] = [{ ...CROSS, lead: OFFICER, bikes: [BIKE, null], car: CAR, what: 'lights', near: 0.6 },
   { x: SCHOOL_ZEBRA.x, z: SCHOOL_ZEBRA.z, lead: { x: SCHOOL_ZEBRA.x - 2.7, z: SCHOOL_ZEBRA.z - 4.2, yaw: PI }, bikes: [{ x: SCHOOL_ZEBRA.x + 4.6, z: SCHOOL_ZEBRA.z + 4.7, yaw: PI / 2 }, null], car: null, what: 'zebra', near: 1 },
   { x: -9, z: -137.6, lead: { x: -7.6, z: -137.5, yaw: PI + 0.3 }, bikes: [{ x: -10.2, z: -137.7, yaw: PI / 2 }, null], car: null, what: 'road', near: 1 }];
-const KINDS: readonly Kind[] = ['bike', 'bike', 'car', 'truck'], off = (c: Collider) => { c.x = c.z = 1e5; };
+const KINDS: readonly Kind[] = ['bike', 'bike', 'car', 'car'], off = (c: Collider) => { c.x = c.z = 1e5; };
 
 export class Police {
   readonly case: Case; readonly card: Card; readonly chasers: Chaser[]; seen = false; /** where they saw the player last */ readonly lastSeen = { x: 0, z: 0 };
-  private host: Beat; private still!: Still; private garage!: Garage; private cars: Patrol[] = []; private men: Guard[] = []; private shells: Collider[]; private solid: Collider[] = []; private blocks: Collider[] = []; private blocked = false; private group = new THREE.Group(); private probe = { x: 0, z: 0 }; private ready = false;
+  private host: Beat; private still!: Still; private garage!: Garage; private cars: Patrol[] = []; private lorry!: Patrol; /** motorbikes in its bed */ private towed: THREE.Mesh[] = []; private men: Guard[] = []; private shells: Collider[]; private solid: Collider[] = []; private blocks: Collider[] = []; private blocked = false; private group = new THREE.Group(); private probe = { x: 0, z: 0 }; private ready = false;
   private judge = new Judge(); private road = new Road(); private siren: Siren; private trail = new Trail(); private last = -1; private duty: Duty | null = null; private near: Lane[] = []; private offence: Offence | null = null; private t = 0; private wait = 0; private busy = 0; private thanks = 0; private taken = 0;
   constructor(host: Beat, home: HTMLElement) {
     this.host = host; this.case = new Case(() => host.state().police); this.card = new Card(home); this.siren = new Siren(() => host.sound());
-    const open = (x: number, z: number, wide: boolean) => this.free(x, z, wide ? 0.95 : 0.45); this.chasers = KINDS.map((k, i) => new Chaser(k !== 'bike', i % 2, SIZE[k], open, i + 1)); this.shells = KINDS.map(k => ({ t: 'b', x: 1e5, z: 1e5, hx: SIZE[k].half, hz: SIZE[k].nose, rot: 0 }));
+    const open = (x: number, z: number, wide: boolean) => this.free(x, z, wide ? 0.95 : 0.45); this.chasers = KINDS.map((k, i) => new Chaser(k !== 'bike', i % 2, SIZE[k], open, i + 1)); this.shells = KINDS.map(k => ({ t: 'b', x: 1e5, z: 1e5, hx: SIZE[k].half, hz: SIZE[k].long, rot: 0 }));
   }
   async init(pause: () => Promise<unknown>) {
     const { ctx, col, built } = this.host, q = ctx.quality.id, detail = q === 'low' ? 0.4 : q === 'high' ? 1 : 0.7; this.still = new Still(ctx.uniforms.uTime, built, detail); await pause(); await this.still.build(detail, Math.min(4, ctx.renderer.capabilities.getMaxAnisotropy())); await pause(); this.garage = new Garage(q === 'high');
     for (const k of KINDS) { const c = this.garage.make(k); c.hide(); this.cars.push(c); this.group.add(c.model.root); await pause(); } for (const b of [false, false, true, false, false]) { this.men.push(new Guard(b, q === 'high' ? 1 : 0.5, this.group)); await pause(); }
-    this.solid = solids(); col.loose.push(...this.solid, ...this.shells); ctx.scene.add(this.still.root, this.group); this.ready = true;
+    { const c = this.lorry = this.garage.make('truck'); c.hide(); this.group.add(c.model.root); await pause(); for (const [i, id] of (['wavealpha110', 'vision110', 'airblade160'] as const).entries()) { const m = plainBike(id), s = c.load[i]; m.position.set(s.x, s.y, s.z); m.rotation.y = s.yaw; c.model.tilt.add(m); this.towed.push(m); await pause(); } } this.solid = solids(); this.solid.push({ t: 'b', x: LORRY.x, z: LORRY.z, hx: SIZE.truck.half, hz: SIZE.truck.long, rot: LORRY.yaw }); col.loose.push(...this.solid, ...this.shells); ctx.scene.add(this.still.root, this.group); this.ready = true;
   }
   /** Runs on the clock of the lights. */ private get clock() { return this.host.ctx.uniforms.uTime.value; }
   /** The vehicle of the player has to stand. */ get hold() { return this.case.phase === 'card' || this.case.phase === 'station'; }
@@ -66,7 +68,7 @@ export class Police {
     else if (e === 'explain') { this.siren.whistle(0.6); card.say(w.halt, w.explain[this.offence!], 7); }
     else if (e === 'card') { card.hush(); this.busy = 0; const g = this.nearest(me); if (g) g.goal = { ...this.side(me), run: hypot(g.x - me.x, g.z - me.z) > 9 }; }
     else if (e === 'phone') { card.say(w.phone, '', 5); this.host.save(); }
-    else if (e === 'chase') { card.say(w.chase, this.radio(0, w.radio.chase), 5); this.trail.clear(); this.last = this.trail.end; this.lastSeen.x = me.x; this.lastSeen.z = me.z; this.host.save(); }
+    else if (e === 'chase') { card.say(w.chase, this.radio(0, w.radio.chase), 5); this.last = this.trail.end - 1; this.lastSeen.x = me.x; this.lastSeen.z = me.z; this.host.save(); }
     else if (e === 'level') card.say(c.level > 2 ? w.block : w.more, c.level > 2 ? this.radio(TRUCK, w.radio.block) : this.radio(1, w.radio.more), 5);
     else if (e === 'lost') { card.say(w.lost, this.radio(0, w.radio.lost), 6); this.back(); this.host.save(); }
     else if (e === 'arrest') { this.taken = 0.01; card.hush(); this.host.off(); const g = this.men[0], p = this.chasers.filter(q => q.on).sort((a, b) => hypot(a.x - me.x, a.z - me.z) - hypot(b.x - me.x, b.z - me.z))[0]; if (g.motion.seat && p) g.put(p.x + Math.cos(p.yaw) * (p.half + 0.7), p.z - Math.sin(p.yaw) * (p.half + 0.7), p.yaw); g.motion.seat = null; g.goal = { ...this.side(me), run: true }; }
@@ -87,7 +89,7 @@ export class Police {
     // what the player does, and who sees it
     const v = Math.abs(me.v), s = me.v < 0 ? -1 : 1, place = this.road.step(dt, this.clock, me.x, me.z, -Math.sin(me.yaw) * s, -Math.cos(me.yaw) * s, v, !!me.id && groupOf(me.id) === 'bicycle'); if (!me.id) this.judge.clear(); this.offence = me.id ? this.judge.step(place, dt) : null;
     const chase = c.phase === 'chase'; this.seen = (chase || !!this.offence) && [...this.chasers.filter(q => q.on), ...this.walkers()].some(p => hypot(p.x - me.x, p.z - me.z) < (chase ? 70 : LAW.sight) && this.clear(p.x, p.z, me.x, me.z));
-    let near = 99, foot = 99; if (chase) { this.trail.add(me.x, me.z); if (this.seen) { this.last = this.trail.end - 1; this.lastSeen.x = me.x; this.lastSeen.z = me.z; } for (const q of this.chasers) if (q.on && q.v < 3) near = Math.min(near, hypot(q.x - me.x, q.z - me.z) - (q.car ? 1 : 0)); if (!me.id) for (const g of this.walkers()) foot = Math.min(foot, hypot(g.x - me.x, g.z - me.z)); }
+    let near = 99, foot = 99; if (me.id || chase) this.trail.add(me.x, me.z); if (chase) { if (this.seen) { this.last = this.trail.end - 1; this.lastSeen.x = me.x; this.lastSeen.z = me.z; } for (const q of this.chasers) if (q.on && q.v < 3) near = Math.min(near, hypot(q.x - me.x, q.z - me.z) - (q.car ? 1 : 0)); if (!me.id) for (const g of this.walkers()) foot = Math.min(foot, hypot(g.x - me.x, g.z - me.z)); }
     const now: Sight = { on: me.id && classOf(me.id), v, offence: this.offence, camera: this.offence === 'red', seen: this.seen, near, foot, safe: me.safe, money: this.host.state().money, now: Date.now() }; for (const e of c.step(now, dt)) this.news(e, me);
     if (c.phase === 'stop') card.left(1 - c.t / LAW.stop); card.chase(c.phase === 'chase' ? c.level : 0, this.seen);
     if (c.phase === 'chase') this.follow(dt, me); else if (c.phase === 'station') this.arrest(dt, me); else if (c.phase === 'card') this.write(dt, me); else this.duties(dt, me);
@@ -121,7 +123,7 @@ export class Police {
 
   // ---- after somebody who drives off
   private follow(dt: number, me: Me) {
-    const c = this.case, D = this.duty, q = { x: me.x, z: me.z, v: Math.abs(me.v), top: me.id ? Math.min(VEHICLES[me.id].drive.top, 34) : 6 }; if (c.level > 2) this.block(me);
+    const c = this.case, D = this.duty, q = { x: me.x, z: me.z, yaw: me.yaw, v: Math.abs(me.v), top: me.id ? Math.min(VEHICLES[me.id].drive.top, 34) : 6 }; if (c.level > 2) this.block(me); this.wings(dt, me);
     this.chasers.forEach((p, i) => {
       if (i > 2 || (i && c.level < 2) || (i === 2 && this.blocked && !p.on)) return; const d = hypot(p.x - me.x, p.z - me.z); if (p.on && (p.lost || d > 130) && this.sight(p.x, p.z) < 2) p.leave();
       if (!p.on) { const s = i ? null : D?.bikes[0]; if (s && c.t < 6 && hypot(s.x - me.x, s.z - me.z) < 75) p.enter(s.x, s.z, s.yaw, this.trail); else if (this.seen || c.hid < 6) { const g = this.gate(me, i); if (g) { p.enter(g.x, g.z, g.yaw, this.trail); p.v = Math.min(8, q.v); } } }
@@ -131,7 +133,14 @@ export class Police {
     const g = this.men[0], p = this.chasers[0]; if (!me.id && g.motion.seat && p.v < 0.6 && hypot(p.x - me.x, p.z - me.z) < 14) { g.motion.seat = null; g.put(p.x + Math.cos(p.yaw), p.z - Math.sin(p.yaw), p.yaw); } if (!me.id && !g.motion.seat && (p.on || D)) { g.goal = { x: me.x, z: me.z, run: true }; g.pose = 'halt'; g.walk(dt, this.solve); }
     this.men.slice(0, TRUCK).forEach((m, i) => { const v = this.chasers[i]; if (v.on && (i || me.id || m.motion.seat || p.v > 1)) this.ride(m, i); else if (!v.on) m.motion.seat = null; }); this.guide(dt, me);
   }
-  /** Who keeps to their place in a chase: at the crossing, and beside the pick-up. */
+  /** The first motorcycle comes up beside the player where the road is wide enough and free, sooner on the left: the others pull over to the right. It keeps to its side, or falls back behind. */
+  private look = 0; private flank: -1 | 0 | 1 = 0; private miss = 9;
+  private wings(dt: number, me: Me) {
+    if ((this.look -= dt) > 0) return; this.look = 0.35; const ax = -Math.sin(me.yaw), az = -Math.cos(me.yaw), out = me.id && VEHICLES[me.id].kind === 'car' ? 2.7 : 2.2, room = (s: 1 | -1) => { for (const a of [-7, -3, 1, 5, 10, 16]) { const x = me.x + ax * a - az * s * out, z = me.z + az * a + ax * s * out; if (Math.max(asphalt(x, z), onRoad(x, z)) < 0.35 || (a > -4 && !this.free(x, z, 0.5))) return false; } return true; };
+    const c = this.chasers[0], on = !!me.id && me.v > -0.5, had = this.flank; if (had && on && room(had)) this.miss = 0; else if (had && (this.miss += 0.35) > 0.8) { this.flank = 0; this.miss = 0; } else if (!had && on && (this.miss += 0.35) > 1.2) { this.flank = room(-1) ? -1 : room(1) ? 1 : 0; if (this.flank) this.miss = 0; }
+    c.wing = this.flank ? { side: this.flank, out, ahead: 1.6 } : null;
+  }
+  /** Who keeps to their place in a chase: at the crossing, and at the roadblock. */
   private guide(dt: number, me: Me) { for (const i of [TRUCK, LEAD]) { const g = this.men[i]; if (!g.walk(dt, this.solve)) continue; g.pose = 'halt'; if (hypot(g.x - me.x, g.z - me.z) < 60) g.face(me.x, me.z, dt); } }
   private ride(m: Guard, i: number) { const b = this.cars[i], v = this.chasers[i], st = b.s.built.steer, s = m.motion.seat ??= { kind: v.car ? 'car' : 'bike', seat: b.build.seat, t: 1, steer: 0, axisAt: st?.at ?? [0, 0, 0], axis: st?.axis ?? [0, 1, 0], speed: 0 }; s.steer = v.steer * b.build.ratio; s.speed = m.motion.speed = v.v; m.x = v.x; m.z = v.z; m.goal = null; }
   /** Where one can turn up unseen: on the way the player came, or on a road behind them. */
@@ -144,7 +153,7 @@ export class Police {
     this.near.length = 0; streets().near(me.x, me.z, most, this.near); let best: Spot | null = null, b = most;
     for (const l of this.near) { if (!l.car || l.turn) continue; for (let k = 1; k < l.x.length - 1; k += 3) { const x = l.x[k], z = l.z[k], d = hypot(x - me.x, z - me.z); if (d < least || d >= b) continue; const dx = l.x[k + 1] - l.x[k - 1], dz = l.z[k + 1] - l.z[k - 1]; if (to !== dx * (me.x - x) + dz * (me.z - z) > 0 || !fit(x, z) || !this.free(x, z, 1.1)) continue; b = d; best = { x, z, yaw: Math.atan2(-dx, -dz) }; } } return best;
   }
-  /** Cones and barriers on one lane and the pick-up across it; the other lane stays free. The patrol car turns off once nobody sees it: never more than three are out. */
+  /** Cones and barriers on one lane and a car across it; the other lane stays free. The patrol car turns off once nobody sees it: never more than three are out. */
   private block(me: Me) {
     const car = this.chasers[2]; if (this.blocked) return; if (car.on) { if (this.sight(car.x, car.z) < 2) car.leave(); else return; } if (!me.id || Math.abs(me.v) < 3) return;
     const fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw), front = (k: number) => (x: number, z: number) => ((x - me.x) * fx + (z - me.z) * fz) / hypot(x - me.x, z - me.z) > k, s = this.spot(me, 70, 125, false, (x, z) => front(0.7)(x, z) && this.sight(x, z) < 2) ?? this.spot(me, 100, 150, false, front(0.8)); if (!s) return;
@@ -163,6 +172,7 @@ export class Police {
       const m = this.cars[i], s = i < 2 ? D?.bikes[i as 0 | 1] : i === 2 ? D?.car : null, c = this.shells[i] as Extract<Collider, { t: 'b' }>, set = (x: number, z: number, yaw: number, d: Chaser | null) => { m.siren(!!d && phase === 'chase'); m.draw(x, floorAt(x, z), z, yaw, dt, d); c.x = x; c.z = z; c.rot = yaw; };
       if (p.on) set(p.x, p.z, p.yaw, p); else if (s && !(chase && level > (i ? 1 : 0)) && hypot(s.x - me.x, s.z - me.z) < 200) set(s.x, s.z, s.yaw, null); else { m.hide(); off(c); }
     });
+    if (hypot(LORRY.x - me.x, LORRY.z - me.z) < 160) this.lorry.draw(LORRY.x, floorAt(LORRY.x, LORRY.z) + 0.08, LORRY.z, LORRY.yaw, dt, null), this.towed.forEach(m => { m.visible = hypot(LORRY.x - me.x, LORRY.z - me.z) < 90; }); else this.lorry.hide();
     this.men.forEach((g, i) => {
       const { seat } = g.motion, r = g.body.root, on = seat ? this.chasers[i].on : i === LEAD ? !!D : i === TRUCK ? this.blocked : !i && (!!D || this.chasers[0].on || this.taken > 0), home = seat && on ? this.cars[i].model.tilt : this.group; if (r.parent !== home) { home.add(r); r.position.set(0, 0, 0); r.rotation.set(0, 0, 0); }
       g.y = floorAt(g.x, g.z); g.draw(dt, on && hypot(g.x - me.x, g.z - me.z) < 130);

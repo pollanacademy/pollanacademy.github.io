@@ -166,6 +166,7 @@ export class Environment implements EnvironmentModule {
     for (const f of PASSES) f('main');
     this.post.exposure = this.exposure;
     this.post.render(scene, camera, dt);
+    for (const f of PASSES) f('main'); // what a shadow map hid shows again, also when the next picture comes without a step of the game
   }
 
   /** Give the graphics chip every mesh and picture now. Left to when something first comes into view, each would hold up a frame of the game. */

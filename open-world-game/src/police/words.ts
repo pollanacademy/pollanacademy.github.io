@@ -1,6 +1,6 @@
 /** What the police say and write. Southern words, always polite. */
 import type { Class, Offence } from './rules.ts';
-/** Made-up people. In the order of what they ride: two motorbikes, the car, the pick-up; then the one at the crossing and the one at the desk. */
+/** Made-up people. In the order of what they ride: two motorbikes, the car, the roadblock; then the one at the crossing and the one at the desk. */
 export const OFFICERS = [{ name: 'Lê Minh Khang', no: '262-045' }, { name: 'Nguyễn Hoàng Phúc', no: '262-027' }, { name: 'Phạm Thị Ngọc Hân', no: '262-063' }, { name: 'Võ Thành Đạt', no: '262-071' }, { name: 'Trần Quốc Bảo', no: '262-018' }, { name: 'Huỳnh Thị Kim Ngân', no: '262-084' }] as const;
 export const DESK = 5;
 export interface Words { hi: (name: string) => string; by: string; radio: { chase: string; more: string; block: string; lost: string }; halt: string; haltSub: string; explain: Record<Offence, string>; what: Record<Offence, string>; on: Record<Class, string>; card: string; offence: string; vehicle: string; price: string; again: string; pay: string; bye: string; phone: string; chase: string; more: string; block: string; lost: string; station: string; caught: string; times: (n: number) => string; fee: string; total: string; back: string; cap: string; owed: string; none: string; key: string }

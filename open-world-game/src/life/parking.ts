@@ -58,6 +58,8 @@ const PEDALS: [id: VehicleId, paint: number, x: number, z: number, yaw: number][
   ['bicycle', 2, 45.15, -96.35, -0.32], ['coreline', 1, 47.85, -96.35, -0.32],
 ];
 PEDALS.forEach(([id, paint, x, z, yaw], i) => PARKED.push({ id, paint, x, z, yaw, lean: (rnd(i + 60) - 0.5) * 0.02, ...(i > 5 ? { inside: true as const } : {}) }));
+// at the top of Penguin Mountain, along the kerb of the terrace: see src/island/summit.ts
+if (ISLAND.on) { const a = -8 * PI / 180, u = 8.3; for (const i of [0, 1, 2, 4, 5, 7, 8]) { const v = -1.72 + i * 0.95; stand([-1462 + u * Math.cos(a) + v * Math.sin(a), -536 - u * Math.sin(a) + v * Math.cos(a), PI / 2 + a, 0]); } }
 export const parkedColliders = (): Collider[] => PARKED.filter(p => !p.inside).map(p => { const h = PEDALLED.includes(p.id) ? SLIM : HALF; return { t: 'b', x: p.x, z: p.z, hx: h.x, hz: h.z, rot: p.yaw, top: TOP }; });
 /** The snack cart before the school and the bins of the street cleaners. */
 export const wareColliders = (): Collider[] => [...EXTRAS.filter(e => e.does === 'sweep').map((e): Collider => ({ t: 'c', x: e.x + 1.5, z: e.z - 0.6, r: 0.5, top: 1.1 })), ...(ISLAND.on ? [{ t: 'b' as const, ...SNACKS, hx: 0.78, hz: 0.36, rot: 0 }] : [])];

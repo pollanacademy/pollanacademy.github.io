@@ -74,8 +74,8 @@ export function squareAt(i: number, j: number, quality: QualityId): Square {
   return { i, j, x0, z0, x1, z1, x: x0 + SQUARE / 2, z: z0 + SQUARE / 2, seed: ((i + 512) * 7919 + (j + 512) * 104729) % 1000003, tier: TIER[quality], quality, holds: (x, z) => x >= x0 && x < x1 && z >= z0 && z < z1 };
 }
 
-/** Metres before its first square comes into reach that a builder starts, and ms without any after which a phone lets it go. */
-const LEAD = 300, REST = 60000;
+/** Metres before its first square comes into reach that a builder starts: many for a short reach, few for a long one. And ms without any square after which a phone lets it go. */
+const lead = (reach: number) => Math.max(60, Math.min(300, 640 - reach)), REST = 60000;
 interface Slot { b: Builder; sq: Square; run?: Generator<void, Make>; made?: Make; done: boolean }
 const isRun = (v: unknown): v is Generator<void, Make> => typeof (v as Generator)?.next === 'function';
 
@@ -123,7 +123,7 @@ export class Squares {
   private plan(x: number, z: number) {
     const gap = (i: number, j: number) => Math.hypot(Math.max(i * SQUARE - x, 0, x - (i + 1) * SQUARE), Math.max(j * SQUARE - z, 0, z - (j + 1) * SQUARE)); this.want.length = 0; this.soon.clear();
     for (const b of builders) {
-      const r = this.reach(b), far = b.has ? r + LEAD : r, n = Math.ceil(far / SQUARE) + 1, ci = this.at.i, cj = this.at.j;
+      const r = this.reach(b), far = b.has ? r + lead(r) : r, n = Math.ceil(far / SQUARE) + 1, ci = this.at.i, cj = this.at.j;
       for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) { const d = gap(i, j); if (d > far || !this.has(b, i, j)) continue; if (b.has) this.soon.add(b); if (d > r) continue; const k = `${b.id}:${i}:${j}`; if (!this.live.get(k)?.done) this.want.push({ k, b, i, j, d }); }
     }
     this.want.sort((a, b) => a.d - b.d);

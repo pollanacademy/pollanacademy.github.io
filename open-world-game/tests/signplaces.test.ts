@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import '../src/island/index.ts'; // everybody who takes ground there does so before the signs look for theirs
 import { SOLID } from './solid.ts';
 import { signPlaces } from '../src/island/signplaces.ts';
 import { FACES, PLATES } from '../src/town/roadsigns.ts';
@@ -15,7 +16,7 @@ test('every sign exists, and no two stand in each other', () => {
 });
 test('they stand beside the road, not on it and not far from it', () => {
   const bad = all.filter(s => { const r = roadAt(s.x, s.z, 6), t = onRoad(s.x, s.z); return (r ? Math.abs(r.side) - r.half < 0.25 : false) || t > -0.2; }); assert.deepEqual(bad.map(name), []);
-  assert.deepEqual(all.filter(s => !(Math.abs(s.x) < 72 && s.z < -60 && s.z > -140) && !settledAt(s.x, s.z, 30) && !roadAt(s.x, s.z, 6)).map(name), []);
+  assert.deepEqual(all.filter(s => !(Math.abs(s.x) < 72 && s.z < -60 && s.z > -140) && !(s.x > 700 && s.x < 1300 && s.z > -220 && s.z < 420) /* streets of the town and the city are not among the ROADS */ && !settledAt(s.x, s.z, 30) && !roadAt(s.x, s.z, 6)).map(name), []);
 });
 test('no low flame tree hides one', () => { assert.deepEqual(all.filter(s => SHADE.some(t => t.kind === 'phượng' && Math.hypot(t.x - s.x, t.z - s.z) < 5)).map(name), []); });
 test('none stands in a wall, tree or lamp', () => { const bad = all.filter(s => SOLID.some(c => c.t === 'c' ? Math.hypot(c.x - s.x, c.z - s.z) < c.r + 0.15 : (() => { const a = c.rot ?? 0, dx = s.x - c.x, dz = s.z - c.z, u = dx * Math.cos(a) - dz * Math.sin(a), v = dx * Math.sin(a) + dz * Math.cos(a); return Math.abs(u) < c.hx + 0.1 && Math.abs(v) < c.hz + 0.1; })())); assert.deepEqual(bad.map(name), []); });

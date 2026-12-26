@@ -22,7 +22,7 @@ export function paint(d: Dye, map: THREE.Texture, normal: THREE.Texture | null, 
       else if (vZ == 1 && abs(vP.x) < uSleeve) { c = uDye[2]*.214*(.55 + 1.1*l)*mix(.95, 1.05, big)*(1. - .35*smoothstep(uSleeve - .012, uSleeve, abs(vP.x))); }
       else if (vZ == 1) { c *= uDye[0]; pS = 1.; pR = .58; }
       else if (vZ == 2 || vZ == 3) { c *= uDye[vZ]*mix(.95, 1.05, big);
-        if (uStar > 0. && vZ == 2 && vP.z > 0.) { vec2 q = vP.xy - vec2(0., 1.255); float a = mod(atan(q.x, q.y) + .6283, 1.2566) - .6283, r = length(q), e = r*(cos(abs(a)) + sin(abs(a))*3.078) - .064; c = mix(c, vec3(.93, .62, .03)*(l/.214), smoothstep(.0015, -.0015, e)); } }
+        if (uStar > 0. && vZ == 2 && vP.z < 0.) { vec2 q = vP.xy - vec2(0., 1.255); float a = mod(atan(q.x, q.y) + .6283, 1.2566) - .6283, r = length(q), e = r*(cos(abs(a)) + sin(abs(a))*3.078) - .064; c = mix(c, vec3(.93, .62, .03)*(l/.214), smoothstep(.0015, -.0015, e)); } }
       else if (vZ == 4) { c *= uDye[4]; pR = .7; }
       else if (vZ == 6) { pR = .16; } else if (vZ == 7) { pR = .5; c *= .35 + .65*smoothstep(.02, .3, uFace.y); }
       else if (vZ > 8) { c *= uDye[1]; pR = .62; }

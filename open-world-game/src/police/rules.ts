@@ -9,7 +9,7 @@ export const classOf = (id: VehicleId): Class => { const g = groupOf(id); return
 /** Every number there is. Money in units of 500 đồng (ui/strings.ts), times in seconds, ways in metres. */
 export const LAW = {
   fine: { pedal: 100, bike: 400, car: 1000, super: 2000 } as Record<Class, number>, /** the second one on the same day */ again: 2, /** never more of what one has */ share: 0.2, /** for the way home from the yard */ fee: 100,
-  /** an officer sees that far */ sight: 45, /** between two tickets */ quiet: 180, /** a new game only gets explanations */ grace: 600, /** time to pull over */ stop: 8, /** standing still counts below this speed */ slow: 0.8, /** slow enough for an arrest */ held: 1.4, beside: 4.5, reach: 1.6, hold: 2,
+  /** an officer sees that far */ sight: 45, /** between two tickets */ quiet: 180, /** a new game only gets explanations */ grace: 600, /** time to pull over */ stop: 8, /** standing still counts below this speed */ slow: 0.8, /** slow enough for an arrest */ held: 1.4, beside: 6, reach: 1.6, hold: 2,
   /** fleeing so long brings the second and the third level */ up: [30, 75], /** out of sight so long and one has got away, by level */ hide: [20, 30, 40], /** nobody is chased for longer */ longest: 180, /** another offence on the run counts only so often */ more: 8,
   /** how much too fast, for how long; against the traffic; on the pavement */ over: 1.3, fast: 2, wrong: 2.5, pavement: 1.5, /** tickets waiting on the phone */ keep: 5,
 } as const;

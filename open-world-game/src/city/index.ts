@@ -64,7 +64,7 @@ export class City {
   add(lots: readonly Lot[]): object[] {
     const M = new THREE.Matrix4(), C = new THREE.Matrix4(), S = new THREE.Vector3(), put = (lot: Lot, proto: Proto, M: THREE.Matrix4): One => {
       if (++this.used > this.room) { this.room *= 2; for (const l of LIST) this.batch[l].setInstanceCount(this.room); } const { w, d } = FOOT[lot.kind];
-      const ids = Object.fromEntries(LIST.map(l => { const B = this.batch[l], g = proto.ids[l][2], id = B.addInstance(Math.max(0, g)); B.setMatrixAt(id, M); B.setVisibleAt(id, g >= 0); return [l, id]; })) as One['ids'], o: One = { lot, proto, ids, lod: 2, r: Math.min(w, d) / 2, cx: lot.x - Math.sin(lot.rot) * d / 2, cz: lot.z - Math.cos(lot.rot) * d / 2 }; this.all.add(o); return o;
+      const ids = Object.fromEntries(LIST.map(l => { const B = this.batch[l], g = proto.ids[l][2], id = B.addInstance(Math.max(0, g)); B.setMatrixAt(id, M); B.setVisibleAt(id, g >= 0); return [l, id]; })) as One['ids'], o: One = { lot, proto, ids, lod: 2, r: Math.min(w, d) / 2, cx: lot.x - Math.sin(lot.rot) * d / 2, cz: lot.z - Math.cos(lot.rot) * d / 2 }; this.lx = Infinity; this.all.add(o); return o;
     };
     return lots.flatMap(lot => {
       const P = this.lib.get(lot.kind); if (!P) throw new Error(`${lot.kind} is not in this library`); const i = (lot.look ?? Math.floor(rng(lot.seed * 5 + 1)() * 60)) % P.length, proto = P[i], h = tall(lot.kind, lot.seed); M.makeRotationY(lot.rot).setPosition(lot.x, lot.y ?? 0, lot.z);
@@ -72,7 +72,9 @@ export class City {
     });
   }
   remove(list: readonly object[]) { for (const o of list as One[]) if (this.all.delete(o)) { this.used--; for (const l of LIST) this.batch[l].deleteInstance(o.ids[l]); } }
+  /** Where the eye was when the steps were last worked out. */ private lx = Infinity; private lz = Infinity;
   update(eye: THREE.Vector3) {
+    if (Math.hypot(eye.x - this.lx, eye.z - this.lz) < .4) return; this.lx = eye.x; this.lz = eye.z;
     const [a, b] = this.reach; for (const o of this.all) {
       const d = Math.hypot(o.cx - eye.x, o.cz - eye.z) - o.r, lod = d < a * (o.lod < 1 ? 1.1 : 1) ? 0 : d < b * (o.lod < 2 ? 1.06 : 1) ? 1 : 2; if (lod === o.lod) continue; o.lod = lod;
       for (const l of LIST) { const g = o.proto.ids[l][lod], B = this.batch[l]; B.setVisibleAt(o.ids[l], g >= 0); if (g >= 0) B.setGeometryIdAt(o.ids[l], g); }

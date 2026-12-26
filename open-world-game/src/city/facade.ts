@@ -135,6 +135,9 @@ export function facadeMaterial(tier: number): THREE.MeshStandardMaterial {
       if (pane > .001) {
         vec3 d = vec3(dot(wV, wT), wV.y, max(.02, -dot(wV, wN))); vec2 rp = vec2((mod(cell.x, span) + q.x)*sz.x, q.y*sz.y); lit *= max(uNight, ${busy} ? .55 : ${work} ? .16 : 0.);
         vec3 rm = ${tier ? 'mix(fRoom(rp, vec3(sz.x*span, sz.y, depth), d, fH(vec2(floor(cell.x/span), cell.y) + home*13.), lit, lamp), vec3(.075, .075, .07) + lamp*lit*.45, blur)' : 'vec3(.075, .075, .07) + lamp*lit*.45'};
+        ${tier ? '' : `if (fKind == ${F.lobby}) { vec2 g = d.xy/d.z, e = rp + g*6.; vec3 c = vec3(.21, .20, .17); // phones: a hall six metres deep with lamps, a desk and pictures, no rays
+          if (e.y > sz.y) { float t = (sz.y - rp.y)/g.y; c = vec3(.24, .24, .22) + .75*step(.62, fract((rp.x + g.x*t)*.42))*step(.55, fract(t*.6)); } else if (e.y < 0.) c = vec3(.15, .145, .135); else { float w = fract(e.x*.17); c = mix(c, fCol.rgb*.45, step(abs(e.y - 2.1), .42)*step(abs(w - .55), .13)); c = mix(c, vec3(.13, .075, .04), step(e.y, 1.08)*step(.3, w)*step(w, .8)); }
+          rm = mix(c, rm*.8, blur); }`}
         ${tier ? `if (fKind == ${F.shop}) rm = mix(fShop(rp, vec3(sz.x*span, sz.y*.92, depth), d, fH(vec2(fVar, 2.) + home*13.), lamp, int(fVar + .5)), lamp*.30, blur);` : ''}
         vec3 cur = veilC*(.81 + .19*sin(q.x*sz.x*38.)*(1. - blur))*(vec3(.24, .25, .26) + lamp*lit*.75); rm = mix(rm, cur, saturate(veil)*.94);
         // walls stand proud of the glass and shade its upper edge

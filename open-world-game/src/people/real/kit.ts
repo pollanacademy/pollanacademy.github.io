@@ -29,5 +29,5 @@ export class Kit {
   geo(o: Outfit, part: 'body' | 'head', level: number) { const n = o[part], key = o.fig + n + level; let g = this.made.get(key); if (!g) this.made.set(key, g = assemble(this.data, o.fig, [n], level)); return g; }
   /** hats and glasses were made for the old head: from there to the place of the new eyes */
   lift(o: Outfit): [number, number] { const r = this.data.figures[o.fig].rest, e = J.eyeR * 3; return [r[e + 1] - CHIN - EYE[1], -(r[e + 2] - HEAD_F - EYE[2])]; }
-  shape(o: Outfit): Shape { let s = this.shapes.get(o.fig); if (!s) { const b = o.fig === 'm' ? 'a' : 'b'; this.shapes.set(o.fig, s = { ...shapeOf(b), rest: this.data.figures[o.fig].rest, slim: true, id: 'r' + o.fig, hang: o.fig === 'm' ? [0.10, -0.05, 0.08, 0.6, 0.12] : [0.09, -0.05, 0.06, 0.6, 0.10] }); } return s; }
+  shape(o: Outfit): Shape { let s = this.shapes.get(o.fig); if (!s) { const b = o.fig === 'm' ? 'a' : 'b'; this.shapes.set(o.fig, s = { ...shapeOf(b), rest: this.data.figures[o.fig].rest, slim: true, id: 'r' + o.fig, hang: o.fig === 'm' ? [0.09, -0.035, 0.17, 0.6, 0.20] : [0.09, -0.04, 0.14, 0.6, 0.18] }); } return s; }
 }

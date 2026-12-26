@@ -26,7 +26,7 @@ export function* furnishing(lots: readonly Lot[]): Generator<void, Street> {
   }
   // the green square: paths between beds, trees all round and a double row in the middle
   for (let i = 0; i < 8; i++) for (let j = 0; j < 5; j++) { const x = PARK.x0 + 5 + i * (PARK.x1 - PARK.x0 - 10) / 7, z = PARK.z0 + 5 + j * (PARK.z1 - PARK.z0 - 10) / 4, y = floor(x, z); if (j === 2) { if (i % 2) { put('planter', x, z, i % 4 === 1 ? 0 : Math.PI, 2); o.solid.push({ t: 'b', x, z, hx: 1.3, hz: .4, rot: 0 }); } continue; } if ((i === 3 || i === 4) && (j === 1 || j === 3)) continue; o.spots.push({ id: j === 0 || j === 4 ? `dầu ${1 + i % 2}` : `me ${1 + (i + j) % 3}`, x, y, z, rot: i * 1.3 + j }); round(x, z, .3); }
-  let stop = 0, n = 0; const at = [0, 0];
+  let stop = 0, n = 0; const at = [0];
   for (const side of sides()) {
     const r = rng(n * 131 + 7), main = side.rank < 2, one = side.id.endsWith('+'); let last: Spot | undefined, i = 0, since = 40; n++; yield;
     const spot = (s: number, off: number) => { const p = side.at(s), x = p.x + Math.sin(p.rot) * off, z = p.z + Math.cos(p.rot) * off; return { x, z, rot: p.rot }; };
@@ -45,7 +45,6 @@ export function* furnishing(lots: readonly Lot[]): Generator<void, Street> {
       if (u < .10 + .24 * busy) { const many = 3 + Math.floor(r() * 4), flip = r() < .2; for (let j = 0; j < many; j++) { const b = spot(m + (j - (many - 1) / 2) * .84 + (r() - .5) * .06, WALK - 1.32 + (r() - .5) * .16); o.bikes.push({ x: b.x, z: b.z, rot: b.rot + (flip ? Math.PI : 0) + (r() - .5) * .16 }); } hold(a.x, a.z, 2.6); }
       else if (u < .72 && busy > .1) { const id = ['planter', 'scooters', 'bins', 'delivery', 'charge', 'planter', 'delivery'][at[0]++ % 7], q = spot(m, id === 'charge' ? WALK - .55 : id === 'scooters' ? WALK - 1.22 : id === 'delivery' ? WALK - 1.0 : WALK - .75), s1 = Math.sin(q.rot), c1 = Math.cos(q.rot); put(id, q.x, q.z, q.rot, 1.9); const leave = (x: number, z: number, turn: number, box?: true) => o.bikes.push({ x: q.x + c1 * x + s1 * z, z: q.z - s1 * x + c1 * z, rot: q.rot + turn, box }); if (id === 'delivery') { leave(-.5, -.1, -.07, true); leave(.5, -.1, .07, true); continue; } if (id === 'scooters') for (const j of [0, 1, 3]) leave(-1.26 + j * .84, .2, .02 * j);
         const [hx, hz, back] = id === 'planter' ? [1.3, .4, 0] : id === 'scooters' ? [1.75, .15, -.95] : id === 'bins' ? [.76, .21, 0] : [.24, .16, 0]; o.solid.push({ t: 'b', x: q.x + s1 * back, z: q.z + c1 * back, hx, hz, rot: q.rot }); }
-      else if (u > .9) { const e = spot(m, WALK - .45), id = ['speed', 'parking', 'crossing'][at[1]++ % 3]; put(id, e.x, e.z, e.rot - Math.PI / 2, .4); round(e.x, e.z, .06); }
     }
   }
   return o;

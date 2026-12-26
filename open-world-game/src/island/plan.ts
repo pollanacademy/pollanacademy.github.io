@@ -74,7 +74,7 @@ export function eachRoad(x: number, z: number, f: (r: Road, i: number, t: number
   for (const v of l) {
     const k = v >> 12, i = v & 4095, r = ROADS[k];
     if (k !== road) { if (road >= 0) f(ROADS[road], bi, bt, bd); road = k; bd = 1e9; }
-    const ax = r.x[i], az = r.z[i], vx = r.x[i + 1] - ax, vz = r.z[i + 1] - az, t = Math.min(1, Math.max(0, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz))), d = Math.hypot(x - ax - vx * t, z - az - vz * t);
+    const ax = r.x[i], az = r.z[i], vx = r.x[i + 1] - ax, vz = r.z[i + 1] - az, t = Math.min(1, Math.max(0, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz))), ex = x - ax - vx * t, ez = z - az - vz * t, d = Math.sqrt(ex * ex + ez * ez); // asked thousands of times a second, and Math.hypot is slow
     if (d < bd) { bd = d; bi = i; bt = t; }
   }
   if (road >= 0) f(ROADS[road], bi, bt, bd);

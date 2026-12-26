@@ -14,7 +14,7 @@ const sheet = (k: Kit, [x0, z0, x1, z1]: number[], y: number) => { const [a, b, 
 /** From the frame of the station into the world. */
 export const there = (x: number, z: number) => { const s = Math.sin(STATION.rot), c = Math.cos(STATION.rot); return { x: STATION.x + x * c + z * s, z: STATION.z - x * s + z * c }; };
 /** Where the vehicle waits in the yard, nose to the road, and where one stands on foot. */
-export const YARD: Spot = { ...there(8.6, 1.4), yaw: STATION.rot + Math.PI }, DOOR: Spot = { ...there(0, 6.4), yaw: STATION.rot + Math.PI };
+export const YARD: Spot = { ...there(10.6, 1.4), yaw: STATION.rot + Math.PI }, /** the lorry that fetches what is towed */ LORRY: Spot = { ...there(6.6, -0.35), yaw: STATION.rot + Math.PI }, DOOR: Spot = { ...there(0, 6.4), yaw: STATION.rot + Math.PI };
 export function solids(): Collider[] {
   const b = (x: number, z: number, hx: number, hz: number, top?: number): Collider => ({ t: 'b', ...there(x, z), hx, hz, rot: STATION.rot, ...(top && { top }) }), S = STATION, X = S.w / 2, o: Collider[] = POSTS.map(p => ({ t: 'c', x: p.x, z: p.z, r: 0.2 }));
   o.push(b(0, 0, X, S.d / 2), b(-3.4, S.d / 2 + 1.9, 0.14, 0.14), b(3.4, S.d / 2 + 1.9, 0.14, 0.14), b(8.6, -3.2, 3.9, 0.06, 1), b(12.4, 0.6, 0.06, 3.8, 1)); return o;

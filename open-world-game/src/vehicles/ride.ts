@@ -98,7 +98,7 @@ export class Ride {
   private unsolid(c: Collider | null) { const i = c ? this.col.loose.indexOf(c) : -1; if (i >= 0) this.col.loose.splice(i, 1); }
 
   /** One more of the player's vehicles, standing somewhere else (src/home), and what is solid of it. */
-  put(id: VehicleId, paint: string, s: Spot) { const model = this.build(id, paint); this.stand(model, id, s); return { model, solid: this.box(id, s) }; }
+  put(id: VehicleId, paint: string, s: Spot, plate?: string) { const model = this.build(id, paint, plate); this.stand(model, id, s); return { model, solid: this.box(id, s) }; }
   /** Bring the world in line with what is owned: call after loading, buying, painting, taking out or putting away. */
   private plate?: string;
   sync(g: GarageState) {

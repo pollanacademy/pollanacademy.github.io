@@ -11,7 +11,7 @@ import { L, LAYERS } from '../world/bake.ts';
 import type { Shared } from '../world/materials.ts';
 import { EYES, PEAK, POOL, breast, fallAt, growRock, n3, peakAt, toLocal, toWorld, treeShare, type Rock } from './peak.ts';
 import { SQUARE } from './plan.ts';
-import { register } from './squares.ts';
+import { claim, register } from './squares.ts';
 import { EXTRA } from './woods.ts';
 
 const f1 = (n: number) => { const s = n.toFixed(4); return s; };
@@ -76,14 +76,15 @@ function rockMaterial(s: Shared, block: THREE.Data3DTexture, q: QualityId): THRE
   m.customProgramCacheKey = () => `mountain-${q}`; return m;
 }
 
-/** Waterfall, pool and mist in one draw. aWhat: 0 pool, 1 falling water, 2 mist (aAt is the middle of the puff, uv its corners). */
+/** Waterfall, pool and mist in one draw. aWhat: 0 pool, 1 falling water (last number 1: the thin veil round it), 2 mist, 3 spray that rises where water lands (position is the middle of the puff, uv its corners). */
 function waterMaterial(ctx: Ctx, block: THREE.Data3DTexture, q: QualityId): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
   m.onBeforeCompile = sh => {
     sh.uniforms.uRock = { value: block }; sh.uniforms.uTime = ctx.uniforms.uTime;
     const put = (t: string, a: string, b: string) => { if (!t.includes(a)) throw new Error('fall shader: ' + a); return t.replace(a, b); };
     sh.vertexShader = put(put(put(sh.vertexShader, '#include <common>', '#include <common>\nattribute vec4 aWhat; varying vec4 vWhat; varying vec3 vWp; varying vec2 vQ; uniform float uTime;'), '#include <begin_vertex>', `vec3 transformed = position; vWhat = aWhat; vQ = uv;
-      if (aWhat.x > 1.5) { vec3 v = normalize(cameraPosition - position), r = normalize(vec3(v.z, 0., -v.x)), t = cross(v, r); transformed += r*uv.x*aWhat.y + t*uv.y*aWhat.z + vec3(sin(uTime*.05 + aWhat.w*9.), 0., cos(uTime*.04 + aWhat.w*7.))*4.; }
+      if (aWhat.x > 1.5) { vec3 v = normalize(cameraPosition - position), r = normalize(vec3(v.z, 0., -v.x)), t = cross(v, r); float big = 1.; if (aWhat.x > 2.5) { float p = fract(uTime*.11 + aWhat.w*7.3); big = .55 + .75*p; transformed.y += p*aWhat.z*.9; vWhat.y = sin(3.1416*p); }
+        transformed += (r*uv.x*aWhat.y + t*uv.y*aWhat.z)*big + vec3(sin(uTime*.05 + aWhat.w*9.), 0., cos(uTime*.04 + aWhat.w*7.))*min(4., aWhat.y*.14); }
       vWp = transformed;`), '#include <fog_vertex>', `#include <fog_vertex>\n#ifdef USE_FOG\nvFogView *= ${f1(LEVEL[q].air)};\n#endif`);
     sh.fragmentShader = put(put(sh.fragmentShader, '#include <common>', `#include <common>\nvarying vec4 vWhat; varying vec3 vWp; varying vec2 vQ; uniform float uTime; ${NOISE}`), '#include <map_fragment>', `
       vec3 V = normalize(cameraPosition - vWp); float D = distance(cameraPosition, vWp);
@@ -91,8 +92,10 @@ function waterMaterial(ctx: Ctx, block: THREE.Data3DTexture, q: QualityId): THRE
         float r = length(vQ), foam = smoothstep(.55, .12, r + (rk(vec3(vWp.xz*.35, uTime*.5)).x - .5)*.5); vec4 n = rk(vec3(vWp.xz*.6 + uTime*.12, uTime*.35)), n2 = rk(vec3(vWp.zx*1.7 - uTime*.2, uTime*.6)); vec3 N = normalize(vec3((n.x + n2.x - 1.)*.12, 1., (n.y + n2.y - 1.)*.12)); float fr = .03 + .97*pow(1. - max(dot(N, V), 0.), 5.);
         vec3 R = reflect(-V, N); vec3 sky = mix(vec3(.62, .84, 1.05), vec3(.18, .38, .85), clamp(R.y, 0., 1.)); diffuseColor = vec4(mix(mix(vec3(.030, .135, .110), sky, fr), vec3(1.5, 1.7, 1.75), foam*(.35 + .65*n.z)), mix(.80, 1., max(fr, foam)));
       } else if (vWhat.x < 1.5) { // veils that fall and break up
-        float run = vWhat.y, sp = uTime*13.; vec4 n = rk(vec3(vQ.x*3.2, (run + sp)*.055, 1.5)), n2 = rk(vec3(vQ.x*9., (run + sp*1.15)*.16, 7.5)), n3 = rk(vec3(vQ.x*2., run*.05, uTime*.1)); float s = n.x*.5 + n2.x*.5, edge = 1. - abs(vQ.x), al = smoothstep(.0, .55, edge + (s - .5)*.9)*smoothstep(.16, .46, s + .20*n3.x);
-        diffuseColor = vec4(mix(vec3(.62, .84, 1.02), vec3(1.9, 2.05, 2.1), smoothstep(.3, .75, s)), al*vWhat.z);
+        float run = vWhat.y, sp = uTime*13.; vec4 n = rk(vec3(vQ.x*3.2, (run + sp)*.055, 1.5)), n2 = rk(vec3(vQ.x*9., (run + sp*1.15)*.16, 7.5)), n3 = rk(vec3(vQ.x*2., run*.05, uTime*.1)); float s = n.x*.5 + n2.x*.5, edge = 1. - abs(vQ.x), al = smoothstep(.02, .85, edge + (s - .5)*1.1*(1. - .5*edge))*smoothstep(.20, .62, s + .22*n3.x + .10*edge);
+        if (vWhat.w > .5) al = edge*edge*smoothstep(.25, .75, n.x*.6 + n3.x*.4)*.42;
+        diffuseColor = vec4(mix(vec3(.46, .66, .82), vec3(1.55, 1.72, 1.80), smoothstep(.34, .68, s)), al*vWhat.z);
+      } else if (vWhat.x > 2.5) { float r = length(vQ); vec4 n = rk(vec3(vQ*.55 + vWhat.w*13., uTime*.06)), n2 = rk(vec3(vQ*1.6 - vWhat.w*5., uTime*.1)); diffuseColor = vec4(vec3(1.25, 1.40, 1.50), smoothstep(1., .05, r + (n.x - .5)*.7)*(.35 + .65*n2.x)*vWhat.y*.55*smoothstep(3., 14., D));
       } else { float r = length(vQ); vec4 n = rk(vec3(vWp.xy*.035 + vWhat.w*17., vWp.z*.035 + uTime*.05)), n2 = rk(vec3(vWp.zy*.09 - uTime*.03, vWhat.w*31.)); vec4 n4 = rk(vec3(vWp.x*.02 + uTime*.01, vWp.y*.09, vWp.z*.02)); float al = smoothstep(.95, .1, r + (n.x - .5)*.9)*smoothstep(.34, .80, n.y*.35 + n2.x*.25 + n4.x*.4); diffuseColor = vec4(vec3(1.10, 1.26, 1.42), al*vWhat.y*.0125*smoothstep(12., 90., D)); }`);
   };
   m.customProgramCacheKey = () => `mountain-water-${q}`; return m;
@@ -102,20 +105,27 @@ function waterMaterial(ctx: Ctx, block: THREE.Data3DTexture, q: QualityId): THRE
 function wallAt(s: number, y: number): number { let f = 172; for (let i = 0; i < 70; i++) { const d = peakAt(s, y, f, 0); if (d < 0.4) break; f -= Math.max(0.35, d * 0.55); } return f; }
 function waterMesh(ctx: Ctx, block: THREE.Data3DTexture, q: QualityId): THREE.Mesh {
   const pos: number[] = [], uv: number[] = [], what: number[] = [], idx: number[] = [], add = (s: number, y: number, f: number, u: number, v: number, w: number[]) => { const [x, z] = toWorld(s, f); pos.push(x, y + PEAK.y, z); uv.push(u, v); what.push(...w); return pos.length / 3 - 1; };
-  const wy = POOL.y - PEAK.y, c = add(POOL.s, wy, POOL.f, 0, 0, [0, 0, 0, 0]), n = 28, fb = wallAt(fallAt(wy + 4), wy + 4) + 3; // rings start where the water lands
-  for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, s = POOL.s + Math.cos(a) * POOL.r * 1.45, f = POOL.f + Math.sin(a) * POOL.r * 1.45; add(s, wy, f, (s - fallAt(wy)) / 24, (f - fb) / 24, [0, 0, 0, 0]); if (i) idx.push(c, c + i, c + i + 1); } uv[0] = (POOL.s - fallAt(wy)) / 24; uv[1] = (POOL.f - fb) / 24;
-  // the fall: it leaves the rock at every ledge and flies on; two sheets, the second a little in front
-  for (let sheet = 0; sheet < 2; sheet++) {
+  const wy = POOL.y - PEAK.y, c = add(POOL.s, wy, POOL.f, 0, 0, [0, 0, 0, 0]), n = 28, es = POOL.s, fb = POOL.f - POOL.r * 0.8, low = (s: number, f: number) => { const [x, z] = toWorld(s, f); return heightAt(x, z) - PEAK.y; }; // rings start where the brook runs in
+  for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, s = POOL.s + Math.cos(a) * POOL.r * 1.45, f = POOL.f + Math.sin(a) * POOL.r * 1.45; add(s, wy, f, (s - es) / 24, (f - fb) / 24, [0, 0, 0, 0]); if (i) idx.push(c, c + i, c + i + 1); } uv[0] = (POOL.s - es) / 24; uv[1] = (POOL.f - fb) / 24;
+  // the fall: it leaves the rock at every ledge and flies on; a wide thin veil and two sheets, the second a little in front
+  const lands: [number, number, number][] = []; let foot: [number, number, number] = [es, wy, fb];
+  for (const sheet of [-1, 0, 1]) {
     let f = wallAt(fallAt(166), 166), v = 0, last = -1; const step = 3;
-    for (let y = 166; y >= wy - 1; y -= step) {
-      const s = fallAt(y), g = wallAt(s, y); v = Math.min(v + 0.10 * step, 1.7); if (g > f - 0.4) { f = g; v = 0.25; } else f = Math.max(g, f - Math.max(0, 0.9 - v) * step * 0.4);
-      const w = (3.0 + 3.6 * (166 - y) / 170 + 1.6 * (n3(1, y / 9, 3 + sheet) - 0.5)) * (sheet ? 0.62 : 1), t = Math.min(1, (166 - y) / 10), row: number[] = [];
-      for (let k = -2; k <= 2; k++) row.push(add(s + k / 2 * w + (sheet ? 1.2 : 0), y, f + 0.9 + sheet * 1.1 - Math.abs(k) * 0.35, k / 2, 0, [1, 166 - y, t * (sheet ? 0.75 : 1), 0]));
+    for (let y = 166; y >= wy - 1; y -= step) { if (y < low(fallAt(y), f) - 3) break;
+      const s = fallAt(y), g = wallAt(s, y); v = Math.min(v + 0.10 * step, 1.7); if (g > f - 0.4) { if (!sheet && v > 0.8) lands.push([s, y, f]); f = g; v = 0.25; } else f = Math.max(g, f - Math.max(0, 0.9 - v) * step * 0.4);
+      if (!sheet && y > low(s, f)) foot = [s, y, f]; const w = (3.0 + 3.6 * (166 - y) / 170 + 1.6 * (n3(1, y / 9, 3 + sheet) - 0.5)) * [1.75, 1.12, 0.62][sheet + 1], t = Math.min(1, (166 - y) / 10), row: number[] = [];
+      for (let k = -2; k <= 2; k++) row.push(add(s + k / 2 * w + (sheet > 0 ? 1.2 : 0), y, f + 0.9 + sheet * 0.8 - Math.abs(k) * 0.35, k / 2, 0, [1, 166 - y, t * (sheet > 0 ? 0.75 : 1), sheet < 0 ? 1 : 0]));
       if (last >= 0) for (let k = 0; k < 4; k++) idx.push(last + k, row[k], last + k + 1, last + k + 1, row[k], row[k + 1]); last = row[0];
     }
   }
-  const R = rng(9), puff = (s: number, y: number, f: number, w: number, h: number) => { const k = R(), a = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([u, v]) => add(s, y, f, u, v, [2, w, h, k])); idx.push(a[0], a[1], a[2], a[2], a[1], a[3]); }, N = LEVEL[q].puffs;
-  for (let i = 0; i < 4; i++) puff(fallAt(6) + (R() - 0.5) * 14, 9 + i * 6, fb + 3 + R() * 7, 13 + R() * 9, 9 + R() * 6);
+  // from where it lands a brook jumps down between the ferns to the pool
+  { const m = 26, [s0, , f0] = foot; let last = -1, run = 170, was = 0; for (let i = 0; i <= m; i++) {
+    const t = i / m, s = s0 + (es - s0) * t + 2.2 * Math.sin(t * 9) * Math.sin(t * Math.PI), f = f0 - 3 + (fb + 3 - f0 + 3) * t, w = 2.6 + 1.1 * n3(t * 9, 4, 2) + 1.2 * t * t, y = low(s, f), row: number[] = []; run += Math.hypot((fb - f0) / m, y - was) * 1.6; was = y;
+    for (let k = -2; k <= 2; k++) row.push(add(s + k / 2 * w, Math.max(wy + 0.06, low(s + k / 2 * w, f) + 0.34 - Math.abs(k) * 0.08), f, k / 2, 0, [1, run, 0.95, 0])); if (last >= 0) for (let k = 0; k < 4; k++) idx.push(last + k, row[k], last + k + 1, last + k + 1, row[k], row[k + 1]); last = row[0];
+  } }
+  const [ls, ly, lf] = foot, R = rng(9), puff = (s: number, y: number, f: number, w: number, h: number, kind = 2) => { const k = R(), a = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([u, v]) => add(s, y, f, u, v, [kind, w, h, k])); idx.push(a[0], a[1], a[2], a[2], a[1], a[3]); }, N = LEVEL[q].puffs;
+  for (let i = 0; i < 4; i++) puff(ls + (R() - 0.5) * 14, ly + 5 + i * 6, lf + 4 + R() * 8, 13 + R() * 9, 9 + R() * 6);
+  for (let i = 0; i < N * 0.6; i++) puff(ls + (R() - 0.5) * 11, ly + R() * 3, lf + 1 + R() * 6, 6 + R() * 5, 4 + R() * 4, 3); for (let i = 0; i < 2; i++) puff(es + (i - 0.5) * 3, wy + 0.8, fb + 2, 3.4, 1.8, 3); for (const [s, y, f] of lands.slice(0, 4)) puff(s, y, f + 2, 4.5, 3.2, 3);
   for (let i = 0; i < N; i++) { // thin clouds that hang on the shoulders and between the trees at the foot
     const up = i % 3 !== 0, a = R() * Math.PI * 2, y = up ? 118 + R() * 40 : 28 + R() * 34, cs = Math.sin(a), cf = Math.cos(a); let d = 190; while (d > 20 && peakAt(cs * d, y, cf * d, 0) > 9) d -= 4; if (cf > (up ? -0.25 : 0.2)) continue; puff(cs * d, y, cf * d, 34 + R() * 34, 9 + R() * 9);
   }
@@ -129,6 +139,12 @@ function rockGeometry(r: Rock): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aLit', new THREE.BufferAttribute(lit, 2, true)); g.setIndex(r.n > 65535 ? new THREE.BufferAttribute(new Uint32Array(r.index), 1) : new THREE.BufferAttribute(new Uint16Array(r.index), 1)); g.computeBoundingSphere(); return g;
 }
 
+// no trees where the water lands and runs to the pool, only low green along it
+{ const [x, z] = toWorld(POOL.s, 72); claim({ x, z, hx: 13, hz: 31, angle: -36.87 }); }
+EXTRA.push((i, j, put) => {
+  if (Math.hypot(i * 64 + 32 - PEAK.x, j * 64 + 32 - PEAK.z) > 210) return; const R = rng(i * 41 + j * 977 + 8);
+  for (let n = 0; n < 420; n++) { const x = (i + R()) * 64, z = (j + R()) * 64, a = R(), k = R(), [s, f] = toLocal(x, z), e = Math.abs(s - POOL.s); if (e < 4.6 || e > 13 || f < 41 || f > 100) continue; const y = heightAt(x, z); if (peakAt(s, y - PEAK.y, f, 0) < 1) continue; put(x, z, y - 0.05, 0.5 + a * 0.45, k < 0.62 ? 'fern' : k < 0.95 ? 'shrub' : 'bloom'); }
+});
 /** Trees on the ledges: straight down through the rock at many points, each stands where it first meets stone. Worked out bit by bit after the start, so that no frame waits for it. */
 type Tree = Parameters<Parameters<(typeof EXTRA)[number]>[2]>; const grove = new Map<string, Tree[]>();
 EXTRA.push((i, j, put) => { if (Math.hypot(i * 64 + 32 - PEAK.x, j * 64 + 32 - PEAK.z) > 210) return; let l = grove.get(i + ',' + j); if (!l) { const g = plant(i, j); let r = g.next(); while (!r.done) r = g.next(); l = r.value; } for (const t of l) put(...t); });

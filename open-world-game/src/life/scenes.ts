@@ -21,7 +21,7 @@ type Who = Omit<Extra, 'scene'>;
 /** Those who are there together or not at all. The more it is worth, the sooner it is on; `ring` is where children run: x, z, radius. */
 export interface Scene { who: Extra[]; worth: number; x: number; z: number; ring?: readonly [number, number, number]; /** a low table of ours between the seats */ table?: boolean }
 /** Standing: who needs no seat. */ export const upright = (e: Extra) => e.does !== 'chess' && e.does !== 'sip' && e.does !== 'eat' && e.does !== 'rest';
-/** The same for a driver at the school square. */ export const SCHOOL_FARE = { x: 416.2, z: 240.9, yaw: -PI / 2 };
+/** The same for a driver at the school square. */ export const SCHOOL_FARE = { x: 415.9, z: 240.9, yaw: -PI / 2 };
 /** Where the cart with bánh tráng trộn and sugar cane juice stands before the school. */ export const SNACKS = { x: 392.2, z: 225.4 };
 export const BOARD = { x: -8.1, z: -92.3 }, FARE = { x: 5.2, z: -79.9, yaw: PI / 2 };
 /** Low tables the town has at the phở shop and the café, 0.45 m high. */

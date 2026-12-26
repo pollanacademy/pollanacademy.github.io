@@ -214,7 +214,7 @@ export class Game implements GameApi {
     this.applySettings();
     parts.input.onRelease = () => { if (this.ui.screen === 'play') this.open('pause'); };
     let later = 0; addEventListener('resize', () => { if (!this.isTouch) return this.resize(); clearTimeout(later); later = window.setTimeout(this.resize, 120); }); // Safari sends a whole row of them while its bars slide
-    PASSES.add(w => { if (!this.ctx.quality.beat || !this.body) return; if (w === 'far') this.body.root.visible = false; });
+    let hid: THREE.Object3D | null = null; PASSES.add(w => { const o = this.body?.root; if (w === 'far') { if (this.ctx.quality.beat && o?.visible) { o.visible = false; hid = o; } } else if (hid) { hid.visible = true; hid = null; } });
     MOVING.add(() => this.body?.root).add(() => (this.ride.busy ? this.ride.model?.root : null)); // the wide shadow map of a phone; camera() shows it again
     this.resize();
     let back = -1e9; document.addEventListener('visibilitychange', () => {

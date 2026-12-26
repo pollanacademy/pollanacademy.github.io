@@ -24,7 +24,7 @@ export async function warm({ renderer: r, scene, camera }: Ctx, g: THREE.Object3
 }
 
 export class Library {
-  readonly group = new THREE.Group(); private batch = {} as Record<Part, THREE.BatchedMesh | undefined>; private lib = new Map<string, { ids: Ids; reach: Model['reach'] }>(); private all = new Set<One>(); private room = {} as Record<Part, number>; /** How much sooner every step comes. */ far = 0;
+  readonly group = new THREE.Group(); private batch = {} as Record<Part, THREE.BatchedMesh | undefined>; private lib = new Map<string, { ids: Ids; reach: Model['reach'] }>(); private all = new Set<One>(); private room = {} as Record<Part, number>; /** Where the eye was when the steps were last worked out. */ private lx = Infinity; private lz = Infinity; /** How much sooner every step comes. */ far = 0;
   async build(ctx: Ctx, m: Mats, tier: number, models: Record<string, Model>, room: number, name: string, sheet = tier ? 2048 : 1024, cols = 7, leaves: number | ((id: string) => number) = 1) {
     const geo = Object.fromEntries(PARTS.map(p => [p, [] as THREE.BufferGeometry[]])) as Record<Part, THREE.BufferGeometry[]>, sg = new Signs(sheet, cols, !tier), faces: [number, number, Ids, boolean][] = [], breathe = breather(), detail = [.45, .8, 1][tier], zero = () => 0; this.far ||= [.62, .7, 1][tier]; let n = 0;
     for (const [id, model] of Object.entries(models)) {
@@ -40,11 +40,12 @@ export class Library {
     const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1); return list.map(o => {
       const m = this.lib.get(o.id); if (!m) throw new Error(`no ${o.id} in this library`); M.compose(v.set(o.x, o.y, o.z), q.setFromEuler(e.set(0, o.rot, o.tilt ?? 0)), o.s ? s.set(...o.s) : s.set(1, 1, 1)); const at = {} as One['at'];
       for (const p of PARTS) { at[p] = -1; const B = this.batch[p]; if (!B || Math.max(...m.ids[p]) < 0) continue; if (B.instanceCount >= this.room[p]) B.setInstanceCount(this.room[p] *= 2); const id = at[p] = B.addInstance(Math.max(...m.ids[p])); B.setMatrixAt(id, M); B.setVisibleAt(id, false); }
-      const one: One = { x: o.x, z: o.z, ids: m.ids, at, lod: 3, reach: m.reach }; this.all.add(one); return one;
+      const one: One = { x: o.x, z: o.z, ids: m.ids, at, lod: 3, reach: m.reach }; this.all.add(one); this.lx = Infinity; return one;
     });
   }
   remove(list: readonly object[]) { for (const o of list as One[]) if (this.all.delete(o)) for (const p of PARTS) if (o.at[p] >= 0) this.batch[p]!.deleteInstance(o.at[p]); }
   update(eye: THREE.Vector3) {
+    if (Math.hypot(eye.x - this.lx, eye.z - this.lz) < .4) return; this.lx = eye.x; this.lz = eye.z;
     for (const o of this.all) {
       const d = Math.hypot(o.x - eye.x, o.z - eye.z) / this.far, [a, b, c = 1e9] = o.reach, lod = d < a * (o.lod < 1 ? 1.08 : 1) ? 0 : d < b * (o.lod < 2 ? 1.08 : 1) ? 1 : d < c * (o.lod < 3 ? 1.05 : 1) ? 2 : 3; if (lod === o.lod) continue; o.lod = lod;
       for (const p of PARTS) { const id = o.at[p]; if (id < 0) continue; const g = lod > 2 ? -1 : o.ids[p][lod as 0 | 1 | 2], B = this.batch[p]!; B.setVisibleAt(id, g >= 0); if (g >= 0) B.setGeometryIdAt(id, g); }

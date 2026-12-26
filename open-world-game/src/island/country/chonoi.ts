@@ -1,6 +1,7 @@
 /** The floating market (Chợ Nổi) on the river: where its landing, its boats and its people are. Frame MARKET: u along the bank, v out over the water. */
 import type { Collider } from '../../core/collide.ts';
 import { SEA_Y } from '../../core/town.ts';
+import { addFloor } from '../deck.ts';
 import { DECK, GHE, LOWDECK } from './boats.ts';
 import { spot, within } from './place.ts';
 
@@ -28,6 +29,7 @@ export function marketFloor(x: number, z: number): number {
   for (const [a, b, c, d, p, q] of Object.values(DECKS)) if (u >= a && u <= b && v >= c && v <= d) return p + ((q - p) * (v - c)) / (d - c);
   for (const b of BOATS) { const [p, q] = inBoat(b, x, z), big = b.kind.startsWith('ghe'), [l, w, y] = big ? [GHE.l * 0.4, 1.05, DECK] : b.kind === 'tour' ? [3.6, 0.95, 0.36] : [2.1, 0.45, LOWDECK]; if (Math.abs(p) < l && Math.abs(q) < w) return SEA_Y + y + 0.02; } return -1e9;
 }
+{ const [x0, z0] = marketPoint(CAFE.u, CAFE.v); addFloor({ x0: MARKET.x - 70, z0: MARKET.z - 70, x1: MARKET.x + 70, z1: MARKET.z + 70 }, (x, z) => { const [u, v] = within({ x: x0, z: z0, rot: CAFE.rot }, x, z); return Math.abs(u) < 4.45 && v > -2.8 && v < 2.5 ? MARKET.y + 0.06 : marketFloor(x, z); }); }
 export function marketSolids(): Collider[] {
   const out: Collider[] = [], box = (u: number, v: number, hx: number, hz: number, rot: number, top: number) => { const [x, z] = marketPoint(u, v); out.push({ t: 'b', x, z, hx, hz, rot, top }); }, post = (u: number, v: number, r: number, top: number) => { const [x, z] = marketPoint(u, v); out.push({ t: 'c', x, z, r, top }); };
   for (const b of BOATS) { const [l, w] = b.kind.startsWith('ghe') ? [5.0, 1.3] : b.kind === 'tour' ? [4.3, 1.1] : [2.6, 0.6]; box(b.u, b.v, l, w, b.rot, SEA_Y + 2.4); }

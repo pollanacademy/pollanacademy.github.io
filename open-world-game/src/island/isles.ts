@@ -1,5 +1,6 @@
 /** Low green islands off the coast, as off Kiên Giang and Phú Quốc: a strip of sand, grey boulders, forest down to the water, coconut palms leaning out. A white lighthouse, and a row of wind turbines far out as off Bạc Liêu. */
 import * as THREE from 'three';
+import { TOUCH } from '../core/device.ts';
 import { fbm, hash2 } from '../core/noise.ts';
 import { SEA_Y } from '../core/town.ts';
 import { ISLES, TURBINES } from './plan.ts';
@@ -36,10 +37,10 @@ export function isles(tier: number): THREE.Mesh[] {
       for (let j = 1; j < rings; j++) for (let i = 0; i < seg; i++) { const p = b + 1 + (j - 1) * seg, q = p + seg, f = (i + 1) % seg; if (j & 1) o.idx.push(p + i, p + f, q + f, p + i, q + f, q + i); else o.idx.push(p + i, p + f, q + i, p + f, q + f, q + i); }
     };
     // forest: crowns side by side from the sand up to the top, larger inland
-    const area = Math.PI * L.r * L.r * wide * 0.9, far = Math.hypot(L.x, L.z + 140) > 480, size = Math.min(far ? 7.4 : 5.2, 2.4 + L.r * 0.045) * [1.35, 1.1, 1][tier] * (far ? 1.2 : 1), trees = Math.round(area / (size * size * (far ? 1.5 : 1.35)));
+    const area = Math.PI * L.r * L.r * wide * 0.9, far = Math.hypot(L.x, L.z + 140) > 480, size = Math.min(far ? 7.4 : 5.2, 2.4 + L.r * 0.045) * (TOUCH ? 1.35 : [1.35, 1.1, 1][tier]) * (far ? 1.2 : 1), trees = Math.round(area / (size * size * (far ? 1.5 : 1.35)));
     for (let i = 0; i < trees; i++) {
       const t = Math.sqrt((i + 0.5) / trees) * 0.9, a = i * 2.39996 + R() * 0.5, r = rim(a) * t, x = Math.cos(a) * r, z = Math.sin(a) * r, g = ground(x, z, t), q = size * (0.52 + 1.0 * R() ** 1.4) * (t > 0.8 ? 0.72 : 1), v = R(), tint = 0.8 + 0.45 * fbm(x * 0.05 + S, z * 0.05, 2);
-      const c: V = v < 0.10 ? [0.185, 0.215, 0.050] : v < 0.26 ? [0.125, 0.195, 0.036] : v < 0.52 ? [0.085, 0.160, 0.040] : v < 0.8 ? [0.058, 0.122, 0.036] : [0.040, 0.092, 0.042]; lump(L.x + x, SEA_Y + g + q * 0.42, L.z + z, q, q * (0.62 + 0.75 * R()), [6, 7, 9][tier], tier > 1 ? 4 : 3, [c[0] * tint, c[1] * tint, c[2] * tint], 0.62);
+      const c: V = v < 0.10 ? [0.185, 0.215, 0.050] : v < 0.26 ? [0.125, 0.195, 0.036] : v < 0.52 ? [0.085, 0.160, 0.040] : v < 0.8 ? [0.058, 0.122, 0.036] : [0.040, 0.092, 0.042]; lump(L.x + x, SEA_Y + g + q * 0.42, L.z + z, q, q * (0.62 + 0.75 * R()), TOUCH ? 6 : [6, 7, 9][tier], tier > 1 ? 4 : 3, [c[0] * tint, c[1] * tint, c[2] * tint], 0.62);
     }
     // boulders of granite in heaps along part of the shore
     const rocks = Math.round(L.r * [0.35, 0.6, 0.9][tier]) + 4; for (let i = 0; i < rocks; i++) { const heap = Math.floor(R() * 4), a = hash2(n, 40 + heap) * TAU + (R() - 0.5) * 0.7, t = 0.9 + 0.17 * R(), r = rim(a) * t, x = Math.cos(a) * r, z = Math.sin(a) * r, q = 0.9 + 2.3 * R() * R() * Math.min(1.5, L.r / 30), s = 0.8 + 0.35 * R(); lump(L.x + x, SEA_Y + Math.max(-0.4, ground(x, z, t)) + q * 0.1, L.z + z, q * 1.2, q * 0.8, [5, 6, 8][tier], 3, [0.31 * s, 0.285 * s, 0.25 * s], 0.34); }

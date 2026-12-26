@@ -17,7 +17,7 @@ export interface Built {
   /** Bicycles: arms and chain ring drawn round their axle `at`, right arm forward, and one pedal used on both sides, `x` out and `arm` long. `gear` is turns of the rear wheel for one of the cranks. */
   crank?: { kit: Kit; pedal: Kit; at: V3; arm: number; x: number; gear: number };
   /** Badges and lettering: quads laid on the body (Net.patch with `uv`), one picture for all of them. `steer` true if they turn with the bar. */
-  decals?: { kit: Kit; steer?: boolean; /** the picture differs from one paint to the next, not only between pale and dark ones */ each?: boolean; draw: (g: CanvasRenderingContext2D, size: number, /** body paint is pale, so the lettering must be dark */ pale: boolean, /** body paint */ body: number) => void }[];
+  decals?: { kit: Kit; steer?: boolean; /** lies on this door, drawn like it, and opens with it */ door?: number; /** the picture differs from one paint to the next, not only between pale and dark ones */ each?: boolean; draw: (g: CanvasRenderingContext2D, size: number, /** body paint is pale, so the lettering must be dark */ pale: boolean, /** body paint */ body: number) => void }[];
 }
 /** Where a person sits, in vehicle space. Hands are given in the space of the steering part's parent (vehicle space, straight ahead) and turn with it. */
 export interface Seat { hip: V3; hands: [V3, V3]; feet: [V3, V3]; /** forward lean of the back, radians; negative leans back */ lean: number; /** where one stands before getting on */ door: V3; }

@@ -6,7 +6,7 @@ import { floorAt } from '../core/ground.ts';
 import type { QualityId } from '../core/types.ts';
 import { BUILD } from '../vehicles/catalog.ts';
 import { VEHICLES } from '../vehicles/garage.ts';
-import type { Shape } from '../vehicles/model.ts';
+import { release, shape, type Shape } from '../vehicles/model.ts';
 import { vehicleMaterial } from '../vehicles/paint.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import { PARKED, PEDALLED } from './parking.ts';
@@ -91,6 +91,11 @@ function standing(id: VehicleId, s: Shape, turned = STEER, leg = true) {
   parts.push({ g: s.wheel[1], m: new THREE.Matrix4().makeTranslation(...b.wheels[1]) }); if (leg && s.stand && s.built.stand) parts.push({ g: s.stand, m: new THREE.Matrix4().makeTranslation(...s.built.stand.at) });
   if (s.crank && s.built.crank) { const c = s.built.crank, a = 0.6; parts.push({ g: s.crank[0], m: new THREE.Matrix4().makeRotationX(-a).setPosition(...c.at) }); for (const q of [1, -1]) parts.push({ g: s.crank[1], m: new THREE.Matrix4().makeTranslation(q * c.x, c.at[1] - q * c.arm * Math.sin(a), c.at[2] - q * c.arm * Math.cos(a)) }); }
   return { parts, bar, one };
+}
+
+/** One plain bike on its stand by itself, in the first of its paints: for the bed of a lorry. */
+export function plainBike(id: VehicleId, cell = 0.09): THREE.Mesh {
+  const s = shape(makeParked(id, 0.3)), a = join(standing(id, s).parts, KEEP), g = coarse(a, cell), m = vehicleMaterial(false), p = VEHICLES[id].paints[0]; a.dispose(); release(s); m.look.paint.value.setHex(p.body); m.look.accent.value.setHex(p.accent); m.look.lamps.value.set(0, 0, 0); const o = new THREE.Mesh(g, m); o.receiveShadow = true; return o;
 }
 
 export class Rack {

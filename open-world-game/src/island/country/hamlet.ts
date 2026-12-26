@@ -16,6 +16,8 @@ export const ORCHARD = { ...at(296, -1.8), w: YARD.w, d: 38, /** middles of the 
 function at(u: number, v: number) { const [x, z] = lanePoint(u, v); return { x, z, rot: FACE }; }
 /** The pagoda over the canal, behind the second small bridge: court, front to the lane, with its hall. */
 export const PAGODA = { ...at(235.6, 7.7), rot: FACE + Math.PI, w: 27, d: 18.4, hall: { hw: 5.6, hd: 3.9, z: -12.6, up: 0.48 } };
+/** Culture house of the hamlet over the canal, behind the bridge near the shops: paved court with a volleyball net, house at the back. */
+export const CULTURE = { ...at(453.2, 7.7), rot: FACE + Math.PI, w: 24, d: 18, house: { hw: 5.4, hd: 2.9, z: -14.2, up: 0.3, porch: 1.7 } };
 /** Gate over the lane where the village begins, read from the main road. */
 export const GATE = { ...at(476.4, 1.6), rot: Math.atan2(C, S) };
 /** Dragon fruit between the last houses and the main road: posts in rows. */
@@ -39,3 +41,7 @@ export function courtY(): number { if (court === undefined) { court = -1e9; for 
 export function courtAt(u: number, v: number): number { const { w, d, hall: { hw, hd, z, up } } = PAGODA; if (Math.abs(u) > w / 2 || v > 0 || v < -d) return -1e9; if (Math.abs(u) < hw && Math.abs(v - z) < hd) return courtY() + up; const q = v - z - hd; return courtY() + (Math.abs(u) < 2.2 && q >= 0 && q < 0.96 ? (up * (3 - Math.floor(q / 0.32))) / 4 : 0.02); }
 /** What is solid there: u, v, half sizes, height. */
 export const COURT_WALLS: readonly (readonly [u: number, v: number, hx: number, hz: number, h: number])[] = (({ w, d, hall: { hw, hd, z, up } }) => { const W = w / 2 - 0.25, F = z + hd, wz = F - 1.9; return [...[-1, 1].flatMap(s => [[s * (4.1 + W) / 2, -0.3, (W - 4.1) / 2 + 0.1, 0.14, 1.2], [s * W, -d / 2, 0.14, d / 2, 1.2], [s * 1.65, -0.3, 0.3, 0.3, 4], [s * 3.85, -0.3, 0.26, 0.26, 3], [s * (hw - 0.45), F - 0.4, 0.18, 0.18, 4], [s * 1.9, F - 0.4, 0.18, 0.18, 4], [s * 2.9, F + 0.6, 0.25, 0.25, 0.8], [s * 2.6, -3.2, 0.25, 0.25, 0.8]] as const), [0, -d + 0.25, W, 0.14, 1.2], [0, (wz + z - hd + 0.7) / 2, hw - 0.9, (wz - z + hd - 0.7) / 2 + 0.1, 5], [0, -6.2, 0.62, 0.62, 1.2]] as const; })(PAGODA);
+let yardY: number | undefined;
+export function cultureY(): number { if (yardY === undefined) { yardY = -1e9; for (const u of [-11, -4, 4, 11]) for (let v = 0; v >= -CULTURE.d; v -= 6) yardY = Math.max(yardY, heightAt(...spot(CULTURE, u, v))); yardY += 0.14; } return yardY; }
+export function cultureAt(u: number, v: number): number { const { w, d, house: { hw, hd, z, up, porch } } = CULTURE; return Math.abs(u) > w / 2 || v > 0 || v < -d ? -1e9 : cultureY() + (Math.abs(u) < hw && v > z - hd && v < z + hd + porch ? up : 0.02); }
+export const CULTURE_SOLIDS: readonly (readonly [u: number, v: number, hx: number, hz: number, h: number])[] = (({ house: { hw, hd, z, porch } }) => [[0, z, hw, hd, 5], ...[-1, 1].flatMap(s => [[s * (hw - 0.2), z + hd + porch - 0.2, 0.12, 0.12, 3], [s * 1.8, z + hd + porch - 0.2, 0.12, 0.12, 3], [s * 9.4, -13.2, 0.75, 0.3, 0.9]] as const), [9.4, -1.6, 0.35, 0.35, 8], [-9.4, -1.4, 1.1, 0.12, 2.2], [-8, -6.2, 0.08, 0.08, 2.6], [2, -6.2, 0.08, 0.08, 2.6]] as const)(CULTURE);

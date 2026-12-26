@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { Collision, type Collider } from '../src/core/collide.ts';
 import { BUILDINGS, townColliders } from '../src/core/town.ts';
 import { STOPS } from '../src/core/fares.ts';
+import { ISLAND } from '../src/core/config.ts';
+import { ashore } from '../src/island/shore.ts';
 import { Game } from '../src/core/game.ts';
 import { STARS, door } from '../src/core/jobs.ts';
 import { BONES, bones, poseOf, type Act } from '../src/life/beast.ts';
@@ -220,7 +222,7 @@ test('the offer to pet comes after everything else, and not with a passenger, on
 });
 test('street scenes: everybody has room, nobody walks into them, and the vendor keeps going round', () => {
   const c = new Collision([...townColliders(), ...parkedColliders()]), all = extraColliders(EXTRAS.length); assert.equal(PARKED.filter(p => Math.hypot(p.x - FARE.x, p.z - FARE.z) < 0.3).length, 1);
-  EXTRAS.forEach((e, i) => { if (e.does !== 'rest' && e.does !== 'eat' && e.does !== 'sip') assert.equal(inside(c, all[i].x, all[i].z, all[i].r), 0, `${e.does} ${e.x}`); if (!e.on) assert.equal(inside(c, e.x, e.z, e.does === 'rest' ? 0 : 0.2) < (e.does === 'rest' ? 1 : 0.01), true, `${e.does} ${e.x}`); for (const s of STOPS) assert.ok(Math.hypot(s.x - e.x, s.z - e.z) > 1); if (!e.mate && e.does !== 'watch') EXTRAS.forEach((o, k) => { if (k > i && o.scene !== e.scene) assert.ok(Math.hypot(o.x - e.x, o.z - e.z) > 0.7, `${e.does} and ${o.does} ${e.x}`); }); });
+  EXTRAS.forEach((e, i) => { if (ISLAND.on && ashore({ x: e.x, z: e.z })) return; /* in a boat */ if (e.does !== 'rest' && e.does !== 'eat' && e.does !== 'sip') assert.equal(inside(c, all[i].x, all[i].z, all[i].r), 0, `${e.does} ${e.x}`); if (!e.on) assert.equal(inside(c, e.x, e.z, e.does === 'rest' ? 0 : 0.2) < (e.does === 'rest' ? 1 : 0.01), true, `${e.does} ${e.x}`); for (const s of STOPS) assert.ok(Math.hypot(s.x - e.x, s.z - e.z) > 1); if (!e.mate && e.does !== 'watch') EXTRAS.forEach((o, k) => { if (k > i && o.scene !== e.scene) assert.ok(Math.hypot(o.x - e.x, o.z - e.z) > 0.7, `${e.does} and ${o.does} ${e.x}`); }); });
   assert.ok(Math.hypot(BOARD.x - TABLES[0].x, BOARD.z - TABLES[0].z) > 5);
   c.loose.push(...all); const w = new Crowd(c, 22, TRIPS.map(t => t.id), 11, true); for (const e of EXTRAS) w.keep(e.x, e.z, true); w.populate(22, TRIPS.length); c.loose.push(...w.solids); const v = w.people[0]; let far = 0, been = new Set<number>(), still = 0, most = 0, deep = 0, x = v.x, z = v.z;
   for (let t = 0; t < 600; t += DT) { w.update(DT, away()); far += Math.hypot(v.x - x, v.z - z); x = v.x; z = v.z; if (v.mode === 'stay') been.add(v.stop); assert.ok(v.mode !== 'sit' && !v.emote); still = v.mx * v.mx + v.mz * v.mz < 0.01 ? still + DT : 0; most = Math.max(most, still); if (t > 30) for (const p of w.people) for (const e of all) deep = Math.max(deep, e.r + p.r - Math.hypot(p.x - e.x, p.z - e.z)); }
