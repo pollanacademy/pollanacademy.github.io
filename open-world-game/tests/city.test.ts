@@ -8,6 +8,7 @@ import { plan } from '../src/city/layout.ts';
 import { BIG, BIKES, KINDS as ORDER, SMALL } from '../src/city/lots.ts';
 import { gables } from '../src/city/gables.ts';
 import { furnish } from '../src/city/furnish.ts';
+import { CROWNS } from '../src/city/crowns.ts';
 import { THINGS } from '../src/city/things.ts';
 import { squeeze } from '../src/city/squeeze.ts';
 import { beyond, cityDeck, kerb } from '../src/city/grid.ts';
@@ -50,7 +51,7 @@ test('the city stays away until the address asks for it', async () => {
 });
 test('all signs of the city fit on their two sheets', () => {
   for (const tier of [0, 1, 2]) {
-    const a = new Signs(4096, COLS), b = new Signs(2048, 7), z = () => 0; for (const [kind, n] of Object.entries(COUNT)) for (let i = 0; i < n[tier]; i++) raise(kind as CityKind, i, tier ? 0 : 1, .45, .1, a);
+    const a = new Signs(4096, COLS), b = new Signs(2048, 7), z = () => 0; for (const [kind, n] of Object.entries(COUNT)) for (let i = 0; i < n[tier]; i++) raise(kind as CityKind, i, tier ? 0 : 1, .45, .1, a); { const k = new Kit(z, .45, 1); for (const d of CROWNS) d({ w: k, k, f: k, gl: k, pl: new Plants(z, .1, 1), sg: a, lod: 1 }); }
     for (const m of Object.values(THINGS)) for (const lod of [0, 1, 2] as const) m.draw({ k: new Kit(z, .45, 1), gl: new Kit(z, .45, 1), pl: new Plants(z, .1, 1), sg: b, lod, tier });
   }
 });

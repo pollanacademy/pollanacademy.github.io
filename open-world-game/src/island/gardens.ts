@@ -27,18 +27,21 @@ const HEDGES: readonly (readonly [number, number, number, number])[] = [[1.9, -0
 
 /** A clipped hedge between two points: a dark heart and real leaves all over it. */
 function hedge(k: Kit, pl: Plants, a: V3, b: V3, h: number, R: () => number, bloom: number) {
-  const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz), n = Math.max(1, Math.round(l / 1.1)), ry = Math.atan2(-dz, dx), ux = dx / l, uz = dz / l, per = pl.density < 0.3 ? 46 : pl.density < 0.7 ? 120 : 230, len = pl.density < 0.3 ? 0.17 : pl.density < 0.7 ? 0.125 : 0.1;
+  { const l = Math.hypot(b[0] - a[0], b[2] - a[2]), x = ((b[0] - a[0]) / l) * 0.27, z = ((b[2] - a[2]) / l) * 0.27; a = [a[0] - x, a[1], a[2] - z]; b = [b[0] + x, b[1], b[2] + z]; } // past the corner, so that two of them close it
+  const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz), n = Math.max(1, Math.round(l / 1.1)), ry = Math.atan2(-dz, dx), ux = dx / l, uz = dz / l, per = pl.density < 0.3 ? 70 : pl.density < 0.7 ? 150 : 270, len = pl.density < 0.3 ? 0.17 : pl.density < 0.7 ? 0.125 : 0.1;
   for (let i = 0; i < n; i++) {
-    const t = (i + 0.5) / n, x = a[0] + dx * t, y = a[1] + (b[1] - a[1]) * t, z = a[2] + dz * t, H = h * (0.93 + R() * 0.12); k.mat(L.turf, 0x7d9a50, { weather: 0, vary: 0.08 }).box(l / n + 0.08, H * 0.9, 0.52, x, y + H * 0.45, z, { r: [0, ry, 0], b: k.detail < 0.6 ? 0.05 : 0.12 });
+    const t = (i + 0.5) / n, x = a[0] + dx * t, y = a[1] + (b[1] - a[1]) * t, z = a[2] + dz * t, H = h * (0.93 + R() * 0.12); k.mat(L.plain, 0x46662a, { weather: 0, vary: 0.1, rough: 1.4 }).box(l / n + 0.08, H * 0.9, 0.52, x, y + H * 0.45, z, { r: [0, ry, 0], b: k.detail < 0.6 ? 0.05 : 0.12 });
     for (let q = Math.round((per * l) / n); q--;) { const top = R() < 0.36, s = R() < 0.5 ? 1 : -1, u = (R() - 0.5) * (l / n + 0.1), v = top ? (R() - 0.5) * 0.56 : s * 0.28, Y = top ? H * 0.93 : 0.04 + R() * H * 0.9, nx = top ? 0 : -uz * s, nz = top ? 0 : ux * s, g = R() * 6.28;
       pl.leaf([x + ux * u - uz * v, y + Y, z + uz * u + ux * v], [nx * 0.5 + Math.cos(g) * 0.6, top ? 0.7 : 0.35 + R() * 0.3, nz * 0.5 + Math.sin(g) * 0.6], [nx, 0.7, nz], len * (0.8 + R() * 0.5), len * 0.55, [GREEN.deep, GREEN.mid, 0x5f8f36, 0x76a042][Math.floor(R() * 4)], { sway: 0.05 }); }
+    if (i === 0 || i === n - 1) for (let q = Math.round(per * 0.75); q--;) { const s = i ? 1 : -1, v = (R() - 0.5) * 0.54, g = R() * 6.28, u = (l / n / 2 + 0.05) * s; // the ends have leaves too
+      pl.leaf([x + ux * u - uz * v, y + 0.04 + R() * H * 0.88, z + uz * u + ux * v], [ux * s * 0.5 + Math.cos(g) * 0.6, 0.35 + R() * 0.3, uz * s * 0.5 + Math.sin(g) * 0.6], [ux * s, 0.7, uz * s], len * (0.8 + R() * 0.5), len * 0.55, [GREEN.deep, GREEN.mid, 0x5f8f36, 0x76a042][Math.floor(R() * 4)], { sway: 0.05 }); }
     if (bloom && R() < 0.7) blooms(pl, x, y + H * 0.8, z, 0.3, 5, bloom);
   }
 }
 /** Makes one garden in the world's own frame. */
 function plant(g: Plot, k: Kit, pl: Plants) {
   const R = rng(Math.round(g.x * 7 + g.z * 13)), low = pl.density < 0.3, P = (x: number, z: number, up = 0): V3 => { const [X, Z] = at(g, x, z); return [X, floorAt(X, Z) + up, Z]; };
-  HEDGES.forEach(([a, b, c, d], i) => hedge(k, pl, P(a, b), P(c, d), i ? 1.35 : 0.8, R, i ? 0 : [0xd9356a, 0xf0a030, 0xe9e2f0][g.kind]));
+  HEDGES.forEach(([a, b, c, d], i) => hedge(k, pl, P(a, b), P(c, d), i ? 1.02 : 0.94, R, i ? 0 : [0xd9356a, 0xf0a030, 0xe9e2f0][g.kind]));
   // earth of the garden, laid a hand above the ground and falling to it at the edges
   k.mat(L.gravel, 0x7a5f45, { weather: 0, vary: 0.05 }).sheet(low ? 7 : 14, low ? 6 : 12, (u, v) => { const e = Math.min(1, Math.min(u, 1 - u, v, 1 - v) * 10); return P(0.5 + u * (WIDE - 1), -0.5 - v * (DEEP - 1), -0.05 + 0.09 * e); }, { plan: true, flip: g.m < 0 });
   if (g.kind < 2) for (let b = 0; b < 4; b++) { // beds of greens, each its own kind

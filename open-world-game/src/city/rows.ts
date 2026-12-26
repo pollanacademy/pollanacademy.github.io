@@ -8,8 +8,9 @@ import { rng } from '../core/noise.ts';
 import type { Building } from '../core/town.ts';
 import { distantTube } from '../town/distant.ts';
 import type { Out } from '../town/house.ts';
-import { tubes, unitOf, type Unit } from '../town/tube.ts';
+import { LEAN, tubes, unitOf, type Unit } from '../town/tube.ts';
 import { L } from '../world/bake.ts';
+import { Kit } from '../world/kit.ts';
 import { FIRMS, type Firm } from './firms.ts';
 import { door, inside } from './front.ts';
 import type { Brush, Model, Spot } from './library.ts';
@@ -23,19 +24,19 @@ const PAINT: [number, number][] = [[0xa8d2c2, WHITE], [0xecd48e, 0xf6eed8], [0x9
 export const UPS = [6, 10, 14], floorsOf = (up: number) => FLOORS[up];
 const unit = (seed: number, o: Partial<Unit>): Unit => ({ ...unitOf(seed * 7 + 2, W), sign: undefined, straight: true, ...o });
 const plot = (seed: number): Building => ({ id: '#straight', x: 0, z: 0, face: 's', w: W, d: D, floors: 3, style: 'arcade', trade: 'home', wall: 0, trim: 0, wood: 0, zone: 'green', seed });
-function raise(b: Brush, u: Unit, seed: number) { if (b.lod === 2) { distantTube(b.k, u, D); return; } b.k.far = b.lod === 1; const o: Out = { k: b.k, f: b.k, gl: b.gl, pl: b.pl, sg: b.sg }; tubes(o, plot(seed), [u], rng(seed * 101 + 9)); b.k.far = false; }
+function raise(b: Brush, u: Unit, seed: number) { if (b.lod === 2) { distantTube(b.k, u, D); return; } b.k.far = b.lod === 1; const f = new Kit(() => 0, b.k.detail, seed + 2); f.lean = true; f.far = b.k.far; tubes({ k: b.k, f, gl: b.gl, pl: b.pl, sg: b.sg } as Out, plot(seed), [u], rng(seed * 101 + 9)); b.k.join(f); b.k.far = false; } // two kits: tubes() moves both of them
 /** The freezers of a mini market are made for wider houses: what would stand next door goes. */
 const low = (y0: number, _y1: number, z1: number, x1: number) => y0 < CUT && z1 > BACK && x1 < 2.06, high = (y0: number, y1: number, z1: number) => y0 >= CUT || y1 > 3.7 || z1 <= BACK;
 
 /** Corner posts from the pavement to the boards: they close the joint to the next house. */
-function posts(b: Brush, color: number) { if (b.lod === 2) return; b.k.mat(L.stone, color, { weather: 3, vary: .02 }); for (const s of [-1, 1]) b.k.box(.22, 3.44, .42, s * (W / 2 - .09), 1.72, -.15, flat).box(.26, .5, .46, s * (W / 2 - .09), .25, -.15, flat); }
+function posts(b: Brush, color: number) { if (b.lod === 2) return; b.k.mat(L.stone, color, { weather: 3, vary: .02 }); for (const s of [-1, 1]) b.k.box(.22, 3.44, .4, s * (W / 2 - .112), 1.72, -.17, flat).box(.225, .5, .44, s * (W / 2 - .114), .25, -.17, flat); }
 const ground = (n: number, f: Firm): Model['draw'] => b => { raise(b, unit(n, { floors: 1, trade: f.room === 'flowers' && (b.lod || b.k.detail < .6) ? 'pottery' : f.room, glass: f.glass, up: '', roof: 'tank' }), n); posts(b, [0xd8d2c4, 0xb9b0a0, 0xe6dfcf, 0x9a958c, 0xc9a98c][n % 5]); if (b.lod < 2) { inside(b, f, n); door(b, f, n); } };
 /** Home below: a door of glass and steel, plants, a bench for the evening. */
 const home = (n: number): Model['draw'] => b => { raise(b, unit(n + 60, { floors: 1, trade: 'home', glass: true, up: '', roof: 'tank' }), n + 60); posts(b, [0xe6dfcf, 0xb9b0a0, 0xd8c4a8][n]); if (b.lod < 2) door(b, { ...FIRMS[0], goods: 'pots' }, n + 40, false); };
 const upper = (n: number): Model['draw'] => b => { const floors = FLOORS[n], u = unit(n + 11, { floors, wall: PAINT[n][0], trim: PAINT[n][1], roof: (['tank', 'tin', 'room'] as const)[n % 3] }); u.up = Array.from({ length: floors - 1 }, (_, i) => 'bblwbwl'[(n * 3 + i * 2) % 7]).join(''); raise(b, u, n + 11); };
 /** The printed board across the front with its lamps, a little higher, lower or further out from house to house. */
 const board = (f: Firm, i: number, n: number): Model['draw'] => ({ k, sg, lod }) => {
-  const [up, out, h] = [[0, 0, .98], [.16, .1, .88], [-.04, .03, .94], [.1, 0, 1.04], [.2, .05, .9]][(n * 2 + i) % 5], y = H0 + .24 + up; k.push(0, 0, out); if (lod < 2) k.mat(L.plain, 0xdfe2e0, { weather: 1, vary: 0 }).box(W - .06, h + .05, .16, 0, y, .27, flat); sg.face(k, W - .12, h, 0, y, .354, f.names[i], f.sub, f.look);
+  const [up, out, h] = [[0, 0, .98], [.16, .1, .88], [-.04, .03, .94], [.1, 0, 1.04], [.2, .05, .9]][(n * 2 + i) % 5], y = H0 + .24 + up; k.push(0, 0, out + LEAN); if (lod < 2) k.mat(L.plain, 0xdfe2e0, { weather: 1, vary: 0 }).box(W - .06, h + .05, .16, 0, y, .27, flat); sg.face(k, W - .12, h, 0, y, .354, f.names[i], f.sub, f.look);
   if (!lod) for (let j = -1; j < 2; j++) { const x = j * W * .32, t = y + h / 2; k.mat(L.metal, 0x3a3f42, { weather: 1 }).beam([x, t, .3], [x, t + .16, .72], .018, .018, flat); k.box(.16, .06, .1, x, t + .15, .74, flat); } k.pop();
 };
 const lowId = (tier: number, firm: number) => tier === 2 ? firm : FIRMS.findIndex(f => f.room === FIRMS[firm].room && f.goods === FIRMS[firm].goods);

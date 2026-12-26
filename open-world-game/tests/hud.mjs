@@ -30,13 +30,15 @@ check('one task and the first vehicle to save for', /Nhận gói hàng/.test(awa
 if (part !== 'ride') { // on foot, a parcel
 const z = await on(() => { const g = __game; g.player.place(6.4, -80.6, -0.4); g.player.yaw = Math.atan2(6.4 - 8.6, -80.6 + 85.6); return g.player.pos.z; }); await p.keyboard.down('w'); check('walks', await until(() => __game.player.pos.z < -81.2)); await until(() => document.body.dataset.prompt === 'parcel'); await p.keyboard.up('w'); await wait(300);
 check('the desk offers a parcel', /gói hàng/.test(await text('.prompt')), `${await text('.prompt')} from ${z}`); await shot('2walk'); check('nothing touches on foot', !(await clash()), await clash());
+await size(800, 450); // keys wait for the window to be painted, which is slow without a graphics card
 await p.keyboard.press('e'); check('parcel in the arms', await until(() => __game.jobs.carry)); await wait(700); check('the task names the door, the wish steps aside', /Giao tới/.test(await text('.todo h2')) && !(await text('.aim')), await text('.todo'));
+await on(() => { const e = document.querySelector('.delta'); window.__gain = ''; new MutationObserver(() => { window.__gain ||= e.textContent; }).observe(e, { childList: true, characterData: true, subtree: true }); }); // it is gone again after a moment, too short for a slow computer to be looked at
 await on(() => { const g = __game, r = g.town().rows[0]; g.player.place(r.x, r.z, 0); }); await until(() => document.body.dataset.prompt === 'door', 8000); await p.keyboard.press('e'); check('delivered', await until(() => !__game.jobs.carry && __game.state.money > 49, 9000)); await wait(600);
-check('the pay shows as a gain', /^\+\d/.test(await text('.delta')), await text('.delta')); await wait(400); check('and the wish counts on', !/24\.500/.test(await text('.aim')) && !!(await text('.aim')), await text('.aim'));
+check('the pay shows as a gain', await until(() => /^\+\d/.test(window.__gain), 6000), await on(() => window.__gain)); await wait(400); check('and the wish counts on', !/24\.500/.test(await text('.aim')) && !!(await text('.aim')), await text('.aim'));
 
 // keys, pause, wardrobe
-await p.keyboard.press('Tab'); await wait(300); check('Tab lists the keys', /Phanh/.test(await text('.keys'))); await p.keyboard.press('Tab');
-await on(() => __game.ui.show('pause')); await wait(400); check('the pause menu lists the controls', /Đi bộ.+Lái xe/.test(await text('.by-keys')) && !(await text('.by-touch'))); await shot('3pause');
+await p.keyboard.press('Tab'); check('Tab lists the keys', await until(() => /Phanh/.test([...document.querySelectorAll('.keys')].filter(e => !e.hidden).map(e => e.textContent).join()), 6000)); await p.keyboard.press('Tab');
+await on(() => __game.ui.show('pause')); await wait(400); check('the pause menu lists the controls', /Đi bộ.+Lái xe/.test(await text('.by-keys')) && !(await text('.by-touch'))); await size(1280, 720); await shot('3pause'); await size(800, 450);
 await p.locator('.pause-body button').nth(1).click({ force: true }); check('the wardrobe opens from it', await until(() => __game.ui.screen === 'closet', 6000)); await p.locator('.closet .x').click({ force: true }); check('and closes', await until(() => __game.ui.screen !== 'closet', 6000));
 await on(() => { if (__game.ui.screen !== 'play') __game.resume(); }); await until(() => __game.ui.screen === 'play', 5000);
 }
@@ -49,7 +51,7 @@ check('seated behind', await until(() => __game.fares.phase === 'rides', 25000))
 await on(() => { const d = __game.ride.drive; d.place(-10, -73.4, -Math.PI / 2); d.v = 9; __game.player.yaw = d.yaw + 0.15; }); await wait(250); check('the speed shows', +(await text('.kph b')) > 5, await text('.kph')); await shot('4ride'); check('nothing touches while riding', !(await clash()), await clash());
 
 // the same with thumbs
-await on(() => dispatchEvent(new Event('touchstart'))); await wait(300);
+await on(() => { const e = n => new PointerEvent(n, { pointerType: 'touch', pointerId: 7, clientX: innerWidth - 40, clientY: innerHeight / 2, bubbles: true, cancelable: true }), v = document.getElementById('view') ?? document.querySelector('canvas'); v.dispatchEvent(e('pointerdown')); v.dispatchEvent(e('pointerup')); }); check('a finger on the screen shows the thumb controls', await until(() => document.querySelector('.cc').classList.contains('is-touch'), 6000));
 for (const [w, h] of [[844, 390], [667, 375], [568, 320], [390, 844], [320, 568]]) { await size(w, h); await on(() => { __game.ride.drive.v = 8; }); const x = await clash(); check(`riding at ${w}x${h}`, !x, x); if (w === 844 || w === 390) await shot(`5ride-${w}`); }
 await on(() => __game.ui.show('pause')); await wait(400); check('fingers instead of keys', /Kéo bên trái/.test(await text('.by-touch')) && !(await text('.by-keys'))); await on(() => __game.resume()); await until(() => __game.ui.screen === 'play', 5000);
 await on(() => { const g = __game; g.ride.drive.v = 0; g.leaveVehicle(); }); await until(() => !__game.ride.busy, 15000); await on(() => { const g = __game; g.state.garage.owned.length = 1; g.state.garage.out = null; g.ride.sync(g.state.garage); g.player.place(7.4, -83.2, -0.4); g.player.yaw = -0.45; }); await until(() => document.body.dataset.prompt === 'parcel', 8000);

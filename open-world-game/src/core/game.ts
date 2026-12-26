@@ -370,13 +370,13 @@ export class Game implements GameApi {
     near.sort((a, b) => a.dx * a.dx + a.dz * a.dz - b.dx * b.dx - b.dz * b.dz); this.parts.audio.traffic(near);
   }
   private talk?: Talk; private said: TalkSound[] = []; private dressed = false; private horn = false; private homes = -1; private voices = 3;
-  private facts: Facts = { x: 0, z: 0, speed: 0, on: null, v: 0, horn: false, most: 1, hush: false, inside: false, build: 'a' };
+  private facts: Facts = { x: 0, z: 0, speed: 0, on: null, v: 0, horn: false, hush: false, inside: false, build: 'a' };
   /** What people say: who is heard, from where, what is written below, and whose mouth moves. */
   private chat(dt: number) {
     const T = this.talk, { audio } = this.parts, screen = this.ui.screen, f = this.facts, list = this.said, life = this.life; if (!T || !life) return; list.length = 0;
     if (!this.started || screen === 'title') { if (T.now.length) { T.clear(); audio.talk(list); this.ui.speech(list); } return; } if (screen === 'pause' || screen === 'settings') return;
-    if (this.voices > 0 && (this.voices -= dt) <= 0) audio.loadVoices(); const at = this.home?.street, d = this.ride.busy ? this.ride.drive : null, me = this.player.pos, p = at ?? d ?? me, s = this.state;
-    f.x = p.x; f.z = p.z; f.speed = d ? 0 : this.player.speed; f.on = d && this.ride.riding ? this.ride.id : null; f.v = d?.v ?? 0; f.horn = this.horn; f.most = this.isTouch || this.ctx.quality.id === 'low' ? 1 : 2; f.hush = screen !== 'play' || !!this.home?.fading; f.inside = !!at; f.build = s.wardrobe.look.build;
+    if (this.voices > 0 && this.settings.voice > 0 && this.settings.volume > 0 && (this.voices -= dt) <= 0) { const n = (navigator as { connection?: { saveData?: boolean; type?: string } }).connection; audio.loadVoices(this.isTouch || !!n?.saveData || n?.type === 'cellular'); } const at = this.home?.street, d = this.ride.busy ? this.ride.drive : null, me = this.player.pos, p = at ?? d ?? me, s = this.state;
+    f.x = p.x; f.z = p.z; f.speed = d ? 0 : this.player.speed; f.on = d && this.ride.riding ? this.ride.id : null; f.v = d?.v ?? 0; f.horn = this.horn; f.hush = screen !== 'play' || !!this.home?.fading; f.inside = !!at; f.build = s.wardrobe.look.build;
     const homes = s.home.owned.length; if (this.homes >= 0 && homes > this.homes) this.moved = true; this.homes = homes; if (this.moved && !at && !f.hush) { this.moved = false; T.event('homeSold', { x: me.x + 1.6, y: me.y + 1.5, z: me.z + 1 }); }
     T.update(dt, f); const m = this.passenger?.mouth ?? null; T.taxi(dt, this.fares.phase, m?.build === 'b' ? 'chi' : 'anh', m, Math.abs(f.v), (d?.hit ?? 0) > 2.5);
     const c = this.ctx.camera.position; for (const q of T.now) {
@@ -384,7 +384,7 @@ export class Game implements GameApi {
       if (own) { if (this.body) this.body.talk = open; } else if (q.soul === RIDER) this.passenger?.speak(open); else if (q.soul >= 0) life.mouth(q.soul, open);
     }
     if (this.body && !T.now.some(q => q.soul === PLAYER)) this.body.talk = 0; if (!T.now.some(q => q.soul === RIDER)) this.passenger?.speak(0);
-    audio.talk(list); this.ui.speech(this.settings.subs && screen === 'play' ? list.filter(l => loudAt(l.d, LINES[l.line].who === 'loa') > 0.1) : NONE);
+    audio.talk(list, f.inside ? 0 : T.crowd); this.ui.speech(this.settings.subs && screen === 'play' ? list.filter(l => loudAt(l.d, LINES[l.line].who === 'loa') > 0.1) : NONE);
   }
   private moved = false;
   private body?: Body; private bodyDetail = 0; private barefoot = false;
@@ -399,6 +399,7 @@ export class Game implements GameApi {
   }
   private setQuality(id: Level) {
     if (nameOf(this.ctx.quality) === id) return;
+    for (const f of PASSES) f('main'); // whatever the last shadow map hid shows again: the new level may have no such passes
     const q = (this.ctx.quality = this.level(id)); this.pacer.reset();
     for (const m of [this.parts.world, this.parts.env, ...(GARDEN ? [this.parts.grass, this.parts.tools] : []), this.parts.fx]) m.setQuality?.(q);
     if (this.started) this.embody(); this.life?.setQuality(q);
@@ -437,7 +438,7 @@ export class Game implements GameApi {
     this.bar.on = false; this.save(); this.resume();
   }
   enter(to: 'town' | 'garden') { if (this.hasSave && !!this.place() === (to === 'town')) this.resume(); else this.travel(to); }
-  at() { const o = this.porch; if (o) return { x: o.x, z: o.z, yaw: o.yaw, face: o.yaw, car: null }; const p = this.player, r = this.ride, d = r?.drive; return p ? { x: p.pos.x, z: p.pos.z, yaw: p.yaw, face: r?.busy && d ? d.yaw : p.body, car: d && !r.busy ? { x: d.x, z: d.z } : null } : null; }
+  at() { const o = this.porch; if (o) return { x: o.x, z: o.z, yaw: o.yaw, face: o.yaw, car: null, in: true }; const p = this.player, r = this.ride, d = r?.drive; return p ? { x: p.pos.x, z: p.pos.z, yaw: p.yaw, face: r?.busy && d ? d.yaw : p.body, car: d && !r.busy ? { x: d.x, z: d.z } : null } : null; }
   spot() {
     const p = this.prompt, q = p && this.thing(p); if (!q) return null; const v = SPOT.set(q.x, floorAt(q.x, q.z) + q.y, q.z).project(this.ctx.camera); return v.z < 1 ? { x: (v.x + 1) / 2, y: (1 - v.y) / 2 } : null;
   }

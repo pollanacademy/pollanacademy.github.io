@@ -252,6 +252,7 @@ export class Life {
   /** In the old town or outside it: that decides who is out. */
   private where(player: Watcher) {
     const { x, z } = player, w = this.crowd!, o = this.out, N = this.plan.people; if (x > INDOORS) return; const d = Math.max(Math.abs(x) - 70, z + 45, -215 - z), jump = Math.hypot(x - this.at.x, z - this.at.z) > 15; this.at.x = x; this.at.z = z; if (jump || !o) this.home = d < 40; else if (this.home ? d > 45 : d < 25) this.home = !this.home;
+    if (jump && o && !this.home) this.ways!.gather(x, z, this.plan.far + 23); // the paths of here, not of where we came from
     const land = o && !this.home && this.ways ? this.ways.pool.length && this.ways.pool.filter((_, i) => i % 4 === 0).every(v => this.ways!.zone[v] === 'land') : false, most = this.home || !o ? 0 : !this.ways!.pool.length && !jump ? 0 : land ? Math.ceil(N * 0.36) : N;
     this.drive!.most = land ? Math.ceil(this.plan.cars * 0.7) : this.plan.cars; if (o) o.round = land ? this.plan.far + 15 : 70; if (jump) { w.want = this.home ? N : 0; if (o) o.want = most; return; } w.want = this.home ? N - (o?.count ?? 0) : 0; if (o) o.want = Math.min(most, N - w.count);
   }

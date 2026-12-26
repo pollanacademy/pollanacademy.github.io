@@ -175,7 +175,7 @@ export class Hud {
 
   // ---------- where one is ----------
   private paintPlace(dt: number, playing: boolean): void {
-    const { api, t, lang } = this, place = api.place(), room = api.indoors(), mine = !!room && api.state.home.owned.includes(room), here = api.state.here, at = ISLAND.on && !room && !here && place === 'lane' ? api.at() : null, out = at && whereAt(at.x, at.z, lang), key = out ? out.join('|') : room ? room + mine : here ?? place ?? '';
+    const { api, t, lang } = this, place = api.place(), room = api.indoors(), mine = !!room && api.state.home.owned.includes(room), here = api.state.here, at = ISLAND.on && !room && !here && place === 'lane' ? api.at() : null, out = at && (at.in ? ['Pollan Academy', ''] : whereAt(at.x, at.z, lang)), key = out ? out.join('|') : room ? room + mine : here ?? place ?? '';
     if (this.changed('place', key)) {
       this.areaName.textContent = out ? out[0] : room ? homeOf(room)![lang] : here ? t.areas[here] : place ? t.places[place][0] : t.yard;
       this.areaSub.textContent = out ? out[1] : room ? (mine ? t.yourHome : t.forSale) : here ? '' : place ? t.places[place][1] : t.yardSub;
@@ -225,7 +225,7 @@ export class Hud {
 
   // ---------- map ----------
   private paintMap(dt: number, d: DriveHud | null): void {
-    const p = this.api.at(), show = !!p && !this.api.indoors(); if (this.changed('map', show)) this.mini.classList.toggle('off', !show);
+    const p = this.api.at(), show = !!p && !p.in && !this.api.indoors(); if (this.changed('map', show)) this.mini.classList.toggle('off', !show);
     if (this.slow <= 0) {
       const s = this.api.state.town, l = playerLevel(s), f = Math.round(toNext(s) * 100), had = this.last.get('lv');
       if (this.changed('lv', l)) { this.lv.textContent = this.t.hud.level(l); if (had !== undefined) this.youFor = 7; }

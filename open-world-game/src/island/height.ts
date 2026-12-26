@@ -56,7 +56,8 @@ let bits: Map<number, Bit[]> | undefined; const CELL = 32, NEAR = 26, cellOf = (
 function beds(): Map<number, Bit[]> {
   const m = new Map<number, Bit[]>(), flat = (x: number, z: number) => levelled(x, z, wildAt(x, z));
   for (const r of RIVERS) if (r.falls) {
-    let y = r.y[0]; for (let i = 0; i < r.n; i++) {
+    let y = r.y[0]; for (const o of RIVERS) { if (o === r) break; if (o.falls) for (let i = 0; i < o.n; i++) if (Math.hypot(o.x[i] - r.x[0], o.z[i] - r.z[0]) < o.half[i] + 4) y = Math.min(y, o.y[i] - 0.03); } // a branch starts just under the water it leaves
+    for (let i = 0; i < r.n; i++) {
       const a = Math.max(0, i - 1), b = Math.min(r.n - 1, i + 1), dx = r.x[b] - r.x[a], dz = r.z[b] - r.z[a], l = Math.hypot(dx, dz) || 1, w = r.half[i] * 0.9; let low = 1e9;
       for (const s of [-w, 0, w]) low = Math.min(low, flat(r.x[i] - dz / l * s, r.z[i] + dx / l * s)); const end = Math.max(0, i - (r.n - 13)) / 12;
       y = Math.max(SEA_Y, Math.min(y - 0.004, i < 3 ? y : low - 0.45)); r.y[i] = y + (SEA_Y - y) * end;

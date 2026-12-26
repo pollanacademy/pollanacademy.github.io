@@ -153,11 +153,11 @@ export interface AudioModule {
   /** A driver sounds the horn at the player. */
   honk(id: VehicleId, dx: number, dz: number): void;
   /** Fetch the recorded voices, once the game has begun. */
-  loadVoices(): void;
+  loadVoices(thrifty?: boolean): void;
   /** Its recording is here. */
   hasVoice(line: number): boolean;
   /** Every frame: the lines being said now. What is new begins, what is missing stops. */
-  talk(list: readonly TalkSound[]): void;
+  talk(list: readonly TalkSound[], /** people about further off, 0 to 1: their chatter */ crowd?: number): void;
   /** How loud this line is right now, 0 to 1, for the mouth; -1 when it is not heard yet or cannot be. */
   voiceLevel(line: number): number;
 }
@@ -273,7 +273,8 @@ export interface GameApi {
   /** What there is to do, or null at home in the gardens. */
   town(): TownCard | null;
   /** For the round map: where the player is, where the camera and the body look, and the vehicle while it stands somewhere. */
-  at(): { x: number; z: number; yaw: number; face: number; car: { x: number; z: number } | null } | null;
+  /** `in`: inside the school that stands there. */
+  at(): { x: number; z: number; yaw: number; face: number; car: { x: number; z: number } | null; in?: boolean } | null;
   /** Where on the screen (0 to 1) the thing stands that the prompt is about, or null. */
   spot(): { x: number; y: number } | null;
   /** The school account, set by whoever builds its panel: the words of its line in the menus, and what opens it. Without it the line is hidden. */

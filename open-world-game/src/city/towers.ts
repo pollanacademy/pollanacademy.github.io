@@ -3,13 +3,15 @@ import { rng } from '../core/noise.ts';
 import { L } from '../world/bake.ts';
 import type { Kit } from '../world/kit.ts';
 import type { Plants } from '../world/plants.ts';
+import { door } from './front.ts';
+import type { Goods } from './firms.ts';
 import { awning } from '../town/house.ts';
 import { potPlant } from '../town/bits.ts';
 import type { Look, Signs } from '../town/signs.ts';
 import { block, F, rounded, skin, slab, wrap, type P2, type Skin } from './facade.ts';
 
 /** lod 0 near, 1 middle, 2 far. `w` walls with windows, `k` big solid parts, `f` small things, `gl` clear glass. */
-export interface Site { w: Kit; k: Kit; f: Kit; gl: Kit; pl: Plants; sg: Signs; lod: 0 | 1 | 2 }
+export interface Site { /** height of the roof, for `CROWNS` */ roof?: number; w: Kit; k: Kit; f: Kit; gl: Kit; pl: Plants; sg: Signs; lod: 0 | 1 | 2 }
 
 export const flat = { b: 0 } as const, WHITE = 0xe9e6dc;
 export type R = () => number;
@@ -20,11 +22,18 @@ export const pick = <T>(r: R, a: readonly T[]) => a[Math.floor(r() * a.length)];
 
 export interface Shop { a: string; b: string; bg: string; ink: string; sub?: string }
 /** What one sees inside, see `fShop`. */
-const TRADE = [0, 1, 2, 3, 4, 5, 1, 6, 0, 1];
+const TRADE = [0, 1, 2, 3, 4, 5, 1, 6, 0, 1, 4, 0, 1, 5, 1, 5, 4, 1, 3, 0, 6, 5, 3, 2];
+/** What stands at their doors, see front.ts. */
+const GOODS: Goods[] = ['cups', 'cart', 'bench', 'crates', 'books', 'boxes', 'cart', 'bench', 'cups', 'cart', 'boxes', 'cups', 'cart', 'boxes', 'bench', 'tyres', 'pots', 'cart', 'boxes', 'cups', 'clothes', 'boxes', 'pots', 'buckets'];
 export const SHOPS: Shop[] = [
   { a: 'Trà Sữa Mây', b: 'Trà sữa · Trân châu · Kem cheese', bg: '#e9d3bd', ink: '#6b3a24' }, { a: 'Cơm Tấm Cô Ba', b: 'Sườn · Bì · Chả · Cơm hộp mang về', bg: '#c22f22', ink: '#ffe27a', sub: '#ffffff' }, { a: 'Nhà Thuốc An Tâm', b: 'Thuốc · Vitamin · Đo huyết áp', bg: '#f4f7f3', ink: '#148a4c', sub: '#1c6fa8' },
   { a: 'Siêu Thị Mini Góc Phố', b: 'Mở cửa 24 giờ', bg: '#0f7f5a', ink: '#ffffff', sub: '#ffd84a' }, { a: 'Nhà Sách Trang Vở', b: 'Sách · Văn phòng phẩm · Quà tặng', bg: '#1f4f8f', ink: '#ffffff', sub: '#cfe2ff' }, { a: 'Điện Thoại Sao Mai', b: 'Mua bán · Sửa chữa · Phụ kiện', bg: '#f2c714', ink: '#1a1a1a' },
   { a: 'Bánh Mì Hẻm Nắng', b: 'Bánh mì thịt · Ốp la · Xíu mại', bg: '#f0a51f', ink: '#7a1f12' }, { a: 'Tiệm Tóc Út Mai', b: 'Cắt · Uốn · Nhuộm · Gội đầu', bg: '#23232b', ink: '#f3c9d6', sub: '#ffffff' }, { a: 'Cà Phê Hiên Nhà', b: 'Cà phê phin · Sinh tố · Nước ép', bg: '#3b2a20', ink: '#f2dcb2' }, { a: 'Hủ Tiếu Chú Sáu', b: 'Hủ tiếu · Phở · Bún bò', bg: '#8c2418', ink: '#ffe9c2' },
+  { a: 'Giày Dép Phố Xanh', b: 'Giày thể thao · Ba lô · Vớ', bg: '#101418', ink: '#ffffff', sub: '#ffc93a' }, { a: 'Kem Tươi Chị Bông', b: 'Kem ly · Kem trái dừa', bg: '#ffe3ea', ink: '#b52a5a' }, { a: 'Bếp Chay An Lành', b: 'Cơm chay · Bún · Lẩu nấm', bg: '#3f6f35', ink: '#fdf6d8', sub: '#d9e8a0' },
+  { a: 'Điện Máy Tia Sáng', b: 'Quạt · Máy lạnh · Nồi cơm điện', bg: '#d4141f', ink: '#ffffff', sub: '#ffe04a' }, { a: 'Bánh Ngọt Lá Dứa', b: 'Bánh bông lan · Bánh su · Sinh nhật', bg: '#dfeecb', ink: '#3a5a1f' }, { a: 'Xe Điện Gió Nam', b: 'Xe máy điện · Pin · Bảo hành', bg: '#0c5fb0', ink: '#ffffff', sub: '#a9e4ff' },
+  { a: 'Nội Thất Mộc Mạc', b: 'Bàn ghế · Kệ sách · Giường tầng', bg: '#5a3b24', ink: '#f7e7c8' }, { a: 'Bún Mắm Cô Tám', b: 'Bún mắm · Bún riêu · Gỏi cuốn', bg: '#7a1f3a', ink: '#ffe9b0' }, { a: 'Đồ Chơi Rồng Con', b: 'Xếp hình · Mô hình · Sách tô màu', bg: '#ffd21f', ink: '#1d3f8f', sub: '#b3211f' },
+  { a: 'Trà Tắc Đầu Hẻm', b: 'Trà tắc · Trà đào · Nước mía', bg: '#ff8a1f', ink: '#ffffff', sub: '#5a2408' }, { a: 'Áo Cưới Trăng Non', b: 'Áo cưới · Áo dài · Chụp hình', bg: '#f6f1ea', ink: '#8a6a3a' }, { a: 'Máy Tính Phím Nhỏ', b: 'Máy tính · Sửa chữa · Bàn phím', bg: '#1b2030', ink: '#5fe0c0', sub: '#ffffff' },
+  { a: 'Cá Kiểng Bong Bóng', b: 'Cá kiểng · Hồ kiếng · Cây thủy sinh', bg: '#0a7f93', ink: '#eafcff' }, { a: 'Nhà Bông Mây Hồng', b: 'Bông bó · Bông khai trương', bg: '#c9446f', ink: '#ffffff', sub: '#ffe3ec' },
 ];
 export const UPPER: Shop[] = [
   { a: 'Anh Ngữ Chim Én', b: 'Thiếu nhi · Luyện thi · Tầng 2', bg: '#1d63b0', ink: '#ffffff', sub: '#ffe06a' }, { a: 'Nha Khoa Cười Xinh', b: 'Niềng răng · Trám răng', bg: '#ffffff', ink: '#0f86a8', sub: '#36505a' }, { a: 'Lớp Vẽ Bút Chì', b: 'Thiếu nhi · Người lớn · Tầng 3', bg: '#f5e6c4', ink: '#c0442c' }, { a: 'Phòng Tập Khoẻ', b: 'Yoga · Thể hình · Nhảy', bg: '#17181c', ink: '#f7d417', sub: '#ffffff' },
@@ -82,7 +91,7 @@ export function roofs(o: Site, w: number, d: number, y: number, zc: number, r: R
 export function shops(o: Site, x0: number, x1: number, z: number, h: number, n: number, r: R, pier: number, from: number) {
   const { k, f, lod } = o, s = (x1 - x0) / n, bh = 1.05; for (let i = 0; i < n; i++) skin(o.w, [x0 + i * s, z - .35], [x0 + (i + 1) * s, z - .35], .12, h - bh, { kind: F.shop, color: 0xd8d2c4, age: .2, cell: [s / 2, h - bh - .12], ao: .75, v: TRADE[(from + i * 3) % SHOPS.length] });
   k.mat(L.stone, 0x8f8a80, { weather: 4 }).box(x1 - x0, .14, .7, (x0 + x1) / 2, .07, z - .1, { b: .01 }); k.mat(L.stone, pier, { weather: 3, vary: .02 }); for (let i = 0; i <= n; i++) k.box(.5, h, .55, x0 + i * s, h / 2, z - .16, { b: .015 });
-  for (let i = 0; i < n; i++) { const r = rng(from * 61 + i * 7 + 1), x = x0 + (i + .5) * s, q = SHOPS[(from + i * 3) % SHOPS.length]; board(o, q, s - .56, bh, x, h - bh / 2 - .02, z - .1); if (lod === 2) continue;
+  for (let i = 0; i < n; i++) { const r = rng(from * 61 + i * 7 + 1), x = x0 + (i + .5) * s, g = (from + i * 3) % SHOPS.length, q = SHOPS[g]; board(o, q, s - .56, bh, x, h - bh / 2 - .02, z - .1); if (lod === 2) continue; f.push(x, 0, z); door({ k: f, pl: o.pl, sg: o.sg, lod }, { room: g === 6 || g === 14 ? 'bakery' : 'noodles', goods: GOODS[g], look: { bg: q.bg } }, from * 7 + i, false); f.pop();
     if (r() < .6) { awning(f, s - .7, x, h - bh - .06, z + .02, 1.25, .42, parseInt(q.bg.slice(1), 16), 0xf2eee2); } if (lod === 0) { f.mat(L.metal, 0x2f3336, { metal: .5, weather: 1 }).box(.05, h - bh - .8, .05, x - .55, (h - bh) / 2, z - .3, flat); f.mat(L.metal, 0xc9cccb, { metal: .8, weather: 0 }).cyl([x - .42, .85, z - .3], [x - .42, 1.45, z - .3], .018, .018, 6); if (r() < .7) potPlant(f, o.pl, x0 + i * s + .55, 0, z + .32, .75 + r() * .3, pick(r, [0xb3643c, 0xd8d4c8, 0x37514a])); }
   }
 }
@@ -108,7 +117,7 @@ export function office(o: Site, seed: number, W: number, D: number) {
     for (const [w, d, z, a, b] of [[wb, db, -inset, H0, y1], [wb * .7, db * .8, -inset - db * .1, y1, y2]]) { for (const x of [-1, 1]) for (const e of [0, 1]) k.box(1.7, b - a + 1.1, 1.7, x * (w / 2 - .6), (a + b + 1.1) / 2, z - .6 - e * (d - 1.2), { b: .03 }); for (const e of [0, 1]) { k.box(w, 1.1, .3, 0, b + .55, z - .15 - e * (d - .3), flat); if (lod < 2) { const q = 4; for (let i = 1; i < q; i++) k.box(.7, b - a, .5, -w / 2 + w * i / q, (a + b) / 2, z + (e ? -d - .1 : .1), flat); } } k.box(.3, 1.1, d, -w / 2 + .15, b + .55, z - d / 2, flat); k.box(.3, 1.1, d, w / 2 - .15, b + .55, z - d / 2, flat); k.box(w - .2, .2, d - .2, 0, b, z - d / 2, flat); }
     roofs(o, wb * .7, db * .8, y2, -D / 2, r, s.color, 0);
   }
-  // canopy over the door, name over the canopy
+  if (form < 2) o.roof = form ? top + 7.1 : top + 5.3; // canopy over the door, name over the canopy
   k.mat(L.metal, 0x4a4f53, { metal: .6, weather: 1 }).box(9.4, .32, 4.6, 0, 4.7, .3, { b: .02 }); k.mat(L.plain, 0xfff1cf, { weather: 0, glow: .5 }).box(8.6, .03, 3.8, 0, 4.53, .3, flat); if (lod < 2) { f.mat(L.metal, 0xb8bdc0, { metal: .8, weather: 0 }); for (const x of [-4.2, 4.2]) f.cyl([x, .15, 2.2], [x, 4.6, 2.2], .13, .13, 12, false); }
   if (lod < 2) { k.mat(L.metal, 0x23272a, { metal: .4, weather: 0 }).box(7.4, 1.05, .2, 0, 5.5, 2.3, { b: .02 }); o.sg.face(k, 7.2, .95, 0, 5.5, 2.41, name.a, name.b, { bg: '#1c2226', ink: '#f2ead6', sub: '#cdbf9c' }); }
   if (lod === 0) for (const x of [-6.2, 6.2, -9, 9]) potPlant(f, o.pl, x, .3, -.9, 1.7, 0xd6d2c6, x % 2 ? 1 : 3);
@@ -117,7 +126,7 @@ export function office(o: Site, seed: number, W: number, D: number) {
 const FLATS = [['Chung Cư Hoa Phượng', 'Lô A'], ['Chung Cư Sen Hồng', 'Lô B'], ['Chung Cư Ánh Dương', 'Lô C'], ['Chung Cư Gió Biển', 'Lô A']];
 /** Chung cư: shops below, homes above. Deep balconies in columns between plain piers; every family keeps theirs its own way. */
 export function flats(o: Site, seed: number, W: number, D: number) {
-  const r = rng(seed * 53 + 11), { k, f, lod } = o, H0 = 4.6, H = 3.2, n = 17 + Math.floor(r() * 8), base = H0 + 3.6, top = base + n * H, [wall, deep, trim] = [[0xf1efe8, 0xb06450, 0xf8f6ef], [0xe3e6e6, 0x56808f, 0xf4f5f2], [0xf2e4bd, 0x5f7f6c, 0xf8f3e4], [0xe9ebee, 0x55606b, 0xf6f6f4]][seed % 4], rec = 1.35, zf = -1.6, age = .45 + r() * .4;
+  const r = rng(seed * 53 + 11), { k, f, lod } = o, H0 = 4.6, H = 3.2, n = 17 + Math.floor(r() * 8), base = H0 + 3.6, top = base + n * H, [wall, deep, trim] = [[0xf1efe8, 0xb06450, 0xf8f6ef], [0xc3d2da, 0x4f7890, 0xf4f5f2], [0xeccf92, 0x8a5f40, 0xf8f3e4], [0xe2b9a4, 0x6b4a48, 0xf7efe8]][seed % 4], rec = 1.35, zf = -1.6, age = .45 + r() * .4;
   // bays: windows stand forward, balconies lie back; mirrored about the middle
   const half: ('w' | 'b')[] = pick(r, [['w', 'b', 'w', 'b'], ['b', 'w', 'b', 'w'], ['b', 'w', 'b', 'b']] as ('w' | 'b')[][]), bays = [...half, ...[...half].reverse()], bw = W / bays.length, plain: Skin = { kind: F.plain, color: wall, age };
   const face = (sg: 1 | -1) => { o.w.push(0, 0, sg > 0 ? 0 : -D, sg > 0 ? 0 : Math.PI); k.pushM(o.w.m); f.pushM(o.w.m);
@@ -133,22 +142,22 @@ export function flats(o: Site, seed: number, W: number, D: number) {
     // floor lines on the plain bays keep the scale readable from afar
     if (lod < 2) { k.mat(L.plaster, trim, { weather: 4, vary: 0 }); bays.forEach((b, i) => { if (b === 'w') for (let j = 0; j <= n; j++) plate(k, -W / 2 + i * bw, -W / 2 + (i + 1) * bw, base + j * H - .05, base + j * H + .05, zf + .03); }); if (lod === 0 && sg > 0) bays.forEach((b, i) => { if (b === 'w') for (let j = 0; j < n; j++) { const r = rng(seed * 331 + i * 131 + j * 7), x = -W / 2 + (i + .5) * bw, y = base + j * H; k.mat(L.plaster, trim, { weather: 4, vary: 0 }).box(bw * .66, .09, .5, x, y + 2.68, zf + .24, flat).box(bw * .64, .06, .14, x, y + .86, zf + .06, flat); if (r() < .45) cooler(o, x + (r() < .5 ? -1 : 1) * .3, y + .12, zf, j < 6); } }); }
     o.w.pop(); k.pop(); f.pop(); };
-  face(1); face(-1); const L4 = (D + 2 * zf) / 4; for (const s of [-1, 1]) for (const [p, q, c] of [[0, 2, wall], [2, 3, deep], [3, 4, wall]]) { const a: P2 = [s * W / 2, zf - p * L4], b: P2 = [s * W / 2, zf - q * L4], end: Skin = { kind: F.blank, color: c, age, from: 1, cell: [L4, H] }; if (s > 0) skin(o.w, a, b, base, top, end); else skin(o.w, b, a, base, top, end); }
+  face(1); face(-1); const L4 = (D + 2 * zf) / 4; for (const s of [-1, 1]) for (const [p, q, c] of [[0, 2, wall], [2, 3, deep], [3, 4, wall]]) { const a: P2 = [s * W / 2, zf - p * L4], b: P2 = [s * W / 2, zf - q * L4], end: Skin = c === deep ? { kind: F.flat, color: c, age, v: 4, cell: [L4, H] } : { kind: F.blank, color: c, age, from: 1, cell: [L4, H] }; if (s > 0) skin(o.w, a, b, base, top, end); else skin(o.w, b, a, base, top, end); }
   // two floors of shops, wider than the tower
-  shops(o, -W / 2, W / 2, 0, H0, 6, r, 0x9c9284, seed); const pod: Skin = { kind: F.strip, color: trim, age: .4, v: 0, cell: [1.7, 3.2] }; skin(o.w, [-W / 2, 0], [W / 2, 0], H0, base - .4, pod); for (const s of [-1, 1]) { const a: P2 = [s * W / 2, 0], b: P2 = [s * W / 2, -D]; if (s > 0) skin(o.w, a, b, 0, base - .4, plain); else skin(o.w, b, a, 0, base - .4, plain); } skin(o.w, [W / 2, -D], [-W / 2, -D], 0, base - .4, { kind: F.blank, color: wall, age });
+  shops(o, -W / 2, W / 2, 0, H0, 6, r, 0x9c9284, 12 + seed); const pod: Skin = { kind: F.strip, color: trim, age: .4, v: 0, cell: [1.7, 3.2] }; skin(o.w, [-W / 2, 0], [W / 2, 0], H0, base - .4, pod); for (const s of [-1, 1]) { const a: P2 = [s * W / 2, 0], b: P2 = [s * W / 2, -D]; if (s > 0) skin(o.w, a, b, 0, base - .4, plain); else skin(o.w, b, a, 0, base - .4, plain); } skin(o.w, [W / 2, -D], [-W / 2, -D], 0, base - .4, { kind: F.blank, color: wall, age });
   k.mat(L.plaster, trim, { weather: 4, vary: 0 }).box(W + .3, .5, D + .3, 0, base - .2, -D / 2, flat); for (const e of [0, 1]) k.box(W, .35, .25, 0, H0 + .05, .02 - e * D, flat);
-  // crown
+  o.roof = top + .4; // crown
   k.box(W + .5, .5, D - 2.4, 0, top + .15, -D / 2, flat); k.mat(L.plaster, wall, { weather: 5, vary: 0 }); for (const e of [0, 1]) k.box(W, 1.1, .2, 0, top + .9, zf + .1 - e * (D - 3.2) - e * .2, flat); for (const e of [-1, 1]) k.box(.2, 1.1, D - 3.2, e * (W / 2 - .1), top + .9, -D / 2, flat); roofs(o, W, D, top + .4, -D / 2, r, wall, 4);
   if (lod < 2) { const q = FLATS[seed % FLATS.length]; k.mat(L.metal, 0x2f3437, { weather: 1 }).box(10.4, 1.75, .2, 0, top + 1.6, zf + .3, flat); o.sg.face(k, 10.2, 1.6, 0, top + 1.6, zf + .41, q[0], q[1], { bg: '#f4efe2', ink: '#8c2f22', sub: '#3f4a4c' }); }
 }
 
 /** Mixed block of 6 to 9 floors on a corner of the shopping streets: shops, then classes and clinics with their boards, then homes. */
 export function shopBlock(o: Site, seed: number, W: number, D: number) {
-  const r = rng(seed * 71 + 5), { k, f, lod } = o, H0 = 4.4, H = 3.5, n = 5 + Math.floor(r() * 4), top = H0 + n * H, wall = [0xeceae4, 0xe5cf98, 0xd3dfe2, 0xe8c4ac][seed % 4], acc = [0x35606b, 0x9a4b36, 0x39424a, 0x55624a][seed % 4], bays = 3, bw = W / bays, age = .5 + r() * .4; shops(o, -W / 2, W / 2, 0, H0, 4, r, 0x7f7a72, seed + 2);
+  const r = rng(seed * 71 + 5), { k, f, lod } = o, H0 = 4.4, H = 3.5, n = 5 + Math.floor(r() * 4), top = H0 + n * H, wall = [0xeceae4, 0xe5cf98, 0xd3dfe2, 0xe8c4ac][seed % 4], acc = [0x35606b, 0x9a4b36, 0x39424a, 0x55624a][seed % 4], bays = 3, bw = W / bays, age = .5 + r() * .4; shops(o, -W / 2, W / 2, 0, H0, 4, r, 0x7f7a72, [0, 1, 2, 12][seed % 4]);
   const ang: Skin = { kind: F.strip, color: wall, age, v: 1, cell: [1.4, H] }, homes: Skin = { kind: F.loggia, color: wall, age, cell: [bw / 2, H], ao: .7 }, mid = Math.min(3, n - 2), y1 = H0 + mid * H;
   skin(o.w, [-W / 2, 0], [W / 2, 0], H0, y1, ang); skin(o.w, [-W / 2, -1.2], [W / 2, -1.2], y1, top, homes); for (const s of [-1, 1]) { const z = 0, a: P2 = [s * W / 2, z], b: P2 = [s * W / 2, -D], q: Skin = { kind: F.flat, color: wall, age, cell: [D / 4, H] }; if (s > 0) { skin(o.w, a, b, H0, top, q); skin(o.w, a, b, 0, H0, { ...q, kind: F.plain }); } else { skin(o.w, b, a, H0, top, q); skin(o.w, b, a, 0, H0, { ...q, kind: F.plain }); } } skin(o.w, [W / 2, -D], [-W / 2, -D], 0, top, { kind: F.blank, color: wall, age });
   k.mat(L.plaster, WHITE, { weather: 4, vary: 0 }); for (let i = 0; i <= n; i++) k.box(W + .1, .24, i >= mid ? 1.7 : .5, 0, H0 + i * H, i >= mid ? -.55 : .02, flat); k.mat(L.plaster, acc, { weather: 4, vary: .01 }); for (let i = 0; i <= bays; i++) k.box(.55, top - H0 + 1.2, 1.5, -W / 2 + .27 + (W - .55) * i / bays, (top + H0 + 1.2) / 2, -.55, lod === 0 ? { b: .02 } : flat);
-  // boards in rows on the lower floors, each firm its own size
+  o.roof = top + .12; // boards in rows on the lower floors, each firm its own size
   const deck = [...UPPER].sort(() => r() - .5); let q = 0; for (let i = 0; i < mid; i++) for (let j = 0; j < bays; j++) { if (r() < .18) continue; const s = deck[q++ % deck.length], x = -W / 2 + bw * (j + .5), wide = bw - 1 - r() * .8; board(o, s, wide, .95 + r() * .25, x + (r() - .5) * .3, H0 + i * H + .62, .06); }
   flag(o, SHOPS[(seed + 6) % SHOPS.length], .95, 3.4, -W / 2 + .3, H0 + 3, .2); flag(o, UPPER[(seed + 3) % UPPER.length], 1, 4.2, W / 2 - .3, H0 + 4.4, .2);
   for (let i = mid; i < n; i++) for (let j = 0; j < bays * 2; j++) { const r = rng(seed * 577 + i * 131 + j * 7), x0 = -W / 2 + .3 + (W - .6) * j / (bays * 2) + (j % 2 ? .02 : .28), x1 = -W / 2 + .3 + (W - .6) * (j + 1) / (bays * 2) - (j % 2 ? .28 : .02), y = H0 + i * H + .12; if (lod === 2) { k.mat(L.metal, 0x5a6164, { weather: 3 }).box(x1 - x0, .95, .04, (x0 + x1) / 2, y + .5, .22, flat); continue; }

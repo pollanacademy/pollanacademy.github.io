@@ -50,7 +50,7 @@ function bench({ k, lod }: Shelf, x: number) { k.mat(L.metal, 0xb9bfbe, steel); 
 
 const PLASTIC = [0xc8332a, 0x2f6fc0, 0x2f8a4e, 0xe0a62a];
 /** Goods to the left of the way in and a board or pots to its right; the front is 4 m wide and looks along +z. */
-export function door(o: Shelf, f: Firm, seed: number, sells = true) {
+export function door(o: Shelf, f: Pick<Firm, 'goods' | 'room'> & { look: { bg: string } }, seed: number, sells = true) {
   const r = rng(seed * 57 + 5), L0 = -1.12, R0 = 1.4, { k, pl } = o, pot = (x: number, s: number) => { const c = pick(r, [0xb5643c, 0xe9e5da, 0x37514a, 0x4f7a86]), t = 1 + Math.floor(r() * 3); if (o.lod) { k.mat(L.tile, c, { weather: 4 }).cyl([x, 0, .24], [x, .38 * s, .24], .17 * s, .25 * s, 6); k.mat(L.leafy, 0x55803a, { weather: 0, vary: .1 }).rock(.3 * s, .34 * s, .28 * s, x, .72 * s, .24, { det: 1, rough: .5 }); } else potPlant(k, pl, x, 0, .24, s, c, t); }, g: Record<Goods, () => void> = {
     cart: () => { cart(o, L0, parseInt(f.look.bg.slice(1), 16), r, f.room === 'bakery'); stools(o, 1.68, pick(r, PLASTIC)); }, cups: () => { pot(-1.62, .8); stools(o, -1.1, pick(r, PLASTIC)); pot(1.7, .7); }, crates: () => crates(o, L0 - .1, r, false), fruit: () => { crates(o, L0 - .1, r, true); }, buckets: () => { buckets(o, L0, r); pot(1.7, .8); }, clothes: () => hangers(o, L0, r), tyres: () => tyres(o, L0 - .3), books: () => racks(o, L0, r), pots: () => { for (const [x, s] of [[-1.65, 1], [-1.15, .7], [-.72, .55], [1.72, .9]]) pot(x, s); }, boxes: () => boxes(o, L0, r), bench: () => { bench(o, L0); pot(1.7, .8); } };
   g[f.goods](); if (sells) aboard(o, R0 - (f.goods === 'cart' ? .3 : .12), .24, TODAY[f.goods], Math.PI / 2 - .5);

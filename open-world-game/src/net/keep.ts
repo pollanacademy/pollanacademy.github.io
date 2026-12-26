@@ -180,7 +180,8 @@ export class Keep {
   private look() { this.seen = tagOf(store.get(this.place)); }
   /** Another tab plays this game now. Its save is the newer one: this page writes nothing any more, here or online, until it is loaded again. */
   private moved() { if (this.stale || this.closed) return; this.stale = true; clearTimeout(this.timer); this.tell(); }
-  playHere(): void { this.again(); }
+  /** Play on in this tab. A new tag on the save makes the other tab rest, even if it saves every few seconds while this one loads. */
+  playHere(): void { const t = store.get(this.place); if (t?.startsWith('{')) store.set(this.place, tagged(t, newTag())); this.again(); }
   private again() { this.closed = true; clearTimeout(this.timer); this.jot(); location.reload(); }
   private end() { this.why = 'ended'; clearTimeout(this.timer); this.tell(); }
   private trouble(why: Trouble | string) {

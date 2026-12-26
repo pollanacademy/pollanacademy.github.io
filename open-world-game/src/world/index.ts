@@ -65,7 +65,7 @@ export class World implements WorldModule {
     progress(1);
   }
   /** The island round the town; again after a change of quality. */
-  private lay() { this.island?.dispose(); this.island = new Island(this.ctx, this.shared, { built: this.built, plant: this.plant, glass: this.glass }); if (this.col) this.island.solids(this.col); }
+  private lay() { const old = this.island, land = old?.leave(); this.island = new Island(this.ctx, this.shared, { built: this.built, plant: this.plant, glass: this.glass }); if (land) this.island.follow(land); if (this.col) this.island.solids(this.col); }
   /** Colliders that come and go with the island. */
   solids(col: Collision) { this.col = col; this.island?.solids(col); }
   /** Waits until everything round the camera is there. */

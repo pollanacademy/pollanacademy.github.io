@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { SEA_Y } from '../core/town.ts';
 import { heightAt } from '../core/ground.ts';
 import { fitStreams } from './height.ts';
-import { dipAt } from './squares.ts';
+import { covered, dipAt, openness } from './squares.ts';
 import { seaMaterial } from '../town/sea.ts';
 import type { Ctx, QualityId } from '../core/types.ts';
 import type { Shared } from '../world/materials.ts';
@@ -27,7 +27,7 @@ function sunk(x: number, z: number, cell: number): number {
 /** All land and water, as tiles that get finer towards the camera. Tiles are worked out on the way, a few per frame. */
 export class Land {
   readonly group = new THREE.Group();
-  private soil: THREE.Material; private soilHole: THREE.Material; private sea: THREE.Material; private cut: number; private n: number; private ocean: THREE.Mesh; private rivers: THREE.Mesh[] = []; private spread = ''; private run?: Generator<void, void>; private shadow: boolean;
+  private soil: THREE.Material; private soilHole: THREE.Material; private sea: THREE.Material; private cut: number; private view = 1; private n: number; private ocean: THREE.Mesh; private rivers: THREE.Mesh[] = []; private spread = ''; private run?: Generator<void, void>; private shadow: boolean;
   private roots: Tile[] = []; private index: THREE.BufferAttribute; private frame = 0; private made = 0; private list: Tile[] = [];
   constructor(ctx: Ctx, shared: Shared, maps: Maps) {
     const q = ctx.quality.id, low = q === 'low'; this.group.name = 'land'; this.cut = FINE[q].cut; const N = this.n = FINE[q].cells; this.shadow = true;
@@ -62,11 +62,19 @@ export class Land {
     const put = (g: THREE.BufferGeometry, m: THREE.Material, name: string) => { g.boundingSphere = sphere; const o = new THREE.Mesh(g, m); o.name = name; o.matrixAutoUpdate = o.matrixWorldAutoUpdate = false; o.visible = false; o.receiveShadow = this.shadow; this.group.add(o); return o; };
     if (!deep) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setIndex(this.index);
-      const hole = t.x < HOLE.x1 && t.x + t.size > HOLE.x0 && t.z < HOLE.z1 && t.z + t.size > HOLE.z0; t.land = put(g, hole ? this.soilHole : this.soil, 'soil');
+      // left out: what lies under water too deep to look through, and close by also what a district covers with ground of its own
+      const under = !t.l && Array.from({ length: 25 }, (_, k) => k).some(k => covered(t.x + (k % 5) * t.size / 4, t.z + Math.floor(k / 5) * t.size / 4));
+      if (under || lo < SEA_Y - 6.2) {
+        const hid = new Uint8Array(n), own: number[] = [], all = this.index.array; for (let j = 0; j < w; j++) { if (under && j % 12 === 11) yield; for (let i = 0; i < w; i++) hid[j * w + i] = dep[j * w + i] > 6.2 || under && covered(t.x + i * c, t.z + j * c) ? 1 : 0; }
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * w + i; if (hid[a] && hid[a + 1] && hid[a + w] && hid[a + w + 1]) continue; const q = a - j; for (let k = q * 6; k < q * 6 + 6; k++) own.push(all[k]); }
+        if (own.length < N * N * 6) { if (own.length) for (let k = N * N * 6; k < all.length; k++) own.push(all[k]); g.setIndex(own); }
+      }
+      const hole = t.x < HOLE.x1 && t.x + t.size > HOLE.x0 && t.z < HOLE.z1 && t.z + t.size > HOLE.z0; if (g.index!.count) t.land = put(g, hole ? this.soilHole : this.soil, 'soil'); else g.dispose();
     }
     t.open = deep && t.l > 0; if (lo < SEA_Y + 0.35 && !t.open) {
       const p = new Float32Array(n * 3), idx: number[] = []; for (let k = 0; k < n; k++) { p[k * 3] = pos[k * 3]; p[k * 3 + 1] = SEA_Y; p[k * 3 + 2] = pos[k * 3 + 2]; }
-      const st = deep ? 4 : 1; for (let j = 0; j < N; j += st) for (let i = 0; i < N; i += st) { const a = j * w + i, b = a + st, d = a + w * st, f = d + st; if (wet[a] + wet[b] + wet[d] + wet[f]) idx.push(a, d, b, b, d, f); }
+      const cell = (i: number, j: number, st: number) => { const a = j * w + i, b = a + st, d = a + w * st, f = d + st; if (wet[a] + wet[b] + wet[d] + wet[f]) idx.push(a, d, b, b, d, f); };
+      for (let j = 0; j < N; j += 4) for (let i = 0; i < N; i += 4) { let calm = deep; if (!calm && t.l) { calm = true; for (let q = 0; q < 25 && calm; q++) calm = dep[(j + Math.floor(q / 5)) * w + i + (q % 5)] > 2.5; } if (calm) cell(i, j, 4); else for (let q = 0; q < 16; q++) cell(i + (q & 3), j + (q >> 2), 1); } // far out, over deep water, one piece does for sixteen
       if (idx.length) {
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aDepth', new THREE.BufferAttribute(dep, 1)); g.setAttribute('aFresh', new THREE.BufferAttribute(fresh, 1, true));
         const up = new Int8Array(n * 4); for (let k = 0; k < n; k++) up[k * 4 + 1] = 127; g.setAttribute('normal', new THREE.BufferAttribute(up, 4, true)); g.setIndex(idx); t.water = put(g, this.sea, 'water'); t.water.renderOrder = 1;
@@ -79,11 +87,12 @@ export class Land {
 
   /** Picks the tiles for this eye. `ms`: how long it may go on making new ones. True when nothing is missing. */
   update(eye: { x: number; y: number; z: number }, ms: number): boolean {
-    this.frame++; for (const t of this.list) { if (t.land) t.land.visible = false; if (t.water) t.water.visible = false; } this.list.length = 0;
+    this.frame++; { const k = openness(eye.x, eye.y, eye.z); this.view = this.frame < 3 ? k : this.view + Math.max(-0.01, Math.min(0.01, k - this.view)); }
+    for (const t of this.list) { if (t.land) t.land.visible = false; if (t.water) t.water.visible = false; } this.list.length = 0;
     const want: { t: Tile; d: number }[] = [], gap = (t: Tile) => Math.hypot(Math.max(t.x - eye.x, 0, eye.x - t.x - t.size), Math.max(t.y0 - eye.y, 0, eye.y - t.y1), Math.max(t.z - eye.z, 0, eye.z - t.z - t.size));
     const walk = (t: Tile) => {
       t.used = this.frame; const d = gap(t);
-      if (t.l > 0 && d < t.size * this.cut) {
+      if (t.l > 0 && d < t.size * this.cut * this.view) {
         t.kids ??= [0, 1, 2, 3].map(k => this.tile(t.l - 1, t.i * 2 + (k & 1), t.j * 2 + (k >> 1)));
         if (t.kids.every(k => k.ready)) { for (const k of t.kids) walk(k); return; }
         for (const k of t.kids) if (!k.ready) want.push({ t: k, d: gap(k) / k.size });
@@ -104,17 +113,24 @@ export class Land {
   }
   /** The rivers that run down from the mountain lie above the sea: a strip of water each, as wide as its bed. */
   private streams() {
-    fitStreams(); const inside = (o: (typeof RIVERS)[number], x: number, z: number) => { for (let i = 0; i < o.n; i++) if (Math.hypot(o.x[i] - x, o.z[i] - z) < o.half[i] + 0.6) return true; return false; }; // where two meet, only one is drawn
-    for (const r of RIVERS) if (r.falls) {
-      const pos: number[] = [], dep: number[] = [], fresh: number[] = [], nor: number[] = [], idx: number[] = [], S = [-1, -0.62, 0, 0.62, 1]; let rows = 0;
-      for (let i = 0; i < r.n; i++) {
-        const a = Math.max(0, i - 1), b = Math.min(r.n - 1, i + 1), dx = r.x[b] - r.x[a], dz = r.z[b] - r.z[a], l = Math.hypot(dx, dz) || 1, fall = (r.y[b] - r.y[a]) / l, w = r.half[i] + 1.6; if (r.y[i] < SEA_Y + 0.03 && rows) break;
-        for (const s of S) { const x = r.x[i] - dz / l * s * w, z = r.z[i] + dx / l * s * w; pos.push(x, r.y[i], z); const into = RIVERS.some(o => o !== r && o.falls && RIVERS.indexOf(o) < RIVERS.indexOf(r) && inside(o, x, z)); dep.push(into ? -0.2 : Math.max(-0.2, r.y[i] - heightAt(x, z))); fresh.push(1); const n = Math.hypot(1, fall); nor.push(-fall * dx / l / n, 1 / n, -fall * dz / l / n); }
-        if (rows++) for (let k = 0; k < 4; k++) { const q = pos.length / 3 - 10 + k; idx.push(q, q + 1, q + 5, q + 1, q + 6, q + 5); }
-      }
-      const g = new THREE.BufferGeometry(), f = (n: string, v: number[], k: number) => g.setAttribute(n, new THREE.Float32BufferAttribute(v, k)); f('position', pos, 3); f('normal', nor, 3); f('aDepth', dep, 1); f('aFresh', fresh, 1); g.setIndex(idx); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, this.sea); m.name = 'river'; m.renderOrder = 1; m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; m.receiveShadow = this.shadow; this.group.add(m); this.rivers.push(m);
-    }
+    fitStreams(); const COLS = this.n < 24 ? 8 : 12, runs = RIVERS.filter(r => r.falls);
+    // how far inside the water of a stream, in metres
+    const into = (r: (typeof RIVERS)[number], x: number, z: number) => { let m = -9; for (let i = 0; i + 1 < r.n; i++) { const dx = r.x[i + 1] - r.x[i], dz = r.z[i + 1] - r.z[i], t = Math.max(0, Math.min(1, ((x - r.x[i]) * dx + (z - r.z[i]) * dz) / (dx * dx + dz * dz || 1))); m = Math.max(m, r.half[i] + (r.half[i + 1] - r.half[i]) * t + 1.6 - Math.hypot(r.x[i] + dx * t - x, r.z[i] + dz * t - z)); } return m; };
+    const soft = (v: number, w: number) => { const t = Math.max(0, Math.min(1, v / w)); return t * t * (3 - 2 * t); };
+    runs.forEach((r, me) => {
+      const pos: number[] = [], dep: number[] = [], fresh: number[] = [], less: number[] = [], nor: number[] = [], idx: number[] = [], W = COLS + 1; let rows = 0;
+      const tan = (i: number) => { const a = Math.max(0, i - 1), b = Math.min(r.n - 1, i + 1), dx = r.x[b] - r.x[a], dz = r.z[b] - r.z[a], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l, (r.y[b] - r.y[a]) / l]; };
+      const row = (i: number, t: number) => {
+        const e = Math.min(r.n - 1, i + 1), mix = (v: ArrayLike<number>) => v[i] + (v[e] - v[i]) * t, p = tan(i), q = tan(e), ux = p[0] + (q[0] - p[0]) * t, uz = p[1] + (q[1] - p[1]) * t, fall = p[2] + (q[2] - p[2]) * t, y = mix(r.y), w = mix(r.half) + 1.6, n = Math.hypot(1, fall);
+        for (let k = 0; k < W; k++) { const s = Math.sin((k / COLS - 0.5) * Math.PI), x = mix(r.x) - uz * s * w, z = mix(r.z) + ux * s * w; pos.push(x, y, z); dep.push(Math.max(-0.2, y - heightAt(x, z))); fresh.push(1); nor.push(-fall * ux / n, 1 / n, -fall * uz / n);
+          // where two streams meet, one sheet fades out exactly as the other fades in
+          let gone = 0; runs.forEach((o, i2) => { if (i2 === me) return; const d = into(o, x, z), own = w - Math.abs(s) * w; if (d <= 0) return; gone = Math.max(gone, me > i2 ? Math.max(soft(d, 5), 1 - soft(own, 3)) : (1 - soft(own, 5)) * soft(d, 3)); }); less.push(gone); }
+        if (rows++) for (let k = 0; k < COLS; k++) { const q = pos.length / 3 - 2 * W + k; idx.push(q, q + 1, q + W, q + 1, q + W + 1, q + W); }
+      };
+      for (let i = 0; i < r.n; i++) { if (r.y[i] < SEA_Y + 0.03 && rows) break; const l = i + 1 < r.n ? Math.hypot(r.x[i + 1] - r.x[i], r.z[i + 1] - r.z[i]) : 0, n = Math.max(1, Math.round(l / 2.6)); row(i, 0); if (i + 1 < r.n && r.y[i + 1] >= SEA_Y + 0.03) for (let q = 1; q < n; q++) row(i, q / n); }
+      const g = new THREE.BufferGeometry(), f = (n: string, v: number[], k: number) => g.setAttribute(n, new THREE.Float32BufferAttribute(v, k)); f('position', pos, 3); f('normal', nor, 3); f('aDepth', dep, 1); f('aFresh', fresh, 1); f('aLess', less, 1); g.setIndex(idx); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, this.sea); m.name = 'river'; m.renderOrder = 1 - me * 0.01; m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; m.receiveShadow = this.shadow; this.group.add(m); this.rivers.push(m);
+    });
   }
   /** Forgets what has not been seen for a while. */
   private tidy(t: Tile) { if (!t.kids) return; if (t.kids.every(k => this.frame - k.used > 600)) { for (const k of t.kids) this.free(k); t.kids = undefined; return; } for (const k of t.kids) this.tidy(k); }

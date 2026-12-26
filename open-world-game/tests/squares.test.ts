@@ -35,3 +35,10 @@ test('a builder with one batch for all: start, wait, update, stop', async () => 
   go(); await new Promise(r => setTimeout(r)); s.update(0, 1500, 500, eye, 0.016); assert.equal(log[1], 'update'); assert.ok(log.filter(l => l === 'make').length > 4); assert.equal(s.open, 0);
   s.clear(); assert.equal(log.at(-1), 'stop'); assert.equal(log.filter(l => l === 'gone').length, log.filter(l => l === 'make').length); on = false;
 });
+test('the quality level changes while a builder is still starting: never two starts at once, never a stop before its start is over', async () => {
+  let made = 0, live = 0, begun = 0, on = true; const go: (() => void)[] = [], wait = () => new Promise(r => setTimeout(r));
+  register({ id: 'slow start', radius: 70, start: () => { if (!on) return; assert.equal(live, 0, 'one at a time'); live++; begun++; return new Promise<void>(r => go.push(r)); }, make: () => { if (on) { assert.equal(live, 1); made++; } return null; }, stop: () => { if (!on) return; assert.equal(go.length, 0, 'stopped too early'); live--; } });
+  const root = new THREE.Group(), host = { root } as never, a = new Squares(root, 'low', undefined, host); a.update(0, 1500, 50); assert.equal(begun, 1); a.clear();
+  const b = new Squares(root, 'medium', undefined, host); b.update(0, 1500, 50); assert.equal(begun, 1); b.clear(); const c = new Squares(root, 'low', undefined, host); c.update(0, 1500, 50); assert.equal(begun, 1);
+  go.pop()!(); await wait(); assert.equal(live, 0); c.update(0, 1500, 50); assert.equal(begun, 2); assert.equal(made, 0); go.pop()!(); await wait(); c.update(0, 1500, 500); assert.ok(made > 4); c.clear(); assert.equal(live, 0); on = false;
+});

@@ -17,7 +17,7 @@ const tap = async sel => { const l = p.locator(sel).first(); if (touch) await l.
 await p.goto(base + '?debug&lang=vi', { waitUntil: 'commit' }); await ready(); await noDraw(); await tap('#ui .title button'); await wait(300);
 await on(() => { const g = __game; g.state.money = 18000; g.player.place(0, -76, 0); });
 if (touch) { await on(() => __game.ui.show('pause')); await p.locator('.pause-body button').nth(1).tap(); } else await p.keyboard.press('c');
-check('the wardrobe opens', await until(() => __game.ui.screen === 'closet', 4000)); await wait(500); await shot('1open');
+check('the wardrobe opens', await until(() => __game.ui.screen === 'closet', 15000)); await wait(500); await shot('1open');
 const pick = async (tab, n) => { await p.locator(`.closet-tabs input[value="${tab}"]`).evaluate(e => e.click()); await p.locator('.closet-items input').nth(n).evaluate(e => e.click()); await wait(200); };
 const st = () => on(() => ({ money: __game.state.money, look: { ...__game.state.wardrobe.look }, on: { ...__game.body.look } }));
 await pick('top', 6); let s = await st(); check('something not owned is only tried on', s.on.top === 'aodai' && s.look.top === 'tee' && s.money === 18000, JSON.stringify([s.on.top, s.look.top, s.money])); await shot('2try');
@@ -26,7 +26,7 @@ await pick('hat', 1); await tap('.closet .lot-main'); await wait(200); s = await
 await pick('bag', 1); await tap('.closet .lot-main'); await wait(200); s = await st(); check('too dear: nothing happens', s.look.bag === 'none' && s.money === 1000); await shot('3dear');
 await pick('body', 1); s = await st(); check('the other build', s.look.build === 'b' && s.on.build === 'b'); await shot('4body');
 const inside = await on(() => { const r = document.querySelector('.closet .sheet').getBoundingClientRect(), m = document.querySelector('.closet .lot-main').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight + 1 && m.bottom <= innerHeight && m.height >= 40; }); check('the panel and its button fit the screen', inside);
-await tap('.closet .x'); check('closes', await until(() => __game.ui.screen === 'play', 4000)); s = await st(); check('keeps what is worn', s.on.top === 'aodai' && s.on.hat === 'nonla');
+await tap('.closet .x'); check('closes', await until(() => __game.ui.screen === 'play', 15000)); s = await st(); check('keeps what is worn', s.on.top === 'aodai' && s.on.hat === 'nonla');
 if (touch) { await tap('.hud-book'); await wait(300); await tap('.ph-apps [data-app="moves"]'); await wait(200); await shot('5tray'); await tap('.pv button'); } else { await p.keyboard.press('g'); await wait(150); await shot('5tray'); await p.keyboard.press('1'); }
 check('waves', await until(() => __game.body.emote === 'wave', 4000)); await on(() => { __game.player.yaw += Math.PI; }); await wait(900); await shot('6wave'); check('and stops by itself', await until(() => __game.motion.emote === null, 15000));
 await on(() => __game.emote('dance')); await until(() => __game.body.emote === 'dance', 3000); await wait(600); await shot('7dance');

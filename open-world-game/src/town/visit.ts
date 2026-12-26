@@ -39,17 +39,18 @@ class Visit {
   }
   async enter() {
     await this.build(); const { ctx, player, col } = this.host, { scene } = ctx, e = ROOM.enter; this.was = { env: scene.environment, k: scene.environmentIntensity };
-    this.solid = roomColliders(SCHOOL_AT.x, SCHOOL_AT.z); col.loose.push(...this.solid); player.place(SCHOOL_AT.x + e.x, SCHOOL_AT.z + e.z, e.yaw); player.pitch = -0.1; this.shine(); this.host.cut(); this.host.save();
+    this.solid = roomColliders(SCHOOL_AT.x, SCHOOL_AT.z); col.loose.push(...this.solid); col.tall = this.solid.filter(q => q.t === 'b' && (Math.max(q.hx, q.hz) > 1.15 || q.hz === 0.08)); // what a view cannot pass: walls and the bookshelf
+    player.place(SCHOOL_AT.x + e.x, SCHOOL_AT.z + e.z, e.yaw); player.pitch = -0.1; this.shine(); this.host.cut(); this.host.save();
   }
   /** Everything but these rooms goes out of sight, then they are lit. */
   private shine() {
     const { ctx, env } = this.host, body = this.host.body(), r = this.room!, { w, d } = ROOM.size;
-    if (!this.hidden.length) for (const c of ctx.scene.children) { if (c === r.group || c === body || c === ctx.camera || (c as THREE.Light).isLight || !c.visible) continue; if (c.name === 'environment') { for (const q of c.children) if (q.visible && q.name !== 'sky' && !(q as THREE.Light).isLight) { q.visible = false; this.hidden.push(q); } } else if (c.children.length + Number((c as THREE.Mesh).isMesh) > 0) { c.visible = false; this.hidden.push(c); } }
-    env.indoors?.({ x: SCHOOL_AT.x, z: SCHOOL_AT.z - d / 2, half: Math.hypot(w, d) / 2 + 0.7, exposure: 1.62 }); const seen = body?.visible; if (body) body.visible = false; r.shine(ctx, env); if (body) body.visible = !!seen;
+    if (!this.hidden.length) for (const c of ctx.scene.children) { if (c === r.group || c === body || c === ctx.camera || (c as THREE.Light).isLight || !c.visible) continue; if (c.name === 'environment') { for (const q of c.children) if (q.visible && q.name !== 'sky' && !(q as THREE.Light).isLight) { q.visible = false; this.hidden.push(q); } } else if (c.children.length > 0 || (c as THREE.Mesh).isMesh || (c as THREE.Points).isPoints) { c.visible = false; this.hidden.push(c); } }
+    env.indoors?.({ x: SCHOOL_AT.x, z: SCHOOL_AT.z - d / 2, half: Math.hypot(w, d) / 2 + 0.7, exposure: 1.85 }); const seen = body?.visible; if (body) body.visible = false; r.shine(ctx, env); if (body) body.visible = !!seen;
   }
   leave() {
     if (!this.was) return; const { ctx, player, env, col } = this.host, d = this.street; ctx.scene.environment = this.was.env; ctx.scene.environmentIntensity = this.was.k; env.indoors?.(null); this.was = null;
-    for (const s of this.solid) { const i = col.loose.indexOf(s); if (i >= 0) col.loose.splice(i, 1); } this.solid = []; for (const c of this.hidden) c.visible = true; this.hidden = []; this.room?.dispose(); this.room = null; this.tier = -1;
+    for (const s of this.solid) { const i = col.loose.indexOf(s); if (i >= 0) col.loose.splice(i, 1); } this.solid = []; col.tall = []; for (const c of this.hidden) c.visible = true; this.hidden = []; this.room?.dispose(); this.room = null; this.tier = -1;
     player.place(d.x, d.z, d.yaw); player.pitch = 0; this.host.cut(); this.host.save();
   }
 }

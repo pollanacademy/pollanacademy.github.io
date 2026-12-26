@@ -45,9 +45,15 @@ export interface Area { x: number; z: number; hx: number; hz: number; /** degree
 const areas: (Area & { angle: number; r: number })[] = [];
 /** Keep trees, bushes, grass and crops of the open country off a piece of ground. A district nobody has claimed stays a meadow. */
 export function claim(a: Area): void { areas.push({ ...a, angle: a.angle ?? 0, r: Math.hypot(a.hx, a.hz) }); }
-const dips: ((x: number, z: number) => number)[] = [];
+const dips: ((x: number, z: number) => number)[] = [], covers: ((x: number, z: number) => boolean)[] = [], shelters: ((x: number, y: number, z: number) => number)[] = [];
 /** Lower the drawn land under ground of your own, so that grass never shows through it: metres to take off at a point. Feet and wheels keep the true height. */
 export function dip(f: (x: number, z: number) => number): void { dips.push(f); }
+/** Ground of your own hides the land completely here, whatever the angle: close to the eye the land is not drawn there at all. Your ground must stand by the time the eye is 300 m away. */
+export function cover(f: (x: number, z: number) => boolean): void { covers.push(f); }
+export function covered(x: number, z: number): boolean { for (const f of covers) if (f(x, z)) return true; return false; }
+/** Where houses close the view the land may be coarser: 1 for an open view down to about 0.45 in a narrow street, for an eye at x, y, z. */
+export function shelter(f: (x: number, y: number, z: number) => number): void { shelters.push(f); }
+export function openness(x: number, y: number, z: number): number { let k = 1; for (const f of shelters) k = Math.min(k, f(x, y, z)); return Math.max(0.35, k); }
 export function dipAt(x: number, z: number): number { let d = 0; for (const f of dips) d = Math.max(d, f(x, z)); return d; }
 const mouths: { x: number; z: number; half: number }[] = [];
 /** A street of yours meets one of the ROADS here (a point on its middle line or its edge): kerb, edge line and flagstones stay open over `half` metres to both sides. Call it when the module loads. */
@@ -69,6 +75,9 @@ export function squareAt(i: number, j: number, quality: QualityId): Square {
 interface Slot { b: Builder; sq: Square; run?: Generator<void, Make>; made?: Make; done: boolean }
 const isRun = (v: unknown): v is Generator<void, Make> => typeof (v as Generator)?.next === 'function';
 
+/** Builders whose start is still under way, also from an island that has just been cleared away: they keep one state each, so the next start waits for it. */
+const starting = new Set<Builder>();
+
 /** Builds and removes; one of these runs in the game. */
 export class Squares {
   private live = new Map<string, Slot>(); private want: { k: string; b: Builder; i: number; j: number; d: number }[] = [];
@@ -77,14 +86,14 @@ export class Squares {
   /** The colliders of the game may come later than the pictures. */
   solids(col: Collision) { if (this.col === col) return; this.col = col; for (const s of this.live.values()) if (s.made?.colliders) col.add(s.made.colliders); }
   setQuality(q: QualityId) { if (q === this.quality) return; this.quality = q; this.clear(); }
-  clear() { for (const [k, s] of this.live) this.drop(k, s); this.at.i = NaN; for (const [b, st] of this.state) { this.state.delete(b); if (st !== 'broken') b.stop?.(); } }
+  clear() { for (const [k, s] of this.live) this.drop(k, s); this.at.i = NaN; for (const [b, st] of this.state) { this.state.delete(b); if (st === 'ready') b.stop?.(); } } // one that is still starting is stopped as soon as it has started
   /** Is this builder ready for squares? Starts it the first time. */
   private ready(b: Builder): boolean {
-    if (!b.start || !this.host) return true; const st = this.state.get(b); if (st) return st === 'ready';
+    if (!b.start || !this.host) return true; const st = this.state.get(b); if (st) return st === 'ready'; if (starting.has(b)) return false;
     // three.js measures a batch once, before the first house stands in it, and would never show it again: each piece is tested by itself instead
     const go = () => { this.state.set(b, 'ready'); this.host!.root.traverse(o => { if ((o as THREE.BatchedMesh).isBatchedMesh) o.frustumCulled = false; }); };
-    const bad = (e: unknown) => { console.error(`island: start of ${b.id}`, e); this.state.set(b, 'broken'); }; this.state.set(b, 'wait');
-    try { const p = b.start(this.host); if (!p) go(); else p.then(() => { if (this.state.get(b) === 'wait') go(); else b.stop?.(); }, bad); } catch (e) { bad(e); }
+    const bad = (e: unknown) => { starting.delete(b); console.error(`island: start of ${b.id}`, e); if (this.state.get(b) === 'wait') this.state.set(b, 'broken'); }; this.state.set(b, 'wait');
+    try { const p = b.start(this.host); if (!p) go(); else { starting.add(b); p.then(() => { starting.delete(b); if (this.state.get(b) === 'wait') go(); else b.stop?.(); }, bad); } } catch (e) { bad(e); }
     return this.state.get(b) === 'ready';
   }
   /** Squares still to build near the camera. */

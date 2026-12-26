@@ -12,7 +12,7 @@ export type Ware = 'fruit' | 'food';
 export interface Cast { souls(x: number, z: number, r: number): readonly Soul[]; /** eyes on the player, a phone at the ear, or just staying where they are, for some seconds */ act(id: number, what: 'look' | 'phone' | 'stay', secs: number): void }
 export interface Facts {
   x: number; z: number; /** on foot, m/s */ speed: number; /** what is ridden, and how fast */ on: VehicleId | null; v: number; /** the horn is held */ horn: boolean;
-  /** voices at once */ most: number; /** a screen is open, or it is no time for small talk */ hush: boolean; /** in a house: only what comes in from the street */ inside: boolean; build: Look['build'];
+  /** a screen is open, or it is no time for small talk */ hush: boolean; /** in a house: only what comes in from the street */ inside: boolean; build: Look['build'];
 }
 /** One line being said. `soul` is the speaker, -1 the player, -2 nobody in sight: a doorway or the loudspeaker. */
 export interface Saying { line: Line; soul: number; x: number; y: number; z: number; t: number; /** made to stop for something more urgent */ weak: boolean }
@@ -32,25 +32,27 @@ export function talkOf(id: VehicleId): string { const g = groupOf(id); return g 
 
 const TURN = /^([a-z]+)(\d)$/, TALES = new Map<string, Line[]>(); for (const l of LINES) { const m = TURN.exec(l.when); if (m) TALES.set(m[1], [...(TALES.get(m[1]) ?? []), l]); }
 const BY = new Map<string, Line[]>(); for (const l of LINES) BY.set(l.when, [...(BY.get(l.when) ?? []), l]);
+// these fit too
+for (const [when, who, from] of [['car', 'teen', 'scooter'], ['car', 'anh', 'supercar'], ['sport', 'teen', 'scooter']] as const) BY.set(when, [...(BY.get(when) ?? []), ...LINES.filter(l => l.who === who && l.when === from)]);
+/** The lines that may be said about something. */ export const linesOn = (when: string): readonly Line[] => BY.get(when) ?? [];
 const far = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Talk {
   /** What is being said now. */ readonly now: Saying[] = [];
-  /** Still to come. */ private later: { t: number; f: () => void }[] = []; private tale: { lines: Line[]; at: number; cast: Map<Voice, number>; wait: number } | null = null;
+  /** Still to come. */ private later: { t: number; f: () => void; /** seconds it may wait for somebody to finish */ hold: number }[] = []; private tale: { lines: Line[]; at: number; cast: Map<Voice, number>; wait: number } | null = null;
   private told = new Map<number, number>(); private rest = new Map<string, number>(); private clock = 0; private gap = 4; private f: Facts | null = null; private near: readonly Soul[] = [];
   private fast = 0; private toX = 0; private toZ = 0; private lastX = NaN; private lastZ = 0; private stood = 0; private ridden = 1e9; private horn = false; private seen = new Map<number, number>(); private fare = { phase: '', t: 0, wait: 0 };
   private cast: Cast; private ready: (line: number) => boolean; private rnd: () => number;
   constructor(cast: Cast, ready: (line: number) => boolean = () => true, rnd: () => number = Math.random) { this.cast = cast; this.ready = ready; this.rnd = rnd; }
 
+  /** How many people are about but too far to be understood, 0 to 1. */ crowd = 0;
   private fresh(l: Line) { return this.clock - (this.told.get(l.id) ?? -1e9) > AGAIN && this.ready(l.id); }
   private pick(when: string, who?: Voice): Line | null { const l = (BY.get(when) ?? []).filter(l => (!who || l.who === who) && this.fresh(l)); return l.length ? l[Math.min(l.length - 1, Math.floor(this.rnd() * l.length))] : null; }
   private due(key: string, secs: number) { if (this.clock < (this.rest.get(key) ?? -1)) return false; this.rest.set(key, this.clock + secs); return true; }
   private busy(id: number) { return this.now.some(s => s.soul === id); }
-  /** Begin a line. Small talk gives way to what has just happened. */
+  /** Begin a line. One voice at a time; small talk gives way to what has just happened. */
   private say(l: Line, soul: number, at: { x: number; y: number; z: number }, weak: boolean): boolean {
-    const f = this.f; if (!f) return false; const own = this.now.findIndex(s => s.soul === soul && soul !== NOBODY);
-    if (own >= 0) { if (weak || !this.now[own].weak) return false; this.stop(own); }
-    if (this.now.length >= f.most) { const i = weak ? -1 : this.now.findIndex(s => s.weak); if (i < 0) return false; this.stop(i); }
+    if (!this.f || this.now.length && (weak || !this.now[0].weak)) return false; if (this.now.length) this.stop(0);
     this.told.set(l.id, this.clock); this.now.push({ line: l, soul, x: at.x, y: at.y, z: at.z, t: 0, weak }); return true;
   }
   private stop(i: number) { const s = this.now.splice(i, 1)[0]; if (this.tale?.lines.includes(s.line)) this.tale = null; }
@@ -59,7 +61,7 @@ export class Talk {
     const f = this.f!; for (const s of [...this.near].sort((a, b) => far(a, f) - far(b, f))) { if (far(s, f) > reach) break; if (only && !only(s)) continue; const l = this.pick(when, s.who); if (l && this.say(l, s.id, s, false)) { if (look) this.cast.act(s.id, 'look', l.len + 0.6); return true; } } return false;
   }
   private mine(when: string, wait: number) { this.after(wait, () => { const f = this.f!, l = this.pick('me-' + when, f.build === 'b' ? 'nu' : 'nam'); if (l) this.say(l, PLAYER, { x: f.x, y: 1.5, z: f.z }, false); }); }
-  private after(t: number, f: () => void) { this.later.push({ t, f }); }
+  private after(t: number, f: () => void) { this.later.push({ t, f, hold: 3.5 }); }
 
   /** Something the player did. `at` is where the answer comes from when nobody is to be seen there, `saw` who saw it. */
   event(e: 'wave' | 'dance' | 'pet' | 'parcel' | 'late' | 'cast' | 'bite' | 'gone' | 'sandal' | 'big' | 'dealer' | 'sold' | 'clothes' | 'home' | 'homeSold' | 'wow', at?: { x: number; y: number; z: number }, n = 0) {
@@ -88,9 +90,9 @@ export class Talk {
   private fareSays(when: string, who: Voice, at: { x: number; y: number; z: number } | null) { const l = this.pick('taxi-' + when, who); if (l && at) this.say(l, RIDER, at, false); }
 
   update(dt: number, f: Facts) {
-    this.f = f; this.clock += dt; this.near = this.cast.souls(f.x, f.z, 22); const of = new Map(this.near.map(s => [s.id, s]));
-    for (let i = this.now.length; i--;) { const s = this.now[i], b = of.get(s.soul); if (b) { s.x = b.x; s.y = b.y; s.z = b.z; } if (s.soul === PLAYER) { s.x = f.x; s.z = f.z; } s.t += dt; if (s.t > s.line.len + 0.12) { this.now.splice(i, 1); this.gap = Math.max(this.gap, 5 + this.rnd() * 9); } else if (s.soul >= 0 && s.soul < RIDER && !b) this.stop(i); }
-    for (const l of [...this.later]) if ((l.t -= dt) <= 0) { this.later.splice(this.later.indexOf(l), 1); l.f(); }
+    this.f = f; this.clock += dt; this.near = this.cast.souls(f.x, f.z, 22); const of = new Map(this.near.map(s => [s.id, s])); this.crowd = Math.min(1, Math.max(0, this.near.reduce((n, s) => n + +(far(s, f) > 6), 0) - 2) / 9);
+    for (let i = this.now.length; i--;) { const s = this.now[i], b = of.get(s.soul); if (b) { s.x = b.x; s.y = b.y; s.z = b.z; } if (s.soul === PLAYER) { s.x = f.x; s.z = f.z; } s.t += dt; if (s.t > s.line.len + 0.12) { this.now.splice(i, 1); this.gap = Math.max(this.gap, 7 + this.rnd() * 11); } else if (s.soul >= 0 && s.soul < RIDER && !b) this.stop(i); }
+    for (const l of [...this.later]) if ((l.t -= dt) <= 0) { if (this.now.some(s => !s.weak) && (l.hold -= dt) > 0) continue; this.later.splice(this.later.indexOf(l), 1); l.f(); }
     if (!f.inside) this.happens(dt, f); this.goOn(dt, f, of);
     if (this.now.length || this.tale || this.later.length) return; if ((this.gap -= dt) > 0) return; this.gap = f.hush || !this.small(f) ? 1.5 : 1e-3;
   }
@@ -102,12 +104,12 @@ export class Talk {
     for (const s of this.near) {
       const d = far(s, f), was = this.seen.get(s.id) ?? 1e9; this.seen.set(s.id, d); if (d > 4 || s.id >= RIDER) continue; const ahead = ((s.x - f.x) * this.toX + (s.z - f.z) * this.toZ) / (d || 1), only = (q: Soul) => q === s;
       if (!f.on) {
-        if (d < 0.74 && was >= 0.74 && this.fast > 1.1 && ahead > 0.45) { if (this.due('bump', 3) && this.react('bump', 1, only)) this.mine('sorry', 1.5); }
-        else if (this.fast > 4 && d < 3.4 && was >= d && was - d < 1 && ahead < 0.75 && this.due('run', 24)) this.react('run', 3.5, only);
+        if (d < 0.74 && was >= 0.74 && this.fast > 1.1 && ahead > 0.45) { if (this.due('bump', 6) && this.rnd() < 0.8 && this.react('bump', 1, only)) this.mine('sorry', 1.5); }
+        else if (this.fast > 4 && d < 3.4 && was >= d && was - d < 1 && ahead < 0.75 && this.due('run', 40) && this.rnd() < 0.6) this.react('run', 3.5, only);
       } else if (this.fast > 5 && d < (VEHICLES[f.on].kind === 'car' ? 2.3 : 1.6) && this.due('near', 14)) this.react('near', 2.4, only);
     }
     if (f.on && horn && this.near.some(s => far(s, f) < 9) && this.due('horn', 20)) this.after(0.45, () => void this.react('horn', 9));
-    this.stood = f.on && Math.abs(f.v) < 2 ? this.stood + dt : 0; if (f.on && this.stood > 0.9 && this.ridden > 25 && !f.hush && this.near.some(s => far(s, f) < 7)) { const id = f.on, what = talkOf(id); if (this.react(what, 7, s => s.who !== 'ong' && s.who !== 'chu' || what !== 'bicycle' || id === 'bicycle' || (s.who === 'chu' && id === 'phuonghoang'))) this.ridden = 0; else this.stood = -4; }
+    this.stood = f.on && Math.abs(f.v) < 2 ? this.stood + dt : 0; if (f.on && this.stood > 0.9 && this.ridden > 25 && !f.hush && this.near.some(s => far(s, f) < 7)) { const id = f.on, what = talkOf(id); if (!this.due('ride', 40) || this.rnd() > 0.65) this.ridden = 0; else if (this.react(what, 7, s => s.who !== 'ong' && s.who !== 'chu' || what !== 'bicycle' || id === 'bicycle' || (s.who === 'chu' && id === 'phuonghoang'))) this.ridden = 0; else this.stood = -4; }
   }
 
   /** The next turn of the scene two people are in. */
@@ -120,12 +122,12 @@ export class Talk {
   private small(f: Facts): boolean {
     const can: { w: number; go: () => boolean }[] = [], near = this.near.filter(s => s.id < RIDER && far(s, f) < REACH && !this.busy(s.id)), slow = !f.on && f.speed < 2.6, one = (s: Soul, l: Line | null, w: number, go?: () => void) => { if (l) can.push({ w, go: () => { const ok = this.say(l, s.id, s, true); if (ok) go?.(); return ok; } }); };
     for (const lines of TALES.values()) { // told once in ten minutes, by the two it is meant for
-      if (!lines.every(l => this.fresh(l))) continue; const [a, b] = [...new Set(lines.map(l => l.who))]; for (const p of near) { if (p.who !== a || !p.still) continue; const q = near.filter(q => q.who === b && q.still && far(p, q) < 6.5).sort((x, y) => far(x, p) - far(y, p))[0]; if (!q) continue;
+      const [a, b] = [...new Set(lines.map(l => l.who))]; for (const p of near) { if (p.who !== a || !p.still) continue; const q = near.filter(q => q.who === b && q.still && far(p, q) < 6.5).sort((x, y) => far(x, p) - far(y, p))[0]; if (!q) continue; if (!lines.every(l => this.fresh(l))) break;
         can.push({ w: 5, go: () => { this.tale = { lines, at: 0, cast: new Map([[a, p.id], [b, q.id]]), wait: 0 }; const all = lines.reduce((n, l) => n + l.len + 0.5, 1); this.cast.act(p.id, 'stay', all); this.cast.act(q.id, 'stay', all); return true; } }); break; }
     }
     for (const s of near) {
       const d = far(s, f); if (s.sells && d < 11) { const l = s.sells === 'fruit' ? this.pick('sell-fruit', s.who) : ['banhmi', 'coffee', 'noodles', 'che'].map(k => this.pick('sell-' + k, s.who)).find(Boolean) ?? null; one(s, l, 4, d < 5 ? () => this.cast.act(s.id, 'look', l!.len) : undefined); }
-      if (d < 4.2 && slow) one(s, this.pick('hi', s.who), 3, () => this.cast.act(s.id, 'look', 3)); if (d < 8) one(s, this.pick('alone', s.who), 1.2);
+      if (d < 4.2 && slow && this.clock >= Math.max(this.rest.get('hi') ?? 0, this.rest.get('hi' + s.id) ?? 0)) one(s, this.pick('hi', s.who), 3, () => { this.due('hi', 45); this.due('hi' + s.id, 420); this.cast.act(s.id, 'look', 3); }); if (d < 8) one(s, this.pick('alone', s.who), 1.2);
       if (d < 9 && s.free && !s.sells) { const l = this.pick('phone', s.who); one(s, l, 1.6, () => this.cast.act(s.id, 'phone', l!.len + 0.8)); }
     }
     const mx = (MARKET.x0 + MARKET.x1) / 2, mz = (MARKET.z0 + MARKET.z1) / 2, loa = Math.hypot(f.x - mx, f.z - mz) < 34 && this.clock > (this.rest.get('loa') ?? 0) ? this.pick('market') : null; if (loa) can.push({ w: 2, go: () => this.due('loa', 240) && this.say(loa, NOBODY, { x: mx, y: 4, z: mz }, true) });

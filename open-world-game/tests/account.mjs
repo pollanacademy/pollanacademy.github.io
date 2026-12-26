@@ -1,9 +1,10 @@
 // The school account in the real page, against a stand-in server with made-up people (never the real one):
 // node tests/account.mjs <base url, which also answers /auth/v1, /rest/v1 and /_> <outDir> [part of the name of the parts to run]
+// On a busy machine SLOW=4 waits four times as long.
 // The server knows 0900000001, 5 and 6 (approved) and 0900000003 (waiting), all with the password below, and starts with no saves.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire('/')('playwright');
-const [base, out, only = ''] = process.argv.slice(2), PASS = 'matkhau-thu', GUEST = 'bennang-save-v1', id = i => `00000000-0000-4000-8000-00000000000${i}`;
+const [base, out, only = ''] = process.argv.slice(2), SLOW = +(process.env.SLOW ?? 1), PASS = 'matkhau-thu', GUEST = 'bennang-save-v1', id = i => `00000000-0000-4000-8000-00000000000${i}`;
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const t0 = Date.now(), errs = [], check = (n, ok, x = '') => { console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ok ? 'PASS' : 'FAIL', n, ok ? '' : x); if (!ok) process.exitCode = 1; };
 const ctl = async o => (await fetch(base + '/_', { method: 'POST', body: JSON.stringify(o) })).json(), sql = async s => (await ctl({ sql: s })).out;
@@ -12,9 +13,9 @@ const row = async i => JSON.parse((await sql(`select json_build_object('name', n
 async function browser(put = {}) {
   const c = await b.newContext({ viewport: { width: 640, height: 360 } });
   await c.addInitScript(([put]) => { if (location.protocol === 'about:') return; if (localStorage.getItem('t')) return; localStorage.setItem('t', '1'); localStorage.setItem('bennang-settings-v1', JSON.stringify({ quality: 'low', volume: 0 })); for (const k in put) localStorage.setItem(k, put[k]); }, [put]);
-  const p = await c.newPage(); p.on('pageerror', e => errs.push(e.stack?.slice(0, 400)));
+  c.setDefaultTimeout(30000 * SLOW); const p = await c.newPage(); p.on('pageerror', e => errs.push(e.stack?.slice(0, 400)));
   p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errs.push(m.text().slice(0, 300)); });
-  const on = (f, a) => p.evaluate(f, a), until = (f, a = null, ms = 15000) => p.waitForFunction(f, a, { timeout: ms, polling: 200 }).then(() => true, () => false);
+  const on = (f, a) => p.evaluate(f, a), until = (f, a = null, ms = 15000) => p.waitForFunction(f, a, { timeout: ms * SLOW, polling: 200 }).then(() => true, () => false);
   const o = {
     c, p, on, until,
     async ready() { const ok = await until(() => window.__game?.ui.screen === 'title', null, 70000); if (ok) await on(() => { const e = __game.parts.env; e.render = () => {}; }); return ok; },
@@ -96,8 +97,10 @@ await part('8 a save from a newer game', async () => {
 });
 await part('9 two tabs', async () => {
   const o = await browser({ [GUEST]: save(200) }); await o.load(); await o.on(() => __game.enter('town')); await o.until(() => __game.started); await o.on(() => { __game.state.money = 205; __game.save(); });
-  const p = await o.c.newPage(), on = (f, a) => p.evaluate(f, a); await p.goto(`${base}/?debug&lang=vi&account=${base}`, { waitUntil: 'commit' }); await p.waitForFunction(() => window.__game?.ui.screen === 'title', null, { timeout: 60000, polling: 200 }); await on(() => { __game.parts.env.render = () => {}; });
-  check('the second tab has it', await on(() => __game.state.money) === 205); await on(() => __game.enter('town')); await p.waitForFunction(() => __game.started, null, { polling: 200 }); await on(() => { __game.state.money = 999; __game.save(); });
+  const p = await o.c.newPage(), on = (f, a) => p.evaluate(f, a); await p.goto(`${base}/?debug&lang=vi&account=${base}`, { waitUntil: 'commit' }); await p.waitForFunction(() => window.__game?.ui.screen === 'title', null, { timeout: 60000 * SLOW, polling: 200 }); await on(() => { __game.parts.env.render = () => {}; });
+  await o.on(() => { __game.state.money = 206; __game.save(); }); const rests = () => p.waitForFunction(() => document.querySelector('.acc-page')?.dataset.view === 'tab', null, { timeout: 15000 * SLOW, polling: 200 }).then(() => true, () => false); check('the second tab rests while the first plays on', await rests());
+  await on(() => { document.title = 'old'; document.querySelector('.acc-page [data-first]').click(); }); await p.waitForFunction(() => document.title !== 'old' && window.__game?.ui.screen === 'title', null, { timeout: 60000 * SLOW, polling: 200 }); await on(() => { __game.parts.env.render = () => {}; });
+  check('play here wins', !(await on(() => document.querySelector('.acc-page')?.dataset.view)) && await on(() => __game.state.money) === 206 && await o.view('tab')); await on(() => __game.enter('town')); await p.waitForFunction(() => __game.started, null, { polling: 200 }); await on(() => { __game.state.money = 999; __game.save(); });
   check('the first is told', await o.view('tab')); await o.p.keyboard.press('Escape'); check('and stays closed', await o.view('tab')); await o.shot('tab'); await o.on(() => { __game.save(); dispatchEvent(new Event('pagehide')); }); check('it writes nothing', JSON.parse(await o.get(GUEST)).s.money === 999);
   await o.p.close(); check('nor when it closes', await on(k => JSON.parse(localStorage.getItem(k)).s.money, GUEST) === 999); await o.c.close();
 });

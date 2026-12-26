@@ -133,7 +133,7 @@ export function* farm(o: Out, kind: FarmKind, seed: number): Generator<void> {
   const { k, pl, near } = o, r = rng(seed * 131 + 17), hw = YARD.w / 2, dp = YARD.d;
   // the yard itself is in ground.ts; here the concrete in front, where rice is dried
   k.mat(L.stone, 0xd2ccbf, { weather: 1, vary: 0.02 }).box(9.2, 0.3, 8.2, 0.6, -0.09, -7.4, { b: near ? 0 : 0.02 }); k.box(2.6, 0.3, 4.9, 2.6, -0.1, -1.0, flat); k.push(2.6, -0.24, 2.35, 0, 0.22).box(2.6, 0.3, 1.75, 0, 0, 0, flat).pop();
-  if (near < 2 && kind !== 'shop') { const ripe = pick(r, [0xe0b04c, 0xd9a43e]); k.mat(L.plain, ripe, { weather: 0, vary: 0.02, rough: 0.9 }).sheet(near ? 6 : 26, near ? 4 : 16, (u, v) => { const x = (u - 0.5) * 4.6, z = (v - 0.5) * 3.4, e = Math.min(1, Math.min(u, 1 - u, v, 1 - v) * 9); return [x - 1.2, 0.062 + e * (0.028 + (near ? 0 : 0.008 * Math.sin(x * 21))), z - 8.1]; }, { plan: true }); if (!near) { k.mat(L.wood, 0x9a7b52, { weather: 2 }).beam([1.4, 0.09, -7.2], [2.9, 0.12, -6.2], 0.03, 0.03, flat); k.box(0.62, 0.02, 0.12, 1.35, 0.1, -7.24, { r: [0, 0.6, 0] }); } }
+  if (near < 2 && kind !== 'shop') { const ripe = pick(r, [0xe0b04c, 0xd9a43e]); k.mat(L.plain, ripe, { weather: 0, vary: 0.02, rough: 0.9 }).sheet(near ? 6 : 26, near ? 4 : 16, (u, v) => { const x = (u - 0.5) * 4.6, z = (v - 0.5) * 3.4, e = Math.min(1, Math.min(u, 1 - u, v, 1 - v) * 9); return [x - 1.2, 0.062 + e * (0.028 + (near ? 0 : 0.008 * Math.sin(x * 21))), z - 8.1]; }, { plan: true, flip: true }); if (!near) { k.mat(L.wood, 0x9a7b52, { weather: 2 }).beam([1.4, 0.09, -7.2], [2.9, 0.12, -6.2], 0.03, 0.03, flat); k.box(0.62, 0.02, 0.12, 1.35, 0.1, -7.24, { r: [0, 0.6, 0] }); } }
   yield; if (kind === 'tube' || kind === 'shop') { tubeHouse(o, kind === 'shop', seed, TUBE, r); yield; } else { mainHouse(o, kind, r); if (kind !== 'leaf') today(o, W, ZF, EY, 0.62, D, seed); yield; kitchen(o, kind, r); yield; }
   if (!near) { k.push(-3.6, 0.06, -5.6, 0.5 + r() * 0.6); escooter(k, pick(r, [0x9fd0cc, 0xe9e6dc, 0xc8453a, 0x3f6fa0])); k.pop(); }
   if (kind !== 'shop') strawStack(o, 9.3, -17.5, 1); if (kind === 'leaf' || kind === 'tin') strawStack(o, 8.9, -22.2, 0.78);
@@ -153,10 +153,10 @@ export function* farm(o: Out, kind: FarmKind, seed: number): Generator<void> {
   const cloth = [0x6fa8c9, 0xf3efe6, 0xc25a7c, 0x6b4a8a, 0xe8c35a]; for (let i = 0; i < 5; i++) { const x = -8.35 + i * 0.6, w = 0.42 + r() * 0.1, h = 0.55 + r() * 0.35, q = r() * 9; k.mat(L.plain, cloth[(i + seed) % 5], { weather: 0, vary: 0.02 }).sheet(near ? 2 : 8, near ? 1 : 5, (u, v) => [x + (u - 0.5) * w, 1.83 - v * h, -4.6 + Math.sin(u * 7 + q) * 0.035 * v + 0.05 * v], { two: true }); }
   // grass on the bank and wherever nobody walks
   const green = [0x7c9f3c, 0x8fb048, 0x6a8f34, 0xa9ab58], bankY = (q: number) => { const n = q < 0.5 ? 0 : 1, [a, b] = SKIRT[n], [c, d] = SKIRT[n + 1]; return b + ((d - b) * (q - a)) / (c - a); };
-  if (near < 2) for (let i = near ? 160 : pl.density < 0.3 ? 420 : 1500; i--;) {
-    const out = i % 5 < 2, q = r() * 1.1, side = r(); let x: number, z: number, y = 0.03; if (out) { y = bankY(q); if (side < 0.3) { x = (r() - 0.5) * 2 * hw; z = 1.5 + q; } else if (side < 0.5) { x = (r() - 0.5) * 2 * hw; z = -dp - q; } else { x = (side < 0.75 ? -1 : 1) * (hw + q); z = 1.5 - r() * (dp + 1.5); } } else { x = (r() - 0.5) * 2 * hw; z = 1.4 - r() * (dp + 1.2); }
+  if (near < 2) for (let i = near ? 160 : pl.density < 0.3 ? 420 : pl.density < 0.6 ? 1300 : 2600; i--;) {
+    const out = i % 5 < 2, q = r() * 1.1, side = r(); let x: number, z: number, y = 0.03; if (out) { y = bankY(q); if (side < 0.55) { x = (r() - 0.5) * 2 * hw; z = 1.5 + q; } else if (side < 0.67) { x = (r() - 0.5) * 2 * hw; z = -dp - q; } else { x = (side < 0.83 ? -1 : 1) * (hw + q); z = 1.5 - r() * (dp + 1.5); } } else { x = (r() - 0.5) * 2 * hw; z = 1.4 - r() * (dp + 1.2); }
     if (Math.abs(x - 2.6) < 1.4 && z > -4) continue; if (!out && (Math.abs(x - 0.6) < 4.8 && z < -3.2 && z > -11.7 || Math.abs(x) < W / 2 + 0.6 && z < -11 && z > ZB - 0.4 || x < -W / 2 && x > -W / 2 - 4 && z < ZF && z > ZB)) continue;
-    pl.tuft(x, z, (out ? 0.16 : 0.09) + r() * 0.12, near ? 3 : 5, green, { y: y - 0.01, wid: near ? 0.03 : pl.density < 0.3 ? 0.02 : 0.011, spread: near ? 0.12 : 0.07 });
+    pl.tuft(x, z, (out ? 0.17 : 0.09) + r() * r() * (out ? 0.3 : 0.12), near ? 3 : 5, green, { y: y - 0.01, wid: near ? 0.03 : pl.density < 0.3 ? 0.02 : 0.011, spread: near ? 0.12 : 0.07 });
   }
 }
 

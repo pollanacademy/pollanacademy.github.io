@@ -112,14 +112,14 @@ export class GameAudio implements AudioModule {
   traffic(list: readonly TrafficSound[]) { for (let i = 0; i < list.length && i < 3; i++) this.want(list[i].id, SLOW, false); this.others.input(list); }
   honk(id: VehicleId, dx: number, dz: number) { if (!this.paused) this.others.honk(id, dx, dz, !!this.ride.kind); }
 
-  loadVoices() { void this.people.load(); }
+  loadVoices(thrifty = false) { if (!this.people.mute) void this.people.load(thrifty); }
   hasVoice(line: number) { return this.people.ready(line); }
-  talk(list: readonly TalkSound[]) { if (this.paused) return; this.people.input(list); if (this.people.duck !== this.duck) { this.duck = this.people.duck; this.applyVolume(this.duck < 1 ? 0.12 : 0.6); } }
+  talk(list: readonly TalkSound[], crowd = 0) { if (this.paused) return; this.people.input(list, crowd); if (this.people.duck !== this.duck) { this.duck = this.people.duck; this.applyVolume(this.duck < 1 ? 0.12 : 0.6); } }
   voiceLevel(line: number) { return this.people.level(line); }
 
   private song: Station | null = 'bay'; private radio = false;
   tune(id: Station | null, radio: boolean) { this.song = id; this.radio = radio; this.music?.tune(id, radio); }
-  setVolume(master: number, music: number, voices?: number) { this.vol = clamp(master); this.mus = clamp(music); if (voices !== undefined) this.people.volume(clamp(voices)); this.applyVolume(0.05); }
+  setVolume(master: number, music: number, voices?: number) { this.vol = clamp(master); this.mus = clamp(music); if (voices !== undefined) { this.people.volume(clamp(voices)); this.people.mute = !(voices > 0 && master > 0); } this.applyVolume(0.05); }
   private applyVolume(tc: number) {
     const k = this.kit; if (!k) return; const now = k.ac.currentTime, set = (p: AudioParam, v: number) => { if (tc) p.setTargetAtTime(v, now, tc); else p.value = v; };
     if (!this.paused) set(k.master.gain, this.vol ** 1.6 * 1.25); set(k.music.gain, this.mus ** 1.6 * 1.5 * this.duck);

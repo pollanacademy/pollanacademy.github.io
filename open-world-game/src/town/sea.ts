@@ -63,16 +63,16 @@ export function seaMaterial(ctx: Ctx, wide = false): THREE.MeshStandardMaterial 
         diffuseColor.a = max(mix(mix(.22, .97, murk), 1., fr), foam*.95)*smoothstep(-.012, .03, vDepth); }
       #include <opaque_fragment>`);
     if (wide) {
-      sh.vertexShader = rep(sh.vertexShader, 'attribute float aDepth;', 'attribute float aDepth, aFresh; varying float vFresh;');
-      sh.vertexShader = rep(sh.vertexShader, 'transformed.y += lift;', 'vFresh = aFresh; lift *= (1. - aFresh)*(1. - smoothstep(35., 110., distance(cameraPosition, position))); transformed.y += lift;');
-      f = rep(f, 'varying float vDepth;', 'varying float vDepth, vFresh;');
-      f = rep(f, 'float patchy =', `// lakes and rivers: green over mud, no surf
+      sh.vertexShader = rep(sh.vertexShader, 'attribute float aDepth;', 'attribute float aDepth, aFresh, aLess; varying float vFresh, vLess;');
+      sh.vertexShader = rep(sh.vertexShader, 'transformed.y += lift;', 'vFresh = aFresh; vLess = aLess; lift *= (1. - aFresh)*(1. - smoothstep(35., 110., distance(cameraPosition, position))); transformed.y += lift;');
+      f = rep(f, 'varying float vDepth;', 'varying float vDepth, vFresh, vLess;');
+      f = rep(f, 'float patchy =', `if (vFresh > .5 && vDepth < -.012) discard; // lakes and rivers: green over mud, no surf
       shal = mix(shal, vec3(.125, .175, .085), vFresh); mid = mix(mid, vec3(.040, .110, .072), vFresh); deep = mix(deep, vec3(.016, .062, .056), vFresh);
       ca *= 1. - .75*vFresh;
       float patchy =`);
       f = rep(f, 'foam = clamp(foam, 0., 1.);', 'foam = clamp(foam, 0., 1.)*(1. - vFresh)*(1. - smoothstep(350., 900., dist)); body *= .86 + .28*gNoise(P*.006 + uTime*.004);');
       f = rep(f, 'float t = uTime, e = .12 + dist*.0025, amp = .20*', 'float t = uTime*mix(1., .45, vFresh), e = .12 + dist*.0025, amp = mix(.20, .085, vFresh)*');
-      f = rep(f, 'foam*.95)*smoothstep(-.012, .03, vDepth);', 'max(foam*.95, smoothstep(3., 5.5, dp)))*smoothstep(-.012, .03, vDepth);');
+      f = rep(f, 'foam*.95)*smoothstep(-.012, .03, vDepth);', 'max(foam*.95, smoothstep(3., 5.5, dp)))*smoothstep(-.012, .03, vDepth)*(1. - vLess);');
     }
     sh.fragmentShader = f;
   };
