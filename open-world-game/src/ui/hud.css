@@ -119,5 +119,5 @@
 .air.low { color: #ffd2bd; } .air.low b { background: #ff8a5a; }
 .is-touch .air { bottom: auto; top: calc(74px + env(safe-area-inset-top, 0px)); }
 
-/* a small dot in the middle for mouse players */
-@media (hover: hover) and (pointer: fine) { #ui[data-screen='play']::after { content: ''; position: fixed; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: rgb(255 255 255 / .85); box-shadow: 0 0 0 1px rgb(0 0 0 / .35); pointer-events: none; } }
+/* a small dot in the middle */
+#ui[data-screen='play']::after { content: ''; position: fixed; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: rgb(255 255 255 / .85); box-shadow: 0 0 0 1px rgb(0 0 0 / .35); pointer-events: none; }

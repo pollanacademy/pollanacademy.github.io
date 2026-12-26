@@ -13,7 +13,7 @@
   --ink: #1c2b1c; --deep: #153f27; --night: #0f2a1b; --leaf: #1a7d3d; --sprout: #5dae72;
   --paper: #f3ebd8; --paper2: #e8dcc0; --line: #cbbb95; --muted: #5d5a41; --brass: #c99b48; --brass-hi: #e6bd6b; --brass-lo: #7a5520; --rust: #a33c22;
   --disp: 'Bricolage Grotesque', 'Be Vietnam Pro', sans-serif; --text: 'Be Vietnam Pro', system-ui, sans-serif;
-  --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+  --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
   --edge: clamp(10px, 1.5vmin, 22px);
   position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden;
   font: 500 clamp(14px, .38vw + .42vh + 5.4px, 18px)/1.4 var(--text); color: var(--ink);

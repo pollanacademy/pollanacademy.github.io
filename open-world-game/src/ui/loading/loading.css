@@ -1,6 +1,6 @@
 /* The opening picture: three layers of the real town (sky, town, palm leaves) that drift at different speeds.
    Only transform and opacity move, so the browser keeps it smooth while the game is busy building. */
-#load { --W: max(100vw, 177.78vh); --H: calc(var(--W) * .5625); --side: calc(max(5vw, 56px) + env(safe-area-inset-left, 0px)); --focus: .5;
+#load { --W: max(100vw, 177.78vh); --H: calc(var(--W) * .5625); --side: calc(max(5vw, 56px) + var(--sl)); --focus: .5;
   position: fixed; inset: 0; z-index: 30; overflow: hidden; background: #0c2620; color: #f7f0df; font: 500 clamp(14px, .38vw + .42vh + 5.4px, 19px)/1.45 'Be Vietnam Pro', system-ui, sans-serif; user-select: none; -webkit-user-select: none; cursor: default; }
 :where(#load *), :where(#load *)::before { box-sizing: border-box; margin: 0; padding: 0; }
 html:lang(vi) #load [lang="en"], html:lang(en) #load [lang="vi"], #load .t { display: none; }
@@ -37,7 +37,7 @@ html:lang(vi) #load [lang="en"], html:lang(en) #load [lang="vi"], #load .t { dis
 #load > .ld-mark { position: absolute; left: var(--side); top: calc(max(6vh, 24px) + env(safe-area-inset-top, 0px)); transform-origin: 0 0; opacity: 0; transition: opacity 1.2s ease .35s; }
 .ld-tag { position: absolute; left: var(--side); top: calc(max(6vh, 24px) + env(safe-area-inset-top, 0px) + clamp(150px, 18vw, 340px) * .5 + 14px); font-size: 1.15em; opacity: 0; transition: opacity 1.2s ease .8s; text-shadow: 0 1px 6px rgb(7 34 42 / .7); }
 
-.ld-foot { position: absolute; left: var(--side); right: calc(max(6vw, 22px) + env(safe-area-inset-right, 0px)); bottom: calc(max(5.5vh, 20px) + env(safe-area-inset-bottom, 0px)); opacity: 0; transition: opacity .9s ease .6s; }
+.ld-foot { position: absolute; left: var(--side); right: calc(max(6vw, 22px) + var(--sr)); bottom: calc(max(5.5vh, 20px) + env(safe-area-inset-bottom, 0px)); opacity: 0; transition: opacity .9s ease .6s; }
 .ld-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 2em; padding-bottom: .75em; text-shadow: 0 1px 4px rgb(7 27 23 / .7); }
 .ld-tips { position: relative; flex: 1; min-height: 1.5em; list-style: none; font-size: 1.1em; }
 /* seven tips, six seconds each, the first one picked by chance */
@@ -62,6 +62,6 @@ html:lang(vi) #load [lang="en"], html:lang(en) #load [lang="vi"], #load .t { dis
   .ld-row { flex-direction: column; align-items: stretch; gap: .9em; } .ld-tips { flex: none; height: 4.4em; } .ld-now { justify-content: space-between; }
 }
 @media (max-height: 480px) and (orientation: landscape) { .ld-n { font-size: 1.6em; } .ld-step { display: none; } }
-@media (max-width: 860px), (max-height: 480px) { #load { --side: calc(28px + env(safe-area-inset-left, 0px)); } .ld-mark { width: 150px; } .ld-tag { top: calc(max(6vh, 24px) + env(safe-area-inset-top, 0px) + 86px); } }
-@media (max-height: 480px) { #load { --side: calc(44px + env(safe-area-inset-left, 0px)); } #load > .ld-mark { top: calc(16px + env(safe-area-inset-top, 0px)); } .ld-tag { top: calc(102px + env(safe-area-inset-top, 0px)); } }
+@media (max-width: 860px), (max-height: 480px) { #load { --side: calc(28px + var(--sl)); } .ld-mark { width: 150px; } .ld-tag { top: calc(max(6vh, 24px) + env(safe-area-inset-top, 0px) + 86px); } }
+@media (max-height: 480px) { #load { --side: calc(44px + var(--sl)); } #load > .ld-mark { top: calc(16px + env(safe-area-inset-top, 0px)); } .ld-tag { top: calc(102px + env(safe-area-inset-top, 0px)); } }
 @media (prefers-reduced-motion: reduce) { .ld-sky, .ld-sky img, .ld-town, .ld-frond { animation: none; } .ld-leaves, .ld-glints { display: none; } #load.off > .ld-mark { transition: opacity .4s; opacity: 0; } }

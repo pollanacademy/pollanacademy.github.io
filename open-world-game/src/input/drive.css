@@ -2,7 +2,7 @@
 .t-pedals { display: none; }
 .tc.pedals-on :is(.t-jump, .t-cut) { display: none; }
 .tc.pedals-on .t-pedals { display: block; }
-.t-gas { right: calc(env(safe-area-inset-right) + 18px); bottom: calc(env(safe-area-inset-bottom) + 22px); width: 86px; height: 86px; }
-.t-brake { right: calc(env(safe-area-inset-right) + 116px); bottom: calc(env(safe-area-inset-bottom) + 22px); width: 66px; height: 66px; }
-.t-horn { right: calc(env(safe-area-inset-right) + 38px); bottom: calc(env(safe-area-inset-bottom) + 122px); width: 48px; height: 48px; }
-.tc.pedals-on .t-use { right: calc(env(safe-area-inset-right) + 126px); bottom: calc(env(safe-area-inset-bottom) + 104px); }
+.t-gas { right: calc(var(--sr) + 18px); bottom: calc(env(safe-area-inset-bottom) + 22px); width: 86px; height: 86px; }
+.t-brake { right: calc(var(--sr) + 116px); bottom: calc(env(safe-area-inset-bottom) + 22px); width: 66px; height: 66px; }
+.t-horn { right: calc(var(--sr) + 38px); bottom: calc(env(safe-area-inset-bottom) + 122px); width: 48px; height: 48px; }
+.tc.pedals-on .t-use { right: calc(var(--sr) + 126px); bottom: calc(env(safe-area-inset-bottom) + 104px); }
