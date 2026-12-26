@@ -6,7 +6,7 @@ import { on, Z } from './paint.ts';
 import { add, GLYPH, low, sub, unit } from './parts.ts';
 
 /** No I, J, O, Q or W: they are not used on plates. A belongs to the police. */
-export const LETTERS = 'BCDEFGHKLMNPRSTUVXYZ';
+export const LETTERS = 'BCDEFGHKLMNPRSTUVXY';
 export const PATTERN = /^64-[A-Z][0-9] [0-9]{5}$/;
 /** The number of one model: ['64-K5', '12345']. */
 export function numberOf(id: string): [string, string] {
@@ -50,7 +50,6 @@ export function platePicture(text: string, long: boolean): HTMLCanvasElement {
 /** Can this be written on a plate? */
 export const written = (c: string): boolean => c === '-' || c === ' ' || !!(DIGITS[c] ?? GLYPH[c]);
 const DIGITS: Record<string, number[][][]> = {
-  Z: [[[0, 0], [1, 0], [0, 1], [1, 1]]],
   0: [[[.16, 0], [.84, 0], [1, .18], [1, .82], [.84, 1], [.16, 1], [0, .82], [0, .18], [.16, 0]]], 1: [[[.12, .18], [.56, 0], [.56, 1]]], 2: [[[0, .18], [.16, 0], [.84, 0], [1, .16], [1, .38], [0, 1], [1, 1]]],
   3: [[[0, .14], [.16, 0], [.84, 0], [1, .16], [1, .36], [.84, .49], [.34, .49]], [[.84, .49], [1, .64], [1, .84], [.84, 1], [.16, 1], [0, .86]]], 4: [[[.74, 1], [.74, 0], [0, .7], [1, .7]]], 5: [[[1, 0], [.06, 0], [0, .45], [.84, .42], [1, .58], [1, .84], [.84, 1], [.12, 1], [0, .88]]],
   6: [[[.95, .06], [.8, 0], [.18, 0], [0, .18], [0, .82], [.16, 1], [.84, 1], [1, .84], [1, .6], [.84, .44], [0, .5]]], 7: [[[0, 0], [1, 0], [.36, 1]]],

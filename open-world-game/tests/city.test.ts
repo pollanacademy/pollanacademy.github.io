@@ -45,9 +45,9 @@ test('trees, lamps and bikes stand on the pavement, never on the road or in a ho
   for (const p of s.spots) assert.ok(THINGS[p.id], p.id); assert.equal(new Set(s.posts.map(p => `${p.x} ${p.z}`)).size, s.posts.length);
 });
 test('the pavement is a hand higher than the asphalt', () => { assert.ok(Math.abs(cityDeck(904 + 6, 20) - cityDeck(904, 20) - .16) < .001); assert.equal(cityDeck(600, 0), -1e9); });
-test('the city stays away until the address asks for it', async () => {
+test('the city is open, and the ground under it is where it should be', async () => {
   const { floorAt } = await import('../src/core/ground.ts'), { ISLAND } = await import('../src/core/config.ts'), { READY } = await import('../src/island/plan.ts');
-  await import('../src/city/district.ts'); assert.ok(!ISLAND.parts.includes('city') && !READY.has('city') && !READY.has('core')); const was = ISLAND.on; ISLAND.on = true; try { assert.ok(Math.abs(floorAt(910, 20) - 2.6) < .06, `${floorAt(910, 20)}`); } finally { ISLAND.on = was; }
+  await import('../src/city/district.ts'); assert.ok(ISLAND.parts.includes('city') && READY.has('city') && READY.has('core')); const was = ISLAND.on; ISLAND.on = true; try { assert.ok(Math.abs(floorAt(910, 20) - 2.82) < .06, `${floorAt(910, 20)}`); } finally { ISLAND.on = was; }
 });
 test('all signs of the city fit on their two sheets', () => {
   for (const tier of [0, 1, 2]) {
