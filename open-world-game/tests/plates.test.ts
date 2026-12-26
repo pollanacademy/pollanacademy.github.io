@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { newGarage, givePlate, groupOf, parseGarage, READY_IDS } from './plates.help.ts';
-import { drawPlate, lineOf, PATTERN, readPlate } from '../src/vehicles/plates.ts';
+import { drawPlate, LETTERS, lineOf, PATTERN, readPlate, written } from '../src/vehicles/plates.ts';
 import { VEHICLES } from '../src/vehicles/garage.ts';
 import type { VehicleId } from '../src/vehicles/types.ts';
 
@@ -12,6 +12,7 @@ test('64, one letter, one digit, five digits: nothing else', () => {
   for (let i = 0; i < 20000; i++) { const p = drawPlate([]); assert.match(p, PATTERN); assert.equal(readPlate(p), p); }
   assert.match(drawPlate([], () => 0), PATTERN); assert.match(drawPlate([], () => 0.999999999), PATTERN);
 });
+test('every sign that a plate may have can be drawn', () => { for (const c of LETTERS + '0123456789- ') assert.ok(written(c), c); });
 test('every model on the road has such a number, and no two have the same', () => {
   const dir = new URL('../src/vehicles/', import.meta.url), names = new Set(readdirSync(dir).filter(f => f !== 'plates.ts').flatMap(f => [...readFileSync(new URL(f, dir), 'utf8').matchAll(/(?:lineOf|numberOf|numberPlate|(?<![\w.])plate)\([^'\n]*?'([a-z0-9]+)'/g)].map(m => m[1])));
   assert.ok(names.size >= 19, [...names].join()); const all = [...names].map(lineOf); for (const p of all) assert.match(p, PATTERN); assert.equal(new Set(all).size, all.length);
