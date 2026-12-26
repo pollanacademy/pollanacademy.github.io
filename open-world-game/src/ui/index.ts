@@ -191,7 +191,7 @@ export class Ui implements UiModule {
         row(t.invertY, toggle('invertY'), undefined, 'set-invertY'),
         row(t.language, this.langSwitch('set')),
         !this.touch && row(t.hud.again, h('button', { class: 'btn quiet', type: 'button', onclick: (e: Event) => { this.hints.clear(); (e.currentTarget as HTMLElement).setAttribute('aria-disabled', 'true'); } }, t.hud.againDo)),
-        h('div', { class: 'reset' }, reset, ask)));
+        h('div', { class: 'reset' }, reset, ask, h('a', { class: 'link', href: 'licences.txt', target: '_blank', rel: 'noopener' }, this.lang === 'vi' ? 'Giấy phép' : 'Licences'))));
   }
 
   // ---------- navigation ----------
