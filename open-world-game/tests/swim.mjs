@@ -1,0 +1,27 @@
+// Into the sea, a mask, a dive and a shell, with fingers on a phone: node tests/swim.mjs <base url> <outDir> [w] [h]
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/')('playwright');
+const [base, out, w = '390', h = '844'] = process.argv.slice(2);
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const c = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: true, isMobile: true });
+await c.addInitScript(() => localStorage.setItem('bennang-settings-v1', JSON.stringify({ quality: 'low', volume: 0 })));
+const p = await c.newPage(); p.on('pageerror', e => { console.log('FAIL page error', e.message); process.exitCode = 1; });
+const check = (n, ok, x = '') => { console.log(ok ? 'PASS' : 'FAIL', n, x); if (!ok) process.exitCode = 1; }, on = (f, a) => p.evaluate(f, a), wait = ms => p.waitForTimeout(ms), until = (f, ms = 20000) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false);
+const shot = async n => { if (!out) return; await on(() => new Promise(r => { const e = __game.parts.env; e.render = d => { e.__draw(d); e.render = () => {}; r(); }; })); await p.screenshot({ path: `${out}/swim-${w}-${n}.png`, timeout: 90000 }); };
+const tap = async s => { const r = await p.locator(s).first().boundingBox(); await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); }, use = () => tap('#touch .t-use'), text = s => on(s => document.querySelector(s)?.innerText.replace(/\s+/g, ' ') ?? '', s), kind = k => p.waitForFunction(k => document.body.dataset.prompt === k, k, { timeout: 20000 }).then(() => true, () => false);
+const load = async () => { await p.waitForFunction(() => window.__game?.ui?.screen === 'title' && !document.getElementById('load'), null, { timeout: 250000 }); await on(() => { const e = __game.parts.env; e.__draw = e.render.bind(e); e.render = () => {}; }); await p.locator('#ui .title button').first().tap(); await until(() => __game.ui.screen === 'play'); };
+await p.goto(base + '?debug&lang=vi', { waitUntil: 'commit' }); await load();
+await p.goto(base + '?debug&lang=vi', { waitUntil: 'commit' }); await load();
+const put = (x, z, yaw) => on(([x, z, yaw]) => { __game.player.place(x, z, yaw); __game.view.cut(); }, [x, z, yaw]), push = v => on(v => { const I = __game.parts.input; if (!I.__r) I.__r = I.read.bind(I); I.read = () => { const i = I.__r(); if (v) i.moveY = v; return i; }; }, v), P = () => on(() => { const q = __game.player; return { x: q.pos.x, y: q.pos.y, z: q.pos.z, swim: q.swim, dive: q.dive }; });
+await put(1540, 24, -Math.PI / 2); await push(1); check('walks into the sea and swims', await until(() => __game.player.swim, 30000), JSON.stringify(await P()));
+check('deep enough, the mask is missing', await kind('need') && /kính lặn/.test(await text('.prompt')) && /450\.000/.test(await text('.prompt')), await text('.prompt')); await push(0); await wait(600); await shot('1need');
+await use(); await wait(600); check('shown where it is sold', await on(() => __game.target()?.id === 'floats'), await text('.todo')); check('no dive without it', !(await P()).dive);
+await on(() => { const g = __game; g.state.money = 950; g.state.totalEarned = 950; }); await put(1495.4, 226.4, Math.PI / 2); check('the beach stand sells it', await kind('counter')); await use(); await until(() => __game.ui.screen === 'gear'); await wait(300); await shot('2shop'); await tap('#gear-snorkel'); await wait(300);
+check('bought', await on(() => __game.state.gear.own.includes('snorkel') && __game.state.money === 50)); await on(() => __game.ui.show ? __game.ui.show('play') : 0); await on(() => __game.resume?.()); await until(() => __game.ui.screen === 'play');
+await on(() => { __game.water.beds.start = 5; }); await put(1557, 24, -Math.PI / 2); await push(1); check('and swims with it', await until(() => __game.player.swim, 9000)); check('may dive', await kind('dive')); await push(0); await use(); check('goes down', await until(() => __game.water.below && __game.player.pos.y < -4, 12000), JSON.stringify(await P()));
+await on(() => { const s = __game.water.beds.near(1565, 24, 9)[0], q = __game.player.pos; window.shell = s; q.x = s.x; q.z = s.z; }); check('a shell lies there', await kind('shell'), await text('.prompt')); const had = await on(() => __game.state.money); await wait(1200); await shot('3under');
+await use(); await wait(500); check('picked up and paid', await on(m => __game.state.money > m && __game.state.town.shells?.[window.shell.id] === 1, had), await text('.banner')); check('not there twice', await on(() => __game.water.beds.near(window.shell.x, window.shell.z, 1).length === 0));
+check('the bank says what for', await on(() => __game.state.bank.list[0].why === 'shell')); check('breath gets less and is shown', await on(() => __game.water.breath < 34 && !document.querySelector('.air').hidden));
+await on(() => { __game.water.breath = 0.4; }); check('no air: up again by itself', await until(() => !__game.player.dive && !__game.water.below, 12000), JSON.stringify(await P()));
+await on(() => __game.save()); check('saved on dry land', await on(() => { const g = __game, d = g.player.dry; return d.x !== g.player.pos.x; })); await on(() => { __game.player.yaw = Math.PI / 2; }); await push(1); check('and walks out again', await until(() => !__game.player.swim && __game.player.pos.y > -2.4, 40000), JSON.stringify(await P())); await push(0);
+await b.close();

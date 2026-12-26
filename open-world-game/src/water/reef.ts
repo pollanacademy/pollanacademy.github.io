@@ -79,8 +79,8 @@ export class Reef {
     if (Math.hypot(x - this.at.x, z - this.at.z) < 5) return; this.at = { x, z }; const R = this.r; for (const i of this.things.values()) i.count = 0;
     for (let j = Math.floor((z - R) / STEP); j <= (z + R) / STEP; j++) for (let i = Math.floor((x - R) / STEP); i <= (x + R) / STEP; i++) {
       const h = (n: number) => hash2(i * 7 + n * 31, j * 11 - n * 17), X = (i + h(1)) * STEP, Z = (j + h(2)) * STEP; if (Math.hypot(X - x, Z - z) > R) continue; const d = depthAt(X, Z); if (d < 1.25 || d > 7) continue;
-      const lake = amount('fresh', X, Z) > 0.4, bed = vnoise(X * 0.085 + 3, Z * 0.085 + 7), t = h(3); if (t > (lake ? 0.30 : bed > 0.56 ? 0.92 : bed > 0.42 ? 0.32 : 0.09)) continue;
-      const w = h(4), kind: Kind = lake ? (w < 0.8 ? 'weed' : 'stone') : bed > 0.42 ? (w < 0.27 ? 'branch' : w < 0.45 ? 'brain' : w < 0.58 ? 'tubes' : w < 0.70 ? 'fan' : w < 0.84 ? 'weed' : 'stone') : w < 0.6 ? 'weed' : 'stone', hue = HUES[kind], size = (0.65 + 0.85 * h(5) ** 1.6) * Math.min(1, (d - 0.55) / 1.1) * (kind === 'stone' ? 1.3 : 1.12);
+      const lake = amount('fresh', X, Z) > 0.4, bed = vnoise(X * 0.085 + 3, Z * 0.085 + 7), t = h(3); if (t > (lake ? 0.30 : bed > 0.50 ? 0.95 : bed > 0.38 ? 0.42 : 0.12)) continue;
+      const w = h(4), kind: Kind = lake ? (w < 0.8 ? 'weed' : 'stone') : bed > 0.38 ? (w < 0.27 ? 'branch' : w < 0.45 ? 'brain' : w < 0.58 ? 'tubes' : w < 0.70 ? 'fan' : w < 0.84 ? 'weed' : 'stone') : w < 0.6 ? 'weed' : 'stone', hue = HUES[kind], size = (0.65 + 0.85 * h(5) ** 1.6) * Math.min(1, (d - 0.55) / 1.1) * (kind === 'stone' ? 1.3 : 1.12);
       this.put(this.things.get(kind)!, X, heightAt(X, Z) - 0.02, Z, h(6) * TAU, size, hue[Math.floor(h(7) * hue.length)]);
     }
     for (const i of this.things.values()) { i.instanceMatrix.needsUpdate = true; if (i.instanceColor) i.instanceColor.needsUpdate = true; }

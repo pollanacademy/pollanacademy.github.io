@@ -75,6 +75,7 @@ export function patchChunks() {
   ${TOUCH ? 'fogFactor = (fogFactor - .003)/.997; if (fogFactor > 0.) { // close by, air that nobody sees is not worked out' : '{'}
   vec3 fogDir = (vec4(vFogView, 0.) * viewMatrix).xyz / max(fogDist, 1e-4);
   vec3 fogAir = atmBase(normalize(vec3(fogDir.x, max(fogDir.y, .015), fogDir.z)), .45);
+  if (fogColor.g > .5) { vec3 blue = vec3(.025, .30, .42)*(dot(fogAir, vec3(.3, .5, .2))*1.15 + .012); fogAir = blue*(1. + .55*fogDir.y); } // below the surface: see src/water
   #ifdef TONE_MAPPING
     fogAir = linearToOutputTexel(vec4(toneMapping(fogAir), 1.)).rgb;
   #endif
