@@ -105,6 +105,16 @@ export class Collision {
       if (!hit) break;
     }
   }
+  /** How far one gets from p walking `far` metres towards `a`. */
+  private reach(p: { x: number; z: number }, r: number, a: number, far: number): number { const q = { x: p.x, z: p.z }; for (let d = 0; d < far; d += 0.1) { q.x += Math.sin(a) * 0.1; q.z += Math.cos(a) * 0.1; this.resolve(q, r); } return Math.hypot(q.x - p.x, q.z - p.z); }
+  /** True where someone can walk off in no direction at all. */
+  stuck(p: { x: number; z: number }, r: number): boolean { for (let i = 0; i < 16; i++) if (this.reach(p, r, i * Math.PI / 8, 0.8) > 0.4) return false; return true; }
+  /** Boxed in from all sides, by a vehicle put down there or things too close together: step to the nearest place one can walk from. */
+  free(p: { x: number; z: number }, r: number): boolean {
+    if (!this.stuck(p, r)) return false;
+    for (let d = 0.4; d < 6; d += 0.3) for (let i = 0, n = Math.ceil(d * 8); i < n; i++) { const a = i / n * Math.PI * 2, q = { x: p.x + Math.sin(a) * d, z: p.z + Math.cos(a) * d }, x = q.x, z = q.z; this.resolve(q, r); if (Math.hypot(q.x - x, q.z - z) < 0.01 && !this.stuck(q, r)) { p.x = q.x; p.z = q.z; return true; } }
+    return false;
+  }
 }
 
 function push(c: Collider, p: { x: number; z: number }, r: number): boolean {

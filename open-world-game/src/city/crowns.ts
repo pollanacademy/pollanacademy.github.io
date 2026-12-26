@@ -4,7 +4,7 @@ import { L } from '../world/bake.ts';
 import type { CityKind } from './blocks.ts';
 import type { Shop, Site } from './towers.ts';
 
-const flat = { b: 0 }, ADS: Shop[] = [{ a: 'Nước Dừa Cánh Cụt', b: 'Mát lành từ biển', bg: '#0e8f7f', ink: '#ffffff', sub: '#fff3a0' }, { a: 'Xe Điện Gió Nam', b: 'Chạy êm · Sạc nhanh', bg: '#123a7a', ink: '#ffffff', sub: '#7fe0ff' }, { a: 'Kem Bông Tuyết', b: 'Hai mươi vị trái cây', bg: '#ff9fb8', ink: '#7a1f45', sub: '#ffffff' }, { a: 'Thư Viện Pollan', b: 'Mượn sách miễn phí', bg: '#f6c22a', ink: '#5a1f12', sub: '#5a1f12' }];
+const flat = { b: 0 }, ADS: Shop[] = [{ a: 'VINAMILK', b: 'Sữa tươi 100%', bg: '#0213b0', ink: '#ffffff', sub: '#fffff1' }, { a: 'VinFast', b: 'Mãnh liệt tinh thần Việt Nam', bg: '#1464f4', ink: '#ffffff' }, { a: 'Vietjet Air', b: 'Bay là thích ngay', bg: '#e4002b', ink: '#ffffff', sub: '#ffe600' }, { a: 'Thư Viện Pollan', b: 'Mượn sách miễn phí', bg: '#f6c22a', ink: '#5a1f12', sub: '#5a1f12' }];
 type Draw = (o: Site) => void;
 const billboard = (s: Shop): Draw => ({ k, sg, lod }) => {
   k.mat(L.metal, 0x5a6266, { metal: .4, weather: 4 }); if (lod < 2) { for (const x of [-5, -2.5, 0, 2.5, 5]) { k.box(.16, 6.2, .16, x, 3.1, -.25, flat); k.beam([x, .1, -2.3], [x, 4.4, -.3], .12, .12, flat); } k.box(11, .14, .14, 0, 1.2, -.3, flat); k.box(11, .06, .8, 0, 1.45, .5, flat); for (const x of [-4, -1.35, 1.35, 4]) { k.beam([x, 6.6, 0], [x, 7, 1.1], .06, .06, flat); k.box(.5, .12, .24, x, 7, 1.15, flat); } } else k.box(9, 1.4, .2, 0, .7, -.3, flat);

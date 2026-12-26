@@ -1,5 +1,6 @@
 /** In and out of the showroom: one walks through the open doors, the picture dips to dark for a moment, and the hall stands around one. */
 import * as THREE from 'three';
+import { uNight } from '../env/air.ts';
 import type { Collider } from '../core/collide.ts';
 import { KERB, SHOWROOM } from '../core/town.ts';
 import type { Prompt } from '../core/types.ts';
@@ -61,9 +62,10 @@ export class Visit {
     if (!this.open) return; const { ctx, env, player } = this.host, { scene } = ctx; for (const [l, k] of this.open.suns) l.intensity = k; scene.environment = this.open.env; scene.environmentIntensity = this.open.k; this.open = null; this.hall!.away(); env.indoors?.(null);
     for (const c of this.hidden) c.visible = true; this.hidden = []; this.solidify([]); this.free = false; player.place(DOORSTEP.x, DOORSTEP.z, DOORSTEP.yaw); player.pitch = 0; player.pos.y = KERB; this.onChange?.(false); this.host.cut(); this.host.save();
   }
+  /** How dark it was when the picture of the street was taken. */ private dark = 0;
   /** The town rests, the hall lights itself. */
   private shine() {
-    const { ctx, env } = this.host, { scene, camera } = ctx, h = this.hall!, body = this.host.body(); if (!h.street) h.capture(scene, body ? [body] : []);
+    const { ctx, env } = this.host, { scene, camera } = ctx, h = this.hall!, body = this.host.body(); if (h.street && Math.abs(this.dark - uNight.value) > 0.25) { h.street.dispose(); h.street = undefined; } if (!h.street) this.dark = uNight.value, h.capture(scene, body ? [body] : []);
     for (const c of scene.children) { if (c === h.group || c === camera || c === body || (c as THREE.Light).isLight || !c.visible || (c as THREE.DirectionalLight).target || c.userData.exhibit) continue; if (c.name === 'environment') { for (const e of c.children) if (e.visible && !(e as THREE.Light).isLight) { e.visible = false; this.hidden.push(e); } } else { c.visible = false; this.hidden.push(c); } }
     for (const [l] of this.open!.suns) l.intensity = 0; env.indoors?.({ x: HALL.x, z: HALL.z, half: 16, exposure: 1.12 }); scene.add(h.group); h.light(scene, body ? [body] : []);
   }

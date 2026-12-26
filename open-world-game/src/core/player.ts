@@ -29,16 +29,16 @@ export class Player {
   body = SPAWN.yaw;
   /** Upward speed while off the ground, else null. */
   air: number | null = null;
-  /** The body looks where the player looks (first person, fishing), so it sidesteps instead of turning. */ private facing = false; private gain = 0; private swing = 0;
+  /** The body looks where the player looks (first person, fishing), so it sidesteps instead of turning. */ private facing = false; /** Which way one means to go: kept while a wall takes all the speed, so that turning away from it is not forgotten. */ private way = SPAWN.yaw; /** seconds pressed without getting anywhere */ private jam = 0; private gain = 0; private swing = 0;
   onLand?: (speed: number) => void;
   onStep?: () => void;
   private col: Collision;
   constructor(col: Collision) { this.col = col; this.y = floorAt(this.pos.x, this.pos.z); }
 
-  place(x: number, z: number, yaw: number) { this.pos.set(x, 0, z); this.yaw = yaw; this.body = yaw; this.vx = this.vz = 0; this.air = null; this.pitch = WORK_PITCH; this.pos.y = this.y = floorAt(x, z); }
+  place(x: number, z: number, yaw: number) { this.pos.set(x, 0, z); this.yaw = yaw; this.body = this.way = yaw; this.jam = 0; this.vx = this.vz = 0; this.air = null; this.pitch = WORK_PITCH; this.pos.y = this.y = floorAt(x, z); }
   jump() { if (this.air === null) this.air = 3.9; }
   /** Carried along by a vehicle. */
-  ride(y: number, yaw: number) { this.y = this.pos.y = y; this.body = yaw; this.vx = this.vz = this.speed = this.forward = 0; this.air = null; }
+  ride(y: number, yaw: number) { this.y = this.pos.y = y; this.body = this.way = yaw; this.vx = this.vz = this.speed = this.forward = 0; this.air = null; }
   /** Turn the body the way it walks. `face` keeps it turned to where the player looks. */
   turnBody(dt: number, face: boolean) {
     this.facing = face; const go = Math.hypot(this.vx, this.vz) > 0.2; if (!go && !face) { this.swing = 0; return; }
@@ -65,10 +65,11 @@ export class Player {
   }
   /** Seen from behind: speed is gained and lost with weight, the way one goes swings round, and to go back one stops first. */
   private steer(dt: number, dx: number, dz: number, push: number, sprint: boolean) {
-    let v = Math.hypot(this.vx, this.vz), h = v > 0.15 ? Math.atan2(-this.vx, -this.vz) : this.body, want = push < 0.05 ? 0 : sprint ? GAIT.sprint * Math.max(0.55, push) : paceOf(push);
+    let v = Math.hypot(this.vx, this.vz), h = v > 0.15 ? Math.atan2(-this.vx, -this.vz) : push < 0.05 ? this.body : this.way, want = push < 0.05 ? 0 : sprint ? GAIT.sprint * Math.max(0.55, push) : paceOf(push);
+    if (this.jam > 0 && want > 0) v = Math.max(v, Math.min(want, 0.6)); // held by a wall: enough of a push to begin sliding along it
     if (want > 0) { const d = wrap(Math.atan2(-dx, -dz) - h), off = Math.abs(d), rate = TURN + (SWING - TURN) * smooth(v / GAIT.sprint); if (off > 2.1 && v > 1.3) want = 0; else { h += Math.sign(d) * Math.min(off, rate * dt * Math.min(1, 0.35 + off * 1.6)); want *= 1 - 0.55 * smooth((off - 0.5) / 1.6); } }
     const dv = want - v, top = dv > 0 ? (v < GAIT.jog ? GAIN : PUSH) : STOP, a = Math.sign(dv) * Math.min(top, Math.abs(dv) * 9); this.gain += (a - this.gain) * (1 - Math.exp(-dt * 22)); if (this.gain * dv < 0) this.gain = 0;
-    const s = this.gain * dt; v = Math.abs(s) > Math.abs(dv) ? want : v + s; if (want === 0 && v < 0.06) v = 0; this.vx = -Math.sin(h) * v; this.vz = -Math.cos(h) * v;
+    const s = this.gain * dt; v = Math.abs(s) > Math.abs(dv) ? want : v + s; if (want === 0 && v < 0.06) v = 0; this.way = h; this.vx = -Math.sin(h) * v; this.vz = -Math.cos(h) * v;
   }
   move(dt: number, mx: number, my: number, sprint: boolean, cutting: boolean, load: number, s: GameState) {
     const len = Math.hypot(mx, my);
@@ -88,6 +89,7 @@ export class Player {
       this.pos.x += (this.vx * dt) / n; this.pos.z += (this.vz * dt) / n;
       this.col.resolve(this.pos, PLAYER.radius);
     }
+    if (len > 0.3 && Math.hypot(this.pos.x - ox, this.pos.z - oz) < 0.25 * dt) { if ((this.jam += dt) > 0.7) { this.jam = 0; this.col.free(this.pos, PLAYER.radius); } } else this.jam = 0;
     const dx = this.pos.x - ox, dz = this.pos.z - oz;
     this.speed = dt > 0 ? Math.hypot(dx, dz) / dt : 0;
     this.forward = dt > 0 ? -(dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / dt : 0;

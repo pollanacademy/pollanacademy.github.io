@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import type { Ctx } from '../core/types.ts';
 import { ISLAND } from '../core/config.ts';
 import { NOISE_GLSL } from '../core/noise.ts';
+import { AIR_GLSL } from './air.ts';
 import { AMB_GROUND, AMB_SKY, v3 } from './atmosphere.ts';
 import { tileUV, type Atlas } from './atlas.ts';
 
@@ -64,7 +65,7 @@ export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: b
         vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = wp;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying float vThin, vRed; varying vec3 vAt; uniform sampler2D uNorm; vec3 leafThin; float leafAo;\n${ISLAND.on ? NOISE_GLSL : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying float vThin, vRed; varying vec3 vAt; ${AIR_GLSL} uniform sampler2D uNorm; vec3 leafThin; float leafAo;\n${ISLAND.on ? NOISE_GLSL : ''}`)
       // keep coverage when minified: distant leaves must not dissolve
       .replace('#include <map_fragment>', `
         vec4 tx = texture2D(map, vMapUv);
@@ -109,8 +110,8 @@ export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: b
         }
         void RE_IndirectDiffuse_Leaf(const in vec3 irr, const in vec3 gp, const in vec3 n, const in vec3 v, const in vec3 cn, const in LambertMaterial material, inout ReflectedLight r){
           vec3 wn = (vec4(n, 0.) * viewMatrix).xyz;
-          vec3 e = irr + mix(${v3(AMB_GROUND)}, ${v3(AMB_SKY)}, wn.y * .5 + .5);
-          e += vec3(.62, .56, .40)*saturate(.35 - wn.y)*(1. + vRed); // light that the bright ground sends up
+          vec3 e = irr + uAir[7]*mix(${v3(AMB_GROUND)}, ${v3(AMB_SKY)}, wn.y * .5 + .5);
+          e += uAir[7]*vec3(.62, .56, .40)*saturate(.35 - wn.y)*(1. + vRed); // light that the bright ground sends up
           r.indirectDiffuse += e * mix(leafAo, 1., .35*saturate(-wn.y)) * RECIPROCAL_PI * material.diffuseColor * (1. + vec3(.24, .28, .06) * vThin);
         }
         #define RE_Direct RE_Direct_Leaf

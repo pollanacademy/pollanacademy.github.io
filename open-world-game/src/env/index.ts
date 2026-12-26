@@ -5,7 +5,9 @@ import { Woods } from '../island/woods.ts';
 import { TREES } from '../core/layout.ts';
 import { lightenAll, TOUCH } from '../core/device.ts';
 import type { Ctx, EnvironmentModule, Quality } from '../core/types.ts';
-import { FOG_DENSITY, HAZE, patchChunks, SUN_COLOR, SUN_DIR, SUN_INTENSITY } from './atmosphere.ts';
+import { air, SUN_DIR, setAir, setPlain, uAir, uNight } from './air.ts';
+import { FOG_DENSITY, HAZE, patchChunks } from './atmosphere.ts';
+import { NightLights } from './lights.ts';
 import { makeAtlas, type Atlas } from './atlas.ts';
 import { Bushes, Drift, litterGeometry } from './bushes.ts';
 import { foliageDepthMaterial, foliageMaterial, foliageUniforms } from './foliage.ts';
@@ -51,8 +53,7 @@ export class Environment implements EnvironmentModule {
 
   async init(progress: (p: number) => void = () => {}) {
     const { ctx } = this, { scene, renderer: r } = ctx, q = this.quality;
-    ctx.uniforms.uSunDir.value.copy(SUN_DIR);
-    ctx.uniforms.uSunColor.value.copy(SUN_COLOR).multiplyScalar(SUN_INTENSITY);
+    this.tell();
     r.toneMapping = THREE.CustomToneMapping;
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.shadowMap.enabled = q.shadowMap > 0; r.shadowMap.type = THREE.PCFShadowMap;
@@ -60,8 +61,8 @@ export class Environment implements EnvironmentModule {
     scene.fog = new THREE.FogExp2(new THREE.Color(0.66, 0.70, 0.72), FOG_DENSITY);
     if (ISLAND.on) scene.fog.color.set(HAZE[q.id], 0, 0);
     scene.background = null;
-    const hemi = new THREE.HemisphereLight(new THREE.Color(0.80, 0.88, 1.0), new THREE.Color(0.46, 0.45, 0.26), 0.35);
-    this.group.add(this.sky.mesh, hemi);
+    const hemi = this.hemi = new THREE.HemisphereLight(new THREE.Color(0.80, 0.88, 1.0), new THREE.Color(0.46, 0.45, 0.26), 0.35);
+    this.group.add(this.sky.mesh, hemi, this.lights.group);
     scene.add(this.group);
     this.sky.bake(r, scene, q);
     scene.environmentIntensity = 0.9;
@@ -100,8 +101,27 @@ export class Environment implements EnvironmentModule {
   async adopt(o: THREE.Object3D, to: THREE.Object3D = this.ctx.scene) { await this.ready(o); to.add(o); }
   /** Waits until the woods round the camera are planted. */
   async settle() { while (this.woods && !this.woods.update(12) && this.woods.next < 700) await pause(); }
-  private outside = 0;
-  indoors(room: { x: number; z: number; half: number; exposure: number } | null) { this.outside ||= this.exposure; this.exposure = room?.exposure ?? this.outside; this.sun.indoors(room); }
+  private outside = 0; private hemi?: THREE.HemisphereLight; readonly lights = new NightLights();
+  /** Hour of the day, or null for the late afternoon that pictures and measurements are made in. */ hour: number | null = null;
+  private shown: number | null = null; private room: Parameters<NonNullable<EnvironmentModule['indoors']>>[0] = null; private open = 1;
+  /** Sun, sky, haze and lamps for the hour. */
+  private follow() {
+    const h = this.hour, r = this.room, n = h === null ? -1 : h; if (r && !r.live && !r.lamps) return; if (this.shown !== null && Math.abs(n - this.shown) < 0.004) return; this.shown = n;
+    if (h === null) setPlain(); else setAir(h);
+    if (r?.lamps && h !== null) { // at home the rooms were lit for the afternoon: after dark the sun leaves the floor and the lamps stay on
+      const k = 1 - uNight.value, a = uAir.value; air.dir.copy(SUN_DIR); air.light.setRGB(1, 0.86, 0.63); air.power = 8.6 * k * k + 0.002; a[21] = 0.62 + 0.38 * k; a[22] = 0.52 + 0.48 * k; a[23] = 0.42 + 0.58 * k; this.open = 1;
+    } else this.open = air.open;
+    this.tell();
+  }
+  private tell() {
+    const u = this.ctx.uniforms, a = uAir.value; u.uSunDir.value.copy(air.dir); u.uSunColor.value.copy(air.light).multiplyScalar(air.power);
+    if (this.sun.near.intensity > 0) this.sun.shine(); // the showroom has put out every light but its own
+    if (this.hemi) this.hemi.color.setRGB(0.80 * a[21], 0.88 * a[22], a[23]), this.hemi.groundColor.setRGB(0.46 * a[21], 0.45 * a[22], 0.26 * a[23]);
+  }
+  indoors(room: Parameters<NonNullable<EnvironmentModule['indoors']>>[0]) {
+    this.outside ||= this.exposure; this.exposure = room?.exposure ?? this.outside; this.room = room; this.shown = null; this.sun.indoors(room);
+    if (room && !room.live) { setPlain(); this.open = 1; this.tell(); } else this.follow();
+  }
 
   private applyQuality(q: Quality) {
     foliageUniforms.uKeep.value = q.foliage;
@@ -148,7 +168,7 @@ export class Environment implements EnvironmentModule {
 
   update(dt: number) {
     const { uniforms: u, camera } = this.ctx;
-    this.time += dt;
+    this.time += dt; this.follow();
     // a light breeze that wanders a little and swells now and then
     const t = u.uTime.value, a = 0.42 + 0.35 * Math.sin(t * 0.043) + 0.12 * Math.sin(t * 0.17), k = 0.42 + 0.16 * Math.sin(t * 0.11) + 0.14 * Math.sin(t * 0.31 + 1.3) * Math.sin(t * 0.07);
     u.uWind.value.set(Math.cos(a) * k, -Math.sin(a) * k);
@@ -163,8 +183,9 @@ export class Environment implements EnvironmentModule {
     this.trees.update(this.eye); if (this.eye.x < INDOORS) this.woods?.update(1.5);
     this.sky.update(this.time);
     this.sun.update(dt, camera);
+    this.lights.update(this.eye, !this.room || !!this.room.live);
     for (const f of PASSES) f('main');
-    this.post.exposure = this.exposure;
+    this.post.exposure = this.exposure * this.open;
     this.post.render(scene, camera, dt);
     for (const f of PASSES) f('main'); // what a shadow map hid shows again, also when the next picture comes without a step of the game
   }

@@ -1,4 +1,6 @@
 /** What is on screen while playing. The rule: nothing that does not matter right now. The round map stays; the task, the money, the level, the place and the keys come when they change and go again. Writes to the page only when a value changes. */
+import { sellerOf } from '../core/gear.ts';
+import { GEAR_WORDS, gearAt } from './gear.ts';
 import './look.css';
 import './hud.css';
 import { ISLAND } from '../core/config.ts';
@@ -79,12 +81,13 @@ export class Hud {
   private moneyFor = 5; private goalOpen = 0; private goalFor = 0; private youFor = 0; private allFor = 0; private spotAt = { x: -1, y: -1, side: 0 };
   driving = false;
 
+  /** time of day, on the rim of the round map */ private hour: HTMLElement;
   constructor(api: GameApi, t: Strings, lang: Lang, hints: Hints, act: { tray(): void; emotes: HTMLElement[] }) {
     this.api = api; this.t = t; this.lang = lang; this.hints = hints;
     const k = (s: string) => h('kbd', {}, s), x = t.hud;
 
-    this.me = h('span', { class: 'mini-me', html: ME });
-    this.mini = h('div', { class: 'mini' }, this.map.canvas, h('i', { class: 'ring' }), this.me, h('button', { class: 'mini-tap', type: 'button', tabindex: -1, 'aria-label': x.show, onclick: () => this.showAll() }));
+    this.me = h('span', { class: 'mini-me', html: ME }); this.hour = h('span', { class: 'mini-hour' });
+    this.mini = h('div', { class: 'mini' }, this.map.canvas, h('i', { class: 'ring' }), this.me, this.hour, h('button', { class: 'mini-tap', type: 'button', tabindex: -1, 'aria-label': x.show, onclick: () => this.showAll() }));
     this.area = h('div', { class: 'area' }, this.areaName, this.areaSub);
     this.you = h('div', { class: 'you' }, this.lv, h('span', { class: 'lv-bar' }, this.lvBar), this.rank);
 
@@ -210,11 +213,11 @@ export class Hud {
     if (!v || !now || !r) { if (own && this.changed('ownJ', '')) this.goJob.textContent = ''; return; }
     const said = (name: string, d: number) => { if (this.changed('ownJ', `${name}  ${this.metres(d)}`)) this.goJob.textContent = this.last.get('ownJ') as string; };
     const job = v.fare ?? v.carry, to = job && now.at === 0 ? job.to : -1;
-    const name = to < 0 ? t.todoRow[r.id] : v.fare ? t.taxi.to(this.house(to)) : t.deliverTo(this.house(to)); if (own) { said(name, r.id === 'stars' && r.dist > 25 ? -1 : r.dist); return; }
-    if (this.changed('goal', `${r.id}${to}`)) {
+    const name = r.buy ? GEAR_WORDS[lang].go(GEAR_WORDS[lang].it[r.buy][0]) : to < 0 ? t.todoRow[r.id] : v.fare ? t.taxi.to(this.house(to)) : t.deliverTo(this.house(to)); if (own) { said(name, r.id === 'stars' && r.dist > 25 ? -1 : r.dist); return; }
+    if (this.changed('goal', `${r.id}${to}${r.buy ?? ''}`)) {
       this.goName.textContent = name; this.goalOpen = 7; this.goalFor = 14; replay(this.todo, 'new');
     }
-    const sub = to >= 0 ? t.payTip(vnd(lang, job!.pay), vnd(lang, job!.tip)) : r.id === 'parcel' ? t.hud.post : r.id === 'stars' ? t.hud.stars(v.stars, STARS.length) : '';
+    const sub = r.buy ? gearAt(r.buy, sellerOf(r.buy, r.x, r.z).id, lang) : to >= 0 ? t.payTip(vnd(lang, job!.pay), vnd(lang, job!.tip)) : r.id === 'parcel' ? t.hud.post : r.id === 'stars' ? t.hud.stars(v.stars, STARS.length) : '';
     if (this.changed('goalS', sub)) this.goSub.textContent = sub;
     // the starfish are hidden: no distance until one is close
     const far = r.id === 'stars' && r.dist > 25 ? -1 : r.dist < 1000 ? Math.round(r.dist) : Math.round(r.dist / 100) * 100;
@@ -225,6 +228,7 @@ export class Hud {
 
   // ---------- map ----------
   private paintMap(dt: number, d: DriveHud | null): void {
+    if (this.slow <= 0) { const c = this.api.clock?.(); if (c && this.changed('hour', c.text)) { this.hour.textContent = c.text; this.hour.classList.toggle('dark', c.dark); } }
     const p = this.api.at(), show = !!p && !p.in && !this.api.indoors(); if (this.changed('map', show)) this.mini.classList.toggle('off', !show);
     if (this.slow <= 0) {
       const s = this.api.state.town, l = playerLevel(s), f = Math.round(toNext(s) * 100), had = this.last.get('lv');

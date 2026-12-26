@@ -2,11 +2,12 @@
 import { L } from '../../world/bake.ts';
 import type { Kit, V3 } from '../../world/kit.ts';
 
-type Ring = [x: number, y: number, w: number, h: number];
+export type Ring = [x: number, y: number, w: number, h: number];
+/** The ring at `t` (0 to 1) of a skin, smooth between the rings given. */
+export function ringAt(r: Ring[], t: number): Ring { const n = r.length - 1, f = Math.min(n - 1e-6, t * n), i = Math.floor(f), u = f - i, p = (j: number) => r[Math.max(0, Math.min(n, j))]; return [0, 1, 2, 3].map(c => { const a = p(i - 1)[c], b = p(i)[c], d = p(i + 1)[c], e = p(i + 2)[c]; return 0.5 * (2 * b + (d - a) * u + (2 * a - 5 * b + 4 * d - e) * u * u + (3 * b - a - 3 * d + e) * u * u * u); }) as Ring; }
 /** Skin over rings along the body: middle, half width, half height; flat above, full below. */
-function skin(k: Kit, r: Ring[], seg: number, per: number, pow = 0.85, dip = 0) {
-  const at = (t: number): Ring => { const n = r.length - 1, f = Math.min(n - 1e-6, t * n), i = Math.floor(f), u = f - i, p = (j: number) => r[Math.max(0, Math.min(n, j))]; return [0, 1, 2, 3].map(c => { const a = p(i - 1)[c], b = p(i)[c], d = p(i + 1)[c], e = p(i + 2)[c]; return 0.5 * (2 * b + (d - a) * u + (2 * a - 5 * b + 4 * d - e) * u * u + (3 * b - a - 3 * d + e) * u * u * u); }) as Ring; };
-  k.sheet(seg, (r.length - 1) * per, (u, v) => { const [x, y, w, h] = at(v), a = u * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), q = (n: number) => Math.sign(n) * Math.abs(n) ** pow; return [x, y + q(s) * h - (s > 0.4 ? dip * Math.sin(v * Math.PI) : 0), q(c) * w]; }, { flip: true });
+export function skin(k: Kit, r: Ring[], seg: number, per: number, pow = 0.85, dip = 0) {
+  k.sheet(seg, (r.length - 1) * per, (u, v) => { const [x, y, w, h] = ringAt(r, v), a = u * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), q = (n: number) => Math.sign(n) * Math.abs(n) ** pow; return [x, y + q(s) * h - (s > 0.4 ? dip * Math.sin(v * Math.PI) : 0), q(c) * w]; }, { flip: true });
 }
 export function buffalo(k: Kit, near: 0 | 1 | 2, grazing: boolean, hide = 0x4a4541) {
   const seg = [22, 11, 6][near], per = [4, 2, 1][near], M = (c = hide) => k.mat(L.bark, c, { weather: 0, vary: 0, rough: 0.75 }), leg = [10, 6, 4][near];

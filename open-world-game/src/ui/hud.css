@@ -38,6 +38,8 @@
 .mini canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
 .ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.25px rgb(255 255 255 / .82), inset 0 0 1.4em rgb(var(--k-night) / .55), 0 1px 10px rgb(var(--k-night) / .3); pointer-events: none; }
 .mini-me { position: absolute; left: 50%; top: 50%; width: 1em; height: 1em; margin: -.5em; } .mini-me path { fill: #fff; stroke: rgb(var(--k-night) / .8); stroke-width: 2.6; stroke-linejoin: round; paint-order: stroke; }
+.mini-hour { position: absolute; left: 50%; bottom: -.45em; transform: translateX(-50%); display: flex; align-items: center; gap: .35em; padding: .05em .6em; border-radius: 1em; font: 600 .78em/1.5 var(--k-font); font-variant-numeric: tabular-nums; color: var(--k-white); background: rgb(var(--k-night) / .78); box-shadow: 0 0 0 1px rgb(255 255 255 / .28); pointer-events: none; } .mini-hour:empty { display: none; }
+.mini-hour::before { content: ""; width: .62em; height: .62em; border-radius: 50%; background: #ffc94d; } .mini-hour.dark::before { background: none; box-shadow: inset -.2em -.06em 0 0 #cfdcff; } .is-touch .mini-hour { font-size: 12px; bottom: -6px; }
 .mini-tap { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 50%; background: none; visibility: hidden; } .is-touch .mini:not(.off) .mini-tap { visibility: visible; }
 /* beside it: the level when it goes up, the place when one arrives */
 .mini-side { position: absolute; left: calc(var(--l) + 12em); bottom: var(--b); display: flex; flex-direction: column; justify-content: flex-end; gap: .6em; } .mini-side::before { opacity: 0; transition: opacity var(--k-soft); } .mini-side:has(.on)::before { opacity: 1; }

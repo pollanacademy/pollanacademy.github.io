@@ -3,7 +3,7 @@ import { ISLAND } from '../core/config.ts';
 import { floorAt } from '../core/ground.ts';
 import { SEA_Y } from '../core/town.ts';
 import type { Quality } from '../core/types.ts';
-import { SUN_COLOR, SUN_DIR, SUN_INTENSITY } from './atmosphere.ts';
+import { air, SUN_COLOR, SUN_DIR, SUN_INTENSITY } from './air.ts';
 
 /** Lets a module change what it shows just before the main picture and before each shadow map. */
 /** On a phone 16 bits, which is 4 mm here, and next to nothing for the colour that nobody reads: each map goes through memory in every frame. */
@@ -29,11 +29,13 @@ export class Sun {
   private inv = new THREE.Matrix4();
   private basis = new THREE.Matrix4();
   private p = new THREE.Vector3();
+  /** Where the light of the sharp map comes from, and of the wide one. They follow the sun in small steps and only when a map is drawn anyway. */
+  private dir = new THREE.Vector3().copy(SUN_DIR); private wide = new THREE.Vector3().copy(SUN_DIR); private turned = new THREE.Vector3(); private readonly zero = new THREE.Vector3(); private readonly up = new THREE.Vector3(0, 1, 0);
   private fwd = new THREE.Vector3();
   private farAt = new THREE.Vector3(1e9, 0, 0);
   private farAge = 0;
   private cascades = true; private beat = 1; private n = 0; private nearAt = new THREE.Vector3(1e9, 0, 0);
-  private room: { x: number; z: number; half: number } | null = null; private size = 2048;
+  private room: { x: number; z: number; half: number; live?: boolean } | null = null; private size = 2048;
 
   /** The sharp map without anything that moves, for the frames in between, and how the next map is made: from the start, with a copy taken half way, or from that copy. */
   private still?: THREE.WebGLRenderTarget; private how: 'whole' | 'fresh' | 'again' = 'whole';
@@ -43,8 +45,6 @@ export class Sun {
   constructor(scene: THREE.Scene, r: THREE.WebGLRenderer) {
     this.r = r;
     this.near.name = 'sun'; this.far.name = 'sun-far-cascade';
-    this.basis.lookAt(SUN_DIR, new THREE.Vector3(), new THREE.Vector3(0, 1, 0));
-    this.inv.copy(this.basis).invert();
     announce(this.near, 'near'); announce(this.far, 'far');
     // Shadow and feet part as soon as the shadow of somebody walking waits a frame. So on a phone the still things wait, and whoever moves is drawn over a copy of them each time.
     const s = this.near.shadow, make = s.updateMatrices, mask = s.camera.layers, gone: THREE.Object3D[] = [];
@@ -65,6 +65,8 @@ export class Sun {
     scene.add(this.near, this.near.target, this.far, this.far.target);
   }
 
+  /** How strong the light is now and what colour it has. */
+  shine(k = 1) { for (const l of [this.near, this.far]) { l.color.copy(air.light); l.intensity = air.power * k; } }
   /** Both maps from the start with the next picture. */
   renew() { this.how = 'whole'; this.farAt.x = this.nearAt.x = 1e9; this.near.shadow.needsUpdate = true; if (this.cascades) this.far.shadow.needsUpdate = true; }
 
@@ -90,7 +92,7 @@ export class Sun {
     this.farAt.x = 1e9; this.size = Math.max(512, q.shadowMap); if (this.room) this.indoors(this.room);
   }
   /** Inside a room one sharp map stays on it, fine enough for the slats of a shutter. Null outside again. */
-  indoors(room: { x: number; z: number; half: number } | null) {
+  indoors(room: { x: number; z: number; half: number; live?: boolean } | null) {
     const half = room?.half ?? (this.cascades ? 15 : 26), c = this.near.shadow.camera, s = this.near.shadow; this.room = room; this.farAt.x = this.nearAt.x = 1e9; this.farAge = 9;
     c.left = c.bottom = -half; c.right = c.top = half; c.updateProjectionMatrix();
     s.normalBias = room ? 0.015 : this.cascades ? 0.022 : 0.055; s.bias = room ? -0.00004 : this.cascades ? -0.00005 : -0.0002; s.radius = room ? 1.6 : !this.cascades ? 1.3 : this.size >= 4096 ? 3 : 1.8;
@@ -98,12 +100,14 @@ export class Sun {
 
   /** Centre a light's box on a point, snapped to whole shadow texels so edges never crawl. */
   private place(l: THREE.DirectionalLight, c: THREE.Vector3) {
+    const d = l === this.near ? this.dir : this.wide, to = this.room && !this.room.live ? SUN_DIR : air.dir; if (d.dot(to) < 0.99999) d.copy(to); // a quarter of a degree
+    if (!this.turned.equals(d)) { this.turned.copy(d); this.basis.lookAt(d, this.zero, this.up); this.inv.copy(this.basis).invert(); }
     const cam = l.shadow.camera, texel = (cam.right - cam.left) / l.shadow.mapSize.x;
     const p = this.p.copy(c).applyMatrix4(this.inv);
     p.x = Math.round(p.x / texel) * texel; p.y = Math.round(p.y / texel) * texel; p.z = Math.round(p.z);
     p.applyMatrix4(this.basis);
     l.target.position.copy(p);
-    l.position.copy(p).addScaledVector(SUN_DIR, 115);
+    l.position.copy(p).addScaledVector(d, 115);
     l.updateMatrixWorld(); l.target.updateMatrixWorld();
   }
 

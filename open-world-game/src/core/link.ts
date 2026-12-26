@@ -7,7 +7,8 @@ import { ISLAND } from './config.ts';
 import { heightAt } from './ground.ts';
 import { BUILDINGS, POST, SEA_Y, SHOWROOM, TRAVEL, type PlaceId } from './town.ts';
 import { HOMES, streetDoor } from '../home/home.ts';
-import { FISH, door } from './jobs.ts';
+import { COUNTERS } from './gear.ts';
+import { FISH, LIGHT, door } from './jobs.ts';
 import { bonus } from './levels.ts';
 import type { Target } from './route.ts';
 import type { GameState } from './types.ts';
@@ -35,6 +36,7 @@ const FOOD = ['cafe', 'noodles', 'bakery', 'icecream', 'seafood', 'tea'];
 const FIXED: readonly MapSpot[] = [
   { id: 'post', kind: 'work', x: POST.x - 0.9, z: POST.z + 1.5 }, { id: 'showroom', kind: 'work', x: SHOWROOM.dealer.x, z: SHOWROOM.dealer.z, place: 'showroom' },
   ...([['plaza', 0, -85.6], ['lanternStreet', -40, -92], ['market', 41, -84.2], ['beach', -16, -152], ['pier', TRAVEL.pier.x, -199], ['courtyard', -43, -115]] as [PlaceId, number, number][]).map(([place, x, z]): MapSpot => ({ id: place, kind: 'place', x, z, place })),
+  ...COUNTERS.filter(c => c.id === 'tackle').map((c): MapSpot => ({ id: c.id, kind: 'shop', x: c.x, z: c.z, name: [...c.name] })),
   ...BUILDINGS.filter(b => b.sign?.[0]).map((b): MapSpot => ({ id: b.id, kind: FOOD.includes(b.trade) ? 'food' : 'shop', x: b.x, z: b.z + (b.face === 's' ? 1.5 : -1.5), name: b.sign! })),
 ];
 const MAIN = ['town', 'mountain', 'city', 'delta', 'beach', 'academy'], /** the first gets the best spot for its name */ rank = (id: string) => (MAIN.indexOf(id) + 99) % 99, goals = new Map<string, MapSpot>(), DEEP = SEA_Y - 0.5;
@@ -58,9 +60,9 @@ export function spotsOf(s: Pick<GameState, 'home' | 'garage'>): MapSpot[] {
 }
 
 /** What a job pays at this level, from the shortest to the longest way, in coins; the tip comes on top. Reckoned from the same rules as the jobs themselves. */
-export function payOf(job: 'parcel' | 'taxi' | 'fish', level: number): [number, number] {
+export function payOf(job: 'parcel' | 'taxi' | 'fish', level: number, box = true): [number, number] {
   const b = bonus(level), r = (v: number) => Math.round(v * b);
-  if (job === 'parcel') { const d = BUILDINGS.map((_, i) => door(i)).map(p => Math.hypot(p.x - POST.x, p.z - POST.z)).filter(m => m > 14); return [r(18 + Math.min(...d) * 0.7), r(18 + Math.max(...d) * 0.7)]; }
+  if (job === 'parcel') { const d = BUILDINGS.map((_, i) => door(i)).map(p => Math.hypot(p.x - POST.x, p.z - POST.z)).filter(m => m > 14 && (box || m < LIGHT)); return [r(18 + Math.min(...d) * 0.7), r(18 + Math.max(...d) * 0.7)]; }
   if (job === 'taxi') return [r(14 + 55 * 0.36), r(14 + Math.min(90 + level * 8, 193) * 0.36)];
   const f = FISH.filter(x => x.id !== 'sandal').map(x => x.pay); return [r(Math.min(...f) * 0.85), r(Math.max(...f) * 1.35)];
 }

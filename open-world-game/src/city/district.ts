@@ -16,8 +16,12 @@ import { beyond, CITY, cityDeck, FLOOR, MOUTHS, under } from './grid.ts';
 import { ground, inCity } from './ground.ts';
 import { breather, Library, type Spot } from './library.ts';
 import { assigning, models, pieces, rowColliders, type House, type Row } from './rows.ts';
+import { facadeMaterial } from './facade.ts';
+import { build as raise, SIGHTS, solids as sightSolids, type Built, type Sight } from './sights.ts';
+import { BRANDS, build, place as solidOf, sheet, type Brand, type Shop } from './brands.ts';
 import { BIG, KINDS, SMALL } from './lots.ts';
 import { unfold } from './squeeze.ts';
+import { lampsAt } from '../env/lights.ts';
 import { Lamps } from './street.ts';
 import { THINGS } from './things.ts';
 
@@ -28,7 +32,16 @@ const drain = async <T>(g: Generator<void, T>): Promise<T> => { const breathe = 
 const sides = async () => { const open = new Set<number>(), walls = await drain(gabling(houses, lots, open)); return { open, walls }; }; let walls: ReturnType<typeof sides> | undefined, rows = new Map<House, Row>();
 const key = (x: number, z: number) => Math.floor(x / SQUARE) * 1000 + Math.floor(z / SQUARE);
 function sorted<T extends { x: number; z: number }>(l: readonly T[]): Map<number, T[]> { const m = new Map<number, T[]>(); for (const o of l) { const k = key(o.x, o.z), q = m.get(k); if (q) q.push(o); else m.set(k, [o]); } return m; }
-const bigAt = sorted(lots), smallAt = sorted(houses), here = (sq: Square) => sq.i * 1000 + sq.j;
+/** Shop blocks near the avenue that are shops everybody knows (brands.ts): the first in line from the town is met first. */
+export const known = lots.filter(l => l.kind === 'shop block').sort((a, b) => Math.hypot(a.x - 910, a.z - 24) - Math.hypot(b.x - 910, b.z - 24)).slice(0, BRANDS.length).map((l, i) => ({ ...l, brand: BRANDS[i % BRANDS.length] }));
+/** Famous places (sights.ts), each in the place of one building. */
+export const famous = (Object.keys(SIGHTS) as Sight[]).map(sight => ({ ...lots.find(l => l.seed === SIGHTS[sight].seed)!, sight }));
+const famousAt = sorted(famous); let sightSet: { signs: THREE.MeshStandardMaterial; walls: THREE.MeshStandardMaterial; host: Host; made: Map<Sight, Built> } | undefined;
+/** One sheet of signs for the shops and the places. */
+let board: { mat: THREE.MeshStandardMaterial; users: number } | undefined;
+const takeBoard = (h: Host) => { if (!board) { const map = sheet(h.tier ? 2048 : 1024); board = { mat: new THREE.MeshStandardMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .1, roughness: .6 }), users: 0 }; } board.users++; return board.mat; }, dropBoard = () => { if (board && !--board.users) { board.mat.map?.dispose(); board.mat.dispose(); board = undefined; } };
+const taken = new Set([...known, ...famous].map(l => l.seed)), knownAt = sorted(known); let brandSet: { signs: THREE.MeshStandardMaterial; host: Host; made: Map<Brand, Shop> } | undefined;
+const bigAt = sorted(lots.filter(l => !taken.has(l.seed))), smallAt = sorted(houses), here = (sq: Square) => sq.i * 1000 + sq.j;
 
 let looks = new Map<Lot, Lot>(), city: City | undefined, quarter: Library | undefined, things: Library | undefined, lamps: Lamps | undefined, spotsAt = new Map<number, Spot[]>(), solidAt = new Map<number, Collider[]>();
 /** What the ground of the whole city takes; tests/city.district.test.ts counts it again. */
@@ -44,7 +57,7 @@ function giveBack(l: Library | undefined) { if (!l || l !== pool?.lib) return l?
 let tier = 0, floor: THREE.BatchedMesh | undefined; const laid = new Map<number, number>();
 
 if (ISLAND.parts.includes('city')) {
-  ready('city', 'core'); dip(under); cover((x, z) => under(x, z) > .1);
+  ready('city', 'core', 'benThanh', 'cathedral', 'postOffice', 'opera', 'cityHall', 'palace', 'bitexco', 'landmark81'); dip(under); cover((x, z) => under(x, z) > .1);
   shelter((x, y, z) => { const e = -beyond(x, z); return y > 25 || e < 0 ? 1 : 1 - .55 * Math.min(1, e / 30); });
   claim({ x: (CITY.x0 + CITY.x1) / 2, z: (CITY.z0 + CITY.z1) / 2, hx: (CITY.x1 - CITY.x0) / 2, hz: (CITY.z1 - CITY.z0) / 2 });
   for (const m of MOUTHS) mouth(m.x, m.z, m.half);
@@ -67,6 +80,26 @@ if (ISLAND.parts.includes('city')) {
     update(eye) { city!.update(eye); }, stop() { city?.dispose(); city = undefined; },
   });
   register({
+    id: 'city brands', radius: { low: 260, medium: 380, high: 560, ultra: 760 }, has: sq => knownAt.has(here(sq)),
+    start(h) { brandSet = { signs: takeBoard(h), host: h, made: new Map() }; },
+    make(sq) {
+      const l = knownAt.get(here(sq)); if (!l) return null; const s = brandSet!, group = new THREE.Group();
+      for (const o of l) { let g = s.made.get(o.brand); if (!g) s.made.set(o.brand, g = build(o.brand, light(s.host) ? 1 : .5)); const at = new THREE.Group(); at.position.set(o.x, o.y!, o.z); at.rotation.y = o.rot; const body = new THREE.Mesh(g.body, s.host.built), signs = new THREE.Mesh(g.signs, s.signs); body.castShadow = body.receiveShadow = signs.receiveShadow = true; at.add(body, signs, new THREE.Mesh(g.glass, s.host.glass)); group.add(at); }
+      return { group, colliders: l.flatMap(o => solidOf(o, o.brand)) };
+    },
+    stop() { const s = brandSet; brandSet = undefined; if (s) dropBoard(); s?.made.forEach(g => { g.body.dispose(); g.signs.dispose(); g.glass.dispose(); }); },
+  });
+  register({
+    id: 'city sights', radius: { low: 560, medium: 800, high: 1200, ultra: 1600 }, has: sq => famousAt.has(here(sq)),
+    start(h) { sightSet = { signs: takeBoard(h), walls: facadeMaterial(light(h)), host: h, made: new Map() }; },
+    make(sq) {
+      const l = famousAt.get(here(sq)); if (!l) return null; const s = sightSet!, group = new THREE.Group();
+      for (const o of l) { let g = s.made.get(o.sight); if (!g) s.made.set(o.sight, g = raise(o.sight, light(s.host) ? 1 : .5)); const at = new THREE.Group(); at.position.set(o.x, o.y!, o.z); at.rotation.y = o.rot; const body = new THREE.Mesh(g.body, s.host.built); body.castShadow = body.receiveShadow = true; at.add(body); if (g.signs) at.add(new THREE.Mesh(g.signs, s.signs)); if (g.walls) { const w = new THREE.Mesh(g.walls, s.walls); w.castShadow = w.receiveShadow = true; at.add(w); } group.add(at); }
+      return { group, colliders: l.flatMap(o => sightSolids(o, o.sight)) };
+    },
+    stop() { const s = sightSet; sightSet = undefined; if (s) dropBoard(); s?.walls.dispose(); s?.made.forEach(g => { g.body.dispose(); g.signs?.dispose(); g.walls?.dispose(); }); },
+  });
+  register({
     id: 'city landmark', radius: 1, always: true, make: () => null,
     start(h) { const l = lots.find(o => o.kind === 'landmark')!; far = new THREE.Mesh(distant(), h.built); far.name = 'city landmark'; far.position.set(l.x, l.y!, l.z); far.rotation.y = l.rot; far.updateMatrixWorld(true); far.matrixAutoUpdate = false; h.root.add(far); },
     update() { far!.visible = !near; }, stop() { far?.removeFromParent(); far?.geometry.dispose(); far = undefined; near = false; },
@@ -81,7 +114,7 @@ if (ISLAND.parts.includes('city')) {
     id: 'city street', radius: { low: 170, medium: 260, high: 380, ultra: 480 }, has: sq => inCity(sq.x0, sq.z0, sq.x1, sq.z1),
     async start(h) {
       const t = things = light(h) ? new Library() : borrow(h), done = pool?.done, s: Street = await drain(furnishing(lots)), side = (await (walls ??= sides())).walls; if (things !== t) return;
-      spotsAt = sorted([...s.spots, ...side]); solidAt = sorted(s.solid); if (light(h)) { await t.build(h.ctx, h, h.tier, THINGS, 900, 'city street'); if (things !== t) return t.dispose(); } else { await done; if (things !== t) return; }
+      lampsAt('city', 'street', s.spots.filter(p => p.id === 'lamp')); lampsAt('city poles', 'pole', s.spots.filter(p => p.id === 'pole')); spotsAt = sorted([...s.spots, ...side]); solidAt = sorted(s.solid); if (light(h)) { await t.build(h.ctx, h, h.tier, THINGS, 900, 'city street'); if (things !== t) return t.dispose(); } else { await done; if (things !== t) return; }
       lamps = new Lamps(h.ctx.uniforms.uTime, s.posts); if (light(h)) h.root.add(t.group); h.root.add(lamps.mesh);
     },
     make(sq) { const l = spotsAt.get(here(sq)), c = solidAt.get(here(sq)); if (!l && !c) return null; const t = things!, on = t.add(l ?? []); return { colliders: c, dispose: () => t.remove(on) }; },

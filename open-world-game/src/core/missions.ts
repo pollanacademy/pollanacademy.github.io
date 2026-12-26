@@ -33,7 +33,7 @@ export const weekOf = (day: number) => Math.floor((day + 3) / 7);
 export const newMissions = (): MissionSave => ({ days: { at: 0, used: [] }, weeks: { at: 0, used: [] }, day: [], week: null, streak: 0, upTo: 0, due: { coins: 0, stamps: 0 } });
 
 /** What the player can do. */
-export interface Able { bike: boolean; wheels: boolean; town: TownSave }
+export interface Able { bike: boolean; wheels: boolean; town: TownSave; /** left out: has it */ rod?: boolean; helmet?: boolean }
 export const goalOf = (m: Mission, week = false): number => (week ? TASKS[m.id].week : TASKS[m.id].day[m.size]) ?? 1;
 export const isDone = (m: Mission, week = false) => m.n >= goalOf(m, week);
 /** Pay keeps step with the jobs: as much more as they pay on average. */
@@ -49,12 +49,13 @@ function turn(d: Dates, now: number): 'same' | 'new' | 'rest' {
   if (now === d.at || now === d.at - 1) return 'same'; const back = now < d.at, had = d.used.includes(now) || (d.used.length >= KEEP && now < d.used[0]);
   d.at = now; if (!had) d.used = [...d.used, now].sort((a, b) => a - b).slice(-KEEP); return back || had ? 'rest' : 'new';
 }
-const able = (id: Count, a: Able) => { const q = TASKS[id]; return !(q.needs === 'bike' && !a.bike) && !(q.needs === 'wheels' && !a.wheels) && !(id === 'star' && STARS.length - a.town.stars.length < 2); };
+const able = (id: Count, a: Able) => { const q = TASKS[id]; return !(q.needs === 'bike' && !a.bike) && !(q.needs === 'bike' && a.helmet === false) && !(q.kind === 'sea' && a.rod === false) && !(q.needs === 'wheels' && !a.wheels) && !(id === 'star' && STARS.length - a.town.stars.length < 2); };
 const pick = <T>(l: readonly T[], r: () => number): T => l[Math.min(l.length - 1, Math.floor(r() * l.length))];
-/** One of each kind, and nothing that was there the day before. */
+/** One of each kind, and nothing that was there the day before. Who has no rod gets something else in place of the fish. */
 export function daily(day: number, a: Able, before: readonly Mission[] = []): Mission[] {
   const r = rng(day * 3 + 1); for (let i = 0; i < 3; i++) r();
-  return (['work', 'sea', 'town'] as const).map(k => { const all = COUNTS.filter(id => TASKS[id].kind === k && able(id, a)), rest = all.filter(id => !before.some(m => m.id === id)); return { id: pick(rest.length ? rest : all, r), size: Math.min(2, Math.floor(r() * 3)), n: 0, got: false }; });
+  const got: Count[] = [];
+  return (['work', a.rod === false ? 'town' : 'sea', 'town'] as const).map(k => { const all = COUNTS.filter(id => TASKS[id].kind === k && able(id, a) && !got.includes(id)), rest = all.filter(id => !before.some(m => m.id === id)); const q = { id: pick(rest.length ? rest : all, r), size: Math.min(2, Math.floor(r() * 3)), n: 0, got: false }; got.push(q.id); return q; });
 }
 export function weekly(week: number, a: Able, before: Mission | null = null): Mission { const r = rng(week * 3 + 2); for (let i = 0; i < 3; i++) r(); return { id: pick(COUNTS.filter(id => TASKS[id].week && able(id, a) && id !== before?.id), r), size: 0, n: 0, got: false }; }
 

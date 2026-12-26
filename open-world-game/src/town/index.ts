@@ -10,6 +10,7 @@ import { Kit } from '../world/kit.ts';
 import { GREEN, Plants } from '../world/plants.ts';
 import { glassMaterial, plantMaterial } from '../world/materials.ts';
 import { house, type Out } from './house.ts';
+import { tackle } from './tackle.ts';
 import { item, palmCrown, palmTrunk, fishingBoat, sampan, waterCoconut } from './bits.ts';
 import { beds, bougain, entrance, garden, lights, market, paving, plaza, roads, seafront, walls } from './streets.ts';
 import { buildSea, fountainWater, islands } from './sea.ts';
@@ -65,7 +66,7 @@ export class Town {
     const Z = Object.fromEntries(ZONES.map((z, i) => [z, { k: K(310 + i), f: K(320 + i), pl: new Plants(g, dens, 330 + i) }])) as Record<Zone, { k: Kit; f: Kit; pl: Plants }>;
     const houses: { b: (typeof BUILDINGS)[number]; near: Kit; far: Kit; box: Kit; pl: Plants }[] = [];
     const jobs: (() => void)[] = [
-      () => { roads(base); paving(base); pits(base); }, () => { plaza(Z.plaza.k, Z.plaza.f, Z.plaza.pl, sg); beds(Z.plaza.k, Z.plaza.pl, 'plaza'); },
+      () => { roads(base); paving(base); pits(base); }, () => { plaza(Z.plaza.k, Z.plaza.f, Z.plaza.pl, sg); tackle(Z.front.f, sg); beds(Z.plaza.k, Z.plaza.pl, 'plaza'); },
       () => { market(Z.east.k, Z.east.f, Z.east.pl); beds(Z.east.k, Z.east.pl, 'east'); walls(Z.east.k, Z.east.pl, 'east'); }, () => { beds(Z.west.k, Z.west.pl, 'west'); walls(Z.west.k, Z.west.pl, 'west'); },
       () => seafront(Z.front.k, Z.front.f), () => { entrance(Z.green.k, Z.green.f, Z.green.pl, sg); },
       // every house stands on its own, with a lighter twin that takes over at a distance

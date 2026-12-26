@@ -38,6 +38,8 @@ export const STAR_PAY = 25, STARS_BONUS = 500;
 export const door = (i: number) => { const b = BUILDINGS[i]; return { x: b.x, z: b.z + (b.face === 's' ? 1.5 : -1.5) }; };
 export const FISH_SPOT = { x: PIER.x, z: -203.2 };
 
+/** Metres from the desk a parcel is carried without a box. */
+export const LIGHT = 45;
 export interface Carry { to: number; pay: number; tip: number; left: number; par: number }
 export type FishPhase = 'off' | 'wait' | 'bite';
 export interface Catch { id: FishId; kg: number; pay: number; first: boolean; /** heavier than any before it */ record?: boolean }
@@ -49,13 +51,14 @@ export class Jobs {
   /** The float on the water, and seconds since the last change. */
   float = { x: 0, z: 0 }; t = 0;
   private wait = 0; private from = { x: 0, z: 0 }; private recent: number[] = []; private rnd: () => number;
+  /** A box on the bike: without one only light parcels for the streets near the desk, and those always. */ box: () => boolean = () => true;
   constructor(save: TownSave, rnd: () => number = Math.random) { this.save = save; this.rnd = rnd; }
 
   nearPost(x: number, z: number) { return Math.hypot(x - POST.x, z - POST.z) < 2.6; }
   take(): Carry {
     const all = BUILDINGS.map((_, i) => i).filter(i => !this.recent.includes(i)), d = (i: number) => { const p = door(i); return Math.hypot(p.x - POST.x, p.z - POST.z); };
     // the first run is a short one, so nobody gets lost
-    const pool = this.save.runs === 0 ? all.filter(i => d(i) > 14 && d(i) < 30) : all.filter(i => d(i) > 14), to = pool[Math.min(pool.length - 1, Math.floor(this.rnd() * pool.length))];
+    const pool = this.save.runs === 0 ? all.filter(i => d(i) > 14 && d(i) < 30) : all.filter(i => d(i) > 14 && (d(i) < LIGHT || this.box())), to = pool[Math.min(pool.length - 1, Math.floor(this.rnd() * pool.length))];
     this.recent = [...this.recent, to].slice(-6); return (this.carry = this.parcel(to));
   }
   private parcel(to: number): Carry { const p = door(to), m = Math.hypot(p.x - POST.x, p.z - POST.z), par = Math.round(18 + m * 0.72), pay = Math.round((18 + m * 0.7) * bonus(jobLevel(this.save, 'parcel'))); return { to, pay, tip: Math.round(pay * 0.6), left: par, par }; }

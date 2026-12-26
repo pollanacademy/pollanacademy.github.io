@@ -3,6 +3,7 @@
  * Seen from everywhere it is one mesh; a finer one takes its place when the player comes near. Trees on it are planted with the woods.
  */
 import * as THREE from 'three';
+import { AIR_GLSL } from '../env/air.ts';
 import type { Collider } from '../core/collide.ts';
 import { heightAt } from '../core/ground.ts';
 import { rng } from '../core/noise.ts';
@@ -34,7 +35,7 @@ function rockMaterial(s: Shared, block: THREE.Data3DTexture, q: QualityId): THRE
     Object.assign(sh.uniforms, s, { uRock: { value: block } });
     const put = (t: string, a: string, b: string) => { if (!t.includes(a)) throw new Error('rock shader: ' + a); return t.replace(a, b); };
     sh.vertexShader = put(put(put(sh.vertexShader, '#include <common>', '#include <common>\nattribute vec2 aLit; varying vec2 vLit; varying vec3 vWp, vWn;'), '#include <begin_vertex>', '#include <begin_vertex>\nvWp = position; vWn = normal; vLit = aLit;'), '#include <fog_vertex>', `#include <fog_vertex>\n#ifdef USE_FOG\nvFogView *= mix(1., ${f1(LEVEL[q].air)}, smoothstep(150., 800., length(vFogView)));\n#endif`);
-    let f = put(sh.fragmentShader, '#include <common>', `#include <common>
+    let f = put(sh.fragmentShader, '#include <common>', `#include <common>${AIR_GLSL}
       uniform highp sampler2DArray uAlb, uNrm; uniform vec2 uTile[${LAYERS}]; varying vec2 vLit; varying vec3 vWp, vWn; ${NOISE}`);
     f = put(f, '#include <map_fragment>', `
       vec3 d0 = vWp - vec3(${f1(PEAK.x)}, ${f1(PEAK.y)}, ${f1(PEAK.z)}), P = vec3(d0.x*${f1(PEAK.fz)} - d0.z*${f1(PEAK.fx)}, d0.y, d0.x*${f1(PEAK.fx)} + d0.z*${f1(PEAK.fz)}), N = normalize(vWn);
@@ -70,7 +71,7 @@ function rockMaterial(s: Shared, block: THREE.Data3DTexture, q: QualityId): THRE
     f = put(f, '#include <aomap_fragment>', `
       float dk = max(vLit.x, .95*scar0*(1. - cave))*(1. - .12*jt*steep)*(1. - .3*min(ln, 1.)*steep); dk = mix(dk, 1., .38*(1. - smoothstep(180., 650., dist))*(1. - cave)); reflectedLight.indirectDiffuse *= dk; reflectedLight.indirectSpecular *= dk*mix(.25, 1., wet); reflectedLight.directDiffuse *= vLit.y*mix(.65, 1., vLit.x); reflectedLight.directSpecular *= vLit.y*mix(.3, 1., wet);
       // light thrown back by the bright land in front
-      reflectedLight.indirectDiffuse += diffuseColor.rgb*(vec3(.20, .19, .14)*vLit.x + vec3(.34)*scar0 + vec3(.14)*pale);`);
+      reflectedLight.indirectDiffuse += uAir[7]*diffuseColor.rgb*(vec3(.20, .19, .14)*vLit.x + vec3(.34)*scar0 + vec3(.14)*pale);`);
     sh.fragmentShader = f;
   };
   m.customProgramCacheKey = () => `mountain-${q}`; return m;
@@ -86,7 +87,7 @@ function waterMaterial(ctx: Ctx, block: THREE.Data3DTexture, q: QualityId): THRE
       if (aWhat.x > 1.5) { vec3 v = normalize(cameraPosition - position), r = normalize(vec3(v.z, 0., -v.x)), t = cross(v, r); float big = 1.; if (aWhat.x > 2.5) { float p = fract(uTime*.11 + aWhat.w*7.3); big = .55 + .75*p; transformed.y += p*aWhat.z*.9; vWhat.y = sin(3.1416*p); }
         transformed += (r*uv.x*aWhat.y + t*uv.y*aWhat.z)*big + vec3(sin(uTime*.05 + aWhat.w*9.), 0., cos(uTime*.04 + aWhat.w*7.))*min(4., aWhat.y*.14); }
       vWp = transformed;`), '#include <fog_vertex>', `#include <fog_vertex>\n#ifdef USE_FOG\nvFogView *= ${f1(LEVEL[q].air)};\n#endif`);
-    sh.fragmentShader = put(put(sh.fragmentShader, '#include <common>', `#include <common>\nvarying vec4 vWhat; varying vec3 vWp; varying vec2 vQ; uniform float uTime; ${NOISE}`), '#include <map_fragment>', `
+    sh.fragmentShader = put(put(sh.fragmentShader, '#include <common>', `#include <common>\nvarying vec4 vWhat; varying vec3 vWp; varying vec2 vQ; uniform float uTime; ${AIR_GLSL} ${NOISE}`), '#include <map_fragment>', `
       vec3 V = normalize(cameraPosition - vWp); float D = distance(cameraPosition, vWp);
       if (vWhat.x < .5) { // pool: green and clear, broken by rings where the water comes down
         float r = length(vQ), foam = smoothstep(.55, .12, r + (rk(vec3(vWp.xz*.35, uTime*.5)).x - .5)*.5); vec4 n = rk(vec3(vWp.xz*.6 + uTime*.12, uTime*.35)), n2 = rk(vec3(vWp.zx*1.7 - uTime*.2, uTime*.6)); vec3 N = normalize(vec3((n.x + n2.x - 1.)*.12, 1., (n.y + n2.y - 1.)*.12)); float fr = .03 + .97*pow(1. - max(dot(N, V), 0.), 5.);
@@ -96,7 +97,8 @@ function waterMaterial(ctx: Ctx, block: THREE.Data3DTexture, q: QualityId): THRE
         if (vWhat.w > .5) al = edge*edge*smoothstep(.25, .75, n.x*.6 + n3.x*.4)*.42;
         diffuseColor = vec4(mix(vec3(.46, .66, .82), vec3(1.55, 1.72, 1.80), smoothstep(.34, .68, s)), al*vWhat.z);
       } else if (vWhat.x > 2.5) { float r = length(vQ); vec4 n = rk(vec3(vQ*.55 + vWhat.w*13., uTime*.06)), n2 = rk(vec3(vQ*1.6 - vWhat.w*5., uTime*.1)); diffuseColor = vec4(vec3(1.25, 1.40, 1.50), smoothstep(1., .05, r + (n.x - .5)*.7)*(.35 + .65*n2.x)*vWhat.y*.72*smoothstep(3., 14., D));
-      } else { float r = length(vQ); vec4 n = rk(vec3(vWp.xy*.035 + vWhat.w*17., vWp.z*.035 + uTime*.05)), n2 = rk(vec3(vWp.zy*.09 - uTime*.03, vWhat.w*31.)); vec4 n4 = rk(vec3(vWp.x*.02 + uTime*.01, vWp.y*.09, vWp.z*.02)); float al = smoothstep(.95, .1, r + (n.x - .5)*.9)*smoothstep(.34, .80, n.y*.35 + n2.x*.25 + n4.x*.4); diffuseColor = vec4(vec3(1.10, 1.26, 1.42), al*vWhat.y*.0125*smoothstep(12., 90., D)); }`);
+      } else { float r = length(vQ); vec4 n = rk(vec3(vWp.xy*.035 + vWhat.w*17., vWp.z*.035 + uTime*.05)), n2 = rk(vec3(vWp.zy*.09 - uTime*.03, vWhat.w*31.)); vec4 n4 = rk(vec3(vWp.x*.02 + uTime*.01, vWp.y*.09, vWp.z*.02)); float al = smoothstep(.95, .1, r + (n.x - .5)*.9)*smoothstep(.34, .80, n.y*.35 + n2.x*.25 + n4.x*.4); diffuseColor = vec4(vec3(1.10, 1.26, 1.42), al*vWhat.y*.0125*smoothstep(12., 90., D)); }
+      diffuseColor.rgb *= uAir[7];`);
   };
   m.customProgramCacheKey = () => `mountain-water-${q}`; return m;
 }

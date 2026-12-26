@@ -1,3 +1,4 @@
+import { readHour } from './clock.ts';
 import { newBank, parseBank } from './bank.ts';
 import { FISH, STARS, newTown } from './jobs.ts';
 import { CLEAR_BONUS, ISLAND, MAX_LEVEL, PRICES, LUSH_MAX, STATS, UPGRADE_IDS, lushValue, toolForWidth, type UpgradeId } from './config.ts';
@@ -9,6 +10,7 @@ import { newHomes, parseHomes } from '../home/home.ts';
 import { newRecord, parseRecord } from '../police/rules.ts';
 import { newWardrobe, parseWardrobe } from '../people/wardrobe.ts';
 import { newBook, parseBook } from './book.ts';
+import { newGear, parseGear } from './gear.ts';
 import type { GameState } from './types.ts';
 
 export function earn(s: GameState, n: number) { s.money += n; s.totalEarned += n; }
@@ -19,7 +21,7 @@ export function newState(): GameState {
     money: 0, bag: 0, bagValue: 0, capacity: STATS.storage[0],
     levels: { speed: 0, width: 0, storage: 0, efficiency: 0 },
     unlocked: { ...per(false), garden: true }, progress: per(0), cleared: per(false), rounds: per(0),
-    here: null, tool: 'trimmer', totalEarned: 0, totalCut: 0, town: newTown(), garage, home: newHomes(), wardrobe: newWardrobe(), book: newBook(), bank: newBank(), police: newRecord(),
+    here: null, tool: 'trimmer', totalEarned: 0, totalCut: 0, town: newTown(), garage, home: newHomes(), wardrobe: newWardrobe(), book: newBook(), bank: newBank(), police: newRecord(), gear: newGear(),
   };
 }
 export function priceOf(s: GameState, id: UpgradeId): number | null {
@@ -76,7 +78,7 @@ export function regrow(s: GameState, id: AreaId): boolean {
 }
 export const regrowGain = (s: GameState, id: AreaId) => lushValue(s.rounds[id] + 1) / lushValue(s.rounds[id]);
 
-export interface SaveData { v: 1; s: GameState; mask: string; pos: [number, number, number]; /** an older game that was given the first bicycle just now */ gift?: boolean; /** the parcel in hand */ carry?: { to: number; left: number } }
+export interface SaveData { v: 1; s: GameState; mask: string; pos: [number, number, number]; /** an older game that was given the first bicycle just now */ gift?: boolean; /** the parcel in hand */ carry?: { to: number; left: number }; /** time of day in town; missing in older games */ hour?: number }
 const num = (v: unknown, d: number, lo: number, hi: number) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
 /** Read a saved game defensively: anything odd falls back to a default. */
 export function parseSave(raw: string | null): SaveData | null {
@@ -93,10 +95,10 @@ export function parseSave(raw: string | null): SaveData | null {
     s.totalEarned = Math.max(s.money, num(d.s.totalEarned, 0, 0, 1e12)); s.totalCut = num(d.s.totalCut, 0, 0, 1e12);
     const w = d.s.town, whole = (v: unknown) => Math.floor(num(v, 0, 0, 1e9));
     if (w && typeof w === 'object') { s.town.runs = whole(w.runs); s.town.fares = whole(w.fares); s.town.happy = Math.min(s.town.fares * 5, whole(w.happy)); for (const f of FISH) { const n = whole(w.fish?.[f.id]); if (n) s.town.fish[f.id] = n; } if (Array.isArray(w.stars)) s.town.stars = [...new Set(w.stars)].filter(i => Number.isInteger(i) && i >= 0 && i < STARS.length); }
-    s.wardrobe = parseWardrobe(d.s.wardrobe); s.book = parseBook(d.s.book); s.bank = parseBank(d.s.bank); s.police = parseRecord(d.s.police);
+    s.wardrobe = parseWardrobe(d.s.wardrobe); s.book = parseBook(d.s.book); s.bank = parseBank(d.s.bank); s.police = parseRecord(d.s.police); s.gear = parseGear(d.s.gear, s.town);
     s.home = parseHomes(d.s.home);
     s.garage = parseGarage(d.s.garage, (x, z) => firmSpot(x, z) && (ISLAND.on || Math.abs(x) < 73 && z > -205));
     const gift = giveFirst(s.garage, SHOWROOM.spawn), p = Array.isArray(d.pos) ? d.pos : [], edge = ISLAND.on ? [2300, -1400, 1900] : [73, -205, 56];
-    return { v: 1, s, mask: d.mask, carry: d.carry, pos: [num(p[0], NaN, -edge[0], edge[0]), num(p[1], NaN, edge[1], edge[2]), num(p[2], 0, -1e4, 1e4)], ...(gift && { gift }) };
+    return { v: 1, s, mask: d.mask, carry: d.carry, ...(readHour(d.hour) !== null && { hour: d.hour }), pos: [num(p[0], NaN, -edge[0], edge[0]), num(p[1], NaN, edge[1], edge[2]), num(p[2], 0, -1e4, 1e4)], ...(gift && { gift }) };
   } catch { return null; }
 }

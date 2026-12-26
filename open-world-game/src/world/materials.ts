@@ -2,6 +2,8 @@ import { PART_FN } from '../env/clear.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../core/types.ts';
 import { NOISE_FAST, NOISE_UNIFORMS } from '../core/noise.ts';
+import { INDOORS } from '../core/town.ts';
+import { uNight } from '../env/air.ts';
 import { L, LAYERS, TILE, type Bakery } from './bake.ts';
 
 export interface Shared {
@@ -81,7 +83,7 @@ const patch = (src: string, find: string, to: string) => {
 export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ shadowSide: THREE.DoubleSide }); m.defines = { ...m.defines, FACING: 1 };
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, s, NOISE_UNIFORMS);
+    Object.assign(sh.uniforms, s, NOISE_UNIFORMS, { uNight });
     sh.vertexShader = patch(sh.vertexShader, '#include <common>', `#include <common>
       attribute vec4 aCol; attribute vec4 aSurf; attribute float aH;
       varying vec4 vCol; varying vec3 vSurf; varying float vH; varying vec2 vBuv; varying vec3 vWp; varying vec3 vWn;
@@ -97,7 +99,7 @@ export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
     f = patch(f, '#include <common>', `#include <common>
       uniform highp sampler2DArray uAlb, uNrm; uniform vec2 uTile[${LAYERS}];
       varying vec4 vCol; varying vec3 vSurf; varying float vH; varying vec2 vBuv; varying vec3 vWp; varying vec3 vWn;
-      flat varying int vLayer; flat varying float vWeather, vId; uniform float uWear;
+      flat varying int vLayer; flat varying float vWeather, vId; uniform float uWear, uNight;
       ${NOISE_FAST} ${FRAME_GLSL} ${WEAR_GLSL}`);
     f = patch(f, '#include <map_fragment>', `
       vec3 bUv = vec3(vBuv*uTile[vLayer], float(vLayer));
@@ -128,7 +130,9 @@ export function builtMaterial(s: Shared): THREE.MeshStandardMaterial {
     f = patch(f, '#include <normal_fragment_maps>', `
       { mat3 fr = wFrame(-vViewPosition, normal, vBuv); vec3 tn = vec3(tN.xy*2. - 1., 0.); tn.z = sqrt(max(.05, 1. - dot(tn.xy, tn.xy)));
         normal = normalize(mix(fr*tn, normal, wet*.92)); }`);
-    f = patch(f, '#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb*vec3(1., .56, .22)*(blank ? 0. : vSurf.z*vSurf.z*9.);');
+    f = patch(f, '#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb*vec3(1., .56, .22)*(blank ? 0. : vSurf.z*vSurf.z*9.*(1. + uNight*2.4*smoothstep(.16, .5, vSurf.z)));\n' + `
+      // after dark somebody is at home behind some of the windows: the box behind the panes and its curtains, which glow a little by day
+      if (uNight > 0. && vLayer == ${L.plain} && vSurf.z > .02 && vSurf.z < .13 && vWp.x < ${INDOORS}.) { float home = smoothstep(.28, .42, gNoise(vWp.xz*.23 + floor(vWp.y/3.4)*vec2(3.7, 5.1))); totalEmissiveRadiance += (vec3(.21) + diffuseColor.rgb*.60)*mix(vec3(1., .56, .22), vec3(1., .78, .50), gNoise(vWp.zx*.31 + 4.))*home*uNight; }`);
     f = patch(f, '#include <aomap_fragment>', `
       float bao = vCol.a*mix(.45, 1., tN.a);
       reflectedLight.indirectDiffuse *= bao; reflectedLight.indirectSpecular *= bao*bao; reflectedLight.directDiffuse *= mix(.72, 1., tN.a);`);
@@ -177,10 +181,10 @@ export function plantMaterial(ctx: Ctx): THREE.MeshStandardMaterial {
 export function glassMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: 0x0c1412, roughness: 0.06, transparent: true, depthWrite: false });
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, NOISE_UNIFORMS);
+    Object.assign(sh.uniforms, NOISE_UNIFORMS, { uNight });
     sh.vertexShader = patch(sh.vertexShader, '#include <common>', '#include <common>\nvarying vec3 vWp;');
     sh.vertexShader = patch(sh.vertexShader, '#include <project_vertex>', '#include <project_vertex>\nvec4 wq = vec4(transformed, 1.);\n#ifdef USE_BATCHING\nwq = batchingMatrix*wq;\n#endif\nvWp = (modelMatrix*wq).xyz;');
-    let f = patch(sh.fragmentShader, '#include <common>', `#include <common>\nvarying vec3 vWp;\n${NOISE_FAST}`);
+    let f = patch(sh.fragmentShader, '#include <common>', `#include <common>\nvarying vec3 vWp; uniform float uNight;\n${NOISE_FAST}`);
     // old glass: each pane leans a little differently and ripples
     f = patch(f, '#include <normal_fragment_maps>', `
       { vec2 q = vWp.xy + vWp.zz; vec3 wob = vec3(gNoise(q*5.) - .5, gNoise(q*5. + 9.) - .5, 0.)*.05; normal = normalize(normal + wob); }`);
@@ -190,6 +194,8 @@ export function glassMaterial(): THREE.MeshStandardMaterial {
         #ifndef USE_ENVMAP
           outgoingLight += mix(vec3(.10, .13, .08), mix(vec3(.62, .70, .74), vec3(.25, .42, .70), saturate(R.y*1.6)), smoothstep(-.02, .10, R.y + .05*gNoise(vWp.xy*3.)))*fr;
         #endif
+        // after dark somebody is at home behind some of them
+        float home = uNight*smoothstep(.28, .42, gNoise(vWp.xz*.23 + floor(vWp.y/3.4)*vec2(3.7, 5.1))); outgoingLight += mix(vec3(1., .56, .22), vec3(1., .78, .50), gNoise(vWp.zx*.31 + 4.))*home*.12;
         diffuseColor.a = saturate(.20 + fr); outgoingLight /= max(diffuseColor.a, .2); }
       #include <opaque_fragment>`);
     sh.fragmentShader = f;

@@ -21,6 +21,7 @@ import '../town/academy.ts';
 import '../town/oldquarter.ts';
 import './country/index.ts';
 import './gardens.ts';
+import './zoo.ts';
 import './signplaces.ts';
 import '../city/district.ts';
 import '../coast/index.ts';

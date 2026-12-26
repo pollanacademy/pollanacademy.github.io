@@ -7,6 +7,7 @@ import type { Collider } from '../core/collide.ts';
 import { AREAS, PROM, SPOTS, YARD_AT, colliders, deck } from './beach.ts';
 import * as hamlet from './hamlet.ts';
 import { open } from './open.ts';
+import { lampsAt } from '../env/lights.ts';
 import { PIECES } from './pieces.ts';
 import { TREES } from './trees.ts';
 import { VILLAGE } from './village.ts';
@@ -26,9 +27,9 @@ function place(id: string, models: Record<string, Model>, spots: readonly Spot[]
 if (open('beach')) {
   ready('beach'); AREAS.forEach(claim); mouth(1482.1, YARD_AT.z, 6.5); mouth(1483, 240, 7);
   addFloor({ x0: YARD_AT.x - YARD_AT.hx, z0: PROM.z0, x1: PROM.x + PROM.half + 0.8, z1: PROM.z0 + PROM.n * 8 }, deck);
-  place('beach', { ...PIECES, ...TREES }, SPOTS, colliders);
+  place('beach', { ...PIECES, ...TREES }, SPOTS, colliders); lampsAt('beach', 'coast', SPOTS.filter(o => o.id === 'lamp'));
 }
 if (open('fishing')) {
   const { AREA, LANE_X, SPOTS, colliders, deck, railColliders } = hamlet; ready('fishing'); claim(AREA); mouth(LANE_X, 1441, 4);
-  addFloor({ x0: AREA.x - AREA.hx, z0: 1440, x1: 34, z1: 1580 }, deck); place('fishing', { ...VILLAGE, ...TREES }, SPOTS, colliders, railColliders);
+  addFloor({ x0: AREA.x - AREA.hx, z0: 1440, x1: 34, z1: 1580 }, deck); place('fishing', { ...VILLAGE, ...TREES }, SPOTS, colliders, railColliders); lampsAt('fishing', 'coast', SPOTS.filter(o => o.id === 'lamp'));
 }

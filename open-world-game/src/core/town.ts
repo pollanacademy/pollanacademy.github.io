@@ -117,6 +117,8 @@ export const SHOWROOM_SOLID: readonly [number, number, number, number][] = [
 ];
 /** The parcel desk on the plaza; `rot` turns its front. */
 export const POST = { x: 8.6, z: -85.6, rot: -0.55 };
+/** The tackle stall by the pier. It looks at the town. */
+export const TACKLE = { x: 29.4, z: -141.9, rot: 0 };
 export const BIG_TREE = { x: -11.2, z: -93.6, r: 2.0 };
 
 export type Style = 'arcade' | 'hoian' | 'villa' | 'modern';
@@ -283,6 +285,7 @@ export function townColliders(): Collider[] {
   for (const t of TOWN_TREES) o.push({ t: 'c', x: t.x, z: t.z, r: t.trunk * 1.15 });
   for (const b of BEDS) o.push(low(box(b.x, b.z, b.hx, b.hz), 1.1));
   for (const s of STALLS) o.push(box(s.x, s.z, 1.45, 0.75));
+  o.push(box(TACKLE.x, TACKLE.z, 1.2, 0.6, TACKLE.rot));
   o.push(box(POST.x, POST.z, 1.2, 0.7, POST.rot), { t: 'c', x: POST.x + Math.cos(POST.rot) * 1.6 - Math.sin(POST.rot) * 0.15, z: POST.z - Math.sin(POST.rot) * 1.6 - Math.cos(POST.rot) * 0.15, r: 0.5 });
   for (let i = 0; i < 6; i++) for (const z of [MARKET.z0 + 0.2, MARKET.z1 - 0.2]) o.push(box(MARKET.x0 + 0.4 + (i * (MARKET.x1 - MARKET.x0 - 0.8)) / 5, z, 0.16, 0.16));
   o.push({ t: 'c', x: FOUNTAIN.x, z: FOUNTAIN.z, r: FOUNTAIN.r }, { t: 'c', x: BIG_TREE.x, z: BIG_TREE.z, r: BIG_TREE.r });

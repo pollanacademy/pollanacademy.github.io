@@ -1,5 +1,6 @@
 /** Painted signs: every text is drawn once into one shared picture, so all signs in town are one draw call. The picture is only as wide as the signs need. */
 import * as THREE from 'three';
+import { uNight } from '../env/air.ts';
 import { lighten } from '../core/device.ts';
 import type { Kit } from '../world/kit.ts';
 
@@ -71,7 +72,11 @@ export class Signs {
     }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; lighten(t);
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv.map((v, i) => (i % 2 ? v : v * k)), 2)); geo.setIndex(this.idx); geo.computeBoundingSphere();
-    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, roughness: 0.62 })); mesh.name = 'signs'; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; return mesh;
+    const mesh = new THREE.Mesh(geo, board(t)); mesh.name = 'signs'; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; return mesh;
   }
+}
+/** Painted boards that are lit after dark. */
+function board(map: THREE.Texture): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ map, roughness: 0.62, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0 }); m.onBeforeRender = () => { m.emissiveIntensity = 0.55 * uNight.value; }; return m;
 }
 export const css = (h: number) => '#' + h.toString(16).padStart(6, '0');

@@ -1,5 +1,5 @@
 import type { GameApi } from '../core/types.ts';
-import { canStamp, giftOf, have, MARKS, waiting, type Shelf } from '../core/book.ts';
+import { canStamp, gearFor, giftOf, have, MARKS, waiting, type Shelf } from '../core/book.ts';
 import { FEAT_KINDS, featsFor, reached, titleNow, titlesOf, type Feat, type FeatKind, type Measure } from '../core/feats.ts';
 import { FISH, oneIn } from '../core/jobs.ts';
 import { playerLevel } from '../core/levels.ts';
@@ -13,6 +13,8 @@ import './look.css';
 import './book.css';
 import { h, replay, svg } from './dom.ts';
 import { fishArt } from './fishart.ts';
+import { sellerOf } from '../core/gear.ts';
+import { GEAR_WORDS, gearAt } from './gear.ts';
 import { ICON } from './icons.ts';
 import { num, vnd, vndShort, goalText } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
@@ -63,8 +65,8 @@ export class BookScreen {
   private bar(f: number): HTMLElement { return h('div', { class: 'bar', 'aria-hidden': 'true' }, h('i', { style: `transform:scaleX(${Math.min(1, f).toFixed(3)})` })); }
 
   private mission(m: Mission, key: string, g: Gift, week: boolean): HTMLElement {
-    const { lang } = this, x = this.t.book, goal = goalOf(m, week), done = isDone(m, week), n = m.id === 'kilo' ? Math.floor(m.n * 10) / 10 : Math.floor(m.n);
-    return h('article', { class: `book-job${week ? ' week' : ''}${done ? ' done' : ''}${m.got ? ' got' : ''}` }, svg(iconOf(m.id), 'ico book-ico'), h('div', { class: 'book-what' }, h('h3', {}, x.task[m.id](goalText(lang, m.id, goal))), x.how[m.id] ? h('p', {}, x.how[m.id]!) : null,
+    const { lang } = this, need = gearFor(this.api.state, m.id), at = this.api.link.at(), x = this.t.book, goal = goalOf(m, week), done = isDone(m, week), n = m.id === 'kilo' ? Math.floor(m.n * 10) / 10 : Math.floor(m.n);
+    return h('article', { class: `book-job${week ? ' week' : ''}${done ? ' done' : ''}${m.got ? ' got' : ''}` }, svg(iconOf(m.id), 'ico book-ico'), h('div', { class: 'book-what' }, h('h3', {}, x.task[m.id](goalText(lang, m.id, goal))), need && !done ? h('p', { class: 'book-need' }, `${GEAR_WORDS[lang].need(GEAR_WORDS[lang].it[need][0])}: ${gearAt(need, sellerOf(need, at.x, at.z).id, lang)}`) : x.how[m.id] ? h('p', {}, x.how[m.id]!) : null,
       h('div', { class: 'book-run' }, this.bar(m.n / goal), h('b', {}, `${m.id === 'tips' ? vndShort(lang, n) : num(lang, n)}/${m.id === 'tips' ? vndShort(lang, goal) : num(lang, goal)}`))), h('div', { class: 'book-end' }, this.gift(g), this.take(key, m.got)));
   }
   private today(): HTMLElement[] {

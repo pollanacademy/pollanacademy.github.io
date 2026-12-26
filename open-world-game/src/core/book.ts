@@ -5,7 +5,8 @@ import { colourKey, LIMITED_COLOURS } from '../people/limited.ts';
 import { owns, wear } from '../people/wardrobe.ts';
 import { FISH, type Catch, type FishId } from './jobs.ts';
 import { featDone, featOf, FEATS, LIFE, type Feat, type Life } from './feats.ts';
-import { count, dayGift, dayOf, isDone, newMissions, open, parseMissions, weekGift, type Able, type Count, type Gift, type Mission, type MissionSave } from './missions.ts';
+import { count, dayGift, dayOf, isDone, newMissions, open, parseMissions, weekGift, TASKS, type Able, type Count, type Gift, type Mission, type MissionSave } from './missions.ts';
+import { lacks, type GearId } from './gear.ts';
 import type { GameState } from './types.ts';
 
 /** `best`: heaviest catch of each kind in kilograms. `marks`: milestones and achievements collected, as 'fish:8' and 'feat:walk1'. `life`: lifetime counts. `title`: the achievement whose title the player goes by. */
@@ -27,7 +28,9 @@ export const SHELVES = Object.keys(MARKS) as Shelf[];
 export function have(s: GameState, shelf: Shelf): number {
   return shelf === 'fish' ? FISH.filter(f => s.town.fish[f.id]).length : shelf === 'vehicles' ? s.garage.owned.filter(o => isVehicle(o.id)).length : s.wardrobe.owned.filter(k => k.split(':').length === 2).length;
 }
-export const ableOf = (s: GameState): Able => ({ bike: s.garage.owned.some(o => isVehicle(o.id) && groupOf(o.id) === 'bike'), wheels: s.garage.owned.some(o => isVehicle(o.id)), town: s.town });
+export const ableOf = (s: GameState): Able => ({ bike: s.garage.owned.some(o => isVehicle(o.id) && groupOf(o.id) === 'bike'), wheels: s.garage.owned.some(o => isVehicle(o.id)), town: s.town, rod: s.gear.own.includes('rod'), helmet: s.gear.own.includes('helmet') });
+/** What has to be bought before this task can be done, or null. */
+export const gearFor = (s: GameState, id: Count): GearId | null => (TASKS[id].kind === 'sea' ? lacks(s.gear, 'fish') : TASKS[id].needs === 'bike' ? lacks(s.gear, 'taxi') : null)
 
 /** Something to collect: 'day:0' to 'day:2', 'week', 'due' for what an earlier day left, a milestone such as 'fish:8', or an achievement such as 'feat:walk1'. */
 export function giftOf(s: GameState, key: string): Gift | null {

@@ -1,6 +1,7 @@
 /** Tileable bark, drawn on the GPU: colour (rgb) + roughness-ish height (a), and a normal map. */
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { AIR_GLSL } from './air.ts';
 import { AMB_GROUND, AMB_SKY, v3 } from './atmosphere.ts';
 import type { Ctx } from '../core/types.ts';
 import { SWAY_GLSL } from './foliage.ts';
@@ -98,7 +99,7 @@ export function barkMaterial(ctx: Ctx, map: THREE.Texture, normal: THREE.Texture
         vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = wp;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying float vUp;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying float vUp;' + AIR_GLSL)
       .replace('#include <map_fragment>', `vec4 bk = texture2D(map, vMapUv); diffuseColor.rgb *= bk.rgb;`)
       .replace('#include <lights_lambert_fragment>', `
         vec3 wn = (vec4(normal, 0.) * viewMatrix).xyz;
@@ -107,7 +108,7 @@ export function barkMaterial(ctx: Ctx, map: THREE.Texture, normal: THREE.Texture
         diffuseColor.rgb *= mix(.45, 1., smoothstep(-.02, .32, vUp));
         #include <lights_lambert_fragment>`)
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-        irradiance += mix(${v3(AMB_GROUND)}, ${v3(AMB_SKY)}, wn.y * .5 + .5) * .8;`);
+        irradiance += uAir[7]*mix(${v3(AMB_GROUND)}, ${v3(AMB_SKY)}, wn.y * .5 + .5) * .8;`);
   };
   m.customProgramCacheKey = () => 'bark' + moss;
   return m;

@@ -1,0 +1,6 @@
+.prompt.told .p-sub { display: block; }
+.gear .up { text-align: left; }
+.gear .sheet { width: min(40em, 100%); }
+.gear .up-val { font-size: .9em; color: var(--muted); }
+.gear .up-val:empty { display: block; }
+.book-need { color: var(--rust); font-size: .85em; }

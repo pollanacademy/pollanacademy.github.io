@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { hash2 } from '../core/noise.ts';
 import type { Quality } from '../core/types.ts';
+import { uAir } from './air.ts';
 import { ATMOSPHERE_GLSL } from './atmosphere.ts';
 
 const CLOUD_BAKE = /* glsl */ `
@@ -77,8 +78,13 @@ void main(){
   vec2 uv = vec2(atan(d.z, d.x) / 6.2831853 + uDrift, sqrt(el / 1.5707963));
   vec4 cl = texture2D(uClouds, uv);
   float mu = dot(d, ATM_SUN);
-  c += uSunDisc * vec3(1., .84, .6) * smoothstep(.99985, .99995, mu) * 60.;
-  c = c * (1. - cl.a) + cl.rgb;
+  c += uSunDisc * uAir[11].y * vec3(1., .84, .6) * smoothstep(.99985, .99995, mu) * 60.;
+  if (uAir[11].x > .001) { // stars that twinkle a little, and the moon with its halo
+    vec3 g = d*95., i = floor(g); vec4 r = fract(sin(vec4(dot(i, vec3(127.1, 311.7, 74.7)), dot(i, vec3(269.5, 183.3, 246.1)), dot(i, vec3(113.5, 271.9, 124.6)), dot(i, vec3(17.3, 91.7, 53.1)))) * 43758.5453);
+    float far = length(g - i - .25 - r.xyz*.5); c += uAir[11].x * smoothstep(.02, .30, d.y) * mix(vec3(.75, .85, 1.), vec3(1., .88, .70), r.y) * smoothstep(.13, .03, far) * step(.965, r.w) * (.25 + 1.1*r.x) * (.8 + .2*sin(uDrift*9e4*(.5 + r.z) + r.y*40.));
+    float mo = dot(d, uAir[10]); c += uAir[11].x * (vec3(1.05, 1.0, .86) * smoothstep(.99955, .99966, mo) * 1.5 + vec3(.10, .13, .20) * (pow(max(mo, 0.), 60.) * .5 + pow(max(mo, 0.), 900.)));
+  }
+  c = c * (1. - cl.a) + cl.rgb * mix(uAir[8], uAir[9], (mu*.5 + .5)*(mu*.5 + .5));
   c *= mix(1.22, 1., uGround); // the visible sky a little brighter than the light it gives
   if (uGround > 0.) c = mix(c, vec3(.17, .19, .075), smoothstep(.02, -.06, d.y));
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .005;
@@ -105,7 +111,7 @@ export class Sky {
     this.noise.needsUpdate = true;
     const mat = new THREE.ShaderMaterial({
       name: 'sky', side: THREE.BackSide, depthWrite: false, fog: false,
-      uniforms: { uClouds: { value: null }, uDrift: { value: 0 }, uSunDisc: { value: 1 }, uGround: { value: 0 } },
+      uniforms: { uAir, uClouds: { value: null }, uDrift: { value: 0 }, uSunDisc: { value: 1 }, uGround: { value: 0 } },
       vertexShader: `varying vec3 vDir;
         void main(){ vDir = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }`,
       fragmentShader: SKY_FRAG,
@@ -122,7 +128,7 @@ export class Sky {
       this.clouds?.dispose();
       const rt = this.clouds = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping });
       const quad = new FullScreenQuad(new THREE.ShaderMaterial({
-        uniforms: { uNoise: { value: this.noise }, uSteps: { value: q.textureSize >= 1024 ? 40 : 24 } },
+        uniforms: { uAir, uNoise: { value: this.noise }, uSteps: { value: q.textureSize >= 1024 ? 40 : 24 } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: CLOUD_BAKE,
       }));
       const old = r.getRenderTarget(), auto = r.autoClear;

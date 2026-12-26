@@ -6,6 +6,7 @@ import { Kit, type V3 } from '../world/kit.ts';
 import { DISTRICTS, PLACES, READY, ROADS, SITES, SQUARE, along, eachRoad, onBridge, placeNear, settledAt, type Place, type Road } from './plan.ts';
 import { Signs, type Look } from '../town/signs.ts';
 import { heightAt } from '../core/ground.ts';
+import { lampsAt } from '../env/lights.ts';
 import { claimed, register, toMouth } from './squares.ts';
 import { KINDS, STOPS_AT, stopModel, stopSigns, type Kind } from './stops.ts';
 
@@ -174,6 +175,7 @@ export class Wayside {
     const b = this.batch = new THREE.BatchedMesh(room, sum(q => q.attributes.position.count), sum(q => q.index!.count), mat); b.name = 'wayside'; b.sortObjects = false; b.castShadow = tier > 0; b.receiveShadow = true; b.frustumCulled = false; b.matrixAutoUpdate = false;
     all.forEach((t, i) => { this.geo[t] = b.addGeometry(g[i]); g[i].dispose(); }); for (let i = 0; i < room; i++) { const id = b.addInstance(this.geo.post); b.setVisibleAt(id, false); this.ids.push(id); }
     for (const p of wayside().puts) { const k = this.key(Math.floor(p.x / SQUARE), Math.floor(p.z / SQUARE)), l = this.cells.get(k); if (l) l.push(p); else this.cells.set(k, [p]); }
+    lampsAt('road', 'road', wayside().puts.filter(p => p.kind === 'lamp').map(p => ({ x: p.x, y: p.y, z: p.z, rot: p.ry })));
     this.group.add(b); void this.boards(tier); void this.texts(tier);
   }
   /** The boards of the stops and the numbers on the kilometre posts. */

@@ -14,6 +14,7 @@ import type { Motion, Emote, Look } from '../people/types.ts';
 import type { Slot, WardrobeState } from '../people/wardrobe.ts';
 import type { PlaceId, TravelId } from './town.ts';
 import type { Catch, FishPhase, TownSave } from './jobs.ts';
+import type { CounterId, GearId, GearSave } from './gear.ts';
 import type * as THREE from 'three';
 import type { CutMask } from './cutmask.ts';
 import type { AreaId } from './layout.ts';
@@ -89,7 +90,10 @@ export interface EnvironmentModule extends GameModule {
   /** Makes the materials of something new ready, then lets it into the picture. */
   adopt?(o: THREE.Object3D): Promise<void>;
   /** Shadows and exposure for one room, or null for the open air. */
-  indoors?(room: { x: number; z: number; half: number; exposure: number } | null): void;
+  /** `live`: under the open sky, so the hour counts there as outside; `lamps`: by night this room is lit by its lamps. Any other room keeps its own light. */
+  indoors?(room: { x: number; z: number; half: number; exposure: number; live?: boolean; lamps?: boolean } | null): void;
+  /** Hour of the day, 0 to 24; null is the late afternoon. */ hour?: number | null;
+  /** Glows and pools of light after dark (src/env/lights.ts). */ readonly lights?: { beams: ((add: (x: number, y: number, z: number, yaw: number, wide: boolean) => void) => void) | null };
   /** Draws the frame, post-processing included. */
   render(dt: number): void;
   /** Prepare every material before the first frame needs it. */
@@ -224,6 +228,8 @@ export interface GameState {
   bank: BankSave;
   /** Tickets of the traffic police. */
   police: PoliceSave;
+  /** Rod, bait, helmet and box: src/core/gear.ts. */
+  gear: GearSave;
 }
 export interface TownScene {
   stars: readonly number[]; pins: ({ x: number; z: number } | null)[]; carrying: boolean; rod: boolean;
@@ -239,16 +245,17 @@ export interface TownCard {
   carry: { to: number; pay: number; tip: number } | null;
   /** somebody on the back of the bike: the house they want to go to */
   fare: { to: number; pay: number; tip: number } | null;
-  rows: { id: 'parcel' | 'door' | 'fish' | 'stars' | 'fare' | 'drop'; /** where it is */ x: number; z: number; dist: number; turn: number }[];
+  rows: { id: 'parcel' | 'door' | 'fish' | 'stars' | 'fare' | 'drop'; /** where it is */ x: number; z: number; dist: number; turn: number; /** to be bought first: then the row leads to the shop */ buy?: GearId }[];
   stars: number; kinds: number; /** the player's */ level: number;
 }
 export type Prompt =
-  | { kind: 'parcel' } | { kind: 'door'; to: number; pay: number; tip: number } | { kind: 'fish'; phase: FishPhase }
+  | { kind: 'parcel'; /** no box on the bike yet, only the light ones: worth saying by now */ light?: boolean } | { kind: 'door'; to: number; pay: number; tip: number } | { kind: 'fish'; phase: FishPhase }
   | { kind: 'sell' } | { kind: 'shop' }
   | { kind: 'home'; id: string; price: number; owned: boolean } | { kind: 'leaveHome' } | /** the door of Pollan Academy */ { kind: 'school' } | { kind: 'decorate' } | { kind: 'closet' } | { kind: 'buyHome'; id: string; price: number; /** the level it takes, when the player is not there yet */ need: number; /** the player's own */ level: number; canAfford: boolean; /** pressed once, waiting for the second press */ sure: boolean }
   | { kind: 'stairs'; /** a further room of this home */ to: string } | { kind: 'till'; sum: number } | { kind: 'fit'; /** something for the shop below one's home */ id: string; price: number; canAfford: boolean; sure: boolean } | { kind: 'stand'; /** place in the showroom garage */ n: number; /** what comes there next */ id: VehicleId }
   | { kind: 'sit'; /** on one's own furniture */ home?: boolean } | { kind: 'rise' }
   | { kind: 'pet'; who: 'cat' | 'dog' }
+  | { kind: 'counter'; id: CounterId } | { kind: 'need'; gear: GearId; at: CounterId }
   | { kind: 'dealer' } | { kind: 'garage' } | { kind: 'ride'; id: VehicleId }
   | { kind: 'gate'; area: AreaId; price: number; canAfford: boolean }
   | { kind: 'regrow'; area: AreaId; /** value after regrowing, against now, e.g. 1.35 */ gain: number } | null;
@@ -273,6 +280,8 @@ export interface GameApi {
   place(): PlaceId | null;
   /** The home the player is inside of (src/home), or null. */
   indoors(): string | null;
+  /** What the clock in town shows, such as 18:40, and whether it is night. */
+  clock?(): { text: string; dark: boolean };
   /** The decorating screen: what is in hand and what to do with it. Null while it is closed. */
   readonly decor: Decor | null;
   /** Opens and closes the view from above behind that screen. */
@@ -291,13 +300,13 @@ export interface GameApi {
   /** Where on the screen (0 to 1) the thing stands that the prompt is about, or null. */
   spot(): { x: number; y: number } | null;
   /** The school account, set by whoever builds its panel: the words of its line in the menus, and what opens it. Without it the line is hidden. */
-  account?: { line(): string; open(what?: 'reset'): void } | null;
+  account?: { line(): string; open(what?: 'reset'): void; /** nobody is logged in, and without that nobody plays */ locked(): boolean } | null;
   /** Friends of the same room (src/room), or null: then nothing of it is shown. */
   company?: Company | null;
   /** The traffic police (src/police): who follows the player, where they look, and a ticket paid on the phone. */
   police?: { dots(): readonly { x: number; z: number }[]; readonly search: { x: number; z: number; r: number } | null; settle(i: number): void } | null;
   /** Buy, paint again, take out and put away. True if it happened; if not, the game calls Ui.denied when money was short. */
-  buyVehicle(id: VehicleId, paint: string): boolean;
+  buyVehicle(id: VehicleId, paint: string): boolean; buyGear(id: GearId): boolean;
   /** the number of a vehicle one owns, drawn now if it has none yet; null for a bicycle */ plateOf(id: VehicleId): string | null; sound(s: Sfx, strength?: number): void;
   repaintVehicle(id: VehicleId, paint: string): boolean;
   /** Stands the vehicle at SHOWROOM.spawn. The screen closes itself afterwards with resume(). */
@@ -338,7 +347,7 @@ export interface Dot { seat: number; name: string; x: number; z: number }
 export interface Company { /** the words of its line in the menus */ line(): string; /** name of its app */ name(): string; open(): void; dots(): readonly Dot[]; /** the way to a friend, by seat; asked again, it goes */ aim(seat: number): void; /** before the camera moves, and once it stands */ update(dt: number): void; settled(): void; /** true: the key was meant for it */ key(e: KeyboardEvent): boolean;
   /** the vehicle of a friend the player rides along on */ lift(): Lift | null; /** get off it; and the same for somebody who is put elsewhere anyway */ off(): void; drop(): void; /** engines of friends */ sounds(): readonly { id: VehicleId; key: number; x: number; z: number; v: number }[] }
 export interface Lift { tilt: THREE.Object3D; seat: NonNullable<Motion['seat']>; helmet: boolean; x: number; y: number; z: number; yaw: number; v: number; turned: number }
-export type UiScreen = 'loading' | 'title' | 'play' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor' | 'book' | 'phone';
+export type UiScreen = 'loading' | 'title' | 'play' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor' | 'book' | 'phone' | 'gear';
 /** src/ui/index.ts -> class Ui */
 /** What the game is busy with while it starts. */
 export type LoadStep = 'town' | 'trees' | 'light' | 'ready';
@@ -352,6 +361,10 @@ export interface UiModule {
   pictureArea(): { x: number; y: number; w: number; h: number } | null;
   /** Which app the phone opens with the next time it is shown. */
   phoneApp(app: App | null): void;
+  /** Which counter the gear shop shows the next time. */
+  gearShop(id: CounterId): void;
+  /** Something has to be bought first, and the way there is on the map. */
+  lacking(g: GearId, at: CounterId): void;
   /** The phone stays in the pocket while the vehicle moves. */
   pocket(): void;
   /** Event feedback. */

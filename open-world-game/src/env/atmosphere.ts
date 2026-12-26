@@ -1,5 +1,5 @@
 /**
- * One late-afternoon atmosphere shared by the sky dome, the fog and the environment light.
+ * One atmosphere, its colours set by the hour (air.ts), shared by the sky dome, the fog and the environment light.
  * It also patches three's shader chunks (fog, sun cascades, tone mapping) so every material in the
  * scene, whoever made it, gets the same air, the same sun shadows and the same film response.
  * Must be imported before the first material compiles.
@@ -7,15 +7,9 @@
 import * as THREE from 'three';
 import { ISLAND } from '../core/config.ts';
 import { TOUCH } from '../core/device.ts';
+import { AIR_GLSL, uAir } from './air.ts';
 
-/** Toward the sun: south-west, 30 degrees up. */
-export const SUN_DIR = new THREE.Vector3(-0.80, 0.66, 0.60).normalize();
-{ // set the elevation exactly, keep the azimuth
-  const el = THREE.MathUtils.degToRad(31), h = Math.hypot(SUN_DIR.x, SUN_DIR.z);
-  SUN_DIR.set(SUN_DIR.x / h * Math.cos(el), Math.sin(el), SUN_DIR.z / h * Math.cos(el));
-}
-export const SUN_COLOR = new THREE.Color(1.0, 0.86, 0.63);
-export const SUN_INTENSITY = 8.6;
+export { SUN_COLOR, SUN_DIR, SUN_INTENSITY } from './air.ts';
 export const FOG_DENSITY = 0.0036;
 /** Haze over the island: one over the metres after which about two thirds of a thing is lost in the air, for each quality. Kept in the red of scene.fog.color. */
 export const HAZE = { low: 1 / 1700, medium: 1 / 2300, high: 1 / 2900, ultra: 1 / 3400 };
@@ -27,18 +21,17 @@ const f = (n: number) => { const s = n.toFixed(5); return s.includes('.') ? s : 
 export const v3 = (v: { x: number; y: number; z: number } | THREE.Color) =>
   v instanceof THREE.Color ? `vec3(${f(v.r)},${f(v.g)},${f(v.b)})` : `vec3(${f(v.x)},${f(v.y)},${f(v.z)})`;
 
-export const ATMOSPHERE_GLSL = /* glsl */ `
-const vec3 ATM_SUN = ${v3(SUN_DIR)};
+export const ATMOSPHERE_GLSL = /* glsl */ `${AIR_GLSL}
+#define ATM_SUN uAir[0]
 /** Clear-sky radiance. mie scales the forward-scattering glow around the sun. */
 vec3 atmBase(vec3 d, float mie){
   float s = dot(d, ATM_SUN) * .5 + .5, h = max(d.y, 0.);
-  vec3 hor = mix(vec3(.60, .79, 1.02), vec3(1.25, 1.03, .74), s * s * s);
-  vec3 mid = mix(vec3(.205, .435, .97), vec3(.42, .60, .90), s * s);
-  vec3 zen = vec3(.070, .205, .66);
+  vec3 hor = mix(uAir[1], uAir[2], s * s * s);
+  vec3 mid = mix(uAir[3], uAir[4], s * s);
   vec3 c = mix(hor, mid, 1. - exp(-h * 7.));
-  c = mix(c, zen, 1. - exp(-h * h * 3.2));
+  c = mix(c, uAir[5], 1. - exp(-h * h * 3.2));
   float s8 = s * s; s8 *= s8; s8 *= s8;
-  c += vec3(1., .74, .42) * mie * (.42 * s8 * s8 + 1.5 * pow(s, 160.));
+  c += uAir[6] * mie * (.42 * s8 * s8 + 1.5 * pow(s, 160.));
   return c;
 }`;
 
@@ -47,6 +40,11 @@ let patched = false;
 export function patchChunks() {
   if (patched) return;
   patched = true;
+
+  // The list of numbers goes to every material by reference: copies of a uniform keep pointing at it.
+  const lists = [THREE.UniformsLib.fog, ...Object.values(THREE.ShaderLib).map(l => l.uniforms)] as Record<string, unknown>[]; for (const l of lists) l.uAir = uAir;
+  // the light of the sky was worked out once, for the afternoon: at other hours it is coloured
+  C.envmap_physical_pars_fragment = AIR_GLSL + C.envmap_physical_pars_fragment.replaceAll('envMapColor.rgb * envMapIntensity', 'envMapColor.rgb * uAir[7] * envMapIntensity');
 
   // Fog takes the colour of the sky behind it, so distance melts into the horizon in every direction.
   C.fog_pars_vertex = `#ifdef USE_FOG
