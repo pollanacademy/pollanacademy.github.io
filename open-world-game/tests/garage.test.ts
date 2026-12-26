@@ -23,7 +23,7 @@ test('buying: enough money, once, in a colour that exists', () => {
   const v = G.VEHICLES.vario160, s = buyer(v.price - 1);
   assert.equal(G.buyVehicle(s, 'vario160', 'do'), 'money'); assert.equal(s.money, v.price - 1); assert.equal(s.garage.owned.length, 0);
   s.money = v.price; assert.equal(G.buyVehicle(s, 'vario160', 'mars'), 'paint'); assert.equal(s.money, v.price);
-  assert.equal(G.buyVehicle(s, 'vario160', 'xanh'), 'ok'); assert.equal(s.money, 0); assert.deepEqual(s.garage.owned, [{ id: 'vario160', paint: 'xanh' }]);
+  assert.equal(G.buyVehicle(s, 'vario160', 'xanh'), 'ok'); assert.equal(s.money, 0); assert.match(s.garage.owned[0].plate!, /^64-[A-Z][0-9] [0-9]{5}$/); assert.deepEqual(s.garage.owned, [{ id: 'vario160', paint: 'xanh', plate: s.garage.owned[0].plate }]);
   s.money = 1e6; assert.equal(G.buyVehicle(s, 'vario160', 'do'), 'owned'); assert.equal(s.money, 1e6); assert.equal(s.garage.owned.length, 1);
 });
 test('painting: only what is owned, only another colour, only with the money', () => {

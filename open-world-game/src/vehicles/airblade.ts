@@ -5,6 +5,7 @@ import { lerp, mix3, Net } from './body.ts';
 import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
 import { add, badge, bolt, type Box, curve, DARK, draw, front, label, lay, line, lip, low, MATT, PAINT, pair, panel, polar, poly, pw, rotor, SATIN, seen, side, sideStand, spoke, sub, surface, tyre, unit, wing, word } from './parts.ts';
 import type { Built, Seat } from './types.ts';
+import { numberPlate } from './plates.ts';
 
 const RF = 0.25, RR = 0.258, FZ = -0.643, RZ = 0.643, RAKE = (26 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, 0.88, -0.27];
 const seat: Seat = { hip: [0, 0.865, 0.17], hands: [[0.25, 1.01, -0.225], [-0.25, 1.01, -0.225]], feet: [[0.155, 0.3, -0.14], [-0.155, 0.3, -0.14]], lean: 0.08, door: [-0.6, 0, 0.05] };
@@ -156,7 +157,7 @@ function rear(k: Kit, fine: boolean) {
   // --- mudguard, reflector, plate
   MATT(k); bar(k, [[.54, .612, 0, .15, .012], [.64, .652, 0, .152, .022], [.75, .69, 0, .148, .032], [.83, .72, 0, .125, .05], [.88, .715, 0, .108, .045], [.898, .705, 0, .09, .03]], 14, .4, 2); bar(k, [[.82, .69, 0, .092, .04], [.86, .62, 0, .092, .032], [.885, .53, 0, .09, .026], [.93, .44, 0, .076, .014], [.965, .378, 0, .052, .007], [.994, .325, 0, .03, .003]], 14, .45, 2);
   BLACK(k, .5).box(.11, .05, .03, 0, .652, .89, { b: .005 }); on(k, Z.plain, 0x8c0a12, .15).box(.07, .026, .01, 0, .655, .906, { b: .003 });
-  { const [a, b] = PLATE, y = unit(sub(a, b)); BLACK(k, .5).box(.06, .05, .03, 0, .56, .895, { r: [-.44, 0, 0] }); on(k, Z.plain, 0x111214, .6).sheet(2, 2, (u, v) => add([lerp(-.11, .11, u), lerp(a[1], b[1], v), lerp(a[2], b[2], v)], PN, .002), { two: true, thick: .003 }); k.pushM(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(...y), new THREE.Vector3(...PN)).setPosition(...add(mix3(a, b, .4), PN, .0045))); wing(k, .1, 0xdfe2e5); k.pop(); }
+  { const [a, b] = PLATE, y = unit(sub(a, b)); BLACK(k, .5).box(.06, .05, .03, 0, .56, .895, { r: [-.44, 0, 0] }); on(k, Z.plain, 0x111214, .6).sheet(2, 2, (u, v) => add([lerp(-.11, .11, u), lerp(a[1], b[1], v), lerp(a[2], b[2], v)], PN, .002), { two: true, thick: .003 }); numberPlate(k, a, b, 'airblade', 0.006); }
   // --- hugger and a red spring on each side
   MATT(k).sheet(10, fine ? 14 : 7, (u, v) => { const s = u * 2 - 1, d = lerp(-84, 6, v), p = polar(.282 - .022 * Math.abs(s) ** 3, d, s * lerp(.078, .062, v)); return [p[0], p[1] + RR, p[2] + RZ]; }, { two: true, thick: .004 });
   pair(k, () => { const a: V3 = [.112, .33, .69], b: V3 = [.112, .63, .625], t = (q: number) => mix3(a, b, q), n = fine ? 66 : 22; STEEL(k, .3).cyl(t(0), t(1), .008, .008, 8); BLACK(k, .5); k.cyl(t(.86), t(1), .026, .024, 14); k.cyl(t(.1), t(.24), .02, .02, 12); k.cyl(t(.22), t(.26), .027, .027, 14); on(k, Z.plain, 0xa3121c, .3).tube(new Array(n + 1).fill(0).map((_, i): V3 => { const q = i / n, p = t(lerp(.25, .88, q)), w = q * Math.PI * 2 * 8; return [p[0] + Math.cos(w) * .023, p[1], p[2] + Math.sin(w) * .023]; }), .005, 6); });

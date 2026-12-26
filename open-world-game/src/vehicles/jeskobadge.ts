@@ -1,5 +1,6 @@
 /** The Jesko's badges: the slanted name, the maker's name, the shield with lozenges and the screens, drawn as paths into one picture. */
-import type { Cell } from './carbadge.ts';
+import { type Cell, plate } from './carbadge.ts';
+import { lineOf } from './plates.ts';
 export const CELLS: Record<'name' | 'word' | 'shield' | 'plate' | 'screen' | 'dial', Cell> = { name: [.01, .01, .49, .15], word: [.51, .01, .99, .11], shield: [.01, .18, .20, .42], plate: [.22, .18, .99, .40], screen: [.01, .45, .33, .97], dial: [.36, .45, .86, .82] };
 /** J E S K O in straight strokes with round elbows, 100 tall, before slanting. */
 const NAME = 'M36,6H52V68Q52,94 26,94H-10M112,6H90Q70,6 70,26V74Q70,94 90,94H110M70,50H104M170,6H148Q130,6 130,20V34Q130,48 146,49Q166,50 166,66V78Q166,94 148,94H126M188,2V98M228,6L192,50L226,94M242,6H264Q288,6 288,30V68Q288,94 262,94H246V36';
@@ -17,7 +18,7 @@ export function jeskoLettering(g: CanvasRenderingContext2D, size: number, pale =
     g.scale(w / 100, h / 128); const p = new Path2D(SHIELD), q = g.createLinearGradient(0, 0, 100, 128); q.addColorStop(0, '#fbfcfd'); q.addColorStop(.5, '#b7bdc2'); q.addColorStop(1, '#eceff1'); g.fillStyle = q; g.fill(p); g.save(); g.clip(p);
     g.strokeStyle = '#4b5055'; g.lineWidth = 3; g.beginPath(); for (let i = -3; i < 8; i++) { g.moveTo(i * 26 - 13, 0); g.lineTo(i * 26 + 67, 128); g.moveTo(i * 26 + 13, 0); g.lineTo(i * 26 - 67, 128); } g.stroke(); g.restore(); g.strokeStyle = '#1f2225'; g.lineWidth = 7; g.stroke(p); g.strokeStyle = '#e4e8ea'; g.lineWidth = 3; g.stroke(p);
   });
-  cell(CELLS.plate, (w, h) => { g.fillStyle = '#17181a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#202225'; g.lineWidth = h * .025; for (let i = -8; i < 40; i++) { g.beginPath(); g.moveTo(i * h * .1, h); g.lineTo(i * h * .1 + h, 0); g.stroke(); } g.save(); g.translate(w * .13, h * .24); word(w * .74, h * .62, '#eceef0'); g.restore(); });
+  cell(CELLS.plate, (w, h) => plate(g, w, h, lineOf('jesko')));
   cell(CELLS.screen, (w, h) => { // tall middle screen: the name, three dials, a plan of the car, buttons
     g.fillStyle = '#05070a'; g.fillRect(0, 0, w, h); g.save(); g.translate(w * .2, h * .03); word(w * .6, h * .08, '#c9ced2'); g.restore(); g.strokeStyle = '#dfe6ea'; g.fillStyle = '#dfe6ea'; g.lineWidth = w * .012;
     for (let r = 0; r < 2; r++) for (let q = 0; q < 3; q++) { const x = w * (.19 + q * .31), y = h * (.24 + r * .17); g.beginPath(); g.arc(x, y, w * .105, 2.4, 6.4); g.stroke(); g.font = `600 ${w * .07}px Arial, sans-serif`; g.fillText(['404', '210', '114', '9', '0', '82'][r * 3 + q], x, y + w * .025); }

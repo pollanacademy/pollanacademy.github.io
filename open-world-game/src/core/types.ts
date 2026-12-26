@@ -243,6 +243,7 @@ export interface GameApi {
   town(): TownCard | null;
   /** Buy, paint again, take out and put away. True if it happened; if not, the game calls Ui.denied when money was short. */
   buyVehicle(id: VehicleId, paint: string): boolean;
+  /** the number of a vehicle one owns, drawn now if it has none yet; null for a bicycle */ plateOf(id: VehicleId): string | null; sound(s: Sfx, strength?: number): void;
   repaintVehicle(id: VehicleId, paint: string): boolean;
   /** Stands the vehicle at SHOWROOM.spawn. The screen closes itself afterwards with resume(). */
   takeOutVehicle(id: VehicleId): boolean;

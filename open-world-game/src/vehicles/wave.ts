@@ -5,6 +5,7 @@ import { lerp, mix3, Net, type NetOpts } from './body.ts';
 import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
 import { add, badge, bolt, type Box, cross, curve, DARK, draw, lay, line, lip, low, MATT, PAINT, pair, panel, poly, pw, type Q, SATIN, side, sideStand, sub, tyre, unit, whole, wing, word } from './parts.ts';
 import type { Built, Seat } from './types.ts';
+import { numberPlate } from './plates.ts';
 
 const RF = .279, RR = .288, FZ = -.612, RZ = .612, RAKE = (26.5 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, .9, -.262];
 const seat: Seat = { hip: [0, .845, .27], hands: [[.27, 1.008, -.19], [-.27, 1.008, -.19]], feet: [[.215, .292, .035], [-.215, .292, .035]], lean: .06, door: [-.6, 0, .1] };
@@ -352,7 +353,7 @@ function rear(k: Kit, fine: boolean) {
   { SATIN(k); const H: V3[] = [[.121, .744, .598], [.124, .769, .65], [.121, .802, .712], [.111, .833, .772], [.088, .856, .822], [.05, .8665, .848], [0, .8685, .855]], full = [...H, ...H.slice(0, -1).reverse().map(([x, y, z]): V3 => [-x, y, z])], w = [.007, .0095, .0105, .0115, .013, .0145, .015], h = [.011, .0145, .0155, .0145, .012, .0095, .0085]; sweep(k, full, [...w, ...w.slice(0, -1).reverse()], [...h, ...h.slice(0, -1).reverse()], [0, .9, -.35], 12, 3); MATT(k); pair(k, () => k.beam([.1, .757, .67], [.108, .8, .725], .016, .02, { b: .004 })); }
   // mudguard, plate and reflector
   MATT(k); panel(k, GUARD, 'b', .008); DARK(k); draw(k, GUARD, { off: -.006 }); pair(k, () => k.sheet(3, 2, (u, v) => { const a = GUARD.at(2, u * 1.4), b: V3 = [.1, lerp(.63, .69, u), lerp(.66, .78, u)]; return mix3(a, b, v); }));
-  { const a: V3 = [0, .652, .858], b: V3 = [0, .536, .936], n = unit([0, b[2] - a[2], a[1] - b[1]]), y = unit(sub(a, b)), c = add(mix3(a, b, .5), n, .012); MATT(k).beam(add(a, n, -.004), add(b, n, .002), .07, .014, { b: .003 }); on(k, Z.plain, 0x3c4046, .75).sheet(4, 3, (u, v) => add([lerp(-.095, .095, u), lerp(a[1] + .006, b[1] - .006, v), lerp(a[2] - .004, b[2] + .004, v)], n, .009), { two: true, thick: .003 }); k.pushM(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(...y), new THREE.Vector3(...n)).setPosition(...c)); wing(k, .115); k.pop(); }
+  { const a: V3 = [0, .652, .858], b: V3 = [0, .536, .936], n = unit([0, b[2] - a[2], a[1] - b[1]]), y = unit(sub(a, b)), c = add(mix3(a, b, .5), n, .012); MATT(k).beam(add(a, n, -.004), add(b, n, .002), .07, .014, { b: .003 }); on(k, Z.plain, 0x3c4046, .75).sheet(4, 3, (u, v) => add([lerp(-.095, .095, u), lerp(a[1] + .006, b[1] - .006, v), lerp(a[2] - .004, b[2] + .004, v)], n, .009), { two: true, thick: .003 }); numberPlate(k, a, b, 'wave', .0125); }
   MATT(k); k.sheet(8, 4, (u, v) => { const s = u * 2 - 1; const p = RED.at(2, 4 - Math.min(4, Math.abs(s) * 3.6)); return [p[0] * Math.sign(s) * .97, p[1] - v * .044, p[2] - .006 - v * (.012 + .03 * Math.abs(s))]; });
   // inner fender over the front of the wheel
   MATT(k).sheet(8, 14, (u, v) => { const s = u * 2 - 1, a = lerp(-80, -8, v) * Math.PI / 180, r = .312 - .02 * Math.pow(Math.abs(s), 3); return [s * .056, RR + Math.cos(a) * r, RZ + Math.sin(a) * r]; }, { two: true, thick: .004 });

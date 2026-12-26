@@ -50,7 +50,7 @@ export class Ride {
   }
   /** Forget the ones looked at longest ago, so that leafing through the whole shop does not fill the memory. */
   private trim() { for (const [id, s] of this.shapes) { if (this.shapes.size <= KEEP) return; if (id !== this.id && !Object.values(this.displays).some(d => d.id === id)) { release(s); this.shapes.delete(id); } } }
-  build(id: VehicleId, paint: string): Model { const b = BUILD[id]!, m = new Model(this.shapeOf(id), b.wheels, b.radius, this.rich), p = paintOf(id, paint); m.paint(p.body, p.accent); return m; }
+  build(id: VehicleId, paint: string, plate?: string): Model { const b = BUILD[id]!, m = new Model(this.shapeOf(id), b.wheels, b.radius, this.rich), p = paintOf(id, paint); m.paint(p.body, p.accent); if (plate) m.number(plate); return m; }
   private box(id: VehicleId, s: Spot): Collider { const b = this.half(id); return { t: 'b', x: s.x, z: s.z, hx: b.x, hz: b.z, rot: s.yaw }; }
   /** Half its width and length on the ground. */
   private half(id: VehicleId) { const v = VEHICLES[id], b = v.drive.body; return v.kind === 'car' ? { x: Math.max(...b.map(q => q[1])), z: Math.max(...b.map(q => Math.abs(q[0]) + q[1])) } : { x: 0.3, z: 0.92 }; }
@@ -88,10 +88,11 @@ export class Ride {
   private unsolid(c: Collider | null) { const i = c ? this.col.loose.indexOf(c) : -1; if (i >= 0) this.col.loose.splice(i, 1); }
 
   /** Bring the world in line with what is owned: call after loading, buying, painting, taking out or putting away. */
+  private plate?: string;
   sync(g: GarageState) {
     const o = g.out; if (o && !g.owned.some(v => v.id === o.id)) return;
-    if (!o || o.id !== this.id) { this.clear(); if (!o || !BUILD[o.id]) return; this.id = o.id; this.model = this.build(o.id, g.owned.find(v => v.id === o.id)!.paint); this.drive = new Drive(VEHICLES[o.id].drive, this.walls, floorAt); this.ctx.scene.add(this.model.root); this.lean = VEHICLES[o.id].kind === 'bike' ? LEAN : 0; }
-    else { const p = paintOf(o.id, g.owned.find(v => v.id === o.id)!.paint); this.model!.paint(p.body, p.accent); }
+    if (!o || o.id !== this.id) { this.clear(); if (!o || !BUILD[o.id]) return; this.id = o.id; { const own = g.owned.find(v => v.id === o.id)!; this.model = this.build(o.id, own.paint, own.plate); this.plate = own.plate; } this.drive = new Drive(VEHICLES[o.id].drive, this.walls, floorAt); this.ctx.scene.add(this.model.root); this.lean = VEHICLES[o.id].kind === 'bike' ? LEAN : 0; }
+    else { const own = g.owned.find(v => v.id === o.id)!, p = paintOf(o.id, own.paint); this.model!.paint(p.body, p.accent); if (own.plate && own.plate !== this.plate) this.model!.number(this.plate = own.plate); }
     if (this.state === 'foot') { this.unsolid(this.solid); this.solid = null; this.drive!.place(o.x, o.z, o.yaw); this.draw(0); this.park(); }
   }
   private clear() { this.model?.dispose(); this.unsolid(this.solid); this.model = this.drive = this.id = this.solid = null; this.state = 'foot'; }

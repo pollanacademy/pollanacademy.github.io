@@ -295,6 +295,7 @@ export class Ui implements UiModule {
   }
 
   private onKey(e: KeyboardEvent): void {
+    if (this.root.querySelector('.pm:not([hidden])')) return; // the plate machine has its own keys
     if (this.cur === 'play') {
       if (/^(Key[WASD]|Arrow)/.test(e.code)) this.used('move');
       else if (e.code === 'KeyF') this.used('cut');

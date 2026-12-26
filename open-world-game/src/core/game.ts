@@ -12,7 +12,7 @@ import { Book, claim as claimGift, stamp as spendStamps } from './book.ts';
 import { FISH_SPOT, Jobs, STARS, STARS_BONUS, STAR_PAY, door } from './jobs.ts';
 import { Player } from './player.ts';
 import { View } from './view.ts';
-import { buyVehicle, ownedOf, repaint, sizeOf, store as putAway, takeOut } from '../vehicles/garage.ts';
+import { buyVehicle, givePlate, ownedOf, repaint, sizeOf, store as putAway, takeOut } from '../vehicles/garage.ts';
 import type { Homes, Host } from '../home/index.ts';
 import { Ride, detailFor } from '../vehicles/ride.ts';
 import type { VehicleId } from '../vehicles/types.ts';
@@ -28,7 +28,7 @@ import { Passenger, type Under } from '../life/passenger.ts';
 import { BUILD } from '../vehicles/catalog.ts';
 import { BENCH } from '../people/human.ts';
 import { body as setBody, buy as buyItem, wear as wearItem, type Slot } from '../people/wardrobe.ts';
-import type { AudioModule, Ctx, EnvironmentModule, FxModule, DriveHud, GameApi, GameModule, GameState, InputModule, LoadStep, Prompt, Quality, QualityId, TrafficSound, TownCard, TownScene, Settings, ToolState, ToolsModule, UiModule, VehicleShow, WorldModule } from './types.ts';
+import type { Sfx, AudioModule, Ctx, EnvironmentModule, FxModule, DriveHud, GameApi, GameModule, GameState, InputModule, LoadStep, Prompt, Quality, QualityId, TrafficSound, TownCard, TownScene, Settings, ToolState, ToolsModule, UiModule, VehicleShow, WorldModule } from './types.ts';
 
 // The town keeps its own save. The first time, it picks up what was earned while the two games were one, and leaves that save alone.
 const SAVE = 'bennang-save-v1', PREFS = 'bennang-settings-v1', OLD_SAVE = 'catco-save-v1', OLD_PREFS = 'catco-settings-v1', OPEN = 'pollan-world-open', FELL = 'pollan-world-fell', FRESH = 'pollan-world-phone', AGAIN = 'pollan-world-again', PACE = 'pollan-pace';
@@ -269,6 +269,8 @@ export class Game implements GameApi {
     const r = buyVehicle(this.state, id, paint); if (r !== 'ok') { this.parts.audio.play('denied'); if (r === 'money') this.ui.denied('money'); return false; }
     this.parts.audio.play('buy'); this.save(); return true;
   }
+  plateOf(id: VehicleId): string | null { const had = ownedOf(this.state.garage, id)?.plate, n = givePlate(this.state.garage, id); if (n && !had) { if (this.state.garage.out?.id === id) this.ride.sync(this.state.garage); this.save(); } return n; }
+  sound(s: Sfx, strength?: number): void { this.parts.audio.play(s, strength); }
   repaintVehicle(id: VehicleId, paint: string): boolean {
     const r = repaint(this.state, id, paint); if (r !== 'ok') { this.parts.audio.play('denied'); if (r === 'money') this.ui.denied('money'); return false; }
     this.parts.audio.play('buy'); this.ride.sync(this.state.garage); this.save(); return true;

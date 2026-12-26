@@ -5,6 +5,7 @@ import type { Cell } from './carbadge.ts';
 import { along } from './carparts.ts';
 import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
 import type { P2, Skin, View } from './skin.ts';
+import { carSpot } from './plates.ts';
 
 const P = Math.PI, se = (n: number, e: number) => Math.sign(n) * Math.abs(n) ** e;
 /** A cushion: sections [y, z, half width, half thickness, how far the sides rise] along its length, closed at both ends by thin ones. The side that is sat on lies to the left of the way the list runs, seen with -z on the left. */
@@ -99,7 +100,7 @@ export function badge(B: Kit, s: Skin, c: Cell, view: View, dir: 1 | -1, x: numb
   });
 }
 /** A flat plate or screen facing along z, leaning back by `tilt`. */
-export function flat(B: Kit, c: Cell, dir: 1 | -1, x: number, y: number, z: number, w: number, h: number, tilt = 0) { stick(B, c, 1, 1, (u, v) => ({ p: [x + (u - .5) * w * dir, y + (.5 - v) * h, z - (.5 - v) * h * tilt], n: [0, tilt * dir, dir] })); }
+export function flat(B: Kit, c: Cell, dir: 1 | -1, x: number, y: number, z: number, w: number, h: number, tilt = 0) { if (w > .27 && Math.abs(z) > 1.5) carSpot(B, [x, y, z], w, h, dir, tilt * dir); stick(B, c, 1, 1, (u, v) => ({ p: [x + (u - .5) * w * dir, y + (.5 - v) * h, z - (.5 - v) * h * tilt], n: [0, tilt * dir, dir] })); }
 
 /** Honeycomb bars filling a convex outline seen from the front (+x half, mirrored): cells `cw` by `ch`, bars `bar` wide and `deep` deep. `z(x, y)` gives where the bars' faces stand. */
 export function comb(k: Kit, poly: P2[], z: (x: number, y: number) => number, cw: number, ch: number, bar: number, deep: number, dir: 1 | -1 = -1) {

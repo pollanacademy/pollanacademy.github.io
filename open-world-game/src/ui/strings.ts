@@ -64,6 +64,7 @@ const vi = {
   step1: 'Cắt cỏ trong vườn', step1How: 'Giữ chuột trái và đi vào chỗ cỏ cao.', step1Touch: 'Chạm nút cắt rồi đi vào chỗ cỏ cao.', step1Auto: 'Đi vào chỗ cỏ cao, máy sẽ tự cắt.',
   step2: 'Bán cỏ', step2How: 'Quay lại sân sỏi, đến quầy thu mua.',
   step3: 'Nâng cấp máy', step3How: 'Vào cửa hàng ở góc kia của sân.',
+  plates: { title: 'Bấm biển số', ask: 'Mỗi chiếc xe có một biển số riêng. Bấm nút nghen!', press: 'Bấm số', rolling: 'Đang quay số…', stop: 'Dừng lại', yours: (n: string) => `Biển số của bạn là ${n}`, fix: 'Gắn biển lên xe', on: (n: string) => `Đã gắn biển số ${n}. Biển này theo xe luôn.` },
   lot: {
     dealer: 'Showroom Pollan', garage: 'Xưởng xe', vehicles: 'Chọn xe', kinds: 'Loại xe', kind: { bike: 'Xe máy', car: 'Xe hơi', sport: 'Siêu xe', bicycle: 'Xe đạp' }, legs: 'Sức đôi chân', colour: 'Màu sơn', speed: 'Tốc độ tối đa', power: 'Công suất', hp: (n: string) => `${n} mã lực`, left: 'Xoay sang trái', right: 'Xoay sang phải', drag: 'Kéo để xoay xe',
     buy: 'Mua xe', anyColour: 'Chọn màu bạn thích, màu nào cũng cùng một giá.', earn: 'Cứ giao hàng hay câu cá thêm, xe vẫn đợi bạn ở đây.', mine: 'Xe của bạn', already: 'Xe này là của bạn rồi. Muốn đổi màu thì sang xưởng bên cạnh nhé.', bought: (n: string) => `Chúc mừng! ${n} là của bạn rồi.`,
@@ -163,6 +164,7 @@ const en: Strings = {
   step1: 'Mow some grass', step1How: 'Hold the left mouse button and walk into the tall grass.', step1Touch: 'Tap the mow button and walk into the tall grass.', step1Auto: 'Walk into the tall grass. The mower runs by itself.',
   step2: 'Sell the grass', step2How: 'Go back to the gravel yard and find the buying stall.',
   step3: 'Upgrade your mower', step3How: 'Visit the shop in the other corner of the yard.',
+  plates: { title: 'Draw your number plate', ask: 'Every vehicle gets its own number. Press the button!', press: 'Draw the number', rolling: 'Rolling…', stop: 'Stop', yours: n => `Your number is ${n}`, fix: 'Put it on', on: n => `Number plate ${n} is on. It is yours for good.` },
   lot: {
     dealer: 'Pollan Showroom', garage: 'Garage', vehicles: 'Choose a vehicle', kinds: 'Kind of vehicle', kind: { bike: 'Motorbikes', car: 'Cars', sport: 'Supercars', bicycle: 'Bicycles' }, legs: 'Your legs', colour: 'Paint', speed: 'Top speed', power: 'Power', hp: n => `${n} hp`, left: 'Turn left', right: 'Turn right', drag: 'Drag to turn it',
     buy: 'Buy', anyColour: 'Pick the colour you like. They all cost the same.', earn: 'Deliver a few more parcels or go fishing. It will wait for you here.', mine: 'Yours', already: 'This one is yours. For a new colour, visit the garage next door.', bought: n => `Congratulations! The ${n} is yours.`,

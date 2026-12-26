@@ -88,6 +88,7 @@ const api: GameApi = {
     return true;
   },
   buyVehicle(id, paint) { const d = G.buyVehicle(state, id, paint); if (d === 'money') ui.denied('money'); log.push(`car ${id} ${d}`); return d === 'ok'; },
+  plateOf: () => '64-K5 12345', sound() {},
   repaintVehicle(id, paint) { const d = G.repaint(state, id, paint); if (d === 'money') ui.denied('money'); log.push(`paint ${paint} ${d}`); return d === 'ok'; },
   takeOutVehicle: id => (log.push(`out ${id}`), G.takeOut(state.garage, id, { x: 0, z: 0, yaw: 0 })), storeVehicle: () => (log.push('store'), !!G.store(state.garage)), showVehicle(v) { show = v; }, leaveVehicle() { log.push('leave'); },
   setSetting(k, v) { settings[k] = v; if (k === 'sensitivity') input.setSensitivity(v as number); if (k === 'autoCut') input.setAutoCut(v as boolean); log.push(`set ${k}=${v}`); },

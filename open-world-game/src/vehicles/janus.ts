@@ -7,6 +7,7 @@ import { add, badge, bolt, type Box, curve, DARK, draw, label, line, lip, low, M
 import { forks, mapped } from './sirius.ts';
 import type { Built, Seat } from './types.ts';
 import { muffler, round, spring, sweep, turned } from './wave.ts';
+import { numberPlate } from './plates.ts';
 
 const RF = .242, RR = .248, FZ = -.63, RZ = .63, RAKE = (26 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, .88, -.325];
 const seat: Seat = { hip: [0, .85, .185], hands: [[.29, 1.004, -.226], [-.29, 1.004, -.226]], feet: [[.115, .292, -.13], [-.115, .292, -.13]], lean: .05, door: [-.6, 0, .08] };
@@ -211,7 +212,7 @@ export function janus(detail: number): Built {
   const inv = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...UPA))).setPosition(new THREE.Vector3(...HEAD)).invert();
   st.aoFn = (_, y) => shade(y + .88); st.pushM(inv); steering(st, fine); st.pop();
   const D = K(84), E = K(85); for (const q of [D, E]) q.mat(Z.plain, 0xffffff, { weather: 0, vary: 0, rough: .35 }); skins(D);
-  badge(D, CELL.ring, (u, v) => nose((.5 - u) * .0245, .9 + (.5 - v) * .022, .0042), 4, 3); badge(D, CELL.plate, (u, v) => add(plate(u, v), PN, .0085), 1, 1);
+  badge(D, CELL.ring, (u, v) => nose((.5 - u) * .0245, .9 + (.5 - v) * .022, .0042), 4, 3);
   badge(D, CELL.fan, (u, v) => [.1735, .286 + .0585 * (1 - 2 * v), .316 + .0585 * (1 - 2 * u)], 1, 1); badge(D, CELL.yamaha, (u, v) => [-.2368, lerp(.243, .224, v), lerp(.552, .614, u)], 1, 1); badge(D, CELL.yamaha, (u, v) => [lerp(-.034, .034, u), lerp(.849, .834, v), .8935], 1, 1);
   // the small name, on the rider's left only
   badge(D, CELL.small, (u, v) => { const p = onLeg(lerp(-.519, -.443, u), lerp(.838, .858, u) + lerp(.0115, -.0115, v), .0019); return [-p[0], p[1], p[2]]; }, 6, 2);
@@ -302,7 +303,7 @@ function rear(k: Kit, fine: boolean) {
   pair(k, () => { STEEL(k, .3, 0xd2d5d8); const p: V3[] = [[.2, .322, .222], [.214, .345, .245], [.24, .375, .272], [.256, .402, .305]]; sweep(k, p, [.006, .0125, .014, .009], [.004, .0055, .0055, .004], [1, .25, 0], 10, 2); BLACK(k, .5); k.beam([.16, .3, .215], [.203, .328, .224], .024, .018, { b: .004 }); });
   // mudguard, plate, reflector
   MATT(k); panel(k, GUARD, 'b', .008); DARK(k); draw(k, GUARD, { off: -.006 }); BLACK(k, .5); k.box(.05, .022, .06, 0, .586, .862, { b: .006 }); k.cyl([-.02, .584, .885], [.02, .584, .885], .009, .009, 10);
-  on(k, Z.plain, 0x121315, .85).sheet(4, 3, (u, v) => add(plate(u, v), PN, .006), { two: true, thick: .003 }); on(k, Z.plain, 0x8f1018, .15).box(.076, .026, .008, 0, .384, .937, { b: .003, r: [-.42, 0, 0] }); BLACK(k, .5).box(.092, .036, .008, 0, .384, .9345, { b: .003, r: [-.42, 0, 0] });
+  numberPlate(k, PA, PB, 'janus', .0105); on(k, Z.plain, 0x121315, .85).sheet(4, 3, (u, v) => add(plate(u, v), PN, .006), { two: true, thick: .003 }); on(k, Z.plain, 0x8f1018, .15).box(.076, .026, .008, 0, .384, .937, { b: .003, r: [-.42, 0, 0] }); BLACK(k, .5).box(.092, .036, .008, 0, .384, .9345, { b: .003, r: [-.42, 0, 0] });
   // hugger over the wheel, main stand
   MATT(k).sheet(8, 14, (u, v) => { const s = u * 2 - 1, a = lerp(-85, -5, v) * Math.PI / 180, r = .28 - .02 * Math.pow(Math.abs(s), 3); return [s * .068, RR + Math.cos(a) * r, RZ + Math.sin(a) * r]; }, { two: true, thick: .004 });
   BLACK(k, .5); pair(k, () => { k.tube([[.06, .178, .25], [.08, .16, .38], [.115, .13, .5]], .0095, 8, true); k.box(.034, .01, .044, .12, .122, .505, { b: .003 }); }); k.cyl([-.095, .148, .42], [.095, .148, .42], .008, .008, 8); k.tube([[-.115, .13, .5], [-.15, .155, .52], [-.165, .16, .53]], .007, 6, true); if (fine) spring(STEEL(k, .3, 0xb9bdc2), [-.12, .185, .36], [-.12, .16, .45], .008, .002, 10);

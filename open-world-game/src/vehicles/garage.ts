@@ -2,6 +2,7 @@
 import { playerLevel } from '../core/levels.ts';
 import type { TownSave } from '../core/jobs.ts';
 import { LIMITED_PAINTS, limitedPaint } from './limited.ts';
+import { drawPlate, readPlate } from './plates.ts';
 import type { VehicleId } from './types.ts';
 export interface Paint { id: string; vi: string; en: string; body: number; accent: number; price: number }
 export interface DriveSpec {
@@ -10,7 +11,8 @@ export interface DriveSpec {
 }
 export interface Vehicle { id: VehicleId; kind: 'bike' | 'car'; name: string; price: number; paints: Paint[]; drive: DriveSpec; /** for the shop card */ power: number; seats: number }
 /** `owned` may also hold vehicles this version does not know, from a newer save: ask `isVehicle` before looking one up. */
-export interface Owned { id: VehicleId; paint: string }
+/** `plate` is the number drawn at the machine; bicycles have none. */
+export interface Owned { id: VehicleId; paint: string; plate?: string }
 /** `out` is the one vehicle standing in the world; everything else is in storage. */
 /** `paints`: colours had for stamps, as 'vehicle:paint'. Left out while there are none. */
 export interface GarageState { owned: Owned[]; paints?: string[]; out: { id: VehicleId; x: number; z: number; yaw: number } | null }
@@ -240,7 +242,12 @@ export function canBuy(s: Buyer, id: VehicleId): Deal { return ownedOf(s.garage,
 export function buyVehicle(s: Buyer, id: VehicleId, paint: string): Deal {
   if (!mayUse(s.garage, id, paint)) return 'paint';
   const r = canBuy(s, id); if (r !== 'ok') return r;
-  s.money -= VEHICLES[id].price; s.garage.owned.push({ id, paint }); return 'ok';
+  s.money -= VEHICLES[id].price; s.garage.owned.push({ id, paint }); givePlate(s.garage, id); return 'ok';
+}
+/** Every motorbike and car gets one number, once. Returns it, or null for a bicycle. */
+export function givePlate(g: GarageState, id: VehicleId): string | null {
+  const o = ownedOf(g, id); if (!o || groupOf(id) === 'bicycle') return null;
+  return (o.plate ??= drawPlate(g.owned.flatMap(q => q.plate ?? [])));
 }
 export function canRepaint(s: Buyer, id: VehicleId, paint: string): Deal {
   const o = ownedOf(s.garage, id), c = paintOf(id, paint);
@@ -266,9 +273,9 @@ export function parseGarage(v: unknown, ok: (x: number, z: number) => boolean): 
   const g = newGarage(); if (!v || typeof v !== 'object') return g;
   const { owned, out, paints } = v as { owned?: unknown; out?: unknown; paints?: unknown };
   if (Array.isArray(paints)) { const had = [...new Set(paints as unknown[])].filter((k): k is string => typeof k === 'string' && LIMITED_PAINTS.some(q => `${q.vehicle}:${q.id}` === k)); if (had.length) g.paints = had; }
-  if (Array.isArray(owned)) for (const o of owned as ({ id?: unknown; paint?: unknown } | null)[]) {
+  if (Array.isArray(owned)) for (const o of owned as ({ id?: unknown; paint?: unknown; plate?: unknown } | null)[]) {
     if (!o || !idLike(o.id) || ownedOf(g, o.id) || g.owned.length >= KEEP) continue; const paint = typeof o.paint === 'string' ? o.paint.slice(0, 40) : '';
-    g.owned.push({ id: o.id, paint: isVehicle(o.id) && !paintOf(o.id, paint) ? VEHICLES[o.id].paints[0].id : paint });
+    const mine: Owned = { id: o.id, paint: isVehicle(o.id) && !paintOf(o.id, paint) ? VEHICLES[o.id].paints[0].id : paint }, plate = readPlate(o.plate); if (plate) mine.plate = plate; g.owned.push(mine);
   }
   if (out && typeof out === 'object') { const { id, x, z, yaw } = out as { id?: unknown; x?: unknown; z?: unknown; yaw?: unknown }; if (isVehicle(id) && Number.isFinite(x) && Number.isFinite(z) && ok(x as number, z as number)) takeOut(g, id, { x: x as number, z: z as number, yaw: Number.isFinite(yaw) ? (yaw as number) : 0 }); }
   return g;
