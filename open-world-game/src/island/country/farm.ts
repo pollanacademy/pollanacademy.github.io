@@ -11,7 +11,7 @@ import { today, tubeHouse } from './village.ts';
 import { SKIRT, YARD, spot, within, type Farm, type FarmKind } from './place.ts';
 
 /** `near`: 0 seen from close by, 1 from across a field, 2 a shape in the distance. */
-export interface Out { k: Kit; /** small things, joined to `k` when built */ f: Kit; gl: Kit; pl: Plants; sg: Signs; near: 0 | 1 | 2; /** leaves are moved here when built */ top?: V3 }
+export interface Out { k: Kit; /** small things, joined to `k` when built */ f: Kit; gl: Kit; pl: Plants; sg: Signs; near: 0 | 1 | 2; /** leaves are moved here when built */ top?: V3; /** for the smaller quality levels */ phone?: boolean }
 const BAMBOO = [[-8.5, -27.6, 1.05], [3.2, -28.2, 0.95], [9.8, -27.6, 0.9]] as const;
 /** Front line of a tube house. */
 const TUBE = -12.2;
@@ -111,12 +111,12 @@ function straw(k: Kit, p: V3, d: V3): [V3, V3] { const e = k.m.elements, f = (v:
 
 /** Thicket of bamboo: arching stems with bushels of narrow leaves. */
 export function bamboo(o: Out, x: number, z: number, size = 1, stems = 15) {
-  const { k, pl, near } = o, R = rng(Math.round(x * 13 + z * 29) + 5), n = near === 2 ? 5 : near ? 9 : pl.density < 0.3 ? 14 : stems + 8;
+  const { k, pl, near } = o, R = rng(Math.round(x * 13 + z * 29) + 5), n = near === 2 ? 5 : near ? (o.phone ? 7 : 9) : pl.density < 0.6 ? 14 : stems + 8;
   for (let i = 0; i < n; i++) {
     const a = i * 2.4 + R() * 0.5, r = 0.18 + 0.9 * Math.sqrt(i / n), h = (6.2 + R() * 3.4) * size, lean = 0.1 + 0.22 * r + R() * 0.12, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r, at = (t: number): V3 => [X + Math.cos(a) * h * lean * (t * 0.35 + t * t * t * 0.95), h * (t - 0.10 * t * t * t), Z + Math.sin(a) * h * lean * (t * 0.35 + t * t * t * 0.95)], seg = near === 2 ? 3 : near ? 6 : 14, col = pick(R, [0x8fa24a, 0x7d9440, 0xa9a955, 0x6f8a3c]);
     k.mat(L.plain, col, { weather: 0, vary: 0.05, rough: 0.5 }).tube(Array.from({ length: seg + 1 }, (_, j) => at(j / seg)), t => 0.05 * size * (1 - t * 0.8), near === 2 ? 3 : near ? 5 : 7);
-    if (!near) { k.mat(L.plain, 0xc9c79a, { weather: 0 }); for (let j = 1; j < 16; j++) { const t = j / 18, p = at(t), q = at(t + 0.0035), w = 0.05 * size * (1 - t * 0.8) * 1.16; k.cyl(p, q, w, w, 7, false); } }
-    const poor = !near && pl.density < 0.3, tufts = near === 2 ? 11 : near ? 20 : poor ? 22 : 34, per = near === 2 ? 3 : near ? 4 : poor ? 4 : 7, big = near === 2 ? 4.2 : near ? 2.7 : poor ? 2 : 1.25;
+    if (!near) { k.mat(L.plain, 0xc9c79a, { weather: 0 }); for (let j = pl.density < 0.6 ? 3 : 1; j < 16; j += pl.density < 0.6 ? 3 : 1) { const t = j / 18, p = at(t), q = at(t + 0.0035), w = 0.05 * size * (1 - t * 0.8) * 1.16; k.cyl(p, q, w, w, 7, false); } }
+    const poor = !near && pl.density < 0.6, lite = near === 1 && !!o.phone, tufts = near === 2 ? 11 : lite ? 12 : near ? 20 : poor ? 22 : 34, per = near === 2 || lite ? 3 : near ? 4 : poor ? 4 : 7, big = near === 2 ? 4.2 : lite ? 3.7 : near ? 2.7 : poor ? 2 : 1.25;
     for (let j = 0; j < tufts; j++) { const t = 0.28 + 0.72 * Math.sqrt(R()), p = at(t), b = R() * 6.283, out = (0.25 + R() * 0.75) * (1.15 - t * 0.5) * size, c: V3 = [p[0] + Math.cos(b) * out, p[1] + 0.12 - out * 0.1, p[2] + Math.sin(b) * out]; if (!near && R() < 0.6) pl.blade(p, [Math.cos(b) * 0.95, 0.35, Math.sin(b) * 0.95], out * 1.05, 0.012, 0x9aa055, { bend: 0.5, sway: 0.1, seg: 1 });
       for (let l = 0; l < per; l++) { const g = b + (R() - 0.5) * 2.6, up = -0.25 - R() * 0.55; pl.leaf([c[0] + (R() - 0.5) * 0.3 * size, c[1] + (R() - 0.5) * 0.3, c[2] + (R() - 0.5) * 0.3 * size], [Math.cos(g) * 0.8, up, Math.sin(g) * 0.8], [Math.cos(g) * 0.4, 0.9, Math.sin(g) * 0.4], (0.24 + R() * 0.16) * big * size, 0.042 * big * size * (near ? 1.7 : poor ? 1.3 : 1), pick(R, [0x6f9a3c, 0x7fa845, 0x5c8534, 0x93ad4c]), { droop: 0.35, sway: 0.16 }); } }
   }
@@ -129,6 +129,11 @@ function areca(o: Out, x: number, z: number, h: number, seed: number) {
 }
 
 /** One farm, a part at a time, so that it can be built while the game runs. */
+/** What is the same in every yard, in the frame of the farm: bamboo at the back, bananas at the side. One geometry for all of them. */
+export function* thicket(o: Out): Generator<void> {
+  const { k, pl, near } = o; for (const [x, z, q] of BAMBOO) { bamboo(o, x, z, q); yield; } if (near === 2) return;
+  for (const [x, z, s] of [[-10.0, -9.6, 1.55], [-9.1, -8.4, 1.15], [-10.7, -11.6, 1.75], [-9.4, -11.9, 1.3]]) { k.mat(L.plain, 0x8f9a5a, { weather: 2 }).cyl([x, -0.05, z], [x, s * 1.05, z], 0.13 * s, 0.085 * s, near ? 6 : 10, false); bananaPlant(pl, x, s * 1.0, z, s); }
+}
 export function* farm(o: Out, kind: FarmKind, seed: number): Generator<void> {
   const { k, pl, near } = o, r = rng(seed * 131 + 17), hw = YARD.w / 2, dp = YARD.d;
   // the yard itself is in ground.ts; here the concrete in front, where rice is dried
@@ -136,15 +141,14 @@ export function* farm(o: Out, kind: FarmKind, seed: number): Generator<void> {
   if (near < 2 && kind !== 'shop') { const ripe = pick(r, [0xe0b04c, 0xd9a43e]); k.mat(L.plain, ripe, { weather: 0, vary: 0.02, rough: 0.9 }).sheet(near ? 6 : 26, near ? 4 : 16, (u, v) => { const x = (u - 0.5) * 4.6, z = (v - 0.5) * 3.4, e = Math.min(1, Math.min(u, 1 - u, v, 1 - v) * 9); return [x - 1.2, 0.062 + e * (0.028 + (near ? 0 : 0.008 * Math.sin(x * 21))), z - 8.1]; }, { plan: true, flip: true }); if (!near) { k.mat(L.wood, 0x9a7b52, { weather: 2 }).beam([1.4, 0.09, -7.2], [2.9, 0.12, -6.2], 0.03, 0.03, flat); k.box(0.62, 0.02, 0.12, 1.35, 0.1, -7.24, { r: [0, 0.6, 0] }); } }
   yield; if (kind === 'tube' || kind === 'shop') { tubeHouse(o, kind === 'shop', seed, TUBE, r); yield; } else { mainHouse(o, kind, r); if (kind !== 'leaf') today(o, W, ZF, EY, 0.62, D, seed); yield; kitchen(o, kind, r); yield; }
   if (kind !== 'shop') strawStack(o, 9.3, -17.5, 1); if (kind === 'leaf' || kind === 'tin') strawStack(o, 8.9, -22.2, 0.78);
-  for (const [x, z, q] of BAMBOO) { yield; bamboo(o, x, z, q); }
+  yield;
   for (let i = 0; i < 3; i++) areca(o, 6.6 + i * 1.75, -11.6 + (i % 2) * 0.5, 5.2 + r() * 1.6, seed * 3 + i);
   yield;
   if (near === 2) { k.mat(L.leafy, 0x5f8a3a, { weather: 0 }); for (const [x, z, s] of [[-10, -9.6, 1.5], [-10.4, -12.4, 1.3], [-8, -0.4, 0.8], [-4, -0.3, 0.8], [9, -0.3, 0.8]]) k.rock(s * 1.5, s, s, x, s * 0.7, z, { det: 0 }); return; }
-  for (const [x, z, s] of [[-10.0, -9.6, 1.55], [-9.1, -8.4, 1.15], [-10.7, -11.6, 1.75], [-9.4, -11.9, 1.3]]) { k.mat(L.plain, 0x8f9a5a, { weather: 2 }).cyl([x, -0.05, z], [x, s * 1.05, z], 0.13 * s, 0.085 * s, near ? 6 : 10, false); bananaPlant(pl, x, s * 1.0, z, s); }
   // along the lane: a clipped hibiscus hedge, or a low painted wall with a steel fence; open at the way in
   for (const [a, b] of [[-hw + 0.4, 0.95], [4.25, hw - 0.4]]) {
     if (seed % 2 || kind === 'shop') { const w = b - a, m = (a + b) / 2; k.mat(L.plaster, kind === 'tile' ? 0xf0dfb4 : 0xdfe6da, { weather: 6, vary: 0.02 }).box(w, 0.62, 0.14, m, 0.3, -0.35, { b: near ? 0 : 0.015 }); k.mat(L.stone, 0xc9c1b0, { weather: 5 }).box(w + 0.06, 0.06, 0.2, m, 0.64, -0.35, flat); k.mat(L.metal, 0x3f7f8a, { metal: 0.3, weather: 2, rough: 0.5 }); for (const y of [0.76, 1.22]) k.box(w, 0.035, 0.035, m, y, -0.35, flat); if (!near) for (let i = 0, q = Math.round(w / (k.detail < 0.6 ? 0.3 : 0.15)); i <= q; i++) k.box(0.02, 0.68, 0.02, a + (w * i) / q, 1.0, -0.35, flat); else for (let i = 0; i <= 4; i++) k.box(0.04, 0.68, 0.04, a + (w * i) / 4, 1.0, -0.35, flat); continue; }
-    const n = Math.max(1, Math.round((b - a) / 0.95)), c = pick(r, [0xd42a35, 0xe0457a, 0xf0a030]); for (let i = 0; i < n; i++) { const x = a + (b - a) * (i + 0.5) / n, h = 1.0 + r() * 0.12, len = near ? 0.17 : pl.density < 0.3 ? 0.13 : 0.1; k.mat(L.leafy, 0x6f8f3c, { weather: 0, vary: 0.06 }).box((b - a) / n + 0.06, h * 0.86, 0.5, x, h * 0.44, -0.35, { b: near ? 0 : 0.12 }); for (let q = near ? 34 : pl.density < 0.3 ? 120 : 330; q--;) { const top = r() < 0.4, s = r() < 0.72 ? 1 : -1, y = top ? h * 0.88 : r() * h * 0.86 + 0.05, z = top ? (r() - 0.5) * 0.52 : s * 0.26; pl.leaf([x + (r() - 0.5) * 1.06, y, -0.35 + z], [(r() - 0.5) * 1.4, top ? 0.75 : 0.35, top ? (r() - 0.5) : s * 0.8], top ? [0, 1, 0.2] : [0, 0.5, s], len * (0.8 + r() * 0.5), len * 0.55, pick(r, [0x5f9038, 0x74a544, 0x4f7d30, 0x86b04e]), { sway: 0.08, droop: 0.25, soft: [0, 0.7, s * 0.7] }); } for (let q = near ? 2 : 6; q--;) pl.flower([x + (r() - 0.5), h * (0.5 + r() * 0.45), -0.35 + 0.3], [0, 0.4, 1], 0.06, 5, c, 0xf3e08a, { sway: 0.08 }); }
+    const n = Math.max(1, Math.round((b - a) / 0.95)), c = pick(r, [0xd42a35, 0xe0457a, 0xf0a030]); for (let i = 0; i < n; i++) { const x = a + (b - a) * (i + 0.5) / n, h = 1.0 + r() * 0.12, len = near ? 0.17 : pl.density < 0.6 ? 0.165 : 0.1; k.mat(L.leafy, 0x6f8f3c, { weather: 0, vary: 0.06 }).box((b - a) / n + 0.06, h * 0.86, 0.5, x, h * 0.44, -0.35, { b: near ? 0 : 0.12 }); for (let q = near ? 34 : pl.density < 0.6 ? 80 : 330; q--;) { const top = r() < 0.4, s = r() < 0.72 ? 1 : -1, y = top ? h * 0.88 : r() * h * 0.86 + 0.05, z = top ? (r() - 0.5) * 0.52 : s * 0.26; pl.leaf([x + (r() - 0.5) * 1.06, y, -0.35 + z], [(r() - 0.5) * 1.4, top ? 0.75 : 0.35, top ? (r() - 0.5) : s * 0.8], top ? [0, 1, 0.2] : [0, 0.5, s], len * (0.8 + r() * 0.5), len * 0.55, pick(r, [0x5f9038, 0x74a544, 0x4f7d30, 0x86b04e]), { sway: 0.08, droop: 0.25, soft: [0, 0.7, s * 0.7] }); } for (let q = near ? 2 : 6; q--;) pl.flower([x + (r() - 0.5), h * (0.5 + r() * 0.45), -0.35 + 0.3], [0, 0.4, 1], 0.06, 5, c, 0xf3e08a, { sway: 0.08 }); }
   }
   // gate posts, washing on the line, the little altar to the sky on its post
   for (const x of [1.15, 4.05]) { k.mat(L.plaster, 0xeee3c8, { weather: 5 }).box(0.34, 1.75, 0.34, x, 0.87, -0.3, { b: near ? 0 : 0.02 }); k.box(0.46, 0.1, 0.46, x, 1.78, -0.3, flat); } k.mat(L.plaster, 0xd8523c, { weather: 3 }).box(0.24, 1.0, 0.24, 5.6, 0.5, -5.0, flat); k.box(0.6, 0.07, 0.5, 5.6, 1.03, -5.0, flat); k.mat(L.tile, 0xe0a43a, { weather: 1 }).lathe([[0.001, 0], [0.06, 0], [0.075, 0.1], [0.06, 0.12], [0.001, 0.1]], near ? 6 : 12, 5.6, 1.07, -5.0);
@@ -152,10 +156,10 @@ export function* farm(o: Out, kind: FarmKind, seed: number): Generator<void> {
   const cloth = [0x6fa8c9, 0xf3efe6, 0xc25a7c, 0x6b4a8a, 0xe8c35a]; for (let i = 0; i < 5; i++) { const x = -8.35 + i * 0.6, w = 0.42 + r() * 0.1, h = 0.55 + r() * 0.35, q = r() * 9; k.mat(L.plain, cloth[(i + seed) % 5], { weather: 0, vary: 0.02 }).sheet(near ? 2 : 8, near ? 1 : 5, (u, v) => [x + (u - 0.5) * w, 1.83 - v * h, -4.6 + Math.sin(u * 7 + q) * 0.035 * v + 0.05 * v], { two: true }); }
   // grass on the bank and wherever nobody walks
   const green = [0x7c9f3c, 0x8fb048, 0x6a8f34, 0xa9ab58], bankY = (q: number) => { const n = q < 0.5 ? 0 : 1, [a, b] = SKIRT[n], [c, d] = SKIRT[n + 1]; return b + ((d - b) * (q - a)) / (c - a); };
-  if (near < 2) for (let i = near ? 160 : pl.density < 0.3 ? 420 : pl.density < 0.6 ? 1300 : 2600; i--;) {
+  if (near < 2) for (let i = near ? 160 : pl.density < 0.6 ? 420 : 2600; i--;) {
     const out = i % 5 < 2, q = r() * 1.1, side = r(); let x: number, z: number, y = 0.03; if (out) { y = bankY(q); if (side < 0.55) { x = (r() - 0.5) * 2 * hw; z = 1.5 + q; } else if (side < 0.67) { x = (r() - 0.5) * 2 * hw; z = -dp - q; } else { x = (side < 0.83 ? -1 : 1) * (hw + q); z = 1.5 - r() * (dp + 1.5); } } else { x = (r() - 0.5) * 2 * hw; z = 1.4 - r() * (dp + 1.2); }
     if (Math.abs(x - 2.6) < 1.4 && z > -4) continue; if (!out && (Math.abs(x - 0.6) < 4.8 && z < -3.2 && z > -11.7 || Math.abs(x) < W / 2 + 0.6 && z < -11 && z > ZB - 0.4 || x < -W / 2 && x > -W / 2 - 4 && z < ZF && z > ZB)) continue;
-    pl.tuft(x, z, (out ? 0.17 : 0.09) + r() * r() * (out ? 0.3 : 0.12), near ? 3 : 5, green, { y: y - 0.01, wid: near ? 0.03 : pl.density < 0.3 ? 0.02 : 0.011, spread: near ? 0.12 : 0.07 });
+    pl.tuft(x, z, (out ? 0.17 : 0.09) + r() * r() * (out ? 0.3 : 0.12), near ? 3 : 5, green, { y: y - 0.01, wid: near ? 0.03 : pl.density < 0.6 ? 0.02 : 0.011, spread: near ? 0.12 : 0.07 });
   }
 }
 

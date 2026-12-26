@@ -30,7 +30,10 @@ const low = (y0: number, _y1: number, z1: number, x1: number) => y0 < CUT && z1 
 
 /** Corner posts from the pavement to the boards: they close the joint to the next house. */
 function posts(b: Brush, color: number) { if (b.lod === 2) return; b.k.mat(L.stone, color, { weather: 3, vary: .02 }); for (const s of [-1, 1]) b.k.box(.22, 3.44, .4, s * (W / 2 - .112), 1.72, -.17, flat).box(.225, .5, .44, s * (W / 2 - .114), .25, -.17, flat); }
-const ground = (n: number, f: Firm): Model['draw'] => b => { raise(b, unit(n, { floors: 1, trade: f.room === 'flowers' && (b.lod || b.k.detail < .6) ? 'pottery' : f.room, glass: f.glass, up: '', roof: 'tank' }), n); posts(b, [0xd8d2c4, 0xb9b0a0, 0xe6dfcf, 0x9a958c, 0xc9a98c][n % 5]); if (b.lod < 2) { inside(b, f, n); door(b, f, n); } };
+/** On phones firms with the same kind of room share it, and only what stands in it is their own. */
+const roomId = (firm: number) => { const like = (f: Firm) => `${f.room === 'flowers' ? 'pottery' : f.room} ${f.glass}`; return FIRMS.findIndex(f => like(f) === like(FIRMS[firm])); };
+const room = (n: number, f: Firm): Model['draw'] => b => raise(b, unit(n, { floors: 1, trade: f.room === 'flowers' && (b.lod || b.k.detail < .6) ? 'pottery' : f.room, glass: f.glass, up: '', roof: 'tank' }), n);
+const ground = (n: number, f: Firm): Model['draw'] => b => { if (b.tier) room(n, f)(b); posts(b, [0xd8d2c4, 0xb9b0a0, 0xe6dfcf, 0x9a958c, 0xc9a98c][n % 5]); if (b.lod < 2) { inside(b, f, n); door(b, f, n); } };
 /** Home below: a door of glass and steel, plants, a bench for the evening. */
 const home = (n: number): Model['draw'] => b => { raise(b, unit(n + 60, { floors: 1, trade: 'home', glass: true, up: '', roof: 'tank' }), n + 60); posts(b, [0xe6dfcf, 0xb9b0a0, 0xd8c4a8][n]); if (b.lod < 2) door(b, { ...FIRMS[0], goods: 'pots' }, n + 40, false); };
 const upper = (n: number): Model['draw'] => b => { const floors = FLOORS[n], u = unit(n + 11, { floors, wall: PAINT[n][0], trim: PAINT[n][1], roof: (['tank', 'tin', 'room'] as const)[n % 3] }); u.up = Array.from({ length: floors - 1 }, (_, i) => 'bblwbwl'[(n * 3 + i * 2) % 7]).join(''); raise(b, u, n + 11); };
@@ -42,7 +45,7 @@ const board = (f: Firm, i: number, n: number): Model['draw'] => ({ k, sg, lod })
 const lowId = (tier: number, firm: number) => tier === 2 ? firm : FIRMS.findIndex(f => f.room === FIRMS[firm].room && f.goods === FIRMS[firm].goods && (f.id === 'gạo') === (FIRMS[firm].id === 'gạo') && (f.goods === 'cart' ? f.id === FIRMS[firm].id : WARES[f.id] === WARES[FIRMS[firm].id]));
 export function models(tier: number): Record<string, Model> {
   const reach: Model['reach'] = [[23, 88], [28, 112], [30, 120]][tier] as [number, number], o: Record<string, Model> = {};
-  FIRMS.forEach((f, n) => { if (lowId(tier, n) === n) o[`low ${n}`] = { draw: ground(n, f), reach, keep: low }; for (const i of [0, 1] as const) o[`name ${n} ${i}`] = { draw: board(f, i, n), reach, boards: true }; });
+  FIRMS.forEach((f, n) => { if (!tier && roomId(n) === n) o[`room ${n}`] = { draw: room(n, f), reach, keep: low }; if (lowId(tier, n) === n) o[`low ${n}`] = { draw: ground(n, f), reach, keep: low }; for (const i of [0, 1] as const) o[`name ${n} ${i}`] = { draw: board(f, i, n), reach, boards: true }; });
   for (let n = 0; n < HOMES; n++) o[`home ${n}`] = { draw: home(n), reach, keep: low }; for (let n = 0; n < UPS[tier]; n++) o[`up ${n}`] = { draw: upper(n), reach, keep: high }; return o;
 }
 /** Who lives where. `open`: houses with a painted side wall, which is three floors high. */
@@ -59,7 +62,7 @@ export function* assigning(houses: readonly House[], tier: number, open: Readonl
 }
 /** The three pieces of a house as they stand in the library. */
 export function pieces(h: House, r: Row, tier: number): Spot[] {
-  const s = [h.w / W, 1, 1] as const, at = { x: h.x, y: h.y ?? 0, z: h.z, rot: h.rot, s }; return [{ ...at, id: r.firm < 0 ? `home ${r.home}` : `low ${lowId(tier, r.firm)}` }, { ...at, id: `up ${r.up}` }, ...(r.firm < 0 ? [] : [{ ...at, id: `name ${r.firm} ${r.name}` }])];
+  const s = [h.w / W, 1, 1] as const, at = { x: h.x, y: h.y ?? 0, z: h.z, rot: h.rot, s }; return [{ ...at, id: r.firm < 0 ? `home ${r.home}` : `low ${lowId(tier, r.firm)}` }, ...(tier || r.firm < 0 ? [] : [{ ...at, id: `room ${roomId(r.firm)}` }]), { ...at, id: `up ${r.up}` }, ...(r.firm < 0 ? [] : [{ ...at, id: `name ${r.firm} ${r.name}` }])];
 }
 /** The house, and what stands left and right of its door. */
 export function rowColliders(h: House, r: Row): Collider[] {

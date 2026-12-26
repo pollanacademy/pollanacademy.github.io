@@ -118,7 +118,7 @@ export class SignFaces {
   /** One post with its signs. `fine` false: for far away. */
   add(k: Kit, s: Omit<SignPlace, 'x' | 'y' | 'z' | 'ry'>, fine = true) {
     const R = s.big ? .45 : .35, heads = [s.code, ...(s.below ? [s.below] : [])]; let y = (s.big ? 2.1 : 2.0) + (s.plate ? .3 : 0) + heads.length * R * 2.12; const top = y;
-    const tall = top + .02; if (fine) k.mat(L.stone, 0xa9a498, { weather: 4 }).cyl([0, -.1, -.06], [0, .06, -.06], .15, .14, 10); // post painted white and red in bands, as the rule asks
+    const tall = top - R * 1.06 + Math.max(...outline(FACES[s.code]?.shape ?? 'disc', R, 14).p.map(q => q[1])) + (FACES[s.code]?.shape === 'yield' ? -.03 : .02); if (fine) k.mat(L.stone, 0xa9a498, { weather: 4 }).cyl([0, -.1, -.06], [0, .06, -.06], .15, .14, 10); // post painted white and red in bands, as the rule asks
     const n = fine ? Math.round(tall / .3) : 1; for (let i = 0; i < n; i++) k.mat(L.plain, fine ? (i % 2 ? 0xc9302a : 0xf1efe8) : 0xd9a29c, { weather: 0, rough: .5, vary: 0 }).cyl([0, i * tall / n, -.06], [0, (i + 1) * tall / n, -.06], .04, .04, fine ? 9 : 4, i === n - 1);
     for (const c of heads) { const f = FACES[c]; if (!f) throw new Error('no such road sign: ' + c); y -= R * 1.06; const o = outline(f.shape, R, fine ? 40 : 14); this.back(k, o.p, y, fine); this.put(k, o.p, y, .004, o.uv, faceBox(c)); y -= R * 1.06; }
     if (s.plate) { const o = outline('wide', .115), w = (s.big ? .46 : .37), p = o.p.map(([x, q]): [number, number] => [x * w / (.115 * 1.5), q]); y -= .13; this.back(k, p, y, fine); this.put(k, p, y, .004, (x, q) => [.5 + x / w / 2, .5 - q / .23], slateBox(s.plate)); }

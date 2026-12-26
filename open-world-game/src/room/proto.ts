@@ -1,5 +1,6 @@
 /** What players of one room tell each other: shapes, sizes, ranges and rates. No DOM, no network. Whatever comes from another device is a guess until it went through here. */
 import { parseLook } from '../people/look.ts';
+import { readPlate } from '../vehicles/plates.ts';
 import type { Emote, Look } from '../people/types.ts';
 import { LIMITED_PAINTS } from '../vehicles/limited.ts';
 import { homeOf } from '../home/home.ts';
@@ -7,7 +8,7 @@ import { isVehicle, VEHICLE_IDS, VEHICLES } from '../vehicles/garage.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 
 /** Raise it whenever something below changes: only the same number may play together. */
-export const PROTO = 1;
+export const PROTO = 2;
 export const SEATS = 6;
 /** Letters and digits that nobody mixes up when a code is read aloud. */
 export const LETTERS = '234679ACDEFGHJKMNPQRTUVWXY';
@@ -55,7 +56,7 @@ export function unpack(b: unknown): Frame | null {
 }
 
 /** What goes over the sure channel: clothes, one of the ready-made phrases, something new in the garage, and goodbye. Never words of somebody's own. */
-export type Event = { t: 'look'; look: Required<Look> } | { t: 'say'; i: number } | /** just bought */ { t: 'got'; what: 'vehicle' | 'home'; id: string } | { t: 'bye' };
+export type Event = { t: 'look'; look: Required<Look>; /** number plate of the vehicle that is out */ plate?: string } | { t: 'say'; i: number } | /** just bought */ { t: 'got'; what: 'vehicle' | 'home'; id: string } | { t: 'bye' };
 export const PHRASES = 24;
 export function readEvent(raw: unknown): Event | null {
   if (typeof raw !== 'string' || raw.length > 900) return null; let o: Record<string, unknown>; try { o = JSON.parse(raw); } catch { return null; }
@@ -63,7 +64,7 @@ export function readEvent(raw: unknown): Event | null {
 }
 export function event(o: unknown): Event | null {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null; const e = o as Record<string, unknown>;
-  if (e.t === 'look' && e.look && typeof e.look === 'object') return { t: 'look', look: parseLook(e.look) };
+  if (e.t === 'look' && e.look && typeof e.look === 'object') { const look = parseLook(e.look), plate = readPlate(e.plate); return plate ? { t: 'look', look, plate } : { t: 'look', look }; }
   if (e.t === 'say' && Number.isInteger(e.i) && (e.i as number) >= 0 && (e.i as number) < PHRASES) return { t: 'say', i: e.i as number };
   if (e.t === 'got' && typeof e.id === 'string' && (e.what === 'vehicle' ? isVehicle(e.id) : e.what === 'home' && !!homeOf(e.id))) return { t: 'got', what: e.what as 'vehicle' | 'home', id: e.id };
   return e.t === 'bye' ? { t: 'bye' } : null;

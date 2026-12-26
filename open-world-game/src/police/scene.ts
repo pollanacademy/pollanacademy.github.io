@@ -5,9 +5,9 @@ import type { Collider } from '../core/collide.ts';
 import { L } from '../world/bake.ts';
 import { Kit } from '../world/kit.ts';
 import { Signs, type Look } from '../town/signs.ts';
-import { Lamps, roadSign, trafficPost } from '../city/street.ts';
+import { Lamps, trafficPost } from '../city/street.ts';
 import { SCHOOL_ZEBRA } from '../life/ways.ts';
-import { POSTS, SIGNS, STATION, stops, type Spot } from './place.ts';
+import { POSTS, STATION, stops, type Spot } from './place.ts';
 
 const BLUE = 0x1d4fa8, CREAM = 0xf0dfae, WHITE = 0xf3f1e8, NAVY: Look = { bg: '#173f8a', ink: '#ffffff', sub: '#ffe08a', line: '#ffe08a' };
 const sheet = (k: Kit, [x0, z0, x1, z1]: number[], y: number) => { const [a, b, c, d] = [[x0, z0], [x0, z1], [x1, z1], [x1, z0]].map(([x, z]) => k.v(x, y, z, 0, 1, 0, x, z)); k.quad(a, b, c, d); };
@@ -16,7 +16,7 @@ export const there = (x: number, z: number) => { const s = Math.sin(STATION.rot)
 /** Where the vehicle waits in the yard, nose to the road, and where one stands on foot. */
 export const YARD: Spot = { ...there(8.6, 1.4), yaw: STATION.rot + Math.PI }, DOOR: Spot = { ...there(0, 6.4), yaw: STATION.rot + Math.PI };
 export function solids(): Collider[] {
-  const b = (x: number, z: number, hx: number, hz: number, top?: number): Collider => ({ t: 'b', ...there(x, z), hx, hz, rot: STATION.rot, ...(top && { top }) }), S = STATION, X = S.w / 2, o: Collider[] = POSTS.map(p => ({ t: 'c', x: p.x, z: p.z, r: 0.2 })); o.push(...SIGNS.map((p): Collider => ({ t: 'c', x: p.x, z: p.z, r: 0.08 })));
+  const b = (x: number, z: number, hx: number, hz: number, top?: number): Collider => ({ t: 'b', ...there(x, z), hx, hz, rot: STATION.rot, ...(top && { top }) }), S = STATION, X = S.w / 2, o: Collider[] = POSTS.map(p => ({ t: 'c', x: p.x, z: p.z, r: 0.2 }));
   o.push(b(0, 0, X, S.d / 2), b(-3.4, S.d / 2 + 1.9, 0.14, 0.14), b(3.4, S.d / 2 + 1.9, 0.14, 0.14), b(8.6, -3.2, 3.9, 0.06, 1), b(12.4, 0.6, 0.06, 3.8, 1)); return o;
 }
 function camera(k: Kit, arm: number) { k.mat(L.plain, WHITE, { rough: 0.6, weather: 1, vary: 0 }).box(0.16, 0.16, 0.42, -arm * 0.28, 6.86, 0.12, { b: 0.02 }); k.box(0.2, 0.02, 0.5, -arm * 0.28, 6.955, 0.16, { b: 0 }); k.mat(L.plain, 0x14171a, { rough: 0.2, weather: 0 }).cyl([-arm * 0.28, 6.86, 0.33], [-arm * 0.28, 6.86, 0.35], 0.06, 0.06, 14); k.mat(L.metal, 0xb9bcb8, { metal: 0.5 }).box(0.05, 0.3, 0.05, -arm * 0.28, 6.65, 0, { b: 0 }); }
@@ -50,7 +50,7 @@ export class Still {
   }
   async build(detail: number, aniso: number) {
     const sg = new Signs(1024, 1), k = new Kit(() => 0, detail, 9), fine = detail > 0.6;
-    for (const p of POSTS) { k.push(p.x, floorAt(p.x, p.z), p.z, p.rot); trafficPost(k, p.arm, fine); camera(k, p.arm ?? 5.2); k.pop(); } for (const p of SIGNS) { k.push(p.x, floorAt(p.x, p.z), p.z, p.rot); roadSign(k, sg, 'speed'); k.pop(); }
+    for (const p of POSTS) { k.push(p.x, floorAt(p.x, p.z), p.z, p.rot); trafficPost(k, p.arm, fine); camera(k, p.arm ?? 5.2); k.pop(); }
     k.mat(L.paint, 0xf4f1ea, { weather: 1, vary: 0.04 }); for (const s of stops()) if (s.town) { const e = Math.abs(s.dx) > 0.7, x = s.x + s.dx * 0.5, z = s.z + s.dz * 0.5; sheet(k, e ? [x - 0.2, z - 1.45, x + 0.2, z + 1.45] : [x - 1.45, z - 0.2, x + 1.45, z + 0.2], floorAt(x, z) + 0.014); }
     { const c = SCHOOL_ZEBRA; for (let i = 0; i < 7; i++) { const z = c.z - 3 + i, y = floorAt(c.x, z) + 0.014; sheet(k, [c.x - c.half, z - 0.25, c.x + c.half, z + 0.25], y); } for (const [s, z] of [[-1, c.z + 1.8], [1, c.z - 1.8]]) sheet(k, [c.x + s * 3.2 - 0.18, z - 1.5, c.x + s * 3.2 + 0.18, z + 1.5], floorAt(c.x, z) + 0.014); }
     k.push(STATION.x, floorAt(STATION.x, STATION.z), STATION.z, STATION.rot); house(k, sg, fine); k.pop(); const g = k.build(), m = new THREE.Mesh(g, this.built); m.name = 'police built'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; this.own.push(g); this.signs = await sg.build(aniso); this.root.add(m, this.signs);

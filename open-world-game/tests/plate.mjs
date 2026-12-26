@@ -13,9 +13,9 @@ await until(() => document.body.dataset.prompt === 'dealer'); await p.locator('.
 await on(() => { const i = [...document.querySelectorAll('.dealer input[type=radio][name^=kind]')].find(e => e.value === 'bike'); i.click(); }); await p.waitForTimeout(300); await on(() => document.querySelector('.dealer input[value=vario160]').click()); await p.waitForTimeout(300);
 const main = '.dealer .lot-main, .dealer .dl-main'; await p.locator(main).first().click(); check('the machine opens after buying', await until(() => !!document.querySelector('.pm:not([hidden])'))); await shot('1machine');
 const n = await on(() => __game.state.garage.owned.find(o => o.id === 'vario160').plate); check('the number is drawn and saved already', PLATE.test(n), n);
-await p.locator('.pm-go').click(); check('the signs roll', await until(() => !!document.querySelector('.pm-reel.roll'))); check('and stop by themselves', await until(() => !!document.querySelector('.pm.won'), 60000)); await shot('2won');
-const read = await on(() => [...document.querySelectorAll('.pm-reel b')].map(e => e.textContent).join('')); check('the machine shows the same number', `64-${read.slice(0, 2)} ${read.slice(2)}` === n, read);
-await p.locator('.pm-go').click(); check('it closes', await until(() => !document.querySelector('.pm:not([hidden])'))); await p.waitForTimeout(800);
+await p.locator('.pm:not([hidden]) .pm-go').click(); check('the signs roll', await until(() => !!document.querySelector('.pm-reel.roll'))); check('and stop by themselves', await until(() => !!document.querySelector('.pm.won'), 60000)); await shot('2won');
+const read = await on(() => [...document.querySelectorAll('.pm:not([hidden]) .pm-reel b')].map(e => e.textContent).join('')); check('the machine shows the same number', `64-${read.slice(0, 2)} ${read.slice(2)}` === n, read);
+await p.locator('.pm:not([hidden]) .pm-go').click(); check('it closes', await until(() => !document.querySelector('.pm:not([hidden])'))); await p.waitForTimeout(800);
 await p.locator(main).first().click(); check('taken out', await until(() => __game.ride.drive && __game.ui.screen === 'play'));
 const has = () => on(() => { let k = 0; __game.ride.model.root.traverse(o => { if (o.name === 'plate') k++; }); return k; }); check('the bike carries it', (await has()) === 1);
 await on(() => { const g = __game, d = g.ride.drive, s = Math.sin(d.yaw), c = Math.cos(d.yaw); g.player.place(d.x + s * 3.4, d.z + c * 3.4, d.yaw + Math.PI); g.view.cut(); }); await p.waitForTimeout(500); await shot('3bike');

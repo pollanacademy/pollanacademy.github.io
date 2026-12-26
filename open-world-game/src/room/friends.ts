@@ -34,7 +34,7 @@ function shade(): THREE.Mesh {
   const m = new THREE.Mesh(disc!, soft); m.renderOrder = 1; return m;
 }
 
-interface Bike { id: VehicleId; paint: string; model: Model; fine: boolean; stand: number; lean: number; crank: number; x: number; z: number; yaw: number }
+interface Bike { id: VehicleId; paint: string; /** the number it wears, only on the fine one */ plate: string | null; model: Model; fine: boolean; stand: number; lean: number; crank: number; x: number; z: number; yaw: number }
 /** What somebody may ride along on. */
 export interface Under { tilt: THREE.Object3D; id: VehicleId; v: number }
 /** One friend. */
@@ -53,7 +53,7 @@ export class Friend {
   private ride(p: Pose, fine: boolean, build: (id: VehicleId, paint: string) => Model): Bike {
     const b = this.bike, id = p.id!, c = paintOf(id, p.paint) ?? VEHICLES[id].paints[0]; if (b && b.id === id && b.fine === fine) { if (b.paint !== p.paint) { b.paint = p.paint; b.model.paint(c.body, c.accent); } return b; }
     const B = BUILD[id]!; for (const h of this.bodies) h?.root.removeFromParent(); b?.model.dispose(); const model = fine ? build(id, p.paint) : new Model(plainShape(id), B.wheels, B.radius, false); if (!fine) model.paint(c.body, c.accent); this.ctx.scene.add(model.root);
-    return this.bike = { id, paint: p.paint, model, fine, stand: 0, lean: 0, crank: b?.crank ?? 0, x: p.x, z: p.z, yaw: p.yaw };
+    return this.bike = { id, paint: p.paint, plate: null, model, fine, stand: 0, lean: 0, crank: b?.crank ?? 0, x: p.x, z: p.z, yaw: p.yaw };
   }
 
   /** @param fine what they ride may be drawn as fine as the player's own @param under what a passenger sits on */
@@ -65,7 +65,7 @@ export class Friend {
     this.owed += dt; this.skip = d > 45 ? (this.skip + 1) % 2 : 0; const idle = !!this.skip && !cut, step = this.owed; if (!idle) this.owed = 0; // far off, the body moves in every other picture
     m.emote = this.mate.muted ? null : p.emote; m.hold = p.hold;
     if (p.kind === 2 && p.id && BUILD[p.id]) {
-      const b = this.ride(p, fine, build), g = BUILD[p.id]!, s = b.model, was = Math.hypot(p.x - b.x, p.z - b.z), rolled = cut || was > 6 ? 0 : was * Math.sign(p.v || 1); b.x = p.x; b.z = p.z; b.yaw = p.yaw; b.stand = Math.max(0, b.stand - dt * 3); b.lean *= Math.exp(-dt * 8);
+      const b = this.ride(p, fine, build), g = BUILD[p.id]!; if (b.fine && this.mate.plate && b.plate !== this.mate.plate) b.model.number(b.plate = this.mate.plate); const s = b.model, was = Math.hypot(p.x - b.x, p.z - b.z), rolled = cut || was > 6 ? 0 : was * Math.sign(p.v || 1); b.x = p.x; b.z = p.z; b.yaw = p.yaw; b.stand = Math.max(0, b.stand - dt * 3); b.lean *= Math.exp(-dt * 8);
       s.root.position.set(p.x, p.y, p.z); s.root.rotation.y = p.yaw; s.tilt.rotation.set(p.pitch, 0, p.roll + b.lean, 'YXZ'); s.stand(b.stand); s.lamps({ head: p.head ? 1 : 0, brake: p.brake ? 1 : 0, reverse: p.reverse ? 1 : 0, left: p.left ? 1 : 0, right: p.right ? 1 : 0 }); if (!p.head) s.mat.look.lamps.value.y = 0;
       const built = plainShape(p.id).built, k = built.crank; if (k && p.v > 0.3 && !p.brake) b.crank += rolled / (g.radius[1] * k.gear); s.pose(p.steer, rolled, g.ratio, p.v, k && b.crank);
       this.sat = cut ? 1 : Math.min(1, (Math.abs(p.v) > 1 ? Math.max(0.6, this.sat) : this.sat) + dt); if (this.feetOf !== g.seat) { this.feetOf = g.seat; this.feet = undefined; } const seat = k ? (this.feet = tread(g.seat, k, b.crank, this.feet)) : g.seat;

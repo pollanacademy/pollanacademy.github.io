@@ -39,7 +39,9 @@ function sampled(): (x: number, z: number) => number {
   return (x, z) => { const u = (x - X) * 2, v = (z - Z) * 2, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= W - 1 || j >= H - 1) return heightAt(x, z); const a = u - i, b = v - j; return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b; };
 }
 /** On a phone the picture is small: things are left out a little sooner, and what throws a shadow close by has to be larger. */
-const LEAN = { see: 1.3, near: 0.24, far: 1.6 };
+const LEAN = { see: 1.3, near: 0.36, far: 2 };
+/** And from 18 m on the more so the farther it stands; houses less, their windows must hold across the plaza. */
+const thin = (d: number, most: number) => Math.min(most, 1 + Math.max(0, d - 18) / 25);
 /** What the windows of a home borrow. */
 const LENT = /^(town-front(-plants)?|town-ground|palm-trunks|house-far)$/;
 const MIDDLE = new THREE.Vector3(0, 0, -110);
@@ -82,7 +84,7 @@ export class Town {
   async build(built: THREE.Material, tier: number, step: (p: number) => void) {
     this.tier = tier; const ctx = this.ctx, { base, gl, sg, Z, houses, jobs } = this.plan(tier);
     for (let i = 0; i < jobs.length; i++) { jobs[i](); step((i / jobs.length) * 0.85); await pause(); }
-    const CELL = [64, 32, 36][tier], big: { geo: THREE.BufferGeometry; marks: number[] }[] = [], leafNear = [46, 80, 95][tier];
+    const CELL = ctx.quality.beat ? 16 : [64, 32, 36][tier], big: { geo: THREE.BufferGeometry; marks: number[] }[] = [], leafNear = [46, 80, 95][tier];
     for (const s of slice(base.build(), base.marks, 40)) this.add(s, built, 'town-ground', 0, 400);
     for (const z of ZONES) {
       const p = Z[z], solid = p.k.join(p.f), g = solid.build(); for (const s of slice(g, solid.marks, CELL)) this.add(s, built, `town-${z}`, 1, 400);
@@ -91,7 +93,7 @@ export class Town {
       await pause();
     }
     if (this.floor) { for (const s of slice(this.floor.build(), this.floor.marks, 20, 0.7)) this.add(s, this.plant, 'litter', 0, 55, 0, true); this.floor = undefined; }
-    const swap = [15, 20, 30][tier], boxed = [40, 50, 75][tier];
+    const swap = ctx.quality.beat ? 17 : [15, 20, 30][tier], boxed = ctx.quality.beat ? 38 : [40, 50, 75][tier];
     for (const h of houses) {
       const far = h.far.build(), [a] = slice(h.near.build(), h.near.marks, 0), [b] = slice(far, h.far.marks, 0); big.push({ geo: far, marks: h.far.marks });
       this.add(a, built, `house-${h.b.seed}`, 1, swap); this.add(b, built, 'house-far', 1, boxed, swap).box = a.box; this.add(slice(h.box.build(), h.box.marks, 0)[0], built, 'house-box', 1, 400, boxed).box = a.box;
@@ -160,7 +162,7 @@ export class Town {
       const m = p.mesh, s = p.s;
       if (w === 'main') { m.visible = !(p.cast === 2) && p.n > 0; continue; }
       if (!(p.cast & (w === 'near' ? 1 : 2)) || (w === 'near' && p.n === 0)) { m.castShadow = false; continue; }
-      const n = !s ? 1 : p.leaf ? (w === 'far' ? share(s, 0.3) : p.d * lens.k > 24 ? 0 : share(s, 0.6)) : upTo(s, w === 'far' ? FAR[t] : Math.max(least, p.d * see));
+      const n = !s ? 1 : p.leaf ? (w === 'far' ? share(s, 0.3) : p.d * lens.k > 24 ? 0 : share(s, 0.6)) : upTo(s, w === 'far' ? FAR[t] : Math.max(least, p.d * see * (lean ? 2 : 1)));
       m.visible = m.castShadow = n > 0; if (s) s.geo.drawRange.count = n;
     }
     if (w === 'main') {
@@ -190,8 +192,8 @@ export class Town {
   update() {
     const c = this.ctx.camera.position, away = ISLAND.on ? c.distanceTo(MIDDLE) > 900 : c.z > -12; this.group.visible = !away; if (away) return;
     this.lawn?.update();
-    const t = this.tier, th = THIN[t], see = SEE[t] * (this.ctx.quality.beat ? LEAN.see : 1) * Math.sqrt(lens.k);
-    for (const p of this.parts) { if (p.cast === 2) continue; p.d = p.box.distanceToPoint(c); const D = p.d * lens.k; p.n = (p.s && p.near < 300 ? D : p.d) >= p.near || D < p.from ? 0 : !p.s ? 1 : p.leaf ? share(p.s, 1 - (1 - th.to) * Math.min(1, Math.max(0, (D - th.a) / (th.b - th.a)))) : upTo(p.s, p.d * see * (p.mesh.name.startsWith('house') ? 0.72 : 1)); } // window bars must hold across the plaza
+    const t = this.tier, th = THIN[t], lean = !!this.ctx.quality.beat, see = SEE[t] * (lean ? LEAN.see : 1) * Math.sqrt(lens.k);
+    for (const p of this.parts) { if (p.cast === 2) continue; p.d = p.box.distanceToPoint(c); const D = p.d * lens.k; p.n = (p.s && p.near < 300 ? D : p.d) >= p.near || D < p.from ? 0 : !p.s ? 1 : p.leaf ? share(p.s, 1 - (1 - th.to) * Math.min(1, Math.max(0, (D - th.a) / (th.b - th.a)))) : upTo(p.s, p.d * see * (p.mesh.name.startsWith('house') ? 0.72 * (lean ? thin(p.d, 1.4) : 1) : lean ? thin(p.d, 1.9) : 1)); } // window bars must hold across the plaza
     const near = [9, 20, 34][t], mid = [22, 40, 64][t]; for (const p of this.crowns) { const d = p.at.distanceTo(c); p.l = d < near ? 0 : d < mid ? 1 : 2; }
     this.pass('main');
   }

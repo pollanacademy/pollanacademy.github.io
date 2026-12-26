@@ -27,6 +27,7 @@ test('damaged and made-up frames are dropped', () => {
 });
 test('events: ready-made phrases, clean clothes and goodbye, nothing else', () => {
   assert.deepEqual(readEvent('{"t":"say","i":3}'), { t: 'say', i: 3 }); for (const x of ['{"t":"say","i":' + PHRASES + '}', '{"t":"say","i":-1}', '{"t":"say","i":1.5}', '{"t":"say","text":"hello"}', '{"t":"money","v":5}', '[]', 'null', '', '{', 'x'.repeat(5000), '{"t":"say","i":"1"}']) assert.equal(readEvent(x), null, x.slice(0, 30)); assert.equal(readEvent(new ArrayBuffer(4)), null);
+  for (const [plate, want] of [['64-K5 12345', '64-K5 12345'], ['64-22 12345', undefined], ['Đồ ngốc', undefined], [{ a: 1 }, undefined], ['64-K5 12345 xx', undefined]]) { const w = event({ t: 'look', look: {}, plate }); assert.ok(w?.t === 'look' && w.plate === want, String(plate)); }
   const l = event({ t: 'look', look: { top: '<img>', topColor: 1e99, hair: 'bun', name: 'Ten Khac', __proto__: { shoes: 'boots' } } }); assert.ok(l?.t === 'look' && l.look.top === 'tee' && l.look.hair === 'bun' && l.look.shoes === 'sneakers' && !('name' in l.look));
 });
 test('signals: shape, size and only a data channel', () => {

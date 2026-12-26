@@ -21,6 +21,7 @@ import '../town/academy.ts';
 import '../town/oldquarter.ts';
 import './country/index.ts';
 import './gardens.ts';
+import './signplaces.ts';
 import '../city/district.ts';
 
 // between the houses of the town one sees little of the land: coarser pieces do, and fewer of them

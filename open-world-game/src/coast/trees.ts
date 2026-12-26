@@ -24,7 +24,7 @@ function casuarina(seed: number): Model['draw'] {
 }
 /** The crown is grown at the origin and lifted onto its trunk. */
 const palm = (seed: number, h: number, turn: number): Model => ({ reach: [15, 55, 420], draw({ k, pl, lod }) {
-  const lean = 0.10 + 0.13 * Math.abs(Math.sin(turn * 7)), top: V3 = [Math.cos(turn) * lean * h, h, Math.sin(turn) * lean * h]; if (lod < 2) palmTrunk(k, 0, 0, 0, h, turn, true); else k.mat(L.plaster, 0x9c8a72, { weather: 3 }).tube([[0, -0.2, 0], [top[0] * 0.31, h * 0.5, top[2] * 0.31], top], 0.14, 4);
+  const lean = 0.10 + 0.13 * Math.abs(Math.sin(turn * 7)), top: V3 = [Math.cos(turn) * lean * h, h, Math.sin(turn) * lean * h]; if (lod < 2) { if (lod) k.detail = 0.45; palmTrunk(k, 0, 0, 0, h, turn, true); } else k.mat(L.plaster, 0x9c8a72, { weather: 3 }).tube([[0, -0.2, 0], [top[0] * 0.31, h * 0.5, top[2] * 0.31], top], 0.14, 4);
   const up = Object.create(pl) as Plants; up.blade = (p, ...o) => pl.blade([p[0] + top[0], p[1] + top[1], p[2] + top[2]], ...o); palmCrown(up, seed, lod ? 0.5 : 0.8, lod);
 } });
 export const TREES: Record<string, Model> = { ...Object.fromEntries([1, 2, 3].map(i => [`phi lao ${i}`, { draw: casuarina(i), reach: [16, 56, 420] } satisfies Model])), 'dừa 1': palm(3, 7.6, 0.8), 'dừa 2': palm(8, 6.4, 2.9), 'dừa 3': palm(5, 8.8, 0.35) };

@@ -19,7 +19,7 @@ export type Why = 'login' | 'waiting' | 'closed' | 'name' | 'often' | 'busy' | '
 export type Way = 'direct' | 'weak' | 'coming' | 'away' | 'other';
 
 export class Mate {
-  readonly track = new Track(); look: Required<Look> | null = null; said: { i: number; at: number } | null = null; boast = -1e9; muted = false; /** sent far too much, or nonsense */ cut = false;
+  readonly track = new Track(); look: Required<Look> | null = null; plate: string | null = null; said: { i: number; at: number } | null = null; boast = -1e9; muted = false; /** sent far too much, or nonsense */ cut = false;
   row: Row; link: Link | null = null; readonly born: number; tries = 0; next = 0; /** number of the offer that is under way */ n = 0; heard = -1e9; asked = -1e9; lookOut = false;
   private frames = new Gate(45, 45); private words = new Gate(3, 8, 200); private letters = new Gate(6, 24, 200);
   constructor(row: Row, now: number) { this.row = row; this.born = now; }
@@ -34,7 +34,7 @@ export const WEAK_MOST = 9000, LETTERS_MOST = 300;
 export class Room {
   told: Told | null = null; readonly mates = new Map<number, Mate>(); why: Why | null = null; /** what the server added to its no */ more: { world?: World; newer?: boolean } = {};
   busy = false; /** seconds since the server was last heard is more than half a minute, or the lines are down */ lost = false; onChange: () => void = () => {}; onSay: (m: Mate, i: number) => void = () => {}; /** a friend bought a vehicle or a home */ onGot: (m: Mate, what: 'vehicle' | 'home', id: string) => void = () => {};
-  look: Look | null = null; /** sent through the server so far */ readonly spent = { weak: 0, letters: 0 };
+  /** clothes and number plate, as they were told last */ private worn = ''; /** sent through the server so far */ readonly spent = { weak: 0, letters: 0 };
   private net: Net; private line: Wire | null = null; private lineId = ''; private turn = 0; private polled = -1e9; private answered = 0; private soon = false; private polling = false; private kept = new Map<number, { from: number; s: Signal; at: number }>();
   private n = 0; private sent = still(); private sentAt = -1e9; private scout = new Scout(); private used = 0; private pose = still(); private posed = -1e9; private spoke = -1e9; private buf = new ArrayBuffer(36);
   constructor(net: Net) { this.net = net; }
@@ -114,7 +114,7 @@ export class Room {
   }
   private dial(m: Mate): Link {
     const l: Link = this.net.link!({
-      opened: () => { m.tries = 0; m.next = 0; if (this.look) l.tell(JSON.stringify({ t: 'look', look: this.look })); this.sentAt = -1e9; this.onChange(); },
+      opened: () => { m.tries = 0; m.next = 0; if (this.worn) l.tell(this.worn); this.sentAt = -1e9; this.onChange(); },
       frame: b => { const now = this.net.now(); if (!m.may('frames', now)) return this.guard(m); const f = unpack(b); if (!f) { m.may('frames', now, true); return this.guard(m); } m.heard = now; m.track.push(f, now); },
       told: s => { const now = this.net.now(); if (!m.may('words', now)) return this.guard(m); const e = readEvent(s); if (!e) { m.may('words', now, true); return this.guard(m); } m.heard = now; this.did(m, e); },
       lost: () => this.broke(m, l),
@@ -122,10 +122,10 @@ export class Room {
   }
   private guard(m: Mate) { if (m.cut && m.link) { m.link.close(); m.link = null; m.track.clear(); this.onChange(); } }
   private broke(m: Mate, l: Link) { if (m.link !== l) return; l.close(); m.link = null; m.next = this.net.now() + AGAIN[Math.min(m.tries, AGAIN.length - 1)]; this.onChange(); }
-  private did(m: Mate, e: Event) { if (e.t === 'look') m.look = e.look; else if (e.t === 'bye') { m.link?.close(); m.link = null; m.next = this.net.now() + 8; m.track.clear(); m.heard = -1e9; this.ask(); } else if (e.t === 'got') { const now = this.net.now(); if (m.muted || now - m.boast < 8) return; m.boast = now; this.onGot(m, e.what, e.id); return; } else if (!m.muted) { m.said = { i: e.i, at: this.net.now() }; this.onSay(m, e.i); } this.onChange(); }
+  private did(m: Mate, e: Event) { if (e.t === 'look') { m.look = e.look; m.plate = e.plate ?? null; } else if (e.t === 'bye') { m.link?.close(); m.link = null; m.next = this.net.now() + 8; m.track.clear(); m.heard = -1e9; this.ask(); } else if (e.t === 'got') { const now = this.net.now(); if (m.muted || now - m.boast < 8) return; m.boast = now; this.onGot(m, e.what, e.id); return; } else if (!m.muted) { m.said = { i: e.i, at: this.net.now() }; this.onSay(m, e.i); } this.onChange(); }
 
   // ---------- what this player does ----------
-  wear(l: Look) { const s = JSON.stringify({ t: 'look', look: l }); if (this.look && s === JSON.stringify({ t: 'look', look: this.look })) return; this.look = { ...l }; for (const m of this.mates.values()) { m.link?.tell(s); m.lookOut = false; } this.scout.forget(); }
+  wear(l: Look, plate?: string) { const s = JSON.stringify({ t: 'look', look: l, plate }); if (s === this.worn) return; this.worn = s; for (const m of this.mates.values()) { m.link?.tell(s); m.lookOut = false; } this.scout.forget(); }
   private spread(e: Event) { const s = JSON.stringify(e); let slow = false; for (const m of this.mates.values()) if (m.link?.open) m.link.tell(s); else if (this.way(m) === 'weak') slow = true; if (slow) this.post({ k: 'do', s: this.net.page, e }); }
   /** One of the ready-made phrases. */
   say(i: number): boolean { const now = this.net.now(), e = event({ t: 'say', i }); if (!this.told || now - this.spoke < 1.2 || !e) return false; this.spoke = now; this.spread(e); return true; }
@@ -138,7 +138,7 @@ export class Room {
     // through the server only what friends could not guess, and never more than it allows
     const gap = this.told.gap / 1000; if (!slow || !gap || !this.line?.up) return; let far = Infinity, bare = false;
     for (const m of this.mates.values()) if (!m.cut && this.way(m) === 'weak') { const q = m.track.pose; if (!m.lookOut) bare = true; far = Math.min(far, m.track.empty ? 0 : q.kind ? Math.hypot(q.x - p.x, q.z - p.z) : 400); }
-    if (!this.scout.due(p, now, gap, far)) return; if (bare && this.look) { for (const m of this.mates.values()) m.lookOut = true; this.post({ k: 'do', s: this.net.page, e: { t: 'look', look: this.look as Required<Look> } }); }
+    if (!this.scout.due(p, now, gap, far)) return; if (bare && this.worn) { for (const m of this.mates.values()) m.lookOut = true; this.post({ k: 'do', s: this.net.page, e: JSON.parse(this.worn) as Event }); }
     if (this.post({ k: 'at', s: this.net.page, f: toText(pack(++this.n, now * 1000, p)) })) this.scout.sent(p, now, gap);
   }
   /** Once a second. @param hidden the page is in the background */

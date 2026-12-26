@@ -6,9 +6,10 @@ import { camera, qrStand } from '../town/south.ts';
 import { L } from '../world/bake.ts';
 import type { Kit, V3 } from '../world/kit.ts';
 
-const { PI, cos, sin } = Math, flat = { b: 0 }, steel = { metal: 0.5, rough: 0.7, weather: 1, vary: 0.02 }, clean = { weather: 0, vary: 0.02 };
-const STEEL = 0xb9bfc1, TEAK = 0xb1814f, near: Model['reach'] = [16, 48, 130], mid: Model['reach'] = [22, 70, 260];
-const edge = (lod: number, b: number) => (lod ? flat : { b }), ringOf = (r: number, n: number, y = 0): V3[] => Array.from({ length: n + 1 }, (_, i) => [cos((i / n) * 2 * PI) * r, y, sin((i / n) * 2 * PI) * r]);
+const { PI, cos, sin } = Math;
+export const flat = { b: 0 }, steel = { metal: 0.5, rough: 0.7, weather: 1, vary: 0.02 }, clean = { weather: 0, vary: 0.02 }, STEEL = 0xb9bfc1;
+const TEAK = 0xb1814f, near: Model['reach'] = [16, 48, 130], mid: Model['reach'] = [22, 70, 260];
+export const edge = (lod: number, b: number) => (lod ? flat : { b }), ringOf = (r: number, n: number, y = 0): V3[] => Array.from({ length: n + 1 }, (_, i) => [cos((i / n) * 2 * PI) * r, y, sin((i / n) * 2 * PI) * r]);
 
 /** ---- the sand: a parasol, two loungers and what stands between them */
 function lounger(k: Kit, z: number, lod: number, cloth: number) {
@@ -69,7 +70,7 @@ const SHOPS: Record<string, { w: number; goods: Goods; a: string; b: string; c: 
   'thuê phao': { w: 4, goods: 'phao', a: 'THUÊ PHAO BƠI', b: 'Floats & life vests', c: 0x1f86b4, hexed: '#17719c', menu: [['Phao tròn 20.000 đ', 'Ring'], ['Áo phao 20.000 đ', 'Life vest'], ['Ván lướt 60.000 đ', 'Bodyboard']] },
   'kem chè': { w: 3.2, goods: 'kem', a: 'KEM DỪA · CHÈ', b: 'Coconut ice cream', c: 0xe5688a, hexed: '#cf4a70', menu: [['Kem dừa 30.000 đ', 'Coconut ice cream'], ['Chè ba màu 20.000 đ', 'Three-colour chè'], ['Dâu lắc 25.000 đ', 'Strawberry']] },
 };
-function frame(b: Brush, w: number, d: number, c: number, text: string, sub: string, bg: string, h = 2.5) {
+export function frame(b: Brush, w: number, d: number, c: number, text: string, sub: string, bg: string, h = 2.5) {
   const { k, sg, lod } = b, e = edge(lod, 0.008); k.mat(L.plain, 0xe9eceb, { ...steel, metal: 0.25 }); for (const x of [-1, 1]) for (const z of [-1, 1]) k.box(0.06, h, 0.06, (x * w) / 2, h / 2, (z * d) / 2, flat); if (lod < 2) { for (const z of [-1, 1]) k.box(w, 0.05, 0.05, 0, h, (z * d) / 2, flat); for (const x of [-1, 1]) k.box(0.05, 0.05, d, (x * w) / 2, h, 0, flat); }
   // roof of striped canvas with a hanging edge
   const n = Math.round(w / 0.4), o = 0.45, D = d / 2 + o, ridge = h + 0.62; for (let i = 0; i < (lod > 1 ? 1 : n); i++) { const q = lod > 1 ? w + 0.5 : (w + 0.5) / n, x0 = -(w + 0.5) / 2 + i * q; k.mat(L.plain, i % 2 ? 0xf8f3e6 : c, clean); for (const s of [-1, 1]) { k.sheet(1, lod ? 1 : 3, (u, v) => [x0 + u * q, ridge - (ridge - h + 0.02) * v - (lod ? 0 : 0.05 * sin(v * PI)), s * v * D], { two: true }); if (lod < 2) k.sheet(lod ? 1 : 2, 1, (u, v) => [x0 + u * q, h - 0.02 - v * (0.2 + 0.05 * sin(u * PI)), s * D], { two: true }); } }
@@ -86,7 +87,7 @@ const shop = (id: string): Model => ({ reach: mid, draw(b) {
     for (let i = 0; i < (lod ? 10 : 26); i++) { const a = i * 2.4, q = 0.5 * Math.sqrt(i / 26); k.mat(L.plain, [0x7da345, 0x6a9238, 0x93ad54][i % 3], { weather: 0, vary: 0.08 }).rock(0.12, 0.14, 0.12, w / 2 + 0.75 + cos(a) * q, 0.12 + (0.5 - q) * 0.75, 0.2 + sin(a) * q, { det: 1, rough: 0.04, sq: 0 }); }
   } else if (s.goods === 'nước') {
     k.mat(L.plain, 0xc9cfd0, { ...steel, metal: 0.6 }).box(0.6, 0.55, 0.42, -0.9, 1.25, 0.72, e); for (const y of [1.18, 1.34]) k.cyl([-1.16, y, 0.95], [-0.64, y, 0.95], 0.065, 0.065, lod ? 6 : 12); k.mat(L.plain, 0x9fae4a, clean); for (let i = 0; i < 9; i++) k.beam([w / 2 + 0.3 + (i % 3) * 0.06, 0, 0.5 + i * 0.05], [w / 2 + 0.12 + (i % 3) * 0.05, 2, 0.4 + i * 0.05], 0.035, 0.035, flat);
-    pineapple(k, -0.32, 0.97, 0.62, 1.25); pineapple(k, -0.12, 0.97, 0.56, 1.25, 1); melon(k, 0.16, 0.97, 0.6, 0.13, 0.4); melonHalf(k, 0.45, 1.1, 0.66, 0.13, 0, 0.9); for (let i = 0; i < 6; i++) mango(k, 0.72 + (i % 3) * 0.12, 0.97 + (i > 2 ? 0.06 : 0), 0.56 + (i > 2 ? 0.07 : (i % 2) * 0.1), i, i % 3 !== 1); for (let i = 0; i < 4; i++) dragonFruit(k, 1.14 + (i % 2) * 0.13, 0.97, 0.55 + (i >> 1) * 0.13, i); [0xd8e08a, 0xf6b83a, 0xf27a8a, 0xd8e08a, 0xf0e6cc].forEach((c, i) => cup(k, -0.3 + i * 0.14, 0.97, 1.0, c, [0x3aa65a, 0xe8486a, 0xf0b52c][i % 3], i % 2 ? [0xfaf6ee, 0xf6b83a] : []));
+    if (lod) k.detail = 0.45; pineapple(k, -0.32, 0.97, 0.62, 1.25); pineapple(k, -0.12, 0.97, 0.56, 1.25, 1); melon(k, 0.16, 0.97, 0.6, 0.13, 0.4); melonHalf(k, 0.45, 1.1, 0.66, 0.13, 0, 0.9); for (let i = 0; i < 6; i++) mango(k, 0.72 + (i % 3) * 0.12, 0.97 + (i > 2 ? 0.06 : 0), 0.56 + (i > 2 ? 0.07 : (i % 2) * 0.1), i, i % 3 !== 1); for (let i = 0; i < 4; i++) dragonFruit(k, 1.14 + (i % 2) * 0.13, 0.97, 0.55 + (i >> 1) * 0.13, i); [0xd8e08a, 0xf6b83a, 0xf27a8a, 0xd8e08a, 0xf0e6cc].forEach((c, i) => cup(k, -0.3 + i * 0.14, 0.97, 1.0, c, [0x3aa65a, 0xe8486a, 0xf0b52c][i % 3], i % 2 ? [0xfaf6ee, 0xf6b83a] : []));
   } else if (s.goods === 'phao') {
     const C = [0xf0b52c, 0xe5502f, 0x37a9c9, 0xf28ab0, 0x6fbf5a]; for (let i = 0; i < 5; i++) { const c = C[i]; for (const [y, z] of [[1.55, 1.02], [2.06, 1.02]].slice(0, i % 2 ? 1 : 2)) { const x = -1.6 + i * 0.8; k.mat(L.plain, c, { ...clean, rough: 0.45 }).tube(ringOf(0.27, lod ? 10 : 18).map(p => [x + p[0], y + p[2], z] as V3), 0.095, lod ? 6 : 10); k.mat(L.plain, 0xfbf6ea, clean); if (!lod) for (let j = 0; j < 4; j++) { const a = j * PI / 2 + 0.4; k.tube([0, 1].map(t => [x + cos(a + t * 0.28) * 0.27, y + sin(a + t * 0.28) * 0.27, z] as V3), 0.0965, 10); } } }
     for (let i = 0; i < 4; i++) { k.push(w / 2 + 0.25, 0, -0.75 + i * 0.32, PI / 2, -0.16); k.mat(L.plain, C[(i + 2) % 5], { ...clean, rough: 0.4 }).box(0.52, 1.15, 0.05, 0, 0.6, 0, edge(lod, 0.024)); k.pop(); } // boards against the frame, vests on a rail

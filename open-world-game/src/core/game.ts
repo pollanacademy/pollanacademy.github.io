@@ -480,7 +480,7 @@ export class Game implements GameApi {
   companion(): Company {
     let yaw = 0, turn = 0; const { ctx } = this;
     return {
-      ctx, build: (id, paint) => this.ride.build(id, paint), look: () => this.state.wardrobe.look, hidden: () => !this.started || this.indoor || this.ui.screen === 'title' || !!this.shown || !!this.mirror,
+      ctx, build: (id, paint) => this.ride.build(id, paint), look: () => this.state.wardrobe.look, plate: () => this.state.garage.owned.find(v => v.id === this.ride.id)?.plate, hidden: () => !this.started || this.indoor || this.ui.screen === 'title' || !!this.shown || !!this.mirror,
       own: () => (this.ride.riding && this.ride.model ? { tilt: this.ride.model.tilt, id: this.ride.id!, v: this.ride.drive!.v } : null), honk: (id, x, z) => { const c = ctx.camera.position; if (Math.hypot(x - c.x, z - c.z) < 90) this.parts.audio.honk(id, ...this.toView(x - c.x, z - c.z)); },
       pose: (p, dt) => {
         if (!this.started) return false; const q = this.player, m = this.motion, { ride } = this, d = ride.drive, seat = ride.seat(), at = this.street, b = this.bench.at; Object.assign(p, { kind: 1, x: q.pos.x, y: q.pos.y, z: q.pos.z, yaw: q.body, v: q.along, side: q.across, air: q.air, steer: 0, pitch: 0, roll: 0, horn: false, head: false, brake: false, reverse: false, left: false, right: false, sits: false, id: null, paint: '', with: 0, emote: this.body?.emote ?? null, hold: m.hold });

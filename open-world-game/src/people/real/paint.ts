@@ -18,14 +18,14 @@ export function paint(d: Dye, map: THREE.Texture, normal: THREE.Texture | null, 
       if (vZ > 8 && uFace.w > 0. && vP.y > uFace.w + .02) discard;
       if (vZ > 9) { float a0 = dot(texture2D(map, vMapUv).rgb, vec3(.3, .59, .11)), a1 = dot(texture2D(map, vMapUv, 4.).rgb, vec3(.3, .59, .11)); if (a0 < a1*(vZ == 10 ? 1.02 : 1.35) + .0008) discard; }
       float pR = .86, pS = 0.; { vec3 c = diffuseColor.rgb; float l = dot(c, vec3(.3, .59, .11)), big = gNoise(vec2(vP.x + vP.z*.6, vP.y)*9. + 3.);
-      if (vZ == 0) { pS = smoothstep(.025, .11, l); c *= mix(uDye[1], uDye[0], pS); pR = mix(.46, .54, pS); }
+      if (vZ == 0) { pS = smoothstep(.025, .11, l); c *= mix(uDye[1], uDye[0], pS); pR = mix(.60, .54, pS); }
       else if (vZ == 1 && abs(vP.x) < uSleeve) { c = uDye[2]*.214*(.55 + 1.1*l)*mix(.95, 1.05, big)*(1. - .35*smoothstep(uSleeve - .012, uSleeve, abs(vP.x))); }
       else if (vZ == 1) { c *= uDye[0]; pS = 1.; pR = .58; }
       else if (vZ == 2 || vZ == 3) { c *= uDye[vZ]*mix(.95, 1.05, big);
         if (uStar > 0. && vZ == 2 && vP.z > 0.) { vec2 q = vP.xy - vec2(0., 1.255); float a = mod(atan(q.x, q.y) + .6283, 1.2566) - .6283, r = length(q), e = r*(cos(abs(a)) + sin(abs(a))*3.078) - .064; c = mix(c, vec3(.93, .62, .03)*(l/.214), smoothstep(.0015, -.0015, e)); } }
       else if (vZ == 4) { c *= uDye[4]; pR = .7; }
       else if (vZ == 6) { pR = .16; } else if (vZ == 7) { pR = .5; c *= .35 + .65*smoothstep(.02, .3, uFace.y); }
-      else if (vZ > 8) { c *= uDye[1]; pR = .50; }
+      else if (vZ > 8) { c *= uDye[1]; pR = .62; }
       diffuseColor.rgb = c; }`);
     f = sw(f, '#include <roughnessmap_fragment>', 'float roughnessFactor = pR;');
     sh.fragmentShader = sw(f, '#include <lights_fragment_begin>', `#include <lights_fragment_begin>

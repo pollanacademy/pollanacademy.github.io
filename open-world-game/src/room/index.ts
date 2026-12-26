@@ -21,7 +21,7 @@ import { WORDS } from './words.ts';
 /** What the game tells about the player, and the one thing it does for this: put the player on a free spot near a place. */
 export interface Host {
   ctx: Ctx; build(id: VehicleId, paint: string): Model; /** fills in how the player stands now; false before the first game began */ pose(p: Pose, dt: number): boolean; look(): Look;
-  own(): { tilt: THREE.Object3D; id: VehicleId; v: number } | null; /** friends are not drawn: indoors, in the showroom, on the title */ hidden(): boolean; honk(id: VehicleId, x: number, z: number): void; /** down from a friend's vehicle that is here */ stepOff(x: number, z: number): void;
+  /** number of the vehicle that is out */ plate(): string | undefined; own(): { tilt: THREE.Object3D; id: VehicleId; v: number } | null; /** friends are not drawn: indoors, in the showroom, on the title */ hidden(): boolean; honk(id: VehicleId, x: number, z: number): void; /** down from a friend's vehicle that is here */ stepOff(x: number, z: number): void;
 }
 const KEEP = 'pollan-room', ASK = 'pollan-room-code';
 const put = (s: Storage, k: string, v: string | null) => { try { if (v === null) s.removeItem(k); else s.setItem(k, v); } catch { /* storage blocked */ } }, get = (s: Storage, k: string) => { try { return s.getItem(k); } catch { return null; } };
@@ -105,7 +105,7 @@ export class Together implements Company {
 
   /** Every frame, after the player and before the camera. */
   update(dt: number) {
-    const { room, host, pose } = this, t = now(), there = host.pose(pose, dt); this.started ||= there; if (pose.kind === 3) pose.with = this.aboard; if (room.on && there) { room.wear(host.look()); room.move(pose); } const hide = host.hidden(); this.friends.update(t, dt, host.own(), hide || !there || !!room.rest); this.carry(there && !hide && pose.kind === 1 && pose.air === null && !pose.sits);
+    const { room, host, pose } = this, t = now(), there = host.pose(pose, dt); this.started ||= there; if (pose.kind === 3) pose.with = this.aboard; if (room.on && there) { room.wear(host.look(), host.plate()); room.move(pose); } const hide = host.hidden(); this.friends.update(t, dt, host.own(), hide || !there || !!room.rest); this.carry(there && !hide && pose.kind === 1 && pose.air === null && !pose.sits);
     const dots: Dot[] = []; for (const [s, f] of this.friends.list) { const p = f.pose, by = p.kind === 3 && p.with !== room.told?.seat ? this.friends.list.get(p.with)?.pose : null; if (room.rest || f.mate.track.empty || f.mate.cut || room.way(f.mate) === 'other' || room.way(f.mate) === 'away') continue; dots.push({ seat: s, name: f.mate.row.name, x: (by ?? p).x, z: (by ?? p).z }); } this.marks = dots;
     const sc = this.screen; this.hud.paint(room.on && sc === 'play' && there, room.mates.size > 0 && !room.rest, !room.on || !room.mates.size || room.rest ? '' : room.lost ? this.t.lost : room.dry ? this.t.dry : room.weak && !room.relay ? this.t.weak : '', this.lang);
     const w = this.aboard || this.offer, m = w ? this.friends.list.get(w) : null; this.hud.ride(!m ? '' : this.aboard ? this.t.off : this.t.ride(m.mate.row.name));

@@ -12,8 +12,6 @@ const { PI } = Math;
 export const CROSS = { x: 66, z: -72 };
 /** Far side of the crossing, right of the lane, so that a driver at the stop line has the lamps straight ahead. */
 export const POSTS: readonly Post[] = [{ x: 74.6, z: -67.3, rot: -PI / 2, axis: 0, arm: 3.4 }, { x: 57.2, z: -76.9, rot: PI / 2, axis: 0, arm: 3.4 }, { x: 61, z: -67.3, rot: PI, axis: 1, arm: 3.4 }];
-/** Round signs with the 50 of a town, facing whoever comes in. */
-export const SIGNS: readonly { x: number; z: number; rot: number }[] = [{ x: 88, z: -76.3, rot: PI / 2 + 0.35 }, { x: 61.6, z: -101, rot: PI }, { x: 40, z: -67.2, rot: -PI / 2 }];
 export interface Spot { x: number; z: number; yaw: number }
 /** Who directs the traffic, and what stands beside them. A yaw of 0 looks to -z. */
 export const OFFICER: Spot = { x: 66.4, z: -68.1, yaw: 0 }, BIKE: Spot = { x: 69.6, z: -65.6, yaw: PI / 2 + 0.25 }, CAR: Spot = { x: 80.6, z: -78.6, yaw: PI / 2 + 0.3 };

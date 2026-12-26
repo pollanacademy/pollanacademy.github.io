@@ -5,7 +5,7 @@ import { floorAt, heightAt } from '../src/core/ground.ts';
 import { Kit } from '../src/world/kit.ts';
 import { Plants } from '../src/world/plants.ts';
 import { Signs } from '../src/town/signs.ts';
-import { farm, type Out } from '../src/island/country/farm.ts';
+import { farm, thicket, type Out } from '../src/island/country/farm.ts';
 import { COURT_WALLS, DRAGON, GATE, JARS, PAGODA, VILLAGE_LANE, courtY, lanePoint } from '../src/island/country/hamlet.ts';
 import { farms, spot, things, within } from '../src/island/country/place.ts';
 import { dragonPost, jars, pagoda, villageGate } from '../src/island/country/sights.ts';
@@ -24,7 +24,7 @@ test('sights: court, gate and fruit stand clear of farms, things, roads and wate
   for (const s of [-1, 1]) assert.ok(!roadAt(...spot(GATE, s * 2.25, 0), 0)); const { to } = VILLAGE_LANE; assert.ok(Math.hypot(GATE.x - to[0], GATE.z - to[1]) < 1);
   for (const d of DRAGON) { const p = plotAt(d.x, d.z); assert.ok(!roadAt(d.x, d.z, 1) && !p.track && p.crop === 'grove', `${p.crop}`); for (const f of farms) { const [u, v] = within(f, d.x, d.z); assert.ok(Math.abs(u) > 13.5 || v > 2.5 || v < -34); } assert.ok(heightAt(d.x, d.z) > -2.6); }
 });
-test('sights: jars stand where nothing else does', () => { for (const [seed, u, v] of JARS) { const f = farms.find(o => o.seed === seed)!, o = kits(1, 0.8, 0), g = farm(o, f.kind, seed % 2); if (g) while (!g.next().done); for (const b of [o.k.join(o.f).build(), o.pl.build()]) { const P = b.attributes.position.array; for (let i = 0; i < P.length; i += 3) assert.ok(P[i + 1] < 0.12 || P[i + 1] > 1.7 || Math.abs(P[i] - u) > 0.55 || Math.abs(P[i + 2] - v) > 2.2, `${seed} ${P[i]} ${P[i + 1]} ${P[i + 2]}`); } } });
+test('sights: jars stand where nothing else does', () => { for (const [seed, u, v] of JARS) { const f = farms.find(o => o.seed === seed)!, o = kits(1, 0.8, 0), g = farm(o, f.kind, seed % 2); if (g) while (!g.next().done); const w = thicket(o); while (!w.next().done); for (const b of [o.k.join(o.f).build(), o.pl.build()]) { const P = b.attributes.position.array; for (let i = 0; i < P.length; i += 3) assert.ok(P[i + 1] < 0.12 || P[i + 1] > 1.7 || Math.abs(P[i] - u) > 0.55 || Math.abs(P[i + 2] - v) > 2.2, `${seed} ${P[i]} ${P[i + 1]} ${P[i + 2]}`); } } });
 test('sights: triangles', () => {
   const bad: string[] = []; for (const [name, f, most] of [['pagoda', pagoda, [60000, 26000, 9000, 1800]], ['gate', villageGate, [3000, 2500, 1500, 300]], ['jars', jars, [6000, 5000, 1500, 200]], ['dragon', dragonPost, [4200, 2000, 700, 150]]] as const) { const n = ([[1, 0.8, 0], [0.8, 0.45, 0], [0.8, 0.12, 1], [0.8, 0.12, 2]] as const).map(([d, p, near]) => { const o = kits(d, p, near), g = f(o); if (g) while (!g.next().done); const b = o.k.join(o.f).build(), P = b.attributes.position.array; for (let i = 0; i < P.length; i++) assert.ok(Number.isFinite(P[i]), name); return (b.index!.count + (o.pl.n ? o.pl.build().index!.count : 0)) / 3; }); console.log(name, ...n); n.forEach((q, i) => { if (q > most[i]) bad.push(`${name} ${i} ${q}`); }); } assert.deepEqual(bad, []);
 });

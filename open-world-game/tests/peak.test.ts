@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PEAK, POOL, bodyAt, growRock, kindAt, landAt, peakAt, toLocal, toWorld, type Rock } from '../src/island/peak.ts';
+import { ISLAND } from '../src/core/config.ts';
+import { lengthOf, route } from '../src/core/route.ts';
+import { ROADS, along } from '../src/island/plan.ts';
+import { VEHICLES } from '../src/vehicles/garage.ts';
 
 const grow = (cell: number): Rock => { const g = growRock(cell, 0); for (;;) { const r = g.next(); if (r.done) return r.value; } };
 test('Penguin Mountain is 300 m tall and closed all round', () => {
@@ -20,4 +24,11 @@ test('it has a head on narrower shoulders and a beak in front', () => {
 test('places turn there and back, and the land far away is left alone', () => {
   const [x, z] = toWorld(POOL.s, POOL.f), [s, f] = toLocal(x, z); assert.ok(Math.hypot(s - POOL.s, f - POOL.f) < 1e-9); assert.ok(Math.abs(landAt(x, z, 80) - (POOL.y - 2.6)) < 0.3);
   assert.equal(landAt(0, 0, 12), 12); assert.equal(kindAt('forest', 0, 0, 0.4), 0.4); assert.equal(kindAt('snow', PEAK.x, PEAK.z, 1), 0); assert.ok(peakAt(0, 100, 0) < 0);
+});
+test('the summit is reached by road from the town, and the weakest pedal bike has the strength for it', () => {
+  ISLAND.on = true;
+  try {
+    const r = ROADS.find(q => q.id === 'summit')!, i = r.n - 1, way = route({ x: 66.8, z: -100 }, { x: r.x[i], z: r.z[i] }, 'drive'), k = way.findIndex(p => p.foot); assert.ok(k < 0 || lengthOf(way.slice(k)) < 3); assert.ok(r.y[i] > 150, `${r.y[i]}`);
+    let steep = 0; for (let s = 5; s < r.length - 5; s += 2) steep = Math.max(steep, (along(r, s + 5).y - along(r, s - 5).y) / 10); const weak = Math.min(...Object.values(VEHICLES).map(v => v.drive.accel)); assert.ok(steep * 9.81 < weak * 0.8, `${steep} for ${weak}`);
+  } finally { ISLAND.on = false; }
 });

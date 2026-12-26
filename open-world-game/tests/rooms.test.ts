@@ -63,6 +63,11 @@ test('relay, the usual way: two meet, see each other walk, and nothing is dialle
   assert.equal(a.room.way(s.see(a, b)), 'weak'); assert.ok(b.room.relay && !b.room.lost); assert.ok(apart(b, a, s) < 1.6, `${apart(b, a, s)}`); assert.equal(s.see(b, a).look?.hair, 'bun'); assert.equal(s.links.length, 0); assert.ok(!s.sent.some(m => m.o.k === 'offer' || m.o.k === 'yo'));
   const at = s.sent.filter(m => m.o.k === 'at'); assert.ok(at.filter(m => m.from === 1).length < 45, `${at.length}`); assert.ok(at.filter(m => m.from === 2).length <= 4, 'who stands is quiet');
 });
+test('a friend sees the number plate, told once, and again when it changes', async () => {
+  const s = new School(), a = s.man('an'), b = s.man('binh'), look = { top: 'tee' } as never, told = () => s.sent.filter(m => m.o.k === 'do' && m.from === 1).length; a.room.wear(look, '64-K5 12345'); await a.room.open(); await b.room.join('2K7QMD'); for (const m of [a, b]) m.pose.kind = 1;
+  await s.run(20, () => a.room.wear(look, '64-K5 12345')); assert.equal(s.see(b, a).plate, '64-K5 12345'); const n = told(); await s.run(60, () => a.room.wear(look, '64-K5 12345')); assert.equal(told(), n);
+  await s.run(20, () => a.room.wear(look, '64-B2 00007')); assert.equal(s.see(b, a).plate, '64-B2 00007'); assert.equal(told(), n + 1); await s.run(20, () => a.room.wear(look)); assert.equal(s.see(b, a).plate, null);
+});
 test('standing costs nothing, for ten minutes', async () => { const s = new School(), a = s.man('an'), b = s.man('binh'); await a.room.open(); await b.room.join('2K7QMD'); for (const m of [a, b]) m.pose.kind = 1; await s.run(10); const n = s.billed; await s.run(600); assert.equal(s.billed, n); assert.equal(a.room.way(s.see(a, b)), 'weak'); });
 test('direct: movement leaves the server alone; when the way breaks the other one helps out, and it comes back', async () => {
   const s = new School(); s.direct = true; s.loss = 0.03; const a = s.man('an'), b = s.man('binh'); await a.room.open(); await b.room.join('2K7QMD'); await s.run(4, walk(a, s)); assert.equal(a.room.way(s.see(a, b)), 'direct'); assert.equal(b.room.way(s.see(b, a)), 'direct'); const n = s.billed; await s.run(60, walk(a, s)); assert.equal(s.billed, n); assert.ok(apart(b, a, s) < 1.2);
