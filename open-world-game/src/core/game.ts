@@ -21,6 +21,7 @@ import { QUALITY, guessQuality, levelFor, lower, safeQuality } from './quality.t
 import { setLens, TOUCH } from './device.ts';
 import { Pacer } from './pace.ts';
 import { Speed } from '../ui/speed.ts';
+import { selfTest, TEST } from '../ui/selftest.ts';
 import { MOVING, PASSES } from '../env/sun.ts';
 import { Bench } from './bench.ts';
 import { Passenger, type Under } from '../life/passenger.ts';
@@ -64,7 +65,7 @@ function probe(): QualityId {
 }
 
 /** How many steps below the guess a phone starts, because the page was cut off there. */
-const fell = () => Math.min(2, Math.max(0, Number(store.get(FELL)) || 0));
+const fell = () => TEST ? 0 : Math.min(2, Math.max(0, Number(store.get(FELL)) || 0));
 
 const guessed = (q: QualityId) => (TOUCH ? lower(q, fell()) : q);
 /** Seconds between frames while nothing is drawn. */
@@ -77,7 +78,7 @@ function loadSettings(): Settings {
     for (const k of Object.keys(s) as (keyof Settings)[]) if (typeof d[k] === typeof s[k]) (s as unknown as Record<string, unknown>)[k] = d[k];
   } catch { /* defaults */ }
   if (s.view !== 'first') s.view = 'third';
-  if (s.quality !== 'auto' && !QUALITY[s.quality]) s.quality = 'auto';
+  if (TEST || (s.quality !== 'auto' && !QUALITY[s.quality])) s.quality = 'auto';
   // phones have a level of their own since then: whoever was put on a low one before starts afresh, once
   const fresh = TOUCH && !store.get(FRESH), died = TOUCH && !fresh && store.get(OPEN) === '1'; if (fresh) store.set(FRESH, '1');
   const safe = fresh ? 'auto' : safeQuality(s.quality, TOUCH, died);
@@ -193,16 +194,26 @@ export class Game implements GameApi {
       e.preventDefault(); this.save(); this.ctx.renderer.setAnimationLoop(null);
       // Safari takes the graphics away from a page in the background: start again by itself when it is looked at, but not over and over
       const aside = document.hidden || performance.now() - back < 4000, again = Math.abs(Date.now() - Number(store.get(AGAIN))) < 120000;
-      if (!aside || again) return ui.fatal('context');
+      if (!aside || again || TEST) return ui.fatal('context');
       const go = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', go); store.set(AGAIN, String(Date.now())); location.reload(); }; document.addEventListener('visibilitychange', go); go();
     });
     await this.firstFrames(p => ui.setLoading(done + (1 - done) * p, p < 0.5 ? 'light' : 'ready'));
     if (this.isTouch) this.pacer.screen(await pulse());
+    if (TEST) return this.test();
     this.speed = Speed.make(this.ctx.renderer, () => { const q = this.settings.quality; return `${q === 'auto' ? 'auto: ' : ''}${this.ctx.quality.id}${this.pacer.scale < 1 ? ` at ${Math.round(this.pacer.scale * 100)}%` : ''}${this.pacer.beat > 0.02 ? ', screen at 30' : ''}`; });
     ui.setLoading(1, 'ready');
     ui.show('title');
     this.last = performance.now();
     this.ctx.renderer.setAnimationLoop(this.frame);
+  }
+
+  /** `?speed=test`: no game, only the drawing of two fixed views, timed. */
+  private test() {
+    const { ctx, parts, player: p } = this; this.ui.show('play'); this.started = true;
+    return selfTest({ ctx, env: parts.env, stand: (x, z, yaw) => {
+      p.place(x, z, yaw); p.pitch = -0.08; this.view.cut(); ctx.uniforms.uTime.value = 20;
+      for (let i = 0; i < 3; i++) { this.camera(0.02, true); ctx.camera.updateMatrixWorld(true); this.folk(0.02); parts.world.setTown(this.scene()); parts.world.update(0.02); parts.env.update(0.02); }
+    } });
   }
 
   /** Draw the views the player is about to see behind the loading picture, so nothing is left to stutter over afterwards. */
