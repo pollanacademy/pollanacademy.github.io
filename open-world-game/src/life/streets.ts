@@ -5,6 +5,7 @@
  */
 import { ISLAND } from '../core/config.ts';
 import { ROADS as TOWN } from '../core/town.ts';
+import { QUARTERS } from '../quarters/all.ts';
 import { CROSSINGS, HALF_STREET, MOUTHS, STREETS, beyond } from '../city/grid.ts';
 import { ROADS, along, type Road } from '../island/plan.ts';
 
@@ -20,7 +21,7 @@ interface Line { id: string; area: Area; rank: number; length: number; at(s: num
 interface Arm { line: Line; /** place on the line, and which way it leaves the junction */ s: number; way: 1 | -1; dx: number; dz: number; half: number; out: Lane[]; in: Lane[]; cut: number }
 
 /** Lanes on the way to one place, `side` metres right of the middle: the outer lane for bikes, the inner one for cars. */
-const OFFSET = (half: number, car: boolean): number => half > 5 ? (car ? 1.75 : 5.1) - Math.min(1, (7 - half) / 2) * (car ? 0 : 1.6) : half > 4 ? (car ? 2.05 : 3.05) : half > 3 ? (car ? 1.6 : 1.8) : 1.4;
+const OFFSET = (half: number, car: boolean): number => half > 5 ? (car ? 1.75 : 5.1) - Math.min(1, (7 - half) / 2) * (car ? 0 : 1.6) : half > 4 ? (car ? 2.05 : 3.05) : half > 3 ? (car ? 1.6 : 1.8) : half < 2.2 ? 0.75 : 1.4;
 const CAN = { country: [10, 12.5], lane: [8.2, 8.6], avenue: [8.6, 9.8], street: [7.2, 7.4], town: [6, 7] } as Record<string, [number, number]>;
 
 export interface Net { lanes: readonly Lane[]; nodes: readonly Node[]; /** lanes that come within `r` metres of a place */ near(x: number, z: number, r: number, out: Lane[]): void }
@@ -53,6 +54,14 @@ function make(city: boolean): Net {
     for (const m of MOUTHS) { const n = node(m.x, m.z, 'city', false, 0, 9), street = lines.find(l => l.area === 'city' && STREETS.some(s => s.id === l.id && Math.abs((s.axis === 'x' ? m.z : m.x) - s.at) < 0.01) && (p => Math.abs((m.x - p.x) * -p.dz + (m.z - p.z) * p.dx) < 0.1)(l.at(0, 0))), road = [...land.values()].map(l => { const s = find(l, m.x, m.z), p = l.at(Math.min(l.length, Math.max(0, s)), 0); return { l, s, d: Math.hypot(p.x - m.x, p.z - m.z) }; }).sort((a, b) => a.d - b.d)[0]; if (street && road.d < 4) { put(street, Math.min(street.length, Math.max(0, find(street, m.x, m.z))), n); put(road.l, road.s, n); } }
   }
 
+  // ---- the quarters round the city
+  for (const { g } of QUARTERS) {
+    const id = (w: { id: string }) => `${g.l.id} ${w.id}`, ways = new Map(g.ways.map(w => { const U = w.axis === 'u', a = U ? g.out(w.a, w.at) : g.out(w.at, w.a), b = U ? g.out(w.b, w.at) : g.out(w.at, w.b); return [w, straight(id(w), 'land', a.x, a.z, b.x, b.z, w.half, w.half > 3 ? CAN.street : CAN.lane, w.half > 3 ? 1 : 0, U ? 0 : 1)] as const; }));
+    for (const c of g.crossings) { const p = g.out(c.u, c.v), n = node(p.x, p.z, 'land'); put(ways.get(c.a)!, c.u - c.a.a, n); put(ways.get(c.b)!, c.v - c.b.a, n); }
+    for (const m of g.mouths) { const l = land.get(m.road)!; let s = 0, d = 1e9; for (let q = 0; q <= l.length; q += 1) { const p = l.at(q, 0), e = Math.hypot(p.x - m.x, p.z - m.z); if (e < d) { d = e; s = q; } } const n = node(m.x, m.z, 'land', false, 0, 9); put(ways.get(m.way)!, m.q - m.way.a, n); put(l, s, n); }
+    for (const [w, l] of ways) for (const s of [0, l.length]) if (!l.stops.some(q => Math.abs(q.s - s) < 12)) { const p = l.at(s, 0); put(l, s, node(p.x, p.z, 'land')); }
+  }
+
   // ---- arms of every junction, how far each keeps clear of the others, then lanes and curves
   const arms: Arm[][] = nodes.map(() => []), pieces: [Line, Arm, Arm][] = [];
   for (const l of lines) {
@@ -70,7 +79,7 @@ function make(city: boolean): Net {
   for (const [l, a, b] of pieces) {
     const long = b.s - a.s; if (a.cut + b.cut > long - 6) { const k = Math.max(0.1, (long - 6) / (a.cut + b.cut)); a.cut *= k; b.cut *= k; }
     const s0 = a.s + a.cut, s1 = b.s - b.cut, bent = l.area === 'land', m = bent ? Math.max(1, Math.ceil((s1 - s0) / 4)) : 1;
-    for (const way of [1, -1] as const) for (const car of [false, true]) {
+    for (const way of [1, -1] as const) for (const car of l.at(a.s, 0).half < 2.2 ? [false] : [false, true]) { // no cars in the lanes between the houses
       const P: number[][] = []; for (let i = 0; i <= m; i++) { const s = way > 0 ? s0 + ((s1 - s0) * i) / m : s1 - ((s1 - s0) * i) / m, h = l.at(s, 0).half, p = l.at(s, way * OFFSET(h, car)); P.push([p.x, p.z]); }
       const from = way > 0 ? a : b, to = way > 0 ? b : a, N = nodes[arms.findIndex(A => A.includes(to))], mid = l.at((s0 + s1) / 2, 0), area: Area = l.area === 'land' && city && beyond(mid.x, mid.z) < 4 ? 'city' : l.area;
       const q = lane({ node: N, turn: false, car, axis: l.axis, v: (area === 'city' && l.rank === 3 ? CAN.avenue : l.v)[car ? 1 : 0], rank: l.rank, area, room: Math.max(0, OFFSET(mid.half, car) - (car ? 1.2 : 0.55)), road: l.id }, P); from.out.push(q); to.in.push(q);

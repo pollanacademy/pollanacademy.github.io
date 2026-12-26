@@ -3,6 +3,7 @@ import { COAST } from '../coast/people.ts';
 import { VILLAGE } from '../island/country/folk.ts';
 import { HAMLETS } from '../hamlets/all.ts';
 import { VENUES } from '../venues/people.ts';
+import { FOLK } from '../quarters/people.ts';
 import type { Collider } from '../core/collide.ts';
 import type { Voice } from '../audio/lines.ts';
 import { ISLAND } from '../core/config.ts';
@@ -79,7 +80,7 @@ if (ISLAND.on) { // ---- at the school: the caretaker by the gate, a driver at t
 }
 if (ISLAND.on) for (const { who, worth, ...more } of VILLAGE) put(worth, who, more);
 if (ISLAND.on) for (const { worth, who, ...more } of HAMLETS) put(worth, who, more);
-for (const { worth, who, ...more } of [...COAST, ...VENUES]) put(worth, who, more);
+for (const { worth, who, ...more } of [...COAST, ...VENUES, ...FOLK]) put(worth, who, more);
 /** Whoever sells something is there whatever else goes on: see sellers.ts. */
 export const SERVING: readonly Extra[] = LIST.flatMap(s => s.who).filter(e => e.does === 'serve');
 const REST = LIST.map(s => ({ ...s, who: s.who.filter(e => e.does !== 'serve') })).filter(s => s.who.length).map((s, i) => ({ ...s, who: s.who.map(e => ({ ...e, scene: i })) }));

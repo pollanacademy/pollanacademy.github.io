@@ -1,4 +1,5 @@
 /** The whole island as a map, the town included. Drawn from src/island/plan.ts; reads well from a few hundred metres up to the whole island in one picture. */
+import { QUARTERS } from '../quarters/all.ts';
 import { CIRCUIT, DISTRICTS, HALF, RAILWAY, READY, WILD, RIVERS, ROADS, SHORES, SITES, ISLES, type District, type Level } from '../island/plan.ts';
 import type { Box, MapSource } from './hudmap.ts';
 import { C, TOWN_MAP } from './townmap.ts';
@@ -52,6 +53,11 @@ function block(g: CanvasRenderingContext2D, l: Level, c: string, inside?: () => 
 }
 /** Streets of a quarter. Until houses stand there its blocks are plain ground. */
 function district(g: CanvasRenderingContext2D, d: District, dot: number): void {
+  const q = QUARTERS.find(q => q.g.l.id === d.id); if (q) { // the streets as they are
+    const own = q.g; g.save(); g.translate(d.x, d.z); g.rotate((d.angle * Math.PI) / 180);
+    g.fillStyle = C.pave; for (const p of own.parts) if ('u0' in p) g.fillRect(p.u0, p.v0, p.u1 - p.u0, p.v1 - p.v0); g.fillStyle = '#a9c98b'; for (const [u0, v0, u1, v1] of own.holes) g.fillRect(u0, v0, u1 - u0, v1 - v0);
+    g.fillStyle = STREET; for (const w of own.ways) { const h = Math.max(w.half, 0.5 * dot); if (w.axis === 'u') g.fillRect(w.a - h, w.at - h, w.b - w.a + 2 * h, 2 * h); else g.fillRect(w.at - h, w.a - h, 2 * h, w.b - w.a + 2 * h); } g.restore(); return;
+  }
   block(g, d, C.pave, () => {
     const [w, h] = d.block; if (WILD.has(d.id) || Math.min(w, h) < dot * 5) return; // too small to see
     for (const [c, e] of [[C.kerb, 1.8], [STREET, 0]] as const) {

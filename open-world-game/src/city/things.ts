@@ -9,11 +9,12 @@ import { busStop, namePlates, trafficPost } from './street.ts';
 import { flat } from './towers.ts';
 import { TREES } from './trees.ts';
 import { css, FIRM_IDS, FIRMS, type Firm } from '../life/couriers.ts';
+import { WARDS } from '../quarters/all.ts';
 
 export const SPAN = 30;
 export const STOPS = ['Đại Lộ Pollan', 'Công Viên Hoa Sứ', 'Chợ Bến Mới', 'Nhà Hát Sao Mai', 'Bến Tàu Cánh Diều'];
 const LINES = ['01 · 05 · 19', '03 · 08', '05 · 12 · 27', '01 · 14', '08 · 19 · 31'];
-export const NAMES = [...STREETS.map(s => s.vi), 'Đại lộ Pollan', 'Đường Hàng Dừa', 'Cánh Cụt', 'Dấu Chân'];
+export const NAMES = [...STREETS.map(s => s.vi), 'Đại lộ Pollan', 'Đường Hàng Dừa', 'Cánh Cụt', 'Dấu Chân', ...Object.keys(WARDS)];
 const steel = { metal: .55, rough: .8, weather: 2, vary: .02 };
 const sag = (k: Kit, y: number, z: number, drop: number, r: number, n: number, seg: number) => k.tube(Array.from({ length: n + 1 }, (_, i): V3 => { const t = i / n; return [t * SPAN, y - drop * 4 * t * (1 - t), z]; }), r, seg);
 
@@ -59,5 +60,5 @@ export const THINGS: Record<string, Model> = {
   scooters: { draw: scooters, reach: [16, 48, 150] }, ...Object.fromEntries(FIRM_IDS.map(id => [`delivery ${id}`, { draw: delivery(FIRMS[id]), reach: [16, 40, 75] as [number, number, number] }])), charge: { draw: charge, reach: far }, bins: { draw: bins, reach: [16, 50, 120] }, planter: { draw: planter, reach: [16, 55, 150] },
   ...Object.fromEntries(STOPS.map((n, i) => [`stop ${i}`, { draw: (b: Brush) => busStop(b.k, b.gl, b.sg, n, LINES[i], b.lod === 0), reach: [24, 90, 260] }])),
   corner: { draw: b => { b.k.mat(L.metal, 0xb9bcb8, steel).cyl([0, 0, 0], [0, 3.32, 0], .038, .038, b.lod ? 5 : 10); }, reach: far },
-  ...Object.fromEntries(NAMES.map(n => [`name ${n}`, { draw: (b: Brush) => namePlates(b.k, b.sg, n), reach: far }])),
+  ...Object.fromEntries(NAMES.map(n => [`name ${n}`, { draw: (b: Brush) => namePlates(b.k, b.sg, n, WARDS[n]), reach: far }])),
 };

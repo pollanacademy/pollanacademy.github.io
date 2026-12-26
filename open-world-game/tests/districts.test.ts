@@ -1,0 +1,38 @@
+// The districts round the city: whole and light, nothing on a road or in the way, one can drive in and walk about.
+import { strict as assert } from 'node:assert';
+import { test } from 'node:test';
+(globalThis as { location?: unknown }).location = { search: '', hostname: '' };
+const { Kit } = await import('../src/world/kit.ts'), { Plants } = await import('../src/world/plants.ts'), { Signs } = await import('../src/town/signs.ts'), { roadAt } = await import('../src/island/plan.ts'), { QUARTERS, WARDS } = await import('../src/quarters/all.ts'), { MODELS, sells } = await import('../src/quarters/models.ts'), { FOLK } = await import('../src/quarters/people.ts');
+await import('../src/quarters/index.ts');
+const { floorAt } = await import('../src/core/ground.ts'), { rowColliders } = await import('../src/city/rows.ts'), { lotColliders } = await import('../src/city/index.ts'), { THINGS } = await import('../src/city/things.ts'), { streets } = await import('../src/life/streets.ts'), { signPlaces } = await import('../src/island/signplaces.ts'), { STOPS_AT } = await import('../src/island/stops.ts'), { wayside } = await import('../src/island/wayside.ts');
+type Solid = { x: number; z: number; r?: number; hx?: number; hz?: number; rot?: number; top?: number };
+const solid = QUARTERS.flatMap(q => [...q.houses.flatMap((h, i) => rowColliders(h, q.rows[i])), ...lotColliders(q.lots), ...q.all()]) as Solid[], cells = new Map<string, Solid[]>(); for (const c of solid) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = `${Math.floor(c.x / 40) + i},${Math.floor(c.z / 40) + j}`, l = cells.get(k); if (l) l.push(c); else cells.set(k, [c]); }
+const gap = (x: number, z: number, but: readonly Solid[] = []) => Math.min(99, ...(cells.get(`${Math.floor(x / 40)},${Math.floor(z / 40)}`) ?? []).map(c => { if (but.some(b => b.x === c.x && b.z === c.z)) return 99; if (c.r) return Math.hypot(x - c.x, z - c.z) - c.r; const s = Math.sin(c.rot ?? 0), k = Math.cos(c.rot ?? 0), dx = x - c.x, dz = z - c.z, u = Math.abs(dx * k - dz * s) - c.hx!, v = Math.abs(dx * s + dz * k) - c.hz!; return Math.hypot(Math.max(0, u), Math.max(0, v)) + Math.min(0, Math.max(u, v)); }));
+const none = (l: string[]) => assert.deepEqual(l.slice(0, 14), [], `${l.length} in all`), f = (o: { x: number; z: number }) => { const q = QUARTERS.find(q => { const p = q.g.own2(o.x, o.z), m = q.g.own; return p.u >= m.u0 && p.u <= m.u1 && p.v >= m.v0 && p.v <= m.v1; }), p = q?.g.own2(o.x, o.z); return `${q?.g.l.id} ${p?.u.toFixed(1)}, ${p?.v.toFixed(1)}`; };
+
+test('every thing is drawn whole and lighter with the distance; all signs find room', () => {
+  for (const q of QUARTERS) for (const tier of [0, 2]) { const sheet = new Signs(tier ? 2048 : 1024, 6), ids = [...new Set(q.spots.map(s => s.id))];
+    for (const id of ids) { const m = MODELS[id]; assert.ok(m, id); let last = 1e9; for (const lod of [0, 1, 2] as const) { const d = [0.45, 0.8, 1][tier], K = () => new Kit(() => 0, lod === 2 ? 0.45 : lod ? Math.min(0.8, d) : d), k = K(), gl = K(), pl = new Plants(() => 0, 1, 5); m.draw({ k, gl, pl, sg: lod ? new Signs(4096) : sheet, lod, tier }); let n = 0; for (const p of [k, gl, pl]) { if (!p.n) continue; const g = p.build(); n += g.index!.count / 3; for (const v of g.attributes.position.array) if (!Number.isFinite(v)) assert.fail(`${id} ${lod}`); } assert.ok(n > 0 && n <= last * 1.05, `${id}: ${last} then ${n}`); last = n; } }
+    assert.equal(sheet.missed, 0, q.g.l.id); for (const s of q.things) assert.ok(THINGS[s.id], s.id); }
+  assert.equal(new Set(QUARTERS.flatMap(q => q.g.ways.filter(w => w.half > 3))).size, Object.keys(WARDS).length, 'two streets of one name');
+});
+test('nothing stands on a road, in another thing, in the air or in the ground', () => {
+  const bad: string[] = []; for (const q of QUARTERS) {
+    for (const p of q.spots) { const c = q.colliders(p); if (c.length && roadAt(p.x, p.z, 0.4)) bad.push(`${p.id} on the road at ${f(p)}`); if (c.length && !/^(tàu|ghe) /.test(p.id) && Math.abs(p.y - floorAt(p.x, p.z)) > 0.3) bad.push(`${p.id} ${(p.y - floorAt(p.x, p.z)).toFixed(2)} high at ${f(p)}`); }
+    for (const h of q.houses) for (const e of [-0.45, 0.45]) { const x = h.x + Math.cos(h.rot) * h.w * e, z = h.z - Math.sin(h.rot) * h.w * e; if (roadAt(x, z, 1.5)) bad.push(`house on the road ${f(h)}`); if (Math.abs(h.y! - floorAt(x + Math.sin(h.rot) * 0.5, z + Math.cos(h.rot) * 0.5)) > 0.3) bad.push(`house ${(h.y! - floorAt(x, z)).toFixed(2)} ${f(h)}`); }
+    for (const [i, l] of [q.solid, ...q.spots.map(q.colliders)].entries()) for (const c of l as Solid[]) { const d = gap(c.x, c.z, i ? l as Solid[] : [c]); if (d < -0.12) bad.push(`solid in solid ${f(c)} ${d.toFixed(2)}`); }
+    for (const t of q.things) if (/^(me|dầu|lamp|pole|corner|bins|planter)/.test(t.id) && roadAt(t.x, t.z, 0.3)) bad.push(`${t.id} on the road ${f(t)}`);
+  } none(bad);
+});
+test('people and motorbikes have room; every counter has somebody', () => {
+  const bad: string[] = []; for (const { who, ring } of FOLK) { for (const e of who) { const g = gap(e.x, e.z); if (g < (e.on ? 0.2 : 0.27)) bad.push(`${e.does} ${e.role} ${f(e)}: ${g.toFixed(2)}`); } if (ring) for (let a = 0; a < 6.3; a += 0.3) if (gap(ring[0] + Math.cos(a) * ring[2], ring[1] + Math.sin(a) * ring[2]) < 0.35) bad.push(`ring ${ring}`); }
+  for (const q of QUARTERS) { for (const b of q.bikes) { if (gap(b.x, b.z) < 0.3) bad.push(`bike ${f(b)}`); if (roadAt(b.x, b.z, 0.5)) bad.push(`bike on the road ${f(b)}`); } for (const s of q.spots) for (const e of sells(s)) if (gap(e.x, e.z) < 0.22) bad.push(`seller at ${s.id} ${f(e)}: ${gap(e.x, e.z).toFixed(2)}`); } none(bad);
+});
+test('cars and motorbikes drive in and through', () => {
+  const bad: string[] = [], seen = new Set<string>(), net = streets(); for (const l of net.lanes) for (let i = 0; i < l.x.length; i++) { const p = { x: l.x[i], z: l.z[i] }, q = QUARTERS.find(q => { const e = q.g.own2(p.x, p.z); return q.g.deck(p.x, p.z) > -1e8 && q.g.kerb(e.u, e.v) > 0; }); if (!q) continue; seen.add(q.g.l.id); const g = gap(p.x, p.z); if (g < (l.car ? 0.95 : 0.5)) bad.push(`${l.road} ${l.car} ${f(p)}: ${g.toFixed(2)}`); } none(bad); for (const q of QUARTERS) { assert.ok(seen.has(q.g.l.id), q.g.l.id); assert.ok(q.g.mouths.length > 0); }
+  // from the first mouth every street can be reached
+  for (const q of QUARTERS) { const near = (x: number, z: number, r = 3) => net.lanes.filter(l => l.car && !l.turn).map(l => { let d = 1e9; for (let i = 0; i < l.x.length; i++) d = Math.min(d, Math.hypot(l.x[i] - x, l.z[i] - z)); return { l, d }; }).filter(o => o.d < r).map(o => o.l), m = q.g.mouths[0], got = new Set(near(m.x, m.z, 16)), work = [...got]; while (work.length) for (const n of work.pop()!.next) if (!got.has(n)) { got.add(n); work.push(n); } for (const w of q.g.ways) { if (w.half < 3) continue; if (![0.2, 0.3, 0.45, 0.6, 0.75].some(t => { const s = w.a + (w.b - w.a) * t, p = w.axis === 'u' ? q.g.out(s, w.at) : q.g.out(w.at, s); return near(p.x, p.z).some(l => got.has(l)); })) bad.push(`no way to ${q.g.l.id} ${w.vi}`); } } none(bad);
+});
+test('signs, stops and posts of the island do not stand in a house', () => {
+  const bad: string[] = [], look = (l: readonly { x: number; z: number }[], what: string, r: number) => { for (const p of l) { const g = gap(p.x, p.z); if (g < r) bad.push(`${what} ${JSON.stringify(p).slice(0, 90)} ${f(p)}: ${g.toFixed(2)}`); } }; look(signPlaces(), 'sign', 0.1); look(STOPS_AT, 'stop', 3); const w = wayside() as unknown as Record<string, unknown>; for (const [k, v] of Object.entries(w)) if (Array.isArray(v) && v[0]?.x !== undefined) look(v, k, 0.1); none(bad);
+});

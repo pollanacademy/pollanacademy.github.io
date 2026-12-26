@@ -8,7 +8,7 @@ import { Signs } from '../town/signs.ts';
 
 export interface Brush { k: Kit; pl: Plants; gl: Kit; sg: Signs; lod: 0 | 1 | 2; tier: number }
 export interface Model { draw(b: Brush): void; /** metres to the end of the near and the middle version, and where it vanishes */ reach: readonly [near: number, mid: number, gone?: number]; /** Which triangles stay, by their lowest and highest point, the one furthest to the front and the one furthest from the middle. */ keep?(y0: number, y1: number, z1: number, x1: number): boolean; /** The boards stay in the far version. */ boards?: boolean }
-export interface Spot { id: string; x: number; y: number; z: number; rot: number; /** size along x, y and z */ s?: readonly [number, number, number]; /** leans up or down along x */ tilt?: number }
+export interface Spot { id: string; x: number; y: number; z: number; rot: number; /** size along x, y and z */ s?: readonly [number, number, number]; /** leans up or down along x */ tilt?: number; /** every step of detail comes at this part of its distance, and it goes before it would be seen over the roofs: for houses in lanes */ near?: number }
 export interface Mats { built: THREE.Material; plant: THREE.Material; glass: THREE.Material }
 const PARTS = ['built', 'plant', 'glass', 'sign'] as const; type Part = (typeof PARTS)[number]; type Ids = Record<Part, [number, number, number]>;
 interface One { x: number; z: number; ids: Ids; at: Record<Part, number>; lod: number; reach: Model['reach'] }
@@ -40,7 +40,7 @@ export class Library {
     const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1); return list.map(o => {
       const m = this.lib.get(o.id); if (!m) throw new Error(`no ${o.id} in this library`); M.compose(v.set(o.x, o.y, o.z), q.setFromEuler(e.set(0, o.rot, o.tilt ?? 0)), o.s ? s.set(...o.s) : s.set(1, 1, 1)); const at = {} as One['at'];
       for (const p of PARTS) { at[p] = -1; const B = this.batch[p]; if (!B || Math.max(...m.ids[p]) < 0) continue; if (B.instanceCount >= this.room[p]) B.setInstanceCount(this.room[p] *= 2); const id = at[p] = B.addInstance(Math.max(...m.ids[p])); B.setMatrixAt(id, M); B.setVisibleAt(id, false); }
-      const one: One = { x: o.x, z: o.z, ids: m.ids, at, lod: 3, reach: m.reach }; this.all.add(one); this.lx = Infinity; return one;
+      const one: One = { x: o.x, z: o.z, ids: m.ids, at, lod: 3, reach: o.near ? [m.reach[0] * o.near, m.reach[1] * o.near, o.near < 0.6 ? 260 * o.near : m.reach[2]!] : m.reach }; this.all.add(one); this.lx = Infinity; return one;
     });
   }
   remove(list: readonly object[]) { for (const o of list as One[]) if (this.all.delete(o)) for (const p of PARTS) if (o.at[p] >= 0) this.batch[p]!.deleteInstance(o.at[p]); }

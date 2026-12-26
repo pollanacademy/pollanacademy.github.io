@@ -27,6 +27,7 @@ import '../city/district.ts';
 import '../coast/index.ts';
 import '../venues/index.ts';
 import '../hamlets/index.ts';
+import '../quarters/index.ts';
 
 // between the houses of the town one sees little of the land: coarser pieces do, and fewer of them
 shelter((x, y, z) => { const e = Math.min(95 - Math.abs(x), z + 235, -38 - z); return y > 22 || e < 0 ? 1 : 1 - 0.55 * Math.min(1, e / 30); });

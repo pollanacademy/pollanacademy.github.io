@@ -15,6 +15,7 @@ import { ROADS, VERGE, along, onBridge, roadAt } from '../island/plan.ts';
 import { ashore } from '../island/shore.ts';
 import type { Edge, Stop, StopKind } from './paths.ts';
 import { STANDS } from './stands.ts';
+import { QUARTERS, asphaltIn, fronts, quarterSolid } from '../quarters/all.ts';
 
 export type Zone = 'city' | 'quarter' | 'school' | 'land';
 /** A zebra with lights: middle, whether one walks along z, half its width, and what the lights go by. */
@@ -31,7 +32,7 @@ const CELL = 24, FAR = 170, TREES = 48, key = (x: number, z: number) => Math.flo
 const GRID = Math.ceil((CITY.x1 - CITY.x0) / 2) + 1; let known: Uint8Array | undefined;
 function ours(x: number, z: number): boolean { if (!(x > CITY.x0 && x < CITY.x1 && z > CITY.z0 && z < CITY.z1) || !ISLAND.parts.includes('city')) return false; known ??= new Uint8Array(GRID * Math.ceil((CITY.z1 - CITY.z0) / 2 + 1)); const k = Math.floor((z - CITY.z0) / 2) * GRID + Math.floor((x - CITY.x0) / 2); return (known[k] ||= beyond(x, z) < 0 ? 1 : 2) === 1; }
 /** Metres onto the asphalt of any road out here; below 0 beside it. */
-export function asphalt(x: number, z: number): number { if (ours(x, z)) return kerb(x, z); const r = roadAt(x, z, 4); return r ? r.half - Math.abs(r.side) : -9; }
+export function asphalt(x: number, z: number): number { if (ours(x, z)) return kerb(x, z); const q = asphaltIn(x, z); if (q !== undefined) return q; const r = roadAt(x, z, 4); return r ? r.half - Math.abs(r.side) : -9; }
 /** Height of the ground: floorAt, by a shorter way in the city. */
 export function height(x: number, z: number): number { const r = ours(x, z) ? onRoads(x, z) : 1; return r > 0.25 ? floorAt(x, z) : level(r) + (kerb(x, z) < 0 ? lift(r) : 0); }
 /** Push a point off the asphalt, the shortest way. */
@@ -51,11 +52,12 @@ export class Ways {
     let since = performance.now(); const pause = async () => { if (performance.now() - since > STEP) { await wait(); since = performance.now(); } };
     const solid: Collider[] = [], city = ISLAND.parts.includes('city'), [{ quarterSolids }, { streetSolids }] = await Promise.all([import('../town/oldquarter.ts'), import('../town/academy.ts')]); solid.push(...quarterSolids(), ...streetSolids(), ...unfold(STANDS).map(([x, z]): Collider => ({ t: 'c', x, z, r: 0.8 }))); let spots: { id: string; x: number; z: number; rot: number }[] = [], doors: { x: number; z: number; kind: string }[] = [];
     if (city) { const [{ furnishing }, { lots }] = await Promise.all([import('../city/furnish.ts'), import('../city/district.ts')]), run = furnishing(lots); for (let k = 0; ; k++) { const r = run.next(); if (r.done) { spots = r.value.spots; solid.push(...r.value.solid, ...r.value.bikes.map((b): Collider => ({ t: 'c', x: b.x, z: b.z, r: 0.8 }))); break; } await pause(); } doors = lots.map(l => ({ x: l.x, z: l.z, kind: l.kind })); }
-    await pause(); const w = new Ways(solid), L: Line[] = []; await pause();
+    solid.push(...quarterSolid(), ...QUARTERS.flatMap(q => q.bikes.map((b): Collider => ({ t: 'c', x: b.x, z: b.z, r: 0.8 })))); await pause(); const w = new Ways(solid), L: Line[] = []; await pause();
     if (city) for (const s of sides()) L.push({ zone: 'city', length: s.length, step: 7, shops: s.rank < 2 ? 0.7 : 1, at: q => { const p = s.at(q), nx = Math.sin(p.rot), nz = Math.cos(p.rot); return { x: p.x + nx * OFF, z: p.z + nz * OFF, nx: -nx, nz: -nz }; }, ok: (x, z) => { if (x < CITY.x0 || x > CITY.x1 || z < CITY.z0 || z > CITY.z1) return false; const k = kerb(x, z); return k < -0.5 && k > -WALK - 0.4 && beyond(x, z) < -1; } });
+    for (const f of fronts(OFF)) L.push({ zone: 'quarter', length: f.length, step: 7, shops: 0.8, at: f.at, ok: (x, z) => { const p = f.g.own2(x, z); return f.g.beyond(p.u, p.v) < -1 && asphalt(x, z) < -0.5; } });
     for (const r of ROADS) for (const side of [-1, 1]) {
       const paved: [number, number, Zone][] = r.id === 'school' ? [[25, 98, 'school'], [146, 232, 'school']] : r.id === 'oldQuarter' ? [[236, 432, 'quarter']] : [], at = (off: number) => (s: number) => { const p = along(r, s, 0), o = (p.half + off) * side; return { x: p.x - p.dz * o, z: p.z + p.dx * o, nx: -p.dz * side, nz: p.dx * side }; };
-      const dry = { x: 0, z: 0 }, ok = (x: number, z: number) => { dry.x = x; dry.z = z; if (ashore(dry)) return false; const q = roadAt(x, z, 2); if (q && q.half - Math.abs(q.side) > -0.35) return false; if (q && onBridge(q.road, q.s, 3)) return false; return !(city && x > CITY.x0 - 2 && x < CITY.x1 + 2 && z > CITY.z0 - 2 && z < CITY.z1 + 2 && beyond(x, z) < 2) && !(Math.abs(x) < 74 && z > -150 && z < -40); };
+      const dry = { x: 0, z: 0 }, ok = (x: number, z: number) => { dry.x = x; dry.z = z; if (ashore(dry)) return false; const q = roadAt(x, z, 2); if (q && q.half - Math.abs(q.side) > -0.35 || (asphaltIn(x, z) ?? -1) > -0.35) return false; if (q && onBridge(q.road, q.s, 3)) return false; return !(city && x > CITY.x0 - 2 && x < CITY.x1 + 2 && z > CITY.z0 - 2 && z < CITY.z1 + 2 && beyond(x, z) < 2) && !(Math.abs(x) < 74 && z > -150 && z < -40); };
       for (const [a, b, zone] of paved) L.push({ zone, from: a, length: b - a, step: 7, shops: 0.8, at: s => at(VERGE + 1.75)(a + s), ok });
       L.push({ zone: 'land', length: r.length, step: 10, shops: 0, at: at(0.85), ok: (x, z) => { if (paved.length) { const q = roadAt(x, z, 2); if (q?.road === r && paved.some(p => q.s > p[0] - 2 && q.s < p[1] + 2)) return false; } return ok(x, z); } });
     }
