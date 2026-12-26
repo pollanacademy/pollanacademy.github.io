@@ -158,6 +158,9 @@ export function siteAt(x: number, z: number, more = 0): Level | undefined { retu
 /** Districts, sites and places that can be visited. Until its builder calls ready('…') a place is open country: no name, no sign, no kerb, not on the map, and trees grow there. */
 export const READY = new Set<string>(['town', 'academy', 'lookout', 'summit', /* land that needs nobody to build it */ 'pass', 'egg', 'rocks', 'lastStep', 'terraces', 'mountain', 'delta', 'lake', 'keys', 'hills']);
 export function ready(...ids: string[]): void { for (const i of ids) READY.add(i); }
+/** Finished places that fill only a part of their ground: round what they claim() the trees go on as in open country. */
+export const WILD = new Set<string>();
+export function wild(id: string): void { WILD.add(id); }
 /** The finished district or site a point lies in. */
 export function settledAt(x: number, z: number, more = 0): Level | undefined { const l = districtAt(x, z, more) ?? siteAt(x, z, more); return l && READY.has(l.id) ? l : undefined; }
 

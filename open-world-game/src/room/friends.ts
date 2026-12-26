@@ -1,4 +1,5 @@
 /** Friends of the same room, in the world: body with clothes and gestures, what they ride with its lamps, and the name above. Nobody bumps into them, and nothing here touches the player. */
+import { swimming } from '../core/swim.ts';
 import * as THREE from 'three';
 import { floorAt } from '../core/ground.ts';
 import type { Ctx } from '../core/types.ts';
@@ -64,6 +65,7 @@ export class Friend {
     const cut = this.cuts !== this.mate.track.cuts; this.cuts = this.mate.track.cuts; const m = this.motion, h = this.person(d < PLAIN), scene = this.ctx.scene;
     this.owed += dt; this.skip = d > 45 ? (this.skip + 1) % 2 : 0; const idle = !!this.skip && !cut, step = this.owed; if (!idle) this.owed = 0; // far off, the body moves in every other picture
     m.emote = this.mate.muted ? null : p.emote; m.hold = p.hold;
+    if (p.kind !== 1) { m.swim = null; m.snorkel = false; }
     if (p.kind === 2 && p.id && BUILD[p.id]) {
       const b = this.ride(p, fine, build), g = BUILD[p.id]!; if (b.fine && this.mate.plate && b.plate !== this.mate.plate) b.model.number(b.plate = this.mate.plate); const s = b.model, was = Math.hypot(p.x - b.x, p.z - b.z), rolled = cut || was > 6 ? 0 : was * Math.sign(p.v || 1); b.x = p.x; b.z = p.z; b.yaw = p.yaw; b.stand = Math.max(0, b.stand - dt * 3); b.lean *= Math.exp(-dt * 8);
       s.root.position.set(p.x, p.y, p.z); s.root.rotation.y = p.yaw; s.tilt.rotation.set(p.pitch, 0, p.roll + b.lean, 'YXZ'); s.stand(b.stand); s.lamps({ head: p.head ? 1 : 0, brake: p.brake ? 1 : 0, reverse: p.reverse ? 1 : 0, left: p.left ? 1 : 0, right: p.right ? 1 : 0 }); if (!p.head) s.mat.look.lamps.value.y = 0;
@@ -73,8 +75,8 @@ export class Friend {
     } else if (p.kind === 3) {
       this.sat = 1; this.dark.visible = false; if (under && BUILD[under.id]) { this.sit(VEHICLES[under.id].kind, beside(under.id), 0, under.v, under.id); this.hang(h, under.tilt); } else h.root.visible = this.shown = false; if (B) this.rest(dt);
     } else {
-      this.sat = 0; m.speed = p.v; m.side = p.side; m.air = p.air; m.helmet = false; m.seat = p.sits ? { kind: 'bench', seat: BENCH, t: 1, steer: 0, axisAt: [0, 0, 0], axis: [0, 1, 0], speed: 0 } : null;
-      if (h.root.parent !== scene) scene.add(h.root); h.root.position.set(p.x, p.y, p.z); h.root.rotation.set(0, p.yaw, 0); const f = p.sits ? 0.375 : 0, x = p.x - Math.sin(p.yaw) * f, z = p.z - Math.cos(p.yaw) * f; this.dark.visible = d < 40 && p.air === null; this.dark.position.set(x, floorAt(x, z) + 0.012, z);
+      this.sat = 0; m.speed = p.v; m.side = p.side; m.air = p.air; m.swim = p.sits ? null : swimming(p.x, p.y, p.z); m.snorkel = m.swim === 'under'; m.helmet = false; m.seat = p.sits ? { kind: 'bench', seat: BENCH, t: 1, steer: 0, axisAt: [0, 0, 0], axis: [0, 1, 0], speed: 0 } : null;
+      if (h.root.parent !== scene) scene.add(h.root); h.root.position.set(p.x, p.y, p.z); h.root.rotation.set(0, p.yaw, 0); const f = p.sits ? 0.375 : 0, x = p.x - Math.sin(p.yaw) * f, z = p.z - Math.cos(p.yaw) * f; this.dark.visible = d < 40 && p.air === null && !m.swim; this.dark.position.set(x, floorAt(x, z) + 0.012, z);
       if (B) this.rest(dt);
     }
     if (!idle) h.update(step, m);

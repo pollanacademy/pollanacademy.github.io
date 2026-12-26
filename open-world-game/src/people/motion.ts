@@ -15,6 +15,12 @@ const PARENT = new Int8Array(COUNT);
   for (const s of [0, 1] as const) { const p = (k: number, of: number) => { P[side(s, k)] = of < MID ? of : side(s, of - MID); }, k = (n: number) => n + MID; p(S.clav, J.chest); p(S.sho, k(S.clav)); p(S.arm, k(S.clav)); p(S.elb, k(S.arm)); p(S.fore, k(S.arm)); p(S.twist, k(S.fore)); p(S.hand, k(S.fore)); for (let f = 0; f < 5; f++) for (let b = 0; b < 3; b++) p(S.finger + f * 3 + b, b ? k(S.finger + f * 3 + b - 1) : k(S.hand)); p(S.hip, J.hips); p(S.thigh, J.hips); p(S.knee, k(S.thigh)); p(S.shin, k(S.thigh)); p(S.foot, k(S.shin)); p(S.toe, k(S.foot)); }
 }
 const RELAX = [0.24, 0.24, 0.10, 0.10, 0.10, 0.08], FIST = [1.12, 1.38, 0.85, 0.62, 0.55, 0.55], CLOSE = [-0.125, -0.035, 0.050, 0.150]; // fingers, then thumb; how fingers lean together at rest
+/** One stroke, 0 to 1. Arms: glide ahead, sweep apart, gather under the chin, shoot forward. Legs: straight, drawn up, thrown out, together. */
+const SWIM = {
+  swing: curve([[0, 2.86], [0.18, 2.80], [0.40, 2.0], [0.55, 1.15], [0.68, 1.25], [0.86, 2.55], [1, 2.86]]), away: curve([[0, 0.05], [0.18, 0.18], [0.40, 0.98], [0.55, 0.62], [0.68, 0.12], [0.86, 0.05], [1, 0.05]]),
+  elbow: curve([[0, 0.06], [0.18, 0.10], [0.40, 0.55], [0.55, 1.75], [0.68, 2.05], [0.86, 0.55], [1, 0.06]]), turn: curve([[0, 0.5], [0.3, -0.3], [0.55, 0.5], [1, 0.5]]), head: curve([[0, 0], [0.3, 0.2], [0.55, 1], [0.75, 0.3], [1, 0]]),
+  wide: curve([[0, 0.09], [0.48, 0.09], [0.70, 0.20], [0.82, 0.40], [0.93, 0.16], [1, 0.09]]), long: curve([[0, 0.79], [0.48, 0.78], [0.70, 0.47], [0.82, 0.60], [0.93, 0.76], [1, 0.79]]), back: curve([[0, 0.04], [0.48, 0.04], [0.70, 0.12], [0.82, 0.10], [1, 0.04]]), toe: curve([[0, 1.15], [0.48, 1.1], [0.70, 0.35], [0.82, 0.2], [0.94, 1.1], [1, 1.15]]),
+};
 class Spring { x = 0; v = 0; k: number; c: number; constructor(k: number, c: number) { this.k = k; this.c = c; } to(target: number, dt: number) { const n = dt > 0.02 ? 2 : 1, h = dt / n; for (let i = 0; i < n; i++) { this.v += ((target - this.x) * this.k - this.v * this.c) * h; this.x += this.v * h; } return this.x; } }
 /** A foot on the ground stays where it is while the body passes over it. */
 class Foot { x = 0; z = 0; y = 0; yaw = 0; pitch = 0; toe = 0; /** 0..1 through a step, -1 planted */ s = -1; fx = 0; fz = 0; fyaw = 0; readonly pos = V(); readonly rot = Q(); readonly knee = V(); }
@@ -69,6 +75,7 @@ export class Mover {
     const live = want && !this.over && !ride ? want : null; if (live && this.act !== live && this.raise <= 0) { this.act = live; this.since = 0; this.above = !!m.tall; }
     this.raise = clamp(this.raise + (live && live === this.act ? dt / 0.34 : -dt / (stop || ride ? 0.18 : 0.45))); this.em = ease(this.raise); if (this.raise <= 0 && !live) this.act = null; if (this.act) { this.since += dt; this.gesture(this.act, this.since, this.em); }
     this.clutch = 0; if (m.climb && !m.seat) this.clamber(m.climb);
+    this.wet = to(this.wet, m.swim && !m.seat ? 1 : 0, m.swim ? 5 : 8); if (this.wet > 0.004) this.swimming(dt, m, sp, to);
     this.settleBody(dt, m);
     // getting on or off moves the root, so carry the body over from where it was
     if (jump && !this.fresh) { v0.copy(this.lastHip).applyMatrix4(this.lastWorld); m0.copy(world).invert(); v0.applyMatrix4(m0); this.shift.copy(v0).sub(this.hip); if (this.shift.length() > 2.5) this.shift.set(0, 0, 0); let d = this.lastYaw - (yaw + this.bodyYaw()); d = Math.atan2(Math.sin(d), Math.cos(d)); this.shiftYaw = d; }
@@ -133,6 +140,26 @@ export class Mover {
       const a = this.arms[s], sg = s ? -1 : 1, wave = Math.cos((this.phase - 0.035) * Math.PI * 2) * this.go * (1 - this.fly), late = Math.cos((this.phase - 0.10) * Math.PI * 2) * this.go * (1 - this.fly), k = s ? wave : -wave, kf = (s ? late : -late), size = mix(0.55, 1, Math.abs(fwd)) * fwd, fast = ss(3.4, 6.8, sp), sw = k * mix(0.10 + 0.24 * stroll, 0.46 + 0.30 * fast, run) * size - mix(0.05 * this.go, 0.20 + 0.04 * fast, run) * fwd, calm = 1 - Math.min(1, Math.max(box, this.pole * 0.4, load * (s ? 0.25 : 1)) + this.pole * (s ? 0 : 1));
       const up = this.fly * mix(0.75, 0.45, ss(2, -4, this.vy)); this.reach(s, sw * calm + run * 0.02 + (s ? 0.05 : 0) * idle + up * 0.35 + breath * 0.006, 0.13 + this.hang[1] * (1 - run * this.go) + 0.05 * Math.max(0, this.girth) + 0.11 * run * this.go + up * 0.75 - low * 0.8 + 0.02 * breath * idle + 0.03 * Math.max(0, -sg * W), mix(0.24 + this.hang[2] + 0.05 * idle + 0.08 * Math.max(0, sg * W), mix(0.27 + 0.16 * kf * size, 1.62 + 0.26 * kf * size, run), this.go) + up * 0.45, mix(mix(0.35, 0.42 + 0.12 * k * size, this.go), 0.20 + 0.26 * k * size, run));
       a.curl = mix(0.28 + this.hang[4], 0.58, run * this.go);
+    }
+  }
+  /** Puts something on the face, its origin between the eyes. */
+  eyes(o: THREE.Object3D) { o.position.addVectors(this.pos[J.eyeR], this.pos[J.eyeL]).multiplyScalar(0.5); o.quaternion.copy(this.rot[J.head]); }
+  private wet = 0; private flat = 0; private down = 0; private kick = 0; private readonly keep = [new Arm(), new Arm()];
+  /** Upright and treading water, or stretched out: the arms sweep apart and gather, the legs draw up and close again. */
+  private swimming(dt: number, m: Motion, sp: number, to: (x: number, t: number, r: number) => number) {
+    const k = this.wet, t = this.time; this.flat = to(this.flat, ss(0.18, 0.75, sp), 3.2); this.down = to(this.down, m.swim === 'under' ? 1 : 0, 3); const F = this.flat, D = this.down, lie = Math.max(F, D * 0.72);
+    this.kick = (this.kick + dt * mix(0.45, 0.42 + 0.20 * sp, F)) % 1; const u = this.kick, surge = Math.sin((u - 0.05) * Math.PI * 2), breath = SWIM.head(u) * F * (1 - D), bob = 0.022 * Math.sin(t * 1.9) + 0.012 * Math.sin(t * 3.1 + 1), roll = 0.03 * Math.sin(t * 1.1);
+    v0.set(0.012 * Math.sin(t * 1.3), mix(HIP_Y, 1.13 + 0.09 * D, lie) + bob * (1 - 0.4 * F) + 0.02 * surge * F, -0.03 * surge * F); this.hip.lerp(v0, k);
+    this.qHip.slerp(q0.setFromEuler(e0.set(-(0.10 + lie * mix(1.18, 1.36, D)) - 0.05 * breath, 0.04 * Math.sin(t * 1.3) * (1 - F), roll, 'YXZ')), k);
+    this.qChest.slerp(q0.setFromEuler(e0.set(-(0.14 + lie * mix(1.02, 1.36, D)) + 0.20 * breath, -0.05 * Math.sin(t * 1.3) * (1 - F), roll, 'YXZ')), k);
+    this.qHead.slerp(q0.setFromEuler(e0.set(mix(-0.02, mix(-0.10, -0.92, D), lie) + 0.16 * breath, clamp(this.look, -0.9, 0.9) * (1 - 0.5 * F), roll * 0.5, 'YXZ')), k);
+    for (const s of [0, 1]) {
+      const a = this.arms[s], old = this.keep[s], sg = s ? -1 : 1, w = Math.sin(t * 3.3 + 0.3 * s); old.u.copy(a.u); old.f.copy(a.f); old.w.copy(a.w); old.hand.copy(a.hand); const c0 = a.curl;
+      this.reach(s, mix(0.62 + 0.16 * Math.cos(t * 3.3), SWIM.swing(u), F), mix(0.62 + 0.26 * w, SWIM.away(u), F), mix(0.62 - 0.14 * w, SWIM.elbow(u), F), mix(0.9 + 0.5 * w, SWIM.turn(u), F));
+      a.u.lerpVectors(old.u, a.u, k).normalize(); a.f.lerpVectors(old.f, a.f, k).normalize(); a.w.lerpVectors(old.w, a.w, k).normalize(); a.hand.slerpQuaternions(old.hand, q3.copy(a.hand), k); a.curl = mix(c0, 0.10, k);
+      // the legs hang from the hips: round and round when treading, drawn up, out and together when swimming
+      const f = this.feet[s], g = t * 4.4 + s * Math.PI, was = this.pole3.copy(f.pos), turn = q2.copy(f.rot), x = mix(0.17 + 0.09 * Math.sin(g), SWIM.wide(u), F), l = mix(0.655 + 0.045 * Math.cos(g), SWIM.long(u), F), z = mix(-0.10 + 0.13 * Math.cos(g), SWIM.back(u), F), tip = mix(0.75, SWIM.toe(u), F);
+      v0.set(sg * x, -l, z).applyQuaternion(this.qHip).add(this.hip); f.s = -1; f.x = sg * 0.094; f.z = 0; f.y = 0; f.yaw = 0; f.pitch = 0; f.pos.lerpVectors(was, v0, k); q1.setFromEuler(e0.set(-tip, -sg * 0.35 * (1 - F), 0, 'YXZ')).premultiply(this.qHip); f.rot.slerpQuaternions(turn, q1, k); f.toe = 0.25 * k; f.knee.lerp(v1.set(sg * 0.55, 0.05, -1).applyQuaternion(this.qHip), k);
     }
   }
   /** How firmly the hands hold the ledge, and where it is. */ private clutch = 0; private ledge = V(); private single = false;

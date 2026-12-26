@@ -13,7 +13,7 @@ import { GEAR_WORDS } from '../src/ui/gear.ts';
 const wrap = (s: object) => JSON.stringify({ v: 1, s, mask: '', pos: [0, -80, 0] });
 const old = (town: object) => { const s = { ...newState(), town: { ...newTown(), ...town } } as Record<string, unknown>; delete s.gear; return parseSave(wrap(s))!.s.gear; };
 
-test('real prices, in dong', () => { assert.deepEqual(GEAR_IDS.map(g => GEAR[g].price * DONG), [150000, 15000, 180000, 350000, 2200000, 450000, 30000]); });
+test('real prices, in dong', () => { assert.deepEqual(GEAR_IDS.map(g => GEAR[g].price * DONG), [150000, 15000, 180000, 350000, 2200000, 450000, 30000, 450000]); });
 
 test('no gear, no activity; bait runs out', () => {
   const s = { money: 1000, gear: newGear() }; assert.equal(lacks(s.gear, 'fish'), 'rod'); assert.equal(lacks(s.gear, 'taxi'), 'helmet'); assert.equal(lacks(s.gear, 'far'), 'box');

@@ -3,7 +3,7 @@ import { bonus, jobLevel } from './levels.ts';
 import { BUILDINGS, PIER, POST, SEA_Y, deckAt } from './town.ts';
 
 /** `fares`: people taken by motorbike; `happy`: the stars they gave, added up. */
-export interface TownSave { runs: number; fish: Record<string, number>; stars: number[]; fares: number; happy: number }
+export interface TownSave { runs: number; fish: Record<string, number>; stars: number[]; fares: number; happy: number; /** picked up from the sea floor, by kind */ shells?: Record<string, number> }
 export const newTown = (): TownSave => ({ runs: 0, fish: {}, stars: [], fares: 0, happy: 0 });
 
 /** How rare: 0 every day, 1 now and then, 2 rare, 3 very rare, 4 a story to tell. */

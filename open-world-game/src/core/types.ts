@@ -15,6 +15,7 @@ import type { Slot, WardrobeState } from '../people/wardrobe.ts';
 import type { PlaceId, TravelId } from './town.ts';
 import type { Catch, FishPhase, TownSave } from './jobs.ts';
 import type { CounterId, GearId, GearSave } from './gear.ts';
+import type { ShellId } from './swim.ts';
 import type * as THREE from 'three';
 import type { CutMask } from './cutmask.ts';
 import type { AreaId } from './layout.ts';
@@ -256,6 +257,7 @@ export type Prompt =
   | { kind: 'stairs'; /** a further room of this home */ to: string } | { kind: 'till'; sum: number } | { kind: 'fit'; /** something for the shop below one's home */ id: string; price: number; canAfford: boolean; sure: boolean } | { kind: 'stand'; /** place in the showroom garage */ n: number; /** what comes there next */ id: VehicleId }
   | { kind: 'sit'; /** on one's own furniture */ home?: boolean } | { kind: 'rise' }
   | { kind: 'pet'; who: 'cat' | 'dog'; /** meals in the bag */ food: number }
+  | { kind: 'dive'; /** already below */ under: boolean } | { kind: 'shell'; id: ShellId; pay: number }
   | { kind: 'counter'; id: CounterId } | { kind: 'need'; gear: GearId; at: CounterId }
   | { kind: 'dealer' } | { kind: 'garage' } | { kind: 'ride'; id: VehicleId }
   | { kind: 'gate'; area: AreaId; price: number; canAfford: boolean }
@@ -381,7 +383,7 @@ export interface UiModule {
   firstRide(where: 'square' | 'yard' | 'garage'): void;
   /** Motorbike taxi: somebody calls, was brought there, or was left on the way. */
   taxi(e: 'calls' | 'lost' | (Paid & { by: number })): void;
-  caught(c: Catch): void;
+  caught(c: Catch): void; shell(id: ShellId, pay: number, n: number): void; surfaced(): void;
   /** The fish got away: too soon, or too late. */
   missed(why: 'soon' | 'late'): void;
   foundStar(count: number, pay: number): void;

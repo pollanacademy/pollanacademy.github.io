@@ -5,6 +5,7 @@ import { CLEAR_BONUS, ISLAND, MAX_LEVEL, PRICES, LUSH_MAX, STATS, UPGRADE_IDS, l
 import { AREAS, AREA_BY_ID, type AreaId } from './layout.ts';
 import { SHOWROOM } from './town.ts';
 import { firmSpot } from './ground.ts';
+import { SHELLS } from './swim.ts';
 import { FIRST, giveFirst, newGarage, parseGarage } from '../vehicles/garage.ts';
 import { newHomes, parseHomes } from '../home/home.ts';
 import { newRecord, parseRecord } from '../police/rules.ts';
@@ -94,7 +95,7 @@ export function parseSave(raw: string | null): SaveData | null {
     for (const a of AREAS) { s.unlocked[a.id] = a.price === 0 || d.s.unlocked?.[a.id] === true; s.cleared[a.id] = d.s.cleared?.[a.id] === true; s.rounds[a.id] = Math.floor(num(d.s.rounds?.[a.id], 0, 0, LUSH_MAX)); }
     s.totalEarned = Math.max(s.money, num(d.s.totalEarned, 0, 0, 1e12)); s.totalCut = num(d.s.totalCut, 0, 0, 1e12);
     const w = d.s.town, whole = (v: unknown) => Math.floor(num(v, 0, 0, 1e9));
-    if (w && typeof w === 'object') { s.town.runs = whole(w.runs); s.town.fares = whole(w.fares); s.town.happy = Math.min(s.town.fares * 5, whole(w.happy)); for (const f of FISH) { const n = whole(w.fish?.[f.id]); if (n) s.town.fish[f.id] = n; } if (Array.isArray(w.stars)) s.town.stars = [...new Set(w.stars)].filter(i => Number.isInteger(i) && i >= 0 && i < STARS.length); }
+    if (w && typeof w === 'object') { s.town.runs = whole(w.runs); s.town.fares = whole(w.fares); s.town.happy = Math.min(s.town.fares * 5, whole(w.happy)); for (const f of FISH) { const n = whole(w.fish?.[f.id]); if (n) s.town.fish[f.id] = n; } for (const q of SHELLS) { const n = whole(w.shells?.[q.id]); if (n) (s.town.shells ??= {})[q.id] = n; } if (Array.isArray(w.stars)) s.town.stars = [...new Set(w.stars)].filter(i => Number.isInteger(i) && i >= 0 && i < STARS.length); }
     s.wardrobe = parseWardrobe(d.s.wardrobe); s.book = parseBook(d.s.book); s.bank = parseBank(d.s.bank); s.police = parseRecord(d.s.police); s.gear = parseGear(d.s.gear, s.town);
     s.home = parseHomes(d.s.home);
     s.garage = parseGarage(d.s.garage, (x, z) => firmSpot(x, z) && (ISLAND.on || Math.abs(x) < 73 && z > -205));

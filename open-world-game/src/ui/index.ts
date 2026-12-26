@@ -29,6 +29,7 @@ import { controls, Hints, Hud, type HintId } from './hud.ts';
 import { Lot } from './lot.ts';
 import { Shop } from './shop.ts';
 import type { CounterId, GearId } from '../core/gear.ts';
+import type { ShellId } from '../core/swim.ts';
 import { GEAR_WORDS, GearShop, counterName, gearAt, gearName } from './gear.ts';
 import { STRINGS, num, vnd, goalText, saveSiteLang, siteLang } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
@@ -381,6 +382,7 @@ export class Ui implements UiModule {
       sub = p.canAfford ? t.gateYes : t.missing(vnd(lang, Math.max(1, Math.ceil(p.price - s.money))));
     } else if (p.kind === 'parcel') { title = t.parcel; sub = p.light ? GEAR_WORDS[lang].light : t.parcelSub; }
     else if (p.kind === 'need') { title = GEAR_WORDS[lang].need(GEAR_WORDS[lang].it[p.gear][0]); sub = gearAt(p.gear, p.at, lang); }
+    else if (p.kind === 'dive') { title = p.under ? t.sea.up : t.sea.dive; sub = p.under ? t.sea.upSub : t.sea.diveSub; } else if (p.kind === 'shell') { title = `${t.sea.take}: ${t.sea.shells[p.id]}`; sub = t.sea.sold; price = p.pay; }
     else if (p.kind === 'counter') { title = GEAR_WORDS[lang].open; sub = counterName(p.id, lang); }
     else if (p.kind === 'door') { title = t.handOver; sub = this.play.house(p.to); price = p.pay + p.tip; }
     else if (p.kind === 'fish') [title, sub] = p.phase === 'bite' ? [t.bite, t.biteSub] : p.phase === 'wait' ? [t.waiting, t.waitingSub] : [t.cast, t.castSub];
@@ -469,6 +471,8 @@ export class Ui implements UiModule {
     this.news({ kind: 'catch', title: c.id === 'sandal' ? t.fish.sandal : t.caught(t.fish[c.id], num(lang, c.kg)), sub: c.id === 'sandal' ? t.junk : c.first ? t.newFish(seen, FISH.length) : FISH.some(f => f.id === c.id && f.tier === 4) ? t.legend : c.record ? t.record : t.again, coins: c.pay });
   }
   missed(why: 'soon' | 'late'): void { this.news({ kind: 'info', title: why === 'soon' ? this.t.soon : this.t.late, sub: why === 'soon' ? this.t.soonSub : this.t.lateSub }); }
+  shell(id: ShellId, pay: number, n: number): void { const s = this.t.sea; this.news({ kind: 'catch', title: s.shells[id], sub: n === 1 ? s.first : s.again(n), coins: pay }); }
+  surfaced(): void { this.news({ kind: 'info', title: this.t.sea.air, sub: this.t.sea.airSub }); }
   foundStar(n: number, pay: number): void { this.news({ kind: 'catch', title: this.t.star(n, STARS.length), sub: n === STARS.length ? this.t.starAll : this.t.starSub, coins: pay }); }
   unlockedArea(id: AreaId): void { this.say({ kind: 'unlock', title: this.t.unlocked(this.t.areas[id]), sub: this.t.unlockedSub }); }
   clearedArea(id: AreaId, bonus: number): void { this.say({ kind: 'clear', title: this.t.cleared(this.t.areas[id]), sub: this.t.clearedSub, coins: bonus }); }

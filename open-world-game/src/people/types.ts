@@ -29,6 +29,7 @@ export interface Motion {
   /** Sitting in or on something: how far (0 beside it, 1 seated), and what. The root is then placed at the vehicle's origin; for a bench on the ground under the seat, turned the way one looks (seat: `BENCH`; the bar is not used). */
   seat: { kind: 'bike' | 'car' | 'bench'; seat: Seat; t: number; /** turn of the bar in radians about its own axis */ steer: number; axisAt: [number, number, number]; axis: [number, number, number]; /** speed of the vehicle, m/s */ speed: number } | null;
   /** Climbing, with `air` 0: how far, 0 to 1, and where the edge is from the feet: above them and ahead of them, m. */ climb?: { kind: 'up' | 'over' | 'vault'; t: number; edge: number; ahead: number } | null;
+  /** In deep water, the root `CHIN` below the surface: upright on the spot, a breaststroke on the way; 'under' with mask and snorkel. */ swim?: 'top' | 'under' | null; snorkel?: boolean;
   helmet: boolean;
   /** Carried: a box of 0.36 x 0.26 x 0.3 m in both arms, a fishing rod in the right hand, or a carrying pole on the right shoulder. Hang the meshes on `Human.parcelAt`, `Human.rodAt` and `Human.poleAt`. */
   hold: 'parcel' | 'rod' | 'pole' | null;

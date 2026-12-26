@@ -8,7 +8,7 @@ import type { Ctx, QualityId } from '../core/types.ts';
 import { drain, type Atlas } from '../env/atlas.ts';
 import { foliageDepthMaterial, foliageMaterial } from '../env/foliage.ts';
 import { BARK, type Trees } from '../env/trees.ts';
-import { BOUNDS, SQUARE, districtAt, roadAt, settledAt, siteAt } from './plan.ts';
+import { BOUNDS, SQUARE, WILD, districtAt, roadAt, settledAt, siteAt } from './plan.ts';
 import { amount } from './grid.ts';
 import { plotAt } from './fields.ts';
 import { HOLE } from './soil.ts';
@@ -40,7 +40,7 @@ export function growthAt(i: number, j: number): Float32Array {
   if (x0 < BOUNDS.x1 && x0 + SQUARE > BOUNDS.x0 && z0 < BOUNDS.z1 && z0 + SQUARE > BOUNDS.z0) for (let a = 0; a < G; a++) for (let b = 0; b < G; b++) {
     const x = x0 + (a + 0.5 + (R() - 0.5) * 0.9) * c, z = z0 + (b + 0.5 + (R() - 0.5) * 0.9) * c, w = R(), u = R(), s = 0.74 + R() * 0.5; // always the same draws
     if (x > HOLE.x0 - 3 && x < HOLE.x1 + 3 && z > HOLE.z0 && z < HOLE.z1 + 3) continue;
-    const forest = amount('forest', x, z), sand = amount('sand', x, z), farm = amount('farm', x, z), clump = vnoise(x * 0.021 + 7, z * 0.021), fine = vnoise(x * 0.09, z * 0.09 + 5), built = !!settledAt(x, z), field = !built && !!(districtAt(x, z) ?? siteAt(x, z));
+    const forest = amount('forest', x, z), sand = amount('sand', x, z), farm = amount('farm', x, z), clump = vnoise(x * 0.021 + 7, z * 0.021), fine = vnoise(x * 0.09, z * 0.09 + 5), home = settledAt(x, z), built = !!home && !WILD.has(home.id), field = !built && !!(districtAt(x, z) ?? siteAt(x, z));
     let dens = forest > 0.35 ? 0.62 + 0.38 * forest - (fine < 0.24 ? 0.5 : 0) : clump > 0.7 ? 0.42 * fine : 0.035 + 0.10 * Math.max(0, clump - 0.45) * 4; if (built) dens *= 0.45; else if (field) dens = Math.max(dens, clump > 0.5 ? 0.5 * fine : 0.09);
     const plot = farm > 0.45 ? plotAt(x, z) : undefined, grove = plot?.crop === 'grove' && plot.edge > 1.2; if (plot) dens = grove ? 0.86 : plot.edge > -0.3 || plot.track || plot.canal > -0.6 ? 0 : 0.10;
     let floor = false; const palms = (sand > 0.25 && sand < 0.85) || amount('wet', x, z) > 0.3; if (sand > 0.6 || amount('red', x, z) > 0.45) dens *= 0.16; else if (palms) dens = Math.min(dens, 0.075) + 0.03 * clump;

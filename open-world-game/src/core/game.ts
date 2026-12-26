@@ -9,11 +9,13 @@ import { CutMask } from './cutmask.ts';
 import * as eco from './economy.ts';
 import { Clock, clockText, heldHour, MORNING } from './clock.ts';
 import { firmSpot, floorAt, heightAt } from './ground.ts';
+import { CHIN, depthAt, payOf } from './swim.ts';
+import { Water } from '../water/index.ts';
 import type { Visit } from '../showroom/visit.ts';
 import { EXHIBIT, HALL, LOOK, SPOTS } from '../showroom/floor.ts';
 import { Rescue, backOnRoad } from '../island/rescue.ts';
 import { surfaceAt } from '../island/underfoot.ts';
-import { BUILDINGS, POST, SHOWROOM, TRAVEL, allowedSpot, deckAt, placeAt, type TravelId } from './town.ts';
+import { SEA_Y, BUILDINGS, POST, SHOWROOM, TRAVEL, allowedSpot, deckAt, placeAt, type TravelId } from './town.ts';
 import { AREAS, AREA_BY_ID, STATIONS, YARD, areaAt, inRect, pathDist, type AreaId } from './layout.ts';
 import { Fares, STOPS } from './fares.ts';
 import { jobLevel, JOBS, playerLevel, type Job } from './levels.ts';
@@ -196,6 +198,7 @@ export class Game implements GameApi {
     };
     this.player.probe = eye(this.ctx.renderer, this.ctx.scene, () => [this.body?.root]);
     this.player.onLand = v => { parts.audio.play('land', Math.min(1, v / 6)); };
+    this.water = new Water(this.ctx); this.player.onWater = into => { const p = this.player.pos; parts.audio.play('splash', into ? 0.7 : 0.35); if (into && this.motion) this.motion.emote = null; void p; };
     this.player.onStep = () => {
       if (ISLAND.on && !this.indoor && this.place() === 'lane') return parts.audio.footstep(surfaceAt(this.player.pos.x, this.player.pos.z));
       const p = this.player.pos, town = this.place(); if (this.indoor) return parts.audio.footstep('stone');
@@ -307,7 +310,7 @@ export class Game implements GameApi {
     if (!this.player || !this.started) return;
     this.keepSpot();
     this.state.totalEarned = Math.max(this.state.totalEarned, this.state.money); // the online save refuses more money than was ever earned
-    const at = this.street, p = at ?? this.player.pos;
+    const at = this.street, p = at ?? (this.player.swim ? this.player.dry : this.player.pos);
     const d: eco.SaveData = { v: 1, s: this.state, mask: GARDEN ? this.ctx.mask.serialize() : (this.lawnText ??= this.ctx.mask.serialize()), pos: [p.x, p.z, at?.yaw ?? this.player.yaw] }, c = this.jobs.carry; if (c) d.carry = { to: c.to, left: c.left }; d.hour = this.time.hour;
     keep.write(JSON.stringify(d), this.state); if (this.isTouch) store.set(PACE, this.pacer.note(nameOf(this.ctx.quality)));
     this.hasSave = true; this.saveIn = 15;
@@ -606,7 +609,7 @@ export class Game implements GameApi {
     if (p.kind === 'sit') { const q = this.player, at = this.bench.near(q.pos.x, q.pos.z, s => !!this.life?.seatTaken?.(s), q.yaw); if (at) this.bench.sit(at, q.pos.x, q.pos.z, q.body); return; }
     if (p.kind === 'pet') { const q = this.player, a = this.ui.screen === 'play' && q.air === null ? this.life?.pet?.(q.pos.x, q.pos.z) : null; if (a) { q.body = Math.atan2(q.pos.x - a.x, q.pos.z - a.z); this.motion.emote = 'pet'; this.motion.tall = a.tall; this.talk?.event('pet'); if (s.gear.food > 0) { s.gear.food--; this.life!.feed?.(); this.ui.fed(a.kind, s.gear.food); audio.play('coin', 0.4); this.save(); } } return; }
     if (p.kind === 'ride') { if (this.jobs.phase !== 'off') return; if (this.home?.use(p)) this.parts.audio.prepareVehicle(this.ride.id!); else this.ride.enter(this.player.pos.x, this.player.pos.z); return; }
-    if (p.kind === 'need') return this.need(p.gear); if (p.kind === 'counter') { this.ui.gearShop(p.id); return this.open('gear'); }
+    if (p.kind === 'dive') return this.diving(); if (p.kind === 'shell') return this.pickShell(); if (p.kind === 'need') return this.need(p.gear); if (p.kind === 'counter') { this.ui.gearShop(p.id); return this.open('gear'); }
     if (p.kind === 'dealer' || p.kind === 'garage') return this.open(p.kind);
     if (this.home?.use(p)) { if ((p.kind === 'till' || p.kind === 'fit') && this.pocket.bank.off) this.pocket.bank.note(p.kind === 'till' ? 'cafe' : 'fit'); return; }
     if (this.townUse(p)) return;
@@ -631,6 +634,7 @@ export class Game implements GameApi {
 
   private findPrompt(): Prompt {
     const { x, z } = this.player.pos, s = this.state;
+    if (this.player.swim) { const q = this.water?.reach; if (q) return { kind: 'shell', id: q.id, pay: payOf(q.id) }; if (this.player.dive) return { kind: 'dive', under: true }; if (depthAt(x, z) < 1.7) return null; return s.gear.own.includes('snorkel') ? { kind: 'dive', under: false } : { kind: 'need', gear: 'snorkel', at: sellerOf('snorkel', x, z).id }; }
     const near = (a: { x: number; z: number }, r: number) => Math.hypot(x - a.x, z - a.z) < r;
     if (this.ride?.busy || this.company?.lift()) return null;
     if (this.bench.at) return this.bench.seated ? { kind: 'rise' } : null;
@@ -654,6 +658,10 @@ export class Game implements GameApi {
     return null;
   }
 
+  private water: Water | null = null;
+  /** Down to the corals or up again; without a mask one is told where to buy it. */
+  private diving() { const p = this.player; if (!p.swim) return; if (!this.state.gear.own.includes('snorkel')) return this.need('snorkel'); if (!p.dive && (depthAt(p.pos.x, p.pos.z) < 1.7 || this.water!.breath < 6)) return; p.dive = !p.dive; this.parts.audio.play('splash', 0.5); }
+  private pickShell() { const w = this.water!, p = this.player.pos, q = w.beds.take(p.x, p.z); if (!q) return; const s = this.state, n = ((s.town.shells ??= {})[q.id] = (s.town.shells[q.id] ?? 0) + 1), pay = payOf(q.id); eco.earn(s, pay); this.pocket.bank.note('shell', q.id); this.parts.audio.play(pay > 50 ? 'buy' : 'coin'); this.ui.shell(q.id, pay, n); this.save(); }
   private step(dt: number) {
     const { ctx, player, state: s, tool, parts } = this;
     const i = parts.input.read();
@@ -675,7 +683,9 @@ export class Game implements GameApi {
     const full = eco.isFull(s), free = this.handsFree;
     tool.running = i.cut && !full && !free; tool.blocked = i.cut && full && !free;
     player.free = free;
-    if (!aboard && !sitting && !this.police?.hold) { if (i.jump && player.air === null) { player.jump(); parts.audio.play('jump'); } player.move(dt, i.moveX, i.moveY, i.sprint, tool.running, tool.load, s); }
+    player.swims = !this.jobs.carry && !this.indoor && this.jobs.phase === 'off';
+    if (!aboard && !sitting && !this.police?.hold) { if (i.jump && player.swim) { if (player.dive || !player.out()) this.diving(); } else if (i.jump && player.air === null) { player.jump(); parts.audio.play('jump'); } player.move(dt, i.moveX, i.moveY, i.sprint, tool.running, tool.load, s); }
+    if (this.water?.step(dt, player)) { player.dive = false; this.ui.surfaced(); }
     player.settle(dt, tool.running && player.speed > 0.5);
     this.idle = player.speed < 0.2 && !tool.running ? this.idle + dt : 0;
 
@@ -763,10 +773,10 @@ export class Game implements GameApi {
     if (this.home?.decor) { this.home.decor.view(this.ui.pictureArea(), dt || 1 / 60); if (body) body.root.visible = false; return; }
     if (this.shown) { this.showCamera(this.shown, dt || 1 / 60); this.exhibits(); if (body) body.root.visible = false; this.life?.ground?.(0, 0, 0, 0); return; }
     this.exhibits(); if (this.mirror && body) { this.mirrorCamera(dt, body); this.home?.clear(cam.position); return; } this.home?.clear(null);
-    const lift = ride.busy ? null : this.company?.lift() ?? null, seat = lift?.seat ?? ride.seat(), j = this.jobs, fishing = j.phase !== 'off'; m.seat = seat; m.speed = seat ? 0 : p.along; m.side = seat ? 0 : p.across; m.air = p.air; { const c = p.climb; m.climb = c && !seat ? { kind: c.kind, t: c.t, edge: c.top - p.pos.y, ahead: (c.ex - p.pos.x) * c.dx + (c.ez - p.pos.z) * c.dz } : null; } m.helmet = seat?.kind === 'bike' && seat.t > 0.35 && (lift ? lift.helmet : groupOf(ride.id!) !== 'bicycle');
+    const lift = ride.busy ? null : this.company?.lift() ?? null, seat = lift?.seat ?? ride.seat(), j = this.jobs, fishing = j.phase !== 'off'; m.seat = seat; m.speed = seat ? 0 : p.along; m.side = seat ? 0 : p.across; m.air = p.air; m.swim = p.swim && !seat ? (p.pos.y < SEA_Y - CHIN - 0.4 ? 'under' : 'top') : null; m.snorkel = !!m.swim && this.state.gear.own.includes('snorkel'); { const c = p.climb; m.climb = c && !seat ? { kind: c.kind, t: c.t, edge: c.top - p.pos.y, ahead: (c.ex - p.pos.x) * c.dx + (c.ez - p.pos.z) * c.dz } : null; } m.helmet = seat?.kind === 'bike' && seat.t > 0.35 && (lift ? lift.helmet : groupOf(ride.id!) !== 'bicycle');
     m.hold = seat ? null : j.carry ? 'parcel' : hasRod(this.state.gear) && this.place() === 'pier' && p.pos.z < -172 ? 'rod' : null;
     if (shot) { m.emote = shot.self && !m.hold && !seat ? shot.pose : null; if (!ride.busy && !sat && !lift) p.body = shot.yaw; }
-    else if (this.ui.screen === 'phone' && !ride.busy && !m.hold && settings.view === 'third') m.emote = 'phone';
+    else if (p.swim) m.emote = null; else if (this.ui.screen === 'phone' && !ride.busy && !m.hold && settings.view === 'third') m.emote = 'phone';
     if (!ride.busy && !lift) p.turnBody(dt, first || fishing);
     if (lift) {
       const aim = { yaw: p.yaw, pitch: p.pitch }; view.chase(cam, { x: lift.x, y: lift.y, z: lift.z, yaw: lift.yaw, speed: lift.v, turned: lift.turned, car: lift.seat.kind === 'car' }, aim, this.looked, base, calm, dt); p.yaw = aim.yaw; p.pitch = aim.pitch;
@@ -774,7 +784,7 @@ export class Game implements GameApi {
       const aim = { yaw: p.yaw, pitch: p.pitch }, y = d.y; view.chase(cam, { x: d.x, y, z: d.z, yaw: d.yaw, speed: d.v, turned: ride.turned, car: seat.kind === 'car' }, aim, this.looked, base, calm, dt); p.yaw = aim.yaw; p.pitch = aim.pitch;
       if (first) { ride.eyes(cam.position); cam.rotation.set(p.pitch + d.pitch + 0.08, p.yaw, seat.kind === 'bike' ? d.roll * 0.5 : d.roll, 'YXZ'); view.eyes(cam, base, dt); }
     } else if (first) { view.eyes(cam, base, dt); p.applyTo(cam, calm); }
-    else view.walk(cam, sat ? { x: p.pos.x, y: p.pos.y - 0.32 * this.bench.t, z: p.pos.z } : p.pos, p.yaw, p.pitch, Math.min(1, Math.max(0, p.speed - 2.4) / 2.8), base, dt);
+    else view.walk(cam, sat ? { x: p.pos.x, y: p.pos.y - 0.32 * this.bench.t, z: p.pos.z } : p.swim ? { x: p.pos.x, y: p.pos.y + (m.swim === 'under' ? 0.05 : 0.42), z: p.pos.z } : p.pos, p.yaw, p.pitch, Math.min(1, Math.max(0, p.speed - 2.4) / 2.8), base, dt);
     if (shot) {
       if (ride.busy) ride.eyes(cam.position); else cam.position.set(p.pos.x, p.pos.y + 1.58 - (sat ? 0.36 * this.bench.t : 0), p.pos.z);
       const e = { x: cam.position.x, y: cam.position.y, z: cam.position.z }; this.pocket.aimCamera(cam, e, (x, z) => !this.col.blocks(x, z, 0.2, e.y)); view.dist = shot.self ? 9 : 0; if (shot.self) this.home?.clear(cam.position);
@@ -784,7 +794,7 @@ export class Game implements GameApi {
     body.root.visible = !first && view.dist > (seat ? 1.4 : 0.75);
     if (seat) { const on = lift?.tilt ?? ride.model!.tilt; if (body.root.parent !== on) { on.add(body.root); body.root.position.set(0, 0, 0); body.root.rotation.set(0, 0, 0); } }
     else { if (body.root.parent !== ctx.scene) { ctx.scene.add(body.root); p.body = ride.busy ? d?.yaw ?? p.body : p.body; } body.root.position.copy(p.pos); if (m.seat && sat) body.root.position.set(sat.x, floorAt(sat.x, sat.z), sat.z); body.root.rotation.set(0, p.body, 0); }
-    { const f = sat ? 0.375 : 0, x = (sat ? sat.x : p.pos.x) - Math.sin(p.body) * f, z = (sat ? sat.z : p.pos.z) - Math.cos(p.body) * f; this.life?.ground?.(x, floorAt(x, z), z, seat || !body.root.visible ? 0 : 1, p.body, m.speed); }
+    { const f = sat ? 0.375 : 0, x = (sat ? sat.x : p.pos.x) - Math.sin(p.body) * f, z = (sat ? sat.z : p.pos.z) - Math.cos(p.body) * f; this.life?.ground?.(x, floorAt(x, z), z, seat || p.swim || !body.root.visible ? 0 : 1, p.body, m.speed); }
     body.update(dt, m); if (m.emote && !body.emote) m.emote = null; // over, or cut short by walking
   }
 
@@ -801,7 +811,7 @@ export class Game implements GameApi {
     if (playing && !this.started) { this.started = true; const d = this.saved; if (d && this.place() && !this.jobs.carry && !this.ride.busy) this.home?.wake?.(); if (!d || d.gift) this.ui.firstRide(!d ? 'square' : this.state.garage.out?.id === FIRST.id ? 'yard' : 'garage'); }
     if (this.body && title) this.body.root.visible = false;
     if (this.titled && !title) { this.titled = false; this.resize(); this.ride.sync(this.state.garage); } // everything back where it belongs
-    this.company?.update(dt); if (title) this.titleCamera(dt); else this.camera(on || this.mirror ? dt : 0, this.calm);
+    this.company?.update(dt); if (title) this.titleCamera(dt); else this.camera(on || this.mirror ? dt : 0, this.calm); if (!title && this.started) this.water?.update(dt, this.player, nameOf(ctx.quality), this.body?.root);
     ctx.camera.updateMatrixWorld(true); this.company?.settled();
     this.folk((playing || live || title) && !this.indoor ? dt : 0); if (this.police) { const d = this.ride.riding ? this.ride.drive : null, p = this.player.pos; this.police.update((playing || live || title) && !this.indoor ? dt : 0, { x: d?.x ?? p.x, z: d?.z ?? p.z, yaw: d?.yaw ?? this.player.body, v: d?.v ?? this.player.speed, id: d ? this.ride.id : null, playing: on && !title, menu: !playing, safe: this.indoor || !!this.state.here }); } this.chat(dt);
     ctx.mask.tick(dt);

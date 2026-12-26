@@ -1,5 +1,5 @@
 /** The whole island as a map, the town included. Drawn from src/island/plan.ts; reads well from a few hundred metres up to the whole island in one picture. */
-import { CIRCUIT, DISTRICTS, HALF, RAILWAY, READY, RIVERS, ROADS, SHORES, SITES, ISLES, type District, type Level } from '../island/plan.ts';
+import { CIRCUIT, DISTRICTS, HALF, RAILWAY, READY, WILD, RIVERS, ROADS, SHORES, SITES, ISLES, type District, type Level } from '../island/plan.ts';
 import type { Box, MapSource } from './hudmap.ts';
 import { C, TOWN_MAP } from './townmap.ts';
 
@@ -53,7 +53,7 @@ function block(g: CanvasRenderingContext2D, l: Level, c: string, inside?: () => 
 /** Streets of a quarter. Until houses stand there its blocks are plain ground. */
 function district(g: CanvasRenderingContext2D, d: District, dot: number): void {
   block(g, d, C.pave, () => {
-    const [w, h] = d.block; if (Math.min(w, h) < dot * 5) return; // too small to see
+    const [w, h] = d.block; if (WILD.has(d.id) || Math.min(w, h) < dot * 5) return; // too small to see
     for (const [c, e] of [[C.kerb, 1.8], [STREET, 0]] as const) {
       if (e && dot > 1.5) continue; g.fillStyle = c; const s = Math.max(d.street + e, 0.8 * dot);
       for (let i = Math.ceil(-d.hx / w); i * w <= d.hx; i++) g.fillRect(i * w - s / 2, -d.hz, s, d.hz * 2); for (let k = Math.ceil(-d.hz / h); k * h <= d.hz; k++) g.fillRect(-d.hx, k * h - s / 2, d.hx * 2, s);

@@ -1,6 +1,7 @@
 /** A person on screen: one skinned body, one skinned head of hair (one mesh for both far away), a helmet when riding. */
 import * as THREE from 'three';
 import { bottom, legs, surface, top } from './clothes.ts';
+import { snorkel } from '../water/mask.ts';
 import { backpack, glasses, hat, mask, phone, scarf } from './extras.ts';
 import { hair, helmet, tucked } from './hair.ts';
 import { hands } from './hands.ts';
@@ -98,7 +99,7 @@ export class Human {
     }
     if (this.extra) this.extra.visible = any; if (l.duty !== undefined && kit.badge) { this.capped = true; this.gear ??= this.skinned(); this.gear.material = kit.badge; this.carry(this.on, this.held); }
   }
-  private gear: THREE.SkinnedMesh | null = null; private on: Hat = 'cap'; private held: Held = null;
+  private mask: THREE.Group | null = null; private gear: THREE.SkinnedMesh | null = null; private on: Hat = 'cap'; private held: Held = null;
   /** An officer's cap or helmet, and what is in the hands. */
   carry(on: Hat, held: Held) { this.on = on; this.held = held; if (this.gear && this.kit && this.look.duty !== undefined) this.gear.geometry = this.kit.gear(this.look.duty, this.detail > 0.7 ? 0 : 1, on, held); }
   /** Everybody on duty gets the uniform. */
@@ -128,6 +129,7 @@ export class Human {
     this.parcelAt.position.copy(this.mover.parcel.pos); this.parcelAt.quaternion.copy(this.mover.parcel.rot); this.rodAt.position.copy(this.mover.rod.pos); this.rodAt.quaternion.copy(this.mover.rod.rot); this.poleAt.position.copy(this.mover.yoke.pos); this.poleAt.quaternion.copy(this.mover.yoke.rot);
     if (m.helmet && !this.gear) { const l = this.look, loose = !this.real && LOOSE[l.hair] && this.detail >= 0.35, o = this.real ? this.kit!.outfit(l) : null, k = o ? 'real' + o.fig + this.detail : loose ? [this.detail, l.build, l.age === 'child', l.hair, hooded(l)].join() : '' + this.detail; if (k !== this.under) { let g = hats.get(k); if (!g) { const p = helmet(this.detail); if (o) { const [y, z, q] = this.kit!.lift(o), w = 1.05 * q, ey = CHIN + EYE[1]; for (let i = 0; i < p.pos.length; i += 3) { p.pos[i] *= w; p.pos[i + 1] = (p.pos[i + 1] - ey) * q + ey + y; p.pos[i + 2] = (p.pos[i + 2] + 0.01) * w - 0.01 - z; } } g = Pack.join([p, ...(this.real ? [] : [tucked(this.detail)]), ...(loose ? [hair(shapeFor(l), l, this.detail, true)] : [])]); hats.set(k, g); } if (this.hat) this.hat.geometry = g; else this.hat = this.skinned(g); this.under = k; } }
     const call = this.mover.phone > 0.3; if (call && !this.gadget) { const k = 'phone' + shapeFor(this.look).id; let g = hats.get(k); if (!g) hats.set(k, g = Pack.join([phone(shapeFor(this.look))])); this.gadget = this.skinned(g); } if (this.gadget) this.gadget.visible = call;
+    if (m.snorkel && !this.mask) this.fig.add(this.mask = snorkel()); if (this.mask) { this.mask.visible = !!m.snorkel; if (m.snorkel) this.mover.eyes(this.mask); }
     if (this.hat) this.hat.visible = m.helmet && !this.gear; this.hair.visible = !!this.real || !m.helmet && this.detail >= 0.35;
   }
   dispose() { Human.living.delete(this); giveBack(this.key); this.key = ''; this.real?.body.dispose(); this.real?.head.dispose(); this.mat.dispose(); this.frame.dispose(); this.root.removeFromParent(); }

@@ -96,14 +96,14 @@ export class Collision {
   around(x: number, z: number): Collider[] { return [...this.near.get(cell(Math.floor(x / 4), Math.floor(z / 4))) ?? NONE, ...this.loose.filter(c => inside(c, x, z, 1.7))]; }
   /** The thing one would walk into at a place. */
   at(x: number, z: number, ok: (c: Collider) => boolean): Collider | null { for (const g of this.gates.values()) if (inside(g, x, z)) return null; return this.around(x, z).find(c => inside(c, x, z) && ok(c)) ?? null; }
-  /** Push a circle of radius r out of everything it overlaps. Moves p in place. `feet`: how high it stands, for things climbed onto. */
-  resolve(p: { x: number; z: number }, r: number, feet = -1e9) {
+  /** Push a circle of radius r out of everything it overlaps. Moves p in place. `feet`: how high it stands, for things climbed onto. `deep`: for swimmers, over how deep water they go. */
+  resolve(p: { x: number; z: number }, r: number, feet = -1e9, deep?: number) {
     for (let pass = 0; pass < 3; pass++) {
       let hit = false;
       for (const c of this.near.get(cell(Math.floor(p.x / 4), Math.floor(p.z / 4))) ?? NONE) if (!(c.up !== undefined && feet > c.up - STEP) && push(c, p, r)) hit = true;
       for (const c of this.gates.values()) if (push(c, p, r)) hit = true;
       for (const c of this.loose) if (!(c.up !== undefined && feet > c.up - STEP) && push(c, p, r)) hit = true;
-      if (this.wild) { if (p.x < INDOORS && ashore(p)) hit = true; }
+      if (this.wild) { if (p.x < INDOORS && ashore(p, deep)) hit = true; }
       else if (pondDist(p.x, p.z) < 1.06) {
         const e = 0.05, d = pondDist(p.x, p.z);
         const gx = pondDist(p.x + e, p.z) - d, gz = pondDist(p.x, p.z + e) - d, l = Math.hypot(gx, gz) || 1;

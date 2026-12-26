@@ -36,7 +36,7 @@ const FOOD = ['cafe', 'noodles', 'bakery', 'icecream', 'seafood', 'tea'];
 const FIXED: readonly MapSpot[] = [
   { id: 'post', kind: 'work', x: POST.x - 0.9, z: POST.z + 1.5 }, { id: 'showroom', kind: 'work', x: SHOWROOM.dealer.x, z: SHOWROOM.dealer.z, place: 'showroom' },
   ...([['plaza', 0, -85.6], ['lanternStreet', -40, -92], ['market', 41, -84.2], ['beach', -16, -152], ['pier', TRAVEL.pier.x, -199], ['courtyard', -43, -115]] as [PlaceId, number, number][]).map(([place, x, z]): MapSpot => ({ id: place, kind: 'place', x, z, place })),
-  ...COUNTERS.filter(c => c.id === 'tackle').map((c): MapSpot => ({ id: c.id, kind: 'shop', x: c.x, z: c.z, name: [...c.name] })),
+  ...COUNTERS.filter(c => c.id === 'tackle' || c.id === 'floats').map((c): MapSpot => ({ id: c.id, kind: 'shop', x: c.x, z: c.z, name: [...c.name] })),
   ...BUILDINGS.filter(b => b.sign?.[0]).map((b): MapSpot => ({ id: b.id, kind: FOOD.includes(b.trade) ? 'food' : 'shop', x: b.x, z: b.z + (b.face === 's' ? 1.5 : -1.5), name: b.sign! })),
 ];
 const MAIN = ['town', 'mountain', 'city', 'delta', 'beach', 'academy'], /** the first gets the best spot for its name */ rank = (id: string) => (MAIN.indexOf(id) + 99) % 99, goals = new Map<string, MapSpot>(), DEEP = SEA_Y - 0.5;

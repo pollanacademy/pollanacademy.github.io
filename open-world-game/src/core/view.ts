@@ -1,7 +1,8 @@
 /** The camera: in the player's eyes, over the shoulder, or behind what they ride. */
 import * as THREE from 'three';
 import type { Collision } from './collide.ts';
-import { floorAt } from './ground.ts';
+import { floorAt, heightAt } from './ground.ts';
+import { SEA_Y } from './town.ts';
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export class View {
@@ -23,7 +24,7 @@ export class View {
     const px = x + cs * side, pz = z - sn * side; let free = 0;
     for (; free < want; free += 0.12) { const s = free + 0.12, h = y - sp * s; if (h > this.ceil || (h < 9 && col.blocks(px + sn * cp * s, pz + cs * cp * s, 0.24, h))) break; }
     free = Math.min(free, want); this.dist = this.dist > free ? free : this.dist + (free - this.dist) * (1 - Math.exp(-dt * 5));
-    const d = this.dist, cx = px + sn * cp * d, cz = pz + cs * cp * d, low = floorAt(cx, cz) + 0.28, raw = y - sp * d;
+    const d = this.dist, cx = px + sn * cp * d, cz = pz + cs * cp * d, deck = floorAt(cx, cz), low = (deck > y + 1.3 && y < SEA_Y + 1.2 ? heightAt(cx, cz) : deck) + 0.28, raw = y - sp * d;
     const up = Math.max(0, low - raw); this.lift = up > this.lift ? up : this.lift + (up - this.lift) * (1 - Math.exp(-dt * 6));
     cam.position.set(cx, raw + this.lift, cz); cam.rotation.set(pitch - Math.atan2(this.lift, Math.max(1, d)) * 0.8, yaw, 0, 'YXZ');
   }

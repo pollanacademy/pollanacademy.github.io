@@ -1,6 +1,7 @@
 /** Who stands and sits about the town, and who rides what. Data only, so that the game, the paths and the tests all see the same. */
 import { COAST } from '../coast/people.ts';
 import { VILLAGE } from '../island/country/folk.ts';
+import { HAMLETS } from '../hamlets/all.ts';
 import { VENUES } from '../venues/people.ts';
 import type { Collider } from '../core/collide.ts';
 import type { Voice } from '../audio/lines.ts';
@@ -69,6 +70,7 @@ if (ISLAND.on) { // ---- at the school: the caretaker by the gate, a driver at t
   put(1.2, [one('tend', 'farmer', 364, 222.7, 0), one('tend', 'aunt', 361.6, 222.7, 0)]); put(1.1, [one('tend', 'farmer', 364.4, 247.2, PI), one('watch', 'kid', 362.8, 247.2, PI)]);
 }
 if (ISLAND.on) for (const { who, worth, ...more } of VILLAGE) put(worth, who, more);
+if (ISLAND.on) for (const { worth, who, ...more } of HAMLETS) put(worth, who, more);
 for (const { worth, who, ...more } of [...COAST, ...VENUES]) put(worth, who, more);
 /** Whoever sells something is there whatever else goes on: see sellers.ts. */
 export const SERVING: readonly Extra[] = LIST.flatMap(s => s.who).filter(e => e.does === 'serve');

@@ -5,6 +5,7 @@ import { BUILDINGS, TACKLE } from './town.ts';
 export const GEAR = {
   rod: { price: 300 }, /** casts in one box */ bait: { price: 30, casts: 10 }, helmet: { price: 360 }, box: { price: 700 },
   /** fish bite sooner */ carbon: { price: 4400 }, /** and stay on the hook longer */ net: { price: 900 }, /** meals in one bag, for cats and dogs */ petfood: { price: 60, casts: 5 },
+  /** mask and snorkel, to look and dive below the surface */ snorkel: { price: 900 },
 } as const satisfies Record<string, { price: number; casts?: number }>;
 export type GearId = keyof typeof GEAR;
 export const GEAR_IDS = Object.keys(GEAR) as GearId[];
@@ -19,11 +20,12 @@ export const isFull = (s: GearSave, g: GearId): boolean => { const k = LEFT[g]; 
 /** More bait than this does not fit in the bag. */
 export const BAIT_MAX = 100; const MOST = { bait: BAIT_MAX, food: 50 };
 
-export type CounterId = 'tackle' | 'minimart' | 'bikes';
+export type CounterId = 'tackle' | 'minimart' | 'bikes' | 'floats';
 export interface Counter { id: CounterId; /** where one stands to buy */ x: number; z: number; name: readonly [string, string]; sells: readonly GearId[] }
 const front = (id: CounterId, sells: readonly GearId[]): Counter => { const b = BUILDINGS.find(q => q.id === id)!; return { id, x: b.x, z: b.z + 1.5, name: b.sign!, sells }; };
 export const COUNTERS: readonly Counter[] = [
-  { id: 'tackle', x: TACKLE.x, z: TACKLE.z + 1.4, name: ['Đồ Câu Cầu Tàu', 'Pier Tackle'], sells: ['rod', 'carbon', 'net', 'bait'] },
+  { id: 'tackle', x: TACKLE.x, z: TACKLE.z + 1.4, name: ['Đồ Câu Cầu Tàu', 'Pier Tackle'], sells: ['rod', 'carbon', 'net', 'bait', 'snorkel'] },
+  { id: 'floats', x: 1495.4, z: 226.4, name: ['Thuê Phao Bơi', 'Floats and Masks'], sells: ['snorkel'] },
   front('minimart', ['rod', 'bait', 'petfood']), front('bikes', ['helmet', 'box']),
 ];
 export const counterOf = (id: CounterId): Counter => COUNTERS.find(c => c.id === id)!;

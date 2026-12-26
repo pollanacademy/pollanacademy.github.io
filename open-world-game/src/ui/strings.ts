@@ -66,6 +66,8 @@ const vi = {
   hint: { move: 'Đi', look: 'Nhìn', cut: 'Cắt cỏ', sprint: 'Đi nhanh', jump: 'Nhảy', view: 'Đổi góc máy', emote: 'Cử chỉ', closet: 'Tủ đồ', book: 'Sổ tay', phone: 'Điện thoại', map: 'Bản đồ', stop: 'Dừng' },
   emotes: { wave: 'Vẫy tay', bow: 'Cúi chào', cheer: 'Reo hò', dance: 'Nhảy múa', think: 'Suy nghĩ', phone: 'Xem điện thoại' },
   pet: { cat: 'Vuốt ve mèo', dog: 'Xoa đầu chó', sub: 'Nhẹ tay thôi nhé', feed: { cat: 'Cho mèo ăn', dog: 'Cho chó ăn' }, meals: (n: number) => `Còn ${n} phần ăn`, shop: 'Muốn cho ăn thì ghé Tiện Lợi 24', fed: { cat: 'Mèo ăn ngon lành', dog: 'Chó ăn ngon lành' } },
+  sea: { dive: 'Lặn xuống', diveSub: 'Xem san hô, nhặt vỏ ốc', up: 'Ngoi lên', upSub: 'Lên mặt nước thở', take: 'Nhặt lên', sold: 'Bán được ngay', first: 'Loại mới lần đầu nhặt được!', again: (n: number) => `Bạn đã nhặt được ${n} cái`, air: 'Hết hơi rồi, ngoi lên thôi', airSub: 'Thở vài giây rồi lặn tiếp',
+    shells: { cockle: 'Vỏ sò', scallop: 'Vỏ điệp', cowrie: 'Ốc sứ', conch: 'Ốc tù và', nautilus: 'Ốc anh vũ', pearl: 'Trai ngọc' } },
   bench: { sit: 'Ngồi xuống', sitSub: 'Nghỉ chân ngắm phố', sitHome: 'Nghỉ ngơi một chút', rise: 'Đứng dậy', riseSub: 'Hoặc bước đi' },
   closet: { title: 'Tủ đồ', kinds: 'Loại đồ', drag: 'Kéo để xoay người', body: 'Dáng người', skin: 'Màu da', colour: 'Màu', trim: 'Màu phối', wearing: 'Đang mặc', yours: 'Của bạn', free: 'Miễn phí', buy: 'Mua', earn: 'Làm thêm vài việc là đủ.', hint: 'Bấm vào món đồ để mặc thử.', trying: (n: string) => `Đang thử: ${n}.`, bought: (n: string) => `${n} đã là của bạn. Hợp lắm!` },
   book: {
@@ -191,6 +193,8 @@ const en: Strings = {
   hint: { move: 'Walk', look: 'Look', cut: 'Mow', sprint: 'Walk faster', jump: 'Jump', view: 'Change view', emote: 'Gestures', closet: 'Wardrobe', book: 'Notebook', phone: 'Phone', map: 'Map', stop: 'Pause' },
   emotes: { wave: 'Wave', bow: 'Bow', cheer: 'Cheer', dance: 'Dance', think: 'Think', phone: 'Check phone' },
   pet: { cat: 'Pet the cat', dog: 'Pat the dog', sub: 'Gently does it', feed: { cat: 'Feed the cat', dog: 'Feed the dog' }, meals: n => `${n} ${n === 1 ? 'meal' : 'meals'} left`, shop: 'Pet food is sold at Tiện Lợi 24', fed: { cat: 'The cat enjoys its meal', dog: 'The dog enjoys its meal' } },
+  sea: { dive: 'Dive down', diveSub: 'See the corals, pick up shells', up: 'Swim up', upSub: 'Back to the surface for air', take: 'Pick it up', sold: 'Sells right away', first: 'The first one of its kind!', again: (n: number) => `You have found ${n} of them`, air: 'Out of breath, going up', airSub: 'Breathe a few seconds, then dive again',
+    shells: { cockle: 'Cockle shell', scallop: 'Scallop shell', cowrie: 'Cowrie', conch: 'Conch', nautilus: 'Nautilus', pearl: 'Pearl oyster' } },
   bench: { sit: 'Sit down', sitSub: 'Rest and watch the town', sitHome: 'Put your feet up for a while', rise: 'Stand up', riseSub: 'Or just walk away' },
   closet: { title: 'Wardrobe', kinds: 'Kind of clothing', drag: 'Drag to turn around', body: 'Body', skin: 'Skin', colour: 'Colour', trim: 'Second colour', wearing: 'Wearing', yours: 'Yours', free: 'Free', buy: 'Buy', earn: 'A few more jobs will do it.', hint: 'Pick something to try it on.', trying: n => `Trying on: ${n}.`, bought: n => `${n}: all yours. It suits you!` },
   book: {
