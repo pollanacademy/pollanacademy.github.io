@@ -430,7 +430,7 @@ export class Game implements GameApi {
       if (own) { if (this.body) this.body.talk = open; } else if (q.soul === RIDER) this.passenger?.speak(open); else if (q.soul >= 0) life.mouth(q.soul, open);
     }
     if (this.body && !T.now.some(q => q.soul === PLAYER)) this.body.talk = 0; if (!T.now.some(q => q.soul === RIDER)) this.passenger?.speak(0);
-    audio.talk(list, f.inside ? 0 : T.crowd); this.ui.speech(this.settings.subs && screen === 'play' ? list.filter(l => loudAt(l.d, LINES[l.line].who === 'loa') > 0.1) : NONE);
+    audio.talk(list, f.inside ? 0 : T.crowd); this.ui.speech(this.settings.subs && screen === 'play' ? list.filter(l => loudAt(l.d, LINES[l.line].who === 'loa') > 0.1) : NONE, this.settings.subs && screen === 'play' && !at ? this.police?.heard(p.x, p.z) : null);
   }
   private moved = false;
   private body?: Body; private bodyDetail = 0; private barefoot = false;

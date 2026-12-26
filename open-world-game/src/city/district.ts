@@ -9,7 +9,10 @@ import { ready, SQUARE } from '../island/plan.ts';
 import { claim, cover, dip, mouth, register, shelter, type Host, type Square } from '../island/squares.ts';
 import { Kit } from '../world/kit.ts';
 import { distant } from './beacon.ts';
-import { City, lotColliders, mixed, type Lot } from './index.ts';
+import { City, FOOT, lotColliders, mixed, type Lot } from './index.ts';
+import { openStreet, seller } from '../life/sellers.ts';
+import { FIRMS, type Goods } from './firms.ts';
+import { cartsAt } from './towers.ts';
 import { furnishing, type Street } from './furnish.ts';
 import { gabling } from './gables.ts';
 import { beyond, CITY, cityDeck, FLOOR, MOUTHS, under } from './grid.ts';
@@ -43,6 +46,8 @@ const takeBoard = (h: Host) => { if (!board) { const map = sheet(h.tier ? 2048 :
 const taken = new Set([...known, ...famous].map(l => l.seed)), knownAt = sorted(known); let brandSet: { signs: THREE.MeshStandardMaterial; host: Host; made: Map<Brand, Shop> } | undefined;
 const bigAt = sorted(lots.filter(l => !taken.has(l.seed))), smallAt = sorted(houses), here = (sq: Square) => sq.i * 1000 + sq.j;
 
+/** Who sells before a door whose middle is `x` along the front: at the end of the cart, looking at the street. */
+const hawker = (o: { x: number; z: number; rot: number; seed: number }, x: number, goods: Goods, s = 1) => { const e = seller(o.x, o.z, o.rot, x - .1 * s, .34, goods === 'cart' ? 'food' : goods === 'fruit' ? 'fruit' : undefined, .35); return { ...e, n: 200 + Math.round(o.seed * 7 + x) }; };
 let looks = new Map<Lot, Lot>(), city: City | undefined, quarter: Library | undefined, things: Library | undefined, lamps: Lamps | undefined, spotsAt = new Map<number, Spot[]>(), solidAt = new Map<number, Collider[]>();
 /** What the ground of the whole city takes; tests/city.district.test.ts counts it again. */
 export const SQUARES = 72, CORNERS = 134163, INDEX = 201303;
@@ -76,7 +81,7 @@ if (ISLAND.parts.includes('city')) {
   register({
     id: 'city towers', radius: { low: 520, medium: 760, high: 1100, ultra: 1500 }, has: sq => bigAt.has(here(sq)),
     async start(h) { const c = city = new City(), t = light(h), list = mixed(lots, t); looks = new Map(lots.map((l, i) => [l, list[i]])); await c.build(h.ctx, h, t, lots.length * 2, undefined, h.tier); if (city !== c) return c.dispose(); h.root.add(c.group); },
-    make(sq) { const l = bigAt.get(here(sq)); if (!l) return null; const c = city!, on = c.add(l.map(o => looks.get(o)!)), tall = l.some(o => o.kind === 'landmark'); if (tall) near = true; return { colliders: lotColliders(l), dispose: () => { c.remove(on); if (tall) near = false; } }; },
+    make(sq) { const l = bigAt.get(here(sq)); if (!l) return null; const c = city!, on = c.add(l.map(o => looks.get(o)!)), tall = l.some(o => o.kind === 'landmark'), close = openStreet(l.filter(o => o.kind === 'shop block' || o.kind === 'chung cư').flatMap(o => cartsAt(o.kind, looks.get(o)!.look ?? 0, FOOT[o.kind].w).map(x => hawker(o, x, 'cart')))); if (tall) near = true; return { colliders: lotColliders(l), dispose: () => { close(); c.remove(on); if (tall) near = false; } }; },
     update(eye) { city!.update(eye); }, stop() { city?.dispose(); city = undefined; },
   });
   register({
@@ -107,7 +112,7 @@ if (ISLAND.parts.includes('city')) {
   register({
     id: 'city houses', radius: { low: 260, medium: 380, high: 560, ultra: 760 }, has: sq => smallAt.has(here(sq)),
     async start(h) { const t = light(h), q = quarter = t ? new Library() : borrow(h), done = pool?.done; const { open } = await (walls ??= sides()), list = await drain(assigning(houses, t, open)); if (quarter !== q) return; rows = new Map(houses.map((o, i) => [o, list[i]])); tier = t; if (!t) return done; await q.build(h.ctx, h, tier, models(tier), 1500, 'city houses', [1536, 2048, 2560][tier], 7, [.16, .45, .8][tier]); if (quarter !== q) return q.dispose(); for (const m of q.group.children) if (m.name.endsWith('plant')) m.castShadow = t > 1; h.root.add(q.group); },
-    make(sq) { const l = smallAt.get(here(sq)); if (!l) return null; const q = quarter!, on = q.add(l.flatMap(o => pieces(o, rows.get(o)!, tier))); return { colliders: l.flatMap(o => rowColliders(o, rows.get(o)!)), dispose: () => q.remove(on) }; },
+    make(sq) { const l = smallAt.get(here(sq)); if (!l) return null; const q = quarter!, on = q.add(l.flatMap(o => pieces(o, rows.get(o)!, tier))); const close = openStreet(l.filter(o => { const f = FIRMS[rows.get(o)!.firm]; return f && (f.goods === 'cart' || f.goods === 'fruit' || f.goods === 'buckets'); }).map(o => hawker(o, 0, FIRMS[rows.get(o)!.firm].goods, o.w / 4))); return { colliders: l.flatMap(o => rowColliders(o, rows.get(o)!)), dispose: () => { close(); q.remove(on); } }; },
     update(eye) { quarter!.update(eye); }, stop() { giveBack(quarter); quarter = undefined; },
   });
   register({

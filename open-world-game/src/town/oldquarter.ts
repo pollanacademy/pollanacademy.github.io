@@ -91,6 +91,7 @@ const { spots, solid, bikes } = (() => {
   for (const [i, x, z, a] of [[0, -14.4, -11.6, 0.35], [1, 14.4, -11.6, -0.35], [2, 13.9, -17.4, -PI / 2]]) { const q = G(x, z, a); put(`cart ${i}`, q); box(q, 0.95, 0.55); } for (const [x, z] of [[-13.4, -15], [-13.2, -18.4]]) { const q = G(x, z, 0.4); put('table', q); box(q, 0.3, 0.3, 0.5); } for (let i = 0; i < 6; i++) { const q = G(-12.6 + i * 0.85, -1.5, PI / 2 + 0.06); leave(q); } put('bins', G(10.9, -1.0)); return { spots, solid, bikes };
 })();
 /** Where people leave their bikes here. They are drawn by src/life/parked.ts: run dev/stands.ts after a change. */
+export const quarterSpots: readonly Spot[] = spots;
 export const quarterBikes: readonly Bike[] = bikes;
 /** All that is solid in Chợ Cũ. */
 export const quarterSolids = (): Collider[] => [...plotColliders(SHOPS), ...solid];

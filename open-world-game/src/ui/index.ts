@@ -443,9 +443,9 @@ export class Ui implements UiModule {
     this.paintBanner();
   }
 
-  speech(said: readonly TalkSound[]): void {
-    if (!this.changed('subs', said.map(s => s.line).join())) return;
-    this.el.subs.replaceChildren(...said.map(s => h('p', {}, h('span', {}, LINES[s.line][this.lang]))));
+  speech(said: readonly TalkSound[], plain: string | null = null): void {
+    if (!this.changed('subs', said.map(s => s.line).join() + '|' + (plain ?? ''))) return;
+    this.el.subs.replaceChildren(...[...said.map(s => LINES[s.line][this.lang]), ...(plain ? [plain] : [])].map(t => h('p', {}, h('span', {}, t))));
   }
   sold(units: number, money: number): void {
     if (this.banners[0]?.kind === 'full') this.bannerTill = 0;

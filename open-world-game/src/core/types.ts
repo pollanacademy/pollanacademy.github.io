@@ -387,6 +387,6 @@ export interface UiModule {
   missionDone(m: Mission, week: boolean): void; featDone(q: Feat): void;
   denied(reason: 'money' | 'max'): void;
   /** What is being said now, written small at the bottom. Every frame. */
-  speech(said: readonly TalkSound[]): void;
+  speech(said: readonly TalkSound[], /** words without a recording */ plain?: string | null): void;
   fatal(message: string): void;
 }

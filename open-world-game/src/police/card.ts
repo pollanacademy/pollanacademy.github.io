@@ -15,11 +15,6 @@ export class Card {
     addEventListener('keydown', e => { if (!this.done || e.repeat || !['KeyE', 'Enter', 'Space'].includes(e.code)) return; e.preventDefault(); e.stopImmediatePropagation(); this.take(); }, true);
     addEventListener('pointerdown', () => { if (this.done && document.pointerLockElement) this.take(); }, true); // the mouse is held by the game: a click anywhere takes the ticket
   }
-  private talks = [0, 1].map(k => ({ el: h('p', { class: k ? 'pc-talk two' : 'pc-talk', hidden: true }), x: 0, y: 0, z: 0, left: 0 }));
-  /** Words over a head in the world: 0 the officer, 1 whoever is spoken to. */
-  talk(k: 0 | 1, text: string, x: number, y: number, z: number, secs: number) { const t = this.talks[k]; if (!t.el.parentNode) this.root.append(t.el); t.el.textContent = text; Object.assign(t, { x, y, z, left: secs }); }
-  /** Puts the words where the camera sees the head. */
-  float(dt: number, eye: { project(x: number, y: number, z: number): { x: number; y: number; far: number } | null }) { for (const t of this.talks) { if (t.left <= 0) continue; t.left -= dt; const p = t.left > 0 ? eye.project(t.x, t.y, t.z) : null, on = !!p && p.far < 24; if (t.el.hidden === on) t.el.hidden = !on; if (on) t.el.style.transform = `translate(${p!.x.toFixed(1)}px, ${p!.y.toFixed(1)}px) translate(-50%, -100%)`; } }
   private take() { const f = this.done; this.done = null; f?.(); }
   get open() { return !!this.paper; }
   /** Only while playing. */ show(on: boolean, lang: 'vi' | 'en') { this.root.hidden = !on; this.lang = lang; }

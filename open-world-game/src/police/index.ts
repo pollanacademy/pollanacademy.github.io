@@ -12,7 +12,7 @@ import { asphalt, SCHOOL_ZEBRA } from '../life/ways.ts';
 import { groupOf, VEHICLES } from '../vehicles/garage.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import { Card } from './card.ts';
-import { Check, type Speech, type Stream } from './check.ts';
+import { Check, type Line, type Speech, type Stream } from './check.ts';
 import { Chaser, Trail } from './chaser.ts';
 import { Garage, SIZE, type Kind, type Patrol } from './vehicles/index.ts';
 import { Guard } from './officer.ts';
@@ -87,7 +87,7 @@ export class Police {
 
   update(dt: number, me: Me) {
     if (!this.ready) return; const c = this.case, { card } = this; this.t += dt; card.show(me.playing, this.host.lang()); if (dt <= 0) return; if (!me.playing) { this.siren.play(0, dt); if (c.phase === 'calm') { this.duties(dt, me); this.draw(dt, me); } return; }
-    card.update(dt); card.float(dt, this.eye);
+    card.update(dt); if (this.said && (this.said.left -= dt) <= 0) this.said = null;
     // what the player does, and who sees it
     const v = Math.abs(me.v), s = me.v < 0 ? -1 : 1, place = this.road.step(dt, this.clock, me.x, me.z, -Math.sin(me.yaw) * s, -Math.cos(me.yaw) * s, v, !!me.id && groupOf(me.id) === 'bicycle'); if (!me.id) this.judge.clear(); this.offence = me.id ? this.judge.step(place, dt) : null;
     const chase = c.phase === 'chase'; this.seen = (chase || !!this.offence) && [...this.chasers.filter(q => q.on), ...this.walkers()].some(p => hypot(p.x - me.x, p.z - me.z) < (chase ? 70 : LAW.sight) && this.clear(p.x, p.z, me.x, me.z));
@@ -113,8 +113,8 @@ export class Police {
       if (c.phase === 'stop' && hypot(g.x - me.x, g.z - me.z) < LAW.sight) { g.pose = 'point'; g.face(me.x, me.z, dt); } else if (D.what === 'zebra') { g.pose = this.halting ? 'halt' : i ? 'waveon' : g.watch; turn(g, this.halting ? post.yaw + (i ? 1 : -1) * 0.9 : post.yaw); } else if (i && D.what === 'lights') { const l = signal(this.clock, 0), change = l.lamp === 'yellow' || (l.lamp === 'red' && l.left > 27); turn(g, l.lamp === 'red' ? -PI / 2 : 0); g.pose = change ? 'halt' : l.left % 9 < 3 ? 'waveon' : 'direct'; } else { g.pose = g.watch; turn(g, post.yaw); }
     }
   }
-  /** licence and registration, please */ readonly check = new Check(); private say: Speech = (who, line, x, y, z, secs) => this.card.talk(who === 'officer' ? 0 : 1, STOP[this.host.lang()][line], x, y, z, secs);
-  private at = new THREE.Vector3(); private eye = { project: (x: number, y: number, z: number) => { const C = this.host.ctx.camera, v = this.at.set(x, y, z), far = v.distanceTo(C.position); v.project(C); return v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1 ? null : { x: (v.x * 0.5 + 0.5) * innerWidth, y: (0.5 - v.y * 0.5) * innerHeight, far }; } };
+  /** licence and registration, please */ readonly check = new Check(); private said: { line: Line; x: number; z: number; left: number } | null = null; private say: Speech = (_who, line, x, _y, z, secs) => { this.said = { line, x, z, left: secs }; };
+  /** What an officer or a driver says within earshot, for the subtitles. */ heard(x: number, z: number): string | null { const s = this.said; return s && hypot(s.x - x, s.z - z) < 14 ? STOP[this.host.lang()][s.line] : null; }
   /** how long each has had one near */ private met: number[] = [];
   /** At the school: they stop the traffic for ten seconds in every twenty-four and see the pupils over. */
   private halting = false; private turn = 0;
