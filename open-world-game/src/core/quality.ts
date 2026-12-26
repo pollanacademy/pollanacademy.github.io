@@ -29,7 +29,13 @@ export function guessQuality(gl: WebGL2RenderingContext | WebGLRenderingContext)
   const touch = matchMedia('(pointer: coarse)').matches;
   if (/swiftshader|llvmpipe|software/i.test(gpu)) return 'low';
   if (touch) return /Apple GPU|Adreno \(TM\) [78]\d\d|Mali-G7[1-9]\d|Immortalis|Xclipse/i.test(gpu) ? 'phone' : 'low';
-  if (/RTX [345]\d{3}|RX [679]\d{3}|Apple M\d+ (Pro|Max|Ultra)/i.test(gpu)) return 'ultra';
-  if (/RTX|GTX 1[06]\d\d|RX 5|Apple M\d|Arc/i.test(gpu)) return 'high';
+  return cardLevel(gpu);
+}
+/** Where a computer starts. The number at the end counts more than the series: a 3050 is half a 3070, and a laptop's card is weaker than its name. */
+export function cardLevel(gpu: string): Level {
+  const m = /RTX\s*(\d)0(\d)0/i.exec(gpu), laptop = /laptop|mobile|max-q/i.test(gpu);
+  if (m) { const [series, size] = [+m[1], +m[2]]; return series >= 3 && size >= 7 && !laptop || series >= 4 && size >= 8 ? 'ultra' : size <= 5 ? 'medium' : 'high'; }
+  if (/RX [679][89]\d\d|Apple M\d+ (Pro|Max|Ultra)/i.test(gpu)) return 'ultra';
+  if (/RX [679]\d{3}|Apple M\d|Arc A7/i.test(gpu)) return 'high';
   return 'medium';
 }

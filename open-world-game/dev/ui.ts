@@ -7,6 +7,7 @@
  * &book=<0..1> fills the notebook that far, with &stamps= and &page=today|fish|vehicles|clothes|feats (screen=book)
  * &event=sold|full|unlock|clear|money|max|two &fatal=webgl|other &auto &dbg &sim (walking near things is simulated by keys 1-5)
  */
+import { buyGear, newGear } from '../src/core/gear.ts';
 import { newBank } from '../src/core/bank.ts';
 import { newRecord } from '../src/police/rules.ts';
 import { Book, claim, newBook, stamp } from '../src/core/book.ts';
@@ -56,7 +57,7 @@ const lv = (q.get('lv') ?? '0,0,0,0').split(',').map(Number);
 const list = (k: string) => (q.get(k) ?? '').split(',');
 const rec = <T,>(f: (id: AreaId) => T) => Object.fromEntries(AREAS.map(a => [a.id, f(a.id)])) as Record<AreaId, T>;
 const here = q.get('here') === 'none' ? null : ((q.get('here') ?? 'garden') as AreaId);
-const fresh = (): GameState => ({
+const fresh = (): GameState => ({ gear: newGear(),
   money: Number(q.get('money') ?? 0), bag: Number(q.get('bag') ?? 0), bagValue: Number(q.get('value') ?? q.get('bag') ?? 0), capacity: Number(q.get('cap') ?? STATS.storage[lv[2]]),
   levels: { speed: lv[0], width: lv[1], storage: lv[2], efficiency: lv[3] },
   unlocked: rec(id => id === 'garden' || list('open').includes(id)), cleared: rec(id => list('cleared').includes(id)),
@@ -98,6 +99,7 @@ const api: GameApi = {
     log.push(`buy ${id}`);
     return true;
   },
+  buyGear(id) { const d = buyGear(state, id); if (d === 'money') ui.denied('money'); return d === 'ok'; },
   buyVehicle(id, paint) { const d = G.buyVehicle(state, id, paint); if (d === 'money') ui.denied('money'); log.push(`car ${id} ${d}`); return d === 'ok'; },
   plateOf: () => '64-K5 12345', sound() {},
   repaintVehicle(id, paint) { const d = G.repaint(state, id, paint); if (d === 'money') ui.denied('money'); log.push(`paint ${paint} ${d}`); return d === 'ok'; },
@@ -115,7 +117,7 @@ const api: GameApi = {
     else if (p?.kind === 'gate') { if (!p.canAfford) ui.denied('money'); else { state.money -= p.price; state.unlocked[area] = true; kind = null; ui.unlockedArea(area); } }
     else if (p?.kind === 'regrow') { state.progress.garden = 0; state.cleared.garden = false; kind = null; }
   },
-  indoors: () => null, decor: null, arrange() {}, picture: () => null, place: () => (q.has('town') || q.has('drive') ? 'palmRoad' : null), town: () => (q.has('town') ? card() : null), at: () => ({ x: at.x, z: at.z, yaw: at.yaw, face: at.yaw, car: { x: -12, z: -81 } }), route: () => (q.has('way') ? WAY : null), target: () => null, account: q.has('acc') ? { line: () => q.get('acc') || 'Đăng nhập', open() { log.push('account'); } } : null, spot: () => (q.has('spot') ? { x: Number(q.get('spot')!.split(',')[0]), y: Number(q.get('spot')!.split(',')[1]) } : null), enter() { log.push('enter'); go('play'); }, travel() {}, resetSave() { log.push('reset'); state = { ...fresh(), money: 0, bag: 0, bagValue: 0, levels: { speed: 0, width: 0, storage: 0, efficiency: 0 }, totalEarned: 0, totalCut: 0 }; },
+  indoors: () => null, decor: null, arrange() {}, picture: () => null, place: () => (q.has('town') || q.has('drive') ? 'palmRoad' : null), town: () => (q.has('town') ? card() : null), at: () => ({ x: at.x, z: at.z, yaw: at.yaw, face: at.yaw, car: { x: -12, z: -81 } }), route: () => (q.has('way') ? WAY : null), target: () => null, account: q.has('acc') ? { line: () => q.get('acc') || 'Đăng nhập', open() { log.push('account'); }, locked: () => false } : null, spot: () => (q.has('spot') ? { x: Number(q.get('spot')!.split(',')[0]), y: Number(q.get('spot')!.split(',')[1]) } : null), enter() { log.push('enter'); go('play'); }, travel() {}, resetSave() { log.push('reset'); state = { ...fresh(), money: 0, bag: 0, bagValue: 0, levels: { speed: 0, width: 0, storage: 0, efficiency: 0 }, totalEarned: 0, totalCut: 0 }; },
 };
 input.setSensitivity(settings.sensitivity);
 input.onRelease = () => { log.push('release'); ui.show('pause'); };

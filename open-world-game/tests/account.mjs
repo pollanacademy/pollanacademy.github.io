@@ -40,6 +40,7 @@ const seed = money => ctl({ seed: save(money) });
 
 await part('1 moving in', async () => {
   const o = await browser({ [GUEST]: save(300) }); check('opens for a guest', await o.load()); check('the line says log in', await o.line() === 'Đăng nhập');
+  await o.on(() => document.querySelector('#go-town').click()); check('no login, no play', await o.view('login') && !(await o.on(() => __game.started)) && await o.on(() => __game.ui.screen) === 'title' && /Đăng nhập để chơi/.test(await o.text()));
   check('a guest asks the server nothing', (await ctl({})).log.length === 0);
   await o.login('12345', 'x'); check('not a phone number', /10 số/.test(await o.text())); check('and nothing was sent', (await ctl({})).log.length === 0);
   await o.p.fill('#acc-id', ''); await o.p.focus('#acc-id'); await o.p.keyboard.type('wasde 0900 000 001'); check('game keys only type', await o.p.inputValue('#acc-id') === 'wasde 0900 000 001' && await o.on(() => __game.ui.screen) === 'title');

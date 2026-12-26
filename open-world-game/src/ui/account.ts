@@ -42,6 +42,8 @@ export class Account {
     const { t } = this, s = keep.status;
     return s === 'guest' ? t.login : s === 'ended' ? t.again : s === 'ask' ? t.askLine : s === 'waiting' ? t.waitLine : s === 'newer' || s === 'broken' ? t.problem : s === 'name' ? t.noName : keep.note.name ? t.as(keep.note.name) : s === 'wait' ? t.opening : t.title;
   }
+  /** Only who is logged in plays. Where there is no login at all (another address than the school's site) the game is open. */
+  locked(): boolean { const s = keep.status; return s === 'guest' || s === 'ended'; }
   open(what?: 'reset'): void {
     if (!this.view) this.before = document.activeElement as HTMLElement | null;
     this.want = what ?? null; this.render(this.want ?? this.fitting());
@@ -124,7 +126,7 @@ export class Account {
         const f = r.why === 'who' ? who : pw; f.say(r.why === 'who' ? (staff ? t.errUser : t.errPhone) : r.why === 'bad' ? (staff ? t.badUser : t.bad) : t[r.why]); f.input.focus(); f.input.select();
       });
     } }, who.el, pw.el, h('div', { class: 'acc-row' }, b, swap));
-    return [keep.status === 'ended' ? t.again : t.login, keep.status === 'ended' ? t.ended : t.why, form, h('p', { class: 'acc-foot' }, t.none + ' ', h('a', { href: `${HOME}portal.html`, target: '_blank', rel: 'noopener' }, t.portal))];
+    return [keep.status === 'ended' ? t.again : t.toPlay, keep.status === 'ended' ? t.ended : t.why, form, h('p', { class: 'acc-foot' }, t.none + ' ', h('a', { href: `${HOME}portal.html`, target: '_blank', rel: 'noopener' }, t.portal))];
   }
   private name(): [string, string, ...Node[]] {
     const { t } = this, had = keep.note.name;

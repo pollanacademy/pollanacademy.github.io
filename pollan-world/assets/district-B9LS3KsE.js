@@ -1,1 +1,0 @@
-export{t as CORNERS,n as INDEX,r as SQUARES,i as lots}from"./district-x6LVg-UX.js";
