@@ -186,7 +186,7 @@ export const poly = (g: CanvasRenderingContext2D, p: number[][], c: string) => {
 const WING = [[70, 5, 34, 16, 9, 31], [1, 36, 1, 43, 9, 45], [23, 48], [28, 54, 27, 61, 20, 68], [53, 68], [53, 60, 58, 55, 67, 52], [58, 49], [69, 48, 77, 44, 82, 38], [71, 36], [81, 34, 88, 29, 92, 22], [82, 22], [91, 16, 98, 8, 100, 0]];
 /** The same wing, with its name, drawn in a picture. */
 export function wingOn(g: CanvasRenderingContext2D, x: number, y: number, w: number, c: string) {
-  g.save(); g.translate(x, y); g.scale(w / 100, w / 100); g.fillStyle = g.strokeStyle = c; g.beginPath(); g.moveTo(100, 0); for (const p of WING) if (p.length < 3) g.lineTo(p[0], p[1]); else g.bezierCurveTo(p[0], p[1], p[2], p[3], p[4], p[5]); g.fill(); word(g, 'HONDA', 14, 76, 11, 12, 2.8); g.restore();
+  g.save(); g.translate(x, y); g.scale(w / 100, w / 100); g.fillStyle = g.strokeStyle = c; g.beginPath(); g.moveTo(100, 0); for (const p of WING) if (p.length < 3) g.lineTo(p[0], p[1]); else g.bezierCurveTo(p[0], p[1], p[2], p[3], p[4], p[5]); g.fill(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 2.6; for (const [a, b, c, d] of [[60, 50, 24, 40], [73, 37, 36, 28], [84, 23, 50, 16]]) { g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + c) / 2, (b + d) / 2 + 3, c, d); g.stroke(); } g.globalCompositeOperation = 'source-over'; word(g, 'HONDA', 8, 76, 15, 15.6, 4, 0, 1.4); g.restore();
 }
 /** The wing and the name under it as thin plates, x to the right and y up, `w` wide, in one plain red so that low sun does not bleach them. */
 export function wing(k: Kit, w: number, color = 0x860710) {

@@ -18,7 +18,7 @@ await p.addInitScript(() => {
 await p.goto(process.argv[2] + '?debug&lang=en');
 await p.waitForFunction(() => window.__game?.player && window.__game.ui.screen === 'title', null, { timeout: 50000 });
 await p.evaluate(() => { __game.parts.env.render = () => {}; });
-await p.locator('button', { hasText: /go to town/i }).first().click(); await p.waitForTimeout(2500);
+await p.locator('#ui .title button').first().click(); await p.waitForTimeout(2500);
 const hear = (ms = 1200) => p.evaluate(async ms => { const a = new Float32Array(8192); let peak = 0, sum = 0, n = 0; for (const t = performance.now(); performance.now() - t < ms;) { __an.getFloatTimeDomainData(a); for (const v of a) { peak = Math.max(peak, Math.abs(v)); sum += v * v; n++; } await new Promise(r => setTimeout(r, 60)); } return { rms: Math.sqrt(sum / n), peak, state: __an.context.state }; }, ms);
 const log = (n, r, ok) => { console.log(ok ? 'PASS' : 'FAIL', n, `loudness ${(20 * Math.log10(r.rms + 1e-9)).toFixed(0)} dB, peak ${r.peak.toFixed(2)}`, r.state); if (!ok) process.exitCode = 1; };
 const quiet = await hear(); log('town air is audible', quiet, quiet.rms > 1e-4 && quiet.state === 'running');

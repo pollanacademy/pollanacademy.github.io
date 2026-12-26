@@ -3,10 +3,12 @@ import { AREAS, pondDist, TREES, YARD } from '../core/layout.ts';
 import { cleared } from '../core/town.ts';
 import { heightAt } from '../core/ground.ts';
 import { rng, vnoise } from '../core/noise.ts';
+import { PASSES } from './sun.ts';
 import type { Quality } from '../core/types.ts';
 import { T, tileUV } from './atlas.ts';
 import { CardBuilder, drawCount } from './foliage.ts';
 import { outside } from './trees.ts';
+import { GARDEN, ISLAND } from '../core/config.ts';
 
 type Kind = 'hydrangeaBlue' | 'hydrangeaPink' | 'lavender' | 'rose' | 'box' | 'shrub' | 'laurel' | 'thicket';
 interface Plant { k: Kind; x: number; z: number; s: number; rot: number }
@@ -28,7 +30,7 @@ const BED: [Kind, number, number, number][] = [
 ];
 const RADIUS: Record<Kind, number> = { hydrangeaBlue: 0.58, hydrangeaPink: 0.58, lavender: 0, rose: 0.5, box: 0.5, shrub: 0.75, laurel: 0.7, thicket: 0 };
 
-export const BUSH_COLLIDERS: { x: number; z: number; r: number }[] = BED.filter(b => RADIUS[b[0]] > 0).map(([k, x, z, s]) => ({ x, z, r: +(RADIUS[k] * s).toFixed(2) }));
+export const BUSH_COLLIDERS: { x: number; z: number; r: number }[] = (ISLAND.on && !GARDEN ? [] : BED).filter(b => RADIUS[b[0]] > 0).map(([k, x, z, s]) => ({ x, z, r: +(RADIUS[k] * s).toFixed(2) }));
 
 function wild(): Plant[] {
   const out: Plant[] = [], R = rng(5);
@@ -105,6 +107,8 @@ export class Bushes {
   private geos: THREE.BufferGeometry[] = [];
   private wild: THREE.InstancedMesh[] = [];
 
+  private wide = true;
+  constructor() { PASSES.add(w => { if (!this.wide) for (const m of this.wild) m.castShadow = w !== 'far'; }); }
   build(mat: THREE.Material, depth: THREE.Material) {
     this.group.name = 'bushes';
     const byHand: Plant[] = BED.map(([k, x, z, s], i) => ({ k, x, z, s, rot: i * 1.7 })), all = wild();
@@ -134,9 +138,12 @@ export class Bushes {
       });
     });
   }
+  /** From the sea front the town hides them all. */
+  update(eye: THREE.Vector3) { this.group.visible = this.wide || eye.z > -128; }
   setQuality(q: Quality) {
     for (const g of this.geos) g.setDrawRange(0, drawCount(g, q.foliage));
     for (const m of this.wild) m.castShadow = q.shadowMap >= 1536;
+    this.wide = !q.beat;
   }
 }
 

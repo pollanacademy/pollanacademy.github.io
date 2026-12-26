@@ -18,7 +18,7 @@ export const HOMES: readonly Home[] = [
   { ...CAT, kind: 'cat', mark: 1, base: 0xcf8f4c, dark: 0x9c5522, light: 0xf0dcc0, eye: 0xc98f2c, x: 20.6, z: -108.2, yaw: 0.6, r: 5 },
   { ...TAN, base: 0xc08a4e, x: -13.75, z: -105, yaw: -1.25, r: 4, sleeper: true },
   { kind: 'dog', mark: 3, base: 0x232020, dark: 0x151313, light: 0xb87a42, eye: 0x4a2611, nose: 0x100e0d, x: 9.6, z: -97.4, yaw: -0.8, r: 8 },
-  { ...TAN, base: 0xd9c4a0, dark: 0xb08d5e, light: 0xf1e7d3, x: -26.6, z: -140.1, yaw: 0.4, r: 8 },
+  { ...TAN, mark: 4, base: 0xa5683a, dark: 0x2c1a10, light: 0xc99a6a, x: -26.6, z: -140.1, yaw: 0.4, r: 8 },
 ];
 /** Half a body's width, for walls. */
 const WIDE = { cat: 0.13, dog: 0.24 }, FAST = { cat: 5.4, dog: 6 }, EASY = { cat: 0.62, dog: 1.05 };
@@ -26,7 +26,7 @@ const PI2 = Math.PI * 2, turn = (a: number) => { a %= PI2; return a > Math.PI ? 
 
 export class Pet {
   readonly i: number; readonly home: Home; x: number; z: number; y: number; yaw: number; /** m/s really covered */ v = 0; act: Act; clock = 0;
-  gx = 0; gz = 0; pace = 0; /** seconds before it may be startled anew */ calm = 0; look = 0; gaze = 0; glance = 0; blink = 3; phase = 0; bend = 0; wag = 0; keen = 0; slope = 0; stuck = 0; pose: Pose; hid = false;
+  gx = 0; gz = 0; pace = 0; /** seconds before it may be startled anew */ calm = 0; look = 0; gaze = 0; glance = 0; blink = 3; phase = 0; bend = 0; wag = 0; keen = 0; slope = 0; stuck = 0; pose: Pose; hid = false; /** seconds yet of being petted, how much it shows (0..1), and how long it stays unafraid of who did it */ fond = 0; joy = 0; trust = 0;
   constructor(i: number, h: Home) { this.i = i; this.home = h; this.x = h.x; this.z = h.z; this.yaw = h.yaw; this.y = floorAt(h.x, h.z); this.act = h.sleeper ? 'sleep' : i % 2 ? 'sit' : 'stand'; this.pose = poseOf(h.kind, this.act); this.clock = 3 + i * 2.3; }
   get moving() { return this.act === 'walk' || this.act === 'run'; }
 }
@@ -41,6 +41,19 @@ export class Pets {
     this.time += dt; this.n = 0; if (on && Math.abs(on.v) > 1.2) this.drive(on.x, on.z, on.yaw, on.v, on.r ?? 0.4); for (const m of traffic) if (m.v > 1.2) this.drive(m.x, m.z, m.yaw, m.v, m.half);
     for (const p of this.all) this.live(p, dt, player, !on, people, out);
   }
+  /** The one within an arm's reach that would let itself be petted now. */
+  near(x: number, z: number): Pet | null {
+    let best: Pet | null = null, most = 1.35; for (const p of this.all) { const h = this.head(p), d = p.act === 'lie' || p.act === 'sleep' ? Math.hypot(h.x - x, h.z - z) + 0.45 : Math.hypot(p.x - x, p.z - z); if (d < most && p.fond <= 0 && p.act !== 'run' && Math.abs(floorAt(x, z) - p.y) < 0.4) { most = d; best = p; } } return best;
+  }
+  /** Where its head is, near enough. */
+  head(p: Pet) { const l = p.home.kind === 'cat' ? 0.16 : 0.32; return { x: p.x - Math.sin(p.yaw) * l, z: p.z - Math.cos(p.yaw) * l }; }
+  /** Somebody at this place pets it: it comes up to the hand, unless it is lying down, looks up and enjoys it for a moment. */
+  pet(p: Pet, x: number, z: number) {
+    p.fond = 3.4; p.trust = 9; const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), far = d - (p.home.kind === 'cat' ? 0.54 : 0.76);
+    if (far > 0.05 && p.act !== 'lie' && p.act !== 'sleep' && this.reach(p, dx / d, dz / d, far) > far - 0.02) { this.go(p, dx / d, dz / d, far, EASY[p.home.kind] * 1.35); p.keen = 0; return; }
+    this.rest(p);
+  }
+  private rest(p: Pet) { p.act = p.act === 'sleep' ? 'lie' : p.act === 'groom' ? 'sit' : p.act === 'walk' || p.act === 'stretch' ? 'stand' : p.act; p.clock = p.fond + 1.5 + this.R() * 2; }
   private drive(x: number, z: number, yaw: number, v: number, r: number) { const w = (this.wheels[this.n++] ??= { x: 0, z: 0, yaw: 0, v: 0, r: 0 }); if (v < 0) { yaw += Math.PI; v = -v; } w.x = x; w.z = z; w.yaw = yaw; w.v = v; w.r = r; }
   /** The vehicle that will come too close soonest, if it keeps going the way it goes. */
   private threat(p: Pet): Wheels | null {
@@ -76,17 +89,17 @@ export class Pets {
     const k = this.R(); p.act = cat ? (k < 0.45 ? 'sit' : k < 0.65 ? 'groom' : k < 0.88 ? 'lie' : 'stand') : k < 0.4 ? 'sit' : k < 0.65 ? 'lie' : 'stand'; p.clock = p.act === 'stand' ? 2 + this.R() * 3 : 6 + this.R() * 12;
   }
   private live(p: Pet, dt: number, pl: Watcher, afoot: boolean, people: readonly Walker[], out: number) {
-    const h = p.home; p.clock -= dt; p.calm -= dt; p.keen -= dt; const sx = p.x, sz = p.z;
+    const h = p.home; p.clock -= dt; p.calm -= dt; p.keen -= dt; p.fond -= dt; p.trust -= dt; const sx = p.x, sz = p.z;
     if (p.calm <= 0) {
-      const w = this.threat(p); if (w) this.flee(p, w);
-      else if (p.act !== 'run') {
-        const d = Math.hypot(pl.x - p.x, pl.z - p.z), v = Math.hypot(pl.vx, pl.vz); if (afoot && Math.abs(pl.y - p.y) < 1.2 && (d < (h.kind === 'cat' ? 0.6 : 0.7) || h.kind === 'cat' && v > 3 && d < 1.8)) this.yieldTo(p, pl.x, pl.z, v > 3);
+      const w = this.threat(p); if (w) { p.fond = p.trust = 0; this.flee(p, w); }
+      else if (p.act !== 'run' && p.fond <= 0) {
+        const d = Math.hypot(pl.x - p.x, pl.z - p.z), v = Math.hypot(pl.vx, pl.vz); if (afoot && p.trust <= 0 && Math.abs(pl.y - p.y) < 1.2 && (d < (h.kind === 'cat' ? 0.6 : 0.7) || h.kind === 'cat' && v > 3 && d < 1.8)) this.yieldTo(p, pl.x, pl.z, v > 3);
         else for (let i = 0; i < out; i++) { const q = people[i], dx = p.x - q.x, dz = p.z - q.z; if (Math.abs(dx) > 0.9 || Math.abs(dz) > 0.9) continue; if (dx * q.vx + dz * q.vz > 0.05 && dx * dx + dz * dz < 0.75) { this.yieldTo(p, q.x, q.z, false); break; } }
       }
     }
     if (p.clock <= 0) this.choose(p, pl, afoot);
     let bend = 0; if (p.moving) {
-      const dx = p.gx - p.x, dz = p.gz - p.z, d = Math.hypot(dx, dz); if (d < 0.12) { p.act = p.act === 'run' ? 'stand' : 'walk'; p.clock = 0; if (p.keen > 0) { p.act = 'stand'; p.clock = 1.6 + this.R() * 2; } else this.choose(p, pl, afoot); }
+      const dx = p.gx - p.x, dz = p.gz - p.z, d = Math.hypot(dx, dz); if (d < 0.12 && p.fond > 0) this.rest(p); else if (d < 0.12) { p.act = p.act === 'run' ? 'stand' : 'walk'; p.clock = 0; if (p.keen > 0) { p.act = 'stand'; p.clock = 1.6 + this.R() * 2; } else this.choose(p, pl, afoot); }
       else {
         const a = turn(Math.atan2(-dx, -dz) - p.yaw), fast = p.act === 'run', rate = (fast ? 11 : 3.2) * dt, st = clamp(a, -rate, rate); p.yaw = turn(p.yaw + st); bend = clamp(a, -1, 1);
         const want = Math.min(p.pace, d * 5 + 0.15) * clamp(1.25 - Math.abs(a) * (fast ? 0.35 : 0.9), 0.12, 1), v = p.v + clamp(want - p.v, -14 * dt, (fast ? 22 : 2.6) * dt), hx = fast ? dx / d : -Math.sin(p.yaw), hz = fast ? dz / d : -Math.cos(p.yaw), q = this.q;
@@ -97,8 +110,8 @@ export class Pets {
     p.phase = (p.phase + Math.min(real, p.v + 0.5) * dt / stride(h.kind, real)) % 1; p.y += (floorAt(p.x, p.z) - p.y) * Math.min(1, dt * 14); p.bend += (bend * (p.moving ? 1 : 0) - p.bend) * Math.min(1, dt * 6);
     // where it looks: at whoever is close, else about
     const px = pl.x - p.x, pz = pl.z - p.z, d = Math.hypot(px, pz); p.glance -= dt; if (p.glance <= 0) { p.glance = 1.5 + this.R() * 4; p.gaze = (this.R() - 0.5) * 1.7; }
-    const at = turn(Math.atan2(-px, -pz) - p.yaw), see = d < (p.keen > 0 ? 14 : 5.5) && Math.abs(at) < 2, still = p.act === 'groom' || p.act === 'sleep' || p.act === 'run' || p.act === 'stretch', want = p.act === 'sleep' && h.kind === 'dog' ? 0.32 : still ? 0 : see && !p.moving ? clamp(at, -1.15, 1.15) : p.moving ? bend * 0.5 : p.gaze; p.look += (want - p.look) * Math.min(1, dt * 4.5);
-    p.wag += ((h.kind === 'dog' && afoot && d < 3.5 && !still ? 1 : 0) - p.wag) * Math.min(1, dt * 3); p.blink -= dt; if (p.blink < -0.16) p.blink = 1.5 + this.R() * 5;
+    const at = turn(Math.atan2(-px, -pz) - p.yaw), see = d < (p.keen > 0 ? 14 : 5.5) && Math.abs(at) < 2, still = p.act === 'groom' || p.act === 'sleep' || p.act === 'run' || p.act === 'stretch', want = p.fond > 0 ? clamp(at, -1.15, 1.15) : p.act === 'sleep' && h.kind === 'dog' ? 0.32 : still ? 0 : see && !p.moving ? clamp(at, -1.15, 1.15) : p.moving ? bend * 0.5 : p.gaze; p.look += (want - p.look) * Math.min(1, dt * 4.5);
+    p.joy += ((p.fond > 0 && !p.moving ? 1 : 0) - p.joy) * Math.min(1, dt * 3.5); p.wag += ((h.kind === 'dog' && afoot && d < 3.5 && !still ? 1 : 0) - p.wag) * Math.min(1, dt * 3); p.blink -= dt; if (p.blink < -0.16) p.blink = 1.5 + this.R() * 5;
     toward(p.pose, TARGET[h.kind][p.act], 1 - Math.exp(-dt * (p.act === 'run' ? 14 : p.act === 'sleep' || p.act === 'lie' ? 2.6 : 5)));
   }
   /** Put one into a mood, for pictures and tests. */
@@ -112,7 +125,9 @@ export class Pets {
       const lie = p.act === 'sleep', dark = Math.min(1, (30 - d) / 10); if (dark > 0) feet.add(p.x, p.y, p.z, dark, p.yaw + (lie ? Math.PI / 2 : 0), 1, cat ? 0.5 : lie ? 1.1 : 0.85);
       if (!p.hid && d > 25 && (beat + p.i) % 2) continue; p.hid = false; const s = Math.sin(p.yaw), c = Math.cos(p.yaw), l = cat ? 0.13 : 0.22, up = Math.atan((floorAt(p.x - s * l, p.z - c * l) - floorAt(p.x + s * l, p.z + c * l)) / (2 * l)); p.slope += (clamp(up, -0.5, 0.5) - p.slope) * 0.25;
       stir.phase = p.phase; stir.speed = p.moving ? p.v : 0; stir.time = this.time + p.i * 3.1; stir.look = p.look; stir.bend = p.bend; stir.wag = p.wag; stir.blink = p.blink < 0 ? Math.sin(clamp(-p.blink / 0.16, 0, 1) * Math.PI) : 0;
-      const g = p.pose, nod = p.act === 'groom' && cat ? Math.sin(this.time * 7) * 0.13 : 0; g.head += nod; bones(p.home.kind, g, stir, world.makeRotationFromEuler(tilt.set(p.slope, p.yaw, 0, 'YXZ')).setPosition(p.x, p.y, p.z), herd.mats, o); g.head -= nod;
+      const g = p.pose, nod = p.act === 'groom' && cat ? Math.sin(this.time * 7) * 0.13 : 0, { head, lids, up: tail, ears, neck } = g; g.head += nod;
+      if (p.joy > 0.01) { const j = p.joy, rub = Math.sin(this.time * (cat ? 3.4 : 2.2)) * j; g.head += j * (cat ? 0.4 : 0.3) + rub * 0.1; g.neck += j * 0.1; g.lids = Math.max(lids, j * (cat ? 0.85 : 0.35)); g.ears -= j * (cat ? 0.1 : 0.45); if (cat && p.act === 'stand') g.up += j * 1.75; stir.look += rub * 0.22; }
+      bones(p.home.kind, g, stir, world.makeRotationFromEuler(tilt.set(p.slope, p.yaw, 0, 'YXZ')).setPosition(p.x, p.y, p.z), herd.mats, o); g.head = head; g.lids = lids; g.up = tail; g.ears = ears; g.neck = neck;
     }
     herd.mesh.visible = any;
   }

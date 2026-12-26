@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import type { Ctx } from '../core/types.ts';
 import { heightAt } from '../core/ground.ts';
 import { SEA_Y } from '../core/town.ts';
+import { TOUCH } from '../core/device.ts';
+import { Strip } from '../town/bands.ts';
 import { COTTAGE, PATHS, POND, WATER_Y, YARD, pondDist } from '../core/layout.ts';
-import { NOISE_GLSL } from '../core/noise.ts';
+import { NOISE_FAST, NOISE_GLSL, NOISE_UNIFORMS } from '../core/noise.ts';
 import { L, LAYERS } from './bake.ts';
 import type { Shared } from './materials.ts';
 
@@ -40,8 +42,9 @@ export class Terrain {
   }
 
   /** Squares that share one set of vertices, so most of the land can be left out of a picture. */
-  build(ctx: Ctx, s: Shared): THREE.Group {
-    const m0 = this.low ? 3 : 1.6, X = axis(PLAY.x0, PLAY.x1, this.step, REACH, PLAY.x0 - REACH, -90, 90, m0), Z = axis(PLAY.z0, PLAY.z1, this.step, REACH, -300, -196, 0, m0), w = X.length, h = Z.length;
+  build(ctx: Ctx, s: Shared, only?: { x0: number; z0: number; x1: number; z1: number }): THREE.Group {
+    const m0 = this.low ? 3 : 1.6, even = (a: number, b: number) => { const n = Math.ceil((b - a) / m0); return Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n); };
+    const X = only ? even(only.x0, only.x1) : axis(PLAY.x0, PLAY.x1, this.step, REACH, PLAY.x0 - REACH, -90, 90, m0), Z = only ? even(only.z0, only.z1) : axis(PLAY.z0, PLAY.z1, this.step, REACH, -300, -196, 0, m0), w = X.length, h = Z.length;
     const pos = new Float32Array(w * h * 3), nor = new Float32Array(w * h * 3), pond = new Float32Array(w * h);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const k = j * w + i, x = X[i], z = Z[j];
@@ -64,6 +67,7 @@ export class Terrain {
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.name = 'terrain'; m.matrixAutoUpdate = false; m.userData.lod = name; out.add(m);
     };
     for (let j = 0; j + 1 < CZ.length; j++) { const garden = Z[CZ[j + 1]] > -24; for (let i = 0; i + 1 < CX.length; i++) { piece(CX[i], CX[i + 1], CZ[j], CZ[j + 1], 1, garden ? 'fine' : ''); if (garden) piece(CX[i], CX[i + 1], CZ[j], CZ[j + 1], 4, 'coarse'); } }
+    if (TOUCH || ctx.quality.beat) { const l = [...out.children] as THREE.Mesh[]; out.clear(); const strip = new Strip(l, 'terrain'); strip.userData.tiles = l; out.add(strip); }
     return out;
   }
 
@@ -78,7 +82,7 @@ export class Terrain {
     path += 'return b; }';
     const low = this.low;
     m.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, s, ctx.mask.uniforms);
+      Object.assign(sh.uniforms, s, ctx.mask.uniforms, NOISE_UNIFORMS);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPond; varying float vPond; varying vec3 vWp; varying vec3 vWn;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPond = aPond; vWp = position; vWn = normal;');
       let f = sh.fragmentShader;
@@ -86,7 +90,7 @@ export class Terrain {
         uniform highp sampler2DArray uAlb, uNrm; uniform vec2 uTile[${LAYERS}]; uniform float uGrassFar;
         uniform sampler2D uCutMask; uniform vec2 uMaskOrigin, uMaskSize;
         varying float vPond; varying vec3 vWp; varying vec3 vWn;
-        ${NOISE_GLSL} ${path}
+        ${NOISE_FAST} ${path}
         float rectD(vec2 p, vec4 r){ vec2 c = (r.xy + r.zw)*.5, q = abs(p - c) - (r.zw - r.xy)*.5; return length(max(q, 0.)) + min(max(q.x, q.y), 0.); }
         // two offset copies picked by slow noise, so no repeat shows
         void layer(int L, vec2 p, vec2 dx, vec2 dy, out vec4 a, out vec4 n){
@@ -94,7 +98,7 @@ export class Terrain {
           float k = gNoise(uv*.55 + float(L)*7.)*7., i = floor(k), q = k - i; vec2 oa = fract(sin(vec2(3., 7.)*(i + 1.))*43.7), ob = fract(sin(vec2(3., 7.)*(i + 2.))*43.7);
           vec4 a0 = textureGrad(uAlb, vec3(uv + oa, float(L)), dx, dy), a1 = textureGrad(uAlb, vec3(uv + ob, float(L)), dx, dy);
           q = smoothstep(.25, .75, q + .25*(a1.a - a0.a)); a = mix(a0, a1, q);
-          ${low ? 'n = textureGrad(uNrm, vec3(uv + (q < .5 ? oa : ob), float(L)), dx, dy);' : 'n = mix(textureGrad(uNrm, vec3(uv + oa, float(L)), dx, dy), textureGrad(uNrm, vec3(uv + ob, float(L)), dx, dy), q);'} }`);
+          ${low || TOUCH ? 'n = textureGrad(uNrm, vec3(uv + (q < .5 ? oa : ob), float(L)), dx, dy);' : 'n = mix(textureGrad(uNrm, vec3(uv + oa, float(L)), dx, dy), textureGrad(uNrm, vec3(uv + ob, float(L)), dx, dy), q);'} }`);
       f = f.replace('#include <map_fragment>', `
         vec2 P = vWp.xz, dPx = dFdx(P), dPy = dFdy(P); float dist = length(vViewPosition);
         float n0 = gNoise(P*.23), n1 = gNoise(P*1.1 + 5.), n2 = gNoise(P*4.3 + 9.), n3 = gNoise(P*13. + 2.); float nz = n1*.5 + n2*.32 + n3*.18;
@@ -133,7 +137,7 @@ export class Terrain {
         vec3 cT = aT.rgb*mix(tint, vec3(.125, .175, .040), .35)*3.1*(.86 + .28*n1);
         vec3 cD = aD.rgb*(.78 + .4*n1); cD *= mix(vec3(1.), vec3(.40, .37, .31), mud);
         vec3 cG = aG.rgb*mix(vec3(1.02, 1., .97), vec3(1.05, .97, .86), n0)*(.80 + .36*n0)*mix(1., .74, smoothstep(.45, .8, n1*.7 + n0*.3));
-        cM = mix(cM, grassTint(P*.3)*(.55 + .85*aM.r)*(.85 + .3*n1), smoothstep(6., 40., outD));
+        ${TOUCH ? 'if (outD > 6.) ' : ''}cM = mix(cM, grassTint(P*.3)*(.55 + .85*aM.r)*(.85 + .3*n1), smoothstep(6., 40., outD));
         diffuseColor.rgb = cG*W.x + cD*W.y + cT*W.z + cM*W.w;
         vec4 aS = vec4(0.), nS = vec4(.5,.5,.9,1.); float damp = 0.;
         if (wS > .004) { layer(${L.sand}, P, dPx, dPy, aS, nS); damp = smoothstep(${f1(SEA_Y + 0.42)}, ${f1(SEA_Y + 0.10)}, vWp.y + (n0 - .5)*.22); vec3 cS = aS.rgb*(.84 + .26*n0)*(.92 + .14*n1);
@@ -146,7 +150,7 @@ export class Terrain {
         float wet = mud*smoothstep(1.30, 1.02, vPond);`);
       f = f.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(nn.b, .28, wet*.8);');
       f = f.replace('#include <normal_fragment_maps>', `
-        { vec2 t = (nn.xy*2. - 1.)*mix(1., .35, smoothstep(12., 60., dist)); t += (vec2(gNoise(P*2.1 + .4) - gNoise(P*2.1 - .4), gNoise(P*2.1 + vec2(-.4,.4)) - gNoise(P*2.1 + vec2(.4,-.4))))*.35*W.w;
+        { vec2 t = (nn.xy*2. - 1.)*mix(1., .35, smoothstep(12., 60., dist)); ${TOUCH ? 'if (W.w > .01) ' : ''}t += (vec2(gNoise(P*2.1 + .4) - gNoise(P*2.1 - .4), gNoise(P*2.1 + vec2(-.4,.4)) - gNoise(P*2.1 + vec2(.4,-.4))))*.35*W.w;
           normal = normalize((viewMatrix*vec4(normalize(vWn + vec3(t.x, 0., t.y)), 0.)).xyz); }`);
       f = f.replace('#include <aomap_fragment>', `
         float gc = mix(.5, 1., nn.a)*gAo; reflectedLight.indirectDiffuse *= gc; reflectedLight.indirectSpecular *= gc*mix(.5, 1., W.x + wet); reflectedLight.directDiffuse *= mix(.62, 1., nn.a); reflectedLight.directSpecular *= mix(.35, 1., min(1., W.x + wet + damp*wS));`);

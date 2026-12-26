@@ -2,7 +2,7 @@
 import { Kit, type V3 } from '../world/kit.ts';
 import { lerp } from './body.ts';
 import { mirror, steering, unit } from './carparts.ts';
-import { alloy, badge, bench, chair, comb, console, dash, flat, handle, liners, shell, tyre, wipers } from './everyday.ts';
+import { alloy, badge, bench, chair, comb, console, dash, flat, handle, liners, scuttle, shell, tyre, wipers } from './everyday.ts';
 import { BLACK, GLOSS, MESH, on, STEEL, Z } from './paint.ts';
 import { type P2, sink, type Skin } from './skin.ts';
 import type { Built } from './types.ts';
@@ -14,6 +14,7 @@ export const VIOS = { wheels: [[-.7375, R, FZ], [.7375, R, FZ], [-.730, R, RZ], 
 
 function cabin(k: Kit, roof: (x: number, z: number) => number) {
   const low = k.detail < .6;
+  scuttle(k, [-1.04, .985], .66, roof);
   dash(k, [[-1.04, .985], [-.86, 1.000], [-.68, .995], [-.60, .975], [-.575, .93], [-.60, .86], [-.60, .78], [-.63, .68], [-.72, .56], [-.80, .36]], .66, .74, { x: -.36, w: .20, h: .045, at: 2.6 });
   STEEL(k, .35, 0x9a9da1).tube([[.16, .845, -.592], [.30, .870, -.588], [.52, .905, -.590], [.70, .925, -.605]], .006, 5); if (!low) for (const m of [-1, 1]) k.beam([m * .135 - .0, .93, -.566], [m * .10, .50, -.560], .012, .02, { b: .003 });
   // vents, screen, switches

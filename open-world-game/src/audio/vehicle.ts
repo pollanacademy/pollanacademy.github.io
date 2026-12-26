@@ -96,6 +96,7 @@ export class Ride {
     if (X.motor === 'ratchet') { // the hub ticks while it coasts, the chain runs while the legs push
       const push = clamp(s.load * 5); this.lv = clamp(v / 0.8); turnOver(r.bands, 'ratchet', Math.max(200, HUB * v), now);
       to(r.eng.gain, this.lv); to(r.drive.gain, X.gain * (1 - push), 0.04); to(r.lp.frequency, 9000); to(r.air.gain, X.gain * 0.5 * push * (0.75 + 0.25 * Math.sin(this.t * 13)), 0.05);
+      if (X.whine[1]) { to(r.whine.frequency, 60 + X.whine[0] * v, 0.05); to(r.whineG.gain, X.whine[1] * clamp(v / 2) * (0.2 + 0.8 * push), 0.08); }
     } else if (this.on && now >= this.catchAt) {
       const since = now - this.catchAt, flare = X.flare * Math.min(1, since / 0.09) * Math.exp(-Math.max(0, since - 0.12) / 0.3) * (this.catchAt > 0 ? 1 : 0);
       const load = clamp(s.load), rev = X.gears && s.gear === undefined ? this.box.step(dt, v, s.braking ? 0 : load, VEHICLES[r.kind]?.drive.top ?? 30, X.gears) : s.rpm, fall = (rev - this.was) / dt;

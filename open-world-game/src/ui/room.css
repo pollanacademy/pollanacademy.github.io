@@ -1,0 +1,37 @@
+/* The two sheets of a home, wardrobe and furniture, in the shared look: words on the picture, thin rules, one accent for what is chosen. */
+.lot:is(.decor, .closet) { font-family: var(--k-font); color: var(--k-white); background: linear-gradient(90deg, transparent 42%, rgb(var(--k-night) / .5) 62%, rgb(var(--k-night) / .8) 84%); }
+.lot:is(.decor, .closet) .sheet { background: none; border-radius: 0; box-shadow: none; text-shadow: var(--k-edge); }
+.lot:is(.decor, .closet) .sheet header { background: none; box-shadow: none; padding: 0 0 .6em; min-height: 44px; color: var(--k-white); }
+.lot:is(.decor, .closet) .sheet h2 { font: 700 var(--k-l)/1.2 var(--k-font); letter-spacing: -.01em; white-space: normal; text-wrap: balance; min-width: 0; }
+.lot:is(.decor, .closet) .shop-purse { font-size: var(--k-m); font-weight: 500; } .lot:is(.decor, .closet) .shop-purse b { font-weight: 500; }
+.lot:is(.decor, .closet) .x { border-radius: var(--k-round); margin-right: -10px; } .lot:is(.decor, .closet) .x:hover { background: rgb(255 255 255 / .1); }
+.lot:is(.decor, .closet) .lot-body { padding: 0; gap: 1em; scrollbar-color: var(--k-hair) transparent; }
+.lot:is(.decor, .closet) :focus-visible, .lot:is(.decor, .closet) input:focus-visible + span { outline: 2px solid var(--k-white); outline-offset: 3px; }
+/* kinds: a row of words over one hairline, a short rule under the open one */
+.lot:is(.decor, .closet) .seg { padding: 0; gap: 1.3em; border-radius: 0; box-shadow: inset 0 -1px 0 var(--k-hair); } .lot:is(.decor, .closet) .seg label { flex: 0 0 auto; }
+.lot:is(.decor, .closet) .seg span { min-height: 44px; padding: 0; border-radius: 0; font-weight: 500; font-size: 1em; color: var(--k-dim); box-shadow: inset 0 0 0 var(--k-accent); transition: color var(--k-fast), box-shadow var(--k-fast); } .lot:is(.decor, .closet) .seg label:hover span { color: var(--k-white); }
+.lot:is(.decor, .closet) .seg input:focus-visible + span { outline: 0; background: rgb(255 255 255 / .12); }
+.lot:is(.decor, .closet) .seg input:checked + span { color: var(--k-white); font-weight: 700; box-shadow: inset 0 -2px 0 var(--k-white); }
+/* things: a picture and two lines, no frame */
+.lot:is(.decor, .closet) .lot-card { box-shadow: none; border-radius: var(--k-round); background: rgb(255 255 255 / .07); transition: background-color var(--k-fast); } .lot:is(.decor, .closet) .lot-car:hover .lot-card { background: rgb(255 255 255 / .13); }
+.lot:is(.decor, .closet) .lot-car input:checked + .lot-card { background: rgb(255 255 255 / .16); box-shadow: inset 0 0 0 2px var(--k-accent); }
+.lot:is(.decor, .closet) .lot-card b { font: 500 1em/1.3 var(--k-font); } .lot:is(.decor, .closet) .lot-tagline { font-size: var(--k-s); color: var(--k-dim); } .lot:is(.decor, .closet) .lot-tagline.mine { color: var(--k-white); font-weight: 500; } .decor .decor-own { color: var(--k-white); font-weight: 500; }
+.lot.decor .decor-items .lot-car { display: grid; } .lot.decor .decor-items { scrollbar-color: var(--k-hair) transparent; } .lot.decor .decor-art { filter: drop-shadow(0 4px 8px rgb(var(--k-night) / .5)); }
+.lot.closet .lot-paint p { color: var(--k-dim); font-size: var(--k-s); } .lot.closet .lot-paint p b { color: var(--k-white); font-weight: 500; }
+.lot.closet .swatches input:checked + span { box-shadow: inset 0 0 0 1px rgb(0 0 0 / .3), 0 0 0 2px rgb(var(--k-night) / .8), 0 0 0 4px var(--k-white); }
+.lot:is(.decor, .closet) footer { border: 0; padding: 1em 0 0; } .lot:is(.decor, .closet) .lot-note { color: var(--k-dim); } .lot:is(.decor, .closet) .lot-note.warn { color: var(--k-bad); font-weight: 500; }
+.lot:is(.decor, .closet) .buy { min-height: 48px; border-radius: var(--k-round); box-shadow: none; background: rgb(255 255 255 / .12); color: var(--k-dim); font: 700 var(--k-m)/1.2 var(--k-font); text-shadow: none; transition: background-color var(--k-fast); }
+.lot:is(.decor, .closet) .buy.can, .lot.closet .buy.done { background: var(--k-white); color: #14201b; } .lot:is(.decor, .closet) .buy.can:hover { background: var(--k-accent); }
+/* on the picture itself */
+.lot.decor .decor-hint, .lot.closet .lot-turns { font: 500 1em/1.4 var(--k-font); color: var(--k-white); text-shadow: var(--k-edge); } .lot.decor .decor-stage { border-radius: 0; } .lot.decor .decor-stage:focus-visible { outline: 1px solid var(--k-hair); outline-offset: -1px; }
+.lot.closet .lot-turn { background: var(--k-glass); box-shadow: inset 0 0 0 1px var(--k-hair); }
+.lot.decor .decor-bar { padding: 0 0 0 1.1em; gap: 0; border-radius: var(--k-round); background: rgb(var(--k-night) / .72); color: var(--k-white); box-shadow: none; overflow: hidden; } .lot.decor .decor-bar[hidden] { display: none; } .lot.decor .decor-bar b { font: 500 1em/1.2 var(--k-font); margin-right: .9em; }
+.lot.decor .decor-act { height: 48px; min-width: 48px; border-radius: 0; background: none; color: var(--k-white); font-weight: 500; box-shadow: inset 1px 0 0 var(--k-hair); } .lot.decor .decor-act:hover { background: rgb(255 255 255 / .12); } .lot.decor .decor-act[hidden] { display: none; }
+@media (max-width: 860px) and (orientation: portrait) {
+  .lot:is(.decor, .closet) { background: linear-gradient(transparent 34%, rgb(var(--k-night) / .62) 48%, rgb(var(--k-night) / .86) 70%); } .lot:is(.decor, .closet):not(.veil) .sheet { border-radius: 0; padding: 0 var(--k-margin); } .lot:is(.decor, .closet) footer { padding: .7em 0 calc(.9em + var(--sb)); } .lot:is(.decor, .closet) .lot-body { gap: .75em; }
+  .lot.decor .decor-items { margin: 0 calc(-1 * var(--k-margin)); padding: 4px var(--k-margin); }
+}
+@media (max-height: 480px) {
+  .lot:is(.decor, .closet) { background: linear-gradient(90deg, transparent 40%, rgb(var(--k-night) / .6) 54%, rgb(var(--k-night) / .84) 74%); } .lot:is(.decor, .closet) .sheet header { padding: 0 0 .2em; } .lot:is(.decor, .closet) .sheet h2 { font-size: 1.15em; white-space: nowrap; } .lot:is(.decor, .closet) .shop-purse { font-size: 1em; } .lot:is(.decor, .closet) .lot-body { gap: .5em; } .lot:is(.decor, .closet) .seg { gap: 1em; overflow-x: auto; scrollbar-width: none; } .lot:is(.decor, .closet) .seg span { min-height: 38px; padding: 0; font-size: .92em; }
+  .lot:is(.decor, .closet) footer { padding: .4em 0 0; } .lot:is(.decor, .closet) .buy { min-height: 44px; font-size: 1em; }
+}

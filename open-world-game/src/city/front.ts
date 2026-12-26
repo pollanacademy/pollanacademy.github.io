@@ -1,0 +1,68 @@
+/** What a small shop keeps at its door and inside: carts, crates, racks, pots, a folding board with today's dish. Within 45 cm of the wall, for people walk along the houses. */
+import { L } from '../world/bake.ts';
+import type { Kit } from '../world/kit.ts';
+import { rng } from '../core/noise.ts';
+import { plasticStool, potPlant } from '../town/bits.ts';
+import { cup } from '../town/cart.ts';
+import type { Signs } from '../town/signs.ts';
+import { qr } from '../town/south.ts';
+import type { Plants } from '../world/plants.ts';
+import { TODAY, WARES, type Firm, type Goods } from './firms.ts';
+import { drink, fruits, sack, shelved, soup, streetCart, type Dish, type Ware } from './wares.ts';
+
+const flat = { b: 0 }, steel = { metal: .6, rough: .6, weather: 1, vary: .02 }, BRIGHT = [0xd9583f, 0xeec35a, 0x3f8fa8, 0x5b9a5a, 0xe9e3d3, 0xb5527a, 0xe58f3f];
+export interface Shelf { k: Kit; pl: Plants; sg: Signs; gl?: Kit; lod: number }
+const pick = <T>(r: () => number, a: readonly T[]) => a[Math.floor(r() * a.length)];
+
+/** Folding board on the pavement, seen from both ends of the street. */
+export function aboard({ k, sg, lod }: Shelf, x: number, z: number, text: string, ry: number) {
+  k.push(x, 0, z, ry); for (const s of [-1, 1]) { k.push(0, 0, 0, s < 0 ? Math.PI : 0); k.push(0, 0, .17, 0, -.2); k.mat(L.wood, 0x8a5f3c, { weather: 2 }); if (lod) k.box(.5, .84, .03, 0, .44, 0, flat); else { for (const e of [-1, 1]) k.box(.035, .9, .03, e * .235, .45, 0, flat); k.box(.5, .035, .03, 0, .86, 0, flat).box(.5, .035, .03, 0, .12, 0, flat).box(.44, .72, .012, 0, .49, -.004, flat); } if (!lod) sg.face(k, .43, .7, 0, .49, .006, text, '', { bg: '#1f2b28', ink: '#f6f0dc', chalk: true }); k.pop(); k.pop(); } k.pop();
+}
+function crates(o: Shelf, x: number, r: () => number, fruit: boolean) {
+  const { k, lod } = o; k.push(x, 0, .21); const from = Math.floor(r() * 9); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
+    const X = -.42 + i * .42, y = fruit ? .12 + j * .36 : j * .33, z = fruit ? .1 - j * .16 : 0, c = pick(r, [0xc8453a, 0x2f6fb0, 0xe0a62a, 0x2f8a4e]); k.mat(L.plain, c, { weather: 2, vary: .03 }).box(.4, .28, .34, X, y + .14, z, flat);
+    if (fruit) { k.mat(L.plain, 0x2f3a2c, { weather: 0 }).box(.37, .004, .31, X, y + .281, z, flat); fruits(k, lod, X, y + .285, z, from + (i + j * 3) * 2); }
+    else if (j) for (let q = 0; q < (lod ? 4 : 8); q++) { const a = X - .14 + (q % 4) * .093, b = z + (lod ? 0 : -.08 + (q >> 2) * .15), t = [0xd8641e, 0x8fc4d8, 0x6fae4a][i]; if (lod) k.mat(L.plain, t, { weather: 0 }).cyl([a, y + .24, b], [a, y + .46, b], .04, .012, 5); else drink(k, a, y + .22, b, t, [0xf0c030, 0x2f7fb8, 0xd9402f][i], .27); }
+  } if (!fruit && !lod) for (let i = 0; i < 2; i++) { const X = .76, y = i * .47; k.mat(L.plain, 0x5fa9d6, { weather: 0, rough: .25, vary: .02 }).lathe([[.001, 0], [.13, .01], [.14, .3], [.1, .37], [.035, .4], [.035, .45], [.001, .45]], 12, X, y, 0).mat(L.plain, 0xf7f3e6, { weather: 0 }).cyl([X, y + .12, 0], [X, y + .22, 0], .142, .142, 12, false).mat(L.plain, 0x1f5f9f, { weather: 0 }).cyl([X, y + .43, 0], [X, y + .465, 0], .04, .04, 8); } k.pop();
+}
+/** Stepped rack at the door with what the shop sells, one more carton of it below. */
+function stand({ k, lod }: Shelf, x: number, w: Ware, r: () => number) {
+  k.mat(L.wood, 0xb98a5a, { weather: 1 }); for (const e of [-1, 1]) k.box(.03, .98, .36, x + e * .61, .49, .2, flat); for (let j = 0; j < 3; j++) { const y = .3 + j * .33, z = .28 - j * .07; k.mat(L.wood, 0xb98a5a, { weather: 1 }).box(1.2, .025, .24, x, y, z, flat); if (lod) { for (let i = 0; i < 6; i++) k.mat(L.plain, TINT[w][(i + j) % TINT[w].length], { weather: 0, vary: .08 }).box(.15, .1 + (i * 5 + j) % 3 * .04, .16, x - .48 + i * .19, y + .08, z, flat); continue; }
+    k.push(x, y + .013, z, -Math.PI / 2); for (let q = -.57; q < .4;) q += shelved(k, w, r, 0, 0, q, j) * (k.detail < .6 ? 1.35 : 1.05); k.pop(); }
+  k.mat(L.plain, 0xbf9360, { weather: 1, vary: .07 }).box(.44, .24, .3, x - .3, .12, .2, flat).box(.4, .2, .28, x + .24, .1, .2, flat); if (!lod) k.mat(L.plain, 0xe6d3a4, { weather: 0 }).box(.07, .244, .304, x - .3, .12, .2, flat).box(.065, .204, .284, x + .24, .1, .2, flat);
+}
+function sacks(o: Shelf, x: number) { ([['Gạo thơm', 0xfaf5e4], ['Nếp', 0xf4ecd2], ['Đậu xanh', 0x8fa04a]] as const).forEach(([n, c], i) => sack(o.k, o.sg, o.lod, x - .45 + i * .45, .25, c, n)); }
+function buckets({ k, pl, lod }: Shelf, x: number, r: () => number) {
+  for (let i = 0; i < 6; i++) { const X = x - .5 + (i % 3) * .46, back = i > 2, y = back ? .34 : 0, z = back ? .12 : .32, c = pick(r, [0xe58aa0, 0xf0cf5a, 0xf4f0e6, 0xd0496a, 0xb58ad0, 0xe8803f]); k.mat(L.plain, pick(r, [0x2f6f9a, 0x3f8a5a, 0xe9e6dc]), { weather: 1, rough: .5 }).lathe([[.001, 0], [.1, 0], [.14, .3], [.12, .3], [.001, .26]], lod ? 6 : 12, X, y, z); if (back && !lod) k.mat(L.wood, 0x9a7048, { weather: 2 }).box(.4, .34, .26, X, .17, z, flat);
+    const p = k.m.elements, X2 = p[12] + X, Z2 = p[14] + z; if (lod) { k.mat(L.leafy, 0x5f8f3a, { weather: 0 }).cyl([X, y + .28, z], [X, y + .46, z], .09, .16, 6); for (let q = 0; q < 7; q++) { const a = q * 2.4, h = q ? .11 : 0; k.mat(L.plain, c, { weather: 0, vary: .1 }).box(.085, .03, .085, X + Math.cos(a) * h, y + .5 - h * .4, z + Math.sin(a) * h, { r: [Math.sin(a) * h * 5, a, -Math.cos(a) * h * 5], b: 0 }); } continue; } const m = Math.round(6 + 16 * pl.density); for (let q = 0; q < m; q++) { const a = q * 2.4, s = Math.sqrt(q / m) * .19, P: [number, number, number] = [X2 + Math.cos(a) * s, p[13] + y + .52 - s * .5 + r() * .05, Z2 + Math.sin(a) * s * .8]; if (q % 3 === 2) pl.leaf([P[0], P[1] - .12, P[2]], [Math.cos(a), .7, Math.sin(a)], [0, 1, .3], .13, .06, 0x5f8f3a, { sway: .03 }); else pl.flower(P, [Math.cos(a) * .4, 1, Math.sin(a) * .4 + .3], .034 + .3 / (m + 8), pl.density < .4 ? 4 : 5, c, 0xf3e08a, { sway: .03 }); } }
+}
+function hangers({ k, lod }: Shelf, x: number, r: () => number) {
+  k.mat(L.metal, 0xc9cecd, steel); for (const e of [-.55, .55]) k.box(.025, 1.5, .025, x + e, .75, .22, flat).box(.03, .03, .4, x + e, .03, .22, flat); k.box(1.2, .025, .025, x, 1.5, .22, flat); const n = lod ? 5 : 11; for (let i = 0; i < n; i++) { const X = x - .48 + i * .96 / (n - 1), l = .55 + r() * .3; k.mat(L.plain, pick(r, [0xf2ece0, 0xd98a78, 0x3b6f94, 0xe6c266, 0x7fa88a, 0x2f3f52, 0xc9a0a8, 0xd9402f]), { weather: 0, vary: .03 }).sheet(1, lod ? 1 : 3, (u, v) => [X + Math.sin(u * 5 + v * 3) * .012, 1.46 - v * l, .22 + (u - .5) * (.3 + v * .08)], { two: true }); }
+}
+function tyres({ k, lod }: Shelf, x: number) {
+  k.mat(L.plain, 0x1c1c1b, { weather: 1, vary: .03 }); const N = lod ? 8 : 18; for (let i = 0; i < 5; i++) k.tube(Array.from({ length: N + 1 }, (_, q): [number, number, number] => { const a = q / N * 6.2832; return [x + Math.cos(a) * .25, .05 + i * .095, .26 + Math.sin(a) * .2]; }), .048, lod ? 3 : 6); if (lod) return;
+  k.mat(L.metal, 0xc8332a, { metal: .3, weather: 2 }).cyl([x + .5, .02, .2], [x + .5, .5, .2], .05, .05, 10).box(.34, .03, .03, x + .5, .78, .2, flat); k.mat(L.metal, 0xc9cecd, steel).cyl([x + .5, .5, .2], [x + .5, .78, .2], .012, .012, 6).box(.3, .02, .1, x + .5, .01, .2, flat); k.mat(L.plain, 0xe0a62a, { weather: 1 }).box(.36, .22, .24, x + .95, .11, .2, { b: .01 });
+}
+function racks({ k, lod }: Shelf, x: number, r: () => number) {
+  k.mat(L.wood, 0x9a7048, { weather: 1 }); for (let j = 0; j < 3; j++) { const y = .28 + j * .36, z = .3 - j * .1; k.mat(L.wood, 0x9a7048, { weather: 1 }).box(1.2, .03, .2, x, y, z, flat); if (lod) { k.mat(L.plain, BRIGHT[j], { weather: 0 }).box(1.1, .22, .08, x, y + .12, z, flat); continue; } for (let i = 0; i < 9; i++) { k.mat(L.plain, pick(r, BRIGHT), { weather: 0, vary: .06 }); k.push(x - .52 + i * .13, y + .13, z, 0, -.25); k.box(.115, .22, .02, 0, 0, 0, flat); k.mat(L.plain, 0xf6f0dc, { weather: 0 }).box(.08, .05, .004, 0, .04, .012, flat); k.pop(); } } for (const e of [-1, 1]) k.box(.03, 1.05, .34, x + e * .61, .53, .19, flat);
+}
+function stools({ k, lod }: Shelf, x: number, c: number) { if (lod) { k.mat(L.plain, c, { weather: 0 }).box(.24, .7, .24, x, .35, .22, flat); return; } for (let i = 0; i < 6; i++) { k.push(0, i * .075, 0); plasticStool(k, x, .22, c); k.pop(); } }
+function bench({ k, lod }: Shelf, x: number) { k.mat(L.metal, 0xb9bfbe, steel); for (const e of [-.5, .5]) k.box(.05, .42, .32, x + e, .21, .22, flat); if (lod) k.box(1.2, .04, .34, x, .44, .22, flat); else for (let i = 0; i < 4; i++) k.box(1.2, .03, .07, x, .44, .09 + i * .088, flat); }
+
+const TINT: Record<Ware, number[]> = { groceries: [0xd9402f, 0xf0c030, 0x6fae4a, 0xd8641e, 0x8fc4d8], medicine: [0xfafbf9, 0xe3efe8, 0x148a4c, 0xfafbf9, 0xcfe0ee], books: [0xd9402f, 0x2f7fb8, 0xf0c030, 0x4f9a4a], phones: [0x15191c, 0x3f8fd0, 0x15191c, 0xe86a92], shoes: [0xf4f2ec, 0xd9402f, 0x2f5fa8, 0x2a2c30], paper: [0xfbfaf4, 0xeef0ee], clothes: [0xf4efe4, 0xd98a78, 0x3b6f94, 0xe6c266], cakes: [0xf7d9e2, 0xfdf6e6, 0x6a3f2a], bread: [0xcf8f48, 0xdca45a], pots: [0x2f5f9a, 0xe9e3d3, 0x9a5a34], toys: [0xb5803f, 0xd9402f, 0x2f7fb8, 0xf0c030], tools: [0x9aa4a8, 0xfdf6e0, 0xd9402f], pets: [0xd9402f, 0xf0c030, 0x9a5a34] };
+const DISH: Record<string, [Dish, string?]> = { 'phở': ['nước', 'Phở'], 'hủ tiếu': ['nước'], 'cơm tấm': ['cơm'], 'bánh xèo': ['bánh xèo'], 'bánh mì': ['bánh mì'], 'bún mắm': ['nước', 'Bún Mắm'], 'bún chay': ['nước', 'Bún Chay'] };
+const PLASTIC = [0xc8332a, 0x2f6fc0, 0x2f8a4e, 0xe0a62a];
+/** Goods to the left of the way in and a board or pots to its right; the front is 4 m wide and looks along +z. */
+export function door(o: Shelf, f: Pick<Firm, 'goods'> & { id: string; look: { bg: string } }, seed: number, sells = true) {
+  const r = rng(seed * 57 + 5), L0 = -1.12, R0 = 1.4, { k, pl } = o, pot = (x: number, s: number) => { const c = pick(r, [0xb5643c, 0xe9e5da, 0x37514a, 0x4f7a86]), t = 1 + Math.floor(r() * 3); if (o.lod) { k.mat(L.tile, c, { weather: 4 }).cyl([x, 0, .24], [x, .38 * s, .24], .17 * s, .25 * s, 6); k.mat(L.leafy, 0x55803a, { weather: 0, vary: .1 }).rock(.3 * s, .34 * s, .28 * s, x, .72 * s, .24, { det: 1, rough: .5 }); } else potPlant(k, pl, x, 0, .24, s, c, t); }, g: Record<Goods, () => void> = {
+    cart: () => { const [q, name] = DISH[f.id] ?? ['nước']; streetCart(k, o.sg, o.lod, L0, parseInt(f.look.bg.slice(1), 16), q, r, name, o.gl); stools(o, 1.68, pick(r, PLASTIC)); }, cups: () => { pot(-1.62, .8); stools(o, -1.1, pick(r, PLASTIC)); pot(1.7, .7); }, crates: () => f.id === 'gạo' ? sacks(o, L0) : crates(o, L0 - .1, r, false), fruit: () => { crates(o, L0 - .1, r, true); }, buckets: () => { buckets(o, L0, r); pot(1.7, .8); }, clothes: () => hangers(o, L0, r), tyres: () => tyres(o, L0 - .3), books: () => racks(o, L0, r), pots: () => { for (const [x, s] of [[-1.65, 1], [-1.15, .7], [-.72, .55], [1.72, .9]]) pot(x, s); }, boxes: () => stand(o, L0, WARES[f.id] ?? 'groceries', r), bench: () => { bench(o, L0); pot(1.7, .8); } };
+  g[f.goods](); if (sells) aboard(o, R0 - (f.goods === 'cart' ? .3 : .12), .24, TODAY[f.goods], Math.PI / 2 - .5);
+}
+/** Inside, between the door and the back wall: shelves along one side, a till with its plate for paying by phone, tubes of light. */
+export function inside(o: Shelf, f: Firm, seed: number) {
+  const { k, sg, lod } = o, r = rng(seed * 41 + 9), food = ['noodles', 'cafe', 'icecream'].includes(f.room); k.mat(L.plain, 0xfdfcf4, { weather: 0, vary: 0, glow: .9 }); for (const x of [-.9, .9]) k.box(.09, .05, 1.3, x, 2.72, -1.5, flat);
+  if (food) { for (const [x, z] of [[-.95, -.95], [.75, -1.05]]) { const c = pick(r, [0xb9bfbe, 0xc8332a, 0x2f6fc0]); k.mat(L.metal, 0xc4cac9, { ...steel, glow: .08 }).box(.95, .035, .55, x, .72, z, flat); for (const e of [-.42, .42]) k.box(.035, .72, .45, x + e, .36, z, flat); for (const e of lod ? [0] : [-.28, .28]) { if (lod) k.mat(L.plain, c, { weather: 0 }).box(.8, .3, .22, x, .15, z + .5, flat); else { plasticStool(k, x + e, z + .42, c); } }
+      if (!lod) { if (f.room === 'noodles') soup(k, x + .12, .738, z + .08); else for (const e of [.05, .22]) cup(k, x + e, .738, z + .08, f.room === 'cafe' ? 0x6a3f22 : 0xe8b0b8, 0x3f8f86); k.mat(L.plain, 0xc8332a, { weather: 0, rough: .4 }).cyl([x - .3, .74, z - .12], [x - .3, .92, z - .12], .03, .02, 8); k.mat(L.metal, 0xcfd4d3, steel).cyl([x - .18, .74, z - .14], [x - .18, .86, z - .14], .04, .04, 8); k.mat(L.wood, 0xc79a60, { weather: 0 }).box(.05, .2, .03, x - .18, .9, z - .14, flat); } } return; }
+  if (f.room !== 'bikes' && f.room !== 'tailor') for (let j = 0; j < 5; j++) { const y = .18 + j * .4; k.mat(L.wood, 0xd9d2c2, { weather: 0, glow: .12 }).box(.34, .03, 1.75, -1.62, y, -1.5, flat); const w = WARES[f.id] ?? 'groceries'; if (lod) { for (let i = 0; i < 8; i++) k.mat(L.plain, TINT[w][(i + j * 2) % TINT[w].length], { weather: 0, vary: .1, glow: .15 }).box(.2, .12 + (i * 5 + j) % 3 * .05, .17, -1.62, y + .1, -2.25 + i * .21, flat); continue; } for (let z = -2.35; z < -.82;) z += shelved(k, w, r, -1.62, y + .015, z, j) * (k.detail < .6 ? 1.5 : 1.04); }
+  k.mat(L.wood, 0xb98a5a, { weather: 0, glow: .1 }).box(.95, .92, .42, 1.22, .46, -1.0, flat); k.mat(L.stone, 0xf0ece2, { weather: 0, glow: .12 }).box(1.02, .04, .5, 1.22, .94, -1.0, flat); if (lod) return; k.mat(L.plain, 0x15191c, { weather: 0, rough: .3 }).box(.34, .24, .02, 1.36, 1.14, -1.06, flat).box(.04, .1, .04, 1.36, 1.0, -1.06, flat); for (let i = 0; i < 2; i++) { const X = .95 + i * .13; k.mat(L.plain, [0xe8803f, 0x9fb85a][i], { weather: 0, vary: .12, glow: .1 }).lathe([[.045, 0], [.05, .02], [.05, .12], [.04, .14]], 10, X, .96, -1.02).mat(L.plain, 0xc8322a, { weather: 0 }).cyl([X, 1.1, -1.02], [X, 1.13, -1.02], .044, .044, 10); } qr(k, sg, .82, 1.09, -.8, .9);
+}

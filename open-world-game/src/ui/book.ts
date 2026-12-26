@@ -1,5 +1,6 @@
 import type { GameApi } from '../core/types.ts';
 import { canStamp, giftOf, have, MARKS, waiting, type Shelf } from '../core/book.ts';
+import { FEAT_KINDS, featsFor, reached, titleNow, titlesOf, type Feat, type FeatKind, type Measure } from '../core/feats.ts';
 import { FISH, oneIn } from '../core/jobs.ts';
 import { playerLevel } from '../core/levels.ts';
 import { CALM, dayGift, goalOf, isDone, STEP, TASKS, weekGift, type Count, type Gift, type Mission } from '../core/missions.ts';
@@ -8,17 +9,22 @@ import { itemOf, owns, RACKS } from '../people/wardrobe.ts';
 import { READY } from '../vehicles/catalog.ts';
 import { groupOf, needOf, onSale, ownedOf, paintOf, VEHICLES } from '../vehicles/garage.ts';
 import { LIMITED_PAINTS } from '../vehicles/limited.ts';
+import './look.css';
 import './book.css';
 import { h, replay, svg } from './dom.ts';
 import { fishArt } from './fishart.ts';
 import { ICON } from './icons.ts';
-import { num } from './strings.ts';
+import { num, vnd, vndShort, goalText } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
 
-type Page = 'today' | Shelf;
-const PAGES: readonly Page[] = ['today', 'fish', 'vehicles', 'clothes'];
+type Page = 'today' | Shelf | 'feats';
+const PAGES: readonly Page[] = ['today', 'fish', 'vehicles', 'clothes', 'feats'];
 const css = (c: number) => '#' + c.toString(16).padStart(6, '0');
-const pageOf = (key: string): Page => { const k = key.split(':')[0]; return k === 'fish' || k === 'vehicles' || k === 'clothes' ? k : 'today'; };
+const pageOf = (key: string): Page => { const k = key.split(':')[0]; return k === 'fish' || k === 'vehicles' || k === 'clothes' ? k : k === 'feat' ? 'feats' : 'today'; };
+const KIND_ICON: Record<FeatKind, string> = { work: ICON.parcel, sea: ICON.fish, town: ICON.star, vehicles: ICON.bike, home: ICON.home };
+const FEAT_ICON: Partial<Record<Measure, string>> = { fares: ICON.bike, perfect: ICON.smile, level: ICON.up, walk: ICON.steps, greet: ICON.smile, small: ICON.book, week: ICON.book, car: ICON.car, sport: ICON.sport, paint: ICON.stamp };
+/** Metres are shown in kilometres and seconds in minutes. */
+const shown = (of: Measure, n: number) => (of === 'walk' || of === 'ride' ? Math.floor(n / 1000) : of === 'rest' ? Math.floor(n / 60) : Math.floor(n));
 const iconOf = (id: Count): string => TASKS[id].kind === 'sea' ? ICON.fish : id === 'parcel' || id === 'quick' || id === 'tips' ? ICON.parcel : id === 'fare' || id === 'smiles' || id === 'ride' ? ICON.bike : id === 'greet' ? ICON.smile : id === 'walk' ? ICON.steps : ICON.star;
 
 /** The notebook: what there is to do today, and the pages for fish, vehicles and clothes. */
@@ -30,7 +36,7 @@ export class BookScreen {
     this.api = api; this.t = t; this.lang = lang; const x = t.book;
     const bar = h('div', { class: 'seg book-tabs', role: 'radiogroup', 'aria-label': x.pages }, ...PAGES.map(p => { const input = h('input', { type: 'radio', name: 'book-page', value: p, onchange: () => this.turn(p) }), dot = h('i', { class: 'book-dot' }); this.tabs[p] = { input, dot }; return h('label', {}, input, h('span', {}, x.page[p], dot)); }));
     this.el = h('section', { class: 'screen veil book', hidden: true }, h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'book-h' },
-      h('header', {}, h('h2', { id: 'book-h' }, x.title), h('span', { class: 'shop-purse', title: x.stamps }, svg(ICON.stamp, 'ico stamp'), this.stamps, h('span', { class: 'sr' }, x.stamps)), h('span', { class: 'shop-purse' }, svg(ICON.coin, 'ico coin'), this.coins), h('button', { class: 'x', type: 'button', 'aria-label': t.close, onclick: () => api.resume() }, svg(ICON.close))),
+      h('header', {}, h('h2', { id: 'book-h' }, x.title), h('span', { class: 'shop-purse', title: x.stamps }, svg(ICON.stamp, 'ico stamp'), this.stamps, h('span', { class: 'sr' }, x.stamps)), h('span', { class: 'shop-purse' }, this.coins), h('button', { class: 'x', type: 'button', 'aria-label': t.close, onclick: () => api.resume() }, svg(ICON.close))),
       h('nav', { class: 'book-bar' }, bar), this.body, h('footer', { class: 'book-foot' }, this.note)));
   }
   open(): void { this.key = this.told = ''; const first = waiting(this.api.state)[0]; if (first && !waiting(this.api.state).some(k => pageOf(k) === this.page)) this.page = pageOf(first); this.turn(this.page); }
@@ -38,28 +44,28 @@ export class BookScreen {
   private turn(p: Page): void { this.page = p; this.told = ''; this.tabs[p].input.checked = true; this.body.scrollTop = 0; this.paint(); }
 
   /** Every frame while it is open; draws again only when something changed. */
-  update(): void { const s = this.api.state, key = `${this.page}|${Math.floor(s.money)}|${s.book.stamps}|${s.book.missions.days.at}|${waiting(s).join()}`; if (key !== this.key) this.paint(key); }
+  update(): void { const s = this.api.state, key = `${this.page}|${s.book.title}|${Math.floor(s.money)}|${s.book.stamps}|${s.book.missions.days.at}|${waiting(s).join()}`; if (key !== this.key) this.paint(key); }
   private paint(key = ''): void {
-    const s = this.api.state, x = this.t.book, w = waiting(s); this.key = key; this.coins.textContent = num(this.lang, Math.floor(s.money)); this.stamps.textContent = num(this.lang, s.book.stamps);
+    const s = this.api.state, x = this.t.book, w = waiting(s); this.key = key; this.coins.textContent = vnd(this.lang, Math.floor(s.money)); this.stamps.textContent = num(this.lang, s.book.stamps);
     for (const p of PAGES) { const n = w.filter(k => pageOf(k) === p).length; this.tabs[p].dot.textContent = n ? String(n) : ''; this.tabs[p].dot.hidden = !n; }
     const at = this.body.scrollTop, a = document.activeElement as HTMLElement | null, id = a?.dataset?.key; this.body.dataset.page = this.page;
-    this.body.replaceChildren(...(this.page === 'today' ? this.today() : this.page === 'fish' ? this.fish() : this.page === 'vehicles' ? this.vehicles() : this.clothes())); this.body.scrollTop = at;
+    this.body.replaceChildren(...(this.page === 'today' ? this.today() : this.page === 'fish' ? this.fish() : this.page === 'vehicles' ? this.vehicles() : this.page === 'clothes' ? this.clothes() : this.feats())); this.body.scrollTop = at;
     if (id && !document.contains(a)) (this.body.querySelector<HTMLElement>(`[data-key="${CSS.escape(id)}"]`) ?? this.body.querySelector<HTMLElement>('button.can') ?? this.first).focus({ preventScroll: true });
-    this.note.textContent = this.told || (this.page === 'today' ? x.hint : this.page === 'fish' ? x.fishHint : x.stampHint);
+    this.note.textContent = this.told || (this.page === 'today' ? x.hint : this.page === 'fish' ? x.fishHint : this.page === 'feats' ? x.featsHint : x.stampHint);
   }
-  private gift(g: Gift): HTMLElement { return h('span', { class: 'book-gift' }, svg(ICON.coin, 'ico coin'), num(this.lang, g.coins), svg(ICON.stamp, 'ico stamp'), num(this.lang, g.stamps)); }
+  private gift(g: Gift, money = vnd): HTMLElement { return h('span', { class: 'book-gift' }, ...(g.coins ? [h('span', { class: 'sum' }, money(this.lang, g.coins))] : []), svg(ICON.stamp, 'ico stamp'), num(this.lang, g.stamps)); }
   /** The button that collects, or what stands in its place. */
   private take(key: string, got: boolean): HTMLElement {
     const x = this.t.book; if (got) return h('span', { class: 'book-got' }, svg(ICON.check), x.got);
     return giftOf(this.api.state, key) ? h('button', { class: 'buy can book-take', type: 'button', 'data-key': key, onclick: () => this.collect(key) }, x.take) : h('span', { class: 'book-got' });
   }
-  private collect(key: string): void { const g = this.api.claim(key); if (!g) return; this.told = this.t.book.taken(num(this.lang, g.coins), g.stamps); this.paint(); replay(this.stamps.parentElement!, 'glint'); }
+  private collect(key: string): void { const g = this.api.claim(key); if (!g) return; this.told = g.coins ? this.t.book.taken(vnd(this.lang, g.coins), g.stamps) : this.t.book.takenStamps(g.stamps); this.paint(); replay(this.stamps.parentElement!, 'glint'); }
   private bar(f: number): HTMLElement { return h('div', { class: 'bar', 'aria-hidden': 'true' }, h('i', { style: `transform:scaleX(${Math.min(1, f).toFixed(3)})` })); }
 
   private mission(m: Mission, key: string, g: Gift, week: boolean): HTMLElement {
     const { lang } = this, x = this.t.book, goal = goalOf(m, week), done = isDone(m, week), n = m.id === 'kilo' ? Math.floor(m.n * 10) / 10 : Math.floor(m.n);
-    return h('article', { class: `book-job${week ? ' week' : ''}${done ? ' done' : ''}${m.got ? ' got' : ''}` }, svg(iconOf(m.id), 'ico book-ico'), h('div', { class: 'book-what' }, h('h3', {}, x.task[m.id](num(lang, goal))), x.how[m.id] ? h('p', {}, x.how[m.id]!) : null,
-      h('div', { class: 'book-run' }, this.bar(m.n / goal), h('b', {}, `${num(lang, n)}/${num(lang, goal)}`))), h('div', { class: 'book-end' }, this.gift(g), this.take(key, m.got)));
+    return h('article', { class: `book-job${week ? ' week' : ''}${done ? ' done' : ''}${m.got ? ' got' : ''}` }, svg(iconOf(m.id), 'ico book-ico'), h('div', { class: 'book-what' }, h('h3', {}, x.task[m.id](goalText(lang, m.id, goal))), x.how[m.id] ? h('p', {}, x.how[m.id]!) : null,
+      h('div', { class: 'book-run' }, this.bar(m.n / goal), h('b', {}, `${m.id === 'tips' ? vndShort(lang, n) : num(lang, n)}/${m.id === 'tips' ? vndShort(lang, goal) : num(lang, goal)}`))), h('div', { class: 'book-end' }, this.gift(g), this.take(key, m.got)));
   }
   private today(): HTMLElement[] {
     const s = this.api.state, q = s.book.missions, x = this.t.book, due = giftOf(s, 'due'), on = Math.round(q.streak * STEP * 100);
@@ -73,7 +79,7 @@ export class BookScreen {
   /** How far a shelf has come, and the reward on the way. `all`: how many there are to have at present. */
   private road(shelf: Shelf, all: number): HTMLElement {
     const s = this.api.state, x = this.t.book, n = have(s, shelf), list = MARKS[shelf].filter(k => k.at <= all || s.book.marks.includes(`${shelf}:${k.at}`));
-    return h('section', { class: 'book-road' }, h('p', {}, h('b', {}, x.found[shelf](n, all))), h('ol', {}, ...list.map(k => { const key = `${shelf}:${k.at}`, got = s.book.marks.includes(key); return h('li', { class: got ? 'got' : n >= k.at ? 'done' : '' }, h('b', {}, String(k.at)), this.gift(k), got ? svg(ICON.check) : n >= k.at ? this.take(key, false) : this.bar(n / k.at)); })));
+    return h('section', { class: 'book-road' }, h('p', {}, h('b', {}, x.found[shelf](n, all))), h('ol', {}, ...list.map(k => { const key = `${shelf}:${k.at}`, got = s.book.marks.includes(key); return h('li', { class: got ? 'got' : n >= k.at ? 'done' : '' }, h('b', {}, String(k.at)), this.gift(k, vndShort), got ? svg(ICON.check) : n >= k.at ? this.take(key, false) : this.bar(n / k.at)); })));
   }
   private fish(): HTMLElement[] {
     const s = this.api.state, { lang, t } = this, x = t.book;
@@ -92,13 +98,26 @@ export class BookScreen {
     const s = this.api.state, { lang, t } = this, x = t.book, ids = onSale(READY), lv = playerLevel(s.town);
     return [this.road('vehicles', ids.length), h('div', { class: 'book-cards' }, ...ids.map(id => {
       const o = ownedOf(s.garage, id), p = o && paintOf(id, o.paint), v = VEHICLES[id];
-      return h('article', { class: `book-card car${o ? '' : ' none'}` }, h('div', { class: 'book-art', html: ICON[groupOf(id)], style: p ? `color:${css(p.body)}` : null }), h('h3', {}, v.name), o ? h('p', {}, h('i', { class: 'book-chip', style: `--c:${css(p?.body ?? 0x888888)}` }), p?.[lang] ?? '') : h('p', {}, ...(lv < needOf(id) ? [t.levels.short(needOf(id)), h('br', {})] : []), h('span', { class: 'book-price' }, svg(ICON.coin, 'ico coin'), num(lang, v.price))));
+      return h('article', { class: `book-card car${o ? '' : ' none'}` }, h('div', { class: 'book-art', html: ICON[groupOf(id)], style: p ? `color:${css(p.body)}` : null }), h('h3', {}, v.name), o ? h('p', {}, h('i', { class: 'book-chip', style: `--c:${css(p?.body ?? 0x888888)}` }), p?.[lang] ?? '') : h('p', {}, ...(lv < needOf(id) ? [t.levels.short(needOf(id)), h('br', {})] : []), h('span', { class: 'book-price' }, vndShort(lang, v.price))));
     })), h('h3', { class: 'book-h' }, x.paints), h('div', { class: 'book-dyes' }, ...LIMITED_PAINTS.filter(p => ids.includes(p.vehicle)).map(p => this.special(`paint:${p.vehicle}:${p.id}`, css(p.body), css(p.accent), p[lang], VEHICLES[p.vehicle].name, p.stamps, x.needCar(VEHICLES[p.vehicle].name))))];
   }
   private clothes(): HTMLElement[] {
     const s = this.api.state, w = s.wardrobe, { lang } = this, x = this.t.book, racks = RACKS.map(r => ({ r, items: r.items.filter(i => i.price) })).filter(q => q.items.length);
     return [this.road('clothes', racks.reduce((a, q) => a + q.items.length, 0)), h('div', { class: 'book-racks' }, ...racks.map(({ r, items }) => h('section', {}, h('h3', {}, r[lang], h('small', {}, `${items.filter(i => owns(w, r.slot, i.id)).length}/${items.length}`)), h('ul', {}, ...items.map(i => { const o = owns(w, r.slot, i.id); return h('li', { class: o ? 'on' : '' }, o ? svg(ICON.check) : svg(ICON.lock), h('span', {}, i[lang])); }))))),
       h('h3', { class: 'book-h' }, x.dyes), h('div', { class: 'book-dyes' }, ...LIMITED_COLOURS.map(q => this.special(`colour:${colourKey(q)}`, css(q.hex), css(q.hex), q[lang], itemOf(q.slot, q.item)![lang], q.stamps, x.needItem(itemOf(q.slot, q.item)![lang]))))];
+  }
+  private feat(q: Feat): HTMLElement {
+    const s = this.api.state, { lang } = this, x = this.t.book, key = `feat:${q.id}`, got = s.book.marks.includes(key), n = reached(s, q.of), done = n >= q.at;
+    return h('article', { class: `book-job feat${done && !got ? ' done' : ''}${got ? ' got' : ''}` }, svg(FEAT_ICON[q.of] ?? KIND_ICON[q.kind], 'ico book-ico'), h('div', { class: 'book-what' }, h('h3', {}, x.feat[q.of](num(lang, shown(q.of, q.at)))), q.title ? h('p', { class: 'book-gives' }, x.gives(x.titles[q.title])) : null,
+      got ? null : h('div', { class: 'book-run' }, this.bar(n / q.at), h('b', {}, `${num(lang, Math.min(shown(q.of, n), shown(q.of, q.at)))}/${num(lang, shown(q.of, q.at))}`))), h('div', { class: 'book-end' }, this.gift({ coins: 0, stamps: q.stamps }), this.take(key, got)));
+  }
+  private feats(): HTMLElement[] {
+    const s = this.api.state, { t } = this, x = t.book, list = featsFor(onSale(READY)), done = list.filter(q => s.book.marks.includes(`feat:${q.id}`) || reached(s, q.of) >= q.at).length, w = waiting(s).filter(k => pageOf(k) === 'feats'), mine = titlesOf(s), now = titleNow(s);
+    const all = () => { let n = 0; for (const k of w) n += this.api.claim(k)?.stamps ?? 0; this.told = x.takenStamps(n); this.paint(); replay(this.stamps.parentElement!, 'glint'); };
+    const chip = (id: string | null, name: string, on: boolean) => h('button', { class: `book-chip-btn${on ? ' on' : ''}`, type: 'button', 'aria-pressed': String(on), 'data-key': `title:${id}`, onclick: () => { this.api.goBy(id); this.paint(); } }, name);
+    return [h('section', { class: 'book-road book-me' }, h('p', {}, h('b', {}, t.levels.you(playerLevel(s.town))), h('span', {}, x.featsFound(done, list.length))), w.length > 1 ? h('button', { class: 'buy can book-take', type: 'button', 'data-key': 'all', onclick: all }, x.all(w.length)) : null,
+      mine.length ? h('div', { class: 'book-titles', role: 'group', 'aria-label': x.goBy }, h('span', {}, x.goBy), ...mine.map(q => chip(q.id, x.titles[q.title!], q.title === now)), chip(null, x.noTitle, !now)) : null),
+      ...FEAT_KINDS.flatMap(k => { const l = list.filter(q => q.kind === k); return l.length ? [h('section', { class: 'book-feats' }, h('h3', { class: 'book-h' }, x.kinds[k]), h('div', {}, ...l.map(q => this.feat(q))))] : []; })];
   }
   denied(): void { replay(this.note, 'shake'); }
 }

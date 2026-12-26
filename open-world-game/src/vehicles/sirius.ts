@@ -6,6 +6,7 @@ import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
 import { add, badge, bolt, type Box, cross, curve, DARK, draw, line, lip, low, MATT, PAINT, pair, panel, polar, poly, pw, type Q, rotor, SATIN, seen, side, sideStand, spoke, sub, tyre, unit, whole, word } from './parts.ts';
 import type { Built, Seat } from './types.ts';
 import { barrel, clutch, kicker, muffler, pegs, round, spring, sweep, turned } from './wave.ts';
+import { numberPlate } from './plates.ts';
 
 const RF = .279, RR = .288, FZ = -.6175, RZ = .6175, RAKE = (26.5 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, .9, -.242];
 const seat: Seat = { hip: [0, .852, .26], hands: [[.3, 1.022, -.142], [-.3, 1.022, -.142]], feet: [[.215, .247, .02], [-.215, .247, .02]], lean: .06, door: [-.6, 0, .1] };
@@ -253,7 +254,7 @@ export function sirius(detail: number): Built {
   st.aoFn = (_, y) => shade(y + .9); st.pushM(inv); steering(st, fine); st.pop();
   const D = K(74), E = K(75); for (const q of [D, E]) q.mat(Z.plain, 0xffffff, { weather: 0, vary: 0, rough: .35 }); skins(D);
   badge(D, CELL.ring, (u, v) => { const p = HOOD.at(Math.abs(.5 - u) * .5, 4.1 - v * 1.05); return [(.5 - u) * .03, p[1] + .0022, p[2] - .0012]; }, 4, 3);
-  badge(D, CELL.plate, (u, v) => add(plate(u, v), PN, .0105), 1, 1); badge(D, CELL.yamaha, (u, v) => MUFFLE.spot(lerp(4.15, 2.75, u), lerp(34, 17, v) * Math.PI / 180, .0098), 6, 2);
+  badge(D, CELL.yamaha, (u, v) => MUFFLE.spot(lerp(4.15, 2.75, u), lerp(34, 17, v) * Math.PI / 180, .0098), 6, 2);
   E.pushM(inv); badge(E, CELL.dial, (u, v) => dash(lerp(.1, .9, u), lerp(.9, .1, v), .0035), 6, 3); const c = CELL.fender; mapped(E, () => pair(E, () => { fender(E, .002); }), () => [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2]); E.pop();
   const w = [K(76), K(77)]; cast(w[0], RF, .035, false); cast(w[1], RR, .04, true);
   return { body: k, glass, stand: sideStand(K(78), [-.1, .19, .12], -.245, .05, [-.12, -.12, 1]), steer: { kit: st, at: HEAD, axis: UPA }, wheel: w, decals: [{ kit: D, each: true, draw: letters }, { kit: E, steer: true, each: true, draw: letters }] };
@@ -352,7 +353,7 @@ function rear(k: Kit, fine: boolean) {
   { SATIN(k); const H: V3[] = [[.118, .737, .632], [.123, .762, .695], [.119, .797, .77], [.107, .838, .838], [.085, .868, .88], [.045, .8835, .8985], [0, .886, .902]], full = [...H, ...H.slice(0, -1).reverse().map(([x, y, z]): V3 => [-x, y, z])], w = [.006, .0085, .0095, .0105, .012, .013, .0135], h = [.008, .0125, .014, .0135, .0115, .0095, .0085]; sweep(k, full, [...w, ...w.slice(0, -1).reverse()], [...h, ...h.slice(0, -1).reverse()], [0, .9, -.35], 12, 3); MATT(k); pair(k, () => k.beam([.1, .757, .69], [.108, .805, .765], .016, .02, { b: .004 })); }
   // mudguard and plate
   MATT(k); panel(k, GUARD, 'b', .008); DARK(k); draw(k, GUARD, { off: -.006 }); pair(k, () => k.sheet(4, 2, (u, v) => { const a = GUARD.at(2, u * 1.2), b: V3 = [.112, lerp(.6, .705, u), lerp(.64, .84, u)]; return mix3(a, b, v); }));
-  MATT(k).beam(add(PA, PN, -.012), add(PB, PN, -.004), .07, .02, { b: .003 }); on(k, Z.plain, 0xe9eaeb, .5).sheet(4, 3, (u, v) => add(plate(u, v), PN, .009), { two: true, thick: .003 });
+  MATT(k).beam(add(PA, PN, -.012), add(PB, PN, -.004), .07, .02, { b: .003 }); numberPlate(k, PA, PB, 'sirius', .0135); on(k, Z.plain, 0xe9eaeb, .5).sheet(4, 3, (u, v) => add(plate(u, v), PN, .009), { two: true, thick: .003 });
   MATT(k); k.sheet(8, 4, (u, v) => { const s = u * 2 - 1, p = RED.at(2, 3 - Math.min(3, Math.abs(s) * 2.9)); return [p[0] * Math.sign(s) * .97, p[1] - v * .035, p[2] - .006 - v * (.02 + .03 * Math.abs(s))]; });
   // inner fender over the front of the wheel, centre stand with its foot lever
   MATT(k).sheet(8, 14, (u, v) => { const s = u * 2 - 1, a = lerp(-80, -8, v) * Math.PI / 180, r = .312 - .02 * Math.pow(Math.abs(s), 3); return [s * .058, RR + Math.cos(a) * r, RZ + Math.sin(a) * r]; }, { two: true, thick: .004 });

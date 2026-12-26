@@ -1,5 +1,5 @@
 /** Which vehicle sounds like what. */
-import { VEHICLES } from '../vehicles/garage.ts';
+import { groupOf, VEHICLES } from '../vehicles/garage.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import type { MotorId } from './motor.ts';
 
@@ -25,6 +25,8 @@ const scooter110: Voice = { ...bike, motor: 'single110', horn: [[480, 1]] }, cha
 const sport: Voice = { ...bike, motor: 'sport155', over: 0.62, dull: 2800, bright: 5600, drive: 0.75, whine: [34, 0.016], starter: 'geared', catch: 0.5, flare: 0.2, gears: 6, horn: [[430, 1]] };
 const diesel: Voice = { ...car, motor: 'diesel', over: 0.7, air: [0.5, 0.6], dull: 2800, bright: 4000, roll: 0.7, wind: 0.65, squeal: 0.8, rubber: 0.86, catch: 0.85, horn: [[370, 0.8], [460, 0.7]], turbo: [6200, 0.004] };
 
+const pedals: Voice = { ...bike, motor: 'ratchet', gain: 0.10, air: [0, 0], whine: [0, 0], roll: 0.4, wind: 0.8, squeal: 0.25, rubber: 1.3, brake: 0.05, starter: 'none', catch: 0, flare: 0, horn: 'bell', pass: 0.8 };
+
 /** Ids are plain text here, so a voice may be ready before its vehicle is. */
 const VOICES: Record<string, Voice> = {
   vision110: scooter110, janus: { ...scooter110, horn: [[500, 1]] },
@@ -38,11 +40,11 @@ const VOICES: Record<string, Voice> = {
   jesko: { ...supercar, motor: 'flatplaneBig', bright: 5600, drive: 1.05, crackle: 1, turbo: [7600, 0.010], horn: [[400, 0.8], [500, 0.7]] },
   vios: car, fortuner: diesel, ranger: { ...diesel, horn: [[355, 0.8], [440, 0.7]] },
   sclass: { ...car, motor: 'six', gain: 0.24, dull: 1700, bright: 2900, drive: 0.4, air: [0.22, 0.4], whine: [12.5, 0.003], roll: 0.4, wind: 0.35, squeal: 0.7, flare: 0.12, horn: [[345, 0.8], [435, 0.7]], pass: 0.42 },
-  bicycle: { ...bike, motor: 'ratchet', gain: 0.10, air: [0, 0], whine: [0, 0], roll: 0.4, wind: 0.8, squeal: 0.25, rubber: 1.3, brake: 0.05, starter: 'none', catch: 0, flare: 0, horn: 'bell', pass: 0.8 },
+  bicycle: pedals, m133: { ...pedals, gain: 0.05, whine: [58, 0.011], horn: [[620, 0.7]] },
 };
 export const VOICED = Object.keys(VOICES);
 /** Anything new sounds like an ordinary one of its kind until it gets a voice. */
-export const voiceOf = (id: VehicleId): Voice => Object.hasOwn(VOICES, id) ? VOICES[id] : VEHICLES[id]?.kind === 'car' ? car : bike;
+export const voiceOf = (id: VehicleId): Voice => Object.hasOwn(VOICES, id) ? VOICES[id] : !VEHICLES[id] ? bike : groupOf(id) === 'bicycle' ? VOICES.bicycle : VEHICLES[id].kind === 'car' ? car : bike;
 /** Clicks of the hub in a minute of cranks, for each m/s: 28 inch wheel, 18 teeth. */
 export const HUB = 120 * 18 / 2.1;
 

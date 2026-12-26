@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { Collision, type Collider } from '../src/core/collide.ts';
 import { BUILDINGS, townColliders } from '../src/core/town.ts';
 import { STOPS } from '../src/core/fares.ts';
+import { ISLAND } from '../src/core/config.ts';
+import { ashore } from '../src/island/shore.ts';
+import { Game } from '../src/core/game.ts';
 import { STARS, door } from '../src/core/jobs.ts';
 import { BONES, bones, poseOf, type Act } from '../src/life/beast.ts';
 import { PARKED, parkedColliders } from '../src/life/parking.ts';
@@ -10,9 +13,12 @@ import { HOMES, Pets } from '../src/life/pets.ts';
 import { Matrix4 } from 'three';
 import { PLACES as PLACES_TO_SIT } from '../src/core/bench.ts';
 import { floorAt } from '../src/core/ground.ts';
+import { BOARD, EXTRAS, extraColliders, FARE, SCENES, TABLES, TRIPS } from '../src/life/scenes.ts';
+import { BEAT, flight, Ring, Stage } from '../src/life/stage.ts';
 import { CHAIRS, CROSSINGS, LANES, Paths, onRoad } from '../src/life/paths.ts';
 import { Crowd, PLACES, SLIM, placeAt, type Watcher } from '../src/life/crowd.ts';
-import { townLook } from '../src/life/looks.ts';
+import { Phones, townLook } from '../src/life/looks.ts';
+import type { Look } from '../src/people/types.ts';
 import { DEFAULT_LOOK } from '../src/people/human.ts';
 import { Drive } from '../src/vehicles/drive.ts';
 import { VEHICLES } from '../src/vehicles/garage.ts';
@@ -144,7 +150,12 @@ test('a gesture of the player: those who see it look over, one or two answer, an
   }
 });
 test('nobody is dressed as the player starts out', () => {
-  for (let i = 0; i < 400; i++) { const l = townLook(i), c = l.topColor; assert.notEqual(l.top, DEFAULT_LOOK.top); assert.ok(Math.min(c >> 16, (c >> 8) & 255, c & 255) < 200, 'no white tops'); }
+  const same = (l: Look) => l.build === DEFAULT_LOOK.build && l.top === DEFAULT_LOOK.top && l.topColor === DEFAULT_LOOK.topColor; // others may wear a T-shirt, only not this one
+  for (let i = 0; i < 400; i++) { assert.ok(!same(townLook(i))); assert.ok(!same(townLook(i, true))); }
+});
+test('phones: two or three at a time, everybody in turn, and away at once when there is something else to do', () => {
+  const p = new Phones(22), had = new Set<number>(); let sum = 0, n = 0; for (let t = 0; t < 400; t += 0.1) { p.update(0.1, 20, i => i % 2 === 0); let on = 0; for (let i = 0; i < 22; i++) if (p.has(i)) { on++; had.add(i); assert.ok(i % 2 === 0 && i < 20); } assert.ok(on <= 3); if (t > 2) { sum += on; n++; } } assert.ok(sum / n > 2, String(sum / n)); assert.equal(had.size, 10);
+  p.update(0.1, 20, () => false); for (let i = 0; i < 22; i++) assert.ok(!p.has(i));
 });
 test('same seed, same day; a different seed, another; numbers out can change at any time', () => {
   const run = (seed: number) => { const w = make(20, 3, seed), pl = away(); for (let t = 0; t < 60; t += DT) w.update(DT, pl); return w.people.map(p => p.x.toFixed(6) + p.z.toFixed(6)).join() + w.traffic.map(m => m.s.toFixed(6)); };
@@ -161,7 +172,7 @@ test('parked motorbikes stand clear of doors, fare stops, benches, starfish, roa
     assert.ok(c.t === 'b' && c.top! > 1.1 && c.top! < 1.3); const rim: [number, number][] = [], s = Math.sin(c.rot), k = Math.cos(c.rot); for (let q = -1; q <= 1; q += 0.1) for (const e of [-1, 1]) for (const [x, z] of [[e * c.hx, q * c.hz], [q * c.hx, e * c.hz]]) rim.push([c.x + x * k + z * s, c.z - x * s + z * k]);
     const near = (l: readonly { x: number; z: number }[]) => Math.min(...l.flatMap(p => rim.map(([x, z]) => Math.hypot(x - p.x, z - p.z)))), say = `${PARKED[i].id} ${c.x} ${c.z}`;
     assert.ok(near(STOPS) >= 2.48, 'fare stop ' + say); assert.ok(near(BUILDINGS.map((_, b) => door(b))) > 0.95, 'door ' + say); assert.ok(near(STARS.map(p => ({ x: p[0], z: p[1] }))) > 1.2, 'starfish ' + say); assert.ok(near(PLACES_TO_SIT) > 1.4, 'bench ' + say); assert.ok(near(before.stops) > 0.5, 'stop ' + say);
-    const one = new Collision([]); one.loose.push(...all.filter((_, j) => j !== i), ...CHAIRS); const y = rim.map(([x, z]) => floorAt(x, z)); assert.ok(Math.max(...y) - Math.min(...y) < 0.06, 'uneven ' + say); for (const [x, z] of rim) { assert.ok(onRoad(x, z) < -0.1, 'road ' + say); assert.ok(inside(town, x, z, 0.001) < 0.03 && inside(one, x, z, 0.001) < 0.03, 'in something ' + say); }
+    const one = new Collision([]); one.loose.push(...all.filter((_, j) => j !== i), ...CHAIRS); const y = rim.map(([x, z]) => floorAt(x, z)); assert.ok(Math.max(...y) - Math.min(...y) < (Math.hypot(c.x, c.z + 100) > 200 ? 0.3 : 0.06) /* out in the country they lean with the slope */, 'uneven ' + say); for (const [x, z] of rim) { assert.ok(onRoad(x, z) < -0.1, 'road ' + say); assert.ok(inside(town, x, z, 0.001) < 0.03 && inside(one, x, z, 0.001) < (c.hx < 0.32 ? 0.09 : 0.03), 'in something ' + say); /* in a rack the bars of bicycles overlap a little */ }
   });
   const kinds = (P: Paths) => P.stops.reduce((o, s) => ({ ...o, [s.kind]: (o[s.kind] ?? 0) + 1 }), {} as Record<string, number>), a = kinds(before), b = kinds(after); for (const k in a) assert.ok(b[k] >= a[k] * 0.95, k);
 });
@@ -183,4 +194,75 @@ test('whatever they do, their feet are on the ground and nothing sticks into it'
   const out = Array.from({ length: BONES }, () => new Matrix4()), at = new Matrix4(); for (const kind of ['cat', 'dog'] as const) for (const act of ['stand', 'sit', 'lie', 'stretch', 'groom', 'walk', 'run'] as Act[]) for (let f = 0; f < 1; f += 0.05) {
     const speed = act === 'walk' ? 0.8 : act === 'run' ? 5 : 0, low = bones(kind, poseOf(kind, act), { phase: f, speed, time: f * 9, look: 0, bend: 0, wag: 0, blink: 0 }, at, out, 0); assert.ok(low > -0.01 && low < (act === 'run' ? 0.12 : 0.02), `${kind} ${act} ${low}`); for (const m of out) for (const e of m.elements) assert.ok(Number.isFinite(e));
   }
+});
+test('eight on the road: unhurried, never into one another, everybody gets on, and they wait for the player', () => {
+  const ids: VehicleId[] = ['wavealpha110', 'vision110', 'vario160', 'sirius', 'exciter155', 'wavealpha110', 'vision110', 'huracan'];
+  for (const seed of [11, 4, 23]) {
+    const w = new Crowd(col(), 26, ids, seed), km = ids.map(() => 0); w.populate(26, 8); let gap = 9, top = 0; const T = w.traffic, still = ids.map(() => 0);
+    const apart = () => { let d = 9; for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const p = w.solids[26 + a * 4 + i], q = w.solids[26 + b * 4 + j]; if (p.x < 9e4 && q.x < 9e4) d = Math.min(d, Math.hypot(p.x - q.x, p.z - q.z) - p.r - q.r); } return d; };
+    for (let t = 0; t < 400; t += DT) { w.update(DT, away()); gap = Math.min(gap, apart()); T.forEach((m, i) => { km[i] += m.rolled; top = Math.max(top, m.v); still[i] = m.v < 0.1 ? still[i] + DT : 0; assert.ok(still[i] < 30, `${i} stands`); }); }
+    assert.ok(gap > 0.05, `gap ${gap}`); assert.ok(top < 8.2, `top ${top}`); assert.ok(Math.min(...km) > 900, km.join());
+    // somebody steps into the lane well ahead of one and stays: it stops short of them, and those behind it stop too
+    const m = T[0], at = { x: 0, z: 0, yaw: 0 }; LANES[m.lane].at((m.s + 22) % LANES[m.lane].length, 0, at); const pl = { x: at.x, z: at.z, y: 0, vx: 0, vz: 0 }; let hit = 0; for (let t = 0; t < 40; t += DT) { w.update(DT, pl); hit = Math.max(hit, struck(w, pl.x, pl.z, 0.3).d); gap = Math.min(gap, apart()); } assert.ok(hit === 0, `player ${hit}`); assert.ok(gap > 0.05, `gap ${gap}`);
+  }
+});
+test('petting: only within reach, it stays and enjoys it, and still jumps clear of a scooter', () => {
+  const c = col(); for (const h of HOMES.keys()) {
+    const P = new Pets(c), p = P.all[h]; for (let i = 0; i < 60; i++) P.step(DT, away(), null, []); assert.equal(P.near(p.x + 3, p.z), null); const lies = p.act === 'lie' || p.act === 'sleep', a = p.yaw + 0.6, d = lies ? 0.75 : 1, pl = { x: p.x - Math.sin(a) * d, z: p.z - Math.cos(a) * d, y: p.y, vx: 0, vz: 0 }; P.step(DT, pl, null, []); assert.equal(P.near(pl.x, pl.z), p, `${h} ${p.act}`); P.pet(p, pl.x, pl.z); assert.equal(P.near(pl.x, pl.z), null);
+    let joy = 0; for (let i = 0; i < 90; i++) { P.step(DT, pl, null, []); joy = Math.max(joy, p.joy); const far = Math.hypot(p.x - pl.x, p.z - pl.z); assert.ok(far > 0.4 && far < 1.05, `${h} ${far}`); } assert.ok(joy > 0.9, `${h} ${joy}`); for (let i = 0; i < 120; i++) P.step(DT, pl, null, []); assert.ok(p.joy < 0.1);
+    if (p.home.sleeper) { for (let i = 0; i < 30 * 40; i++) P.step(DT, away(), null, []); assert.equal(p.act, 'sleep'); }
+    if (P.near(p.x, p.z) !== p) continue; P.pet(p, p.x, p.z); const on = { x: p.x + 14, z: p.z, yaw: Math.PI / 2, v: 8, r: 0.4 }; let near = 9; for (let i = 0; i < 90; i++) { on.x -= 8 * DT; P.step(DT, { x: on.x, z: on.z, y: p.y, vx: -8, vz: 0 }, on, []); near = Math.min(near, Math.hypot(Math.max(0, Math.abs(p.x - on.x) - 0.9), Math.max(0, Math.abs(p.z - on.z) - 0.33))); } assert.ok(near > 0.02, `${h} run over while petted`);
+  }
+});
+test('the offer to pet comes after everything else, and not with a passenger, on a vehicle or with a screen open', () => {
+  const cat = { kind: 'cat' as const, x: 0, z: 0 }, make = (o: object = {}) => ({ player: { pos: { x: 0.5, y: 0, z: -90 }, yaw: 0, body: 0, air: null }, state: {}, ride: { busy: false, near: () => false }, bench: { at: null, near: () => null }, home: null, handsFree: true, fares: { phase: 'none' }, life: { petNear: () => cat, pet: () => cat }, motion: { emote: null }, ui: { screen: 'play' }, parts: {}, jobs: { phase: 'off', carry: null, cast: () => false, nearPost: () => false }, prompt: { kind: 'pet', who: 'cat' }, ...o });
+  const G = Game.prototype as unknown as { findPrompt(): { kind: string } | null; interact(): void }, ask = (o?: object) => G.findPrompt.call(make(o))?.kind ?? null, jobs = make().jobs;
+  assert.equal(ask(), 'pet'); assert.equal(ask({ jobs: { ...jobs, nearPost: () => true } }), 'parcel'); assert.equal(ask({ bench: { at: null, near: () => ({}) } }), 'sit'); assert.equal(ask({ jobs: { ...jobs, cast: () => true } }), 'fish'); assert.equal(ask({ ride: { busy: true } }), null); for (const phase of ['boards', 'rides', 'leaves']) assert.equal(ask({ fares: { phase } }), null);
+  const use = (o?: object) => { const g = make(o); G.interact.call(g); return g.motion.emote; }; assert.equal(use(), 'pet'); assert.equal(use({ ui: { screen: 'book' } }), null); assert.equal(use({ life: { pet: () => null } }), null); assert.equal(use({ ride: { busy: true, exit() {} } }), null);
+});
+test('street scenes: everybody has room, nobody walks into them, and the vendor keeps going round', () => {
+  const c = new Collision([...townColliders(), ...parkedColliders()]), all = extraColliders(EXTRAS.length); assert.equal(PARKED.filter(p => Math.hypot(p.x - FARE.x, p.z - FARE.z) < 0.3).length, 1);
+  EXTRAS.forEach((e, i) => { if (ISLAND.on && ashore({ x: e.x, z: e.z })) return; /* in a boat */ if (e.does !== 'rest' && e.does !== 'eat' && e.does !== 'sip') assert.equal(inside(c, all[i].x, all[i].z, all[i].r), 0, `${e.does} ${e.x}`); if (!e.on) assert.equal(inside(c, e.x, e.z, e.does === 'rest' ? 0 : 0.2) < (e.does === 'rest' ? 1 : 0.01), true, `${e.does} ${e.x}`); for (const s of STOPS) assert.ok(Math.hypot(s.x - e.x, s.z - e.z) > 1); if (!e.mate && e.does !== 'watch') EXTRAS.forEach((o, k) => { if (k > i && o.scene !== e.scene) assert.ok(Math.hypot(o.x - e.x, o.z - e.z) > 0.7, `${e.does} and ${o.does} ${e.x}`); }); });
+  assert.ok(Math.hypot(BOARD.x - TABLES[0].x, BOARD.z - TABLES[0].z) > 5);
+  c.loose.push(...all); const w = new Crowd(c, 22, TRIPS.map(t => t.id), 11, true); for (const e of EXTRAS) w.keep(e.x, e.z, true); w.populate(22, TRIPS.length); c.loose.push(...w.solids); const v = w.people[0]; let far = 0, been = new Set<number>(), still = 0, most = 0, deep = 0, x = v.x, z = v.z;
+  for (let t = 0; t < 600; t += DT) { w.update(DT, away()); far += Math.hypot(v.x - x, v.z - z); x = v.x; z = v.z; if (v.mode === 'stay') been.add(v.stop); assert.ok(v.mode !== 'sit' && !v.emote); still = v.mx * v.mx + v.mz * v.mz < 0.01 ? still + DT : 0; most = Math.max(most, still); if (t > 30) for (const p of w.people) for (const e of all) deep = Math.max(deep, e.r + p.r - Math.hypot(p.x - e.x, p.z - e.z)); }
+  console.log('vendor', far.toFixed(0), 'm', been.size, 'stops, longest stand', most.toFixed(0), 's, into a scene', deep.toFixed(2)); assert.ok(far > 200 && been.size > 6 && most < 60, `${far} ${been.size} ${most}`); assert.ok(deep < 0.05, `${deep}`);
+});
+test('scenes come and go only out of sight, whole, never with more people than there are, and most are where the player looks', () => {
+  const S = new Stage(), p = { x: 0.6, z: -79.6, yaw: -0.12 }, sees = (x: number, z: number) => { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); return d < 6 || (d < 80 && (-Math.sin(p.yaw) * dx - Math.cos(p.yaw) * dz) / d > 0.6) ? 2 : 0; }; S.view = sees; let loud = true, changes = 0; S.onPart = (f, i) => { const e = i >= 0 ? EXTRAS[i] : null; changes++; assert.ok(f >= 0 && f < S.most); if (loud && e) assert.ok(sees(e.x, e.z) < 2, `${e.does} appears`); };
+  const count = () => S.plays.filter(i => i >= 0).length, whole = () => { for (const s of SCENES) { const n = s.who.filter(e => S.part[EXTRAS.indexOf(e)] >= 0).length; assert.ok(n === 0 || n === s.who.length); } };
+  for (const most of [10, 16, 5]) {
+    loud = false; S.clear(most); p.x = 0.6; p.z = -79.6; p.yaw = -0.12; S.update(DT, p.x, p.z, 0.12, -1); loud = true; whole(); const first = S.plays.filter(i => i >= 0 && sees(EXTRAS[i].x, EXTRAS[i].z) === 2).length; assert.ok(count() >= most - 1 && first > most * 0.55, `${most}: ${count()} on, ${first} in sight at the start`); const before = [...S.plays];
+    for (let t = 0; t < 60; t += DT) S.update(DT, p.x, p.z, 0.12, -1); assert.deepEqual(S.plays.filter((i, f) => i >= 0 && sees(EXTRAS[i].x, EXTRAS[i].z) === 2 && before[f] !== i), []); changes = 0; let sum = 0, n = 0;
+    for (let t = 0; t < 240; t += DT) { const a = t * 0.05; p.yaw = Math.sin(t * 0.21) * 2.6; p.x = 20 + 48 * Math.sin(a); p.z = -112 - 27 * Math.cos(a); loud = t > 0; S.update(DT, p.x, p.z, -Math.sin(p.yaw), -Math.cos(p.yaw)); if (t % 1 < DT) whole(); assert.ok(count() <= most); sum += count(); n++; } console.log(most, 'figures:', (sum / n).toFixed(1), 'on,', changes, 'changes in 4 minutes'); assert.ok(sum / n > most * 0.6 && changes > 6);
+  }
+});
+test('children: they run round the ring without touching anybody or each other, and the shuttlecock goes from foot to foot', () => {
+  const R = new Ring(2), man = { x: 9, z: 0 }; let ran = 0, near = 9, gap = 9; for (let t = 0; t < 300; t += DT) { man.x = t < 100 ? 9 : 2 * Math.sin(1.2); man.z = 2 * Math.cos(1.2); if (t === 0 || Math.abs(t - 100) < DT) { while (Math.abs(Math.atan2(Math.sin(R.at(0) - 1.2), Math.cos(R.at(0) - 1.2))) < 1 || Math.abs(Math.atan2(Math.sin(R.at(1) - 1.2), Math.cos(R.at(1) - 1.2))) < 1) R.a += 0.1; } const was = R.a; R.step(DT, a => Math.abs(man.x - 2 * Math.sin(a)) < 0.75 && Math.abs(man.z - 2 * Math.cos(a)) < 0.75); if (Math.abs(R.a - was) < 0.2) ran += Math.abs(R.a - was) * 2; const at = [0, 1].map(k => [2 * Math.sin(R.at(k as 0 | 1)), 2 * Math.cos(R.at(k as 0 | 1))]); if (t > 101) for (const [x, z] of at) near = Math.min(near, Math.hypot(x - man.x, z - man.z)); gap = Math.min(gap, Math.hypot(at[0][0] - at[1][0], at[0][1] - at[1][1])); }
+  console.log('ran', ran.toFixed(0), 'm, nearest', near.toFixed(2), 'apart', gap.toFixed(2)); assert.ok(ran > 120 && near > 0.6 && gap > 1.2);
+  let u = flight(0).u, y = flight(0).y; for (let t = 0; t < 10; t += 0.01) { const f = flight(t); assert.ok(f.u >= 0 && f.u <= 1 && f.y > 0.4 && f.y < 2.3 && Math.abs(f.u - u) < 0.02 && Math.abs(f.y - y) < 0.1); u = f.u; y = f.y; } assert.ok(flight(BEAT + 0.01).u > 0.98 && flight(BEAT * 2 + 0.01).u < 0.02);
+});
+test('the cyclo is slow, keeps to the edge, holds nobody up for long, and touches nobody', () => {
+  assert.ok(TRIPS.every(t => (t.child ? !!t.behind : true) && !(t.behind && t.load)));
+  for (const seed of [11, 4, 23]) {
+    const w = new Crowd(col(), 22, TRIPS.map(t => t.id), seed), n = TRIPS.length, km = TRIPS.map(() => 0); w.populate(22, n); const T = w.traffic, k = T.findIndex(m => m.cyclo); let gap = 9, past = 0, was = T.map(() => 0), out = 9;
+    for (let t = 0; t < 600; t += DT) {
+      w.update(DT, away()); T.forEach((m, i) => { km[i] += m.rolled; if (m.lane === T[k].lane && i !== k) { const L = LANES[m.lane].length, d = ((m.s - T[k].s) % L + L) % L; if (was[i] > L - 20 && d < 20) past++; was[i] = d; } });
+      const c = T[k]; out = Math.min(out, onRoad(c.x, c.z)); for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const p = w.solids[22 + a * 4 + i], q = w.solids[22 + b * 4 + j]; if (p.x < 9e4 && q.x < 9e4) gap = Math.min(gap, Math.hypot(p.x - q.x, p.z - q.z) - p.r - q.r); }
+    }
+    console.log('cyclo', km.map(v => v.toFixed(0)).join(), 'past', past, 'gap', gap.toFixed(2), 'edge', out.toFixed(2)); assert.ok(gap > 0.05, `gap ${gap}`); assert.ok(past > 3 && km[k] > 700 && km[k] < 1600 && out > 0.5); km.forEach((v, i) => assert.ok(i === k || v > 1500, km.join()));
+  }
+});
+
+test('somebody who runs through town frightens nobody: only vehicles make people jump', () => {
+  const top = (v: number, on: boolean) => {
+    const w = make(26, 0, 5), P = w.paths, pl: Watcher = { x: P.x[0], z: P.z[0], y: 0, vx: 0, vz: 0 }; let node = 0, stop = 3, fast = 0;
+    for (let i = 0; i < 30 * 240; i++) {
+      let dx = P.x[node] - pl.x, dz = P.z[node] - pl.z, d = Math.hypot(dx, dz); if (d < 0.4) { const n = P.step(node, stop); if (n >= P.n) stop = (stop + 7) % P.stops.length; else node = n; dx = P.x[node] - pl.x; dz = P.z[node] - pl.z; d = Math.hypot(dx, dz) || 1; }
+      pl.vx = (dx / d) * v; pl.vz = (dz / d) * v; pl.x += pl.vx * DT; pl.z += pl.vz * DT; pl.y = floorAt(pl.x, pl.z); w.update(DT, pl, on ? { x: pl.x, z: pl.z, yaw: Math.atan2(-pl.vx, -pl.vz), v } as never : null);
+      if (i > 60) for (let k = 0; k < w.count; k++) { const p = w.people[k]; if (p.seat === 0 && Math.hypot(p.x - pl.x, p.z - pl.z) < 9) fast = Math.max(fast, Math.hypot(p.vx, p.vz)); }
+    }
+    return fast;
+  };
+  const run = top(5.2, false), ride = top(5.2, true); assert.ok(run < 2.3, `a runner: somebody went ${run.toFixed(1)} m/s`); assert.ok(ride > 3, `a scooter: ${ride.toFixed(1)} m/s`);
 });

@@ -1,0 +1,113 @@
+/* The display while playing. The town fills the picture; white words stand straight on it, thin, few and only while they matter. Colours, sizes and spacing come from look.css. */
+.hud { position: absolute; inset: 0; color: var(--k-white); text-shadow: var(--k-edge); --l: calc(var(--k-margin) + var(--sl)); --r: calc(var(--k-margin) + var(--sr)); --t: calc(var(--k-margin) + var(--st)); --b: calc(var(--k-margin) + var(--sb)); }
+/* behind a menu there is only the town */
+.cc:not([data-screen="play"]) .hud { opacity: 0; } .hud { transition: opacity var(--k-fast); }
+.hud svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hud kbd, .title kbd { font: 700 .76em/1 var(--k-font); min-width: 1.75em; height: 1.75em; padding: 0 .45em; border: 0; border-radius: var(--k-round); color: #14201b; background: #fff; box-shadow: 0 1px 4px rgb(var(--k-night) / .35); text-shadow: none; }
+/* a breath of dusk behind the corners that hold words, coming and going with them */
+.todo::before, .hud-tr::before, .mini-side::before, .drive::before { content: ""; position: absolute; z-index: -1; inset: -11em -16em; background: radial-gradient(closest-side, rgb(var(--k-night) / .32), rgb(var(--k-night) / .22) 32%, rgb(var(--k-night) / .08) 66%, transparent); pointer-events: none; }
+.todo, .hud-tr, .mini-side, .drive { isolation: isolate; }
+
+/* what to do: one line */
+.todo { position: absolute; left: var(--l); top: var(--t); max-width: min(34em, 46vw); opacity: 0; transition: opacity var(--k-soft); } .todo.on { opacity: 1; }
+.go-line { display: flex; align-items: baseline; gap: .6em; font-size: var(--k-m); line-height: 1.3; } .go-line h2 { font: inherit; font-weight: 700; } .go-line b { font-weight: 500; white-space: nowrap; }
+.go-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--k-accent); box-shadow: 0 0 0 1.5px rgb(var(--k-night) / .45); translate: 0 -.08em; }
+.go-more { display: flex; align-items: center; gap: 1.2em; height: 0; overflow: hidden; margin-left: 1.25em; font-size: var(--k-s); opacity: 0; transition: opacity var(--k-soft), height var(--k-soft); } .todo.open .go-more { opacity: 1; height: 1.9em; }
+/* the first big wish of a new player, until the first vehicle is bought */
+.aim { margin: .35em 0 0 1.25em; width: fit-content; font-size: var(--k-s); } .aim b { font-weight: 500; margin-left: .6em; white-space: nowrap; } .aim i { display: block; height: 2px; margin-top: .4em; background: linear-gradient(#fff, #fff) 0 0 / var(--p, 0%) 100% no-repeat rgb(255 255 255 / .34); }
+.go-sub:empty { display: none; } .pick { display: flex; align-items: center; gap: .5em; padding: 0; border: 0; background: none; color: inherit; } .pick.known { visibility: hidden; }
+/* a narrow window with a mouse */
+@media (max-width: 760px) and (min-height: 481px) { .cc:not(.is-touch) .hints { bottom: calc(var(--b) + 172px); } }
+@media (max-width: 760px) { .cc:not(.is-touch) .todo { max-width: 56vw; } .cc:not(.is-touch) .todo.open .go-more { height: auto; flex-wrap: wrap; gap: .2em 1.2em; } }
+.todo.new { animation: hud-in var(--k-soft) var(--k-ease); }
+
+/* money: only when it changes, or when something costs money */
+.hud-tr { position: absolute; z-index: 3; right: var(--r); top: var(--t); text-align: right; } .hud-tr:not(:has(.on))::before { opacity: 0; } .hud-tr::before { transition: opacity var(--k-soft); }
+.purse { font: 500 var(--k-l)/1.2 var(--k-font); letter-spacing: -.01em; white-space: nowrap; opacity: 0; transition: opacity var(--k-soft); } .purse.on { opacity: 1; }
+.purse i { font-style: normal; } .purse .d { display: inline-block; width: .6em; text-align: center; } .purse .u { font-size: .8em; margin-left: .22em; }
+.delta { height: 1.4em; font-size: var(--k-m); font-weight: 500; color: var(--k-good); white-space: nowrap; opacity: 0; transition: opacity var(--k-soft); } .delta[data-way="down"] { color: var(--k-bad); } .delta.on { opacity: 1; }
+.hud-row { display: flex; justify-content: flex-end; gap: 8px; } .hud-row:has(.ready) { margin-bottom: .6em; }
+.hud-btn { position: relative; display: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: var(--k-white); background: var(--k-glass); } .hud-btn .ico { width: 50%; height: 50%; } .hud-btn kbd { display: none; } .hud-btn:active { background: rgb(255 255 255 / .3); }
+.is-touch .hud-btn, body[data-look="drag"] .hud-btn { display: grid; }
+.book-dot { position: absolute; right: -2px; top: -2px; min-width: 17px; padding: 0 4px; border-radius: 9px; font: 700 11px/17px var(--k-font); text-align: center; text-shadow: none; color: #14201b; background: var(--k-accent); }
+/* on a computer the notebook shows up only when something waits in it */
+.cc:not(.is-touch) .hud-row .hud-book.ready { display: grid; width: 44px; padding: 0; color: inherit; } .hud-book.ready .ico { color: inherit; } .hud .hud-book .book-dot { font-size: 11px; box-shadow: none; } .cc:not(.is-touch) .hud-row .hud-book.ready kbd { display: grid; position: absolute; right: calc(100% + .5em); top: 50%; translate: 0 -50%; }
+
+/* round map */
+.mini { position: absolute; left: var(--l); bottom: var(--b); width: 10.6em; aspect-ratio: 1; } .mini.off { visibility: hidden; }
+.mini canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+.ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.25px rgb(255 255 255 / .82), inset 0 0 1.4em rgb(var(--k-night) / .55), 0 1px 10px rgb(var(--k-night) / .3); pointer-events: none; }
+.mini-me { position: absolute; left: 50%; top: 50%; width: 1em; height: 1em; margin: -.5em; } .mini-me path { fill: #fff; stroke: rgb(var(--k-night) / .8); stroke-width: 2.6; stroke-linejoin: round; paint-order: stroke; }
+.mini-tap { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 50%; background: none; visibility: hidden; } .is-touch .mini:not(.off) .mini-tap { visibility: visible; }
+/* beside it: the level when it goes up, the place when one arrives */
+.mini-side { position: absolute; left: calc(var(--l) + 12em); bottom: var(--b); display: flex; flex-direction: column; justify-content: flex-end; gap: .6em; } .mini-side::before { opacity: 0; transition: opacity var(--k-soft); } .mini-side:has(.on)::before { opacity: 1; }
+.area { opacity: 0; transition: opacity .6s; } .area strong { display: block; font: 700 var(--k-l)/1.25 var(--k-font); letter-spacing: -.01em; } .area-sub { display: block; font-size: var(--k-s); font-weight: 500; } .area-sub:empty { display: none; } .area.on { opacity: 1; }
+.you { display: flex; align-items: center; gap: .8em; font-size: var(--k-s); opacity: 0; transition: opacity var(--k-soft); } .you.on { opacity: 1; } .you b { font-weight: 700; white-space: nowrap; }
+.lv-bar { flex: none; width: 5.5em; height: 2px; background: var(--k-hair); } .lv-bar i { display: block; height: 100%; background: #fff; transform-origin: 0 50%; transition: scale .6s var(--k-ease); } .todo-rank { color: var(--k-dim); }
+
+/* what E does, beside the thing itself */
+.prompt { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: .7em; padding: 0; border: 0; background: none; text-align: left; white-space: nowrap; font-size: var(--k-m); line-height: 1.3; }
+.p-txt strong { display: block; font-weight: 700; } .p-sub { display: none; font-size: .82em; } .prompt.off .p-sub { display: block; } .p-price { font-weight: 500; } .p-price:empty { display: none; }
+.prompt.in { animation: hud-fade var(--k-fast) ease-out; } .prompt.off .p-key { opacity: .5; } .prompt.nokey .p-key { display: none; } .prompt.off .p-price { opacity: .7; }
+.prompt.bite { font-size: var(--k-l); animation: cc-pop .28s ease-in-out infinite; } .prompt.calm .p-key { opacity: .4; }
+
+/* keys: the first times only; all of them with Tab */
+.hints { position: absolute; right: var(--r); bottom: var(--b); display: flex; gap: 1.6em; font-size: var(--k-s); } .hints li { display: none; align-items: center; gap: .55em; white-space: nowrap; } .hints li.on { display: flex; animation: hud-fade var(--k-soft) ease-out; }
+.ks { display: inline-flex; gap: .25em; align-items: center; } .kw { font-weight: 700; } .driving .hints { right: calc(var(--r) + 11.5em); }
+.keys { position: absolute; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.8em; padding: var(--t) var(--r) var(--b) 14em; background: linear-gradient(270deg, rgb(var(--k-night) / .78) 45%, transparent); animation: hud-fade var(--k-fast) ease-out; z-index: 2; font-size: var(--k-s); }
+.keys h3 { font: 700 var(--k-m)/1.3 var(--k-font); margin-bottom: .5em; } .keys li { display: grid; grid-template-columns: 7.6em 1fr; align-items: center; min-height: 2.1em; white-space: nowrap; }
+.is-touch :is(.hints, .keys), .th { display: none; }
+.is-touch .th { display: block; position: absolute; bottom: calc(158px + var(--sb)); max-width: 9.5em; text-align: center; font-size: var(--k-s); line-height: 1.3; transition: opacity .6s; } .th-move { left: calc(22px + var(--sl)); } .th-look { right: calc(22px + var(--sr)); }
+.th.used, body[data-prompt]:not([data-prompt=""]) .is-touch .th { opacity: 0; } .is-touch .driving .th { display: none; }
+
+/* gestures */
+.emotes { position: absolute; left: 0; right: 0; margin-inline: auto; bottom: var(--b); display: flex; flex-wrap: wrap; justify-content: center; gap: .5em; width: max-content; max-width: min(50em, calc(100vw - 2 * var(--k-margin))); pointer-events: auto; z-index: 3; }
+.emotes button { display: flex; align-items: center; gap: .6em; min-height: 44px; padding: .3em 1em; border: 0; border-radius: var(--k-round); font-weight: 500; color: var(--k-white); text-shadow: none; background: rgb(var(--k-night) / .66); transition: background-color var(--k-fast); } .emotes button:hover { background: rgb(var(--k-night) / .88); } .is-touch .emotes kbd { display: none; }
+
+/* speed: a number and one hairline */
+.drive { position: absolute; right: var(--r); bottom: var(--b); width: 8.6em; aspect-ratio: 1; } .drive::before { inset: -55%; } .drive.in { animation: hud-fade var(--k-soft) ease-out; }
+.face { position: absolute; inset: 0; } .face path { fill: none; stroke-linecap: round; } .d-rail { stroke: rgb(255 255 255 / .34); stroke-width: .9; } .d-now { stroke: #fff; stroke-width: 1.8; stroke-dasharray: 0 200; }
+.kph { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; } .kph b { font: 500 var(--k-xl)/1 var(--k-font); letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .kph small { font-size: var(--k-xs); color: var(--k-dim); }
+.gear { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; font-size: var(--k-xs); font-weight: 700; }
+.who { position: absolute; right: 0; bottom: calc(100% + .7em); white-space: nowrap; font-weight: 500; opacity: 0; transition: opacity .6s; } .who.on { opacity: 1; }
+.drive-exit { position: absolute; right: calc(100% + 2.9em); bottom: 2.4em; display: flex; align-items: center; gap: .55em; padding: 0; border: 0; background: none; font-size: var(--k-s); white-space: nowrap; visibility: hidden; } .drive-exit.on { visibility: visible; } .drive-exit .ico { display: none; }
+
+/* news */
+.banner { position: absolute; left: 0; right: 0; margin-inline: auto; top: 13%; width: max-content; max-width: min(36em, calc(100vw - 2 * var(--k-margin))); text-align: center; color: var(--k-white); isolation: isolate; text-shadow: var(--k-edge); }
+.banner::before { content: ""; position: absolute; z-index: -1; inset: -3.4em -8em; background: radial-gradient(closest-side, rgb(var(--k-night) / .64), rgb(var(--k-night) / .5) 40%, rgb(var(--k-night) / .18) 72%, transparent); }
+.banner strong { display: block; font: 700 var(--k-l)/1.25 var(--k-font); letter-spacing: -.01em; text-wrap: balance; } .banner span { text-wrap: balance; } .banner > span { display: block; margin-top: .2em; } .banner span b { font-weight: 700; color: var(--k-good); white-space: nowrap; }
+.banner.in { animation: hud-in var(--k-soft) var(--k-ease); } .banner.out { opacity: 0; transition: opacity var(--k-soft); }
+
+/* what people say; its place and words come from styles.css */
+.cc .subs span { background: rgb(var(--k-night) / .55); color: var(--k-white); border-radius: var(--k-round); font-weight: 500; text-wrap: wrap; }
+@media (orientation: landscape) { .is-touch .hud.driving ~ .subs { bottom: calc(132px + var(--sb)); } } @media (orientation: portrait) { .is-touch .hud.driving ~ .subs { bottom: calc(286px + var(--sb)); } }
+
+/* a short dip to dark hides the jump of the camera from the menu to the player */
+.cut { position: absolute; inset: 0; background: rgb(var(--k-night)); animation: hud-cut .6s ease-out both; }
+
+/* ---------- phones: the thumbs own the bottom corners, the map moves up ---------- */
+.is-touch .mini { width: 88px; bottom: auto; top: var(--t); } .is-touch .mini-me { width: 13px; height: 13px; margin: -6.5px; }
+.is-touch .todo { left: calc(var(--l) + 102px); max-width: calc(100vw - 102px - 2 * var(--k-margin) - var(--sl) - var(--sr) - 158px); } .is-touch .go-line { font-size: 1.04em; gap: .5em; } .is-touch .todo.open .go-more { height: auto; min-height: 1.6em; flex-wrap: wrap; column-gap: 1em; } .tap { display: none; } .is-touch .todo:has(.pick:not(.known, [hidden])) .tap { display: block; } .is-touch .pick { position: absolute; inset: -6px -8px auto; height: 48px; opacity: 0; visibility: hidden; } .is-touch .todo.on .pick:not([hidden]) { visibility: visible; }
+.is-touch .hud:not(.driving) .hud-row .hud-book { position: relative; top: auto; }
+.is-touch .purse { font-size: 1.3em; margin-top: 6px; } .is-touch .delta { font-size: 1em; }
+.is-touch .mini-side { left: 0; right: 0; width: max-content; margin: auto; top: 31%; bottom: auto; max-width: 92vw; text-align: center; align-items: center; } .is-touch .you { flex-wrap: wrap; justify-content: center; }
+.is-touch .prompt { left: auto; top: auto; right: calc(26px + var(--sr)); bottom: calc(118px + var(--sb)); min-height: 44px; font-size: 1.06em; text-align: right; justify-content: flex-end; max-width: 60vw; white-space: normal; } .is-touch .p-key { display: none; }
+.is-touch :is(.todo, .hud-tr, .mini-side)::before { inset: -4em -5em; } .is-touch .d-rail { stroke-width: 1.4; } .is-touch .d-now { stroke-width: 2.8; }
+.is-touch .emotes { bottom: calc(158px + var(--sb)); }
+.is-touch .drive { left: 0; right: 0; margin: auto; bottom: calc(14px + var(--sb)); width: 84px; } .is-touch .kph b { font-size: 1.9em; } .is-touch .kph small { font-size: .7em; } .is-touch .who { left: -5em; right: -5em; text-align: center; }
+.is-touch .drive-exit { visibility: visible; right: auto; left: calc(100% + 14px); bottom: 20px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--k-glass); font-size: 0; } .is-touch .drive-exit .ico { display: block; width: 23px; height: 23px; } .is-touch .drive-exit kbd { display: none; } .is-touch .driving .hud-smile { display: none; }
+.is-touch .banner { top: 34%; max-width: calc(100vw - 32px); } .is-touch:has(> .banner:not([hidden])) .area { visibility: hidden; } /* one thing at a time in the middle */
+@media (orientation: portrait) {
+  .is-touch .mini-side { top: max(31%, calc(var(--t) + 206px)); }
+  .is-touch .todo { left: var(--l); top: calc(var(--t) + 100px); max-width: calc(100vw - 2 * var(--k-margin) - var(--sl) - var(--sr)); } .is-touch .drive { bottom: calc(158px + var(--sb)); translate: -30px; } .is-touch .banner { top: 30%; } .is-touch .prompt { max-width: 74vw; } .is-touch .emotes { bottom: calc(176px + var(--sb)); }
+}
+@media (max-height: 480px) and (orientation: landscape) { .is-touch .area.on + .you { visibility: hidden; } .is-touch .mini-side { top: 108px; } .is-touch .banner { top: 100px; max-width: calc(100vw - 22em); } .is-touch .emotes { bottom: auto; top: 108px; max-width: calc(100vw - 24em); } }
+
+@media (max-width: 380px) and (orientation: portrait) { .is-touch .prompt { bottom: calc(158px + var(--sb)); } }
+
+@keyframes hud-fade { from { opacity: 0; } }
+@keyframes hud-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes hud-cut { 0%, 10% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cut { display: none; } }
+/* the job, small, while the line leads to a place of one's own choice */
+.go-job { margin: .15em 0 0 1.45em; font-size: var(--k-s); } .go-job:empty { display: none; }

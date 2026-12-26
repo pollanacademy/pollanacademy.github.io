@@ -1,5 +1,5 @@
 /**
- * Bến Nắng, the seaside town north of the gardens: where every street, building and tree stands.
+ * Pollan Town, the seaside town north of the gardens: where every street, building and tree stands.
  * Same rules as layout.ts: metres, north = -Z. Rendering and gameplay both read from here.
  *
  *   sea ........ z -166 and beyond, pier at x = 34
@@ -13,12 +13,12 @@
 import type { Rect, TreeDef } from './layout.ts';
 import type { Collider } from './collide.ts';
 import { rng } from './noise.ts';
-import { GARDEN } from './config.ts';
+import { GARDEN, ISLAND } from './config.ts';
 import type { Size } from '../vehicles/garage.ts';
 
 export const SEA_Y = -1.9;
 /** East of here lie no land and no town, only the rooms of homes, each with its floor at height 0 (src/home). */
-export const INDOORS = 500;
+export const INDOORS = 3500;
 /** Height of pavements and squares above the road. */
 export const KERB = 0.14;
 export const TOWN: Rect = { x0: -74, z0: -186, x1: 74, z1: -52 };
@@ -147,7 +147,7 @@ const west: [string, Style, Trade, number, number, number, number, [string, stri
 ];
 west.forEach(([id, st, tr, fl, wa, trm, wo, sg], i) => add(id, -27.4 - i * 5.8, -95.6, 's', 5.8, 9, fl, st, tr, wa, trm, wo, 'west', sg[0] ? sg : undefined));
 const west2: [string, Style, Trade, number, number, number, number, [string, string]][] = [
-  ['flowers', 'hoian', 'flowers', 2, GOLD, CREAM, GREEN, ['Hoa Sớm', 'Flowers']],
+  ['flowers', 'hoian', 'flowers', 2, GOLD, CREAM, GREEN, ['Bông Sớm', 'Flowers']],
   ['homeW2', 'arcade', 'home', 3, SKY, WHITE, NAVY, ['', '']],
   ['sweets', 'hoian', 'bakery', 2, OCHRE, CREAM, OXBLOOD, ['Chè Bà Sáu', 'Sweet soup']],
   ['craft', 'hoian', 'lanterns', 2, 0xe6b660, CREAM, TEAK, ['Tranh Giấy', 'Paper art']],
@@ -187,13 +187,13 @@ export const STALLS: { x: number; z: number; goods: 'fruit' | 'veg' | 'fish' | '
 ];
 
 export type Thing =
-  | 'lamp' | 'bench' | 'planter' | 'table' | 'cart' | 'bicycle' | 'thung' | 'boat' | 'signpost' | 'bin' | 'umbrella' | 'lounger' | 'bollard' | 'pots' | 'bed' | 'board' | 'chairs' | 'well';
+  | 'lamp' | 'bench' | 'planter' | 'table' | 'cart' | 'thung' | 'boat' | 'signpost' | 'bin' | 'umbrella' | 'lounger' | 'bollard' | 'pots' | 'bed' | 'board' | 'chairs' | 'well';
 /** Street furniture. `r` is how much room it takes; 0 = walk through. `hx`,`hz` make it a box. */
 export interface Item { kind: Thing; x: number; z: number; rot: number; r: number; hx?: number; hz?: number; c?: number; zone: Zone }
 const I: Item[] = [];
 const put = (kind: Thing, x: number, z: number, rot = 0, zone: Zone = 'plaza', c?: number) => {
   const R: Record<Thing, [number, number?, number?]> = {
-    lamp: [0.18], bench: [0.8, 0.95, 0.34], planter: [0.55], table: [0.42], cart: [1, 1.05, 0.6], bicycle: [0.4, 0.85, 0.22], thung: [1.05], boat: [2, 3.4, 1.05], signpost: [0.12],
+    lamp: [0.18], bench: [0.8, 0.95, 0.34], planter: [0.55], table: [0.42], cart: [1, 1.05, 0.6], thung: [1.05], boat: [2, 3.4, 1.05], signpost: [0.12],
     bin: [0.28], umbrella: [0.06], lounger: [0.6, 0.95, 0.36], bollard: [0.14], pots: [0.4], bed: [0], board: [0.3, 0.32, 0.22], chairs: [0], well: [1],
   };
   const [r, hx, hz] = R[kind]; I.push({ kind, x, z, rot, r, hx, hz, zone, c });
@@ -203,22 +203,20 @@ const put = (kind: Thing, x: number, z: number, rot = 0, zone: Zone = 'plaza', c
   for (const [x, z] of [[-17.6, -79.4], [17.6, -79.4], [-17.6, -104.6], [17.6, -104.6], [-5.6, -84], [5.6, -84], [-5.6, -100], [5.6, -100]]) put('lamp', x, z);
   for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i * Math.PI) / 2, r = 6.1; put('bench', F.x + Math.sin(a) * r, F.z + Math.cos(a) * r, a + Math.PI); }
   for (const s of [-1, 1]) { put('planter', s * 3.4, -79, 0); put('planter', s * 3.4, -105.6, 0); for (const z of [-81.8, -86.2]) put('bench', s * 17.4, z, (-s * Math.PI) / 2); put('bin', s * 17.5, -84); }
-  for (const [x, z, c] of [[-17, -103.2, 0xd8893c], [-14.2, -102.6, 0xd8893c], [-16, -99.8, 0xd8893c], [-9.6, -103.4, 0x2f6b66], [-6.7, -103.2, 0x2f6b66], [7, -103.4, 0xb8503c], [9.8, -103.2, 0xb8503c], [16.4, -103.2, 0x4f8fae]] as const) { put('table', x, z, x * 1.7, 'plaza', c); put('chairs', x, z, x * 1.7); if (c !== 0x2f6b66) put('umbrella', x, z, 0, 'plaza', c); }
+  for (const [x, z, c] of [[-17, -103.2, 0xd8893c], [-14.2, -102.6, 0xd8893c], [-16, -99.8, 0xd8893c], [-9.6, -103.4, 0x2f6b66], [-6.7, -103.2, 0x2f6b66], [6.7, -103.4, 0xb8503c], [9.8, -103.2, 0xb8503c], [17, -103.2, 0x4f8fae]] as const) { put('table', x, z, x * 1.7, 'plaza', c); put('chairs', x, z, x * 1.7); if (c !== 0x2f6b66) put('umbrella', x, z, 0, 'plaza', c); }
   put('cart', 13.6, -84.4, -0.5, 'plaza', 0xc9503a); put('cart', -13.2, -82.4, 0.45, 'plaza', 0x3a7f8c); put('signpost', 3.6, -77.9); put('board', -13.4, -106.3, 0.2); put('board', 6.2, -106.4, -0.2);
   for (const x of [-6, -4.5, -3, 3, 4.5, 6]) put('bollard', x, -77.0);
-  for (const s of [-1, 1]) put('bicycle', s * 16.4, -78.3, s * 0.1, 'plaza', s > 0 ? 0x2f7f78 : 0xb04a3a);
   // gap to the sea between the two pairs of houses
   for (const z of [-110.5, -115, -119.5, -124]) for (const s of [-1, 1]) put('pots', s * 3.55, z, z, 'plaza');
 }
 { // lantern street
   for (const x of [-22.6, -34.6, -46.4, -58.6]) { put('lamp', x, -94.2, 0, 'west'); }
-  for (const [x, z, k, r] of [[-25.4, -89.6, 'pots', 0], [-31.8, -89.5, 'bench', Math.PI], [-37.2, -89.4, 'pots', 1], [-43.5, -89.5, 'bench', Math.PI], [-49, -89.4, 'pots', 2], [-55, -89.5, 'pots', 3], [-30, -94.6, 'pots', 4], [-41.8, -94.6, 'bench', 0], [-52.8, -94.6, 'pots', 5]] as const) put(k, x, z, r, 'west');
-  put('bicycle', -28.6, -94.7, 0.15, 'west', 0x34506a); put('board', -33.6, -94.4, 0.3, 'west'); put('board', -39.4, -89.5, 2.9, 'west'); put('cart', -59.4, -90.2, 1.2, 'west', 0xd9a43a);
+  for (const [x, z, k, r] of [[-25.4, -89.6, 'pots', 0], [-31.35, -89.5, 'bench', Math.PI], [-37.2, -89.4, 'pots', 1], [-43, -89.5, 'bench', Math.PI], [-49, -89.4, 'pots', 2], [-55, -89.5, 'pots', 3], [-30, -94.6, 'pots', 4], [-41.8, -94.6, 'bench', 0], [-52.8, -94.6, 'pots', 5]] as const) put(k, x, z, r, 'west');
+  put('board', -34.7, -94.4, 0.3, 'west'); put('board', -40.5, -89.5, 2.9, 'west'); put('cart', -59.4, -90.2, 1.2, 'west', 0xd9a43a);
   put('well', -41, -110.4, 0, 'west'); for (const [x, z] of [[-36, -108], [-46, -112.4]]) put('bench', x, z, x < -40 ? 0.6 : -0.8, 'west'); put('table', -52.6, -109.6, 0, 'west', 0x9a7a52); put('chairs', -52.6, -109.6, 0, 'west');
 }
 { // market street
   for (const x of [23, 36, 43, 50, 59]) put('lamp', x, -94.3, 0, 'east');
-  for (let i = 0; i < 3; i++) put('bicycle', 44.8 + i * 1.2, -94.1, 1.35, 'east', [0xd88a35, 0x2f7f78, 0x8a3b5a][i]);
   put('table', 52, -93.6, 0, 'east', 0x3f6b4d); put('chairs', 52, -93.6, 0, 'east'); put('table', 55.6, -93.4, 0.6, 'east', 0x3f6b4d); put('chairs', 55.6, -93.4, 0.6, 'east');
   put('pots', 41.9, -94.8, 0, 'east'); put('board', 37.2, -94.4, 0.2, 'east'); put('bench', 33.4, -94.7, 0, 'east'); put('bin', 34.9, -94.7, 0, 'east'); put('pots', 21.6, -96.4, 1, 'east'); put('pots', 21.6, -101, 2, 'east');
 }
@@ -227,18 +225,18 @@ const put = (kind: Thing, x: number, z: number, rot = 0, zone: Zone = 'plaza', c
   put('bench', 55.2, -117.3, 0, 'east'); put('planter', S.x + 0.75, S.z - 5.5, 0, 'east');
 }
 { // promenade, sea road and beach
-  for (let i = 0; i < 9; i++) put('lamp', -64 + i * 16, -137.4, 0, 'front');
+  for (const x of [-64, -48, -32, -16, -6.4, 6.4, 16, 32, 48, 64]) put('lamp', x, -137.4, 0, 'front');
   for (let i = 0; i < 8; i++) put('bench', -56 + i * 16, -141.8, Math.PI, 'front');
-  for (const x of [-34, -30, -26.6]) { put('table', x, -128.4, x, 'front', 0x35566f); put('chairs', x, -128.4, x, 'front'); }
-  for (const x of [35.6, 39.6, 43.6]) { put('table', x, -128.5, x, 'front', 0xe3d6b4); put('chairs', x, -128.5, x, 'front'); put('umbrella', x, -128.5, 0, 'front', 0xf0e4c8); }
+  for (const x of [-34.4, -28.7, -25.8]) { put('table', x, -128.4, x, 'front', 0x35566f); put('chairs', x, -128.4, x, 'front'); }
+  for (const x of [35.6, 43.6, 46.5]) { put('table', x, -128.5, x, 'front', 0xe3d6b4); put('chairs', x, -128.5, x, 'front'); put('umbrella', x, -128.5, 0, 'front', 0xf0e4c8); }
   put('cart', -8, -139.2, 0.2, 'front', 0xe0b23f); put('cart', 24, -139.4, -0.2, 'front', 0x3f8f86);
   for (const [x, z, c] of [[-38, -153, 0xd9583f], [-33.4, -153.6, 0xeec35a], [-28.6, -152.8, 0x3f8fa8], [-4, -153.4, 0xeec35a], [1, -152.8, 0xd9583f], [6, -153.6, 0x3f8fa8]] as const) { put('umbrella', x, z, 0.1, 'front', c); put('lounger', x - 1.1, z - 0.3, Math.PI / 2, 'front', c); put('lounger', x + 1.1, z - 0.3, Math.PI / 2, 'front', c); }
   for (const [x, z, r] of [[45, -152, 0.3], [47.6, -153.4, 1.2], [44.2, -155, 2.2], [50.4, -151.6, 0]]) put('thung', x, z, r, 'front');
   put('boat', 60.5, -156, 1.9, 'front', 0x2f7fa6); put('boat', -60.5, -155, 1.25, 'front', 0x3f8a5a);
 }
 { // the green
-  for (const s of [-1, 1]) { put('lamp', s * 4.2, -60.6, 0, 'green'); put('lamp', s * 10.4, -67.6, 0, 'green'); put('lamp', s * 32.4, -67.6, 0, 'green'); put('lamp', s * 58, -67.6, 0, 'green'); put('bench', s * 32.4, -64.4, Math.PI, 'green'); put('bench', s * 60, -63.8, Math.PI, 'green'); }
-  put('signpost', 11.2, -13.2, 0, 'green');
+  for (const s of [-1, 1]) { put('lamp', s * 4.2, -60.6, 0, 'green'); put('lamp', s * 8.4, -67.6, 0, 'green'); put('lamp', s * 32.4, -67.6, 0, 'green'); put('lamp', s * 58, -67.6, 0, 'green'); put('bench', s * 32.4, -64.4, Math.PI, 'green'); put('bench', s * 60, -63.8, Math.PI, 'green'); }
+  if (GARDEN || !ISLAND.on) put('signpost', 11.2, -13.2, 0, 'green'); // the pass road runs there now
 }
 export const ITEMS: readonly Item[] = I;
 
@@ -290,7 +288,7 @@ export function townColliders(): Collider[] {
   o.push({ t: 'c', x: FOUNTAIN.x, z: FOUNTAIN.z, r: FOUNTAIN.r }, { t: 'c', x: BIG_TREE.x, z: BIG_TREE.z, r: BIG_TREE.r });
   for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832 + Math.PI / 6; o.push({ t: 'c', x: BANDSTAND.x + Math.sin(a) * 2.55, z: BANDSTAND.z + Math.cos(a) * 2.55, r: 0.12 }); }
   for (const s of [-1, 1]) o.push(box(s * 3.55, TOWN_GATE.z, 0.42, 0.42));
-  if (!GARDEN) o.push(box(0, TOWN_GATE.z, 3.6, 0.14)); // the gate is shut
+  if (!GARDEN && !ISLAND.on) o.push(box(0, TOWN_GATE.z, 3.6, 0.14)); // the gate is shut
   for (const [a0, b0, a1, b1] of SHOWROOM_SOLID) { const p = SHOWROOM.at((a0 + a1) / 2, (b0 + b1) / 2); o.push(box(p.x, p.z, (b1 - b0) / 2, (a1 - a0) / 2)); }
   for (const d of Object.values(SHOWROOM.display)) o.push({ t: 'c', x: d.x, z: d.z, r: d.r });
   for (const q of [-1, 1]) o.push(box(SHOWROOM.gateX, SHOWROOM.z + q * (SHOWROOM.gate / 2 + 0.05), 0.3, 0.3));
@@ -305,7 +303,7 @@ export function townColliders(): Collider[] {
   }
   o.push(low(box(P.x, H.z1, H.w / 2, 0.08), P.y + 1.2));
   // edges
-  for (const [ax, az, bx, bz] of EDGES) { const l = Math.hypot(bx - ax, bz - az); o.push(box((ax + bx) / 2, (az + bz) / 2, l / 2, 0.2, -Math.atan2(bz - az, bx - ax))); }
+  for (const [ax, az, bx, bz] of ISLAND.on ? OPEN_EDGES : EDGES) { const l = Math.hypot(bx - ax, bz - az); o.push(box((ax + bx) / 2, (az + bz) / 2, l / 2, 0.2, -Math.atan2(bz - az, bx - ax))); }
   return o;
 }
 /** Garden walls inside the block: x0, z0, x1, z1. */
@@ -324,10 +322,14 @@ for (const f of LANE_FENCES) for (let i = 0; i + 1 < f.length; i++) EDGES.push([
 EDGES.push([-73.4, -56.6, -3.6, -56.6], [3.6, -56.6, 73.4, -56.6], [-73.4, -56.6, -73.4, -188], [73.4, -56.6, 73.4, -188], [-73.4, -143.4, PROM.x0, -143.4], [PROM.x1, -143.4, 73.4, -143.4]);
 // wading stops when the water is about 80 cm deep; the pier runs on over it
 { const deep = (x: number) => shoreZ(x) - 11.5, xs = [-73.4, -60, -48, -36, -24, -12, 0, 12, 24, PIER.x - 1.8, PIER.x + 1.8, 48, 60, 73.4]; for (let i = 0; i + 1 < xs.length; i++) if (xs[i] !== PIER.x - 1.8) EDGES.push([xs[i], deep(xs[i]), xs[i + 1], deep(xs[i + 1])]); }
+/** With the island round the town the hedge has gaps where the sea road and the palm road run on, and the beach has no end. */
+export const HEDGE_GAPS: readonly (readonly [number, number])[] = [[-56.6, -66.9], [-77.1, -127.9], [-138.1, -141.5]];
+const OPEN_EDGES: [number, number, number, number][] = [[-73.4, -56.6, -3.6, -56.6], [3.6, -56.6, 73.4, -56.6], ...[-73.4, 73.4].flatMap(x => HEDGE_GAPS.map(([a, b]): [number, number, number, number] => [x, a, x, b]))];
 
 export type PlaceId = 'lane' | 'gateGreen' | 'plaza' | 'lanternStreet' | 'courtyard' | 'market' | 'seafront' | 'beach' | 'pier' | 'palmRoad' | 'showroom';
 /** Named part of town the player stands in, or null in the gardens. */
 export function placeAt(x: number, z: number): PlaceId | null {
+  if (ISLAND.on && (Math.abs(x) > 77 || z > -56 || z < -212)) return 'lane'; // out on the island: src/island/underfoot.ts knows the names
   if (z > -10.4) return null;
   if (z > -56) return 'lane';
   if (z > -68.8) return 'gateGreen';
@@ -339,7 +341,7 @@ export function placeAt(x: number, z: number): PlaceId | null {
   if (z < -106.5 && x > -57 && x < -21 && z > -118) return 'courtyard';
   return x < -20 ? 'lanternStreet' : x > 20 ? 'market' : 'plaza';
 }
-/** Where the travel buttons put the player. */
+/** Good places to stand. A new player starts at `town`; there are no buttons that take one anywhere, the user wants everybody to walk, ride or drive. */
 export const TRAVEL = { garden: { x: 0, z: 13.5, yaw: 0 }, town: { x: 0.6, z: -79.6, yaw: -0.12 }, pier: { x: 34, z: -203.4, yaw: 0 }, beach: { x: 14, z: -140, yaw: 0 }, showroom: { x: 61.2, z: -111.9, yaw: Math.PI / 2 } } as const;
 export type TravelId = keyof typeof TRAVEL;
 
@@ -361,4 +363,4 @@ export function cleared(x: number, z: number, room = 0): boolean {
 }
 
 /** A place a saved game may put the player back in: gardens, lane or town, never the woods between. */
-export const allowedSpot = (x: number, z: number) => (!GARDEN && z > TOWN_GATE.z - 0.5 ? false : z > -10.4 ? x > -46 && x < 42 : z > -56 ? laneDist(x, z) < 3 : true);
+export const allowedSpot = (x: number, z: number) => ISLAND.on ? x > -2300 && x < 2300 && z > -1400 && z < 1900 : Math.abs(x) < 76 && (!GARDEN && z > TOWN_GATE.z - 0.5 ? false : z > -10.4 ? x > -46 && x < 42 : z > -56 ? laneDist(x, z) < 3 : true);

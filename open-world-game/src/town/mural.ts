@@ -1,5 +1,6 @@
 /** The big painting on the shop wall beside the plaza: the bay at sunset, in flat sign-painter colours. */
 import * as THREE from 'three';
+import { lighten } from '../core/device.ts';
 import { BUILDINGS, KERB } from '../core/town.ts';
 import { rng } from '../core/noise.ts';
 
@@ -19,11 +20,11 @@ export function mural(size: number, aniso: number): THREE.Mesh | null {
   palm(0.045, 1.02, 330, 0.22); palm(0.955, 1.02, 285, -0.24);
   const lan = (x: number, y: number, r: number, q: string) => { g.strokeStyle = '#2b1d1a'; g.lineWidth = S(2); g.beginPath(); g.moveTo(x * W, 0); g.lineTo(x * W, y * H - S(r)); g.stroke(); g.fillStyle = q; g.beginPath(); g.ellipse(x * W, y * H, S(r), S(r * 0.86), 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(80,20,10,.35)'; for (const e of [0.35, 0.72]) { g.beginPath(); g.ellipse(x * W, y * H, S(r * e), S(r * 0.86), 0, 0, 7); g.stroke(); } g.fillStyle = '#3b2418'; g.fillRect(x * W - S(r * 0.32), y * H - S(r * 0.95), S(r * 0.64), S(6)); g.fillRect(x * W - S(r * 0.32), y * H + S(r * 0.82), S(r * 0.64), S(6)); };
   ([[0.17, 0.13, 27, '#e4512f'], [0.24, 0.22, 21, '#f2bc4c'], [0.33, 0.11, 23, '#3f9d86'], [0.79, 0.15, 25, '#f2bc4c'], [0.87, 0.10, 21, '#e4512f'], [0.71, 0.09, 18, '#d9577a']] as const).forEach(([x, y, r, q]) => lan(x, y, r, q));
-  g.textAlign = 'center'; g.font = `800 ${S(92)}px "Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif`; g.lineJoin = 'round'; g.lineWidth = S(12); g.strokeStyle = '#7a2a20'; g.strokeText('Bến Nắng', W * 0.5, H * 0.335); g.fillStyle = '#fff3d2'; g.fillText('Bến Nắng', W * 0.5, H * 0.335);
+  g.textAlign = 'center'; g.font = `800 ${S(92)}px "Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif`; g.lineJoin = 'round'; g.lineWidth = S(12); g.strokeStyle = '#7a2a20'; g.strokeText('Pollan World', W * 0.5, H * 0.335); g.fillStyle = '#fff3d2'; g.fillText('Pollan World', W * 0.5, H * 0.335);
   // worn paint: the wall shows through a little
   for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(236,222,196,${0.05 + R() * 0.16})`; const x = R() * W, y = Math.pow(R(), i % 2 ? 0.4 : 1) * H, r = S(1 + R() * R() * 9); g.beginPath(); g.ellipse(x, y, r, r * (0.4 + R()), R() * 3, 0, 7); g.fill(); }
   g.strokeStyle = '#f4ead2'; g.lineWidth = S(14); g.strokeRect(S(7), S(7), W - S(14), H - S(14));
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; const h = 5.0, w = 10;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; lighten(t); const h = 5.0, w = 10;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.92 })); m.name = 'mural'; m.receiveShadow = true;
   m.position.set(b.x - b.w / 2 - 0.02, KERB + 0.75 + h / 2, b.z - ((b.face === 's' ? 1 : -1) * b.d) / 2); m.rotation.y = -Math.PI / 2; m.updateMatrix(); m.matrixAutoUpdate = false; return m;
 }

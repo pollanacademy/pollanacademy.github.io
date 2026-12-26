@@ -6,6 +6,7 @@ import { fbm, NOISE_GLSL, vnoise } from '../core/noise.ts';
 import type { Ctx } from '../core/types.ts';
 import { bladePatch, flowerPatch } from '../grass/patches.ts';
 import { PITS } from './pits.ts';
+import { paved } from '../home/plot.ts';
 
 const X0 = -74, Z0 = -148, W = 148, D = 93, STEP = 0.125, HMAX = 0.6, YMAX = 0.5, FAR = 46;
 const ss = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -15,7 +16,7 @@ const green = BUILDINGS.filter(b => b.zone === 'green');
 function site(x: number, z: number, o: number[]) {
   o[0] = o[1] = o[2] = o[3] = 0; const ax = Math.abs(x);
   if (z > -66.42 && z < -56.2) {
-    if (ax < 5.18) return;
+    if (ax < 5.18 || paved(x, z)) return;
     let wall = 9; for (const b of green) { const dx = Math.abs(x - b.x), hw = b.w / 2; if (dx < hw + 0.12 && z > b.z - 0.12) return; if (dx < 2.15 && z > b.z - 2.25) return; if (dx < 1.02 && z < b.z) return; wall = Math.min(wall, Math.hypot(Math.max(0, dx - hw), Math.max(0, b.z - z)), dx > 1 ? Math.hypot(dx - 1.02, 0) + 0.15 : 9); }
     const a = vnoise(x * 0.9 + 5, z * 0.9), rough = ss(0.5, 0.72, fbm(x * 0.17 + 31, z * 0.21, 2)), back = ss(-59.2, -57.4, z), edge = Math.min(ax - 5.18, z + 66.42 + 0.02);
     let h = 0.10 + 0.075 * a + 0.17 * rough + 0.30 * back * (0.6 + 0.6 * a) + 0.10 * ss(0.35, 0.05, wall) + 0.09 * ss(0.3, 0.04, edge), dens = 1;
@@ -23,8 +24,6 @@ function site(x: number, z: number, o: number[]) {
     for (const i of ITEMS) if (i.zone === 'green' && i.kind === 'bench') { const d = Math.hypot(x - i.x, z - i.z + 0.55); dens *= 0.12 + 0.88 * ss(0.35, 1.15, d + 0.3 * (a - 0.5)); h *= 0.5 + 0.5 * ss(0.3, 1.2, d); }
     o[0] = h; o[1] = Math.max(0, heightAt(x, z)); o[2] = dens; o[3] = 0.34 + 0.75 * rough + 0.75 * back; return;
   }
-  // verge between Palm Road and the kerb of the town block
-  if (z > -75.86 && z < -75.24 && ax > 3.3 && ax < 61.8) { const a = vnoise(x * 0.8, 3), g = ss(0.3, 0.5, vnoise(x * 0.35 + 9, 1)); o[0] = (0.12 + 0.15 * a) * (0.55 + 0.45 * g) * ss(3.3, 3.7, ax); o[1] = 0.012; o[2] = 0.5 + 0.5 * g; o[3] = 0.9 * g; return; }
   if (ax > 71.14 && ax < 73.8 && z < -56 && z > -135) { const a = vnoise(x * 0.9, z * 0.6); o[0] = 0.12 + 0.12 * a + 0.24 * ss(72.2, 73.2, ax) * (0.5 + a); o[1] = Math.max(0, heightAt(x, z)); o[2] = 1; o[3] = 0.55; return; }
   for (const p of PITS) { const d = Math.max(Math.abs(x - p.x), Math.abs(z - p.z)); if (d < p.r) { const q = Math.hypot(x - p.x, z - p.z); if (q < 0.2) return; o[0] = 0.10 + 0.12 * vnoise(x * 3, z * 3); o[1] = KERB + 0.01; o[2] = 0.75; o[3] = 0.7; return; } }
 }
@@ -102,7 +101,7 @@ export class Lawn {
     this.layer(true, 6, 11, 1.1, FAR * 0.85, [[1, flowerPatch(F, 1, 9, 2, true)], [1, flowerPatch(F, 1, 5, 1, false)], [0.5, flowerPatch(F, 0.5, 4, 1, false)]]);
   }
   private layer(flower: boolean, near: number, r0: number, fall: number, far: number, geos: [number, THREE.InstancedBufferGeometry][]) {
-    const u = this.ctx.uniforms, m = new THREE.MeshStandardMaterial({ roughness: flower ? 0.9 : 0.6, side: THREE.DoubleSide }); if (flower) m.defines = { ...m.defines, FLOWER: 1 };
+    const u = this.ctx.uniforms, m = new THREE.MeshStandardMaterial({ roughness: flower ? 0.9 : 0.6, side: THREE.DoubleSide }); m.defines = { ...m.defines, ONE_LOOK: 1 }; if (flower) m.defines.FLOWER = 1;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { uSite: { value: this.tex }, uPlayer: u.uPlayer, uWind: u.uWind, uTime: u.uTime, uSunDir: u.uSunDir, uPx: this.px, uR0: { value: r0 }, uFall: { value: fall }, uFar: { value: far } });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <beginnormal_vertex>', 'plant();\nvec3 objectNormal = gNrm;').replace('#include <begin_vertex>', 'vec3 transformed = gPos;');

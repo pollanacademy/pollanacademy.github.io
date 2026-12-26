@@ -1,5 +1,5 @@
 /** Joints of the body in its rest pose (arms 42 degrees out), the plain shape of torso and limbs, and which joint moves which place. Sculpting space: z forward. */
-import { ball, bell, clamp, curve, ell, mix, rod, smin, ss, type V3 } from './sculpt.ts';
+import { ball, bell, clamp, curve, ell, mix, rod, smax, smin, ss, type V3 } from './sculpt.ts';
 
 export type Build = 'a' | 'b';
 /** Joints in the middle, then the same list for the right (x > 0) and the left side. */
@@ -25,15 +25,16 @@ export function fingerLine(i: number): V3[] {
   return o;
 }
 
-export interface Shape { build: Build; sho: number; rest: Float64Array; armR: (t: number) => number; torso: (x: number, y: number, z: number) => number; arm: (x: number, y: number, z: number) => number; leg: (x: number, y: number, z: number) => number; legAt: (y: number) => [number, number] }
-const made: Partial<Record<Build, Shape>> = {};
+export interface Shape { build: Build; /** how the arms hang at rest: rise of the collar bone, away from the side, elbow, palm turned back, curl of the fingers */ hang?: readonly [number, number, number, number, number]; /** a body of its own: child */ kid: boolean; /** narrow limbs and neck */ slim: boolean; /** for caches */ id: string; sho: number; rest: Float64Array; armR: (t: number) => number; torso: (x: number, y: number, z: number) => number; arm: (x: number, y: number, z: number) => number; leg: (x: number, y: number, z: number) => number; legAt: (y: number) => [number, number] }
+const made: Record<string, Shape> = {};
+export const shapeFor = (l: { build: Build; age?: string }) => shapeOf(l.build, l.age === 'child');
 /** Arm space of a point on the right: along the arm, forward, outward. */
 export const toArm = (sho: number, x: number, y: number, z: number, o: number[]) => { const dx = x - sho, dy = y - 1.405; o[0] = dx * SN - dy * CS; o[1] = z + 0.015; o[2] = dx * CS + dy * SN; return o; };
 export const fromArm = (sho: number, t: number, q: number, o: number): V3 => [sho + t * SN + o * CS, 1.405 - t * CS + o * SN, q - 0.015];
 
-export function shapeOf(build: Build): Shape {
-  const old = made[build]; if (old) return old;
-  const A = build === 'a', sho = A ? 0.163 : 0.147, k = A ? 1 : 0.85;
+export function shapeOf(build: Build, kid = false): Shape {
+  const id = kid ? 'k' + build : build, old = made[id]; if (old) return old;
+  const A = build === 'a' && !kid, sho = A ? 0.184 : kid ? 0.143 : 0.136, k = A ? 1 : 0.85;
   const R = curve([[0, 0.0470], [0.05, 0.0495], [0.12, 0.0465], [0.2, 0.043], [0.26, 0.0385], [0.285, 0.0385], [0.32, 0.041], [0.37, 0.0385], [0.44, 0.0315], [0.5, 0.0265], [0.535, 0.0255], [0.6, 0.028]].map(([a, b]) => [a, b * (a > 0.48 ? mix(1, k, 0.75) : k)] as [number, number]));
   const flat = curve([[0, 1], [0.25, 1], [0.34, 1.05], [0.45, 1.12], [0.52, 1.24], [0.6, 1.3]]);
   const v = [0, 0, 0];
@@ -51,20 +52,19 @@ export function shapeOf(build: Build): Shape {
     const [cx, cz] = legAt(y), dx = Math.abs(x) - cx, dz = z - cz, m = thick(y), a = dx / (lx(y) * m), b = dz / ((dz > 0 ? lf(y) : lb(y)) * m), r = Math.sqrt(a * a + b * b);
     return r < 1e-5 ? -lx(y) : (r - 1) * Math.sqrt(dx * dx + dz * dz) / r;
   };
+  // the front is one plane from the breastbone to the shoulder and hangs straight from the collarbone to the belly; there is no chest to it
+  const MZ = -0.014, prof = (l: number[]) => curve([0.80, 0.93, 1.02, 1.10, 1.18, 1.26, 1.33, 1.42].map((y, i) => [y, l[i]] as [number, number]));
+  const mw = prof(kid ? [0.142, 0.144, 0.139, 0.135, 0.136, 0.142, 0.146, 0.136] : !A ? [0.146, 0.150, 0.140, 0.131, 0.132, 0.136, 0.139, 0.130] : [0.146, 0.150, 0.150, 0.154, 0.160, 0.166, 0.170, 0.170]), mf = prof(kid ? [0.084, 0.092, 0.088, 0.083, 0.077, 0.071, 0.066, 0.057] : !A ? [0.078, 0.080, 0.078, 0.077, 0.073, 0.069, 0.065, 0.056] : [0.084, 0.087, 0.085, 0.081, 0.078, 0.074, 0.069, 0.060]), mb = prof(kid ? [0.088, 0.088, 0.085, 0.085, 0.088, 0.090, 0.090, 0.078] : !A ? [0.090, 0.092, 0.086, 0.084, 0.088, 0.091, 0.091, 0.079] : [0.090, 0.092, 0.090, 0.092, 0.097, 0.101, 0.101, 0.090]);
   const torso = (x: number, y: number, z: number) => {
     x = Math.abs(x); let d: number;
-    if (A) {
-      d = smin(ell(x, y, z, 0, 1.225, -0.012, 0.150, 0.2, 0.106), ell(x, y, z, 0, 1.06, -0.002, 0.134, 0.17, 0.092), 0.06);
-      d = smin(d, ell(x, y, z, 0, 0.93, -0.012, 0.162, 0.125, 0.105), 0.06); d = smin(d, ball(x, y, z, 0.072, 0.875, -0.055, 0.082), 0.05);
-      d = smin(d, rod(x, y, z, 0, 1.375, -0.018, 0.13, 1.385, -0.018, 0.062, 0.05), 0.05); d = smin(d, ell(x, y, z, 0.068, 1.295, 0.058, 0.075, 0.055, 0.036), 0.04);
-      d = smin(d, rod(x, y, z, 0.02, 1.475, -0.035, 0.14, 1.415, -0.02, 0.036, 0.034), 0.05);
-    } else {
-      d = smin(ell(x, y, z, 0, 1.225, -0.012, 0.130, 0.19, 0.095), ell(x, y, z, 0, 1.07, -0.002, 0.114, 0.16, 0.083), 0.06);
-      d = smin(d, ell(x, y, z, 0, 0.925, -0.012, 0.166, 0.13, 0.105), 0.07); d = smin(d, ball(x, y, z, 0.074, 0.875, -0.053, 0.085), 0.05);
-      d = smin(d, rod(x, y, z, 0, 1.375, -0.018, 0.115, 1.388, -0.018, 0.055, 0.042), 0.05); d = smin(d, ell(x, y, z, 0.062, 1.262, 0.058, 0.062, 0.058, 0.044), 0.035);
-      d = smin(d, rod(x, y, z, 0.018, 1.475, -0.033, 0.125, 1.415, -0.02, 0.030, 0.029), 0.045);
-    }
-    return smin(d, rod(x, y, z, 0, 1.33, -0.062, 0, 1.468, -0.044, 0.045, A ? 0.043 : 0.036), 0.04);
+    const w = mw(y), h = z > MZ ? mf(y) : mb(y), p = Math.abs(x) / w, q = Math.abs(z - MZ) / h, e = z > MZ ? 2.05 : 2.4, r = (p ** e + q ** e) ** (1 / e), l = Math.hypot(x, z - MZ);
+    d = smax(r < 1e-4 ? -h : (r - 1) * l / r, y - 1.400, 0.05);
+    if (A || kid) { d = smin(d, ell(x, y, z, 0, 0.92, -0.014, kid ? 0.150 : 0.156, 0.125, 0.088), 0.05); d = smin(d, ball(x, y, z, 0.070, 0.875, -0.032, 0.076), 0.05); }
+    else { d = smin(d, ell(x, y, z, 0, 0.925, -0.018, 0.167, 0.13, 0.095), 0.07); d = smin(d, ball(x, y, z, 0.074, 0.875, -0.046, 0.082), 0.05); }
+    if (kid) { d = smin(d, rod(x, y, z, 0, 1.372, -0.020, 0.112, 1.386, -0.018, 0.054, 0.042), 0.05); d = smin(d, rod(x, y, z, 0.018, 1.470, -0.033, 0.122, 1.413, -0.02, 0.030, 0.029), 0.05); }
+    else if (A) { d = smin(d, rod(x, y, z, 0, 1.372, -0.020, 0.140, 1.388, -0.020, 0.058, 0.050), 0.05); d = smin(d, rod(x, y, z, 0.02, 1.475, -0.035, 0.160, 1.428, -0.022, 0.040, 0.036), 0.05); }
+    else { d = smin(d, rod(x, y, z, 0, 1.375, -0.018, 0.105, 1.386, -0.018, 0.055, 0.041), 0.05); d = smin(d, rod(x, y, z, 0.016, 1.466, -0.034, 0.114, 1.406, -0.02, 0.026, 0.027), 0.040); }
+    return smin(d, rod(x, y, z, 0, 1.33, -0.062, 0, 1.468, -0.044, 0.045, A ? 0.046 : 0.036), 0.04);
   };
   const rest = new Float64Array(COUNT * 3), put = (j: number, x: number, y: number, z: number) => { rest[j * 3] = x; rest[j * 3 + 1] = y; rest[j * 3 + 2] = z; };
   put(J.hips, 0, 0.935, -0.005); put(J.spine, 0, 1.01, -0.015); put(J.waist, 0, 1.125, -0.025); put(J.chest, 0, 1.235, -0.03); put(J.neck, 0, 1.455, -0.028); put(J.head, 0, 1.532, -0.006);
@@ -77,7 +77,7 @@ export function shapeOf(build: Build): Shape {
     const leg3 = (j: number, y: number) => { const p = legAt(y); put(side(s, j), p[0] * m, y, p[1]); };
     leg3(S.hip, HIP_Y); leg3(S.thigh, HIP_Y); leg3(S.knee, KNEE_Y); leg3(S.shin, KNEE_Y); leg3(S.foot, ANKLE_Y); put(side(s, S.toe), 0.088 * m, 0.036, 0.112);
   }
-  return made[build] = { build, sho, rest, armR: R, torso, arm, leg, legAt };
+  return made[id] = { build, kid, slim: !A, id, sho, rest, armR: R, torso, arm, leg, legAt };
 }
 
 /** Collects joint weights for one point and keeps the four strongest. */

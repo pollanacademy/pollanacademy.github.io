@@ -11,7 +11,7 @@ const HALF = 0.0165;
 
 /** The face in its own space: origin under the chin, z forward. */
 export function face(s: Shape): Field {
-  const A = s.build === 'a', b = A ? 0 : 1, nw = A ? 0.96 : 0.84, jaw = A ? 0.0362 : 0.0290;
+  const A = s.build === 'a', b = A ? 0 : 1, nw = A ? 0.96 : 0.84, jaw = s.kid ? 0.0315 : A ? 0.0362 : 0.0290;
   return (px, y, z) => {
     const x = Math.abs(px);
     let d = ell(x, y, z, 0, 0.156, -0.014, 0.0745, 0.081, 0.0945); // skull
@@ -69,21 +69,21 @@ export function face(s: Shape): Field {
 /** How far the neck shows: 0 round neckline, 1 open in front, 2 under a standing collar. */
 export type Neck = 0 | 1 | 2;
 export function neckOf(s: Shape): Field {
-  const A = s.build === 'a', r = A ? 0.0462 : 0.0385;
+  const A = !s.slim, r = A ? 0.0488 : s.kid ? 0.0355 : 0.0385;
   return (x, y, z) => {
     const ax = Math.abs(x); let n = rod(x, y, z, 0, 1.40, -0.030, 0, 1.545, -0.012, r, r * 0.97);
     n = smin(n, rod(ax, y, z, 0.052, 1.55, -0.022, 0.012, 1.437, 0.018, 0.0075, 0.0070), 0.02); // the cord from behind the ear to the collarbone
     n = smin(n, ell(x, y, z, 0, 1.470, 0.028, 0.010, 0.014, A ? 0.0135 : 0.008), 0.012);
-    n = smin(n, s.torso(x, y, z), 0.045); return smin(n, rod(ax, y, z, 0.014, 1.417, 0.030, 0.125, 1.432, 0.004, 0.0065, 0.006), 0.012);
+    n = smin(n, s.torso(x, y, z), A ? 0.026 : 0.045); if (A) n += 0.007 * ss(0.050, 0.078, ax); else if (s.kid) n += 0.012 * ss(0.046, 0.070, ax); return smin(n, rod(ax, y, z, 0.014, 1.417, 0.030, 0.125, 1.432, 0.004, 0.0065, 0.006), 0.012);
   };
 }
 /** Head and neck in body space. */
 export function headField(s: Shape, open: Neck = 0): Field {
-  const f = face(s), neck = neckOf(s);
+  const f = face(s), neck = neckOf(s), side = s.slim ? 0.024 : 0.010;
   return (x, y, z) => {
     let d = f(x, y - CHIN, z - HEAD_F); if (y > CHIN + 0.09) return d; const ax = Math.abs(x);
     let n = neck(x, y, z);
-    const cut = open > 1 ? Math.min(1.503, mix(1.503, 1.452, ss(-0.06, 0.045, z)) + 0.020 * ss(0.016, 0.040, ax)) : mix(1.452, open ? 1.345 : 1.411, ss(-0.06, 0.03, z));
+    const cut = open > 1 ? Math.min(1.503, mix(1.503, 1.452, ss(-0.06, 0.045, z)) + 0.020 * ss(0.016, 0.040, ax)) : mix(1.452, open ? 1.345 : 1.411, ss(-0.06, 0.03, z)) + (open ? 0 : (s.slim ? 0.003 : 0) + side * ss(0.008, 0.044, ax) * ss(-0.01, 0.03, z)); // the neckline climbs to the sides
     n += 0.022 * ss(0.004, -0.024, y - cut); // tucked under the collar
     n += 0.004 * bell(ax, 0.011) * bell(y - 1.425, 0.012) * (z > 0 ? 1 : 0);
     return smin(d, n, 0.015);
@@ -96,7 +96,7 @@ export function hairline(x: number, y: number, z: number) {
 }
 const cache = new Map<string, Pack>();
 export function head(s: Shape, detail: number, open: Neck): Pack {
-  const key = s.build + detail + open, old = cache.get(key); if (old) return old;
+  const key = s.id + detail + open, old = cache.get(key); if (old) return old;
   const f = headField(s, open), c = tier(detail, 1.1, 1.5, 2.4), b = s.build === 'a' ? 0 : 1;
   const X = lines(-0.1, 0.1, x => (Math.abs(x) < 0.049 ? 0.0020 : 0.0026) * c), Y = lines(open === 1 ? 1.335 : open ? 1.446 : 1.39, 1.735, y => { const q = y - CHIN; return (q > 0.102 && q < 0.128 ? 0.0016 : q > 0.034 && q < 0.09 ? 0.0021 : q > 0 && q < 0.15 ? 0.0032 : 0.0065) * c; }), Zl = lines(-0.115, 0.125, z => (z > 0.066 ? 0.0023 : z > -0.04 && z < 0.005 ? 0.0028 : 0.0055) * c);
   let raw = nets(f, X, Y, Zl);

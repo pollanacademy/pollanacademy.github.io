@@ -9,6 +9,7 @@ import { potPlant, shrub } from './bits.ts';
 import { basket, crate, hat, heap } from './fronts.ts';
 import { lights } from './streets.ts';
 import { PITS } from './pits.ts';
+import { paved } from '../home/plot.ts';
 
 type Zones = Record<string, { k: Kit; f: Kit; pl: Plants }>;
 const DRY = [0xa8843c, 0x8f6a34, 0xc29a48, 0x7f8a3c, 0x9a5a30, 0xb8a050];
@@ -42,7 +43,7 @@ export function ground(Z: Zones, pl: Plants) {
 export function borders({ green: { k, pl } }: Zones) {
   const r = rng(414), I = [0xe0483a, 0xe8803a, 0xf0b83a, 0xe85a8a, 0xf6efe6], y = 0.02;
   const canna = (x: number, z: number, s: number, c: number) => { for (let i = 0; i < 3; i++) { const a = r() * 6.283, px = x + Math.cos(a) * 0.12, pz = z + Math.sin(a) * 0.12, h = (0.9 + r() * 0.4) * s; for (let j = 0; j < 4; j++) pl.paddle([px, y + 0.05 + j * 0.13 * s, pz], a + j * 2.1, 1.15, 0.55 * s, 0.17 * s, [0x4f8238, 0x5f9240, 0x7a4a48][i === 2 ? 2 : j % 2], { stalk: 0.12, arch: 1.0, sway: 0.1 }); const t = pl.blade([px, y, pz], [0.04, 1, 0.03], h, 0.014, 0x5f7f3a, { bend: 0.06, seg: 2, sway: 0.16, tip: 0.6 }); for (let j = 0; j < 5; j++) { const b = j * 1.9; pl.flower([t[0] + Math.cos(b) * 0.04, t[1] - j * 0.045, t[2] + Math.sin(b) * 0.04], [Math.cos(b), 0.6, Math.sin(b)], 0.062 * s, 4, c, 0xf0c84a, { cup: 0.8, sway: 0.16 }); } } };
-  const clump = (x: number, z: number) => { const t = r(), c = I[Math.floor(r() * 5)];
+  const clump = (x: number, z: number) => { const t = r(), c = I[Math.floor(r() * 5)]; if (paved(x, z, 0.35)) return;
     if (t < 0.24) canna(x, z, 0.85 + r() * 0.25, c); else if (t < 0.5) shrub(k, pl, x, -0.02, z, 0.24 + r() * 0.1, 0.44 + r() * 0.2, [GREEN.deep, GREEN.mid, 0x5f9040], 0.095, c, 26);
     else if (t < 0.7) pl.hosta(x, z, 1.7, [0x6fa84f, 0x4f8a45, 0x8fb45a][Math.floor(r() * 3)], y); else if (t < 0.86) pl.daisies(x, z, 1.25, [0xf6f3e8, 0xf0c84a, 0xe88fb0][Math.floor(r() * 3)], 0xe0a821, y); else pl.tuft(x, z, 0.75, 34, [0x8fa84a, 0xa9b45a, GREEN.olive], { y, wid: 0.018, spread: 0.12, tilt: 0.75, sway: 0.3 }); };
   for (const s of [-1, 1]) { for (let z = -58.2; z > -65.9; z -= 0.42 + r() * 0.3) { clump(s * (5.5 + r() * 0.35), z); if (r() < 0.45) clump(s * (6.1 + r() * 0.4), z); }

@@ -5,6 +5,7 @@ import type { Cell } from './carbadge.ts';
 import { along } from './carparts.ts';
 import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
 import type { P2, Skin, View } from './skin.ts';
+import { carSpot } from './plates.ts';
 
 const P = Math.PI, se = (n: number, e: number) => Math.sign(n) * Math.abs(n) ** e;
 /** A cushion: sections [y, z, half width, half thickness, how far the sides rise] along its length, closed at both ends by thin ones. The side that is sat on lies to the left of the way the list runs, seen with -z on the left. */
@@ -99,7 +100,7 @@ export function badge(B: Kit, s: Skin, c: Cell, view: View, dir: 1 | -1, x: numb
   });
 }
 /** A flat plate or screen facing along z, leaning back by `tilt`. */
-export function flat(B: Kit, c: Cell, dir: 1 | -1, x: number, y: number, z: number, w: number, h: number, tilt = 0) { stick(B, c, 1, 1, (u, v) => ({ p: [x + (u - .5) * w * dir, y + (.5 - v) * h, z - (.5 - v) * h * tilt], n: [0, tilt * dir, dir] })); }
+export function flat(B: Kit, c: Cell, dir: 1 | -1, x: number, y: number, z: number, w: number, h: number, tilt = 0) { if (w > .27 && Math.abs(z) > 1.5) carSpot(B, [x, y, z], w, h, dir, tilt * dir); stick(B, c, 1, 1, (u, v) => ({ p: [x + (u - .5) * w * dir, y + (.5 - v) * h, z - (.5 - v) * h * tilt], n: [0, tilt * dir, dir] })); }
 
 /** Honeycomb bars filling a convex outline seen from the front (+x half, mirrored): cells `cw` by `ch`, bars `bar` wide and `deep` deep. `z(x, y)` gives where the bars' faces stand. */
 export function comb(k: Kit, poly: P2[], z: (x: number, y: number) => number, cw: number, ch: number, bar: number, deep: number, dir: 1 | -1 = -1) {
@@ -132,3 +133,7 @@ export function strokes(k: Kit, lines: P2[][], w: number, at: (x: number, y: num
 export function lining(k: Kit, s: Skin, z: P2, y: P2, of: string[], color = 0x1a1b1e) { for (const q of [1, -1]) on(k, Z.plain, color, .85).sheet(5, 4, (u, v) => { const Z0 = lerp(z[0], z[1], u), h = lerp(y[0], y[1], v); return [q * ((s.find('side', Z0, h, of)?.p[0] ?? .82) - .05), h, Z0]; }, { flip: q < 0 }); }
 /** The drawn honeycomb of `honey`, laid over a grille. */
 export function drawn(B: Kit, c: Cell, outline: P2[], z: (x: number, y: number) => number) { const X = Math.max(...outline.map(p => p[0])), Y = outline.map(p => p[1]), a = Math.max(...Y), b = Math.min(...Y); stick(B, c, 6, 2, (u, v) => { const x = (.5 - u) * 2 * X, y = lerp(a, b, v); return { p: [x, y, z(Math.min(X * .98, Math.abs(x)), Math.min(a - .004, Math.max(b + .004, y)))], n: [0, 0, -1] }; }); }
+/** Closes the gap between the front edge of the dash, [z, y], and the foot of the windscreen above it. */
+export function scuttle(k: Kit, [z, y]: number[], w: number, roof: (x: number, z: number) => number) {
+  BLACK(k, .9).sheet(k.detail < .6 ? 6 : 14, 1, (u, v) => { const a = u * 2 - 1, x = a * w, Z0 = z - Math.abs(a) ** 4 * .02, r = roof(Math.abs(x), Z0) - .010; return [x, lerp(y - .03, r > y + .14 || r < y ? y : r, v), Z0]; }, { two: true });
+}

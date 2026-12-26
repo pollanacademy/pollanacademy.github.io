@@ -1,5 +1,6 @@
 /** The GT3's lettering: crest, PORSCHE, GT3, number plate and instruments, drawn as paths into one picture. */
 import { type Cell, plate } from './carbadge.ts';
+import { lineOf } from './plates.ts';
 export const CELLS: Record<'crest' | 'name' | 'gt3' | 'plate' | 'screen', Cell> = { crest: [.01, .01, .27, .35], name: [.29, .02, .99, .066], gt3: [.29, .11, .63, .21], plate: [.29, .23, .99, .39], screen: [.01, .41, .99, .71] };
 const SHIELD = 'M6,10Q28,4 50,11Q72,4 94,10Q97,50 92,76Q86,104 50,124Q14,104 8,76Q3,50 6,10Z', INNER = 'M30,46Q50,41 70,46Q72,68 67,80Q60,92 50,96Q40,92 33,80Q28,68 30,46Z';
 /** A horse rearing up, in a box 60 wide and 70 tall. */
@@ -24,7 +25,7 @@ export function gt3Lettering(g: CanvasRenderingContext2D, size: number) {
   });
   cell(CELLS.name, (w, h) => { const s = 'PORSCHE', a = h * .72, step = w / s.length, wd = step * .74; g.strokeStyle = '#a3a9af'; g.lineWidth = 1.5; for (let i = 0; i < s.length; i++) { g.save(); g.translate(step * i + (step - wd) / 2, h * .14); g.scale(wd / 10, a / 10); g.stroke(new Path2D(WIDE[s[i]])); g.restore(); } });
   cell(CELLS.gt3, (w, h) => { g.font = `italic 800 ${h * 1.02}px Arial, sans-serif`; g.translate(w / 2, h * .53); g.scale((w * .9) / g.measureText('GT3').width, 1); g.fillStyle = '#0e0f11'; g.fillText('GT3', 0, 0); });
-  cell(CELLS.plate, (w, h) => plate(g, w, h, '00A-911.03'));
+  cell(CELLS.plate, (w, h) => plate(g, w, h, lineOf('gt3')));
   cell(CELLS.screen, (w, h) => { // a rev counter to 10 000 between two screens
     g.fillStyle = '#06080b'; g.fillRect(0, 0, w, h); const dial = (x: number, r: number, n: number, name: string, hot: number) => {
       const y = h * .5; g.fillStyle = '#0c0f13'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#59626b'; g.lineWidth = r * .04; g.stroke(); g.strokeStyle = '#eef2f5'; g.fillStyle = '#eef2f5';

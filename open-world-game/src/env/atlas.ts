@@ -1,5 +1,6 @@
 /** Leaf-cluster atlas (colour + alpha, normal + thinness), painted with canvas 2D. Original art, no files. */
 import * as THREE from 'three';
+import { lighten } from '../core/device.ts';
 import { rng } from '../core/noise.ts';
 
 export const TILES = 4;
@@ -15,15 +16,15 @@ export function tileUV(t: number): [number, number, number] {
   return [(t % TILES) / TILES + p, 1 - (Math.floor(t / TILES) + 1) / TILES + p, 1 / TILES - 2 * p];
 }
 
-type G = CanvasRenderingContext2D;
-type RGB = [number, number, number];
+export type G = CanvasRenderingContext2D;
+export type RGB = [number, number, number];
 const css = (c: RGB, k = 1, a = 1) => `rgba(${c.map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(',')},${a})`;
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 /** Half-width of a leaf along its length t (0 stalk .. 1 tip), as a fraction of its width. */
 type Profile = (t: number) => number;
 const oval: Profile = t => Math.pow(Math.sin(Math.PI * Math.pow(t, 0.85)), 0.75);
-const PROFILES: Record<string, Profile> = {
+export const PROFILES: Record<string, Profile> = {
   oak: t => Math.sin(Math.PI * Math.min(1, Math.pow(t, 1.35))) ** 0.55 * (0.80 + 0.24 * Math.cos(t * Math.PI * 2 * 4 + 0.6)),
   oval,
   serrate: t => oval(t) * (0.95 + 0.07 * ((t * 11) % 1)),
@@ -32,7 +33,7 @@ const PROFILES: Record<string, Profile> = {
   lance: t => Math.sin(Math.PI * Math.pow(t, 0.75)) ** 0.9,
 };
 
-class Painter {
+export class Painter {
   readonly c: G; readonly n: G;
   readonly s: number; readonly r: () => number;
   constructor(c: G, n: G, s: number, r: () => number) { this.c = c; this.n = n; this.s = s; this.r = r; }
@@ -253,11 +254,15 @@ function paint(c: G, n: G, s: number) {
 
 export interface Atlas { map: THREE.Texture; normal: THREE.Texture; size: number }
 
-export function makeAtlas(size: number, aniso: number): Atlas {
+/** What a generator returns in the end, all steps at once. */
+export function drain<T>(g: Generator<void, T>): T { for (;;) { const s = g.next(); if (s.done) return s.value; } }
+export const makeAtlas = (size: number, aniso: number): Atlas => drain(atlasSteps(size, aniso, paint));
+/** The same in small steps, for a game that is already running. */
+export function* atlasSteps(size: number, aniso: number, draw: (c: G, n: G, s: number) => void | Generator<void, void>): Generator<void, Atlas> {
   const make = () => { const c = document.createElement('canvas'); c.width = c.height = size; return c.getContext('2d', { willReadFrequently: true })!; };
   const c = make(), n = make(), s = size / TILES;
   n.fillStyle = 'rgb(128,128,255)'; n.fillRect(0, 0, size, size);
-  paint(c, n, s);
+  const slow = draw(c, n, s); if (slow) yield* slow; yield;
   const img = c.getImageData(0, 0, size, size), d = img.data;
   // Fill transparent pixels with each tile's mean colour: no dark fringes in the mips.
   for (let t = 0; t < TILES * TILES; t++) {
@@ -265,7 +270,7 @@ export function makeAtlas(size: number, aniso: number): Atlas {
     let r = 0, g = 0, b = 0, k = 0;
     for (let y = y0; y < y0 + s; y += 3) for (let x = x0; x < x0 + s; x += 3) { const i = (y * size + x) * 4; if (d[i + 3] > 200) { r += d[i]; g += d[i + 1]; b += d[i + 2]; k++; } }
     if (!k) continue;
-    r = r / k * 0.9; g = g / k * 0.9; b = b / k * 0.9;
+    r = r / k * 0.9; g = g / k * 0.9; b = b / k * 0.9; if (t % 4 === 3) yield;
     for (let y = y0; y < y0 + s; y++) for (let x = x0; x < x0 + s; x++) { const i = (y * size + x) * 4; if (d[i + 3] < 150) { d[i] = r; d[i + 1] = g; d[i + 2] = b; } }
   }
   const tex = (data: Uint8ClampedArray, srgb: boolean) => {
@@ -275,8 +280,9 @@ export function makeAtlas(size: number, aniso: number): Atlas {
     const t = new THREE.DataTexture(out, size, size, THREE.RGBAFormat);
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
-    t.anisotropy = aniso; t.needsUpdate = true;
+    t.anisotropy = aniso; t.needsUpdate = true; lighten(t);
     return t;
   };
-  return { map: tex(d, true), normal: tex(n.getImageData(0, 0, size, size).data, false), size };
+  const map = tex(d, true); yield;
+  return { map, normal: tex(n.getImageData(0, 0, size, size).data, false), size };
 }

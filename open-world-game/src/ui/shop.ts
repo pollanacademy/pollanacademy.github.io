@@ -5,7 +5,7 @@ import type { AreaId, Rect } from '../core/layout.ts';
 import type { GameApi } from '../core/types.ts';
 import { h, replay, svg } from './dom.ts';
 import { ICON, UPGRADE_ART } from './icons.ts';
-import { num } from './strings.ts';
+import { num, vnd } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
 
 const box = (r: Rect, pad = 0.6) => `x="${r.x0 + pad}" y="${r.z0 + pad}" width="${r.x1 - r.x0 - pad * 2}" height="${r.z1 - r.z0 - pad * 2}" rx="1.2"`;
@@ -106,10 +106,10 @@ export class Shop {
       b.classList.toggle('can', can);
       b.classList.toggle('max', max);
       b.setAttribute('aria-disabled', String(!can));
-      const lack = t.missing(num(lang, Math.ceil(price - s.money)));
-      b.setAttribute('aria-label', max ? `${t.up[id].name}: ${t.max}` : `${t.buy(t.up[id].name, num(lang, price))}${can ? '' : `. ${lack}`}`);
+      const lack = t.missing(vnd(lang, Math.ceil(price - s.money)));
+      b.setAttribute('aria-label', max ? `${t.up[id].name}: ${t.max}` : `${t.buy(t.up[id].name, vnd(lang, price))}${can ? '' : `. ${lack}`}`);
       if (max) b.replaceChildren(svg(ICON.check), t.max);
-      else b.replaceChildren(svg(ICON.coin), h('span', {}, num(lang, price)));
+      else b.replaceChildren(h('span', {}, vnd(lang, price)));
       const note = li.querySelector('.up-note')!;
       const brings = id === 'width' && !max && toolForWidth(lv + 1) !== toolForWidth(lv) ? t.newTool(t.tools[toolForWidth(lv + 1)]) : '';
       note.replaceChildren(...[brings && h('span', { class: 'n-tool' }, brings), !max && !can && h('span', { class: 'n-lack' }, lack)].filter(x => x !== '' && x !== false));
@@ -119,7 +119,7 @@ export class Shop {
       o.li.classList.toggle('locked', !open);
       o.shape.classList.toggle('locked', !open);
       o.fill.setAttribute('style', `opacity:${open ? p.toFixed(2) : 0}`);
-      if (!open) o.note.replaceChildren(svg(ICON.lock), svg(ICON.coin), num(lang, a.price));
+      if (!open) o.note.replaceChildren(svg(ICON.lock), vnd(lang, a.price));
       else if (s.cleared[a.id]) o.note.replaceChildren(svg(ICON.check), `${Math.floor(p * 100)}%`);
       else o.note.replaceChildren(`${Math.floor(p * 100)}%`);
       o.note.title = !open ? t.areaLocked : s.cleared[a.id] ? t.areaCleared : t.areaOpen;

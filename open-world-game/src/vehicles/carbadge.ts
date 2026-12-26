@@ -1,3 +1,4 @@
+import { lineOf } from './plates.ts';
 /** The Huracán's lettering: shield, script, model name and number plate, all drawn as paths into one picture. */
 export type Cell = [number, number, number, number];
 /** Where each piece sits in the picture, 0..1, y down. */
@@ -30,7 +31,7 @@ export function lettering(g: CanvasRenderingContext2D, size: number, pale = fals
     const len = PEN.reduce((n, p) => n + p[1], 0) + 4, k = Math.min(w / (len + 10), h / 31); const go = (dx: number, dy: number, wd: number, c: string | CanvasGradient) => { g.save(); g.translate((w - len * k) / 2 + dx, h * .69 + dy); g.transform(k, 0, -.22 * k, k, 0, 0); g.strokeStyle = c; g.lineWidth = wd; for (const [d, adv] of PEN) { g.stroke(new Path2D(d)); g.translate(adv, 0); } g.restore(); };
     const q = g.createLinearGradient(0, -20, 0, 8); for (const [t, c] of pale ? [[0, '#3a3d42'], [.5, '#0c0d0f'], [1, '#24262a']] as const : [[0, '#ffffff'], [.5, '#c9ced4'], [1, '#eef1f4']] as const) q.addColorStop(t, c); if (!pale) go(size * .0012, size * .002, 3.3, 'rgba(10,10,12,.9)'); go(0, 0, pale ? 2.9 : 2.1, q);
   });
-  cell(CELLS.plate, (w, h) => plate(g, w, h, '00A-610.04'));
+  cell(CELLS.plate, (w, h) => plate(g, w, h, lineOf('huracan')));
   cell(CELLS.model, (w, h) => { g.font = `italic 700 ${h * .82}px Arial, sans-serif`; g.translate(w / 2, h * .52); g.transform((w * .94) / g.measureText('LP 610-4').width, 0, 0, 1, 0, 0); if (!pale) { g.fillStyle = 'rgba(8,8,10,.8)'; g.fillText('LP 610-4', 2, 2); } g.fillStyle = pale ? '#141518' : '#e4e7ea'; g.fillText('LP 610-4', 0, 0); });
   cell(CELLS.screen, (w, h) => { // the instruments: a big rev counter between two panels
     g.fillStyle = '#05080c'; g.fillRect(0, 0, w, h); const x = w / 2, y = h * .56, r = h * .40; g.lineWidth = r * .10; g.strokeStyle = '#25303a'; g.beginPath(); g.arc(x, y, r, 2.4, 7.0); g.stroke(); g.strokeStyle = '#d6252b'; g.beginPath(); g.arc(x, y, r, 6.5, 7.0); g.stroke(); g.strokeStyle = '#eef4f8';

@@ -1,5 +1,6 @@
 /** The Ferrari's badges: yellow shield, chrome horse, the long-F name, plates and instruments, drawn as paths into one picture. */
 import { type Cell, plate } from './carbadge.ts';
+import { lineOf, numberOf } from './plates.ts';
 export const CELLS: Record<'shield' | 'horse' | 'nose' | 'name' | 'plate' | 'square' | 'screen', Cell> = { shield: [.01, .01, .25, .33], horse: [.27, .01, .52, .33], nose: [.01, .62, .19, .88], name: [.54, .03, .99, .14], plate: [.54, .17, .99, .28], square: [.01, .36, .37, .54], screen: [.39, .36, .99, .60] };
 /** The horse rearing up to the left, in a box 100 wide and 120 tall. */
 export const HORSE = 'M35,3L38,10Q50,14 55,28Q59,41 68,47Q78,53 80,64Q85,56 82,44Q78,28 87,17Q93,9 99,13Q91,20 91,33Q96,52 89,67Q86,75 80,78Q78,88 73,93L80,104L73,115L75,120H63L67,113L70,105L61,97Q54,91 52,82Q47,88 41,93L44,106L36,112L36,117L28,117L30,109L36,104L32,92Q38,84 41,76Q37,72 36,68L26,72L17,84L8,85L8,80L14,79L22,66L36,60L36,56L24,52L11,59L2,53L4,48L11,52L23,44L37,46Q38,38 34,32L27,31Q22,37 16,36L11,31Q14,22 22,16Q27,9 32,10Z';
@@ -24,10 +25,10 @@ export function ferrariLettering(g: CanvasRenderingContext2D, size: number, pale
       g.textBaseline = 'alphabetic'; g.font = `700 ${h * .82}px Georgia, "Times New Roman", serif`; g.translate(w * .575, h * .93); g.scale((w * .80) / g.measureText('errari').width, 1); g.fillText('errari', 0, 0); g.restore(); };
     if (!pale) word(size * .001, size * .0015, 'rgba(8,8,10,.8)'); word(0, 0, chrome(h));
   });
-  cell(CELLS.plate, (w, h) => plate(g, w, h, '00A-488.05'));
+  cell(CELLS.plate, (w, h) => plate(g, w, h, lineOf('ferrari')));
   cell(CELLS.square, (w, h) => { // the short plate, on two lines
     g.fillStyle = '#c4c7ca'; g.beginPath(); g.roundRect(0, 0, w, h, h * .06); g.fill(); g.fillStyle = '#f6f6f2'; g.beginPath(); g.roundRect(h * .02, h * .02, w - h * .04, h * .96, h * .05); g.fill(); g.strokeStyle = '#111214'; g.lineWidth = h * .018; g.beginPath(); g.roundRect(h * .045, h * .045, w - h * .09, h * .91, h * .04); g.stroke();
-    g.fillStyle = '#101113'; g.font = `700 ${h * .40}px "Arial Narrow", Arial, sans-serif`; for (const [t, y, f] of [['00A', .29, .50], ['488.05', .725, .84]] as const) { g.save(); g.translate(w / 2, h * y); g.scale((w * f) / g.measureText(t).width, 1); g.fillText(t, 0, 0); g.restore(); }
+    g.fillStyle = '#101113'; g.font = `700 ${h * .40}px "Arial Narrow", Arial, sans-serif`; for (const [t, y, f] of [[numberOf('ferrari')[0], .29, .62], [numberOf('ferrari')[1], .725, .84]] as const) { g.save(); g.translate(w / 2, h * y); g.scale((w * f) / g.measureText(t).width, 1); g.fillText(t, 0, 0); g.restore(); }
   });
   cell(CELLS.screen, (w, h) => { // a yellow rev counter to 10 000 between two screens
     g.fillStyle = '#06080b'; g.fillRect(0, 0, w, h); const x = w / 2, y = h * .52, r = h * .46; g.fillStyle = '#f4c808'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#2a2c30'; g.lineWidth = r * .07; g.stroke();

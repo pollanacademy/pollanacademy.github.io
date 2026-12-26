@@ -24,7 +24,7 @@ def wall(name, h, w):
 to = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
 t = cut('town', load('sky'), wall('town', *load('town').shape[:2])); h, w = t.shape[:2]
 hz = next(y for y in range(h // 3, h) if t[y, :, 3].min() > .9 or y > h * .66); t[hz:, :, 3] = 1; t[hz:, :, :3] = load('town')[hz:]
-print('horizon at', hz / h); to(t).save(f'{out}/town.webp', quality=80, alpha_quality=85, method=6)
+print('horizon at', hz / h); to(t).save(f'{out}/town.webp', quality=76, alpha_quality=85, method=6)
 s = load('sky-wide')[:int(h * .72)]; to(s).save(f'{out}/sky.webp', quality=93, method=6)
 f = cut('frond', load('frond-sky'), wall('frond', *load('frond').shape[:2])); ys, xs = np.where(f[..., 3] > .1); f = f[:ys.max() + 12, max(0, xs.min() - 12):]
 # a touch out of focus, as the nearest thing to the lens would be

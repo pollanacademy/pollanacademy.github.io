@@ -1,0 +1,39 @@
+/* Playing together, in the shared look. The page itself is the one of the school account. One colour for each seat: dot on the maps, dot before the name. */
+:root { --rm-1: #ff8fa3; --rm-2: #7fd4ff; --rm-3: #b6e36a; --rm-4: #ffb45c; --rm-5: #cfa7ff; --rm-6: #5fe0c0; }
+.rm .acc-page form { margin-top: 1.4em; } .rm .acc-page .rm-fix { margin-top: .2em; } .rm .acc-link:focus-visible { outline-offset: 1px; }
+.acc-in input.rm-code { font-weight: 700; font-size: max(20px, 1.5em); letter-spacing: .14em; text-transform: uppercase; } .rm .rm-join { flex: none; padding-left: 1em; color: var(--k-white); font-weight: 700; }
+.rm-key { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.6em; margin-top: .7em; } .rm-key .acc-sub { flex-basis: 100%; } .rm-key b { display: flex; align-items: baseline; color: #fff; font: 700 3.9em/1.1 var(--k-font); letter-spacing: .08em; user-select: text; -webkit-user-select: text; } .rm-key i { width: .3em; } .rm-key .acc-sub { margin-top: .3em; }
+.rm .rm-share { margin: .5em 0 .1em; border: 0; min-height: 48px; padding: 0 1.2em; border-radius: var(--k-round); background: rgb(255 255 255 / .16); color: var(--k-white); font-weight: 700; } .rm .rm-share:is(:hover, :focus-visible) { background: rgb(255 255 255 / .28); }
+.rm .rm-note { color: var(--k-accent); }
+.rm-list { list-style: none; margin: 1.6em 0 0; padding: 0; } .rm-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .8em; padding: .75em 0 .35em; border-top: 1px solid var(--k-hair); } .rm-list b { font-size: var(--k-m); font-weight: 700; } .rm-list small { font-size: var(--k-s); color: var(--k-dim); }
+.rm-list li[style] b::before { content: ""; display: inline-block; width: .56em; height: .56em; margin-right: .5em; border-radius: 50%; background: var(--dot); }
+.rm-list li:not(:has(.rm-do)) { padding-bottom: .75em; } .rm-do { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 0 1.3em; } .rm .rm-do .acc-link { font-size: var(--k-s); }
+.rm-list + .acc-sub { margin-top: 0; padding-top: .7em; border-top: 1px solid var(--k-hair); } .rm-list ~ .acc-out { margin-top: .4em; }
+@media (max-height: 480px) { .rm-key b { font-size: 2.9em; } .rm-list { margin-top: .8em; } .rm .acc-page form { margin-top: .4em; } }
+
+/* names over heads, and what they said */
+.rm-tags { position: fixed; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; font-family: var(--k-font); color: var(--k-white); text-shadow: var(--k-edge); }
+.rm-tag { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 3px; opacity: 0; will-change: transform; transform-origin: 50% 100%; text-align: center; } .rm-tag b { font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; } .rm-tag p { margin: 0; max-width: 15em; font-size: 15.5px; font-weight: 500; line-height: 1.3; text-wrap: balance; }
+.rm-tag p:not(:empty) { padding: .3em .75em .36em; border-radius: 1em; background: rgb(var(--k-night) / .62); text-shadow: none; } .with-account :is(.rm-hud, .rm-tags, .tc), .rm-tags[hidden] { opacity: 0; }
+
+/* while playing: the phrases, and what is new */
+.rm-hud { position: fixed; z-index: 6; inset: 0; pointer-events: none; font: 500 clamp(13px, 1.75vmin, 17px)/1.35 var(--k-font); color: var(--k-white); text-shadow: var(--k-edge); } .rm-hud[hidden] { display: none; } .rm-hud button { pointer-events: auto; font: inherit; color: inherit; text-shadow: inherit; }
+.rm-talk { position: absolute; right: calc(var(--k-margin) + env(safe-area-inset-right, 0px)); top: calc(var(--k-margin) + 5.4em + env(safe-area-inset-top, 0px)); display: flex; align-items: center; gap: .55em; min-height: 44px; padding: 0; border: 0; background: none; } .rm-talk svg { width: 1.7em; height: 1.7em; filter: drop-shadow(0 1px 2px rgb(var(--k-night) / .6)); }
+.rm-talk[hidden] { display: none; }
+.rm-lift { position: absolute; left: 50%; bottom: calc(24vh + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: .6em; min-height: 44px; padding: 0 .4em; border: 0; background: none; font-weight: 700; font-size: 1.15em !important; white-space: nowrap; } .rm-lift[hidden] { display: none; }
+.rm-news { position: absolute; left: calc(var(--k-margin) + env(safe-area-inset-left, 0px)); top: calc(var(--k-margin) + 5.4em + env(safe-area-inset-top, 0px)); list-style: none; margin: 0; padding: 0; max-width: 60vw; } .rm-news li { width: fit-content; margin-top: .3em; padding: .3em .7em .34em; border-radius: var(--k-round); background: rgb(var(--k-night) / .55); text-shadow: none; transition: opacity var(--k-soft) var(--k-ease); animation: rm-in var(--k-soft) var(--k-ease); } .rm-news li.off { opacity: 0; } .rm-news li:first-line { font-weight: 500; }
+.rm-weak { position: absolute; left: 50%; top: calc(8px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); margin: 0; font-size: .92em; color: var(--k-dim); text-align: center; } .rm-weak:empty { display: none; }
+.rm-say { box-sizing: border-box; position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 8px calc(var(--k-margin) + env(safe-area-inset-right, 0px)) 8px max(calc(100vw - 27em), 24vw); background: linear-gradient(270deg, rgb(var(--k-night) / .92), rgb(var(--k-night) / .86) 24em, rgb(var(--k-night) / .3) 44em); text-shadow: none; pointer-events: auto; animation: rm-in var(--k-soft) var(--k-ease); } .rm-say[hidden] { display: none; }
+/* only the phrases while they are open */
+.rm-saying :is(#ui, .tc) { opacity: 0; } .rm-saying :is(.rm-news, .rm-lift, .rm-weak) { visibility: hidden; }
+@keyframes rm-in { from { opacity: 0; } }
+.rm-pages { display: flex; gap: 1.3em; margin-bottom: .5em; } .rm-pages button { min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid transparent; background: none; color: var(--k-dim); font-weight: 700; } .rm-pages button[aria-pressed="true"] { color: var(--k-white); border-color: var(--k-accent); }
+.rm-say ol { list-style: none; margin: 0; padding: 0; } .rm-say li button { display: flex; align-items: center; gap: .8em; width: 100%; min-height: 44px; padding: 0; border: 0; border-top: 1px solid var(--k-hair); background: none; text-align: left; font-size: 1.08em; } .rm-say li button:is(:hover, :focus-visible) { color: var(--k-accent); } .rm-say .k-key { text-shadow: none; }
+.rm-hud.touch .k-key { display: none; }
+.rm-hud.touch .rm-talk { right: calc(var(--k-margin) + 104px + env(safe-area-inset-right, 0px)); top: calc(var(--k-margin) + env(safe-area-inset-top, 0px)); justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--k-glass); } .rm-hud.touch .rm-talk svg { width: 50%; height: 50%; filter: none; }
+/* what a friend says goes before the name of the street */
+:is(.rm-said, .rm-over .is-touch) .area { visibility: hidden; }
+@media (max-height: 480px) { .rm-say { padding-left: max(calc(100vw - 44em), 6vw); background: rgb(var(--k-night) / .86); } .rm-say ol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.6em; } .rm-talk, .rm-news { top: calc(var(--k-margin) + 4.2em); } .rm-say li button { min-height: 52px; line-height: 1.2; } }
+@media (orientation: portrait) { .rm-say { justify-content: flex-end; padding: 0 calc(var(--k-margin) + 4px) calc(24px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgb(var(--k-night) / .94), rgb(var(--k-night) / .88) 30em, rgb(var(--k-night) / .3) 40em); } .rm-say li button { min-height: 50px; } }
+@media (orientation: portrait) { .rm-hud.touch .rm-news { top: calc(var(--k-margin) + 190px + env(safe-area-inset-top, 0px)); } }
+@media (orientation: landscape) { .rm-hud.touch .rm-news { left: calc(var(--k-margin) + 104px + env(safe-area-inset-left, 0px)); top: calc(var(--k-margin) + 58px + env(safe-area-inset-top, 0px)); max-width: 50vw; } }

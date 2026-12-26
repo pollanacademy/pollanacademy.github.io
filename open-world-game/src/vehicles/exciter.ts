@@ -5,9 +5,10 @@ import { lerp, mix3, Net } from './body.ts';
 import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
 import { add, badge, bolt, type Box, chain, cross, curve, DARK, draw, label, lay, line, lip, loft, low, MATT, PAINT, pair, panel, polar, poly, pw, rotor, SATIN, seen, side, sideStand, spoke, sprocket, sub, surface, tyre, unit, word } from './parts.ts';
 import type { Built, Seat } from './types.ts';
+import { numberPlate } from './plates.ts';
 
 const RF = 0.288, RR = 0.3, FZ = -0.645, RZ = 0.645, RAKE = (25.83 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, 0.9, -0.296];
-const seat: Seat = { hip: [0, 0.862, 0.24], hands: [[0.255, 1.035, -0.205], [-0.255, 1.035, -0.205]], feet: [[0.175, 0.292, 0.12], [-0.175, 0.292, 0.12]], lean: 0.2, door: [-0.6, 0, 0.1] };
+const seat: Seat = { hip: [0, 0.862, 0.24], hands: [[0.255, 1.035, -0.205], [-0.255, 1.035, -0.205]], feet: [[0.175, 0.25, 0.12], [-0.175, 0.25, 0.12]], lean: 0.2, door: [-0.6, 0, 0.1] };
 export const EXCITER = { wheels: [[0, RF, FZ], [0, RR, RZ]] as V3[], radius: [RF, RR] as [number, number], seat, ratio: 1 };
 
 /** Every point is given as [distance back from the middle, height, half width], in metres. */
@@ -186,7 +187,7 @@ export function exciter(detail: number): Built {
   const st = K(63), inv = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...UPA))).setPosition(new THREE.Vector3(...HEAD)).invert();
   st.aoFn = (_, y) => shade(y + .9); st.pushM(inv); steering(st, fine); st.pop();
   const D = K(66), E = K(67); for (const q of [D, E]) q.mat(Z.plain, 0xffffff, { weather: 0, vary: 0, rough: .35 }); skins(D);
-  badge(D, CELL.plate, (u, v) => add(add(mix3(PLATE[0], PLATE[1], v), [lerp(-.095, .095, u), 0, 0]), PN, .0045), 1, 1);
+
   E.pushM(inv); badge(E, CELL.dial, (u, v) => screen(u, v, .001), 1, 1); badge(E, CELL.ring, (u, v) => [lerp(.0125, -.0125, u), lerp(.9215, .898, v), lerp(-.4462, -.4475, v)], 1, 1); E.pop();
   const w = [K(64), K(65)]; wheel(w[0], RF, .045, false); wheel(w[1], RR, .06, true);
   return { body: k, glass, stand: sideStand(K(68), [-.115, .19, .2], -.245, .15, [-.18, -.08, 1]), steer: { kit: st, at: HEAD, axis: UPA }, wheel: w, decals: [{ kit: D, each: true, draw: letters }, { kit: E, steer: true, draw: letters }] };
@@ -247,7 +248,7 @@ function rear(k: Kit, fine: boolean) {
   TRIM(k); { const out = new Net([[S(.655, .84, .112), S(.73, .87, .128), S(.79, .891, .106), S(.824, .907, .05), S(.836, .914, 0)]]), inn = new Net([[S(.69, .85, .094), S(.732, .868, .102), S(.775, .887, .083), S(.8, .901, .04), S(.809, .906, 0)]]); pair(k, () => k.sheet(10, 16, (u, v) => { const a = u * Math.PI * 2, o = out.at(0, v * 4), i = inn.at(0, v * 4), m = mix3(o, i, .5), d = sub(o, m); return add(add(m, d, pw(Math.cos(a), .6)), [0, 1, 0], pw(Math.sin(a), .6) * .009); }, { flip: true })); }
   // --- mudguard arm, plate, signals
   MATT(k); bar(k, [[.66, .725, 0, .07, .02], [.76, .735, 0, .066, .024], [.86, .708, 0, .058, .024], [.94, .68, 0, .05, .018], [.975, .667, 0, .04, .008]], 14, .5, 2); bar(k, [[.9, .67, 0, .055, .03], [.93, .6, 0, .062, .022], [.965, .53, 0, .064, .014], [.995, .455, 0, .056, .008], [1.012, .405, 0, .04, .004]], 14, .45, 2);
-  { const [a, b] = PLATE; on(k, Z.plain, 0x141517, .6).sheet(2, 2, (u, v) => add([lerp(-.1, .1, u), lerp(a[1], b[1], v), lerp(a[2], b[2], v)], PN, .002), { two: true, thick: .003 }); BLACK(k, .5).box(.06, .05, .03, 0, .565, .955, { r: [-.46, 0, 0], b: .004 }); on(k, Z.plain, 0x7c0a10, .15).box(.074, .024, .01, 0, .628, .957, { r: [-.46, 0, 0], b: .003 }); }
+  { const [a, b] = PLATE; numberPlate(k, a, b, 'exciter', .006); on(k, Z.plain, 0x141517, .6).sheet(2, 2, (u, v) => add([lerp(-.1, .1, u), lerp(a[1], b[1], v), lerp(a[2], b[2], v)], PN, .002), { two: true, thick: .003 }); BLACK(k, .5).box(.06, .05, .03, 0, .565, .955, { r: [-.46, 0, 0], b: .004 }); on(k, Z.plain, 0x7c0a10, .15).box(.074, .024, .01, 0, .628, .957, { r: [-.46, 0, 0], b: .003 }); }
   pair(k, () => { BLACK(k, .5).cyl([.05, .707, .8], [.125, .707, .79], .012, .011, 10); on(k, Z.plain, 0xc9ced3, .1, .25); bar(k, [[.74, .707, .165, .038, .009], [.758, .708, .165, .046, .017], [.785, .707, .162, .05, .017], [.803, .706, .158, .042, .012]], 12, .6); on(k, Z.turn, 0xd97e10, .25); bar(k, [[.797, .7065, .155, .026, .0095], [.807, .7065, .154, .024, .008]], 10, .6); });
   // --- swing arm, chain and its guard
   const L = -.1; BLACK(k, .5); bar(k, [[.17, .3, L + .006, .014, .024], [.4, .3, L, .013, .026], [.6, .3, L, .013, .026], [.715, .299, L, .012, .022]], 12, .35); bar(k, [[.17, .3, .085, .014, .024], [.4, .3, .09, .013, .024], [.6, .3, .09, .013, .024], [.7, .3, .09, .012, .02]], 12, .35); k.box(.2, .07, .05, 0, .315, .3, { b: .012 }); k.cyl([-.12, .3, .185], [.12, .3, .185], .018, .018, 12);

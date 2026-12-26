@@ -5,6 +5,8 @@
  * Must be imported before the first material compiles.
  */
 import * as THREE from 'three';
+import { ISLAND } from '../core/config.ts';
+import { TOUCH } from '../core/device.ts';
 
 /** Toward the sun: south-west, 30 degrees up. */
 export const SUN_DIR = new THREE.Vector3(-0.80, 0.66, 0.60).normalize();
@@ -15,6 +17,8 @@ export const SUN_DIR = new THREE.Vector3(-0.80, 0.66, 0.60).normalize();
 export const SUN_COLOR = new THREE.Color(1.0, 0.86, 0.63);
 export const SUN_INTENSITY = 8.6;
 export const FOG_DENSITY = 0.0036;
+/** Haze over the island: one over the metres after which about two thirds of a thing is lost in the air, for each quality. Kept in the red of scene.fog.color. */
+export const HAZE = { low: 1 / 1700, medium: 1 / 2300, high: 1 / 2900, ultra: 1 / 3400 };
 /** Mean irradiance from the sky dome and from the ground, for foliage that skips the PMREM lookup. */
 export const AMB_SKY = new THREE.Color(1.05, 1.28, 1.66);
 export const AMB_GROUND = new THREE.Color(0.40, 0.44, 0.20);
@@ -65,16 +69,18 @@ export function patchChunks() {
 {
   float fogDist = length(vFogView);
   #ifdef FOG_EXP2
-    float fogFactor = 1. - exp(-fogDensity * fogDensity * fogDist * fogDist);
+    ${ISLAND.on ? `// near the player the air of the town, further out a long clear view that ends in blue
+    float fogX = fogDensity * fogDensity * fogDist * fogDist; float fogFactor = 1. - exp(-fogX * .30 / (.30 + fogX) - pow(fogDist * fogColor.r, 1.25));` : 'float fogFactor = 1. - exp(-fogDensity * fogDensity * fogDist * fogDist);'}
   #else
     float fogFactor = smoothstep(fogNear, fogFar, fogDist);
   #endif
+  ${TOUCH ? 'fogFactor = (fogFactor - .003)/.997; if (fogFactor > 0.) { // close by, air that nobody sees is not worked out' : '{'}
   vec3 fogDir = (vec4(vFogView, 0.) * viewMatrix).xyz / max(fogDist, 1e-4);
   vec3 fogAir = atmBase(normalize(vec3(fogDir.x, max(fogDir.y, .015), fogDir.z)), .45);
   #ifdef TONE_MAPPING
     fogAir = linearToOutputTexel(vec4(toneMapping(fogAir), 1.)).rgb;
   #endif
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogAir, fogFactor);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogAir, fogFactor); }
 }
 #endif`;
 
@@ -93,8 +99,10 @@ export function patchChunks() {
     vec2 cEdge = abs( vDirectionalShadowCoord[ 0 ].xy - .5 );
     float cFar = smoothstep( .42, .485, max( cEdge.x, cEdge.y ) );
     float cSh = 1.;
-    if ( cFar < 1. ) cSh = getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, 1., directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] );
-    if ( cFar > 0. ) cSh = mix( cSh, getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ), cFar );
+    ${TOUCH ? '#ifdef FACING // what looks away from the sun is dark anyway\n    if ( dot( geometryNormal, directLight.direction ) <= 0. ) cFar = -1.;\n    #endif' : ''}
+    if ( cFar < 1.${TOUCH ? ' && cFar > -1.' : ''} ) cSh = getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, 1., directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] );
+    // its dots are a hand wide: a second, wider ring of taps takes the steps out of the edge
+    if ( cFar > 0. ) cSh = mix( cSh, ${TOUCH ? 'getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius * 1.7, vDirectionalShadowCoord[ 1 ] )' : '.5 * ( getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ) + getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius * 2.3, vDirectionalShadowCoord[ 1 ] ) )'}, cFar );
     directLight.color *= cSh;
   }
   RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
@@ -107,6 +115,14 @@ export function patchChunks() {
 
   // a fixed tap pattern: the stock per-pixel rotation shows as dots without temporal antialiasing
   C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace('float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;', 'float phi = .7;');
+  // a phone's dots are too fine to tell four looks from five, and leaves are too busy to tell one
+  if (TOUCH) C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(/shadow = \(\s*texture\( shadowMap, vec3\( shadowCoord\.xy \+ vogelDiskSample[\s\S]*?\* 0\.2;/, `
+    #ifdef ONE_LOOK
+      shadow = texture( shadowMap, shadowCoord.xyz );
+    #else
+      vec2 sA = vec2( .67, .28 ) * radius, sB = vec2( -.28, .67 ) * radius;
+      shadow = ( texture( shadowMap, vec3( shadowCoord.xy + sA, shadowCoord.z ) ) + texture( shadowMap, vec3( shadowCoord.xy - sA, shadowCoord.z ) ) + texture( shadowMap, vec3( shadowCoord.xy + sB, shadowCoord.z ) ) + texture( shadowMap, vec3( shadowCoord.xy - sB, shadowCoord.z ) ) ) * .25;
+    #endif`);
 
   C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(
     'vec3 CustomToneMapping( vec3 color ) { return color; }', FILM_GLSL + '\nvec3 CustomToneMapping( vec3 color ) { return filmGrade( color * toneMappingExposure ); }');

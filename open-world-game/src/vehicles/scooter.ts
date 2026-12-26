@@ -5,9 +5,10 @@ import { lerp, mix3, Net } from './body.ts';
 import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
 import { add, badge, bolt, type Box, curve, DARK, draw, lay, line, lip, low, MATT, PAINT, pair, panel, polar, poly, pw, rotor, SATIN, side, sideStand, SILVER, spoke, sub, tyre, unit, wing, word } from './parts.ts';
 import type { Built, Seat } from './types.ts';
+import { numberPlate } from './plates.ts';
 
 const R = 0.264, FZ = -0.638, RZ = 0.638, RAKE = (26.5 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, 0.9, -0.269];
-const seat: Seat = { hip: [0, 0.875, 0.14], hands: [[0.25, 1.032, -0.236], [-0.25, 1.032, -0.236]], feet: [[0.125, 0.335, -0.14], [-0.125, 0.335, -0.14]], lean: 0.08, door: [-0.6, 0, 0.05] };
+const seat: Seat = { hip: [0, 0.875, 0.14], hands: [[0.25, 1.032, -0.236], [-0.25, 1.032, -0.236]], feet: [[0.125, 0.322, -0.14], [-0.125, 0.322, -0.14]], lean: 0.08, door: [-0.6, 0, 0.05] };
 export const VARIO = { wheels: [[0, R, FZ], [0, R, RZ]] as V3[], radius: [R, R] as [number, number], seat, ratio: 1 };
 
 /** Points are read off a side photograph: pixel across, pixel down, then half width in metres. */
@@ -267,7 +268,7 @@ export function vario(detail: number): Built {
   st.aoFn = (_, y) => shade(y + .9); st.pushM(inv); steering(st, fine); st.pop();
   // --- lettering
   const D = K(8), E = K(9), badges = (q: Kit) => q.mat(Z.plain, 0xffffff, { weather: 0, vary: 0, rough: .35 }); badges(D); badges(E); wrapArt(D);
-  { const [a, b] = PLATE_Z, y = unit(sub(a, b)), c = add(mix3(a, b, .5), PN, .0168); k.pushM(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(...y), new THREE.Vector3(...PN)).setPosition(...c)); wing(k, .125); k.pop(); }
+  { const [a, b] = PLATE_Z, y = unit(sub(a, b)), c = add(mix3(a, b, .5), PN, .0168); numberPlate(k, a, b, 'vario160', .0162); }
   badge(D, TAG.esp, (u, v) => S(1128 + u * 78, 650 + v * 24 - u * 2, -.2572), 1, 1);
   E.pushM(inv); badge(E, TAG.honda, (u, v) => { const x = (.5 - u) * 2, p = VISOR.at(Math.abs(x) * .92, 2.46 - v * .5), n = VISOR.normal(Math.abs(x) * .92, 2.46 - v * .5); return [(p[0] + n[0] * .0016) * Math.sign(x), p[1] + n[1] * .0016, p[2] + n[2] * .0016]; }, 6, 2);
   badge(E, TAG.dash, (u, v) => { const p = dial(lerp(.13, .87, u), lerp(.11, .85, v)); return [p[0], p[1] + .0035, p[2]]; }, 6, 3);

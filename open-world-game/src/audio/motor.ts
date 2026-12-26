@@ -1,5 +1,5 @@
 /** Raw material for the vehicles: engine loops at a few speeds, grit under tyres, tyre squeal, exhaust pops. Pure arrays. */
-import { rng } from '../core/noise.ts';
+import { rng } from '../core/rng.ts';
 import { grain, norm, onePole, reso, TAU, type Pcm } from './dsp.ts';
 
 export type MotorId = 'single110' | 'underbone110' | 'single125' | 'vario160' | 'sport155' | 'huracan' | 'flatsix' | 'flatplane' | 'flatplaneBig' | 'four' | 'diesel' | 'six' | 'ratchet';

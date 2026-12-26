@@ -3,9 +3,11 @@
  * Geometry layout (see CardBuilder): `position` is the card's centre, `aOff` the corner offset, so a
  * card can shrink, grow or flutter in the vertex shader.
  */
-import { CLEAR_FRAG, CLEAR_FN } from './clear.ts';
+import { CARD_CLEAR } from './clear.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../core/types.ts';
+import { ISLAND } from '../core/config.ts';
+import { NOISE_GLSL } from '../core/noise.ts';
 import { AMB_GROUND, AMB_SKY, v3 } from './atmosphere.ts';
 import { tileUV, type Atlas } from './atlas.ts';
 
@@ -20,15 +22,16 @@ vec3 treeSway(vec3 p, vec3 o){
 
 const VERT_PARS = /* glsl */ `
 attribute vec3 aOff; attribute vec4 aData;
-uniform float uTime, uKeep, uLod; uniform vec2 uWind; uniform vec3 uEye;
+uniform float uTime, uKeep, uLod; uniform vec2 uWind; uniform vec3 uEye, uPlayer;
 ${SWAY_GLSL}
+${CARD_CLEAR}
 /** World position of a card corner. aData: rank, phase, flutter, thinness (0 = solid thing, never resized). */
 vec4 cardWorld(mat4 m, bool shadow){
   vec3 c = (m * vec4(position, 1.)).xyz, o = m[3].xyz;
   float d = distance(c, uEye), solid = step(aData.w, .01);
   float keep = clamp(uKeep * mix(1., .40, smoothstep(20., 62., d) * uLod), .02, 1.);
   float in0 = smoothstep(0., .10, keep * 1.1 - aData.x), size = mix(min(inversesqrt(keep), 2.1), 1., solid) * in0;
-  if (!shadow) size *= mix(smoothstep(.28, .85, d), 1., solid);
+  if (!shadow) size *= mix(smoothstep(.28, .85, d), 1., solid)*clearOf(c, uPlayer, length(mat3(m)*aOff)*.7);
   vec3 off = mat3(m) * aOff * size;
   float w = length(uWind), ph = aData.y * 6.2832;
   float gust = .5 + .5 * sin(dot(c.xz, normalize(uWind + 1e-4)) * .45 - uTime * 1.7);
@@ -42,36 +45,42 @@ const shared = { uKeep: { value: 1 }, uEye: { value: new THREE.Vector3() } };
 export const foliageUniforms = shared;
 
 export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: boolean }): THREE.MeshLambertMaterial {
-  const m = new THREE.MeshLambertMaterial({ map: atlas.map, side: THREE.DoubleSide, alphaTest: 0.5, vertexColors: true });
+  const m = new THREE.MeshLambertMaterial({ map: atlas.map, side: THREE.DoubleSide, alphaTest: 0.5, vertexColors: true }); m.defines = { ...m.defines, ONE_LOOK: 1 };
   m.alphaToCoverage = o.a2c;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, shared, { uPlayer: ctx.uniforms.uPlayer, uTime: ctx.uniforms.uTime, uWind: ctx.uniforms.uWind, uNorm: { value: atlas.normal }, uLod: { value: o.lod } });
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\nvarying float vThin; varying vec3 vAt;\n${VERT_PARS}`)
+      .replace('#include <common>', `#include <common>\nvarying float vThin, vRed; varying vec3 vAt;\n${VERT_PARS}`)
       .replace('#include <project_vertex>', `
         #ifdef USE_INSTANCING
           vec4 wp = cardWorld(modelMatrix * instanceMatrix, false);
         #else
           vec4 wp = cardWorld(modelMatrix, false);
         #endif
-        vThin = aData.w;  vAt = wp.xyz;
+        vThin = aData.w; vAt = wp.xyz; vRed = 0.;
+        #ifdef USE_INSTANCING_COLOR
+          if (instanceColor.r > 1.5) vRed = aData.w > .01 && fract(aData.y*7.3) < .16 + .56*smoothstep(.0, .8, normal.y) ? 1. : .4; // a tree in flower
+        #endif
         vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = wp;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying float vThin; varying vec3 vAt; uniform vec3 uPlayer; uniform sampler2D uNorm; vec3 leafThin; float leafAo;\n${CLEAR_FN}`)
+      .replace('#include <common>', `#include <common>\nvarying float vThin, vRed; varying vec3 vAt; uniform sampler2D uNorm; vec3 leafThin; float leafAo;\n${ISLAND.on ? NOISE_GLSL : ''}`)
       // keep coverage when minified: distant leaves must not dissolve
       .replace('#include <map_fragment>', `
-        float vClear = clearOf(vAt, uPlayer); ${CLEAR_FRAG} // per pixel: a card can be two metres wide
         vec4 tx = texture2D(map, vMapUv);
         vec2 mdx = dFdx(vMapUv) * ${atlas.size.toFixed(1)}, mdy = dFdy(vMapUv) * ${atlas.size.toFixed(1)};
         float mip = max(0., .5 * log2(max(dot(mdx, mdx), dot(mdy, mdy))));
-        tx.a = min(1., tx.a * (1. + mip * .13));
+        tx.a = min(1., tx.a * (1. + mip * .13));${ISLAND.on ? `
+        // trunks of the island's woods are seen from close by: furrows worked out here instead of a small picture pulled large
+        if (vThin < .01 && floor(vMapUv*4.) == vec2(1., 0.)) { float ar = abs(fract(vMapUv.x*4.) - .5), b1 = abs(gNoise(vec2(ar*22., vAt.y*1.3 + vAt.x*.2)) - .5)*2., b2 = gNoise(vec2(ar*70., vAt.y*4.1)), sm = smoothstep(1.5, 5., mip);
+          tx = vec4(textureLod(map, vec2(.375, .125), 5.).rgb*mix((.38 + .85*smoothstep(0., .5, b1))*(.72 + .56*b2), .92, sm), 1.); }` : ''}
         vec3 faceN = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
         float edge = abs(dot(faceN, normalize(vViewPosition)));
         if (vThin > .01) tx.a *= smoothstep(.05, .30, edge);
         diffuseColor *= tx;`)
       .replace('#include <color_fragment>', `diffuseColor.rgb *= vColor.rgb * 2.; leafAo = vColor.a;
-        if (vThin > .01) { float lg = dot(diffuseColor.rgb, vec3(.3, .6, .1)); diffuseColor.rgb = mix(vec3(lg), diffuseColor.rgb, .86) * vec3(.93, .88, .90); }`)
+        if (vThin > .01) { float lg = dot(diffuseColor.rgb, vec3(.3, .6, .1)); diffuseColor.rgb = mix(vec3(lg), diffuseColor.rgb, .86) * vec3(.93, .88, .90); }
+        if (vRed > .1) { diffuseColor.r *= .5; if (vRed > .9) { float lr = dot(diffuseColor.rgb, vec3(.35, .55, .1)); diffuseColor.rgb = mix(vec3(.30, .010, .006), vec3(.78, .075, .014), smoothstep(.02, .20, lr))*(.42 + 2.4*lr); } }`)
       .replace('#include <alphatest_fragment>', o.a2c
         ? 'diffuseColor.a = clamp((diffuseColor.a - alphaTest) / max(fwidth(diffuseColor.a), 1e-3) + .5, 0., 1.); if (diffuseColor.a < .02) discard;'
         : 'if (diffuseColor.a < alphaTest) discard;')
@@ -89,7 +98,7 @@ export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: b
         varying vec3 vViewPosition;
         struct LambertMaterial { vec3 diffuseColor; float specularStrength; };
         void RE_Direct_Leaf(const in IncidentLight l, const in vec3 gp, const in vec3 n, const in vec3 v, const in vec3 cn, const in LambertMaterial material, inout ReflectedLight r){
-          float nl = dot(n, l.direction), thin = leafThin.x * vThin;
+          float nl = dot(n, l.direction), thin = leafThin.x * vThin${ISLAND.on ? ctx.quality.id === 'low' ? ' * .3' : o.lod ? ' * .75' : ' * .32' : ''};
           float front = saturate(nl * .78 + .22), back = saturate(-nl * .5 + .5);
           float fwd = pow(saturate(dot(-v, l.direction)), 5.);
           vec3 sun = l.color * RECIPROCAL_PI * mix(.62, 1., leafAo);
@@ -101,19 +110,20 @@ export function foliageMaterial(ctx: Ctx, atlas: Atlas, o: { lod: number; a2c: b
         void RE_IndirectDiffuse_Leaf(const in vec3 irr, const in vec3 gp, const in vec3 n, const in vec3 v, const in vec3 cn, const in LambertMaterial material, inout ReflectedLight r){
           vec3 wn = (vec4(n, 0.) * viewMatrix).xyz;
           vec3 e = irr + mix(${v3(AMB_GROUND)}, ${v3(AMB_SKY)}, wn.y * .5 + .5);
-          r.indirectDiffuse += e * leafAo * RECIPROCAL_PI * material.diffuseColor * (1. + vec3(.24, .28, .06) * vThin);
+          e += vec3(.62, .56, .40)*saturate(.35 - wn.y)*(1. + vRed); // light that the bright ground sends up
+          r.indirectDiffuse += e * mix(leafAo, 1., .35*saturate(-wn.y)) * RECIPROCAL_PI * material.diffuseColor * (1. + vec3(.24, .28, .06) * vThin);
         }
         #define RE_Direct RE_Direct_Leaf
         #define RE_IndirectDiffuse RE_IndirectDiffuse_Leaf`);
   };
-  m.customProgramCacheKey = () => `leaf${o.a2c}${atlas.size}`;
+  m.customProgramCacheKey = () => `leaf${o.a2c}${atlas.size}${ISLAND.on ? ctx.quality.id === 'low' : ''}`;
   return m;
 }
 
 export function foliageDepthMaterial(ctx: Ctx, atlas: Atlas, lod: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     name: 'leaf-depth', side: THREE.DoubleSide,
-    uniforms: { ...shared, uTime: ctx.uniforms.uTime, uWind: ctx.uniforms.uWind, uLod: { value: lod }, uMap: { value: atlas.map } },
+    uniforms: { ...shared, uPlayer: ctx.uniforms.uPlayer, uTime: ctx.uniforms.uTime, uWind: ctx.uniforms.uWind, uLod: { value: lod }, uMap: { value: atlas.map } },
     vertexShader: `varying vec2 vUv2;\n${VERT_PARS}
       void main(){ vUv2 = uv;
         #ifdef USE_INSTANCING
@@ -134,6 +144,8 @@ export interface CardOpts {
   tint?: readonly [number, number, number]; rank: number; flip?: boolean;
   /** Part of a tile: u0, v0, size. */
   uv?: [number, number, number];
+  /** From where to where along the tile's height, 0..1, for one leaf made of several cards. */
+  vs?: [number, number];
 }
 type V = { x: number; y: number; z: number };
 
@@ -151,7 +163,7 @@ export class CardBuilder {
     for (let k = 0; k < 4; k++) {
       const sx = k & 1 ? 0.5 : -0.5, sy = (k >> 1) - a, b = (k === 0 || k === 3) ? bd : -bd;
       off.push(side.x * sx * o.w + up.x * sy * o.h + fx * b, side.y * sx * o.w + up.y * sy * o.h + fy * b, side.z * sx * o.w + up.z * sy * o.h + fz * b);
-      uv.push(u0 + us * ((k & 1) !== (o.flip ? 1 : 0) ? 1 : 0), v0 + us * (k >> 1));
+      uv.push(u0 + us * ((k & 1) !== (o.flip ? 1 : 0) ? 1 : 0), v0 + us * (o.vs ? o.vs[k >> 1] : k >> 1));
       nn.push(n.x, n.y, n.z); col.push(t[0] / 2, t[1] / 2, t[2] / 2, o.ao ?? 1); dat.push(o.rank, phase, o.flutter ?? 0.6, o.thin ?? 1);
     }
     this.cards.push({ rank: o.rank, c, off, n: nn, uv, col, dat, idx: [0, 1, 2, 2, 1, 3] });

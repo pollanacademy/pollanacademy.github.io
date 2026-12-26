@@ -4,6 +4,7 @@ import { Kit, type V3 } from '../world/kit.ts';
 import { lerp, mix3, Net } from './body.ts';
 import { BLACK, on, RUBBER, STEEL, Z } from './paint.ts';
 import { add, bolt, curve, DARK, draw, loft, low, MATT, pair, polar, pw, SATIN, seen, side, sub, unit, wing } from './parts.ts';
+import { numberPlate } from './plates.ts';
 
 const S = (z: number, y: number, x = 0): V3 => [x, y, z], { bar, pod } = side(S);
 export const AMBER = (k: Kit) => on(k, Z.turn, 0xd98a18, .2), WHITE = (k: Kit) => on(k, Z.head, 0xf4f8ff, .2), CHROME = (k: Kit) => on(k, Z.plain, 0xc3c9ce, .14, .4);
@@ -42,10 +43,10 @@ export function shock(k: Kit, a: V3, b: V3, turns = 7) {
   const t = (q: number) => mix3(a, b, q), n = low(k) ? 20 : 60; STEEL(k, .28, 0xb9bdc1).cyl(t(-.04), t(.45), .016, .015, 12); STEEL(k, .3).cyl(t(.4), t(1), .008, .008, 8); BLACK(k, .5); k.cyl(t(.9), t(1.02), .025, .022, 14); k.cyl(t(.3), t(.34), .027, .027, 14);
   on(k, Z.plain, 0x26272a, .3, .4).tube(new Array(n + 1).fill(0).map((_, i): V3 => { const q = i / n, p = t(lerp(.33, .92, q)), w = q * Math.PI * 2 * turns; return [p[0] + Math.cos(w) * .022, p[1], p[2] + Math.sin(w) * .022]; }), .0048, 6);
 }
-/** Number plate between two points of the middle line, with the wing of the maker on it or bare. */
-export function plate(k: Kit, a: V3, b: V3, winged: boolean, w = .108) {
-  const n = unit([0, b[2] - a[2], a[1] - b[1]]), y = unit(sub(a, b)); on(k, Z.plain, 0x111214, .6).sheet(2, 2, (u, v) => add([lerp(-w, w, u), lerp(a[1], b[1], v), lerp(a[2], b[2], v)], n, .002), { two: true, thick: .003 });
-  if (winged) { k.pushM(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(...y), new THREE.Vector3(...n)).setPosition(...add(mix3(a, b, .42), n, .0045))); wing(k, .1, 0xdfe2e5); k.pop(); }
+/** Number plate between two points of the middle line, with the number of model `id`. */
+export function plate(k: Kit, a: V3, b: V3, id: string, w = .108) {
+  const n = unit([0, b[2] - a[2], a[1] - b[1]]); on(k, Z.plain, 0x111214, .6).sheet(2, 2, (u, v) => add([lerp(-w, w, u), lerp(a[1], b[1], v), lerp(a[2], b[2], v)], n, .002), { two: true, thick: .003 });
+  numberPlate(k, a, b, id, .006);
 }
 /** Mudguard that swings with the engine. */
 export const hugger = (k: Kit, r: number, hub: V3, w = .078, d0 = -88, d1 = 10) => MATT(k).sheet(10, low(k) ? 7 : 14, (u, v) => { const s = u * 2 - 1, p = polar(r - .024 * Math.abs(s) ** 3, lerp(d0, d1, v), s * lerp(w, w - .01, v)); return [p[0], p[1] + hub[1], p[2] + hub[2]]; }, { two: true, thick: .004 });
@@ -66,9 +67,9 @@ export function silencer(k: Kit, s: number[][], pipe: V3[], skin: () => Kit) {
   loft(k, [...cap(a, -.014).reverse(), ...s, ...cap(z, .016)], 22, .5); const e = s[s.length - 2], d = unit([0, z[1] - e[1], z[0] - e[0]]), p: V3 = [z[2], z[1] - .005, z[0] + .006]; BLACK(k, .5).cyl(p, add(p, d, .02), .024, .022, 16); DARK(k).cyl(add(p, d, .0195), add(p, d, .0206), .016, .016, 12);
 }
 /** A lens given by half its outline, from the middle of the top edge round to the middle of the bottom edge: returns a painter for a ring of it, from `s0` to `s1` of its size, `o` above the panel. */
-export const lens = (k: Kit, n: Net, P: [number, number][], m: number) => { const f = seen(n), out = (u: number): [number, number] => { const t = u * (P.length - 1), i = Math.min(P.length - 2, Math.floor(t)), g = t - i; return [lerp(P[i][0], P[i + 1][0], g), lerp(P[i][1], P[i + 1][1], g)]; };
+export const lens = (k: Kit, n: Net, P: [number, number][], m: number, round = false) => { const f = seen(n), C = new Net([P.map(([x, y]): V3 => [x, y, 0])]), out = (u: number): [number, number] => { if (round) { const p = C.at(0, u * (P.length - 1)); return [Math.max(0, p[0]), p[1]]; } const t = u * (P.length - 1), i = Math.min(P.length - 2, Math.floor(t)), g = t - i; return [lerp(P[i][0], P[i + 1][0], g), lerp(P[i][1], P[i + 1][1], g)]; };
   return (s0: number, s1: number, o: number, nu = 2 * (P.length - 1), nv = 3, u0 = 0, u1 = 1) => pair(k, () => k.sheet(low(k) ? Math.max(P.length - 1, Math.ceil(nu / 2)) : nu, low(k) ? Math.ceil(nv / 2) : nv, (u, v) => { const e = out(lerp(u0, u1, u)), s = lerp(s0, s1, v), q = f(e[0] * s, m + (e[1] - m) * s); return add(n.at(...q), n.normal(...q), o); }, { flip: true })); };
 /** Rail round the back of the seat: outer and inner edge from the seat to the middle behind it, `h` half its height. */
-export const rail = (k: Kit, out: V3[], inn: V3[], h: number, p = .6) => { const O = new Net([out]), I = new Net([inn]), c = out.length - 1; pair(k, () => k.sheet(8, c * (low(k) ? 1 : 3), (u, v) => { const a = u * Math.PI * 2, o = O.at(0, v * c), m = mix3(o, I.at(0, v * c), .5); return add(add(m, sub(o, m), pw(Math.cos(a), p)), [0, 1, 0], pw(Math.sin(a), p) * h); }, { flip: true })); };
+export const rail = (k: Kit, out: V3[], inn: V3[], h: number, p = .6) => { const O = new Net([out]), I = new Net([inn]), c = out.length - 1; pair(k, () => k.sheet(8, c * (low(k) ? 1 : 3), (u, v) => { const a = u * Math.PI * 2, o = O.at(0, v * c), m = mix3(o, I.at(0, v * c), .5); return add(add(m, sub(o, m), pw(Math.cos(a), p)), [0, 1, 0], pw(Math.sin(a), p) * h); })); };
 /** A dark inside for a panel that wraps something, for example a mudguard. */
 export const lined = (k: Kit, n: Net, d = .007) => { DARK(k); draw(k, n, { off: -d }); };

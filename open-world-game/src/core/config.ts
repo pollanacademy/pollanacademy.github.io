@@ -6,6 +6,14 @@ import type { AreaId } from './layout.ts';
  */
 export const GARDEN: boolean = false;
 
+/**
+ * Penguin Island all round the town (src/island): the world of the game. `?island=0` brings the small town of before back, to compare;
+ * `?island=city` also shows parts that are still being built. The pages in dev/ have it only when the address says so.
+ * Read `ISLAND.on` when it is needed, not once at the top of a file.
+ */
+const asked = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('island'), workshop = typeof location !== 'undefined' && !!location.pathname?.includes('/dev/');
+export const ISLAND = { on: asked === null ? !workshop : asked !== '0', /** places that are finished, and those the address asks for */ parts: ['city', 'beach', 'fishing', 'market', ...(asked ?? '').split(',')], /** The game sets this: land and woods are built when it calls begin(), not while the world is loaded. */ later: false };
+
 export type UpgradeId = 'speed' | 'width' | 'storage' | 'efficiency';
 export type ToolId = 'trimmer' | 'mower' | 'pro';
 

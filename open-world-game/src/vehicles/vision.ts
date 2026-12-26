@@ -5,9 +5,10 @@ import { lerp, mix3, Net } from './body.ts';
 import { BLACK, GLOSS, on, RUBBER, STEEL, Z } from './paint.ts';
 import { add, badge, bolt, type Box, curve, DARK, draw, lay, line, lip, low, MATT, PAINT, pair, panel, polar, poly, pw, rotor, SATIN, seen, side, sideStand, spoke, sub, tyre, unit, wing, word } from './parts.ts';
 import type { Built, Seat } from './types.ts';
+import { numberPlate } from './plates.ts';
 
 const RF = 0.275, RR = 0.259, FZ = -0.6385, RZ = 0.6385, RAKE = (26.5 * Math.PI) / 180, UPA: V3 = [0, Math.cos(RAKE), Math.sin(RAKE)], HEAD: V3 = [0, 0.9, -0.261];
-const seat: Seat = { hip: [0, 0.872, 0.15], hands: [[0.27, 1.022, -0.2], [-0.27, 1.022, -0.2]], feet: [[0.11, 0.35, -0.1], [-0.11, 0.35, -0.1]], lean: 0.06, door: [-0.6, 0, 0.05] };
+const seat: Seat = { hip: [0, 0.872, 0.15], hands: [[0.27, 1.022, -0.2], [-0.27, 1.022, -0.2]], feet: [[0.11, 0.334, -0.1], [-0.11, 0.334, -0.1]], lean: 0.06, door: [-0.6, 0, 0.05] };
 export const VISION = { wheels: [[0, RF, FZ], [0, RR, RZ]] as V3[], radius: [RF, RR] as [number, number], seat, ratio: 1 };
 
 /** Every point is given as [distance back from the middle, height, half width], in metres. */
@@ -303,7 +304,7 @@ function rear(k: Kit, fine: boolean) {
   bar(k, [[.775, .65, 0, .094, .03], [.835, .59, 0, .098, .028], [.89, .51, 0, .09, .018], [.935, .44, 0, .074, .009], [.975, .385, 0, .058, .005], [1.008, .332, 0, .04, .003]], 14, .45, 2);
   BLACK(k, .5).box(.07, .05, .06, 0, .56, .885, { b: .006, r: [-.42, 0, 0] });
   on(k, Z.plain, 0x7c0a10, .15); { const c = add(mix3(PLATE[0], PLATE[0], 0), [0, .018, -.012]); k.box(.078, .024, .01, c[0], c[1], c[2] + .004, { b: .003, r: [-.42, 0, 0] }); }
-  { const [a, b] = PLATE, y = unit(sub(a, b)), c = add(mix3(a, b, .5), PN, .0065); on(k, Z.plain, 0x111214, .6).sheet(4, 3, (u, v) => add([lerp(-.1, .1, u), lerp(a[1], b[1], v), lerp(a[2], b[2], v)], PN, .001), { two: true, thick: .003 }); k.pushM(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(...y), new THREE.Vector3(...PN)).setPosition(...c)); wing(k, .1, 0xd9dcdf); k.pop(); }
+  { const [a, b] = PLATE, y = unit(sub(a, b)), c = add(mix3(a, b, .5), PN, .0065); on(k, Z.plain, 0x111214, .6).sheet(4, 3, (u, v) => add([lerp(-.1, .1, u), lerp(a[1], b[1], v), lerp(a[2], b[2], v)], PN, .001), { two: true, thick: .003 }); numberPlate(k, a, b, 'vision', 0.006); }
   // --- hugger over the wheel, shock on the left
   MATT(k); const hug = (d: number, r: number, x: number): V3 => { const p = polar(r, d, x); return [p[0], p[1] + RR, p[2] + RZ]; };
   k.sheet(10, 14, (u, v) => { const s = u * 2 - 1, d = lerp(-82, -6, v); return hug(d, .284 - .02 * Math.pow(Math.abs(s), 3), s * lerp(.086, .062, v)); }, { two: true, thick: .004 }); pair(k, () => bar(k, [[.42, .4, .078, .012, .02], [.45, .46, .08, .012, .03], [.52, .505, .074, .012, .022], [.6, .528, .064, .01, .006]], 10, .5));

@@ -89,8 +89,12 @@ export function barkMaterial(ctx: Ctx, map: THREE.Texture, normal: THREE.Texture
     Object.assign(s.uniforms, { uTime: ctx.uniforms.uTime, uWind: ctx.uniforms.uWind });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nuniform float uTime; uniform vec2 uWind; varying vec3 vWp; varying float vUp;\n${SWAY_GLSL}`)
-      .replace('#include <project_vertex>', `vec4 wp = modelMatrix * vec4(transformed, 1.);
-        vUp = wp.y - modelMatrix[3].y; vWp = wp.xyz; wp.xyz += treeSway(wp.xyz, modelMatrix[3].xyz);
+      .replace('#include <project_vertex>', `mat4 mm = modelMatrix;
+        #ifdef USE_INSTANCING
+          mm = modelMatrix * instanceMatrix;
+        #endif
+        vec4 wp = mm * vec4(transformed, 1.);
+        vUp = wp.y - mm[3].y; vWp = wp.xyz; wp.xyz += treeSway(wp.xyz, mm[3].xyz);
         vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = wp;');
     s.fragmentShader = s.fragmentShader

@@ -98,7 +98,7 @@ export const POSES: Record<Kind, Record<Act, Pose>> = {
   dog: {
     stand: pose({ up: 0.95, curl: 0.62 }), walk: pose({ y: 0.97, neck: -0.16, up: 0.9, curl: 0.6 }), run: pose({ y: 0.95, neck: -0.42, up: 0.25, curl: 0.12, ears: -0.6 }),
     sit: pose({ y: 0.36, pitch: 0.8, spine: -0.15, chest: 0, neck: -0.24, up: -0.78, curl: 0.3, wrap: 0.34, front: [0, 0, 0, 0], back: [0.03, 0, -0.1, 1.0] }),
-    lie: pose({ y: 0.32, pitch: 0.05, neck: 0.1, up: -0.72, curl: 0.24, wrap: 0.35, front: [0, 0.004, -0.2, 0.1], back: [0.045, 0, -0.08, 1.0] }), sleep: pose({ y: 1, roll: 1.53, spine: -0.1, chest: -0.12, neck: -0.45, head: -0.5, up: -0.7, curl: 0.12, lids: 1, feet: [[-0.08, 0.06, -0.1, -0.7], [-0.012, 0.1, -0.03, -0.9], [-0.08, 0.05, -0.02, -0.25], [-0.012, 0.08, -0.09, -0.1]] }),
+    lie: pose({ y: 0.32, pitch: 0.05, neck: 0.1, up: -0.72, curl: 0.24, wrap: 0.35, front: [0, 0.004, -0.29, 0.1], back: [0.045, 0, -0.08, 1.0] }), sleep: pose({ y: 1, roll: 1.53, spine: -0.1, chest: -0.12, neck: -0.45, head: -0.5, up: -0.7, curl: 0.12, lids: 1, feet: [[-0.08, 0.06, -0.1, -0.7], [-0.012, 0.1, -0.03, -0.9], [-0.08, 0.05, -0.02, -0.25], [-0.012, 0.08, -0.09, -0.1]] }),
     stretch: pose({ y: 1, pitch: -0.36, spine: -0.2, chest: 0.1, neck: 0.5, head: 0.12, up: 1.1, curl: 0.5, lids: 0.6, front: [0.006, 0, -0.27, 0.05], back: [0, 0, 0.03, 0] }), groom: pose({ y: 0.36, pitch: 0.86, spine: -0.16, chest: 0.02, up: -0.78, curl: 0.3, wrap: 0.34, back: [0.03, 0, -0.1, 1.0] }),
   },
 };
@@ -136,7 +136,8 @@ export function bones(kind: Kind, p: Pose, s: Stir, world: THREE.Matrix4, out: T
     foot.set(side * (rest.x + F[0] - 0.007 * S * go), rest.y + F[1] + lift * (run ? 0.055 : front ? 0.035 : 0.026) * S, hub.z + (rest.z - R0.z) + F[2] + z); let drop = foot.y - rest.y;
     q1.setFromAxisAngle(X, turn); heel.copy(R2).sub(off.set(side * rest.x, rest.y, rest.z)).applyQuaternion(q1).add(foot);
     const A = a1.copy(R1).sub(R0).length(), C = a2.copy(R2).sub(R1).length(); d1.copy(heel).sub(hub); let L = d1.length(); d1.divideScalar(L); const most = (A + C) * 0.995; if (L > most) { drop -= heel.y; heel.copy(hub).addScaledVector(d1, most); drop += heel.y; L = most; } low = Math.min(low, drop);
-    const ca = clamp((A * A + L * L - C * C) / (2 * A * L), -1, 1); way.set(0, 0, front ? 1 : -1); way.addScaledVector(d1, -way.dot(d1)).normalize(); if (!front && F[0] > 0) way.x += side * F[0] * 8 / S, way.normalize(); knee.copy(hub).addScaledVector(d1, A * ca).addScaledVector(way, A * Math.sqrt(1 - ca * ca));
+    const ca = clamp((A * A + L * L - C * C) / (2 * A * L), -1, 1); way.set(0, 0, front ? 1 : -1); way.addScaledVector(d1, -way.dot(d1)).normalize(); if (!front && F[0] > 0) way.x += side * F[0] * 8 / S, way.normalize(); const bow = A * Math.sqrt(1 - ca * ca), floor = 0.035 * S; knee.copy(hub).addScaledVector(d1, A * ca).addScaledVector(way, bow);
+    for (let n = 0; n < 8 && front && knee.y < floor && Math.abs(p.roll) < 0.5; n++) { way.y += 0.4; way.x += side * 0.12; way.addScaledVector(d1, -way.dot(d1)).normalize(); knee.copy(hub).addScaledVector(d1, A * ca).addScaledVector(way, bow); } // somebody lying down keeps the elbows above the ground
     pos[i].copy(hub); rot[i].setFromUnitVectors(d2.copy(R1).sub(R0).normalize(), off.copy(knee).sub(hub).normalize()); pos[i + 1].copy(knee); rot[i + 1].setFromUnitVectors(d2.copy(R2).sub(R1).normalize(), off.copy(heel).sub(knee).normalize()); pos[i + 2].copy(heel); rot[i + 2].copy(q1);
   }
   lay.identity(); if (Math.abs(p.roll) > 0.001) { const h = b.hips[1], r = Math.sin(Math.min(Math.PI / 2, Math.abs(p.roll))); lay.makeRotationZ(p.roll).multiply(base.makeTranslation(0, -h * r, 0)); lay.premultiply(base.makeTranslation(0, r * 0.045 * S, 0)); }
@@ -151,8 +152,8 @@ const JOINT = Object.fromEntries((['cat', 'dog'] as const).map(kind => {
 })) as Record<Kind, THREE.Vector3[]>;
 const TOE = { cat: [CAT.toe, CAT.ped].map(p => new THREE.Vector3(...p)), dog: [DOG.toe, DOG.ped].map(p => new THREE.Vector3(...p)) };
 
-/** `mark`: 0 one colour paling below, 1 tabby, 2 patches of all three, 3 white below and dark above. */
-export interface Coat { kind: Kind; mark: 0 | 1 | 2 | 3; base: number; dark: number; light: number; eye: number; nose: number }
+/** `mark`: 0 one colour paling below, 1 tabby, 2 patches of all three, 3 white below and dark above, 4 the ridgeback of Phú Quốc: short brown hair, dark muzzle, and along the back a sword-shaped strip that grows the other way. */
+export interface Coat { kind: Kind; mark: 0 | 1 | 2 | 3 | 4; base: number; dark: number; light: number; eye: number; nose: number }
 const ready = new Map<Kind, Mesh>();
 /** Sculpt one kind ahead of time, so that the page can draw a breath before the next; the next `Herd` uses it. */
 export function prepare(kind: Kind, detail: number) { if (!ready.has(kind)) ready.set(kind, sculpt(kind, detail)); }
@@ -173,7 +174,7 @@ function fur(coats: readonly Coat[], rich: boolean): THREE.Material {
   if (rich) m.defines = { ...m.defines, RICH: 1 };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { uBase: col('base'), uDark: col('dark'), uLight: col('light'), uEye: col('eye'), uNose: col('nose'), uMark: { value: coats.map(c => new THREE.Vector2(c.mark, c.kind === 'dog' ? 1 : 0)) } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aSurf; varying vec3 vRest; varying vec2 vS; flat varying ivec2 vZ;').replace('#include <project_vertex>', '#include <project_vertex>\nvRest = position; vS = aSurf.zw / 255.; vZ = ivec2(aSurf.xy + .5);');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aSurf; varying vec3 vRest; varying vec2 vS; flat varying ivec2 vZ;').replace('#include <common>', `#include <common>\nuniform vec2 uMark[${n}];`).replace('#include <begin_vertex>', `#include <begin_vertex>\nif (uMark[int(aSurf.y + .5)].x > 3.5) transformed.y += .009*smoothstep(.02, .004, abs(position.x))*step(.40, position.y)*smoothstep(-.17, -.12, position.z)*smoothstep(.2, .12, position.z);`).replace('#include <project_vertex>', '#include <project_vertex>\nvRest = position; vS = aSurf.zw / 255.; vZ = ivec2(aSurf.xy + .5);');
     let f = sh.fragmentShader; const swap = (a: string, b: string) => { if (!f.includes(a)) throw new Error('shader chunk missing: ' + a); f = f.replace(a, b); };
     swap('#include <common>', `#include <common>
 uniform vec3 uBase[${n}], uDark[${n}], uLight[${n}], uEye[${n}], uNose[${n}]; uniform vec2 uMark[${n}]; varying vec3 vRest; varying vec2 vS; flat varying ivec2 vZ;
@@ -193,6 +194,8 @@ vec3 coat(vec3 P, out float R, out vec3 E){
     float wob = (big - .5)*1.6 + (nz - .5)*.7, side = sin(P.z*112. + abs(P.x)*26. + wob*2.6) - .25 - .5*smoothstep(.245, .20, P.y)*torso, leg = sin(P.y*175. + wob), tl = sin(P.z*115.), band = mix(leg, P.z > .185 && P.y > .2 ? tl : side, torso), spine = smoothstep(.016, .007, abs(P.x))*step(.27, P.y);
     float brow = sin(abs(P.x)*330. + 1.2)*smoothstep(.008, .022, H.y)*smoothstep(-.03, .0, H.z), cheek = sin((H.y + H.z*.5)*330.)*smoothstep(.022, .032, abs(P.x))*step(H.y, .008); band = mix(band, max(brow, cheek*.8), head); c = mix(c, uDark[a], mix(.5, .85, torso)*smoothstep(.05, .55, max(band, spine*(1. - head)))); c = mix(c, uLight[a], max(max(low, chin), max(face*smoothstep(.004, -.004, H.y), paws*.6)*.85)); }
   else if (mark < 2.5) { float p1 = n3(P*13. + vec3(2.1, 0., 7.)), p2 = n3(P*12. + vec3(9., 4., 1.)); c = uLight[a]; float over = smoothstep(.10, .19, P.y + (big - .5)*.12); c = mix(c, base, smoothstep(.50, .53, p1 + (nz - .5)*.06)*over); c = mix(c, uDark[a], smoothstep(.55, .58, p2 + (nz - .5)*.06)*over); float blaze = head*smoothstep(.016, .008, abs(P.x) + H.y*.25)*step(0., H.z); c = mix(c, uLight[a], max(max(blaze, chin), max(low, face*smoothstep(.0, -.008, H.y)))); }
+  else if (mark > 3.5) { float back = smoothstep(-.165, -.15, P.z)*smoothstep(.2, .17, P.z)*step(.38, P.y), wide = mix(.021, .006, smoothstep(-.10, .18, P.z))*smoothstep(-.17, -.13, P.z), edge = abs(P.x) + (nz - .5)*.004, strip = back*smoothstep(wide + .002, wide - .002, edge)*(1. - head);
+    c = mix(c, uLight[a], max(low*.7, chin*.3)); c = mix(c, uDark[a], .28*smoothstep(.235, .27, q.y + (nz - .5)*.03)*(1. - head)); c = mix(c, uDark[a], max(strip*(.72 + .28*sin(P.z*260. + abs(P.x)*300.)), face*.85*smoothstep(.07, .125, H.z))); c = mix(c, uLight[a], back*smoothstep(.004, .0, abs(edge - wide - .003))*.55*(1. - head)); }
   else { float chest = smoothstep(-.115, -.14, q.z + (nz - .5)*.02 + abs(q.x)*.5)*(1. - head)*smoothstep(.29, .25, q.y); c = mix(c, uLight[a], max(max(low, chest), max(max(chin, paws), face*smoothstep(.010, .0, H.y + (nz - .5)*.006)*(dog ? 1. : 1.)))); if (dog) { float br = smoothstep(.011, .007, length(vec2(abs(P.x) - .024, H.y - .030)))*step(.03, H.z); c = mix(c, uLight[a], br*.8); } }
   float h = hair(P, S); c *= .74 + .5*h; c *= .94 + .12*big;
   if (vZ.x == ${Z.ear}) { c = mix(c, vec3(.62, .36, .30)*(dog ? .55 : 1.), vS.y*.8); return c; }

@@ -4,6 +4,7 @@ import { lerp } from './body.ts';
 import type { Cell } from './carbadge.ts';
 import { BLACK, on, STEEL, Z } from './paint.ts';
 import type { P2, Skin } from './skin.ts';
+import { carSpot } from './plates.ts';
 
 export const unit = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 /** The value at a place along a list of points. */
@@ -52,6 +53,6 @@ export function stickers(B: Kit, s: Skin) {
   /** across the nose (`dir` -1) or the tail (1), between two heights */
   const face = (c: Cell, w: number, y0: number, y1: number, z: P2, dir: 1 | -1, of: string[], off = .0012) => { const n: P2 = [10, 5]; quads(lay(c, n, (u, v) => { const x = (u - .5) * w * dir, q = s.find('front', Math.abs(x), lerp(y1, y0, v), of, z); return q && [q.p[0] * Math.sign(x) + 0, q.p[1] + q.n[1] * off, q.p[2] + q.n[2] * off]; }), n); };
   /** a flat plate standing at z, y */
-  const flat = (c: Cell, z: number, y: number, dir: 1 | -1, w: number, h: number, x = 0, tilt = .05) => { const n: P2 = [1, 1]; quads(lay(c, n, (u, v) => [x + (u - .5) * w * dir, y + (.5 - v) * h, z + (.5 - v) * h * tilt * -1]), n); };
+  const flat = (c: Cell, z: number, y: number, dir: 1 | -1, w: number, h: number, x = 0, tilt = .05) => { const n: P2 = [1, 1]; if (w > .27 && Math.abs(z) > 1.5) carSpot(B, [x, y, z], w, h, dir, tilt * dir); quads(lay(c, n, (u, v) => [x + (u - .5) * w * dir, y + (.5 - v) * h, z + (.5 - v) * h * tilt * -1]), n); };
   return { lay, quads, face, flat };
 }
