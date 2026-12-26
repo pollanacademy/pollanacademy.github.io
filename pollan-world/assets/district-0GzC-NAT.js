@@ -1,1 +1,0 @@
-export{t as CORNERS,n as INDEX,r as SQUARES,i as famous,a as known,o as lots}from"./district-BYeWun5x.js";
