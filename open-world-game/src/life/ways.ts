@@ -8,10 +8,12 @@ import { ISLAND } from '../core/config.ts';
 import { rng } from '../core/noise.ts';
 import { floorAt } from '../core/ground.ts';
 import { asphalt as level, CITY, CROSSINGS, HALF_STREET, WALK, beyond, kerb, lift, onRoads, sides } from '../city/grid.ts';
+import { unfold } from '../city/squeeze.ts';
 import { signal } from '../city/street.ts';
 import { ROADS, VERGE, along, onBridge, roadAt } from '../island/plan.ts';
 import { ashore } from '../island/shore.ts';
 import type { Edge, Stop, StopKind } from './paths.ts';
+import { STANDS } from './stands.ts';
 
 export type Zone = 'city' | 'quarter' | 'school' | 'land';
 /** A zebra with lights: middle, whether one walks along z, half its width, and what the lights go by. */
@@ -43,7 +45,7 @@ export class Ways {
   /** Takes a while with the city on, so it gives way now and then. */
   static async build(wait: () => Promise<void> = async () => {}): Promise<Ways> {
     let since = performance.now(); const pause = async () => { if (performance.now() - since > 8) { await wait(); since = performance.now(); } };
-    const solid: Collider[] = [], city = ISLAND.parts.includes('city'), [{ quarterSolids }, { streetSolids }] = await Promise.all([import('../town/oldquarter.ts'), import('../town/academy.ts')]); solid.push(...quarterSolids(), ...streetSolids()); let spots: { id: string; x: number; z: number; rot: number }[] = [], doors: { x: number; z: number; kind: string }[] = [];
+    const solid: Collider[] = [], city = ISLAND.parts.includes('city'), [{ quarterSolids }, { streetSolids }] = await Promise.all([import('../town/oldquarter.ts'), import('../town/academy.ts')]); solid.push(...quarterSolids(), ...streetSolids(), ...unfold(STANDS).map(([x, z]): Collider => ({ t: 'c', x, z, r: 0.8 }))); let spots: { id: string; x: number; z: number; rot: number }[] = [], doors: { x: number; z: number; kind: string }[] = [];
     if (city) { const [{ furnishing }, { lots }] = await Promise.all([import('../city/furnish.ts'), import('../city/district.ts')]), run = furnishing(lots); for (let k = 0; ; k++) { const r = run.next(); if (r.done) { spots = r.value.spots; solid.push(...r.value.solid, ...r.value.bikes.map((b): Collider => ({ t: 'c', x: b.x, z: b.z, r: 0.8 }))); break; } await pause(); } doors = lots.map(l => ({ x: l.x, z: l.z, kind: l.kind })); }
     const w = new Ways(solid), L: Line[] = [];
     if (city) for (const s of sides()) L.push({ zone: 'city', length: s.length, step: 7, shops: s.rank < 2 ? 0.7 : 1, at: q => { const p = s.at(q), nx = Math.sin(p.rot), nz = Math.cos(p.rot); return { x: p.x + nx * OFF, z: p.z + nz * OFF, nx: -nx, nz: -nz }; }, ok: (x, z) => { if (x < CITY.x0 || x > CITY.x1 || z < CITY.z0 || z > CITY.z1) return false; const k = kerb(x, z); return k < -0.5 && k > -WALK - 0.4 && beyond(x, z) < -1; } });

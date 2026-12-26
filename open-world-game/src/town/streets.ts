@@ -11,6 +11,7 @@ import { shrub, bananaPlant, silkLantern, stall } from './bits.ts';
 import type { Signs } from './signs.ts';
 import { awning } from './house.ts';
 import { GARDEN, ISLAND } from '../core/config.ts';
+import { paved } from '../home/plot.ts';
 
 type R4 = [number, number, number, number];
 /** Contact shade where walls meet the paving. */
@@ -25,46 +26,66 @@ function flat(k: Kit, [x0, z0, x1, z1]: R4, y: number, step = 2.2, turn = false)
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = s + j * (nx + 1) + i; k.quad(a, a + nx + 1, a + nx + 2, a + 1); }
 }
 function kerb(k: Kit, x0: number, z0: number, x1: number, z1: number, y = KERB) {
-  const l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / 1.1)), a = -Math.atan2(z1 - z0, x1 - x0); k.mat(L.stone, 0xe4dccb, { weather: 5, vary: 0.07 });
+  const l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / 1.1)), a = -Math.atan2(z1 - z0, x1 - x0); k.mat(L.concrete, 0xeceae2, { weather: 4, vary: 0.06 });
   for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; k.push(x0 + (x1 - x0) * t, y - 0.19, z0 + (z1 - z0) * t, a); k.box(l / n - 0.012, 0.42, 0.2, 0, 0, 0, { b: 0.022, g: 'x' }); k.pop(); }
 }
 const disc = (k: Kit, x: number, z: number, r0: number, r1: number, y: number, seg = 48) => { const s = k.n; for (let i = 0; i <= seg; i++) { const a = (i / seg) * 6.2832; for (const r of [r0, r1]) k.v(x + Math.sin(a) * r, y, z + Math.cos(a) * r, 0, 1, 0, (r0 + r1) * 0.5 * a, r, 1); } for (let i = 0; i < seg; i++) { const p = s + i * 2; k.quad(p, p + 1, p + 3, p + 2); } };
 
 export function roads(k: Kit) {
   for (const r of ROADS) { k.mat(L.asphalt, 0xffffff, { weather: 2, vary: 0 }); const end = r.axis === 'x' ? 0 : 3.2; flat(k, r.axis === 'x' ? [r.a, r.c - r.half, r.b, r.c + r.half] : [r.c - r.half, r.a + (r.c ? end : 3.2), r.c + r.half, r.b - (r.c ? end : 0)], 0.03, 2.4, r.axis === 'x'); }
-  // painted lines
-  k.mat(L.paint, 0xefe9da, { weather: 4, vary: 0.05 });
-  for (const z of [-72, -133]) for (let x = -58; x <= 58; x += 4.2) if (z !== -72 || Math.abs(x) > 6) flat(k, [x - 1, z - 0.06, x + 1, z + 0.06], 0.036, 3);
-  for (const x of [-66, 66]) for (let z = -126; z <= -79; z += 4.2) flat(k, [x - 0.06, z - 1, x + 0.06, z + 1], 0.036, 3);
-  const zebra = (cx: number, cz: number, along: boolean) => { for (let i = -4; i <= 4; i++) flat(k, along ? [cx + i * 0.62 - 0.17, cz - 2.7, cx + i * 0.62 + 0.17, cz + 2.7] : [cx - 2.7, cz + i * 0.62 - 0.17, cx + 2.7, cz + i * 0.62 + 0.17], 0.037, 6); };
+  // concrete gutters between the asphalt and the kerbs, with gratings
+  k.mat(L.concrete, 0xd2cfc8, { weather: 6, vary: 0 }); const B = BLOCK, G = 0.033; for (const r of [[-62.8, B.z1, 62.8, -75.2], [-62.8, -129.8, 62.8, B.z0], [-72, -136.6, 72, -136.2]] as R4[]) flat(k, r, G, 2.4); for (const s of [-1, 1]) flat(k, s < 0 ? [-62.8, B.z0, B.x0, B.z1] : [B.x1, B.z0, 62.8, B.z1], G, 2.4);
+  const grate = (x: number, z: number, w: number, d: number) => { k.mat(L.plain, 0x17181a, { weather: 0, vary: 0 }); flat(k, [x - w / 2, z - d / 2, x + w / 2, z + d / 2], G + 0.006, 9); k.mat(L.metal, 0x6d7072, { metal: 0.5, weather: 3, vary: 0.02 }); const n = Math.round(Math.max(w, d) / 0.075); for (let i = 0; i <= n; i++) { const t = i / n - 0.5; if (w > d) flat(k, [x + t * w - 0.02, z - d / 2, x + t * w + 0.02, z + d / 2], G + 0.011, 9); else flat(k, [x - w / 2, z + t * d - 0.02, x + w / 2, z + t * d + 0.02], G + 0.011, 9); } };
+  for (const x of [-53, -36, -18.4, -8, 8.4, 19, 35.6, 52.4]) grate(x, -75.62, 0.9, 0.36); for (const x of [-50, -27, -9, 17, 41]) grate(x, -129.62, 0.9, 0.32); for (const s of [-1, 1]) for (const z of [-84, -99, -122]) grate(s * 62.4, z, 0.36, 0.9);
+  // painted lines: yellow down the middle, white along the edges
+  const line = (c: number) => k.mat(L.paint, c, { weather: 2, vary: 0.05 }); line(0xf0b62e);
+  for (const z of [-72, -133]) for (let x = -58; x <= 58; x += 4.2) if (z !== -72 || Math.abs(x) > 6) flat(k, [x - 1.1, z - 0.07, x + 1.1, z + 0.07], 0.037, 3);
+  for (const x of [-66, 66]) for (let z = -126; z <= -79; z += 4.2) flat(k, [x - 0.07, z - 1.1, x + 0.07, z + 1.1], 0.037, 3);
+  line(0xf1eee6); for (const z of [-72, -133]) for (const e of [-1, 1]) for (const s of [-1, 1]) { const y = z + e * 2.9, a = z === -72 && e > 0 ? 4.4 : 3.4; flat(k, s < 0 ? [-62.4, y - 0.05, -a, y + 0.05] : [a, y - 0.05, 62.4, y + 0.05], 0.036, 4); } for (const s of [-1, 1]) for (const e of [-1, 1]) for (const r of [[-129, -95.4], [-88.6, -76]]) flat(k, [s * 66 + e * 2.9 - 0.05, r[0], s * 66 + e * 2.9 + 0.05, r[1]], 0.036, 4);
+  const zebra = (cx: number, cz: number, along: boolean) => { line(0xf4f1ea); for (let i = -4; i <= 4; i++) flat(k, along ? [cx + i * 0.68 - 0.21, cz - 2.75, cx + i * 0.68 + 0.21, cz + 2.75] : [cx - 2.75, cz + i * 0.68 - 0.21, cx + 2.75, cz + i * 0.68 + 0.21], 0.038, 1.4); };
   zebra(0, -72, true); zebra(0, -133, true); zebra(-45, -133, true); zebra(PIER.x, -133, true); zebra(-66, -92, false); zebra(66, -92, false);
-  k.mat(L.metal, 0x55524c, { metal: 0.6, weather: 3 }); for (const [x, z] of [[-24, -71], [31, -73], [-9, -134], [48, -132], [0.6, -64]]) k.lathe([[0.33, 0.031], [0.32, 0.045], [0.001, 0.046]], 20, x, 0, z);
+  for (const [x, z] of [[-24, -71], [31, -73], [-9, -134], [48, -132], [0.6, -64], [7.6, -70.6], [-41, -73.2], [-65, -104], [67.2, -84], [21, -131.6]]) { k.mat(L.concrete, 0xb9b6af, { weather: 5, vary: 0.03 }); disc(k, x, z, 0.001, 0.52, 0.036, 20); k.mat(L.metal, 0x55524c, { metal: 0.6, weather: 3 }).lathe([[0.34, 0.036], [0.33, 0.046], [0.001, 0.047]], 20, x, 0, z); }
   // walks on the green side and the outer edge, which opens where a road runs on into the island
-  const outer = ISLAND.on ? [[-129.8, -75.2]] : [[-136.4, -68.8]];
-  k.mat(L.flags, 0xf0e6d6, { weather: 3, vary: 0 }); for (const s of [-1, 1]) {
+  const outer = ISLAND.on ? [[-129.8, -75.2]] : [[-136.4, -68.8]], tiles = () => k.mat(L.relief, 0xe9c068, { weather: 3, vary: 0 });
+  tiles(); for (const s of [-1, 1]) {
     const a = s < 0 ? -69 : 2.8, b = s < 0 ? -2.8 : 69; flat(k, [a, -68.8, b, -66.6], KERB); flat(k, s < 0 ? [-5, -66.6, -2.8, -57.6] : [2.8, -66.6, 5, -57.6], KERB); for (const [z0, z1] of outer) flat(k, s < 0 ? [-71, z0, -69.2, z1] : [69.2, z0, 71, z1], KERB);
     kerb(k, a, -68.8, b, -68.8); kerb(k, s * 2.8, -68.8, s * 2.8, -57.6); kerb(k, s * 5, -66.6, s * 5, -57.6); kerb(k, s < 0 ? -69 : 5, -66.6, s < 0 ? -5 : 69, -66.6); for (const [z0, z1] of outer) { kerb(k, s * 69.2, z1, s * 69.2, z0); kerb(k, s * 71, z1, s * 71, z0); }
-    k.mat(L.flags, 0xf0e6d6, { weather: 3, vary: 0 });
+    tiles();
   }
+}
+/** Lotus laid in polished stone, flat on the ground: `n` petals from `r0` to `r1`. */
+function lotus(k: Kit, x: number, z: number, n: number, r0: number, r1: number, wide: number, y: number, turn = 0) {
+  for (let i = 0; i < n; i++) { const a = ((i + turn) / n) * 6.2832, c = Math.cos(a), s = Math.sin(a), M = 8, at = k.n; for (let j = 0; j <= M; j++) { const t = j / M, r = r0 + (r1 - r0) * t, w = wide * Math.pow(Math.sin(Math.PI * Math.min(1, 0.16 + 0.84 * t)), 0.8) * (t === 1 ? 0 : 1); for (const e of [-1, 1]) { const X = x + s * r + c * w * e, Z = z + c * r - s * w * e; k.v(X, y, Z, 0, 1, 0, X, Z, 1); } } for (let j = 0; j < M; j++) { const p = at + j * 2; k.quad(p, p + 1, p + 3, p + 2); } }
 }
 
 /** The raised block: one sheet of paving cut into the patterns of its streets. */
 export function paving(k: Kit) {
-  const B = BLOCK, P = PLAZA, F = FOUNTAIN, tone = { walk: 0xf2e7d6, plaza: 0xfff2de, street: 0xe2cdb4, yard: 0xe9d9c2 };
-  k.mat(L.flags, tone.walk, { weather: 3, vary: 0 }); flat(k, [B.x0, P.z1, B.x1, B.z1], KERB); flat(k, [B.x0, B.z0, B.x1, -118], KERB, 1.6); flat(k, [B.x0, -118, -59.2, P.z1], KERB); flat(k, [59.2, -118, B.x1, P.z1], KERB);
-  k.mat(L.setts, tone.street, { weather: 4, vary: 0 }); flat(k, [-59.2, -95.4, P.x0, -88.6], KERB, 1.7); flat(k, [P.x1, -95.4, 59.2, -88.6], KERB, 1.7); flat(k, [-4.2, -118, 4.2, P.z0], KERB, 1.7); flat(k, [-24.4, -118, -19.5, -95.4], KERB, 1.7); flat(k, [19.5, -118, 24.4, -95.4], KERB, 1.7);
-  k.mat(L.flags, tone.yard, { weather: 5, vary: 0 }); flat(k, [-59.2, -88.6, P.x0, P.z1], KERB); flat(k, [P.x1, -88.6, 59.2, P.z1], KERB); flat(k, [-59.2, -118, -24.4, -95.4], KERB, 1.7); flat(k, [24.4, -118, 59.2, -95.4], KERB, 1.7); flat(k, [-19.6, -118, -4.2, P.z0], KERB); flat(k, [4.2, -118, 19.6, P.z0], KERB);
-  // plaza: a square of paving with a round hole for the fountain court
-  const R = 8.4, n = 56; k.mat(L.flags, tone.plaza, { weather: 3, vary: 0 });
+  const B = BLOCK, P = PLAZA, F = FOUNTAIN, RED = 0xd9705a, CREAM = 0xf4efe4, DARK = 0x86827d, ROSE = 0xcf9484, o3 = { weather: 3, vary: 0 }, o4 = { weather: 4, vary: 0 };
+  const back = -79.4; // backs of the houses along Palm Road
+  k.mat(L.relief, RED, o3); flat(k, [B.x0, P.z1, B.x1, B.z1], KERB); for (const s of [-1, 1]) flat(k, s < 0 ? [-59.2, back, P.x0, P.z1] : [P.x1, back, 59.2, P.z1], KERB); flat(k, [B.x0, -118, -59.2, P.z1], KERB); flat(k, [59.2, -118, B.x1, P.z1], KERB); flat(k, [B.x0, B.z0, -4.2, -118], KERB, 1.6); flat(k, [4.2, B.z0, B.x1, -118], KERB, 1.6);
+  // lantern street: worn grey setts between two rows of slabs
+  k.mat(L.setts, 0xb9bcc0, o4); flat(k, [-59.2, -94.9, P.x0, -89.1], KERB, 1.7); flat(k, [-24.4, -118, -19.5, -95.4], KERB, 1.7); k.mat(L.granite, 0xb4b1ab, o4); for (const [a, b] of [[-95.4, -94.9], [-89.1, -88.6]]) flat(k, [-59.2, a, P.x0, b], KERB, 2.4);
+  // market street, the hall and the yards are poured concrete
+  k.mat(L.concrete, 0xe8e4da, o4); flat(k, [P.x1, -95.4, 59.2, back], KERB, 1.7); flat(k, [19.5, -118, 24.4, -95.4], KERB, 1.7); k.mat(L.concrete, 0xd8d3c8, { weather: 5, vary: 0 }); flat(k, [-59.2, -88.6, P.x0, back], KERB); flat(k, [-59.2, -118, -24.4, -95.4], KERB, 1.7); flat(k, [24.4, -118, 59.2, -95.4], KERB, 1.7); flat(k, [-19.6, -118, -4.2, P.z0], KERB); flat(k, [4.2, -118, 19.6, P.z0], KERB);
+  // the square and its way to the sea: large pale granite with a round hole for the fountain court
+  const R = 8.4, n = 56, stone = (c = CREAM) => k.mat(L.granite, c, o3); stone(); flat(k, [-4.2, B.z0, 4.2, P.z0], KERB, 1.7);
   for (const [x0, z0, x1, z1] of [[P.x0, F.z + R, P.x1, P.z1], [P.x0, P.z0, P.x1, F.z - R], [P.x0, F.z - R, -R, F.z + R], [R, F.z - R, P.x1, F.z + R]] as R4[]) flat(k, [x0, z0, x1, z1], KERB, 1.7);
   { const s = k.n; for (let i = 0; i <= n; i++) { const a = (i / n) * 6.2832 + 0.7854, sx = Math.sin(a), cz = Math.cos(a), m = Math.max(Math.abs(sx), Math.abs(cz)); for (const q of [1, 1 / m]) { const x = F.x + sx * R * q, z = F.z + cz * R * q; k.v(x, KERB, z, 0, 1, 0, x, z, 1); } } for (let i = 0; i < n; i++) { const p = s + i * 2; k.quad(p, p + 1, p + 3, p + 2); } }
-  k.mat(L.stone, 0x8f8577, { weather: 3, vary: 0 }); disc(k, F.x, F.z, 8.0, 8.4, KERB); k.mat(L.setts, 0xe8cfae, { weather: 3, vary: 0 }); disc(k, F.x, F.z, 5.3, 8.0, KERB); k.mat(L.stone, 0x9a6f58, { weather: 2, vary: 0 }); disc(k, F.x, F.z, 5.0, 5.3, KERB); k.mat(L.deco, 0x3f7a78, { weather: 2, vary: 0 }); disc(k, F.x, F.z, 3.6, 5.0, KERB); k.mat(L.stone, 0xe2d6c2, { weather: 3, vary: 0 }); disc(k, F.x, F.z, 2.6, 3.6, KERB);
-  // darker bands that draw the plaza together
-  k.mat(L.setts, 0xb39c86, { weather: 3, vary: 0 }); const y = KERB + 0.007, band = (r: R4) => flat(k, r, y, 3);
-  for (const s of [-1, 1]) { band([s * 4 - 0.22, F.z + 7.35, s * 4 + 0.22, P.z1 - 0.62]); band([s * 4 - 0.22, P.z0 + 0.54, s * 4 + 0.22, F.z - 7.35]); band([s > 0 ? 7.35 : P.x0, F.z - 4.22, s > 0 ? P.x1 : -7.35, F.z - 3.78]); band([s > 0 ? 7.35 : P.x0, F.z + 3.78, s > 0 ? P.x1 : -7.35, F.z + 4.22]); band([s * 19.1 - 0.22, P.z0, s * 19.1 + 0.22, P.z1]); } band([P.x0, P.z1 - 0.62, P.x1, P.z1 - 0.18]); band([P.x0, P.z0 + 0.1, P.x1, P.z0 + 0.54]);
+  stone(DARK); disc(k, F.x, F.z, 7.9, 8.4, KERB); stone(ROSE); disc(k, F.x, F.z, 6.9, 7.9, KERB); stone(0xdcd6ca); disc(k, F.x, F.z, 5.3, 6.9, KERB); stone(DARK); disc(k, F.x, F.z, 5.0, 5.3, KERB); k.mat(L.deco, 0x3f7a78, { weather: 2, vary: 0 }); disc(k, F.x, F.z, 3.6, 5.0, KERB); stone(0xece7dc); disc(k, F.x, F.z, 2.6, 3.6, KERB);
+  // grid of dark bands with a rose square on every crossing, open round the fountain and the lotus
+  const y = KERB + 0.006, LX = 0, LZ = -81.05, LR = 2.75, lines = [-18.9, -14.1, -9.3, -4.5, 4.5, 9.3, 14.1, 18.9], rows = [-78.0, -81.9, -86.7, -91.5, -96.3, -101.1, -105.9], clear = (x: number, z: number) => Math.hypot(x - F.x, z - F.z) > R + 0.1 && Math.hypot(x - LX, z - LZ) > LR + 0.35;
+  stone(DARK); const W = 0.17, run = (ax: 'x' | 'z', c: number, a: number, b: number) => { let from = NaN; for (let t = a; t <= b + 1e-6; t += 0.1) { const ok = t < b - 0.05 && (ax === 'x' ? clear(t, c) : clear(c, t)); if (ok && from !== from) from = t; if (!ok && from === from) { if (t - from > 0.3) flat(k, ax === 'x' ? [from, c - W, t, c + W] : [c - W, from, c + W, t], y, 3); from = NaN; } } };
+  for (const x of lines) run('z', x, P.z0 + 0.1, P.z1); for (const z of rows) run('x', z, P.x0, P.x1); for (const s of [-1, 1]) flat(k, s < 0 ? [-4.2, B.z0, -3.86, P.z0] : [3.86, B.z0, 4.2, P.z0], y, 3); for (let z = -110.6; z > -128; z -= 4.8) flat(k, [-3.86, z - W, 3.86, z + W], y, 3);
+  stone(ROSE); const dia = (x: number, z: number, r: number, h = y + 0.004) => { const p = ([[0, -1], [-1, 0], [0, 1], [1, 0]] as const).map(([a, b]) => k.v(x + a * r, h, z + b * r, 0, 1, 0, x + a * r, z + b * r)); k.quad(p[0], p[1], p[2], p[3]); }; for (const x of lines) for (const z of rows) if (clear(x, z)) dia(x, z, 0.46);
+  // a lotus in coloured stone where one comes in from the road
+  stone(DARK); disc(k, LX, LZ, LR - 0.02, LR + 0.26, y); stone(0xe6dfd2); disc(k, LX, LZ, 0.001, LR - 0.02, y); stone(0xb5604f); lotus(k, LX, LZ, 8, 0.7, LR - 0.12, 0.62, y + 0.004, 0.5); stone(0xe2a394); lotus(k, LX, LZ, 8, 0.55, LR - 0.5, 0.52, y + 0.008); stone(0xf2d9c9); lotus(k, LX, LZ, 8, 0.42, 1.5, 0.3, y + 0.012, 0.5); stone(0xe9bd57); disc(k, LX, LZ, 0.001, 0.52, y + 0.016, 24);
+  // patches where pipes were mended, inspection covers
+  k.mat(L.concrete, 0xb7b4ad, { weather: 5, vary: 0.04 }); for (const r of [[-33.8, -77.5, -31.9, -76.3], [44.4, -77.4, 45.6, -76.2], [-61.6, -101.6, -60.2, -99.4], [27.2, -92.4, 29.6, -91.1], [40.4, -91, 41.6, -89.4], [-46.6, -128.6, -44.8, -127.5]] as R4[]) flat(k, r, y, 3);
+  for (const [x, z] of [[-15.8, -76.8], [6.9, -76.75], [27, -76.8], [-43.6, -76.8], [-60.6, -90], [60.7, -98], [-20.6, -104], [12.6, -88.4], [-1.9, -113], [34.6, -119.8], [47.6, -91.6]]) { k.mat(L.concrete, 0x9d9a94, { weather: 4, vary: 0.03 }); flat(k, [x - 0.42, z - 0.42, x + 0.42, z + 0.42], y + 0.002, 3); k.mat(L.metal, 0x7a7d7c, { metal: 0.5, weather: 3 }); for (const e of [-1, 1]) { flat(k, [x - 0.42, z + e * 0.4 - 0.025, x + 0.42, z + e * 0.4 + 0.025], y + 0.005, 3); flat(k, [x + e * 0.4 - 0.025, z - 0.42, x + e * 0.4 + 0.025, z + 0.42], y + 0.005, 3); } }
   kerb(k, B.x0, B.z1, B.x1, B.z1); kerb(k, B.x0, B.z0, B.x1, B.z0); kerb(k, B.x0, B.z0, B.x0, B.z1); kerb(k, B.x1, B.z0, B.x1, B.z1);
-  // drain covers and gutter stones down the lantern street
-  k.mat(L.stone, 0xa59a89, { weather: 4 }); for (const q of [-1, 1]) for (let x = 20.4; x < 58; x += 0.92) k.box(0.9, 0.03, 0.34, q * x, KERB - 0.002, -92, { b: 0.008 });
+  // the drain down the middle: long slabs in lantern street, a steel grating through the market
+  k.mat(L.granite, 0xa5a29c, { weather: 4 }); for (let x = 20.4; x < 58; x += 0.92) k.box(0.9, 0.03, 0.36, -x, KERB - 0.002, -92, { b: 0.008 });
+  for (const [z, a, b] of [[-92, 20, 59], [-84.25, 25.6, 56.4]]) { k.mat(L.concrete, 0xaeaba4, { weather: 5, vary: 0 }); flat(k, [a, z - 0.3, b, z + 0.3], y, 3); k.mat(L.louvre, 0x5d6163, { metal: 0.4, weather: 2, vary: 0 }); flat(k, [a, z - 0.19, b, z + 0.19], y + 0.004, 3, true); }
 }
 
 export function plaza(k: Kit, f: Kit, pl: Plants, sg: Signs) {
@@ -131,7 +152,7 @@ export function bougain(pl: Plants, x: number, y: number, z: number, w: number, 
   for (let i = pl.count(w * h * (pl.density < 1 ? 95 : 120)); i--;) { const u = r() * 2 - 1, v = Math.pow(r(), 0.55); pl.flower([x + wob(v) + u * w * 0.6 * (0.3 + 0.7 * Math.abs(Math.sin(v * 3.6 + seed * 1.7))), y + v * h, z + nz * (0.16 + 0.26 * r())], [u * 0.4 + r() * 0.6 - 0.3, r() * 1.1 - 0.2, nz], pl.density < 1 ? 0.065 : 0.036 + r() * 0.018, 3, r() < 0.8 ? c : 0xf07ab0, 0xf6f0d8, { cup: 0.75, sway: 0.1, wide: 1.15, eyeR: 0.13 }); }
 }
 export function seafront(k: Kit, f: Kit) {
-  const P = PROM, r = rng(12); k.mat(L.flags, 0xf6e8d2, { weather: 3, vary: 0 }); flat(k, [P.x0, -141.6, P.x1, P.z1], KERB, 1.9); k.mat(L.deco, 0x35708a, { weather: 3, vary: 0 }); flat(k, [P.x0, -142.6, P.x1, -141.6], KERB, 2.5); k.mat(L.flags, 0xe2cdb4, { weather: 3, vary: 0 }); flat(k, [P.x0, P.z0, P.x1, -142.6], KERB); kerb(k, P.x0, P.z1, P.x1, P.z1);
+  const P = PROM, r = rng(12); k.mat(L.relief, 0xe08a66, { weather: 3, vary: 0 }); flat(k, [P.x0, -141.6, P.x1, P.z1], KERB, 1.9); k.mat(L.deco, 0x35708a, { weather: 3, vary: 0 }); flat(k, [P.x0, -142.6, P.x1, -141.6], KERB, 2.5); k.mat(L.granite, 0xe9e2d4, { weather: 3, vary: 0 }); flat(k, [P.x0, P.z0, P.x1, -142.6], KERB); kerb(k, P.x0, P.z1, P.x1, P.z1);
   const gaps = [...STAIRS.map(x => [x - STAIR_W / 2, x + STAIR_W / 2]), [PIER.x - PIER.w / 2, PIER.x + PIER.w / 2]].sort((a, b) => a[0] - b[0]); let x0 = P.x0;
   for (const [a, b] of [...gaps, [P.x1, P.x1]]) { // sea wall with a turned balustrade
     const l = a - x0; if (l > 0.5) { const c = (x0 + a) / 2; k.mat(L.stone, 0xeee3d0, { weather: 5 }); k.box(l, 0.12, 0.36, c, KERB + 0.06, P.z0, { b: 0.02 }); k.box(l, 0.12, 0.34, c, KERB + 0.92, P.z0, { b: 0.03 }); const n = Math.round(l / 0.3); for (let i = 0; i < n; i++) { const x = x0 + ((i + 0.5) / n) * l; if (i % 12 === 0) k.box(0.32, 0.8, 0.3, x, KERB + 0.5, P.z0, { b: 0.015 }); else k.lathe([[0.075, 0.12], [0.05, 0.2], [0.095, 0.38], [0.045, 0.62], [0.08, 0.76], [0.08, 0.86]], 8, x, KERB, P.z0); } } x0 = b; }
@@ -184,7 +205,7 @@ export function entrance(k: Kit, f: Kit, pl: Plants, sg: Signs) {
 /** Gardens round the four houses on the green. */
 export function garden(k: Kit, pl: Plants, b: Building) {
   const r = rng(63 + b.seed); {
-    k.mat(L.flags, 0xf0e2cc, { weather: 4, vary: 0 }); flat(k, [b.x - 1, -66.6, b.x + 1, b.z - 1.9], 0.05); // front path: house faces north
-    for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) { const x = b.x + s * (1.7 + i * 0.75), z = -66.1; shrub(k, pl, x, -0.04, z, 0.46, 0.85, [GREEN.deep, GREEN.mid, 0x5f9040], 0.085, i % 2 ? [0xd9307a, 0xe8603a, 0xf0c04a, 0xf6efe6][(b.seed + i) % 4] : 0); } bananaPlant(pl, b.x + s * (b.w / 2 + 1.1), 0, b.z + 0.4 + r(), 1.6); bananaPlant(pl, b.x + s * (b.w / 2 + 1.7), 0, b.z + 1.6, 1.3); bougain(pl, b.x + s * b.w * 0.42, 0.2, b.z + 0.02, 1.0, 3.6, -1, [0xd9307a, 0xe0559a][b.seed % 2], b.seed + s); }
+    k.mat(L.relief, 0xd9705a, { weather: 4, vary: 0 }); flat(k, [b.x - 1, -66.6, b.x + 1, b.z - 1.9], 0.05); // front path: house faces north
+    for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) { const x = b.x + s * (1.7 + i * 0.75), z = -66.1; if (b.id !== 'villa1') shrub(k, pl, x, -0.04, z, 0.46, 0.85, [GREEN.deep, GREEN.mid, 0x5f9040], 0.085, i % 2 ? [0xd9307a, 0xe8603a, 0xf0c04a, 0xf6efe6][(b.seed + i) % 4] : 0); } for (const [o, z, h] of [[1.1, 0.4 + r(), 1.6], [1.7, 1.6, 1.3]]) if (!paved(b.x + s * (b.w / 2 + o), b.z + z, 0.6)) bananaPlant(pl, b.x + s * (b.w / 2 + o), 0, b.z + z, h); bougain(pl, b.x + s * b.w * 0.42, 0.2, b.z + 0.02, 1.0, 3.6, -1, [0xd9307a, 0xe0559a][b.seed % 2], b.seed + s); }
   }
 }

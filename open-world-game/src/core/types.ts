@@ -9,7 +9,7 @@ import type { BookSave } from './book.ts';
 import type { Gift, Mission } from './missions.ts';
 import type { HomeState } from '../home/home.ts';
 import type { Decor } from '../home/decor.ts';
-import type { Emote, Look } from '../people/types.ts';
+import type { Motion, Emote, Look } from '../people/types.ts';
 import type { Slot, WardrobeState } from '../people/wardrobe.ts';
 import type { PlaceId, TravelId } from './town.ts';
 import type { Catch, FishPhase, TownSave } from './jobs.ts';
@@ -241,7 +241,7 @@ export type Prompt =
   | { kind: 'regrow'; area: AreaId; /** value after regrowing, against now, e.g. 1.35 */ gain: number } | null;
 
 /** The vehicle to show behind the dealer and garage screens. `turn` is how far the player has dragged it round, in radians. */
-export interface VehicleShow { id: VehicleId; paint: string; turn: number }
+export interface VehicleShow { id: VehicleId; paint: string; turn: number; /** near enough to look at the paint */ close?: boolean }
 /** For the readout while driving. `speed` is in m/s, never negative. */
 export interface DriveHud { id: VehicleId; speed: number; reverse: boolean }
 
@@ -279,6 +279,8 @@ export interface GameApi {
   spot(): { x: number; y: number } | null;
   /** The school account, set by whoever builds its panel: the words of its line in the menus, and what opens it. Without it the line is hidden. */
   account?: { line(): string; open(what?: 'reset'): void } | null;
+  /** Friends of the same room (src/room), or null: then nothing of it is shown. */
+  company?: Company | null;
   /** Buy, paint again, take out and put away. True if it happened; if not, the game calls Ui.denied when money was short. */
   buyVehicle(id: VehicleId, paint: string): boolean;
   repaintVehicle(id: VehicleId, paint: string): boolean;
@@ -287,6 +289,7 @@ export interface GameApi {
   storeVehicle(): boolean;
   /** What to draw in the free part of the screen (Ui.pictureArea), or null when neither screen is open. */
   showVehicle(v: VehicleShow | null): void;
+  /** A small picture of a vehicle, once there is one. */ vehiclePicture?(id: VehicleId): string | null;
   /** Get off or out. Called by the button on the speed readout. */
   leaveVehicle(): void;
   /** The wardrobe: opens on foot only. `showLook` tries something on in front of the mirror; null puts the real clothes back. True if it was bought or changed. */
@@ -314,6 +317,11 @@ export interface GameApi {
   readonly hasSave: boolean;
   readonly isTouch: boolean;
 }
+/** A friend on the maps; `seat` picks the colour (--rm-1 to --rm-6). */
+export interface Dot { seat: number; name: string; x: number; z: number }
+export interface Company { /** the words of its line in the menus */ line(): string; /** name of its app */ name(): string; open(): void; dots(): readonly Dot[]; /** before the camera moves, and once it stands */ update(dt: number): void; settled(): void; /** true: the key was meant for it */ key(e: KeyboardEvent): boolean;
+  /** the vehicle of a friend the player rides along on */ lift(): Lift | null; /** get off it; and the same for somebody who is put elsewhere anyway */ off(): void; drop(): void; /** engines of friends */ sounds(): readonly { id: VehicleId; key: number; x: number; z: number; v: number }[] }
+export interface Lift { tilt: THREE.Object3D; seat: NonNullable<Motion['seat']>; helmet: boolean; x: number; y: number; z: number; yaw: number; v: number; turned: number }
 export type UiScreen = 'loading' | 'title' | 'play' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor' | 'book' | 'phone';
 /** src/ui/index.ts -> class Ui */
 /** What the game is busy with while it starts. */

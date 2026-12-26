@@ -14,11 +14,13 @@ import { Decor, thumb } from './decor.ts';
 import { Standing } from './placed.ts';
 import { Hall, Parked } from './parked.ts';
 import { Plates } from './plate.ts';
+import { Estate } from './estate.ts';
 import { takeOut } from '../vehicles/garage.ts';
 import type { Ride } from '../vehicles/ride.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import { Floor } from './tiles.ts';
 import { gather } from './gather.ts';
+import { mirrored } from './polish.ts';
 import { buildRoom, shellMeshes, type RoomMeshes } from './room.ts';
 import type { Shape } from '../town/bands.ts';
 
@@ -33,7 +35,7 @@ export interface Paints { built: THREE.Material; plant: THREE.Material; glass: T
 interface Room { home: Home; tier: number; group: THREE.Group; walls: RoomMeshes; standing: Standing; floor: Floor; hall?: Hall; cafe?: Cafe; env?: THREE.WebGLRenderTarget; view?: THREE.Group }
 /** What comes in at the windows while the light of a room is taken: the open sky, cooler and far brighter than a picture of the view shows it. */
 function skylight(h: Home) {
-  const g = new THREE.Group(); for (const o of h.openings) { const k = { open: 1, louvre: 0.45, vent: 0.35, front: 0, inner: 0 }[o.kind]; if (!k) continue; const q = onWall(h, o.wall, o.a, 0.1), m = new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.h), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.7 * k, 3.15 * k, 3.7 * k), side: THREE.DoubleSide })); m.position.set(q.x, o.y + o.h / 2, q.z); m.rotation.y = q.yaw; g.add(m); } return g;
+  const g = new THREE.Group(); for (const o of h.openings) { const k = { open: 1, glass: 0.8, louvre: 0.45, vent: 0.35, front: 0, inner: 0 }[o.kind]; if (!k) continue; const q = onWall(h, o.wall, o.a, 0.1), m = new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.h), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.7 * k, 3.15 * k, 3.7 * k), side: THREE.DoubleSide })); m.position.set(q.x, o.y + o.h / 2, q.z); m.rotation.y = q.yaw; g.add(m); } return g;
 }
 /** The building outside has rooms of its own, drawn for people in the street. Cut away what of it would stand in this one. */
 function hollow(view: THREE.Group, h: Home, front: number, north: boolean) {
@@ -53,9 +55,9 @@ export class Homes {
   private host: Host; private paints: Paints; private room: Room | null = null; private veil = document.createElement('div');
   private alpha = 0; private act: (() => void) | null = null; private hold = 0; private sure = 0; private hidden: THREE.Object3D[] = [];
   private open: { env: THREE.Texture | null; k: number; exposure: number } | null = null; private solid: Collider[] = [];
-  private plates: Plates; private parked?: Parked; private aside = '';
+  private plates: Plates; private estate: Estate; private parked?: Parked; private aside = '';
   constructor(host: Host, paints: Paints) {
-    this.host = host; this.paints = paints; this.veil.style.cssText = 'position:fixed;inset:0;background:#0b0a08;opacity:0;pointer-events:none'; const ui = document.getElementById('ui'); ui?.parentElement?.insertBefore(this.veil, ui); this.plates = new Plates(host.ctx, paints.built); if (host.ride) this.parked = new Parked(host.ride, host.col.loose);
+    this.host = host; this.paints = paints; this.veil.style.cssText = 'position:fixed;inset:0;background:#0b0a08;opacity:0;pointer-events:none'; const ui = document.getElementById('ui'); ui?.parentElement?.insertBefore(this.veil, ui); this.plates = new Plates(host.ctx, paints.built); this.estate = new Estate(host.ctx, paints.built, paints.plant); if (host.ride) this.parked = new Parked(host.ride, host.col.loose);
   }
   /** The home the player is in. */
   get inside(): Home | null { return this.open ? this.room!.home : null; }
@@ -115,7 +117,7 @@ export class Homes {
     const o = this.alpha.toFixed(3); if (this.veil.style.opacity !== o) this.veil.style.opacity = o;
     if (this.open && this.room!.tier !== tierOf(this.host.ctx.quality)) { const h = this.room!.home, d = !!this.decor; this.arrange(false); this.strip(); this.build(h); this.shine(); this.furnish(); this.arrange(d); }
     if (this.open && this.room!.view && !this.room!.view.parent) this.look();
-    this.watch(dt); this.plates.update(this.host.state().home, !this.open); this.decor?.update(dt);
+    this.watch(dt); this.plates.update(this.host.state().home, !this.open); this.estate.update(tierOf(this.host.ctx.quality), !this.open); this.decor?.update(dt);
     if (this.open) { const r = this.room!, s = this.host.state(), p = this.host.player.pos; r.standing.turn(dt); r.cafe?.update(dt, s.home.shop); if (!this.act) r.hall?.update(dt, s.home, s.garage, p.x, p.z); }
   }
 
@@ -142,15 +144,15 @@ export class Homes {
     const r = this.room!, h = r.home, b = BUILDINGS.find(q => q.id === h.building)!, n = b.face === 'n'; if (b.zone !== 'front' || h.stands || !this.paints.outlook) return;
     r.view?.removeFromParent(); r.view = this.paints.outlook(frontX(h), h.floor + KERB + 1.5, b.z, h.roof); hollow(r.view, h, b.z, n); r.view.position.set(-frontX(h), -h.floor - KERB, -b.z - (n ? h.d : 0)); r.group.add(r.view); r.view.visible = !this.decor; r.view.updateMatrixWorld(true);
   }
-  private strip() { const r = this.room; if (!r) return; r.standing.dispose(); r.floor.dispose(); r.hall?.dispose(); r.cafe?.dispose(); r.view?.traverse(o => { if (o instanceof THREE.InstancedMesh) o.dispose(); const g = (o as THREE.Mesh).geometry; if (g?.userData.cut) { for (const k of Object.keys(g.attributes)) g.deleteAttribute(k); g.dispose(); } }); r.group.removeFromParent(); for (const o of [...Object.values(r.walls.by), r.walls.block, r.walls.glass, r.walls.plants]) o.geometry.dispose(); r.env?.dispose(); this.room = null; }
+  private strip() { const r = this.room; if (!r) return; r.standing.dispose(); r.floor.dispose(); r.hall?.dispose(); r.cafe?.dispose(); r.view?.traverse(o => { if (o instanceof THREE.InstancedMesh) o.dispose(); const g = (o as THREE.Mesh).geometry; if (g?.userData.cut) { for (const k of Object.keys(g.attributes)) g.deleteAttribute(k); g.dispose(); } }); r.group.removeFromParent(); for (const o of Object.values(r.walls.by)) for (const c of o.children) (c as THREE.Mesh).geometry.dispose(); for (const o of [...Object.values(r.walls.by), r.walls.block, r.walls.glass, r.walls.plants]) o.geometry.dispose(); r.env?.dispose(); this.room = null; }
   /** Out of the room's own colours comes the light that fills it. The town is out of sight and need not be drawn. */
   private shine() {
     const { ctx, env } = this.host, { scene, renderer, camera } = ctx, r = this.room!, o = roomAt(r.home), body: THREE.Object3D[] = [];
     for (const c of scene.children) { if (c === r.group || c === camera || (c as THREE.Light).isLight || !c.visible) continue; if (c.name === 'environment') { for (const e of c.children) if (e.visible && e.name !== 'sky' && !(e as THREE.Light).isLight) { e.visible = false; this.hidden.push(e); } } else if (c === this.host.body()) body.push(c); else if (!(c as THREE.DirectionalLight).target && c.children.length + Number((c as THREE.Mesh).isMesh) > 0) { c.visible = false; this.hidden.push(c); } }
     env.indoors?.({ x: o.x, z: o.z - r.home.d / 2, half: Math.hypot(r.home.w, r.home.d) / 2 + 0.7, exposure: r.home.roof ? this.open!.exposure : 1.55 });
     if (r.home.roof) { scene.environment = this.open!.env; scene.environmentIntensity = this.open!.k; return; } // under the open sky
-    if (!r.env) { const water = r.view?.children.filter(c => ((c as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.isShaderMaterial || c.name === 'sea') ?? []; for (const w of water) w.visible = false; for (const b of body) b.visible = false; scene.environment = this.open!.env; scene.environmentIntensity = 1.8; camera.position.set(o.x, 1.5, o.z - r.home.d / 2); env.render(0); const sky = skylight(r.home); r.group.add(sky); sky.updateMatrixWorld(true); r.env = gather(renderer, scene, new THREE.Vector3(o.x, 1.5, o.z - r.home.d * 0.5)); sky.removeFromParent(); for (const m of sky.children as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[]) { m.geometry.dispose(); m.material.dispose(); } for (const b of [...body, ...water]) b.visible = true; } // its water makes no numbers for a light map
-    scene.environment = r.env.texture; scene.environmentIntensity = 1.45;
+    if (!r.env) { const water = r.view?.children.filter(c => ((c as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.isShaderMaterial || c.name === 'sea') ?? []; for (const w of water) w.visible = false; for (const b of body) b.visible = false; scene.environment = this.open!.env; scene.environmentIntensity = 1.8; camera.position.set(o.x, 1.5, o.z - r.home.d / 2); env.render(0); const sky = skylight(r.home); r.group.add(sky); sky.updateMatrixWorld(true); r.env = gather(renderer, scene, new THREE.Vector3(o.x, 1.5, o.z - r.home.d * 0.5), r.home.lux && r.tier ? 256 : 128); sky.removeFromParent(); for (const m of sky.children as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[]) { m.geometry.dispose(); m.material.dispose(); } for (const b of [...body, ...water]) b.visible = true; } // its water makes no numbers for a light map
+    mirrored(o.x, o.z, r.home.w, r.home.d, r.home.h, new THREE.Vector3(o.x, 1.5, o.z - r.home.d * 0.5)); scene.environment = r.env.texture; scene.environmentIntensity = 1.45;
   }
   private solidify(c: Collider[]) { const l = this.host.col.loose; for (const s of this.solid) { const i = l.indexOf(s); if (i >= 0) l.splice(i, 1); } this.solid = c; l.push(...c); }
   /** Make the room match what is placed in it. */

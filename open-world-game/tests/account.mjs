@@ -7,8 +7,9 @@ const { chromium } = createRequire('/')('playwright');
 const [base, out, only = ''] = process.argv.slice(2), SLOW = +(process.env.SLOW ?? 1), PASS = 'matkhau-thu', GUEST = 'bennang-save-v1', id = i => `00000000-0000-4000-8000-00000000000${i}`;
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const t0 = Date.now(), errs = [], check = (n, ok, x = '') => { console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ok ? 'PASS' : 'FAIL', n, ok ? '' : x); if (!ok) process.exitCode = 1; };
-const ctl = async o => (await fetch(base + '/_', { method: 'POST', body: JSON.stringify(o) })).json(), sql = async s => (await ctl({ sql: s })).out;
-const row = async i => JSON.parse((await sql(`select json_build_object('name', name, 'rev', rev, 'money', save #> '{s,money}') from public.pw_saves where user_id = '${id(i)}'`)) || 'null');
+const ctl = async o => (await fetch(base + '/_', { method: 'POST', body: JSON.stringify(o) })).json();
+/** what the server holds for account i: name, number and money of the save, or null */
+const row = async i => (await ctl({ row: i })).out;
 /** a browser of its own */
 async function browser(put = {}) {
   const c = await b.newContext({ viewport: { width: 640, height: 360 } });
@@ -35,7 +36,7 @@ const save = (money, runs = 3, more = {}) => JSON.stringify({ v: 1, s: { money, 
 const part = async (n, f) => { if (n.includes(only)) { console.log('--', n); await ctl({ mode: 'ok' }); try { await f(); } catch (e) { check(n, false, e.message.slice(0, 300)); } } };
 
 /** what account 1 has online before a part begins */
-const seed = money => sql(`insert into public.pw_saves (user_id, name, save, rev, earned, jobs, saved_at) values ('${id(1)}', 'Bống', '${save(money)}', 3, ${money + 400}, 5, now()) on conflict (user_id) do update set save = excluded.save, rev = pw_saves.rev + 1, earned = excluded.earned, room = 60000, jobs_room = 60`);
+const seed = money => ctl({ seed: save(money) });
 
 await part('1 moving in', async () => {
   const o = await browser({ [GUEST]: save(300) }); check('opens for a guest', await o.load()); check('the line says log in', await o.line() === 'Đăng nhập');
@@ -91,7 +92,7 @@ await part('7 a new game', async () => {
   await o.on(() => __game.resetSave()); await o.p.locator('.acc-bad').click(); check('begins again', await o.again()); check('from nothing', await o.money() === 0 && !(await o.on(() => __game.hasSave))); check('online too', (await row(1)).money === 0); await o.c.close();
 });
 await part('8 a save from a newer game', async () => {
-  await seed(360); await sql(`update public.pw_saves set save = jsonb_set(save, '{v}', '2'), rev = rev + 1 where user_id = '${id(1)}'`); const { rev } = await row(1);
+  await seed(360); await ctl({ newer: 1 }); const { rev } = await row(1);
   const o = await browser(played(70, 1)); await o.load(); await o.login('0900000001'); check('opens the local game', await o.again() && await o.money() === 70); check('and says why', await o.view('hold') && /bản mới/.test(await o.text()));
   await o.p.keyboard.press('Escape'); await o.on(() => { __game.state.money++; __game.state.totalEarned++; __game.enter('town'); }); await o.until(() => __game.started); await o.on(() => __game.save()); await o.p.waitForTimeout(3000); check('the online one is not touched', (await row(1)).rev === rev); await o.c.close();
 });

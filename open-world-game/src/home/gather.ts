@@ -3,8 +3,8 @@ import * as THREE from 'three';
 
 /** Brighter than anything a room should be lit by: the sun mirrored in a pane or a polished floor runs past what these numbers can hold, and one such spot whites out everything. */
 const MOST = 24;
-export function gather(renderer: THREE.WebGLRenderer, scene: THREE.Scene, at: THREE.Vector3): THREE.WebGLRenderTarget {
-  const N = 128, o = { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter } as const, raw = new THREE.WebGLCubeRenderTarget(N, o), clean = new THREE.WebGLCubeRenderTarget(N, o), eye = new THREE.CubeCamera(0.05, 60, raw), box = new THREE.CubeCamera(0.1, 10, clean);
+export function gather(renderer: THREE.WebGLRenderer, scene: THREE.Scene, at: THREE.Vector3, N = 128): THREE.WebGLRenderTarget {
+  const o = { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter } as const, raw = new THREE.WebGLCubeRenderTarget(N, o), clean = new THREE.WebGLCubeRenderTarget(N, o), eye = new THREE.CubeCamera(0.05, 60, raw), box = new THREE.CubeCamera(0.1, 10, clean);
   eye.position.copy(at); eye.updateMatrixWorld(true); const tone = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; eye.update(renderer, scene);
   const g = new THREE.BoxGeometry(2, 2, 2), m = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: { t: { value: raw.texture } },

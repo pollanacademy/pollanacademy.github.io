@@ -36,6 +36,14 @@ const print = (bg: string, band: string, ink = '#ffffff', sub = '#ffffff', mark 
 const WHITE = 0xf3f1ea, STEEL = 0xc9cdcc, GREY = 0xaaa598, DARK = 0x3a3f42, PI = Math.PI, /** White ceilings, tinted against the light of a lawn that the sky carries from below. */ UNDER = 0xd6cde6;
 /** Plots of the old town that are tube houses now. The name parcels are sent to stays on its plot. */
 export const TUBES: Record<string, Unit[]> = {
+  pho: [
+    { x0: -3.7, x1: -0.1, floors: 4, trade: 'noodles', wall: 0xf2e6c4, trim: WHITE, up: 'lbw', glass: true, tin: 0x3f6b8a, rail: 0x3f6b4d, roof: 'tin', sign: ['HỦ TIẾU ÚT HIỀN', 'Hủ tiếu Nam Vang · Mì · Hoành thánh', print('#12713f', '#f2c022', '#ffffff', '#12402a')] },
+    { x0: -0.1, x1: 3.7, floors: 5, trade: 'noodles', wall: 0x8fcac4, trim: WHITE, tiled: 0xe6eeec, up: 'bbwb', tin: 0xb5523c, rail: WHITE, roof: 'room', sign: ['PHỞ BẾP LỬA', 'Phở bò · Phở gà · Bún riêu', print('#b3211f', '#f4c21b', '#ffe14a', '#6a1210')] },
+  ],
+  bakery: [
+    { x0: -3.7, x1: 0.2, floors: 4, trade: 'bakery', wall: 0xf0a283, trim: WHITE, up: 'bwb', glass: true, tin: 0x2f8f6a, rail: DARK, roof: 'tank', sign: ['BÁNH MÌ GIÒN', 'Bánh mì thịt · Bánh mì trứng · Xôi', print('#d9481f', '#ffd84a', '#fff3c0', '#7a2408')] },
+    { x0: 0.2, x1: 3.7, floors: 5, trade: 'books', wall: 0xf3efe4, trim: 0x3b6f94, tiled: 0xb9c9cc, up: 'wblb', glass: true, tin: 0x3f6b8a, rail: 0x3b6f94, roof: 'room', sign: ['NHÀ SÁCH NẮNG MAI', 'Sách · Vở · Đồ dùng học sinh', print('#1d5fae', '#ffd23f', '#ffffff', '#12305a')] },
+  ],
   clothes: [
     { x0: -3.5, x1: 0.55, floors: 4, trade: 'clothes', wall: 0xa8d2c2, trim: WHITE, up: 'blb', glass: true, tin: 0x3f7f6a, rail: STEEL, roof: 'room', sign: ['NẮNG BOUTIQUE', 'Quần áo nam nữ · Đồ bộ · Áo dài', print('#d5346b', '#8e1c47', '#ffffff', '#ffe6ef')] },
     { x0: 0.55, x1: 3.5, floors: 3, trade: 'minimart', wall: 0xf1efe6, trim: 0x2f8f6a, tiled: 0xdfeae2, up: 'wb', glass: true, tin: 0x2f8f6a, rail: WHITE, roof: 'tank', sign: ['AN TÂM', 'NHÀ THUỐC · Tận tâm vì sức khỏe', print('#f7faf6', '#0d8a4e', '#0d8a4e', '#ffffff', true)] },
@@ -46,7 +54,7 @@ export const TUBES: Record<string, Unit[]> = {
   ],
   grill: [
     { x0: -4, x1: -0.55, floors: 3, trade: 'noodles', wall: 0xeeb39c, trim: WHITE, up: 'lb', tin: 0x8a9a96, rail: WHITE, roof: 'tin', sign: ['BÚN BÒ CÔ LAN', 'Bún bò Huế · Phở · Hủ tiếu', print('#f4c21b', '#b3211f', '#b3211f', '#ffffff')] },
-    { x0: -0.55, x1: 4, floors: 4, trade: 'noodles', wall: 0xf4e7bd, trim: 0xb98a5a, tiled: 0xc79a78, up: 'bbl', tin: 0x3f6b8a, rail: DARK, roof: 'room', sign: ['CƠM NHÀ', 'CƠM TẤM · Sườn bì chả · Canh chua', print('#12713f', '#f2c022', '#ffffff', '#12402a')] },
+    { x0: -0.55, x1: 4, floors: 5, trade: 'noodles', wall: 0xf4e7bd, trim: 0xb98a5a, tiled: 0xc79a78, up: 'bbwl', tin: 0x3f6b8a, rail: DARK, roof: 'room', sign: ['CƠM NHÀ', 'CƠM TẤM · Sườn bì chả · Canh chua', print('#12713f', '#f2c022', '#ffffff', '#12402a')] },
   ],
   seafood: [
     { x0: -6.3, x1: -3.02, floors: 3, trade: 'icecream', wall: 0xf6e3a8, trim: WHITE, up: 'bl', tin: 0x6f8790, rail: STEEL, roof: 'tank', sign: ['NƯỚC MÍA CÔ BẢY', 'Nước mía · Dừa tươi · Sinh tố', print('#2f9a4a', '#f6e04a', '#ffffff', '#1d5a2c')] },
@@ -55,7 +63,7 @@ export const TUBES: Record<string, Unit[]> = {
   ],
   surf: [
     { x0: -3.7, x1: 0.75, floors: 3, trade: 'clothes', wall: 0xf3efe4, trim: 0x3b87a0, up: 'bb', tin: 0x3b87a0, rail: 0x3b87a0, roof: 'tank', sign: ['ĐỒ BIỂN', 'Nón lá · Phao bơi · Dép · Diều', print('#16a0b8', '#ffd23f', '#ffffff', '#0d4a5a')] },
-    { x0: 0.75, x1: 3.7, floors: 4, trade: 'tailor', wall: 0xd9c3dc, trim: WHITE, up: 'wbl', glass: true, tin: 0x8a9a96, rail: DARK, roof: 'room', sign: ['TIỆM TÓC MÂY', 'Cắt tóc nam nữ · Gội đầu', print('#2b3a55', '#e9a8b8', '#ffffff', '#2b3a55')] },
+    { x0: 0.75, x1: 3.7, floors: 5, trade: 'tailor', wall: 0xd9c3dc, trim: WHITE, up: 'wbbl', glass: true, tin: 0x8a9a96, rail: DARK, roof: 'room', sign: ['TIỆM TÓC MÂY', 'Cắt tóc nam nữ · Gội đầu', print('#2b3a55', '#e9a8b8', '#ffffff', '#2b3a55')] },
   ],
   homeF2: [
     { x0: -3.5, x1: 0.35, floors: 3, trade: 'home', wall: 0xb9dcb4, trim: WHITE, up: 'bb', glass: true, tin: 0x3f7f6a, rail: 0x3f6b4d, roof: 'tin' },

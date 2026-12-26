@@ -12,7 +12,7 @@ import { L } from '../world/bake.ts';
 import { Kit, type V3 } from '../world/kit.ts';
 import { GREEN, Plants } from '../world/plants.ts';
 import { at, beside as from, paving, turned, type Side } from './street.ts';
-import { bench, bicycle, lamp, lowTable, plasticStool, pole } from './bits.ts';
+import { bench, lamp, lowTable, plasticStool, pole } from './bits.ts';
 import { Quarter, plotColliders, type Plot } from './quarter.ts';
 import { SCHOOL, School, pavement, schoolColliders, schoolDoors, type Place } from './school.ts';
 
@@ -102,8 +102,8 @@ function* furnish(k: Kit, f: Kit, pl: Plants, fp: Plants): Generator<void> {
   // poles down the north side, cables between them
   const P: V3[] = []; for (const s of POLES) { const p = beside(s, -1, EDGE + 0.45); k.push(p.x, p.y + UP, p.z, p.rot); pole(k); k.pop(); P.push([p.x, p.y + UP, p.z]); } k.mat(L.plain, 0x1f1f1e, { weather: 0, vary: 0.02 }); const m = k.detail > 0.6 ? 8 : 5;
   for (let i = 0; i + 1 < P.length; i++) for (let j = 0; j < (k.detail > 0.9 ? 5 : k.detail > 0.6 ? 3 : 2); j++) { const [a, b] = [P[i], P[i + 1]], h = j < 2 ? 7.94 : 6.3 - j * 0.09, o = j < 2 ? (j ? 0.5 : -0.5) : 0.16; k.tube(Array.from({ length: m + 1 }, (_, n): V3 => { const t = n / m; return [a[0] + (b[0] - a[0]) * t, a[1] + h - (0.5 + j * 0.12) * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t + o * 0.4]; }), 0.014, 4); } yield;
-  // what neighbours have put out: tables, bicycles, plants
-  const r = rng(77); HOUSES.forEach((h, i) => { const t = r(); if (t > (f.detail < 0.6 ? 0.4 : 0.62) || (f.detail < 0.6 && i % 2)) return; f.push(h.x, h.y!, h.z, h.rot); if (t < 0.2) { f.push(-h.w * 0.2, 0, 1.3); lowTable(f, i % 2 ? 0xc9402f : 0x2f6fb0); f.pop(); for (let j = 0; j < 3; j++) { const a = j * 2.1 + r(); plasticStool(f, -h.w * 0.2 + Math.cos(a) * 0.62, 1.3 + Math.sin(a) * 0.55, [0xc9402f, 0x2f6fb0, 0x2f8f6a][(i + j) % 3]); } } else if (t < 0.42) { f.push(h.w * 0.2, 0, 1.55, 0.12); bicycle(f, [0xc9503a, 0x3f7f8a, 0x3f8a55, 0xe0b04a][i % 4]); f.pop(); } else { const c = at({ x: h.x, z: h.z, rot: h.rot }, h.w * 0.36, 0.62); f.mat(L.tile, [0xb5643c, 0x4f7a86, 0xd9cbb0][i % 3], { weather: 3 }).lathe([[0.001, 0], [0.17, 0], [0.24, 0.34], [0.26, 0.42], [0.22, 0.42], [0.001, 0.38]], 14, h.w * 0.36, 0, 0.62); fp.bushy(c.x, c.z, 0.34, 0.75, 120, [GREEN.deep, GREEN.mid, 0x5a8f34], 0.09, h.y! + 0.36); } f.pop(); }); yield;
+  // what neighbours have put out: tables and plants, and a bicycle here and there: see schoolBikes
+  const r = rng(77); HOUSES.forEach((h, i) => { const t = r(); if (t > (f.detail < 0.6 ? 0.4 : 0.62) || (f.detail < 0.6 && i % 2)) return; f.push(h.x, h.y!, h.z, h.rot); if (t < 0.2) { f.push(-h.w * 0.2, 0, 1.3); lowTable(f, i % 2 ? 0xc9402f : 0x2f6fb0); f.pop(); for (let j = 0; j < 3; j++) { const a = j * 2.1 + r(); plasticStool(f, -h.w * 0.2 + Math.cos(a) * 0.62, 1.3 + Math.sin(a) * 0.55, [0xc9402f, 0x2f6fb0, 0x2f8f6a][(i + j) % 3]); } } else if (t >= 0.42) { const c = at({ x: h.x, z: h.z, rot: h.rot }, h.w * 0.36, 0.62); f.mat(L.tile, [0xb5643c, 0x4f7a86, 0xd9cbb0][i % 3], { weather: 3 }).lathe([[0.001, 0], [0.17, 0], [0.24, 0.34], [0.26, 0.42], [0.22, 0.42], [0.001, 0.38]], 14, h.w * 0.36, 0, 0.62); fp.bushy(c.x, c.z, 0.34, 0.75, 120, [GREEN.deep, GREEN.mid, 0x5a8f34], 0.09, h.y! + 0.36); } f.pop(); }); yield;
   // end walls nobody has built against: old paint to the neighbour's roof line, rain streaks, small barred windows and one bricked up
   ENDS.forEach(([s, side, e], n) => {
     const p = beside(s, side, LINE), q = rng(900 + n), art = n === MURAL, X = 5.7, TOP = 9.9; k.push(p.x, p.y + UP, p.z, p.rot); k.push(0, 0, -6, e * PI / 2);
@@ -115,16 +115,16 @@ function* furnish(k: Kit, f: Kit, pl: Plants, fp: Plants): Generator<void> {
     }
     if (!art) { k.mat(L.metal, 0xe6e6de, { weather: 3 }).box(0.8, 0.55, 0.3, 0.9, 4.2, 0.2, { b: 0.02 }); k.mat(L.plain, 0x4a4e4c, { weather: 0 }).box(0.42, 0.42, 0.01, 0.78, 4.2, 0.352, { b: 0 }); } k.pop(); k.pop();
   }); yield;
-  // the school's own bicycles in a row beside the square
-  for (let i = 0; i < 7; i += f.detail < 0.6 ? 2 : 1) { const c = at(Q, -HALF + 1.6 + i * 0.62, -2.0); f.push(c.x, Q.y! + UP, c.z, Q.rot + PI / 2 + 0.05 * (i % 3)); bicycle(f, [0x2f6fb0, 0xc9503a, 0x3f8a55, 0xe0b04a, 0xe58aa0, 0x35566f, 0xc9503a][i]); f.pop(); }
 }
+/** The school's own bicycles in a row beside the square, and the neighbours' before their houses. They are drawn by src/life/parked.ts: run dev/stands.ts after a change. */
+export const schoolBikes = () => { const r = rng(77), o = Array.from({ length: 7 }, (_, i) => ({ ...at(SQUARE_AT, -HALF + 1.6 + i * 0.62, -1.6), rot: SQUARE_AT.rot + 0.05 * (i % 3) })); for (const h of HOUSES) { const t = r(); if (t < 0.2) for (let j = 0; j < 3; j++) r(); else if (t < 0.42) o.push({ ...at(h as Place, h.w * 0.2, 1.3), rot: h.rot + 0.12 - PI / 2 }); } return o; };
 /** The end wall that carries the school's painting. */
 const MURAL = ENDS.findIndex(([q, side]) => side > 0 && q > MID && q < MID + HALF + 2);
 const POLES = [18, 44, 80, 112, 146, 178, 210, 240];
 export const streetSolids = (): Collider[] => {
   const Q = SQUARE_AT, b = (x: number, z: number, hx: number, hz: number, top?: number): Collider => ({ t: 'b', ...at(Q, x, z), hx, hz, rot: Q.rot, ...(top ? { top } : {}) }), y = Q.y!;
   return [{ t: 'c', ...at(Q, 0, CENTRE), r: 1.75 }, ...TREES.map(([x, z]): Collider => ({ t: 'c', ...at(Q, x, z), r: 1, top: y + 0.5 })), ...TREES.map(([x, z, s]): Collider => ({ t: 'c', ...at(Q, x, z), r: 0.24 * s })), ...SEATS.map(([x, z, ry]) => b(x, z, ry === PI ? 0.92 : 0.36, ry === PI ? 0.36 : 0.92, y + 0.55)), ...LAMPS.map(([x, z]): Collider => ({ t: 'c', ...at(Q, x, z), r: 0.17 })),
-    ...[-1, 1].flatMap(s => [b(s * (HALF - 0.35), -DEEP / 2 - 1.6, 0.25, (DEEP - 4) / 2, y + 0.4), b((s * (HALF + 1.6)) / 2, -DEEP + 0.35, (HALF - 2.4) / 2, 0.25, y + 0.4)]), ...POLES.map((s): Collider => { const p = beside(s, -1, EDGE + 0.45); return { t: 'c', x: p.x, z: p.z, r: 0.18 }; }), b(-HALF + 3.4, -2.0, 2.2, 0.55, y + 1)];
+    ...[-1, 1].flatMap(s => [b(s * (HALF - 0.35), -DEEP / 2 - 1.6, 0.25, (DEEP - 4) / 2, y + 0.4), b((s * (HALF + 1.6)) / 2, -DEEP + 0.35, (HALF - 2.4) / 2, 0.25, y + 0.4)]), ...POLES.map((s): Collider => { const p = beside(s, -1, EDGE + 0.45); return { t: 'c', x: p.x, z: p.z, r: 0.18 }; })];
 };
 
 register({

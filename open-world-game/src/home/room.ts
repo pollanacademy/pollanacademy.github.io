@@ -15,6 +15,8 @@ import { terrace } from './roof.ts';
 import { garden } from './garden.ts';
 import { fields, fins, globes, slabs, tray } from './finish.ts';
 import { PENDANT, at, roomLight, type Light } from './light.ts';
+import { crown, dressWall, marbleFloor, type Slabs } from './mansion.ts';
+import { dress, stuff, type Stuff } from './polish.ts';
 
 type P2 = [number, number]; const S2 = [-1, 1];
 const BRASS = 0xc9a55c, STEEL = 0x8f9694, THICK = 0.26, DADO = 1.02, arched = (o: Opening) => o.kind === 'open' || o.kind === 'louvre';
@@ -24,14 +26,14 @@ const curve = (o: Opening, x: number) => o.y + o.h + rise(o) * Math.sqrt(Math.ma
 /** The colour in hand, as the kit stores it. */
 const hue = (k: Kit) => (k as unknown as { tint: V3 }).tint;
 /** A flat run of wall, finely divided so that light can fall off across it. In the frame of the wall, facing +Z. */
-function plane(k: Kit, X: number[], Y: number[], skip: (x: number, y: number) => boolean, shade: (x: number, y: number, z: number) => number, lit: Light, wash = true) {
+export function plane(k: Kit, X: number[], Y: number[], skip: (x: number, y: number) => boolean, shade: (x: number, y: number, z: number) => number, lit: Light, wash = true) {
   const e = k.m.elements, n: V3 = [e[8], e[9], e[10]], s = k.n, w = X.length, g = k.glowFn, a = k.aoFn; k.aoFn = null;
   const c = [...hue(k)] as V3; for (const y of Y) for (const x of X) { const p = at(k.m, x, y, 0), q = 1 + 0.035 * Math.sin(p[0] * 2.1 + p[1] * 1.3 + p[2] * 1.7) * Math.sin(p[1] * 2.7 - p[2] * 2.3 + p[0]) + 0.02 * Math.sin(p[0] * 7.1 + p[2] * 6.3) * Math.sin(p[1] * 6.7); if (wash) k.setTint([c[0] * q, c[1] * q, c[2] * q * q]); k.glowFn = () => lit.warm(...p, n); k.v(x, y, 0, 0, 0, 1, x, y, lit.day(...p, n) * shade(x, y, 0)); }
   k.glowFn = g; k.aoFn = a;
   for (let j = 0; j + 1 < Y.length; j++) for (let i = 0; i + 1 < w; i++) { if (skip((X[i] + X[i + 1]) / 2, (Y[j] + Y[j + 1]) / 2)) continue; const q = s + j * w + i; k.quad(q, q + 1, q + w + 1, q + w); }
 }
-const cuts = (a: number, b: number, at: number[], step: number) => { const s = [...new Set([a, b, ...at.filter(v => v > a + 0.01 && v < b - 0.01)])].sort((p, q) => p - q), o = [s[0]]; for (let i = 1; i < s.length; i++) { const n = Math.max(1, Math.round((s[i] - s[i - 1]) / step)); for (let j = 1; j <= n; j++) o.push(s[i - 1] + ((s[i] - s[i - 1]) * j) / n); } return o; };
-const edge = (d: number, r = 0.55, lo = 0.62) => lo + (1 - lo) * Math.min(1, Math.max(0, d) / r) ** 0.7;
+export const cuts = (a: number, b: number, at: number[], step: number) => { const s = [...new Set([a, b, ...at.filter(v => v > a + 0.01 && v < b - 0.01)])].sort((p, q) => p - q), o = [s[0]]; for (let i = 1; i < s.length; i++) { const n = Math.max(1, Math.round((s[i] - s[i - 1]) / step)); for (let j = 1; j <= n; j++) o.push(s[i - 1] + ((s[i] - s[i - 1]) * j) / n); } return o; };
+export const edge = (d: number, r = 0.55, lo = 0.62) => lo + (1 - lo) * Math.min(1, Math.max(0, d) / r) ** 0.7;
 
 export function wall(k: Kit, h: Home, id: Wall, lit: Light, step: number) {
   const len = WALLS(h)[id].len / 2, O = h.openings.filter(o => o.wall === id), H = h.h, top = (o: Opening) => o.y + o.h + rise(o);
@@ -47,6 +49,7 @@ export function wall(k: Kit, h: Home, id: Wall, lit: Light, step: number) {
     quad([[l, o.y, f], [l, o.y, d], [l, y1, d], [l, y1, f]], [1, 0, 0], [0.8, deep, deep, 0.8]); quad([[r, o.y, d], [r, o.y, f], [r, y1, f], [r, y1, d]], [-1, 0, 0], [deep, 0.8, 0.8, deep]);
     for (let i = 0; i < n; i++) { const a = x(i), b = x(i + 1), c = (a + b) / 2 - o.a; quad([[a, curve(o, a) - 0.002, f], [a, curve(o, a), d], [b, curve(o, b), d], [b, curve(o, b) - 0.002, f]], [-c * 0.8, -1, 0], [0.8, deep, deep, 0.8]); }
   }
+  if (h.lux) return;
   // the line between the two colours, and a skirting of tiles, both broken by the doors
   const gaps = O.filter(o => o.y < DADO).map(o => ({ a: o.a - o.w / 2 - (arched(o) ? 0 : 0.09), b: o.a + o.w / 2 + (arched(o) ? 0 : 0.09), y: o.y })), run = (y: number, f: (a: number, b: number) => void) => { let a = -len; for (const g of [...gaps.filter(g => g.y < y).sort((p, q) => p.a - q.a), { a: len, b: len }]) { if (g.a - a > 0.02) f(a, g.a); a = g.b; } };
   k.mat(L.plain, h.look.line, { weather: 0, vary: 0, rough: 0.6 }); run(DADO, (a, b) => k.box(b - a, 0.042, 0.006, (a + b) / 2, DADO, 0.001, { b: 0 }));
@@ -55,7 +58,7 @@ export function wall(k: Kit, h: Home, id: Wall, lit: Light, step: number) {
 }
 
 /** Folds of a curtain gathered at one side of a window. */
-function curtain(k: Kit, x0: number, side: number, y0: number, y1: number, w: number, color: number, seed: number, /** hangs straight, not tied back */ loose = false) {
+export function curtain(k: Kit, x0: number, side: number, y0: number, y1: number, w: number, color: number, seed: number, /** hangs straight, not tied back */ loose = false) {
   const r = rng(seed), f = 5 + r() * 1.5, p = r() * 6; k.mat(L.plain, color, { weather: 0, vary: 0.01, rough: 1.2 }); const tie = 0.36;
   k.sheet(44, 18, (u, v) => { const y = y1 + (y0 - y1) * v, q = (v - tie * 1.5) / 0.28, pull = 1 - (loose ? 0.05 : 0.42) * Math.exp(-q * q), x = x0 + side * w * u * pull, a = 0.028 + 0.012 * Math.sin(v * 5 + p); return [x, y + (v > 0.97 ? 0.006 * Math.sin(u * 31) : 0), Math.sin(u * 6.283 * f + p + Math.sin(v * 2.4) * 0.5) * a + 0.012 * Math.sin(u * 17 + v * 3)]; }, { two: true });
   if (!loose) k.mat(L.plain, 0xb0654a, { weather: 0 }).tube(Array.from({ length: 13 }, (_, i): V3 => { const t = (i / 12) * 6.283; return [x0 + side * w * 0.29 + Math.cos(t) * w * 0.31, y1 + (y0 - y1) * tie * 1.5 + 0.02 * Math.sin(t), Math.sin(t) * 0.05]; }), 0.012, 6);
@@ -163,23 +166,24 @@ export function street(k: Kit, pl: Plants, h: Home, tier: number) {
   k.pop();
 }
 
-export interface Shell { /** Stops the sun at the joints between the walls. Never drawn, only casts. */ block: Kit; /** By wall, plus the ceiling, and the floor with all that stands on it. */ kits: Record<Wall | 'top' | 'base' | 'mid' | 'out', Kit>; glass: Kit; plants: Plants; light: Light }
+export interface Shell { /** Stops the sun at the joints between the walls. Never drawn, only casts. */ block: Kit; /** By wall, plus the ceiling, and the floor with all that stands on it. */ kits: Record<Wall | 'top' | 'base' | 'mid' | 'out', Kit>; glass: Kit; plants: Plants; light: Light; /** Polished parts, hung on the wall they belong to. */ stones?: { by: Wall | 'base'; s: Stuff; k: Kit; tier: number }[] }
 export function buildRoom(h: Home, tier: number): Shell {
   if (h.roof) return terrace(h, tier); if (h.stands) return hall(h, tier);
   const flat = () => 0, detail = [0.55, 0.85, 1][tier], lit = roomLight(h), K = (seed: number) => { const k = new Kit(flat, detail, seed); k.aoFn = (x, y, z) => lit.day(x, y, z); k.glowFn = (x, y, z, a, b, c) => lit.warm(x, y, z, [a, b, c]); return k; }, step = [0.45, 0.3, 0.22][tier];
-  const kits = { s: K(11), n: K(12), w: K(13), e: K(14), top: K(15), base: K(16), mid: K(21), out: new Kit(flat, tier ? 0.8 : 0.45, 17) }, glass = new Kit(flat, 1, 18), plants = new Plants(flat, [0.3, 0.7, 1][tier], 19), W = WALLS(h), hw = h.w / 2, { look } = h;
+  const kits = { s: K(11), n: K(12), w: K(13), e: K(14), top: K(15), base: K(16), mid: K(21), out: new Kit(flat, tier ? 0.8 : 0.45, 17) }, glass = new Kit(flat, 1, 18), plants = new Plants(flat, [0.3, 0.7, 1][tier], 19), W = WALLS(h), hw = h.w / 2, { look } = h, stones: Shell['stones'] = [];
+  const slab: Slabs = (by, s) => { let q = stones.find(q => q.by === by && q.s === s); if (!q) stones.push(q = { by, s, k: K(23 + stones.length), tier }); return q.k; };
   for (const id of ['s', 'n', 'w', 'e'] as const) {
-    const k = kits[id], q = W[id]; k.push(q.x, 0, q.z, q.yaw + Math.PI); wall(k, h, id, lit, step); if (h.fine) { fields(k, h, id, 0.24, 0.86, look.line); fields(k, h, id, 1.2, h.h - 0.52, look.line); } if (h.fins?.wall === id) fins(k, h.fins.a, h.fins.w, h.h - 0.29, look.wood);
+    const k = kits[id], q = W[id]; k.push(q.x, 0, q.z, q.yaw + Math.PI); wall(k, h, id, lit, step); if (h.lux) { dressWall(k, glass, plants, slab, h, id, lit, tier); k.pop(); continue; } if (h.fine) { fields(k, h, id, 0.24, 0.86, look.line); fields(k, h, id, 1.2, h.h - 0.52, look.line); } if (h.fins?.wall === id) fins(k, h.fins.a, h.fins.w, h.h - 0.29, look.wood);
     for (const o of h.openings) if (o.wall === id) { if (arched(o)) windowIn(k, glass, plants, h, o, 31 + Math.round(o.a * 10)); else if (o.kind === 'vent') vent(k, o, lit); else doorIn(k, h, o); }
     k.pop();
   }
   // floor: patterned cement tiles inside a plain border
   const b = kits.base, B = 0.4, fl = (x0: number, x1: number, z0: number, z1: number, st = step) => { b.push(0, 0, 0, 0, -Math.PI / 2); plane(b, cuts(x0, x1, [], st), cuts(-z1, -z0, [], st), () => false, (x, y) => edge(Math.min(hw - Math.abs(x), y, h.d - y), 0.5, 0.6), lit, false); b.pop(); };
-  if (h.fine) slabs(b, h, lit, look.tile, 0.34); else { b.mat(L.deco, look.tile, { weather: 0, vary: 0, rough: 0.36 }); fl(-hw + B, hw - B, -h.d + B, -B); b.mat(L.plain, look.border, { weather: 0, vary: 0, rough: 0.62 }); fl(-hw, hw, -B, 0); fl(-hw, hw, -h.d, -h.d + B); fl(-hw, -hw + B, -h.d + B, -B); fl(hw - B, hw, -h.d + B, -B);
+  if (h.lux) marbleFloor(b, slab, h, lit, tier); else if (h.fine) slabs(b, h, lit, look.tile, 0.34); else { b.mat(L.deco, look.tile, { weather: 0, vary: 0, rough: 0.36 }); fl(-hw + B, hw - B, -h.d + B, -B); b.mat(L.plain, look.border, { weather: 0, vary: 0, rough: 0.62 }); fl(-hw, hw, -B, 0); fl(-hw, hw, -h.d, -h.d + B); fl(-hw, -hw + B, -h.d + B, -B); fl(hw - B, hw, -h.d + B, -B);
   b.mat(L.plain, look.line, { weather: 0, vary: 0, rough: 0.5 }); for (const s of [-1, 1]) { b.box(0.03, 0.002, h.d - 2 * B, s * (hw - B), 0.0005, -h.d / 2, { b: 0 }); b.box(h.w - 2 * B, 0.002, 0.03, 0, 0.0005, -h.d / 2 + s * (h.d / 2 - B), { b: 0 }); } }
-  if (!h.shop) for (const f of h.fixed) sink(b, f, h); if (h.across) across(b, kits.mid, h, lit, step);
+  if (!h.shop && !h.lux) for (const f of h.fixed) sink(b, f, h); if (h.across) across(b, kits.mid, h, lit, step);
   // ceiling: boards on beams
-  const t = kits.top, r = rng(77); if (h.fine) { tray(t, h, lit, step); globes(t, h); } else { t.mat(look.ceiling === undefined ? L.wood : L.plain, look.ceiling ?? 0xd6b48e, { weather: 0, vary: look.ceiling === undefined ? 0.12 : 0.025, rough: 1 }); const nb = Math.round(h.w / 0.17), bw = h.w / nb, seg = Math.round(h.d / 0.75);
+  const t = kits.top, r = rng(77); if (h.lux) crown(t, h, lit, step); else if (h.fine) { tray(t, h, lit, step); globes(t, h); } else { t.mat(look.ceiling === undefined ? L.wood : L.plain, look.ceiling ?? 0xd6b48e, { weather: 0, vary: look.ceiling === undefined ? 0.12 : 0.025, rough: 1 }); const nb = Math.round(h.w / 0.17), bw = h.w / nb, seg = Math.round(h.d / 0.75);
   for (let i = 0; i < nb; i++) { t.fresh1(); const x = -hw + (i + 0.5) * bw, ju = r() * 9, jv = r() * 9, y = h.h + r() * 0.004, s = t.n; for (let j = 0; j <= seg; j++) for (const q of [-1, 1]) { const z = (-h.d * j) / seg, n: V3 = [0, -1, 0]; const g = t.glowFn, a = t.aoFn; t.aoFn = null; t.glowFn = () => lit.warm(x, y, z, n) * 1.1; t.v(x + q * (bw / 2 - 0.003), y, z, 0, -1, 0, z + ju, q * bw * 0.5 + jv, lit.day(x, y, z, n) * edge(Math.min(hw - Math.abs(x), -z, h.d + z), 0.6, 0.6)); t.glowFn = g; t.aoFn = a; } for (let j = 0; j < seg; j++) t.quad(s + j * 2, s + j * 2 + 2, s + j * 2 + 3, s + j * 2 + 1); }
   t.mat(L.plain, 0x2a1d14, { weather: 0, vary: 0 }).box(h.w, 0.01, h.d, 0, h.h + 0.02, -h.d / 2, { b: 0 });
   t.mat(L.wood, look.wood, { weather: 0, vary: 0.05 }); const beams = Math.round(h.d / 1.15); for (let i = 0; i <= beams; i++) { const z = -0.09 - (i * (h.d - 0.18)) / beams; for (let j = 0; j < 4; j++) t.box(h.w / 4, 0.17, 0.12, -hw + (j + 0.5) * (h.w / 4), h.h - 0.085, z, { b: 0.012, uv: 'local', g: 'x' }); } for (const s of [-1, 1]) t.box(0.07, 0.12, h.d, s * (hw - 0.035), h.h - 0.06, -h.d / 2, { b: 0.01 });
@@ -192,7 +196,7 @@ export function buildRoom(h: Home, tier: number): Shell {
     const q = W[id], len = q.len / 2, O = h.openings.filter(o => o.wall === id).sort((a, b) => a.a - b.a), g = 0.006, slab = (x0: number, x1: number, y0: number, y1: number) => { if (x1 - x0 > 0.01 && y1 - y0 > 0.01) X.box(x1 - x0, y1 - y0, THICK - 0.02, (x0 + x1) / 2, (y0 + y1) / 2, -THICK / 2 - 0.006, { b: 0 }); }; let x = -len - 0.1; X.push(q.x, 0, q.z, q.yaw + Math.PI);
     for (const o of O) { const l = o.a - o.w / 2 - g, r = o.a + o.w / 2 + g, n = rise(o) ? 10 : 1; slab(x, l, -0.1, H + 0.1); slab(l, r, -0.1, o.y - g); for (let i = 0; i < n; i++) { const a = l + ((r - l) * i) / n, b = l + ((r - l) * (i + 1)) / n; slab(a, b, Math.max(curve(o, Math.max(l + g, a)), curve(o, Math.min(r - g, b))) + g, H + 0.1); } x = r; } slab(x, len + 0.1, -0.1, H + 0.1); X.pop();
   }
-  return { kits, glass, plants, block: X, light: lit };
+  return { kits, glass, plants, block: X, light: lit, stones };
 }
 /** Casts shadows and is not drawn. */
 export const DARK = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, shadowSide: THREE.DoubleSide });
@@ -200,6 +204,7 @@ export interface RoomMeshes { by: Record<keyof Shell['kits'], THREE.Mesh>; block
 export const shellMeshes = (s: Shell, built: THREE.Material, glass: THREE.Material, plant: THREE.Material): RoomMeshes => {
   const mk = (g: THREE.BufferGeometry, m: THREE.Material, name: string, cast: boolean) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = cast; o.receiveShadow = true; return o; };
   const by = Object.fromEntries(Object.entries(s.kits).map(([id, k]) => [id, mk(k.build(), built, `room-${id}`, id !== 'out')])) as Record<keyof Shell['kits'], THREE.Mesh>;
+  for (const q of s.stones ?? []) by[q.by].add(mk(dress(q.k), stuff(q.s, q.tier), `stone-${q.s}`, false));
   const block = mk(s.block.build(), DARK, 'room-block', true); block.receiveShadow = false;
   const g = mk(s.glass.build(), glass, 'room-glass', false); g.renderOrder = 2; return { by, block, glass: g, plants: mk(s.plants.build(), plant, 'room-plants', false) };
 };

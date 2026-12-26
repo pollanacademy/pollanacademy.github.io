@@ -6,7 +6,7 @@ import { floorAt } from '../../core/ground.ts';
 import { BUILDINGS, PIER, SEA_Y, TOWN, shoreZ } from '../../core/town.ts';
 import { BOUNDS } from '../../island/plan.ts';
 import { door } from '../../core/jobs.ts';
-import { hence } from '../hudmap.ts';
+import { hence, SEAT } from '../hudmap.ts';
 import type { MapSource } from '../hudmap.ts';
 import { ISLAND_MAP } from '../islandmap.ts';
 import { TOWN_MAP } from '../townmap.ts';
@@ -64,10 +64,10 @@ export class MapView {
     cv.width = Math.ceil(w * D); cv.height = Math.ceil(h * D); q.fillStyle = WORLD.source.ground; q.fillRect(0, 0, cv.width, cv.height); q.setTransform(D, 0, 0, D, -x * D, -z * D); WORLD.source.paint(q, { x0: x, z0: z, x1: x + w, z1: z + h }); return (this.base = { cv, x, z, w: cv.width / D, h: cv.height / D, k: this.k });
   }
   draw(): void {
-    const c = this.cv, dpr = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight, me = this.api.link.at(), way = this.api.route(), t = this.api.target(); if (!w || !h) return;
+    const c = this.cv, dpr = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight, me = this.api.link.at(), way = this.api.route(), t = this.api.target(), friends = this.api.company?.dots() ?? []; if (!w || !h) return;
     if (w !== this.w || h !== this.h) { this.w = w; this.h = h; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); if (!this.fitted) { this.fitted = true; this.k = Math.max(this.least(), 3.1); } this.k = Math.max(this.k, this.least()); this.keep(); this.seen = ''; }
     if (this.follow) { this.x = me.x; this.z = me.z; this.keep(); }
-    const now = [this.x, this.z, this.k, me.x, me.z, me.face, t?.x, t?.z, t?.left, way?.length, this.filter].map(v => (typeof v === 'number' ? v.toFixed(2) : v)).join(); if (now === this.seen) return; this.seen = now;
+    const now = [this.x, this.z, this.k, me.x, me.z, me.face, t?.x, t?.z, t?.left, way?.length, this.filter, ...friends.flatMap(o => [o.x, o.z, o.name])].map(v => (typeof v === 'number' ? v.toFixed(2) : v)).join(); if (now === this.seen) return; this.seen = now;
     const g = this.g, X = (x: number) => (x - this.x) * this.k + w / 2, Z = (z: number) => (z - this.z) * this.k + h / 2; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const b = this.sheet(dpr); g.fillStyle = WORLD.source.ground; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; g.drawImage(b.cv, X(b.x), Z(b.z), b.w * this.k, b.h * this.k);
     if (way && way.length > 1) { // the way: solid on the road or the pavement, dotted where one leaves the vehicle
@@ -81,6 +81,7 @@ export class MapView {
       if (small(s) || (s.kind !== 'place' && s.kind !== 'work' && s.kind !== 'vehicle' && this.k < 5 && !this.filter)) continue; const dot = X(s.x), z = Z(s.z), big = s.kind === 'place'; if (dot < 2 || dot > w - 2 || z < 2 || z > h - 2) continue; g.font = `${big ? 700 : 500} ${big ? 12.5 : 11.5}px 'Be Vietnam Pro', system-ui, sans-serif`; const n = this.name(s), l = g.measureText(n).width / 2 + 2, x = Math.min(w - l - 3, Math.max(l + 3, dot)), y = [z + 15, z - 15].find(y => y > 9 && y < h - 9 && !taken.some(b => x + l > b[0] && x - l < b[2] && y + 7 > b[1] && y - 7 < b[3])); if (y === undefined) continue;
       taken.push([x - l, y - 7, x + l, y + 7]); g.strokeStyle = 'rgb(15 22 20 / .85)'; g.lineWidth = 3.4; g.strokeText(n, x, y); g.fillStyle = '#fff'; g.fillText(n, x, y);
     }
+    for (const o of friends) { const x = Math.min(w - 9, Math.max(9, X(o.x))), z = Math.min(h - 9, Math.max(9, Z(o.z))); g.beginPath(); g.arc(x, z, 9, 0, 7); g.fillStyle = NIGHT; g.fill(); g.beginPath(); g.arc(x, z, 7, 0, 7); g.fillStyle = SEAT[o.seat]; g.fill(); g.font = "700 12.5px 'Be Vietnam Pro', system-ui, sans-serif"; g.strokeStyle = 'rgb(15 22 20 / .85)'; g.lineWidth = 3.4; const l = g.measureText(o.name).width / 2 + 3, a = Math.min(w - l, Math.max(l, x)), b = z < 24 ? z + 17 : z - 17; g.strokeText(o.name, a, b); g.fillStyle = '#fff'; g.fillText(o.name, a, b); }
     if (t) { const x = X(t.x), z = Z(t.z); g.beginPath(); g.moveTo(x, z); g.bezierCurveTo(x - 4, z - 8, x - 10, z - 11, x - 10, z - 19); g.arc(x, z - 19, 10, Math.PI, 0); g.bezierCurveTo(x + 10, z - 11, x + 4, z - 8, x, z); g.fillStyle = GOLD; g.strokeStyle = NIGHT; g.lineWidth = 2; g.stroke(); g.fill(); g.beginPath(); g.arc(x, z - 19, 3.6, 0, 7); g.fillStyle = NIGHT; g.fill(); }
     g.save(); g.translate(X(me.x), Z(me.z)); g.beginPath(); g.arc(0, 0, 15, 0, 7); g.fillStyle = 'rgb(255 255 255 / .2)'; g.fill(); g.rotate(-me.face); g.beginPath(); g.moveTo(0, -10); g.lineTo(7.5, 8); g.quadraticCurveTo(0, 3.6, -7.5, 8); g.closePath(); g.lineWidth = 3; g.strokeStyle = NIGHT; g.stroke(); g.fillStyle = '#fff'; g.fill(); g.restore();
   }

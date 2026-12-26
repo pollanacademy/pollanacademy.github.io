@@ -3,11 +3,12 @@ import * as THREE from 'three';
 import { extrasOf, pieceGeometry, type Extra } from './furniture.ts';
 import { carried, pieceOf, restAt, under, type Home, type Placed } from './home.ts';
 import type { Light } from './light.ts';
+import { isStuff, stuff } from './polish.ts';
 
 const cache = new Map<string, THREE.BufferGeometry>();
 export const modelOf = (id: string, tier: number, part?: Extra) => { const k = id + tier + (part ?? ''); let g = cache.get(k); if (!g) cache.set(k, g = pieceGeometry(id, tier, part)); return g; };
 let net: THREE.MeshStandardMaterial | null = null;
-export const paintOf = (part: Extra, mat: THREE.Material) => (part === 'gauze' ? (net ??= new THREE.MeshStandardMaterial({ color: 0xf6fbfa, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, roughness: 1 })) : mat);
+export const paintOf = (part: Extra, mat: THREE.Material, tier = 2) => (isStuff(part) ? stuff(part, tier) : part === 'gauze' ? (net ??= new THREE.MeshStandardMaterial({ color: 0xf6fbfa, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, roughness: 1 })) : mat);
 
 /** The soft shadow below something `w` by `d` that stands on the floor. */
 export function shade(w: number, d: number) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), blot ??= smudge()); m.position.y = 0.0165; m.renderOrder = 1; return m; }
@@ -36,7 +37,7 @@ export class Standing {
         if (q.on === 'floor') { this.m.makeRotationY(s.yaw).scale(this.s.set(q.w + 0.2, 1, q.d + 0.2)).setPosition(s.x, 0.0165, s.z); this.under.setMatrixAt(n++, this.m); }
       });
       o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true;
-      for (const part of extrasOf(id)) { const key = `${id}/${part}`; let e = this.more.get(key); if (!e || e.mesh.instanceMatrix.count < l.length) { if (e) { e.mesh.removeFromParent(); e.mesh.dispose(); } e = { part, mesh: this.mesh(modelOf(id, this.tier, part), paintOf(part, this.mat), o.instanceMatrix.count) }; if (part === 'gauze') { e.mesh.castShadow = false; e.mesh.renderOrder = 2; } this.more.set(key, e); } e.mesh.count = l.length; for (let i = 0; i < l.length; i++) { o.getColorAt(i, this.c); e.mesh.setColorAt(i, this.c); } e.mesh.instanceColor!.needsUpdate = true; }
+      for (const part of extrasOf(id)) { const key = `${id}/${part}`; let e = this.more.get(key); if (!e || e.mesh.instanceMatrix.count < l.length) { if (e) { e.mesh.removeFromParent(); e.mesh.dispose(); } e = { part, mesh: this.mesh(modelOf(id, this.tier, part), paintOf(part, this.mat, this.tier), o.instanceMatrix.count) }; if (part === 'gauze') { e.mesh.castShadow = false; e.mesh.renderOrder = 2; } this.more.set(key, e); } e.mesh.count = l.length; for (let i = 0; i < l.length; i++) { o.getColorAt(i, this.c); e.mesh.setColorAt(i, this.c); } e.mesh.instanceColor!.needsUpdate = true; }
     }
     this.turn(0); this.under.count = n; this.under.instanceMatrix.needsUpdate = true;
   }

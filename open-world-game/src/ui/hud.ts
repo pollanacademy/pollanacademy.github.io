@@ -10,7 +10,7 @@ import { homeOf } from '../home/home.ts';
 import { FIRST, VEHICLES } from '../vehicles/garage.ts';
 import { titleNow } from '../core/feats.ts';
 import { h, reducedMotion, replay, svg } from './dom.ts';
-import { RoundMap, type Mark } from './hudmap.ts';
+import { RoundMap, SEAT, type Mark } from './hudmap.ts';
 import { ICON } from './icons.ts';
 import { toNext, Tracker } from './objective.ts';
 import { vnd, vndShort } from './strings.ts';
@@ -36,7 +36,7 @@ export class Hints {
   constructor() { let l: unknown = []; try { l = JSON.parse(localStorage.getItem(HINT_KEY) ?? '[]'); } catch { /* first visit */ } this.done = new Set(Array.isArray(l) ? l as HintId[] : []); }
   has(id: HintId) { return this.done.has(id); }
   use(id: HintId) { if (!this.done.has(id)) { this.done.add(id); this.save(); } }
-  see(id: HintId, dt: number) { const t = (this.shown.get(id) ?? 0) + dt; this.shown.set(id, t); if (t > PATIENCE) this.use(id); }
+  see(id: HintId, dt: number, most = PATIENCE) { const t = (this.shown.get(id) ?? 0) + dt; this.shown.set(id, t); if (t > most) this.use(id); }
   clear() { this.done.clear(); this.shown.clear(); this.save(); }
   private save() { try { localStorage.setItem(HINT_KEY, JSON.stringify([...this.done])); } catch { /* storage blocked */ } }
 }
@@ -240,6 +240,7 @@ export class Hud {
       for (const [i, r] of (goal?.list ?? []).entries()) { if (r.id === 'stars' && (r.dist > 25 || i !== goal!.at)) continue; const m: Mark = { x: r.x, z: r.z, kind: i === goal!.at ? 'goal' : 'job' }; if (m.kind === 'goal') marks.unshift(m); else marks.push(m); }
       { const to = this.api.target(); if (to) { for (const m of marks) if (m.kind === 'goal') m.kind = 'job'; marks.unshift({ x: to.x, z: to.z, kind: 'goal' }); } }
       if (p.car && !d) marks.push({ ...p.car, kind: 'mine' });
+      for (const o of this.api.company?.dots() ?? []) marks.splice(marks[0]?.kind === 'goal' ? 1 : 0, 0, { x: o.x, z: o.z, kind: 'friend', colour: SEAT[o.seat] });
       if (this.wayOf !== way) { this.wayOf = way; this.wayN++; }
       const key = `${this.wayN} ${Math.round(this.reach)} ${marks.map(m => m.kind[0] + Math.round(m.x) + ',' + Math.round(m.z)).join(' ')} ${innerWidth}x${innerHeight}`, e = this.mapEye;
       if (!this.mapWhole || key !== e.key || Math.hypot(p.x - e.x, p.z - e.z) > 0.12 || Math.abs(turn) > 0.004) {
@@ -281,7 +282,7 @@ export class Hud {
     if (this.keys.hidden) for (const id of list) this.hints.see(id, id === 'keys' && list.length > 1 ? 0 : dt);
     if (this.changed('tips', this.keys.hidden ? list.join() : '')) for (const [id, e] of this.tip) e.classList.toggle('on', this.keys.hidden && list.includes(id));
     // the two thumbs of a phone
-    if (touch) { if (this.api.state.town.runs > 0) { this.hints.use('move'); this.hints.use('look'); } for (const id of ['move', 'look'] as const) if (!this.hints.has(id)) this.hints.see(id, dt); }
+    if (touch) { if (this.api.state.town.runs > 0) { this.hints.use('move'); this.hints.use('look'); } for (const id of ['move', 'look'] as const) if (!this.hints.has(id)) this.hints.see(id, dt, 6); }
     for (const [i, id] of (['move', 'look'] as const).entries()) if (this.changed(`th${i}`, this.hints.has(id))) this.thumbs[i].classList.toggle('used', this.hints.has(id));
   }
 }

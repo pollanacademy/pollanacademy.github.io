@@ -86,7 +86,11 @@ export function plate(): THREE.Mesh {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: 0.75 })); m.name = 'load'; return m;
 }
+/** A low folding table, its middle at (x, z). */
+export function little(k: Kit, x: number, y: number, z: number) { const fine = good(k); PL(k, PLASTIC[1], 0.4); k.box(0.42, 0.022, 0.42, x, y + 0.44, z, { b: 0.008 }); k.box(0.38, 0.05, 0.38, x, y + 0.405, z, { b: 0 }); for (const a of [-1, 1]) for (const b of [-1, 1]) k.beam([x + a * 0.17, y + 0.4, z + b * 0.17], [x + a * 0.19, y, z + b * 0.19], 0.035, 0.035, { b: fine ? 0.006 : 0 }); }
+/** Shuttlecock: a rubber foot and three feathers, a good deal larger than life so that one sees it fly. */
+export function feather(k: Kit) { PL(k, 0xd9402f, 0.6); k.cyl([0, 0, 0], [0, 0.035, 0], 0.045, 0.045, 8); PL(k, 0xf6f1e2, 0.8); for (let i = 0; i < 3; i++) { const a = i * 2.094; k.beam([Math.sin(a) * 0.01, 0.03, Math.cos(a) * 0.01], [Math.sin(a) * 0.075, 0.2, Math.cos(a) * 0.075], 0.05, 0.008, { b: 0 }); } }
 /** Two stools side by side facing +z, the street, and a low table with iced coffee between them. */
-export function corner(detail: number): THREE.BufferGeometry { return still(detail, k => { for (const [s, c] of [[-1, 0], [1, 2]]) stool(k, s * 0.58, 0, 0, s * 0.1, PLASTIC[c]); const fine = good(k); PL(k, PLASTIC[1], 0.4); k.box(0.42, 0.022, 0.42, 0, 0.44, 0.1, { b: 0.008 }); k.box(0.38, 0.05, 0.38, 0, 0.405, 0.1, { b: 0 }); for (const a of [-1, 1]) for (const b of [-1, 1]) k.beam([a * 0.17, 0.4, 0.1 + b * 0.17], [a * 0.19, 0, 0.1 + b * 0.19], 0.035, 0.035, { b: fine ? 0.006 : 0 }); drink(k, -0.09, 0.451, 0.05); drink(k, 0.1, 0.451, 0.16, true); }); }
+export function corner(detail: number): THREE.BufferGeometry { return still(detail, k => { for (const [s, c] of [[-1, 0], [1, 2]]) stool(k, s * 0.58, 0, 0, s * 0.1, PLASTIC[c]); little(k, 0, 0, 0.1); drink(k, -0.09, 0.451, 0.05); drink(k, 0.1, 0.451, 0.16, true); }); }
 /** All that stands still, merged: `draw` puts it down in place. */
 export function still(detail: number, draw: (k: Kit) => void) { const k = kit(detail); draw(k); return geometry(k); }

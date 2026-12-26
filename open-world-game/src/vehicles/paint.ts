@@ -16,6 +16,18 @@ export const STEEL = (k: Kit, rough = 0.32, c = 0xb9bcc0) => on(k, Z.chrome, c, 
 export interface Look { paint: { value: THREE.Color }; accent: { value: THREE.Color }; /** headlights, tail lights (0.35 on, 1 braking), indicators */ lamps: { value: THREE.Vector3 }; /** left indicator, right indicator, reversing lamp */ signal: { value: THREE.Vector3 } }
 export type VehicleMaterial = THREE.MeshStandardMaterial & { look: Look };
 
+/** The room the vehicles stand in: its mirror images are moved to where the walls and lamps really are. All zero in the open. `lo` and `hi` are its corners, `at` where its picture was taken, all in the world. */
+export const INSIDE = { lo: { value: new THREE.Vector3() }, hi: { value: new THREE.Vector3() }, at: { value: new THREE.Vector4() } };
+const ROOMY = THREE.ShaderChunk.envmap_physical_pars_fragment.replace('vec3 getIBLRadiance(', `uniform vec3 uLo, uHi; uniform vec4 uRoomAt;
+  vec3 inRoom(vec3 d) { if (uRoomAt.w < .5) return d; vec3 p = cameraPosition + (vec4(-vViewPosition, 0.)*viewMatrix).xyz, a = (uLo - p)/d, b = (uHi - p)/d, c = max(a, b); return p + d*max(.01, min(min(c.x, c.y), c.z)) - uRoomAt.xyz; }
+  vec3 getIBLRadiance(`).replace('envMapRotation * reflectVec', 'envMapRotation * inRoom(reflectVec)');
+if (!ROOMY.includes('* inRoom(')) throw new Error('shader chunk changed: envmap_physical_pars_fragment');
+/** Panes would show lamps and windows as hard white patches: indoors they mirror more softly, and the brightest parts are held back. */
+const CALM = ROOMY.replace('roughnessToMip( roughness ) )', 'roughnessToMip( uRoomAt.w > .5 ? max(roughness, .24) : roughness ) )').replace('return envMapColor.rgb * envMapIntensity;', 'if (uRoomAt.w > .5) envMapColor.rgb *= .8/(1. + .9*max(envMapColor.r, max(envMapColor.g, envMapColor.b))); return envMapColor.rgb * envMapIntensity;');
+if (CALM.split('uRoomAt.w > .5').length !== 3) throw new Error('shader chunk changed: envmap_physical_pars_fragment');
+/** Let a material mirror the room it stands in. */
+const roomy = (sh: { uniforms: Record<string, THREE.IUniform>; fragmentShader: string }, glass = false) => { sh.uniforms.uLo = INSIDE.lo; sh.uniforms.uHi = INSIDE.hi; sh.uniforms.uRoomAt = INSIDE.at; sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_physical_pars_fragment>', glass ? CALM : ROOMY); };
+
 export function vehicleMaterial(rich: boolean): VehicleMaterial {
   const m = (rich ? new THREE.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: 0.05 }) : new THREE.MeshStandardMaterial()) as unknown as VehicleMaterial;
   m.shadowSide = THREE.DoubleSide; m.side = THREE.DoubleSide; m.envMapIntensity = 1.25;
@@ -44,8 +56,10 @@ export function vehicleMaterial(rich: boolean): VehicleMaterial {
       swap('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= (vZone == 0 && !lining || vZone == 1) ? 1. - .8*smoothstep(.6, .66, roughnessFactor) : 0.; material.clearcoatF0 = vec3(.06);');
       // the lacquer mirrors a clear horizon: bright sky, a dark line of town, then the road
       swap('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-      { vec3 r = inverseTransformDirection(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix); float up = r.y + .012*sin(atan(r.z, r.x)*9.) + .008*sin(atan(r.z, r.x)*23.);
-        clearcoatRadiance *= mix(.30, 1.25, smoothstep(.015, .055, up)) * mix(1., .55, smoothstep(.09, .02, abs(up + .01))); }`);
+      #ifdef USE_ENVMAP
+      if (uRoomAt.w < .5) { vec3 r = inverseTransformDirection(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix); float up = r.y + .012*sin(atan(r.z, r.x)*9.) + .008*sin(atan(r.z, r.x)*23.);
+        clearcoatRadiance *= mix(.30, 1.25, smoothstep(.015, .055, up)) * mix(1., .55, smoothstep(.09, .02, abs(up + .01))); }
+      #endif`);
     }
     swap('#include <emissivemap_fragment>', `
       if (vZone == 3) totalEmissiveRadiance += vec3(1., .95, .88)*(.06 + uLamps.x*2.6);
@@ -53,7 +67,7 @@ export function vehicleMaterial(rich: boolean): VehicleMaterial {
       if (vZone == 5) totalEmissiveRadiance += vec3(1., .36, .02)*(.04 + max(uLamps.z, vObj.x < 0. ? uSignal.x : uSignal.y)*2.6);
       if (vZone == 8) totalEmissiveRadiance += vec3(1., .97, .92)*uSignal.z*2.4;`);
     swap('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= vCol.a; reflectedLight.indirectSpecular *= mix(.35, 1., vCol.a);');
-    sh.fragmentShader = f;
+    sh.fragmentShader = f; roomy(sh);
   };
   m.customProgramCacheKey = () => 'vehicle' + (rich ? 1 : 0);
   return m;
@@ -61,7 +75,7 @@ export function vehicleMaterial(rich: boolean): VehicleMaterial {
 /** Tinted glass: dark, clear enough to see who is driving, bright at grazing angles. */
 export function tintedGlass(rich: boolean): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: 0x0a0f12, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.62, depthWrite: false, envMapIntensity: 1.5, side: rich ? THREE.DoubleSide : THREE.FrontSide });
-  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float g = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 4.); diffuseColor.a = mix(diffuseColor.a, 1., g); }\n#include <opaque_fragment>'); };
+  m.onBeforeCompile = sh => { roomy(sh, true); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float g = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 4.); diffuseColor.a = mix(diffuseColor.a, 1., g); }\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = () => 'vehicle-glass';
   return m;
 }

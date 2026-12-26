@@ -39,7 +39,7 @@ check('the pay shows as a gain', await until(() => /^\+\d/.test(window.__gain), 
 // keys, pause, wardrobe
 await p.keyboard.press('Tab'); check('Tab lists the keys', await until(() => /Phanh/.test([...document.querySelectorAll('.keys')].filter(e => !e.hidden).map(e => e.textContent).join()), 6000)); await p.keyboard.press('Tab');
 await on(() => __game.ui.show('pause')); await wait(400); check('the pause menu lists the controls', /Đi bộ.+Lái xe/.test(await text('.by-keys')) && !(await text('.by-touch'))); await size(1280, 720); await shot('3pause'); await size(800, 450);
-await p.locator('.pause-body button').nth(1).click({ force: true }); check('the wardrobe opens from it', await until(() => __game.ui.screen === 'closet', 6000)); await p.locator('.closet .x').click({ force: true }); check('and closes', await until(() => __game.ui.screen !== 'closet', 6000));
+await on(() => document.querySelectorAll('.pause-body button')[1].click()); check('the wardrobe opens from it', await until(() => __game.ui.screen === 'closet', 6000), await on(() => __game.ui.screen)); await on(() => document.querySelector('.closet .x').click()); check('and closes', await until(() => __game.ui.screen !== 'closet', 6000));
 await on(() => { if (__game.ui.screen !== 'play') __game.resume(); }); await until(() => __game.ui.screen === 'play', 5000);
 }
 

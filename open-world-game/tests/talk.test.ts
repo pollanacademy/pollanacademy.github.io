@@ -58,3 +58,4 @@ test('most people let one pass in peace', () => {
   }
   console.log(`of ${N}: ${ran} call after a runner, ${bumped} speak when run into; past 12 people ${(hellos / N).toFixed(1)} greetings`); assert.ok(ran > N * 0.35 && ran < N * 0.85); assert.ok(bumped > N * 0.6 && bumped < N); assert.ok(hellos / N < 3 && hellos > 0);
 });
+test('talk hangs in the air at the market and the square, not on the pier', () => { const at = (x: number, z: number) => { const s = stage([]); s.run(0.1, facts({ x, z })); return s.T.crowd; }; assert.ok(at(41, -84) > 0.6); assert.ok(at(0, -90) > 0.4 && at(0, -90) < at(41, -84)); assert.equal(at(34, -203), 0); });

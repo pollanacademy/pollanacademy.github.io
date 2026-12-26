@@ -5,15 +5,15 @@
 import type { Collider } from '../core/collide.ts';
 import { rng } from '../core/noise.ts';
 import { signal } from '../city/street.ts';
-import { VEHICLES } from '../vehicles/garage.ts';
+import { groupOf, VEHICLES } from '../vehicles/garage.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import { BUS } from './bus.ts';
 import { Mover, type Person } from './crowd.ts';
 import { CYCLO } from './cyclo.ts';
 import type { Lane, Net } from './streets.ts';
 
-/** `town`, `city`: only out there. */
-export interface Kind { id: VehicleId | 'cyclo' | 'bus'; where?: 'town' | 'city' }
+/** `town`: only in the old town, `road`: only outside it. */
+export interface Kind { id: VehicleId | 'cyclo' | 'bus'; where?: 'town' | 'road' }
 /** The player as the others see them: how fast they move, half their width, and half the length of what they drive (0 on foot). */
 export interface Seen { x: number; z: number; vx: number; vz: number; yaw: number; wide: number; long: number }
 export interface Crossing { x: number; z: number; alongZ: boolean }
@@ -26,12 +26,12 @@ const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v), 
 
 export class Rover extends Mover {
   readonly kind: Kind; readonly bus: boolean; readonly car: boolean; on = false; way: Lane[] = []; was?: Lane; /** junctions it has leave to drive into, by their curve */ hold: Lane[] = [];
-  pace = 1; /** seconds out of sight, and at a stand */ hid = 0; still = 0; /** seconds yet at a bus stop, and the last one served */ halt = 0; served = -1; nod = 0; /** stands at a red light */ red = false; cx: number[] = []; cz: number[] = []; fx = 0; fz = -1;
+  /** m/s of those who pedal, 0 for all others */ easy = 0; /** a friend in front whom it follows */ mate?: Rover; pace = 1; /** seconds out of sight, and at a stand */ hid = 0; still = 0; /** seconds yet at a bus stop, and the last one served */ halt = 0; served = -1; nod = 0; /** stands at a red light */ red = false; cx: number[] = []; cz: number[] = []; fx = 0; fz = -1;
   constructor(i: number, k: Kind) {
     super(i); this.kind = k; this.bus = k.id === 'bus';
-    if (k.id === 'cyclo') { Object.assign(this, { id: 'bicycle', cyclo: true, body: CYCLO.body, base: CYCLO.base, half: CYCLO.half, nose: CYCLO.nose, tail: CYCLO.tail, rest: -0.5 }); this.car = false; }
+    if (k.id === 'cyclo') { Object.assign(this, { id: 'bicycle', cyclo: true, body: CYCLO.body, base: CYCLO.base, half: CYCLO.half, nose: CYCLO.nose, tail: CYCLO.tail, rest: -0.5, easy: 2.5 }); this.car = false; }
     else if (k.id === 'bus') { Object.assign(this, { id: 'ranger', body: BUS.body, base: BUS.base, half: BUS.half, nose: BUS.nose, tail: BUS.tail }); this.car = false; }
-    else { const d = VEHICLES[k.id].drive; this.id = k.id; this.car = d.kind === 'car'; this.body = d.body; this.base = d.wheelbase; this.half = Math.max(...d.body.map(b => b[1])); this.nose = Math.max(...d.body.map(b => b[1] - b[0])); this.tail = Math.max(...d.body.map(b => b[1] + b[0])); }
+    else { const d = VEHICLES[k.id].drive; this.id = k.id; this.car = d.kind === 'car'; if (groupOf(k.id) === 'bicycle') { this.easy = 4.1; this.rest = -0.35; } this.body = d.body; this.base = d.wheelbase; this.half = Math.max(...d.body.map(b => b[1])); this.nose = Math.max(...d.body.map(b => b[1] - b[0])); this.tail = Math.max(...d.body.map(b => b[1] + b[0])); }
   }
 }
 
@@ -58,15 +58,14 @@ export class Traffic {
   private plan(m: Rover) { let L = -m.s; for (const l of m.way) L += l.length; while (L < AHEAD) { const l = m.way[m.way.length - 1], q = this.choose(m, l); if (!q) return; m.way.push(q); L += q.length; } }
   /** Which way at a junction: mostly straight on, sooner a wide road, never into a dead end, and back toward the player when far off. */
   private choose(m: Rover, l: Lane): Lane | undefined {
-    const N = l.next; if (N.length < 2) return N[0]; let sum = 0, pick: Lane | undefined; const pl = this.pl;
+    const N = l.next, f = m.mate; if (N.length < 2) return N[0]; if (f) { if (!f.on || Math.hypot(f.x - m.x, f.z - m.z) > 45) m.mate = undefined; else for (const c of N) if (f.way.includes(c) || f.was === c) return c; } let sum = 0, pick: Lane | undefined; const pl = this.pl;
     for (const c of N) {
-      const to = c.turn ? c.next[0] : c; let w = c.bend === 0 ? 3 : c.bend < 0 ? 1.2 : 0.9; if (to.rank > 2) w *= 1.6; if (m.cyclo) w = to.road.startsWith('ring') ? w : 1e-6; else if (m.bus) w *= (to.rank > 1 ? 1 : 0.01) * (c.r < 5.5 && c.bend ? 0.02 : 1); else if (m.car && c.r < 3) w *= 0.5; if (to.dead) w *= 1e-4;
+      const to = c.turn ? c.next[0] : c; let w = c.bend === 0 ? 3 : c.bend < 0 ? 1.2 : 0.9; if (to.rank > 2) w *= 1.6; if (m.cyclo) w = to.road.startsWith('ring') ? w : 1e-6; else if (m.bus) w *= (to.rank > 2 ? 1 : 0.01) * (c.r < 5.5 && c.bend ? 0.02 : 1); else if (m.car && c.r < 3) w *= 0.5; if (to.dead) w *= 1e-4;
       if (this.town && to.road.startsWith('ring')) w *= 3; const x = pl.x - to.x[0], z = pl.z - to.z[0], d = Math.hypot(x, z); if (d > 45 && d < 5e3) { const e = Math.min(1, 30 / to.length), k = to.x.length - 1; w *= 1 + 0.75 * (((to.x[k] - to.x[0]) * x + (to.z[k] - to.z[0]) * z) / (to.length * d)) + 0.05 * e; }
       sum += w; if (this.R() * sum < w) pick = c;
     } return pick;
   }
   private get town() { const p = this.pl; return Math.abs(p.x) < 95 && p.z > -210 && p.z < -45; }
-  private get city() { const p = this.pl; return p.x > 700 && p.x < 1300 && p.z > -220 && p.z < 420; }
 
   // ---- junctions
   /** How near two curves of a junction come to each other. */
@@ -117,8 +116,8 @@ export class Traffic {
   private cap(m: Rover, gap: number, v: number) { const g = gap - m.v * 0.35, a = Math.max(0, g > 0 ? Math.sqrt(Math.max(0, v) ** 2 + 5.6 * g) : Math.min(v, m.v) * 0.6); if (a < this.top) this.top = a; }
 
   private drive(m: Rover, dt: number) {
-    const pl = this.pl, W = m.way; if (W[0].turn && !m.hold.includes(W[0])) m.hold.push(W[0]); m.red = false; const base = m.cyclo ? 2.5 : m.bus ? 0.85 : m.pace; let L = -m.s; this.top = m.cyclo ? 2.5 : W[0].v * base;
-    for (const l of W) { if (L > 0 && L < 50) this.top = Math.min(this.top, Math.sqrt((l.v * (m.cyclo ? 1 : base)) ** 2 + 4 * Math.max(0, L - m.base / 2))); L += l.length; } if (!W[W.length - 1].next.length) this.cap(m, L - m.nose - 2, 0);
+    const pl = this.pl, W = m.way; if (W[0].turn && !m.hold.includes(W[0])) m.hold.push(W[0]); m.red = false; const base = m.bus ? 0.85 : m.easy ? 1 : m.pace, v0 = (l: Lane) => (m.easy ? Math.min(m.easy * m.pace, l.v) : l.v * base); let L = -m.s; this.top = v0(W[0]);
+    for (const l of W) { if (L > 0 && L < 50) this.top = Math.min(this.top, Math.sqrt(v0(l) ** 2 + 4 * Math.max(0, L - m.base / 2))); L += l.length; } if (!W[W.length - 1].next.length) this.cap(m, L - m.nose - 2, 0);
     if (m.passing) this.top = Math.min(this.top, 2.4);
     // junctions
     const far = (m.v * m.v) / 5 + m.v + 7; for (let k = 0; k < W.length; k++) { const c = this.curve(m, k); if (!c || c[1] > far + 6) break; const [l, g] = c, i = m.hold.indexOf(l); if (i >= 0) { if (!this.go(m, l, g)) { m.hold.splice(i, 1); m.red = true; this.cap(m, g - 0.2, 0); break; } } else if (this.may(m, l, g)) m.hold.push(l); else { this.cap(m, g - 0.2, 0); break; } k = W.indexOf(l); }
@@ -128,11 +127,11 @@ export class Traffic {
     this.look(m, far + m.nose); let player = false, stuck = 0, slow: Rover | null = null; const back = m.x * m.fx + m.z * m.fz;
     this.each(m, m.nose - 0.4, m.nose + far, m.aside, (t, d, o) => {
       const g = d - m.nose, along = t.vx * o.dx + t.vz * o.dz; if (t.kind === 'player' && (t.x * m.fx + t.z * m.fz < back || (along > m.v && g < 1))) return; // coming up from behind: their business
-      this.cap(m, g - (t.kind === 'still' ? (m.half > 0.6 ? 2.6 : 1.8) : t.kind === 'mover' ? 1.5 : 1.3), Math.max(0, along)); if (g > 14) return; if (t.kind === 'player') { player = true; if (this.pv < 0.5) stuck = 1; } if (t.kind === 'still') stuck = 1; if (t.of?.cyclo && m.half < 0.5) slow = t.of; if (t.of && t.of.v < 0.1 && t.of.still > 14 && !t.of.red) stuck = 1;
+      this.cap(m, g - (t.kind === 'still' ? (m.half > 0.6 ? 2.6 : 1.8) : t.kind === 'mover' ? 1.5 : 1.3), Math.max(0, along)); if (g > 14) return; if (t.kind === 'player') { player = true; if (this.pv < 0.5) stuck = 1; } if (t.kind === 'still') stuck = 1; if (t.of?.easy && !m.bus && m.easy !== t.of.easy && t.of.fx * m.fx + t.of.fz * m.fz > 0.7) slow = t.of; if (t.of && t.of.v < 0.1 && t.of.still > 14 && !t.of.red) stuck = 1;
     });
     const lazy = stuck && m.v < 0.4; m.held = lazy ? m.held + dt : Math.max(0, m.held - dt * 0.5); if (player && lazy && m.held > 2 && m.held - dt <= 2) this.onHorn(m.x, m.z);
-    if (m.aside !== m.rest) { let free = true; this.each(m, -m.tail - 1.5, m.nose + 9, m.rest, t => { if (t.kind !== 'person' && (t.kind !== 'mover' || t.of!.cyclo || t.of!.still > 14)) free = false; }); if (free) { m.aside = m.rest; m.passing = false; } }
-    else if (slow || m.held > 2.6) for (const e of slow ? [0.45, 0.7, 0.95] : [0.6, 1.2, 1.9, 2.6, 3.3, 4.1, -0.6]) { const room = W[0].room + 0.1; if (slow && e > room) break; if (W[0].turn && !slow) break; let free = true; this.each(m, m.nose - 0.4, m.nose + 13, m.rest + e, () => { free = false; }); if (!free || (e > room && !this.empty(m, m.rest + e))) continue; m.aside = m.rest + e; m.passing = !slow; m.held = 0; break; }
+    if (m.aside !== m.rest) { let free = true; this.each(m, -m.tail - 1.5, m.nose + 9, m.rest, t => { if (t.kind !== 'person' && (t.kind !== 'mover' || t.of!.easy || t.of!.still > 14)) free = false; }); if (free) { m.aside = m.rest; m.passing = false; } }
+    else if (slow || m.held > 2.6) for (const e of slow ? (m.car ? [1.1, 1.45, 1.8] : [0.45, 0.7, 0.95]) : [0.6, 1.2, 1.9, 2.6, 3.3, 4.1, -0.6]) { const room = W[0].room + 0.1; if (slow && e > room && !m.car) break; if (W[0].turn && (!slow || m.car)) break; let free = true; this.each(m, m.nose - 0.4, m.nose + 13, m.rest + e, () => { free = false; }); if (!free || (e > room && !this.empty(m, m.rest + e))) continue; m.aside = m.rest + e; m.passing = !slow; m.held = 0; break; }
 
     const a = clamp((this.top - m.v) / dt, -7.5, m.half > 0.6 ? 2.6 : 2.3), v = Math.max(0, m.v + a * dt); m.braking = a < -0.6 || (v < 0.1 && this.top < 0.3); m.nod += (clamp(a, -4, 3) * 0.006 - m.nod) * Math.min(1, dt * 6); m.v = v < 0.02 && this.top < 0.05 ? 0 : v; m.still = m.v < 0.1 ? m.still + dt : 0;
     const rate = m.passing ? 1.4 : 0.7; m.left += clamp(m.aside - m.left, -rate * dt, rate * dt) * Math.min(1, m.v / 1.2); this.pose(m, dt);
@@ -151,20 +150,28 @@ export class Traffic {
   // ---- coming and going
   private sees(x: number, z: number, m: Rover, dx: number, dz: number): boolean { return this.view(x, z) === 2 || this.view(x + dx * m.nose, z + dz * m.nose) === 2 || this.view(x - dx * m.tail, z - dz * m.tail) === 2; }
   /** Set one down out of sight, best just round the corner ahead and coming this way. `open`: after a jump, also in plain sight. */
+  private down(m: Rover, l: Lane, s: number) {
+    m.on = true; m.way = [l]; m.was = undefined; m.mate = undefined; m.hold.length = 0; m.s = s; m.left = m.aside = m.rest; m.passing = false; m.held = m.still = m.hid = m.halt = m.nod = m.roll = m.steer = 0; m.served = -1; m.pace = 0.88 + this.R() * 0.2; m.v = (m.easy || l.v) * 0.7; this.plan(m); m.yaw = 0; this.pose(m, 0); return true;
+  }
+  /** A friend on another scooter, right behind. */
+  private join(m: Rover, to: Rover, open: boolean): Rover | null {
+    const l = to.way[0], s = to.s - to.tail - m.nose - 3 - this.R() * 3, o = this.o; if (s < m.tail + 1) return null; this.point(l, s, o); if (Math.hypot(this.pl.x - o.x, this.pl.z - o.z) < (open ? 11 : 24) || (!open && this.sees(o.x, o.z, m, o.dx, o.dz)) || this.fleet.some(q => q.on && q !== to && Math.hypot(q.x - o.x, q.z - o.z) < 7 + q.tail)) return null;
+    this.down(m, l, s); m.mate = to; m.pace = to.pace; m.v = to.v; return m;
+  }
   private enter(m: Rover, open: boolean): boolean {
     const pl = this.pl, L = this.close; if (!L.length) return false; const o = this.o; let best: Lane | undefined, at = 0, top = -9; let sum = 0; for (const l of L) sum += l.length;
     for (let k = 0; k < 18; k++) {
-      let u = this.R() * sum, l = L[0]; for (const c of L) { l = c; if ((u -= c.length) < 0) break; } const s = m.nose + 1 + this.R() * (l.length - m.nose - m.tail - 6); if (l.car !== m.car || l.dead || l.length < m.nose + m.tail + 6) continue; if (m.cyclo && !l.road.startsWith('ring') || m.bus && (l.area !== 'city' || l.rank < 3)) continue;
+      let u = this.R() * sum, l = L[0]; for (const c of L) { l = c; if ((u -= c.length) < 0) break; } const s = m.nose + 1 + this.R() * (l.length - m.nose - m.tail - 6); if (l.car !== m.car || l.dead || l.length < m.nose + m.tail + 6) continue; if (m.cyclo && !l.road.startsWith('ring') || m.bus && (l.area === 'town' || l.rank < 3)) continue;
       this.point(l, s, o); const x = pl.x - o.x, z = pl.z - o.z, d = Math.hypot(x, z); if (d < (open ? 11 : 24) || d > this.reach) continue; if (m.cyclo && (0 - o.x) * -o.dz + (-102.5 - o.z) * o.dx < 0) continue; if (l.y === undefined && l.area !== 'town') this.point(l, s, o);
       const v = this.view(o.x, o.z); if (!open && this.sees(o.x, o.z, m, o.dx, o.dz)) continue; let free = true; for (const q of this.fleet) if (q.on && q !== m && Math.hypot(q.x - o.x, q.z - o.z) < 12 + q.tail + m.nose) free = false; if (!free) continue;
       const w = this.R() * 0.5 + (v > 0 ? 0.6 : 0) + 0.5 * ((x * o.dx + z * o.dz) / d) - 0.7 * (d / this.reach) + (pl.vx * -x + pl.vz * -z > 0 ? 0.4 : 0); if (w > top) { top = w; best = l; at = s; }
     }
-    if (!best) return false; m.on = true; m.way = [best]; m.was = undefined; m.hold.length = 0; m.s = at; m.left = m.aside = m.rest; m.passing = false; m.held = m.still = m.hid = m.halt = m.nod = m.roll = m.steer = 0; m.served = -1; m.pace = 0.88 + this.R() * 0.2; m.v = (m.cyclo ? 2.5 : best.v) * 0.7; this.plan(m); m.yaw = 0; this.pose(m, 0); return true;
+    return !!best && this.down(m, best, at);
   }
   private leave(m: Rover) { m.on = false; m.hold.length = 0; m.way = []; m.x = m.z = 1e4; if (m.bus) this.lastBus = this.t; }
   private fill(open: boolean): boolean {
-    if (this.out >= this.most) return false; const cars = this.fleet.reduce((n, m) => n + (m.on && m.half > 0.6 ? 1 : 0), 0), list = this.fleet.filter(m => !m.on && m.i < this.kinds && (m.kind.where !== 'town' || this.town) && (m.kind.where !== 'city' || this.city) && !(m.bus && this.t - this.lastBus < 50) && !(m.car && cars >= Math.max(1, this.most * 0.3)));
-    if (!list.length) return false; const first = list.find(m => m.bus || m.cyclo), m = first && this.R() < 0.4 ? first : list[Math.floor(this.R() * list.length)]; return this.enter(m, open);
+    if (this.out >= this.most) return false; const cars = this.fleet.reduce((n, m) => n + (m.on && m.half > 0.6 ? 1 : 0), 0), list = this.fleet.filter(m => !m.on && m.i < this.kinds && (m.kind.where !== 'town' || this.town) && (m.kind.where !== 'road' || !this.town) && !(m.bus && this.t - this.lastBus < 50) && !(m.car && cars >= Math.max(1, this.most * 0.3)));
+    if (!list.length) return false; const first = list.find(m => m.bus || m.cyclo), m = first && this.R() < 0.4 ? first : list[Math.floor(this.R() * list.length)]; if (!this.enter(m, open)) return false; const two = (q: Rover) => q.half < 0.5 && !q.easy; if (two(m)) { let to: Rover | null = m; for (const q of list) if (to && q !== m && two(q) && this.out < this.most && this.R() < 0.6) to = this.join(q, to, open); } return true;
   }
   /** Of the fleet only the first so many are used. */ kinds = 1e9;
   private bubble(dt: number) {

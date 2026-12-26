@@ -1,4 +1,4 @@
-/** The parked motorbikes on screen: all in one draw, each with its own paint, finer the nearer it is; lettering and the dark under the tyres are one draw each. */
+/** The parked motorbikes and bicycles on screen: all in one draw, each with its own paint, finer the nearer it is; lettering and the dark under the tyres are one draw each. */
 import * as THREE from 'three';
 import { simplify } from '../people/sculpt.ts';
 import { lighten } from '../core/device.ts';
@@ -9,7 +9,7 @@ import { VEHICLES } from '../vehicles/garage.ts';
 import type { Shape } from '../vehicles/model.ts';
 import { vehicleMaterial } from '../vehicles/paint.ts';
 import type { VehicleId } from '../vehicles/types.ts';
-import { PARKED } from './parking.ts';
+import { PARKED, PEDALLED } from './parking.ts';
 
 /** One that is out on the road, for as long as it is far off. */
 export interface Rider { x: number; y: number; z: number; yaw: number; pitch: number; roll: number }
@@ -17,12 +17,14 @@ export interface Rider { x: number; y: number; z: number; yaw: number; pitch: nu
 /** How many are drawn fine, how many fairly fine and up to how far off, how far the plain ones reach, how far shadows and lettering do. */
 interface Plan { fine: number; near: number; fair: number; mid: number; far: number; shade: number; text: number; /** size of the sheet of lettering */ sheet: number; /** triangles of the finest, 0 for all it has */ best: number; /** triangles of a fairly fine one, and how close points of a plain one may be before they are made one */ lean: number; cell: number }
 const HIGH: Plan = { fine: 5, near: 15, fair: 10, mid: 34, far: 120, shade: 34, text: 17, sheet: 2048, best: 0, lean: 6000, cell: 0.06 };
-const PLAN: Record<QualityId, Plan> = { low: { fine: 1, near: 5, fair: 3, mid: 12, far: 42, shade: 0, text: 7, sheet: 1024, best: 5000, lean: 3300, cell: 0.12 }, medium: { fine: 1, near: 8, fair: 4, mid: 18, far: 80, shade: 18, text: 12, sheet: 1536, best: 0, lean: 4400, cell: 0.09 }, high: HIGH, ultra: HIGH };
+const PLAN: Record<QualityId, Plan> = { low: { fine: 1, near: 5, fair: 3, mid: 12, far: 42, shade: 0, text: 7, sheet: 1024, best: 5000, lean: 3300, cell: 0.12 }, medium: { fine: 2, near: 8, fair: 14, mid: 32, far: 80, shade: 18, text: 12, sheet: 1536, best: 0, lean: 3600, cell: 0.09 }, high: HIGH, ultra: HIGH };
 const POSE = new THREE.Matrix4(), SPOT = new THREE.Vector3(), TURNED = new THREE.Quaternion(), ANGLE = new THREE.Euler(), ONE = new THREE.Vector3(1, 1, 1);
 /** The plain ones have holes and shards that show nearer than this. */
 const CLOSE = 10;
 const LEAN = 0.13, STEER = 0.35, UP = new THREE.Vector3(0, 1, 0);
 
+/** Bicycles are little but round wheels, so they get the best of the plain drawing whatever the level: hardly more triangles. */
+export const makeParked = (id: VehicleId, detail: number) => BUILD[id]!.make(PEDALLED.includes(id) ? 0.59 : detail);
 type Geo = THREE.BufferGeometry;
 const KEEP = ['position', 'normal', 'aCol', 'aSurf'];
 /** One geometry out of several, each in its place. */
@@ -87,6 +89,7 @@ function standing(id: VehicleId, s: Shape, turned = STEER, leg = true) {
   const b = BUILD[id]!, one = new THREE.Matrix4(), parts = [{ g: s.body, m: one }], bar = new THREE.Matrix4(), o = s.built.steer;
   if (o && s.steer) { const q = new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(...o.axis)), back = q.clone().invert(); q.multiply(new THREE.Quaternion().setFromAxisAngle(UP, turned * b.ratio)); bar.compose(new THREE.Vector3(...o.at), q, new THREE.Vector3(1, 1, 1)); parts.push({ g: s.steer, m: bar }); const f = new THREE.Matrix4().makeRotationFromQuaternion(back).setPosition(new THREE.Vector3(...b.wheels[0]).sub(new THREE.Vector3(...o.at)).applyQuaternion(back)); parts.push({ g: s.wheel[0], m: bar.clone().multiply(f) }); }
   parts.push({ g: s.wheel[1], m: new THREE.Matrix4().makeTranslation(...b.wheels[1]) }); if (leg && s.stand && s.built.stand) parts.push({ g: s.stand, m: new THREE.Matrix4().makeTranslation(...s.built.stand.at) });
+  if (s.crank && s.built.crank) { const c = s.built.crank, a = 0.6; parts.push({ g: s.crank[0], m: new THREE.Matrix4().makeRotationX(-a).setPosition(...c.at) }); for (const q of [1, -1]) parts.push({ g: s.crank[1], m: new THREE.Matrix4().makeTranslation(q * c.x, c.at[1] - q * c.arm * Math.sin(a), c.at[2] - q * c.arm * Math.cos(a)) }); }
   return { parts, bar, one };
 }
 
@@ -98,7 +101,7 @@ export class Rack {
 
   /** Take in one kind. When all are in, `finish`. The shape is only read, not kept. */
   take(id: VehicleId, s: Shape) {
-    const { parts, bar, one } = standing(id, s), a = join(parts, KEEP), fair = leaner(a, this.plan.lean), plain = coarse(a, this.plan.cell), text: (Geo | null)[] = [], v = VEHICLES[id];
+    const { parts, bar, one } = standing(id, s), a = join(parts, KEEP), fair = leaner(a, this.plan.lean), plain = s.crank ? leaner(a, 1400) : coarse(a, this.plan.cell), /* thin tubes would fall together to nothing */ text: (Geo | null)[] = [], v = VEHICLES[id];
     for (const paint of new Set(this.mine(id).map(p => p.paint % v.paints.length))) {
       const list: { g: Geo; m: THREE.Matrix4 }[] = [], body = new THREE.Color(v.paints[paint].body), pale = 0.2126 * body.r + 0.7152 * body.g + 0.0722 * body.b > 0.45;
       s.decals.forEach((d, i) => {

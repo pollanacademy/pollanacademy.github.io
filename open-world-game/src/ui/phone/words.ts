@@ -5,7 +5,7 @@ import type { Lang } from '../strings.ts';
 
 const vi = {
   phone: 'Điện thoại', open: (n: number) => (n ? `Mở điện thoại, có ${n} phần thưởng trong sổ tay` : 'Mở điện thoại'), shut: 'Cất điện thoại', home: 'Màn hình chính', pocket: 'Dừng xe rồi hãy xem điện thoại', pocketSub: 'Đang lái thì để mắt trên đường nhé.',
-  app: { map: 'Bản đồ', bank: 'Ngân hàng', jobs: 'Việc làm', book: 'Sổ tay', garage: 'Xe của tôi', camera: 'Máy ảnh', music: 'Nhạc', moves: 'Cử chỉ', settings: 'Cài đặt' } as Record<App, string>,
+  app: { map: 'Bản đồ', friends: 'Bạn bè', bank: 'Ngân hàng', jobs: 'Việc làm', book: 'Sổ tay', garage: 'Xe của tôi', camera: 'Máy ảnh', music: 'Nhạc', moves: 'Cử chỉ', settings: 'Cài đặt' } as Record<App, string>,
   m: (n: string) => `${n} m`, km: (n: string) => `${n} km`, you: 'Bạn', here: 'Bạn đang ở đây',
   map: {
     to: (n: string) => `Đến: ${n}`, going: 'Đang chỉ đường', none: 'Chạm vào bản đồ hay một nơi bên dưới để chỉ đường.', stop: 'Bỏ chỉ đường', point: 'Điểm đã chọn', all: 'Tất cả', near: 'Nơi gần bạn', plus: 'Phóng to', minus: 'Thu nhỏ', centre: 'Về chỗ của bạn', plan: 'Bản đồ thị trấn', walk: 'đi bộ', ride: 'đi xe',
@@ -26,7 +26,7 @@ const vi = {
 export type Words = typeof vi;
 const en: Words = {
   phone: 'Phone', open: n => (n ? `Open the phone, ${n} rewards wait in the notebook` : 'Open the phone'), shut: 'Put the phone away', home: 'Home screen', pocket: 'Stop first, then look at your phone', pocketSub: 'Eyes on the road while you drive.',
-  app: { map: 'Map', bank: 'Bank', jobs: 'Jobs', book: 'Notebook', garage: 'My vehicles', camera: 'Camera', music: 'Music', moves: 'Gestures', settings: 'Settings' },
+  app: { map: 'Map', friends: 'Friends', bank: 'Bank', jobs: 'Jobs', book: 'Notebook', garage: 'My vehicles', camera: 'Camera', music: 'Music', moves: 'Gestures', settings: 'Settings' },
   m: n => `${n} m`, km: n => `${n} km`, you: 'You', here: 'You are here',
   map: {
     to: (n: string) => `To: ${n}`, going: 'On the way to', none: 'Tap the map or a place below to get directions.', stop: 'Clear the way', point: 'Chosen point', all: 'All', near: 'Places near you', plus: 'Zoom in', minus: 'Zoom out', centre: 'Back to you', plan: 'Map of the town', walk: 'on foot', ride: 'driving',

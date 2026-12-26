@@ -40,7 +40,7 @@ test('the two streets of a crossing never have green together', () => {
 test('post and bus stop build', () => { const k = new Kit(() => 0, 1, 1), g = new Kit(() => 0, 1, 2); trafficPost(k); assert.ok(k.ni / 3 < 5000, `${k.ni / 3}`); const n = k.ni; busStop(k, g, new Signs(2048), 'Hoa Phượng', '01 · 05 · 19'); assert.ok((k.ni - n) / 3 < 4000 && g.ni > 0); });
 test('trees, lamps and bikes stand on the pavement, never on the road or in a house', () => {
   const { lots, houses } = plan(), s = furnish(lots), B = [...lots.map(l => ({ ...l, ...FOOT[l.kind] })), ...houses.map(h => ({ ...h, d: 12 }))]; assert.ok(s.posts.length > 40 && s.bikes.length > 200 && s.spots.length > 1000);
-  assert.equal(squeeze(s.bikes.map(b => [b.x, b.z, b.rot, 0])), BIKES);
+  assert.equal(squeeze(s.bikes.map(b => [b.x, b.z, b.rot, b.box ? 1 : 0])), BIKES);
   for (const p of [...s.spots.filter(p => p.id !== 'wires'), ...s.bikes.map(b => ({ ...b, id: 'bike' }))]) { assert.ok(kerb(p.x, p.z) < -.3 && beyond(p.x, p.z) < 0, `${p.id} ${p.x} ${p.z} ${kerb(p.x, p.z)}`); for (const b of B) { const dx = p.x - b.x, dz = p.z - b.z; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue; const c = Math.cos(b.rot), q = Math.sin(b.rot), u = dx * c - dz * q, v = dx * q + dz * c; assert.ok(!(Math.abs(u) < b.w / 2 && v < 0 && v > -b.d), `${p.id} in ${b.x} ${b.z}`); } }
   for (const p of s.spots) assert.ok(THINGS[p.id], p.id); assert.equal(new Set(s.posts.map(p => `${p.x} ${p.z}`)).size, s.posts.length);
 });

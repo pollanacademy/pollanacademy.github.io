@@ -11,6 +11,7 @@ import type { Atlas } from './atlas.ts';
 import { drawCount, SWAY_GLSL } from './foliage.ts';
 import { PASSES, type Pass } from './sun.ts';
 import { growTree, type TreeModel } from './treegen.ts';
+import { SHADE } from '../town/shade.ts';
 
 /** Grown models: kind, height they were grown at, trunk radius, seed. TREES entries pick one and scale it. */
 const MODELS: [TreeKind, number, number, number][] = [
@@ -31,6 +32,8 @@ export function outside(x: number, z: number): number {
 }
 
 interface Placed { leaves: THREE.Mesh; bark: THREE.Mesh; x: number; z: number; high: number; geos: THREE.BufferGeometry[]; coarse: THREE.BufferGeometry; model: TreeModel }
+/** Street trees of one kind: drawn whole close by, as bigger and fewer leaves far off. */
+interface Row { at: { m: THREE.Matrix4; x: number; z: number }[]; leaves: THREE.InstancedMesh; bark: THREE.InstancedMesh; mid: THREE.InstancedMesh; near: number }
 interface Wood { mesh: THREE.InstancedMesh; g: THREE.BufferGeometry; mid: boolean; thin?: THREE.BufferGeometry }
 
 export class Trees {
@@ -38,6 +41,7 @@ export class Trees {
   models: TreeModel[] = [];
   private placed: Placed[] = [];
   private woods: Wood[] = [];
+  private rows: Row[] = []; private town = true;
   /** Bark by kind, for whoever plants these trees elsewhere. */
   bark?: Record<BarkKind, THREE.Material>; barkDepth?: THREE.Material;
   private barks?: ReturnType<typeof makeBarkTextures>;
@@ -46,6 +50,7 @@ export class Trees {
   constructor(ctx: Ctx) { this.ctx = ctx; this.group.name = 'trees'; PASSES.add(this.pass); }
   /** The wide shadow map of a phone gets by with fewer leaves: its dots are a hand wide. */
   private pass = (w: Pass) => {
+    for (const r of this.rows) { const n = r.at.length, on = this.town, all = w === 'far'; r.mid.count = all ? n : n - r.near; r.leaves.visible = r.bark.visible = on && !all && r.near > 0; r.mid.visible = on && w !== 'near' && r.mid.count > 0; r.leaves.castShadow = r.bark.castShadow = w === 'near'; r.mid.castShadow = all; }
     if (!this.ctx.quality.beat) return;
     if (w === 'far') for (const p of this.placed) { p.leaves.geometry = p.geos[2]; p.bark.geometry = p.coarse; }
     for (const o of this.woods) if (o.thin) o.mesh.geometry = w === 'far' ? o.thin : o.g;
@@ -94,9 +99,21 @@ export class Trees {
       leaves.name = bark.name = t.kind;
       this.placed.push({ leaves, bark, x: t.x, z: t.z, high: t.height, geos: geos[mi], coarse: coarse[mi], model: m });
     }
+    this.street(leafMat, leafDepth, mats, barkDepth, lod);
     if (!ISLAND.on) this.woodland(leafMat, farMat, leafDepth);
     this.setQuality(ctx.quality);
     await step(1);
+  }
+
+  private street(leafMat: THREE.Material, leafDepth: THREE.Material, barks: Record<BarkKind, THREE.Material>, barkDepth: THREE.Material, lod: (g: THREE.BufferGeometry, keep: number) => THREE.BufferGeometry) {
+    for (const [kind, mi, wide] of [['phượng', 0, 1.22], ['sao', 9, 1.05]] as const) {
+      const list = SHADE.filter(t => t.kind === kind), m = this.models[mi], q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = list.map(t => { const s = t.height / m.height; return { x: t.x, z: t.z, m: new THREE.Matrix4().compose(new THREE.Vector3(t.x, 0.12, t.z), q.setFromAxisAngle(up, t.seed * 2.4), new THREE.Vector3(s * wide, s, s * wide)) }; });
+      const coarse = lod(m.bark, 1); coarse.computeBoundingSphere(); coarse.setDrawRange(0, m.bark.userData.coarse as number);
+      const make = (g: THREE.BufferGeometry, mat: THREE.Material, depth: THREE.Material) => { const o = new THREE.InstancedMesh(g, mat, at.length); o.name = kind; o.frustumCulled = o.matrixAutoUpdate = false; o.receiveShadow = true; o.customDepthMaterial = depth; this.group.add(o); return o; };
+      const leaves = make(lod(m.leaves, 0.78), leafMat, leafDepth), bark = make(this.ctx.quality.id === 'high' ? m.bark : coarse, barks[BARK[m.kind]], barkDepth), mid = make(lod(m.mid, 1), leafMat, leafDepth), c = new THREE.Color();
+      at.forEach((_, i) => { const v = 0.94 + ((i * 7) % 5) * 0.03; if (kind === 'phượng') c.setRGB(2, 1, 1); else c.setRGB(v * 0.95, v, v * 0.92); leaves.setColorAt(i, c); mid.setColorAt(i, c); });
+      this.rows.push({ at, leaves, bark, mid, near: -1 });
+    }
   }
 
   /** The belt of trees around the property, in angular sectors so most of it can be culled. */
@@ -145,11 +162,19 @@ export class Trees {
     this.low = q.id === 'low';
     const wide = q.shadowMap >= 1536; // only the far cascade reaches the woods
     for (const w of this.woods) { w.g.setDrawRange(0, drawCount(w.g, q.foliage)); w.thin?.setDrawRange(0, drawCount(w.g, q.foliage * 0.45)); w.mesh.castShadow = wide && w.mid; w.mesh.receiveShadow = wide && w.mid; }
+    for (const r of this.rows) for (const g of [r.leaves.geometry, r.mid.geometry]) g.setDrawRange(0, drawCount(g, (g.userData.keep as number) * q.foliage));
     for (const p of this.placed) for (const g of p.geos) g.setDrawRange(0, drawCount(g, (g.userData.keep as number) * q.foliage));
   }
 
   update(eye: THREE.Vector3) {
     const lean = !!this.ctx.quality.beat;
+    this.town = Math.hypot(eye.x, eye.z + 90) < 450;
+    if (this.town) for (const r of this.rows) {
+      const D = (t: { x: number; z: number }) => Math.hypot(eye.x - t.x, eye.z - t.z) * lens.k, close = r.at.filter(t => D(t) < (this.low ? 20 : lean ? 30 : 48)), rest = r.at.filter(t => !close.includes(t)); r.near = close.length;
+      close.forEach((t, i) => { r.leaves.setMatrixAt(i, t.m); r.bark.setMatrixAt(i, t.m); }); [...rest, ...close].forEach((t, i) => r.mid.setMatrixAt(i, t.m)); r.leaves.count = r.bark.count = close.length;
+      r.leaves.instanceMatrix.needsUpdate = r.bark.instanceMatrix.needsUpdate = r.mid.instanceMatrix.needsUpdate = true;
+    }
+    this.pass('main');
     for (const p of this.placed) {
       // from the plaza on, houses and the wood stand before the low trees of the gardens
       if (lean) { const on = p.z < -20 || p.high > 10.5 || eye.z > -76; p.leaves.visible = p.bark.visible = on; if (!on) continue; }

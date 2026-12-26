@@ -331,6 +331,11 @@ export const hasPaint = (g: GarageState, id: VehicleId, paint: string): boolean 
 export const paintsFor = (g: GarageState, id: VehicleId): Paint[] => [...VEHICLES[id].paints, ...LIMITED_PAINTS.filter(q => q.vehicle === id && hasPaint(g, id, q.id))];
 const mayUse = (g: GarageState, id: VehicleId, paint: string) => paintsFor(g, id).some(c => c.id === paint);
 
+/** What the showroom opens on: the best one there is money for among those the player has the level for, or else the first motorbike of that level to save up for, or else one that is theirs. Never one that is still locked. */
+export function opensOn(s: Buyer, ids: VehicleId[]): VehicleId {
+  const level = playerLevel(s.town), may = ids.filter(i => needOf(i) <= level), open = may.filter(i => !ownedOf(s.garage, i));
+  return open.filter(i => VEHICLES[i].price <= s.money).pop() ?? open.find(i => groupOf(i) !== 'bicycle') ?? open[0] ?? may.pop() ?? ids[0];
+}
 /** Any colour comes with the vehicle; only painting it again costs extra. */
 export function canBuy(s: Buyer, id: VehicleId): Deal { return ownedOf(s.garage, id) ? 'owned' : playerLevel(s.town) < needOf(id) ? 'level' : s.money < VEHICLES[id].price ? 'money' : 'ok'; }
 export function buyVehicle(s: Buyer, id: VehicleId, paint: string): Deal {

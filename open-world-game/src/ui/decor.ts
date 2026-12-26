@@ -1,5 +1,5 @@
 import type { GameApi } from '../core/types.ts';
-import { KINDS, PIECES, ROOM_MAX, countOf, furnishing, homeOf, pieceOf, stored, type Kind, type Piece } from '../home/home.ts';
+import { KINDS, PIECES, ROOM_MAX, countOf, furnishing, homeOf, pieceOf, stored, suited, type Kind, type Piece } from '../home/home.ts';
 import './look.css';
 import './room.css';
 import { h, replay, svg } from './dom.ts';
@@ -40,7 +40,7 @@ export class Decorate {
   open(): void { this.api.arrange(true); this.key = this.told = ''; this.late = PIECES.map(p => p.id).filter(i => !this.cards[i].art.firstChild); this.shelf(this.kind); }
   close(): void { this.api.arrange(false); }
   get first(): HTMLElement { return this.tabs[this.kind]; }
-  private shelf(k: Kind): void { this.kind = k; this.tabs[k].checked = true; const l = PIECES.filter(p => p.kind === k); this.list.replaceChildren(...l.map(p => this.cards[p.id].label)); this.list.scrollTo(0, 0); if (!l.some(p => p.id === this.id)) this.id = l[0].id; this.cards[this.id].input.checked = true; this.told = ''; this.refresh(true); }
+  private shelf(k: Kind): void { this.kind = k; this.tabs[k].checked = true; const here = homeOf(this.api.indoors() ?? ''), l = PIECES.filter(p => p.kind === k && (!here || suited(here, p))); this.list.replaceChildren(...l.map(p => this.cards[p.id].label)); this.list.scrollTo(0, 0); if (!l.some(p => p.id === this.id)) this.id = l[0].id; this.cards[this.id].input.checked = true; this.told = ''; this.refresh(true); }
   private get piece(): Piece { return pieceOf(this.id)!; }
 
   refresh(force = false): void {

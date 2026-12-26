@@ -32,47 +32,51 @@ export function seaMaterial(ctx: Ctx, wide = false): THREE.MeshStandardMaterial 
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { uTime: ctx.uniforms.uTime });
     const rep = (s: string, a: string, b: string) => { if (!s.includes(a)) throw new Error('sea shader: ' + a); return s.replace(a, b); };
-    sh.vertexShader = rep(sh.vertexShader, '#include <common>', '#include <common>\nattribute float aDepth; varying float vDepth; varying vec3 vWp; uniform float uTime;');
+    sh.vertexShader = rep(sh.vertexShader, '#include <common>', '#include <common>\nattribute float aDepth; varying float vDepth, vLift; varying vec3 vWp; uniform float uTime;');
     // a slow swell that lifts the waterline up the sand and draws it back
     sh.vertexShader = rep(sh.vertexShader, '#include <begin_vertex>', `#include <begin_vertex>
       float lift = .055*sin(uTime*.62 + position.x*.045) + .03*sin(uTime*.93 + position.x*.11 + 1.7); lift *= exp(-max(aDepth, 0.)*.35);
       float far = smoothstep(2., 6., aDepth); lift += far*(.10*sin(position.z*.21 + uTime*.8 + position.x*.05) + .07*sin(position.x*.17 - uTime*.6));
-      transformed.y += lift; vDepth = aDepth + lift; vWp = transformed;`);
+      transformed.y += lift; vDepth = aDepth + lift; vLift = lift; vWp = transformed;`);
     let f = sh.fragmentShader;
-    f = rep(f, '#include <common>', `#include <common>\nvarying float vDepth; varying vec3 vWp; uniform float uTime;\n${NOISE_GLSL}
+    f = rep(f, '#include <common>', `#include <common>\nvarying float vDepth; varying float vLift; varying vec3 vWp; uniform float uTime;\n${NOISE_GLSL}
       float wv(vec2 p, float t){ return gNoise(p*vec2(.35, .8) + vec2(t*.10, t*.42))*1.0 + gNoise(p*vec2(1.1, 1.9) + vec2(-t*.35, t*.55))*.42 + gNoise(p*3.7 + vec2(t*.6, -t*.5))*.16; }`);
     f = rep(f, '#include <map_fragment>', `
-      vec2 P = vWp.xz; float dist = length(vViewPosition), dp = max(vDepth, 0.);
+      vec2 P = vWp.xz; float dist = length(vViewPosition), dw = vDepth;
+      // off the town the depth is known exactly (townGround in core/town.ts): no corners of the mesh in the waterline
+      { float o = -166. + 2.2*sin(P.x*.055 + .6) + 1.1*sin(P.x*.13) - P.y, k = smoothstep(94., 78., abs(P.x))*smoothstep(-260., -215., P.y)*step(P.y, -120.); if (k > 0.) dw = mix(dw, (o > 0. ? .052*o + .0016*o*o : .047*o) + vLift, k); }
+      float dp = max(dw, 0.);
       // light on the sand under shallow water
       float ca = pow(1. - abs(gNoise(P*1.5 + uTime*.35) - gNoise(P*1.5 - uTime*.3 + 7.)), 9.)*smoothstep(1.6, .1, dp)*smoothstep(60., 15., dist);
-      vec3 shal = vec3(.115, .43, .40), mid = vec3(.022, .235, .275), deep = vec3(.008, .085, .150);
+      vec3 shal = vec3(.060, .43, .42), mid = vec3(.012, .245, .300), deep = vec3(.006, .080, .165);
       float patchy = gNoise(P*.035 + 4.)*.6 + gNoise(P*.09)*.4;
       vec3 body = mix(shal, mid, smoothstep(.25, 2.4, dp + patchy*.9 - .4)); body = mix(body, deep, smoothstep(2.4, 8.5, dp + patchy*2. - 1.));
       body += ca*vec3(.16, .20, .13);
-      // foam: the lip of the swash, one or two broken lines behind it, lace between
-      float lace = gNoise(P*3.1 + vec2(0., uTime*.25))*.6 + gNoise(P*8.3 - uTime*.2)*.4, warp = gNoise(vec2(P.x*.16, uTime*.05))*1.6 + gNoise(vec2(P.x*.7, 3.))*.4;
-      float ph = dp*3.1 + uTime*.34 + warp; float roll = fract(ph); float crest = smoothstep(.0, .06, roll)*smoothstep(.42, .06, roll)*smoothstep(1.35, .30, dp);
-      float foam = smoothstep(.13, .0, dp - .05*lace)*smoothstep(-.01, .02, vDepth)*.9 + crest*smoothstep(.40, .66, lace + crest*.25)*.9; foam = clamp(foam, 0., 1.);
+      body = mix(body, vec3(.004, .070, .190), .75*smoothstep(160., 700., dist));
+      // foam: a thin lip where the water ends and one or two soft lines rolling in behind it; off is metres out
+      float off = (sqrt(.0027 + .0064*dp) - .052)*312.5, lace = gNoise(P*2.3 + vec2(0., uTime*.2))*.6 + gNoise(P*6.7 - uTime*.18)*.4, bend = gNoise(P*.05 + uTime*.02)*.9;
+      float roll = fract(off*.105 + uTime*.075 + bend), crest = smoothstep(.0, .035, roll)*smoothstep(.20, .035, roll)*smoothstep(15., 9., off)*smoothstep(.4, 2.2, off)*smoothstep(.30, .62, gNoise(P*.09 + floor(off*.105 + uTime*.075 + bend)*7.));
+      float foam = smoothstep(.075, .0, dp - .035*lace)*smoothstep(-.01, .02, dw)*.62 + crest*smoothstep(.20, .62, lace + crest*.35)*.72; foam = clamp(foam, 0., 1.);
       diffuseColor.rgb = mix(body, vec3(.86, .88, .86), foam);`);
     f = rep(f, '#include <roughnessmap_fragment>', 'float roughnessFactor = mix(.10 + .16*smoothstep(40., 260., dist), .9, foam);');
     f = rep(f, '#include <normal_fragment_maps>', `
       { float t = uTime, e = .12 + dist*.0025, amp = .20*smoothstep(0., .8, dp + .06)*mix(1., .28, smoothstep(20., 260., dist)); float h = wv(P, t), hx = wv(P + vec2(e, 0.), t), hz = wv(P + vec2(0., e), t);
         normal = normalize((viewMatrix*vec4(normalize(vec3((h - hx)/e*amp, 1., (h - hz)/e*amp)), 0.)).xyz); }`);
     f = rep(f, '#include <opaque_fragment>', `
-      { float nv = saturate(dot(normal, normalize(vViewPosition))), fr = .02 + .98*pow(1. - nv, 5.); float murk = 1. - exp(-dp*1.35);
-        diffuseColor.a = max(mix(mix(.22, .97, murk), 1., fr), foam*.95)*smoothstep(-.012, .03, vDepth); }
+      { float nv = saturate(dot(normal, normalize(vViewPosition))), fr = .02 + .98*pow(1. - nv, 5.); float murk = 1. - exp(-dp*.95);
+        diffuseColor.a = max(mix(mix(.12, .97, murk), 1., fr), foam*.95)*smoothstep(-.012, .03, dw); outgoingLight *= mix(vec3(1.), vec3(.58, .80, 1.), smoothstep(120., 520., dist)); }
       #include <opaque_fragment>`);
     if (wide) {
       sh.vertexShader = rep(sh.vertexShader, 'attribute float aDepth;', 'attribute float aDepth, aFresh, aLess; varying float vFresh, vLess;');
       sh.vertexShader = rep(sh.vertexShader, 'transformed.y += lift;', 'vFresh = aFresh; vLess = aLess; lift *= (1. - aFresh)*(1. - smoothstep(35., 110., distance(cameraPosition, position))); transformed.y += lift;');
       f = rep(f, 'varying float vDepth;', 'varying float vDepth, vFresh, vLess;');
-      f = rep(f, 'float patchy =', `if (vFresh > .5 && vDepth < -.012) discard; // lakes and rivers: green over mud, no surf
+      f = rep(f, 'float patchy =', `if (vFresh > .5 && dw < -.012) discard; // lakes and rivers: green over mud, no surf
       shal = mix(shal, vec3(.125, .175, .085), vFresh); mid = mix(mid, vec3(.040, .110, .072), vFresh); deep = mix(deep, vec3(.016, .062, .056), vFresh);
       ca *= 1. - .75*vFresh;
       float patchy =`);
       f = rep(f, 'foam = clamp(foam, 0., 1.);', 'foam = clamp(foam, 0., 1.)*(1. - vFresh)*(1. - smoothstep(350., 900., dist)); body *= .86 + .28*gNoise(P*.006 + uTime*.004);');
       f = rep(f, 'float t = uTime, e = .12 + dist*.0025, amp = .20*', 'float t = uTime*mix(1., .45, vFresh), e = .12 + dist*.0025, amp = mix(.20, .085, vFresh)*');
-      f = rep(f, 'foam*.95)*smoothstep(-.012, .03, vDepth);', 'max(foam*.95, smoothstep(3., 5.5, dp)))*smoothstep(-.012, .03, vDepth)*(1. - vLess);');
+      f = rep(f, 'foam*.95)*smoothstep(-.012, .03, dw);', 'max(foam*.95, smoothstep(3., 5.5, dp)))*smoothstep(-.012, .03, dw)*(1. - vLess);');
     }
     sh.fragmentShader = f;
   };

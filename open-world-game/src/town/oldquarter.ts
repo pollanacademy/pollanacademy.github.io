@@ -7,13 +7,12 @@ import { THINGS } from '../city/things.ts';
 import { Library, type Brush, type Model, type Spot } from '../city/library.ts';
 import type { Collider } from '../core/collide.ts';
 import { rng } from '../core/noise.ts';
-import { escooter } from '../island/country/village.ts';
 import { addFloor } from '../island/deck.ts';
 import { ROADS, VERGE, along, ready } from '../island/plan.ts';
 import { claim, register } from '../island/squares.ts';
 import { L } from '../world/bake.ts';
 import { Kit, type V3 } from '../world/kit.ts';
-import { bench, bicycle, item, lamp, lowTable, plasticStool, pole, potPlant, silkLantern, stall } from './bits.ts';
+import { bench, item, lamp, lowTable, plasticStool, pole, potPlant, silkLantern, stall } from './bits.ts';
 import { HALL, STANDS, hall, hallSolids } from './market.ts';
 import { Quarter, plotColliders, type Plot } from './quarter.ts';
 import type { Place } from './school.ts';
@@ -59,7 +58,7 @@ function string({ k, lod }: Brush) {
   for (let i = -3; i <= 3; i++) { const x = i * 1.75, c = [0xd9402f, 0xf0b63a, 0x3f9a78, 0xe58aa0][(i + 3) % 4], r = i % 2 ? 0.2 : 0.26; if (lod < 2) silkLantern(k, x, sag(x) - 0.42, 0, r, c, 0.5, sag(x)); else k.mat(L.plain, c, { weather: 0, vary: 0, glow: 0.3 }).rock(r, r * 0.8, r, x, sag(x) - 0.42, 0, { det: 0, rough: 0, sq: 0 }); }
 }
 const block = (k: Kit, c: number, w: number, h: number, d: number, y: number) => k.mat(L.plain, c, { weather: 0, vary: 0 }).box(w, h, d, 0, y, 0, { b: 0 });
-const scooter = (c: number): Model => ({ draw: ({ k, lod }) => { if (lod < 2) escooter(k, c); else { block(k, c, 1.1, 0.35, 0.24, 0.52); k.box(0.2, 0.6, 0.3, 0.5, 0.7, 0, { b: 0 }); } }, reach: [14, 45, 110] });
+interface Bike { x: number; z: number; rot: number; pedal: boolean }
 const TOP = { fruit: 0xdf8f3a, veg: 0x6f9a42, fish: 0xa9bac2, spice: 0xb8843a, baskets: 0xc99c62, flowers: 0xd9608a };
 const goods = Object.keys(TOP) as (keyof typeof TOP)[];
 const MODELS: Record<string, Model> = {
@@ -67,15 +66,13 @@ const MODELS: Record<string, Model> = {
   ...Object.fromEntries(['me 1', 'me 2', 'me 3', 'bins'].map(n => [n, THINGS[n]])),
   pole: { draw: ({ k, lod }) => { if (lod < 2) pole(k); else k.mat(L.stone, 0xb9b7b0, { weather: 4 }).cyl([0, 0, 0], [0, 8.3, 0], 0.17, 0.1, 5, false).box(1.5, 0.08, 0.08, 0, 7.75, 0.12, { b: 0 }); }, reach: [22, 70, 260] }, wires: THINGS.wires,
   ...Object.fromEntries(goods.map((g, i) => [`stall ${g}`, { draw: ({ k, pl, lod }) => { if (lod < 2) stall(k, pl, g, i); else { block(k, 0x8f6d4c, 2.8, 0.8, 1.4, 0.4); block(k, TOP[g], 2.5, 0.16, 1.1, 0.9); } }, reach: [11, 32, 90] } satisfies Model])),
-  ...Object.fromEntries([0xe9e6dc, 0xc8453a, 0x9fd0cc, 0x3a5f8a].map((c, i) => [`xe ${i}`, scooter(c)])),
-  bike: { draw: ({ k, lod }) => { k.push(0, 0, 0, 0, 0.1); if (lod < 2) bicycle(k, 0x3f7f8a); else block(k, 0x3f7f8a, 1.2, 0.5, 0.05, 0.55); k.pop(); }, reach: [12, 35, 80] },
   table: { draw: ({ k, lod }) => { if (lod === 2) return void block(k, 0x2f6fb0, 0.6, 0.5, 0.6, 0.25); lowTable(k, 0x2f6fb0); for (let j = 0; j < 4; j++) plasticStool(k, Math.cos(j * 1.57 + 0.3) * 0.68, Math.sin(j * 1.57 + 0.3) * 0.62, [0xc9402f, 0x2f6fb0, 0x2f8f6a][j % 3]); }, reach: [13, 36, 90] },
   pots: { draw: ({ k, pl, lod }) => { if (lod === 2) return void block(k, 0x4f7a32, 0.9, 0.6, 0.4, 0.5); potPlant(k, pl, 0, 0, 0, 1.25, 0xb5643c, 1); potPlant(k, pl, 0.42, 0, 0.12, 0.8, 0x4f7a86, 2); potPlant(k, pl, -0.36, 0, 0.18, 0.7, 0xd9cbb0, 3); }, reach: [14, 40, 80] },
   bench: { draw: ({ k, lod }) => { if (lod < 2) bench(k); else block(k, 0xb07c4c, 1.8, 0.1, 0.5, 0.45); }, reach: [14, 45, 120] }, lamp: { draw: ({ k, lod }) => { if (lod < 2) lamp(k); else k.mat(L.plain, 0x2c3a38, { weather: 0 }).cyl([0, 0, 0], [0, 3.1, 0], 0.06, 0.05, 4, false); }, reach: [18, 60, 160] },
   ...Object.fromEntries([0xc9503a, 0x3a7f8c, 0x3f8f86].map((c, i) => [`cart ${i}`, { draw: ({ k, pl, sg, lod }) => { if (lod < 2) item(k, k, pl, sg, { kind: 'cart', x: 0, z: 0, rot: 0, r: 1, c, zone: 'plaza' }, 0); else { block(k, c, 1.7, 0.7, 0.9, 0.75); block(k, c, 1.95, 0.25, 1.25, 2.35); } }, reach: [16, 50, 130] } satisfies Model])),
 };
-const { spots, solid } = (() => {
-  const spots: Spot[] = [], solid: Collider[] = [], r = rng(431), put = (id: string, p: { x: number; z: number; rot: number }, turn = 0, s?: Spot['s']) => spots.push({ id, x: p.x, y: MARKET.y! + UP, z: p.z, rot: p.rot + turn, ...(s ? { s } : {}) }), post = (p: { x: number; z: number }, q: number) => solid.push({ t: 'c', x: p.x, z: p.z, r: q }), box = (p: { x: number; z: number; rot: number }, hx: number, hz: number, h?: number, turn = 0) => solid.push({ t: 'b', x: p.x, z: p.z, hx, hz, rot: p.rot + turn, ...(h ? { top: MARKET.y! + UP + h } : {}) });
+const { spots, solid, bikes } = (() => {
+  const spots: Spot[] = [], solid: Collider[] = [], bikes: Bike[] = [], leave = (p: { x: number; z: number; rot: number }, pedal = false) => bikes.push({ x: p.x, z: p.z, rot: p.rot - PI / 2, pedal }), r = rng(431), put = (id: string, p: { x: number; z: number; rot: number }, turn = 0, s?: Spot['s']) => spots.push({ id, x: p.x, y: MARKET.y! + UP, z: p.z, rot: p.rot + turn, ...(s ? { s } : {}) }), post = (p: { x: number; z: number }, q: number) => solid.push({ t: 'c', x: p.x, z: p.z, r: q }), box = (p: { x: number; z: number; rot: number }, hx: number, hz: number, h?: number, turn = 0) => solid.push({ t: 'b', x: p.x, z: p.z, hx, hz, rot: p.rot + turn, ...(h ? { top: MARKET.y! + UP + h } : {}) });
   const G = (x: number, z: number, rot = 0) => ({ ...at(MARKET, x, z), rot: MARKET.rot + rot }), I = (x: number, z: number, rot = 0) => ({ ...at(IN, x, z), rot: IN.rot + rot });
   put('hall', I(0, 0)); for (const s of STANDS) put(`stall ${s.goods}`, I(s.x, s.z, s.rot)); for (const c of hallSolids()) solid.push({ ...c, ...I(c.x, c.z) } as Collider);
   // poles with their cables on the far side, trees on both, never one before the other
@@ -83,16 +80,18 @@ const { spots, solid } = (() => {
   let n = 0; for (const side of [-1, 1] as Side[]) for (let s = FROM + 16.5; s < TO - 4; s += 27) { if (side > 0 && Math.abs(s - MID) < HALF + 3) continue; const p = beside(R, s, side, EDGE + 0.72); put(`me ${1 + (n++ % 3)}`, p); post(p, 0.27); }
   for (let s = FROM + 9; s < TO; s += 13.5) { const p = beside(R, s, 1, 0); put('string', p); }
   // what stands before the shops
-  SHOPS.forEach((h, i) => { if (i >= main) { const t = r(), e = i % 2 ? 1 : -1, q = (x: number, z: number, a = 0) => ({ ...at(h as Place, x, z), rot: h.rot + a }); if (t < 0.4) put('pots', q(e * h.w * 0.36, 0.4)); else if (t < 0.62) { const p = q(e * h.w * 0.14, 0.62, 0.06); put(t < 0.52 ? 'bike' : `xe ${i % 4}`, p); box(p, 0.8, 0.22, 0.9); } return; }
+  SHOPS.forEach((h, i) => { if (i >= main) { const t = r(), e = i % 2 ? 1 : -1, q = (x: number, z: number, a = 0) => ({ ...at(h as Place, x, z), rot: h.rot + a }); if (t < 0.4) put('pots', q(e * h.w * 0.36, 0.4)); else if (t < 0.62) { leave(q(e * h.w * 0.14, 0.62, 0.06), t < 0.52); } return; }
     const t = r(), side = i % 2 ? 1 : -1, p = (x: number, z: number, rot = 0) => ({ ...at(h as Place, x, z), rot: h.rot + rot }), z = h.walk === 0 ? 1.55 : 1.3; if (Math.min(...spots.filter(o => /^(me|pole)/.test(o.id)).map(o => Math.hypot(o.x - h.x, o.z - h.z))) < 3.4) { if (t < 0.6) put('pots', p(side * h.w * 0.36, 0.45)); return; }
-    if (t < 0.3) { for (let j = 0; j < 2; j++) { const q = p(side * (0.4 + j * 0.8), z, PI / 2 + 0.08 * side); put(`xe ${Math.floor(r() * 4)}`, q); box(q, 0.8, 0.22, 0.9); } } else if (t < 0.58) { const q = p(side * h.w * 0.22, z); put('table', q); box(q, 0.3, 0.3, 0.5); } else if (t < 0.72) put('bike', p(-side * h.w * 0.2, z, 0.1)); if (r() < 0.5) put('pots', p(-side * h.w * 0.38, 0.42)); });
+    if (t < 0.3) { for (let j = 0; j < 2; j++) { const q = p(side * (0.4 + j * 0.8), z, PI / 2 + 0.08 * side); r(); leave(q); } } else if (t < 0.58) { const q = p(side * h.w * 0.22, z); put('table', q); box(q, 0.3, 0.3, 0.5); } else if (t < 0.72) leave(p(-side * h.w * 0.2, z, 0.1), true); if (r() < 0.5) put('pots', p(-side * h.w * 0.38, 0.42)); });
   // poles down the lanes, trees in the yards between
   for (const side of [-1, 1] as Side[]) { const Q: { x: number; z: number }[] = []; for (let s = L0 + 6; s < L1; s += 26) { const p = beside(R, s, side, LANE[side] + NARROW - 0.28); put('pole', p); post(p, 0.18); Q.push(p); } for (let i = 0; i + 1 < Q.length; i++) { const [a, b] = side < 0 ? [Q[i + 1], Q[i]] : [Q[i], Q[i + 1]], l = Math.hypot(b.x - a.x, b.z - a.z); put('wires', { x: a.x, z: a.z, rot: Math.atan2(a.z - b.z, b.x - a.x) }, 0, [l / 30, 1, 1]); } }
   for (let s = 262, i = 0; s < 410; s += 11, i++) { if (Math.abs(s - MID) < HALF + 4) continue; const p = beside(R, s, 1, 24 + (i % 2) * 5); put(`me ${1 + (i % 3)}`, p, i, [1, 0.9 + 0.05 * (i % 4), 1]); post(p, 0.27); }
   // the square before the hall
   for (const [x, z] of [[-12.6, -4.6], [12.6, -4.6]]) { const q = G(x, z); put(x < 0 ? 'me 2' : 'me 1', q); post(q, 0.27); } for (const [x, z, a] of [[-8.6, -4.2, 0], [8.6, -4.2, 0]]) { const q = G(x, z, a); put('bench', q); box(q, 0.92, 0.36, 0.55); } for (const x of [-5.2, 5.2]) { const q = G(x, -1.3); put('lamp', q); post(q, 0.17); }
-  for (const [i, x, z, a] of [[0, -14.4, -11.6, 0.35], [1, 14.4, -11.6, -0.35], [2, 13.9, -17.4, -PI / 2]]) { const q = G(x, z, a); put(`cart ${i}`, q); box(q, 0.95, 0.55); } for (const [x, z] of [[-13.4, -15], [-13.2, -18.4]]) { const q = G(x, z, 0.4); put('table', q); box(q, 0.3, 0.3, 0.5); } for (let i = 0; i < 6; i++) { const q = G(-12.6 + i * 0.85, -1.5, PI / 2 + 0.06); put(`xe ${i % 4}`, q); box(q, 0.8, 0.22, 0.9); } put('bins', G(10.9, -1.0)); return { spots, solid };
+  for (const [i, x, z, a] of [[0, -14.4, -11.6, 0.35], [1, 14.4, -11.6, -0.35], [2, 13.9, -17.4, -PI / 2]]) { const q = G(x, z, a); put(`cart ${i}`, q); box(q, 0.95, 0.55); } for (const [x, z] of [[-13.4, -15], [-13.2, -18.4]]) { const q = G(x, z, 0.4); put('table', q); box(q, 0.3, 0.3, 0.5); } for (let i = 0; i < 6; i++) { const q = G(-12.6 + i * 0.85, -1.5, PI / 2 + 0.06); leave(q); } put('bins', G(10.9, -1.0)); return { spots, solid, bikes };
 })();
+/** Where people leave their bikes here. They are drawn by src/life/parked.ts: run dev/stands.ts after a change. */
+export const quarterBikes: readonly Bike[] = bikes;
 /** All that is solid in Chợ Cũ. */
 export const quarterSolids = (): Collider[] => [...plotColliders(SHOPS), ...solid];
 

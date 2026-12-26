@@ -11,7 +11,8 @@ import { HOMES, Pets } from '../src/life/pets.ts';
 import { Matrix4 } from 'three';
 import { PLACES as PLACES_TO_SIT } from '../src/core/bench.ts';
 import { floorAt } from '../src/core/ground.ts';
-import { BOARD, EXTRAS, extraColliders, FARE, TABLES, TRIPS } from '../src/life/scenes.ts';
+import { BOARD, EXTRAS, extraColliders, FARE, SCENES, TABLES, TRIPS } from '../src/life/scenes.ts';
+import { BEAT, flight, Ring, Stage } from '../src/life/stage.ts';
 import { CHAIRS, CROSSINGS, LANES, Paths, onRoad } from '../src/life/paths.ts';
 import { Crowd, PLACES, SLIM, placeAt, type Watcher } from '../src/life/crowd.ts';
 import { Phones, townLook } from '../src/life/looks.ts';
@@ -219,11 +220,25 @@ test('the offer to pet comes after everything else, and not with a passenger, on
 });
 test('street scenes: everybody has room, nobody walks into them, and the vendor keeps going round', () => {
   const c = new Collision([...townColliders(), ...parkedColliders()]), all = extraColliders(EXTRAS.length); assert.equal(PARKED.filter(p => Math.hypot(p.x - FARE.x, p.z - FARE.z) < 0.3).length, 1);
-  EXTRAS.forEach((e, i) => { if (e.does !== 'rest' && e.does !== 'eat' && e.does !== 'sip') assert.equal(inside(c, all[i].x, all[i].z, all[i].r), 0, `${e.does} ${e.x}`); assert.equal(inside(c, e.x, e.z, e.does === 'rest' ? 0 : 0.2) < (e.does === 'rest' ? 1 : 0.01), true, `${e.does} ${e.x}`); for (const s of STOPS) assert.ok(Math.hypot(s.x - e.x, s.z - e.z) > 1); });
+  EXTRAS.forEach((e, i) => { if (e.does !== 'rest' && e.does !== 'eat' && e.does !== 'sip') assert.equal(inside(c, all[i].x, all[i].z, all[i].r), 0, `${e.does} ${e.x}`); if (!e.on) assert.equal(inside(c, e.x, e.z, e.does === 'rest' ? 0 : 0.2) < (e.does === 'rest' ? 1 : 0.01), true, `${e.does} ${e.x}`); for (const s of STOPS) assert.ok(Math.hypot(s.x - e.x, s.z - e.z) > 1); if (!e.mate && e.does !== 'watch') EXTRAS.forEach((o, k) => { if (k > i && o.scene !== e.scene) assert.ok(Math.hypot(o.x - e.x, o.z - e.z) > 0.7, `${e.does} and ${o.does} ${e.x}`); }); });
   assert.ok(Math.hypot(BOARD.x - TABLES[0].x, BOARD.z - TABLES[0].z) > 5);
-  c.loose.push(...all); const w = new Crowd(c, 22, TRIPS.map(t => t.id), 11, true); w.populate(22, TRIPS.length); c.loose.push(...w.solids); const v = w.people[0]; let far = 0, been = new Set<number>(), still = 0, most = 0, deep = 0, x = v.x, z = v.z;
+  c.loose.push(...all); const w = new Crowd(c, 22, TRIPS.map(t => t.id), 11, true); for (const e of EXTRAS) w.keep(e.x, e.z, true); w.populate(22, TRIPS.length); c.loose.push(...w.solids); const v = w.people[0]; let far = 0, been = new Set<number>(), still = 0, most = 0, deep = 0, x = v.x, z = v.z;
   for (let t = 0; t < 600; t += DT) { w.update(DT, away()); far += Math.hypot(v.x - x, v.z - z); x = v.x; z = v.z; if (v.mode === 'stay') been.add(v.stop); assert.ok(v.mode !== 'sit' && !v.emote); still = v.mx * v.mx + v.mz * v.mz < 0.01 ? still + DT : 0; most = Math.max(most, still); if (t > 30) for (const p of w.people) for (const e of all) deep = Math.max(deep, e.r + p.r - Math.hypot(p.x - e.x, p.z - e.z)); }
   console.log('vendor', far.toFixed(0), 'm', been.size, 'stops, longest stand', most.toFixed(0), 's, into a scene', deep.toFixed(2)); assert.ok(far > 200 && been.size > 6 && most < 60, `${far} ${been.size} ${most}`); assert.ok(deep < 0.05, `${deep}`);
+});
+test('scenes come and go only out of sight, whole, never with more people than there are, and most are where the player looks', () => {
+  const S = new Stage(), p = { x: 0.6, z: -79.6, yaw: -0.12 }, sees = (x: number, z: number) => { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); return d < 6 || (d < 80 && (-Math.sin(p.yaw) * dx - Math.cos(p.yaw) * dz) / d > 0.6) ? 2 : 0; }; S.view = sees; let loud = true, changes = 0; S.onPart = (f, i) => { const e = i >= 0 ? EXTRAS[i] : null; changes++; assert.ok(f >= 0 && f < S.most); if (loud && e) assert.ok(sees(e.x, e.z) < 2, `${e.does} appears`); };
+  const count = () => S.plays.filter(i => i >= 0).length, whole = () => { for (const s of SCENES) { const n = s.who.filter(e => S.part[EXTRAS.indexOf(e)] >= 0).length; assert.ok(n === 0 || n === s.who.length); } };
+  for (const most of [10, 16, 5]) {
+    loud = false; S.clear(most); p.x = 0.6; p.z = -79.6; p.yaw = -0.12; S.update(DT, p.x, p.z, 0.12, -1); loud = true; whole(); const first = S.plays.filter(i => i >= 0 && sees(EXTRAS[i].x, EXTRAS[i].z) === 2).length; assert.ok(count() >= most - 1 && first > most * 0.55, `${most}: ${count()} on, ${first} in sight at the start`); const before = [...S.plays];
+    for (let t = 0; t < 60; t += DT) S.update(DT, p.x, p.z, 0.12, -1); assert.deepEqual(S.plays.filter((i, f) => i >= 0 && sees(EXTRAS[i].x, EXTRAS[i].z) === 2 && before[f] !== i), []); changes = 0; let sum = 0, n = 0;
+    for (let t = 0; t < 240; t += DT) { const a = t * 0.05; p.yaw = Math.sin(t * 0.21) * 2.6; p.x = 20 + 48 * Math.sin(a); p.z = -112 - 27 * Math.cos(a); loud = t > 0; S.update(DT, p.x, p.z, -Math.sin(p.yaw), -Math.cos(p.yaw)); if (t % 1 < DT) whole(); assert.ok(count() <= most); sum += count(); n++; } console.log(most, 'figures:', (sum / n).toFixed(1), 'on,', changes, 'changes in 4 minutes'); assert.ok(sum / n > most * 0.6 && changes > 6);
+  }
+});
+test('children: they run round the ring without touching anybody or each other, and the shuttlecock goes from foot to foot', () => {
+  const R = new Ring(2), man = { x: 9, z: 0 }; let ran = 0, near = 9, gap = 9; for (let t = 0; t < 300; t += DT) { man.x = t < 100 ? 9 : 2 * Math.sin(1.2); man.z = 2 * Math.cos(1.2); if (t === 0 || Math.abs(t - 100) < DT) { while (Math.abs(Math.atan2(Math.sin(R.at(0) - 1.2), Math.cos(R.at(0) - 1.2))) < 1 || Math.abs(Math.atan2(Math.sin(R.at(1) - 1.2), Math.cos(R.at(1) - 1.2))) < 1) R.a += 0.1; } const was = R.a; R.step(DT, a => Math.abs(man.x - 2 * Math.sin(a)) < 0.75 && Math.abs(man.z - 2 * Math.cos(a)) < 0.75); if (Math.abs(R.a - was) < 0.2) ran += Math.abs(R.a - was) * 2; const at = [0, 1].map(k => [2 * Math.sin(R.at(k as 0 | 1)), 2 * Math.cos(R.at(k as 0 | 1))]); if (t > 101) for (const [x, z] of at) near = Math.min(near, Math.hypot(x - man.x, z - man.z)); gap = Math.min(gap, Math.hypot(at[0][0] - at[1][0], at[0][1] - at[1][1])); }
+  console.log('ran', ran.toFixed(0), 'm, nearest', near.toFixed(2), 'apart', gap.toFixed(2)); assert.ok(ran > 120 && near > 0.6 && gap > 1.2);
+  let u = flight(0).u, y = flight(0).y; for (let t = 0; t < 10; t += 0.01) { const f = flight(t); assert.ok(f.u >= 0 && f.u <= 1 && f.y > 0.4 && f.y < 2.3 && Math.abs(f.u - u) < 0.02 && Math.abs(f.y - y) < 0.1); u = f.u; y = f.y; } assert.ok(flight(BEAT + 0.01).u > 0.98 && flight(BEAT * 2 + 0.01).u < 0.02);
 });
 test('the cyclo is slow, keeps to the edge, holds nobody up for long, and touches nobody', () => {
   assert.ok(TRIPS.every(t => (t.child ? !!t.behind : true) && !(t.behind && t.load)));

@@ -26,7 +26,7 @@ export type ChunkId = (typeof CHUNKS)[number];
 export interface Parts { solid: Record<ChunkId, Kit>; plants: Record<ChunkId, Plants>; glass: Kit }
 
 const mid = (q: Quality) => q.id === 'medium';
-/** Two arrays of 22 surfaces each: at 512 they take 61 MB with their smaller copies, at 640 it is 96. */
+/** Two arrays of 25 surfaces each: at 512 they take 70 MB with their smaller copies, at 640 it is 109. */
 const texSize = (q: Quality) => (q.id === 'low' || TOUCH ? 512 : mid(q) ? 640 : 1024);
 const tier = (q: Quality) => (q.id === 'low' ? 0 : mid(q) ? 1 : 2);
 const pause = () => new Promise<void>(r => setTimeout(r));

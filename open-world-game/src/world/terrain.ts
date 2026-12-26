@@ -98,7 +98,7 @@ export class Terrain {
           float k = gNoise(uv*.55 + float(L)*7.)*7., i = floor(k), q = k - i; vec2 oa = fract(sin(vec2(3., 7.)*(i + 1.))*43.7), ob = fract(sin(vec2(3., 7.)*(i + 2.))*43.7);
           vec4 a0 = textureGrad(uAlb, vec3(uv + oa, float(L)), dx, dy), a1 = textureGrad(uAlb, vec3(uv + ob, float(L)), dx, dy);
           q = smoothstep(.25, .75, q + .25*(a1.a - a0.a)); a = mix(a0, a1, q);
-          ${low ? 'n = textureGrad(uNrm, vec3(uv + (q < .5 ? oa : ob), float(L)), dx, dy);' : 'n = mix(textureGrad(uNrm, vec3(uv + oa, float(L)), dx, dy), textureGrad(uNrm, vec3(uv + ob, float(L)), dx, dy), q);'} }`);
+          ${low || TOUCH ? 'n = textureGrad(uNrm, vec3(uv + (q < .5 ? oa : ob), float(L)), dx, dy);' : 'n = mix(textureGrad(uNrm, vec3(uv + oa, float(L)), dx, dy), textureGrad(uNrm, vec3(uv + ob, float(L)), dx, dy), q);'} }`);
       f = f.replace('#include <map_fragment>', `
         vec2 P = vWp.xz, dPx = dFdx(P), dPy = dFdy(P); float dist = length(vViewPosition);
         float n0 = gNoise(P*.23), n1 = gNoise(P*1.1 + 5.), n2 = gNoise(P*4.3 + 9.), n3 = gNoise(P*13. + 2.); float nz = n1*.5 + n2*.32 + n3*.18;

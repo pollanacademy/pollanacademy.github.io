@@ -6,11 +6,13 @@ import { Kit, type V3 } from '../world/kit.ts';
 import { pieceOf } from './home.ts';
 import { BRASS, OAK, S, TEAK, art, blanket, books, cloth, creased, cushion, frame, gloss, knob, leaf, leg, mat, metal, paper, soft, vase, wood, type P2 } from './craft.ts';
 import { GRAND } from './grand.ts';
+import { LUX, LUXP } from './luxset.ts';
+import { STUFF, dress, isStuff, type Stuff } from './polish.ts';
 import { MODERN } from './modern.ts';
 import { GAUZE, SPIN, VIET } from './viet.ts';
 
 const BUILD: Record<string, (k: Kit) => void> = {
-  ...VIET, ...MODERN, ...GRAND,
+  ...VIET, ...MODERN, ...GRAND, ...LUX,
   bed(k) {
     wood(k, OAK); const W = 0.8, top = 0.94;
     for (const x of S) { k.cyl([x * W, 0, -0.98], [x * W, top, -0.98], 0.032, 0.03, 12); k.rock(0.036, 0.03, 0.036, x * W, top + 0.02, -0.98, { det: 1, rough: 0, sq: 0 }); k.cyl([x * W, 0, 0.98], [x * W, 0.5, 0.98], 0.032, 0.03, 12); k.rock(0.036, 0.03, 0.036, x * W, 0.52, 0.98, { det: 1, rough: 0, sq: 0 }); k.box(0.035, 0.16, 1.96, x * W, 0.27, 0, { b: 0.01 }); }
@@ -177,9 +179,9 @@ const BUILD: Record<string, (k: Kit) => void> = {
   },
 };
 /** Parts drawn on their own: what turns, and what is seen through. */
-export type Extra = 'spin' | 'gauze';
+export type Extra = 'spin' | 'gauze' | Stuff;
 /** Geometry of one piece, ready to be placed with its yaw. */
-export const extrasOf = (id: string): Extra[] => [...(SPIN[id] ? ['spin' as const] : []), ...(GAUZE[id] ? ['gauze' as const] : [])];
+export const extrasOf = (id: string): Extra[] => [...(SPIN[id] ? ['spin' as const] : []), ...(GAUZE[id] ? ['gauze' as const] : []), ...STUFF.filter(s => LUXP[s][id])];
 export function pieceGeometry(id: string, tier: number, part?: Extra): THREE.BufferGeometry {
-  const q = pieceOf(id)!, k = new Kit(() => 0, [0.5, 0.8, 1][tier], 41); k.aoFn = q.on === 'wall' || q.on === 'counter' || q.on === 'table' || q.on === 'ceiling' ? null : (_, y) => 0.6 + 0.4 * Math.min(1, y / 0.35) ** 0.7; k.push(0, 0, 0, Math.PI); (part === 'spin' ? SPIN : part === 'gauze' ? GAUZE : BUILD)[id]?.(k); k.pop(); return k.build();
+  const q = pieceOf(id)!, k = new Kit(() => 0, [0.5, 0.8, 1][tier], 41); k.aoFn = q.on === 'wall' || q.on === 'counter' || q.on === 'table' || q.on === 'ceiling' ? null : (_, y) => 0.6 + 0.4 * Math.min(1, y / 0.35) ** 0.7; k.push(0, 0, 0, Math.PI); (part === 'spin' ? SPIN : part === 'gauze' ? GAUZE : part ? LUXP[part] : BUILD)[id]?.(k); k.pop(); return part && isStuff(part) ? dress(k) : k.build();
 }

@@ -12,9 +12,11 @@ import type { Lang, Strings } from './strings.ts';
 /** One flower of the cement tiles, in front of the chosen line. */
 const FLOWER = `<svg viewBox="0 0 40 40" aria-hidden="true">${[0, 90, 180, 270].map(a => `<path d="M20 20C8.500 17 2.500 8.500 .5 .5C8.500 2.500 17 8.500 20 20Z" transform="rotate(${a} 20 20)"/>`).join('')}</svg>`;
 
+/** The line for playing with friends (src/room). Hidden while there is none of it. */
+export function companyLine(api: GameApi, cls: string, before?: Node): HTMLElement { return h('button', { class: cls, type: 'button', 'data-company': '', hidden: true, onclick: () => api.company?.open() }, before ?? null, h('span')); }
 /** The quiet line for the school account: 'Đăng nhập' or the player's name. Hidden while the game has no account panel. */
 export function accountLine(api: GameApi, cls: string, before?: Node): HTMLElement { return h('button', { class: cls, type: 'button', 'data-account': '', hidden: true, onclick: () => api.account?.open() }, before ?? null, h('span')); }
-export function paintAccount(api: GameApi, root: ParentNode): void { const a = api.account; for (const e of root.querySelectorAll<HTMLElement>('[data-account]')) { e.hidden = !a; e.lastElementChild!.textContent = a ? a.line() : ''; } }
+export function paintAccount(api: GameApi, root: ParentNode): void { const a = api.account; for (const e of root.querySelectorAll<HTMLElement>('[data-account]')) { e.hidden = !a; e.lastElementChild!.textContent = a ? a.line() : ''; } const c = api.company; for (const e of root.querySelectorAll<HTMLElement>('[data-company]')) { e.hidden = !c; e.lastElementChild!.textContent = c ? c.line() : ''; } }
 
 export function titleScreen(api: GameApi, t: Strings, lang: Lang, langs: HTMLElement, settings: () => void, home: string): HTMLElement {
   const x = t.hud, s = api.state, out = s.garage.out;
@@ -32,6 +34,7 @@ export function titleScreen(api: GameApi, t: Strings, lang: Lang, langs: HTMLEle
         line(item('go-town', api.hasSave ? x.go : x.play, () => api.enter('town'), true), 'main'),
         h('li', { class: 'title-about' }, ...about),
         GARDEN && line(item('go-garden', t.goGarden, () => api.enter('garden'))),
+        line(companyLine(api, 'ti', svg(FLOWER, 'fl'))),
         line(accountLine(api, 'ti', svg(FLOWER, 'fl'))),
         line(item('title-settings', t.settings, settings)),
         h('li', { class: 'title-lang' }, h('span', {}, t.language), langs),

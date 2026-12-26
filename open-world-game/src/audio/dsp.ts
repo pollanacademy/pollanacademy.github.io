@@ -1,6 +1,6 @@
 /** Offline synthesis of the raw material: engine loops, grain textures, notes, room. Pure arrays, no AudioContext needed. */
 import type { Surface } from '../core/types.ts';
-import { rng } from '../core/noise.ts';
+import { rng } from '../core/rng.ts';
 
 export interface Pcm { sr: number; ch: Float32Array[] }
 export const TAU = Math.PI * 2;

@@ -15,6 +15,6 @@ export function spotName(s: MapSpot, t: Strings, lang: Lang): string {
 }
 /** Where the line leads, in words. */
 export function targetName(q: Target, s: GameState, t: Strings, lang: Lang): string {
-  const w = WORDS[lang], i = q.id?.startsWith('house:') ? Number(q.id.slice(6)) : -1; if (i >= 0) return houseName(i, t, lang);
+  if (q.name) return q.name; const w = WORDS[lang], i = q.id?.startsWith('house:') ? Number(q.id.slice(6)) : -1; if (i >= 0) return houseName(i, t, lang);
   const p = q.id && spotsOf(s).find(o => o.id === q.id); return p ? spotName(p, t, lang) : q.id === 'stars' ? w.jobs.stars : q.id === 'fish' ? t.places.pier[0] : q.id === 'garage' ? t.lot.garage : q.by === 'job' ? w.map.job : w.map.point;
 }

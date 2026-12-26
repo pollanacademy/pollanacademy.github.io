@@ -1,5 +1,6 @@
 // Plays the vehicle part in the real page: node tests/drive.mjs <base url> <outDir> [quality] [w] [h] [vehicle id] [touch]
 import { createRequire } from 'node:module';
+import { HALL, SPOTS } from '../src/showroom/floor.ts';
 import { VEHICLES } from '../src/vehicles/garage.ts';
 const { chromium } = createRequire('/')('playwright');
 const [base, out, q = 'low', w = '640', h = '360', id = 'huracan', touch = ''] = process.argv.slice(2);
@@ -10,22 +11,23 @@ const p = await c.newPage(), errs = [];
 p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/ReadPixels|KHR_parallel/.test(m.text())) errs.push(m.type() + ': ' + m.text().slice(0, 300)); });
 p.on('pageerror', e => errs.push('pageerror: ' + e.stack?.slice(0, 500)));
 const t0 = Date.now(), check = (n, ok, x = '') => { console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ok ? 'PASS' : 'FAIL', n, x); if (!ok) process.exitCode = 1; };
-const ready = () => p.waitForFunction(() => window.__game?.player && window.__game.ui.screen === 'title', null, { timeout: 100000 });
+const ready = () => p.waitForFunction(() => window.__game?.player && window.__game.ui.screen === 'title', null, { timeout: 250000 });
 const noDraw = () => p.evaluate(() => { const e = __game.parts.env; e.__draw = e.render.bind(e); e.render = () => {}; });
-const shot = async n => { await p.evaluate(() => new Promise(r => { const e = __game.parts.env; e.render = d => { e.__draw(d); e.render = () => {}; r(); }; })); await p.screenshot({ path: `${out}/drive-${id}-${n}.png`, timeout: 60000 }); };
+const shot = async n => { await p.evaluate(() => new Promise(r => { const e = __game.parts.env; e.render = d => { e.__draw(d); e.render = () => {}; r(); }; })); await p.screenshot({ path: `${out}/drive-${id}-${n}.png`, timeout: 170000 }); };
 const until = (f, ms = 15000, a) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false), on = f => p.evaluate(f), wait = ms => p.waitForTimeout(ms);
 const at = () => on(() => { const g = __game, d = g.ride.drive; return { state: g.ride.state, x: d && +d.x.toFixed(1), z: d && +d.z.toFixed(1), v: d && +d.v.toFixed(1), money: g.state.money, prompt: document.body.dataset.prompt ?? '' }; });
 const hold = async (k, on) => { if (!touch) return on ? p.keyboard.down(k) : p.keyboard.up(k); const s = { w: '.t-gas', s: '.t-brake' }[k]; await p.locator(s).dispatchEvent(on ? 'pointerdown' : 'pointerup', { pointerId: 7, pointerType: 'touch', bubbles: true }); };
 const use = () => touch ? p.locator('.t-use').dispatchEvent('pointerdown', { pointerId: 5, pointerType: 'touch', bubbles: true }) : p.keyboard.press('e');
 await p.goto(base + '?debug&lang=vi', { waitUntil: 'commit' }); await ready(); await noDraw();
 await p.locator('#ui .title button').first().click(); await wait(300);
-await on(() => { const g = __game, D = g.constructor; g.state.money = 2e7; Object.assign(g.state.town, { runs: 1e4, fares: 1e4, fish: { crab: 2e4 } }); const s = window.__show = { x: 52, z: -111.9 }; g.player.place(s.x + 1.2 - 8.3 + 0.4, s.z + 0.25, Math.PI / 2); });
-check('the dealer can be talked to', await until(() => document.body.dataset.prompt === 'dealer', 6000), JSON.stringify(await at())); await shot('1shop');
-await use(); check('the dealer screen opens', await until(() => __game.ui.screen === 'dealer', 4000)); await wait(300); await shot('2dealer');
+await on(() => { const g = __game, D = g.constructor; g.state.money = 2e7; Object.assign(g.state.town, { runs: 1e4, fares: 1e4, fish: { crab: 2e4 } }); g.player.place(54.6, -111.9, Math.PI / 2); });
+await wait(1500); await on(() => __game.player.place(51.2, -111.9, Math.PI / 2)); check('walking in at the doors leads into the hall', await until(() => __game.hall?.inside && !__game.hall.fading, 60000)); await shot('0hall');
+await p.evaluate(([x, z]) => __game.player.place(x, z, Math.PI), [HALL.x + SPOTS.dealer.x, HALL.z + SPOTS.dealer.z]); check('the dealer can be talked to', await until(() => document.body.dataset.prompt === 'dealer', 6000), JSON.stringify(await at())); await shot('1shop');
+await use(); check('the dealer screen opens', await until(() => __game.ui.screen === 'dealer', 4000)); await wait(1500); await shot('2dealer');
 const before = (await at()).money; check('buying takes the money once', await p.evaluate(([id, paint]) => { const g = __game, a = g.buyVehicle(id, paint), b = g.buyVehicle(id, paint); return a && !b; }, [id, VEHICLES[id].paints[0].id]) && (await at()).money < before, JSON.stringify(await at()));
-check('taken out onto the forecourt', await p.evaluate(id => __game.takeOutVehicle(id), id)); await on(() => { __game.resume(); const d = __game.ride.drive; __game.player.place(d.x + 1, d.z + 1.7, 0); });
+check('taken out onto the forecourt', await p.evaluate(id => __game.takeOutVehicle(id), id)); await on(() => { __game.resume(); }); check('back outside with it', await until(() => !__game.hall.inside && !__game.hall.fading, 15000)); await on(() => { const d = __game.ride.drive; __game.player.place(d.x + 1, d.z + 1.7, 0); });
 const offered = await until(() => document.body.dataset.prompt === 'ride', 5000); check('offers a ride', offered, JSON.stringify(await at())); if (!offered) { console.log('stopping: nothing after this can work'); await b.close(); process.exit(1); } await shot('3beside');
-await use(); check('getting on', await until(() => __game.ride.state === 'on', 5000)); await until(() => __game.ride.seated > 0.45); await shot('4mount'); check('seated', await until(() => __game.ride.riding, 9000));
+await use(); check('getting on', await until(() => __game.ride.state === 'on', 20000)); await until(() => __game.ride.seated > 0.45); await shot('4mount'); check('seated', await until(() => __game.ride.riding, 9000));
 await wait(400); await shot('5seated');
 if (touch) {
   const r = await on(() => { const o = {}; for (const c of ['t-gas', 't-brake', 't-horn', 'drive', 'stick']) { const e = document.querySelector('.' + c), b = e?.getBoundingClientRect(); o[c] = !b ? null : c === 'stick' ? [b.x - 52, b.y - 52, b.x + 52, b.y + 52] : [b.x, b.y, b.right, b.bottom]; } return { o, w: innerWidth, h: innerHeight }; });

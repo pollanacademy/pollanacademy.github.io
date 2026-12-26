@@ -173,7 +173,7 @@ export const STACKS: readonly { x: number; z: number; r: number }[] = KARST.map(
 export interface Place { id: string; vi: string; en: string; x: number; z: number; /** how far its name reaches */ r: number; kind: 'area' | 'spot' }
 const spot = (id: string, vi: string, en: string, x: number, z: number, r: number, kind: Place['kind'] = 'spot'): Place => ({ id, vi, en, x, z, r, kind });
 export const PLACES: readonly Place[] = [
-  spot('town', 'Bến Nắng', 'Bến Nắng', 0, -100, 110), spot('academy', 'Trường Pollan', 'Pollan Academy', 432, 78, 130), spot('beach', 'Bãi Cánh Cụt', 'Penguin Beach', 1482, 210, 110), spot('port', 'Cảng Băng', 'Ice Port', 1140, 890, 150),
+  spot('town', 'Bến Nắng', 'Bến Nắng', 0, -100, 110), spot('academy', 'Trường Pollan', 'Pollan Academy', 432, 78, 146), spot('beach', 'Bãi Cánh Cụt', 'Penguin Beach', 1482, 210, 110), spot('port', 'Cảng Băng', 'Ice Port', 1140, 890, 150),
   spot('airport', 'Sân bay Cánh Cụt', 'Penguin Airport', 735, 1062, 300), spot('circuit', 'Trường đua Trượt Bụng', 'Belly Slide Circuit', 650, 585, 170), spot('stadium', 'Sân vận động Pollan', 'Pollan Stadium', 915, 482, 80), spot('factory', 'Nhà máy Kem', 'Ice Cream Factory', 210, 430, 150),
   spot('pass', 'Đèo Lạch Bạch', 'Waddle Pass', 60, 180, 130), spot('egg', 'Đảo Trứng Vàng', 'Golden Egg Island', 40, -640, 110), spot('harbour', 'Cảng Cá Cơm', 'Anchovy Harbour', -1660, 30, 200), spot('snowflake', 'Thị trấn Bông Tuyết', 'Snowflake Town', -1180, -690, 150),
   spot('light', 'Hải đăng Mỏ Vàng', 'Yellow Beak Light', -1608, -832, 100), spot('terraces', 'Ruộng bậc thang', 'Rice Terraces', -830, 130, 170), spot('scouts', 'Trại Cánh Cụt Con', 'Scout Camp', -640, 380, 140), spot('lantern', 'Làng Đèn Lồng', 'Lantern Village', -280, 470, 160),

@@ -35,6 +35,8 @@ const BY = new Map<string, Line[]>(); for (const l of LINES) BY.set(l.when, [...
 // these fit too
 for (const [when, who, from] of [['car', 'teen', 'scooter'], ['car', 'anh', 'supercar'], ['sport', 'teen', 'scooter']] as const) BY.set(when, [...(BY.get(when) ?? []), ...LINES.filter(l => l.who === who && l.when === from)]);
 /** The lines that may be said about something. */ export const linesOn = (when: string): readonly Line[] => BY.get(when) ?? [];
+/** Where people gather: middle, radius, how much. */
+const HUBS = [[(MARKET.x0 + MARKET.x1) / 2, (MARKET.z0 + MARKET.z1) / 2, 14, 0.75], [0, -90, 14, 0.45]] as const;
 const far = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Talk {
@@ -45,7 +47,7 @@ export class Talk {
   private cast: Cast; private ready: (line: number) => boolean; private rnd: () => number;
   constructor(cast: Cast, ready: (line: number) => boolean = () => true, rnd: () => number = Math.random) { this.cast = cast; this.ready = ready; this.rnd = rnd; }
 
-  /** How many people are about but too far to be understood, 0 to 1. */ crowd = 0;
+  /** How much talk is in the air, too far to be understood, 0 to 1: more where the town gathers, and with more people about. */ crowd = 0;
   private fresh(l: Line) { return this.clock - (this.told.get(l.id) ?? -1e9) > AGAIN && this.ready(l.id); }
   private pick(when: string, who?: Voice): Line | null { const l = (BY.get(when) ?? []).filter(l => (!who || l.who === who) && this.fresh(l)); return l.length ? l[Math.min(l.length - 1, Math.floor(this.rnd() * l.length))] : null; }
   private due(key: string, secs: number) { if (this.clock < (this.rest.get(key) ?? -1)) return false; this.rest.set(key, this.clock + secs); return true; }
@@ -90,7 +92,7 @@ export class Talk {
   private fareSays(when: string, who: Voice, at: { x: number; y: number; z: number } | null) { const l = this.pick('taxi-' + when, who); if (l && at) this.say(l, RIDER, at, false); }
 
   update(dt: number, f: Facts) {
-    this.f = f; this.clock += dt; this.near = this.cast.souls(f.x, f.z, 22); const of = new Map(this.near.map(s => [s.id, s])); this.crowd = Math.min(1, Math.max(0, this.near.reduce((n, s) => n + +(far(s, f) > 6), 0) - 2) / 9);
+    this.f = f; this.clock += dt; this.near = this.cast.souls(f.x, f.z, 22); const of = new Map(this.near.map(s => [s.id, s])); this.crowd = Math.min(1, this.near.reduce((n, s) => n + +(far(s, f) > 6), 0) / 14 + HUBS.reduce((m, [x, z, r, k]) => Math.max(m, k * Math.min(1, Math.max(0, 1 - (Math.hypot(f.x - x, f.z - z) - r) / 24))), 0));
     for (let i = this.now.length; i--;) { const s = this.now[i], b = of.get(s.soul); if (b) { s.x = b.x; s.y = b.y; s.z = b.z; } if (s.soul === PLAYER) { s.x = f.x; s.z = f.z; } s.t += dt; if (s.t > s.line.len + 0.12) { this.now.splice(i, 1); this.gap = Math.max(this.gap, 7 + this.rnd() * 11); } else if (s.soul >= 0 && s.soul < RIDER && !b) this.stop(i); }
     for (const l of [...this.later]) if ((l.t -= dt) <= 0) { if (this.now.some(s => !s.weak) && (l.hold -= dt) > 0) continue; this.later.splice(this.later.indexOf(l), 1); l.f(); }
     if (!f.inside) this.happens(dt, f); this.goOn(dt, f, of);

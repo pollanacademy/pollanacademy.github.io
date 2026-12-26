@@ -1,13 +1,14 @@
-/** Where the townspeople leave their motorbikes. Data only, so that the game, the paths and the tests all see the same ones. */
+/** Where the townspeople leave their motorbikes and bicycles. Data only, so that the game, the paths and the tests all see the same ones. */
 import type { Collider } from '../core/collide.ts';
 import { BIKES } from '../city/lots.ts';
 import { unfold } from '../city/squeeze.ts';
 import { ISLAND } from '../core/config.ts';
 import { FARE, SCHOOL_FARE } from './scenes.ts';
+import { STANDS } from './stands.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 
-export interface Parked { id: VehicleId; /** number in the list of its paints */ paint: number; x: number; z: number; yaw: number; /** a little more or less on its stand than the next one */ lean: number }
-const { PI } = Math, TOP = 1.2, HALF = { x: 0.34, z: 0.92 };
+export interface Parked { id: VehicleId; /** number in the list of its paints */ paint: number; x: number; z: number; yaw: number; /** a little more or less on its stand than the next one */ lean: number; /** in a shop window, where nobody walks into it */ inside?: true }
+const { PI } = Math, TOP = 1.2, HALF = { x: 0.34, z: 0.92 }, SLIM = { x: 0.3, z: 0.88 };
 /** Middle of a row of `n` along X, and which way the bikes point. */
 const ROWS: [x: number, z: number, n: number, yaw: number][] = [
   // the square: café, phở, bakery and ice cream
@@ -27,6 +28,10 @@ const ROWS: [x: number, z: number, n: number, yaw: number][] = [
 ];
 /** What people here ride, by how often one sees it. */
 const RIDDEN: VehicleId[] = ['wavealpha110', 'vision110', 'vario160', 'wavealpha110', 'exciter155', 'sirius', 'vision110', 'vario160'];
+/** The same for the island, where there are more kinds. */
+const ISLANDERS: VehicleId[] = ['wavealpha110', 'vision110', 'vario160', 'lead125', 'sirius', 'vision110', 'exciter155', 'janus', 'wavealpha110', 'sh160i', 'vario160'];
+/** Bicycles, by how often one sees them. */
+export const PEDALLED: VehicleId[] = ['bicycle', 'phuonghoang', 'bicycle', 'coreline'];
 const rnd = (i: number) => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 
 export const PARKED: Parked[] = [];
@@ -35,6 +40,18 @@ for (const [x, z, many, yaw] of ROWS) for (let i = 0; i < many; i++) {
   const k = PARKED.length, id = RIDDEN[(k * 3 + (k >> 3)) % RIDDEN.length], n = times.get(id) ?? 0, s = rnd(k) - 0.5, t = rnd(k + 90) - 0.5;
   times.set(id, n + 1); PARKED.push({ id, paint: n * 2 + (n >> 2), x: x + (i - (many - 1) / 2) * 0.84 + s * 0.06, z: z + t * 0.16, yaw: yaw + s * 0.16, lean: t * 0.03 });
 }
+/** What stands at a place of the island: 0 any motorbike, 1 the delivery service's, with its box in src/city/things.ts, 2 a bicycle. */
+const stand = ([x, z, yaw, what]: readonly [number, number, number, number]) => { const k = PARKED.length, id = what === 1 ? 'vision110' : what === 2 ? PEDALLED[k % PEDALLED.length] : ISLANDERS[(k * 3 + (k >> 3)) % ISLANDERS.length], n = times.get(id) ?? 0; times.set(id, n + 1); PARKED.push({ id, paint: n * 2 + (n >> 2), x, z, yaw, lean: what === 1 ? 0 : (rnd(k + 90) - 0.5) * 0.03 }); };
+if (ISLAND.on) unfold(STANDS).forEach(stand);
 // on the pavements of Pollan City, see src/city/furnish.ts
-if (ISLAND.parts.includes('city')) for (const [x, z, yaw] of unfold(BIKES)) { const k = PARKED.length, id = RIDDEN[(k * 3 + (k >> 3)) % RIDDEN.length], n = times.get(id) ?? 0; times.set(id, n + 1); PARKED.push({ id, paint: n * 2 + (n >> 2), x, z, yaw, lean: (rnd(k + 90) - 0.5) * 0.03 }); }
-export const parkedColliders = (): Collider[] => PARKED.map(p => ({ t: 'b', x: p.x, z: p.z, hx: HALF.x, hz: HALF.z, rot: p.yaw, top: TOP }));
+if (ISLAND.parts.includes('city')) unfold(BIKES).forEach(stand);
+/** Bicycles of the town, one by one: which, number of its paint, where, turned how. The last two are in the window of the bicycle shop. */
+const PEDALS: [id: VehicleId, paint: number, x: number, z: number, yaw: number][] = [
+  // the two ends of the square and lantern street
+  ['bicycle', 1, -16.4, -78.3, -1.67], ['phuonghoang', 0, 16.4, -78.3, -1.47], ['bicycle', 0, -31.1, -94.45, 0.12],
+  // for sale at the kerb of the bicycle shop
+  ['coreline', 0, 43.55, -94.1, -0.22], ['bicycle', 6, 44.3, -94.1, -0.22], ['phuonghoang', 2, 45.05, -94.1, -0.22],
+  ['bicycle', 2, 45.15, -96.35, -0.32], ['coreline', 1, 47.85, -96.35, -0.32],
+];
+PEDALS.forEach(([id, paint, x, z, yaw], i) => PARKED.push({ id, paint, x, z, yaw, lean: (rnd(i + 60) - 0.5) * 0.02, ...(i > 5 ? { inside: true as const } : {}) }));
+export const parkedColliders = (): Collider[] => PARKED.filter(p => !p.inside).map(p => { const h = PEDALLED.includes(p.id) ? SLIM : HALF; return { t: 'b', x: p.x, z: p.z, hx: h.x, hz: h.z, rot: p.yaw, top: TOP }; });

@@ -7,7 +7,7 @@ import type { Kit, V3 } from '../../world/kit.ts';
 import { Plants } from '../../world/plants.ts';
 import type { Collider } from '../../core/collide.ts';
 import type { Signs } from '../../town/signs.ts';
-import { escooter, today, tubeHouse } from './village.ts';
+import { today, tubeHouse } from './village.ts';
 import { SKIRT, YARD, spot, within, type Farm, type FarmKind } from './place.ts';
 
 /** `near`: 0 seen from close by, 1 from across a field, 2 a shape in the distance. */
@@ -135,7 +135,6 @@ export function* farm(o: Out, kind: FarmKind, seed: number): Generator<void> {
   k.mat(L.stone, 0xd2ccbf, { weather: 1, vary: 0.02 }).box(9.2, 0.3, 8.2, 0.6, -0.09, -7.4, { b: near ? 0 : 0.02 }); k.box(2.6, 0.3, 4.9, 2.6, -0.1, -1.0, flat); k.push(2.6, -0.24, 2.35, 0, 0.22).box(2.6, 0.3, 1.75, 0, 0, 0, flat).pop();
   if (near < 2 && kind !== 'shop') { const ripe = pick(r, [0xe0b04c, 0xd9a43e]); k.mat(L.plain, ripe, { weather: 0, vary: 0.02, rough: 0.9 }).sheet(near ? 6 : 26, near ? 4 : 16, (u, v) => { const x = (u - 0.5) * 4.6, z = (v - 0.5) * 3.4, e = Math.min(1, Math.min(u, 1 - u, v, 1 - v) * 9); return [x - 1.2, 0.062 + e * (0.028 + (near ? 0 : 0.008 * Math.sin(x * 21))), z - 8.1]; }, { plan: true, flip: true }); if (!near) { k.mat(L.wood, 0x9a7b52, { weather: 2 }).beam([1.4, 0.09, -7.2], [2.9, 0.12, -6.2], 0.03, 0.03, flat); k.box(0.62, 0.02, 0.12, 1.35, 0.1, -7.24, { r: [0, 0.6, 0] }); } }
   yield; if (kind === 'tube' || kind === 'shop') { tubeHouse(o, kind === 'shop', seed, TUBE, r); yield; } else { mainHouse(o, kind, r); if (kind !== 'leaf') today(o, W, ZF, EY, 0.62, D, seed); yield; kitchen(o, kind, r); yield; }
-  if (!near) { k.push(-3.6, 0.06, -5.6, 0.5 + r() * 0.6); escooter(k, pick(r, [0x9fd0cc, 0xe9e6dc, 0xc8453a, 0x3f6fa0])); k.pop(); }
   if (kind !== 'shop') strawStack(o, 9.3, -17.5, 1); if (kind === 'leaf' || kind === 'tin') strawStack(o, 8.9, -22.2, 0.78);
   for (const [x, z, q] of BAMBOO) { yield; bamboo(o, x, z, q); }
   for (let i = 0; i < 3; i++) areca(o, 6.6 + i * 1.75, -11.6 + (i % 2) * 0.5, 5.2 + r() * 1.6, seed * 3 + i);
@@ -160,12 +159,13 @@ export function* farm(o: Out, kind: FarmKind, seed: number): Generator<void> {
   }
 }
 
+/** Where the family leaves its motorbike, or on every fourth farm a bicycle. It is drawn by src/life/parked.ts: run dev/stands.ts after a change. */
+export const farmBike = (f: Farm) => { const [x, z] = spot(f, -3.6, -5.6); return { x, z, rot: f.rot + 0.5 + (f.seed % 7) * 0.1 - Math.PI / 2, pedal: f.seed % 4 === 3 }; };
 /** What is solid in a farm: walls, pillars, jars, straw, bamboo, the hedge and the gate. */
 export function farmSolids(f: Farm): Collider[] {
   const o: Collider[] = [], B = (x: number, z: number, hx: number, hz: number, top: number) => { const [X, Z] = spot(f, x, z); o.push({ t: 'b', x: X, z: Z, hx, hz, rot: f.rot, top: f.y + top }); }, R = (x: number, z: number, r: number, top: number) => { const [X, Z] = spot(f, x, z); o.push({ t: 'c', x: X, z: Z, r, top: f.y + top }); }, hw = YARD.w / 2;
   const tube = f.kind === 'tube' || f.kind === 'shop'; if (tube) { B(0, TUBE - 6, 2.5, 6, 11); if (f.kind === 'shop') { B(1.9, TUBE + 1.4, 0.5, 0.3, 1); B(-1.9, TUBE + 1.2, 0.4, 0.27, 0.8); } }
   else { B(0, ZF - D / 2, W / 2, D / 2, 5.5); B(-W / 2 - 1.86, (ZB + 0.5 + ZF - 0.9) / 2, 1.85, (D - 1.4) / 2, 2.8); for (const x of [-W / 2 + 0.1, -1.85, 1.85, W / 2 - 0.1]) B(x, ZF + HIEN - 0.12, 0.13, 0.13, 3); B(2.9, ZF + 1.2, 0.95, 0.52, FLOOR + 0.45); if (f.kind !== 'leaf') B(-W / 2 - 4.6, ZF - 4.2, 0.5, 0.5, 3.4); }
-  R(-3.6, -5.6, 0.45, 1.2);
   for (let i = 0; i < 3; i++) { if (!tube) R(-W / 2 - 3.4 + i * 1.15, ZF + 0.1, 0.5, 1.1); R(6.6 + i * 1.75, -11.6 + (i % 2) * 0.5, 0.12, 6); } if (f.kind !== 'shop') R(9.3, -17.5, 1.55, 3); if (f.kind === 'leaf' || f.kind === 'tin') R(8.9, -22.2, 1.25, 2.4); for (const [x, z, q] of BAMBOO) R(x, z, 1.1 * q, 7);
   for (const [a, b] of [[-hw + 0.1, 1.0], [4.2, hw - 0.1]]) B((a + b) / 2, -0.35, (b - a) / 2, 0.35, 1.1); for (const x of [1.15, 4.05]) B(x, -0.3, 0.19, 0.19, 1.8); B(5.6, -5, 0.28, 0.24, 1.2); return o;
 }

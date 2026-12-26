@@ -1,0 +1,6 @@
+// node dev/body2.mjs <spec.json> <out.png> : starts its own server and browser, takes one sheet, stops both
+import fs from 'node:fs'; import { createRequire } from 'node:module'; import { createServer } from 'vite';
+const [spec, out] = process.argv.slice(2), s = await createServer({ root: new URL('..', import.meta.url).pathname, logLevel: 'error', server: { port: 0, hmr: false, watch: null }, assetsInclude: ['**/*.bin'], cacheDir: process.env.CACHE ?? undefined }); await s.listen(); const port = s.httpServer.address().port;
+const { chromium } = createRequire('/')('playwright'), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+try { const p = await b.newPage(); p.setDefaultTimeout(300000); p.on('console', m => /error|warn/.test(m.type()) && !/ReadPixels|KHR_parallel/.test(m.text()) && console.log(m.text().slice(0, 600))); p.on('pageerror', e => console.log('page: ' + e.message)); await p.goto(`http://localhost:${port}/dev/body2.html`); await p.waitForFunction(() => window.__show); const d = await p.evaluate(o => window.__show(o), JSON.parse(fs.readFileSync(spec, 'utf8'))); fs.writeFileSync(out, Buffer.from(d.split(',')[1], 'base64')); } finally { await b.close(); await s.close(); }
+process.exit(0);

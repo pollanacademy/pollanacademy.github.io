@@ -51,7 +51,7 @@ export async function signOut(): Promise<void> {
 export type Answer<T> = ({ ok: true } & T) | { ok: false; why: string };
 const post = (fn: string, body: string, token: string, more: RequestInit) => fetch(`${at!.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: at!.key, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body, ...more });
 /** Call one of the game's functions as `uid`, and as nobody else. */
-export async function rpc<T>(uid: string, fn: 'pw_load' | 'pw_rename' | 'pw_save', body: string, ms = 15000, keepalive = false): Promise<Answer<T>> {
+export async function rpc<T>(uid: string, fn: 'pw_load' | 'pw_rename' | 'pw_save' | `pw_room_${string}`, body: string, ms = 15000, keepalive = false): Promise<Answer<T>> {
   if (!at) return { ok: false, why: 'offline' };
   try {
     const { data, error } = await (await auth()).getSession(); now = data.session;
@@ -63,6 +63,8 @@ export async function rpc<T>(uid: string, fn: 'pw_load' | 'pw_rename' | 'pw_save
     return d && typeof d.ok === 'boolean' ? d : { ok: false, why: 'offline' };
   } catch { return { ok: false, why: 'offline' }; }
 }
+/** Where the lines of a room (src/room) are, and what opens them. */
+export const lines = at && { url: `${at.url.replace(/^http/, 'ws')}/realtime/v1`, key: at.key, token: async () => { const { data } = await (await auth()).getSession(); now = data.session; return now?.access_token ?? null; } };
 /** While the page closes there is no time to ask for anything: send with what is at hand, and nobody hears the answer. */
 export function sendLast(uid: string, body: string, keepalive: boolean): void {
   if (!at || !now || now.user.id !== uid || (now.expires_at ?? 0) * 1000 < Date.now()) return;

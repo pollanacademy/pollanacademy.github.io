@@ -29,7 +29,7 @@ import { Lot } from './lot.ts';
 import { Shop } from './shop.ts';
 import { STRINGS, num, vnd, goalText, saveSiteLang, siteLang } from './strings.ts';
 import type { Lang, Strings } from './strings.ts';
-import { accountLine, paintAccount, titleScreen } from './title.ts';
+import { accountLine, companyLine, paintAccount, titleScreen } from './title.ts';
 
 type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor' | 'book' | 'phone';
 type Gesture = Exclude<Emote, 'pet' | 'exercise' | 'sip' | 'move'>;
@@ -75,6 +75,11 @@ export class Ui implements UiModule {
     addEventListener('keydown', e => this.onKey(e), true);
     addEventListener('mousemove', e => { if (this.cur === 'play' && Math.abs(e.movementX) > 2) this.hints.use('look'); });
     addEventListener('pointerdown', e => { if (this.cur === 'play' && e.button === 0 && e.pointerType === 'mouse') this.hints.use('cut'); });
+    // a thumb that has walked or looked round once needs no words about it any more
+    const from = new Map<number, [number, number]>(), up = (e: PointerEvent) => from.delete(e.pointerId);
+    addEventListener('pointerdown', e => { if (this.cur === 'play' && e.pointerType !== 'mouse' && !(e.target as Element).closest?.('button')) from.set(e.pointerId, [e.clientX, e.clientY]); }, true);
+    addEventListener('pointermove', e => { const a = from.get(e.pointerId); if (a && Math.hypot(e.clientX - a[0], e.clientY - a[1]) > 24) { from.delete(e.pointerId); this.hints.use(a[0] < innerWidth * 0.46 ? 'move' : 'look'); } }, true);
+    addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
   }
   get screen(): UiScreen { return this.cur; }
 
@@ -132,6 +137,7 @@ export class Ui implements UiModule {
         h('button', { class: 'btn', type: 'button', 'data-first': true, onclick: () => this.api.resume() }, t.resume),
         h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.openCloset() }, t.closet.title),
         h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.openBook() }, t.book.title),
+        companyLine(this.api, 'btn quiet'),
         accountLine(this.api, 'btn quiet'),
         h('button', { class: 'btn quiet', type: 'button', onclick: () => this.openSettings('pause') }, t.settings),
         h('div', { class: 'travel', role: 'group', 'aria-label': t.travel }, h('span', { class: 'travel-h' }, t.travel), ...([...(GARDEN ? ['garden' as const] : []), 'town', 'showroom', 'beach', 'pier'] as const).map(id => h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.travel(id) }, t.travelTo[id]))),
@@ -240,6 +246,7 @@ export class Ui implements UiModule {
   }
 
   private onKey(e: KeyboardEvent): void {
+    if (this.api.company?.key(e)) return;
     if (this.cur === 'play') {
       const ride = this.play.driving, u = (id: HintId) => this.hints.use(id);
       if (/^(Key[WASD]|Arrow)/.test(e.code)) u(!ride ? 'move' : /W|Up/.test(e.code) ? 'gas' : /S$|Down/.test(e.code) ? 'brake' : 'steer');

@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Collision } from '../src/core/collide.ts';
-import { INDOORS } from '../src/core/town.ts';
+import { INDOORS, allowedSpot } from '../src/core/town.ts';
 import { ISLAND } from '../src/core/config.ts';
+import { newState, parseSave } from '../src/core/economy.ts';
 import { floorAt } from '../src/core/ground.ts';
 import { ROADS, along } from '../src/island/plan.ts';
 import { ACADEMY, ACADEMY_DOORS } from '../src/town/academy.ts';
@@ -38,4 +39,8 @@ test('Chợ Cũ: the road stays free, and one walks from it to every stall of th
 test('Chợ Cũ: doorsteps are on the pavement, and no two houses stand in each other', () => {
   const was = ISLAND.on; ISLAND.on = true; try { for (const h of SHOPS) { const p = at(h, 0, 0.5); assert.ok(Math.abs(floorAt(p.x, p.z) - h.y!) < 0.02, `step of the house at ${h.x.toFixed()}, ${h.z.toFixed()}`); } } finally { ISLAND.on = was; }
   for (const a of SHOPS) for (const b of SHOPS) if (a !== b && Math.cos(a.rot - b.rot) > 0.5) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > (a.w + b.w) / 2 - 0.05);
+});
+test('a game saved at the school goes on there, and without the island it starts in town', () => {
+  const was = ISLAND.on, raw = JSON.stringify({ v: 1, mask: '', pos: [403.66, 214, 1.2], s: newState() }), pos = () => parseSave(raw)!.pos;
+  try { ISLAND.on = true; assert.deepEqual(pos(), [403.66, 214, 1.2]); ISLAND.on = false; const [x, z] = pos(); assert.ok(!(Number.isFinite(x) && Number.isFinite(z) && allowedSpot(x, z)), 'no place of the island in the small town'); } finally { ISLAND.on = was; }
 });

@@ -173,8 +173,8 @@ export function route(a: { x: number; z: number }, b: { x: number; z: number }, 
 export function lengthOf(r: Route): number { let l = 0; for (let i = 1; i < r.length; i++) l += Math.hypot(r[i].x - r[i - 1].x, r[i].z - r[i - 1].z); return l; }
 
 // ---- one target at a time
-export type TargetBy = 'job' | 'place' | 'map' | 'vehicle';
-export interface Target { x: number; z: number; by: TargetBy; /** what it is, for a label: a place, a house, a vehicle */ id?: string }
+export type TargetBy = 'job' | 'place' | 'map' | 'vehicle' | 'friend';
+export interface Target { x: number; z: number; by: TargetBy; /** what it is, for a label: a place, a house, a vehicle */ id?: string; /** a friend's name */ name?: string }
 /** Keeps the line to the target up to date. It is worked out again only when one leaves it, gets on or off, or wants to go elsewhere. */
 export class Guide {
   target: Target | null = null; /** Metres still to go along the line. */ left = 0;

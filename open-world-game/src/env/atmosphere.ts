@@ -6,6 +6,7 @@
  */
 import * as THREE from 'three';
 import { ISLAND } from '../core/config.ts';
+import { TOUCH } from '../core/device.ts';
 
 /** Toward the sun: south-west, 30 degrees up. */
 export const SUN_DIR = new THREE.Vector3(-0.80, 0.66, 0.60).normalize();
@@ -73,12 +74,13 @@ export function patchChunks() {
   #else
     float fogFactor = smoothstep(fogNear, fogFar, fogDist);
   #endif
+  ${TOUCH ? 'fogFactor = (fogFactor - .003)/.997; if (fogFactor > 0.) { // close by, air that nobody sees is not worked out' : '{'}
   vec3 fogDir = (vec4(vFogView, 0.) * viewMatrix).xyz / max(fogDist, 1e-4);
   vec3 fogAir = atmBase(normalize(vec3(fogDir.x, max(fogDir.y, .015), fogDir.z)), .45);
   #ifdef TONE_MAPPING
     fogAir = linearToOutputTexel(vec4(toneMapping(fogAir), 1.)).rgb;
   #endif
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogAir, fogFactor);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogAir, fogFactor); }
 }
 #endif`;
 
@@ -98,7 +100,8 @@ export function patchChunks() {
     float cFar = smoothstep( .42, .485, max( cEdge.x, cEdge.y ) );
     float cSh = 1.;
     if ( cFar < 1. ) cSh = getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, 1., directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] );
-    if ( cFar > 0. ) cSh = mix( cSh, getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ), cFar );
+    // its dots are a hand wide: a second, wider ring of taps takes the steps out of the edge
+    if ( cFar > 0. ) cSh = mix( cSh, ${TOUCH ? 'getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius * 1.7, vDirectionalShadowCoord[ 1 ] )' : '.5 * ( getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ) + getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius * 2.3, vDirectionalShadowCoord[ 1 ] ) )'}, cFar );
     directLight.color *= cSh;
   }
   RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );

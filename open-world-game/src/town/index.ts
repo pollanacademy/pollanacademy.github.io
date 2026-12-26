@@ -17,6 +17,8 @@ import { Signs } from './signs.ts';
 import { mural } from './mural.ts';
 import { Lawn } from './lawn.ts';
 import { pits } from './pits.ts';
+import { paved } from '../home/plot.ts';
+import { square } from './square.ts';
 import { fronts } from './fronts.ts';
 import { showroom } from './showroom.ts';
 import { borders, ground, shore, trade } from './wear.ts';
@@ -53,10 +55,10 @@ export class Town {
   private lawn?: Lawn; private floor?: Plants; private tier = 0; private crowns: { m: THREE.Matrix4; at: THREE.Vector3; v: number; l: number }[] = []; private tops: { main: THREE.InstancedMesh; near: THREE.InstancedMesh }[] = [];
   constructor(ctx: Ctx) { this.ctx = ctx; this.group.name = 'town'; this.plant = plantMaterial(ctx); PASSES.add(this.pass); }
 
-  /** `tier` 0 phones, 1 medium, 2 high. */
-  async build(built: THREE.Material, tier: number, step: (p: number) => void) {
-    this.tier = tier; const detail = [0.45, 0.8, 1][tier], dens = [0.16, 0.55, 1][tier], g = sampled(), ctx = this.ctx;
-    const K = (seed: number, d = detail) => new Kit(g, d, seed), sg = new Signs(tier ? (TOUCH ? 3072 : 4096) : 2048), base = K(301), gl = K(302);
+  /** Everything that is drawn into the kits, as a list of small jobs. `tier` 0 phones, 1 medium, 2 high. */
+  plan(tier: number) {
+    const detail = [0.45, 0.8, 1][tier], dens = [0.16, 0.55, 1][tier], g = sampled();
+    const K = (seed: number, d = detail) => new Kit(g, d, seed), sg = new Signs(tier ? (TOUCH ? 3072 : 4096) : 2048, 4, true), base = K(301), gl = K(302);
     const Z = Object.fromEntries(ZONES.map((z, i) => [z, { k: K(310 + i), f: K(320 + i), pl: new Plants(g, dens, 330 + i) }])) as Record<Zone, { k: Kit; f: Kit; pl: Plants }>;
     const houses: { b: (typeof BUILDINGS)[number]; near: Kit; far: Kit; box: Kit; pl: Plants }[] = [];
     const jobs: (() => void)[] = [
@@ -70,10 +72,14 @@ export class Town {
         const box = K(400 + i, 0.45); box.lean = true; distant(box, b); houses.push({ b, near, far, box, pl });
       }),
       ...ZONES.map(z => () => { for (const i of ITEMS) if (i.zone === z) item(Z[z].k, Z[z].f, Z[z].pl, sg, i, i.z < -143.6 ? heightAt(i.x, i.z) - 0.04 : z === 'green' && !(i.kind === 'lamp') ? heightAt(i.x, i.z) : KERB); }),
-      () => this.dress(Z),
+      () => this.dress(Z), () => square(Z, sg),
       () => showroom(Z.east.k, Z.east.f, gl, Z.east.pl, sg),
       ...(tier > 1 ? [() => fronts(Z), () => ground(Z, this.floor = new Plants(g, 1, 777)), () => trade(Z), () => shore(Z), () => borders(Z)] : []),
     ];
+    return { base, gl, sg, Z, houses, jobs };
+  }
+  async build(built: THREE.Material, tier: number, step: (p: number) => void) {
+    this.tier = tier; const ctx = this.ctx, { base, gl, sg, Z, houses, jobs } = this.plan(tier);
     for (let i = 0; i < jobs.length; i++) { jobs[i](); step((i / jobs.length) * 0.85); await pause(); }
     const CELL = [64, 32, 36][tier], big: { geo: THREE.BufferGeometry; marks: number[] }[] = [], leafNear = [46, 80, 95][tier];
     for (const s of slice(base.build(), base.marks, 40)) this.add(s, built, 'town-ground', 0, 400);
@@ -126,7 +132,7 @@ export class Town {
     for (const [x, z, a] of [[29.9, -183, 1.35], [22, -192, 0.4]]) { front.k.push(x, -2.02, z, a); sampan(front.k); front.k.pop(); } for (const [x, d, s] of [[-66, 0.4, 1], [-69.2, 1.5, 1.15], [-71.5, -0.6, 0.9], [66.5, 0.8, 1.1], [70.5, -0.2, 0.95]]) { const z = shoreZ(x) - d; waterCoconut(front.pl, x, heightAt(x, z) - 0.05, z, s, Math.round(x * 7) + 900); }
     // long grass on the green and at the edge of the sand
     const pl = Z.green.pl, cols = [GREEN.mid, GREEN.fresh, GREEN.olive];
-    for (let i = pl.count(620); i--;) { const x = -72 + r() * 144, z = -57 - r() * r() * 8.6; if (Math.abs(x) < 5.4 || BUILDINGS.some(b => b.zone === 'green' && Math.abs(x - b.x) < b.w / 2 + 0.5 && z < -59.9 + 0.1 && z > -64)) continue; pl.tuft(x, z, 0.12 + r() * 0.22 + (z > -57.6 ? 0.25 : 0), 14, cols, { y: heightAt(x, z), wid: 0.014, spread: 0.22, tilt: 0.55, sway: 0.2 }); }
+    for (let i = pl.count(620); i--;) { const x = -72 + r() * 144, z = -57 - r() * r() * 8.6; if (Math.abs(x) < 5.4 || paved(x, z, 0.2) || BUILDINGS.some(b => b.zone === 'green' && Math.abs(x - b.x) < b.w / 2 + 0.5 && z < -59.9 + 0.1 && z > -64)) continue; pl.tuft(x, z, 0.12 + r() * 0.22 + (z > -57.6 ? 0.25 : 0), 14, cols, { y: heightAt(x, z), wid: 0.014, spread: 0.22, tilt: 0.55, sway: 0.2 }); }
     for (let i = front.pl.count(150); i--;) { const x = -71 + r() * 142, z = -144.3 - r() * r() * 3.2; if (Math.abs(x - 34) < 2.4 || [-48, -16, 14, 54].some(s => Math.abs(x - s) < 2.5)) continue; front.pl.tuft(x, z, 0.35 + r() * 0.5, 18, [0x9aa860, 0xb5b070, GREEN.olive], { y: heightAt(x, z), wid: 0.013, spread: 0.2, tilt: 0.6, sway: 0.35 }); }
   }
 

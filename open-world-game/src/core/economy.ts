@@ -94,7 +94,7 @@ export function parseSave(raw: string | null): SaveData | null {
     s.wardrobe = parseWardrobe(d.s.wardrobe); s.book = parseBook(d.s.book); s.bank = parseBank(d.s.bank);
     s.home = parseHomes(d.s.home);
     s.garage = parseGarage(d.s.garage, (x, z) => allowedSpot(x, z) && (ISLAND.on || Math.abs(x) < 73 && z > -205));
-    const gift = giveFirst(s.garage, SHOWROOM.spawn), p = Array.isArray(d.pos) ? d.pos : [];
-    return { v: 1, s, mask: d.mask, carry: d.carry, pos: [num(p[0], NaN, -73, 73), num(p[1], NaN, -205, 56), num(p[2], 0, -1e4, 1e4)], ...(gift && { gift }) };
+    const gift = giveFirst(s.garage, SHOWROOM.spawn), p = Array.isArray(d.pos) ? d.pos : [], edge = ISLAND.on ? [2300, -1400, 1900] : [73, -205, 56];
+    return { v: 1, s, mask: d.mask, carry: d.carry, pos: [num(p[0], NaN, -edge[0], edge[0]), num(p[1], NaN, edge[1], edge[2]), num(p[2], 0, -1e4, 1e4)], ...(gift && { gift }) };
   } catch { return null; }
 }

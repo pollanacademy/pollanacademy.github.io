@@ -1,4 +1,4 @@
-// The notebook in the real page: node tests/book.mjs <base url> <outDir> [quality] [w] [h] [touch]
+// The notebook in the real page: node tests/book.mjs <base url> <outDir> [quality] [w] [h] [touch]; '-' for <outDir> takes no pictures, which is much faster without a graphics card
 import { createRequire } from 'node:module';
 const { chromium } = createRequire('/')('playwright');
 const [base, out, q = 'low', w = '960', h = '540', touch = ''] = process.argv.slice(2);
@@ -16,9 +16,9 @@ const p = await c.newPage(), errs = [], name = touch ? `${w}x${h}` : 'pc';
 p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/ReadPixels|KHR_parallel/.test(m.text())) errs.push(m.type() + ': ' + m.text().slice(0, 300)); });
 p.on('pageerror', e => errs.push('pageerror: ' + e.stack?.slice(0, 500)));
 const t0 = Date.now(), check = (n, ok, x = '') => { console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ok ? 'PASS' : 'FAIL', n, x); if (!ok) process.exitCode = 1; };
-const ready = () => p.waitForFunction(() => window.__game?.player && window.__game.ui.screen === 'title', null, { timeout: 100000 });
+const ready = () => p.waitForFunction(() => window.__game?.player && window.__game.ui.screen === 'title', null, { timeout: 250000 });
 const noDraw = () => p.evaluate(() => { const e = __game.parts.env; e.__draw = e.render.bind(e); e.render = () => {}; });
-const shot = async n => { await p.evaluate(() => new Promise(r => { const e = __game.parts.env; e.render = d => { e.__draw(d); e.render = () => {}; r(); }; })); await p.screenshot({ path: `${out}/book-${name}-${n}.png`, timeout: 60000 }); };
+const shot = async n => { if (out === '-') return; await p.evaluate(() => new Promise(r => { const e = __game.parts.env; e.render = d => { e.__draw(d); e.render = () => {}; r(); }; })); await p.screenshot({ path: `${out}/book-${name}-${n}.png`, timeout: 60000 }); };
 const until = (f, ms = 15000) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false), on = (f, a) => p.evaluate(f, a), wait = ms => p.waitForTimeout(ms);
 const tap = async sel => { const l = p.locator(sel).first(); if (touch) await l.tap(); else await l.click(); };
 const st = () => on(() => ({ money: __game.state.money, book: structuredClone(__game.state.book), owned: structuredClone(__game.state.garage) }));

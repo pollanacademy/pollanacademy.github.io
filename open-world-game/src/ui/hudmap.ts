@@ -9,10 +9,12 @@ export interface MapSource {
   /** Draws everything that touches `box`. The context is set up so that one unit is one metre, x to the right and z down; what falls outside the box is cut off. */
   paint(g: CanvasRenderingContext2D, box: Box): void;
 }
-export interface Mark { x: number; z: number; kind: 'goal' | 'job' | 'mine' }
+export interface Mark { x: number; z: number; kind: 'goal' | 'job' | 'mine' | 'friend'; /** a friend's */ colour?: string }
 export interface Eye { x: number; z: number; /** where the camera looks */ yaw: number }
 
 /** The one accent colour, as in look.css. */
+/** The colour of each seat in a room of friends; the same as --rm-1 to --rm-6 in src/room/panel.css. */
+export const SEAT = ['#fff', '#ff8fa3', '#7fd4ff', '#b6e36a', '#ffb45c', '#cfa7ff', '#5fe0c0'];
 const ACCENT = '#f0bf4c';
 /** Metres along one square, and dots per metre. */
 const SIDE = 64, DOTS = 4, KEEP = 30;
@@ -86,6 +88,7 @@ export class RoundMap {
       const [mx, my] = project(m.x - p.x, m.z - p.z, p.yaw, scale), [x, y] = rim(mx, my, R - size * 0.055); g.beginPath();
       if (m.kind === 'goal') { g.arc(x, y, 6 * u, 0, 7); g.lineWidth = 3.4 * u; g.stroke(); g.fillStyle = ACCENT; g.fill(); }
       else if (m.kind === 'mine') { g.arc(x, y, 3.6 * u, 0, 7); g.lineWidth = 4.6 * u; g.stroke(); g.save(); g.lineWidth = 2 * u; g.strokeStyle = '#fff'; g.stroke(); g.restore(); }
+      else if (m.kind === 'friend') { g.arc(x, y, 4.6 * u, 0, 7); g.lineWidth = 3 * u; g.stroke(); g.fillStyle = m.colour!; g.fill(); }
       else { g.arc(x, y, 3 * u, 0, 7); g.lineWidth = 2.4 * u; g.stroke(); g.fillStyle = '#fff'; g.fill(); }
     }
     return all;

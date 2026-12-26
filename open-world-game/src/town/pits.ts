@@ -2,12 +2,14 @@
 import { BEDS, BIG_TREE, KERB, PALMS, TOWN_TREES } from '../core/town.ts';
 import { L } from '../world/bake.ts';
 import type { Kit } from '../world/kit.ts';
+import { SHADE } from './shade.ts';
 
 export interface Pit { x: number; z: number; r: number }
 const bedded = (x: number, z: number) => BEDS.some(b => Math.abs(x - b.x) < b.hx && Math.abs(z - b.z) < b.hz);
 export const PITS: readonly Pit[] = [
   ...PALMS.filter(p => p.z > -143 && !bedded(p.x, p.z)).map(p => ({ x: p.x, z: p.z, r: 0.5 })),
   ...TOWN_TREES.filter(t => t.z < -70 && (t.x !== BIG_TREE.x || t.z !== BIG_TREE.z) && !bedded(t.x, t.z)).map(t => ({ x: t.x, z: t.z, r: 0.7 })),
+  ...SHADE.filter(t => !bedded(t.x, t.z)).map(t => ({ x: t.x, z: t.z, r: 0.6 })),
 ];
 export function pits(k: Kit) {
   for (const { x, z, r } of PITS) {

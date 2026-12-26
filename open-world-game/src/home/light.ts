@@ -16,12 +16,12 @@ export interface Light {
   warm(x: number, y: number, z: number, n?: V3): number;
 }
 /** Where lamps hang, in the room's own measure. */
-export const PENDANT = (h: Home): V3 => [LAMP(h).x, 2.2, LAMP(h).z];
+export const PENDANT = (h: Home): V3 => [LAMP(h).x, h.lux ? 3.1 : 2.2, LAMP(h).z];
 
 export function roomLight(h: Home): Light {
-  const panes: Pane[] = [], glows: Glow[] = [{ p: PENDANT(h), n: null, k: 0.05, r: 1.5 }];
+  const panes: Pane[] = [], glows: Glow[] = [{ p: PENDANT(h), n: null, k: 0.05, r: 1.5 }, ...(h.lamps ?? []).map(([x, y, z, k, r]) => ({ p: [x, y, z] as V3, n: null, k, r }))];
   for (const o of h.openings) {
-    const k = { open: 1, louvre: 0.42, vent: 0.2, front: 0, inner: 0 }[o.kind]; if (!k) continue;
+    const k = { open: 1, glass: 0.62, louvre: 0.42, vent: 0.2, front: 0, inner: 0 }[o.kind]; if (!k) continue;
     const q = onWall(h, o.wall, 0), n: V3 = [-Math.sin(q.yaw), 0, -Math.cos(q.yaw)], p: V3[] = [];
     for (const u of [-0.25, 0.25]) for (const v of [0.17, 0.5, 0.83]) { const s = onWall(h, o.wall, o.a + u * o.w); p.push([s.x, o.y + v * o.h, s.z]); }
     panes.push({ p, n, area: (o.w * o.h * k) / p.length });

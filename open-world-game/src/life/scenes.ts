@@ -8,38 +8,73 @@ import type { Role } from './looks.ts';
 import type { Load } from './wares.ts';
 
 const { PI } = Math;
-/** chess: at the board, moving by turns. sip: now and then from a glass. eat: over a bowl of phở. rest: on the saddle of a parked motorbike, waiting for a fare. exercise: standing, each in their own time. fish: standing, with a rod. serve: standing behind a desk. */
-export interface Extra { does: 'chess' | 'sip' | 'eat' | 'rest' | 'exercise' | 'fish' | 'serve'; role: Role; x: number; z: number; yaw: number; /** the other one at the table */ mate?: 0 | 1; /** how they sound, where build and age do not say */ voice?: Voice; /** there on every level of detail */ always?: true }
-/** Seated and standing: who needs no stool. */ export const upright = (e: Extra) => e.does === 'exercise' || e.does === 'fish' || e.does === 'serve';
-/** Out at this level of detail, which shows the first `many`. */ export const isOut = (i: number, many: number) => i < many || !!EXTRAS[i]?.always;
+/**
+ * chess: at the board, moving by turns. sip: now and then from a glass. eat: over a bowl of phở. rest: on the saddle of a parked motorbike, waiting for a fare. exercise: standing, each in their own time.
+ * fish: standing, with a rod. serve: standing behind a desk or a stall. tag: children, one after the other round a ring. shuttle: two of them keep a feathered shuttlecock in the air with their feet. kite: a child with a kite up.
+ * watch: a grown-up who has an eye on them. tend: on one knee by a garden bed, up again now and then.
+ */
+export type Does = 'chess' | 'sip' | 'eat' | 'rest' | 'exercise' | 'fish' | 'serve' | 'tag' | 'shuttle' | 'kite' | 'watch' | 'tend';
+export interface Extra { does: Does; role: Role; x: number; z: number; yaw: number; /** the other one at the table */ mate?: 0 | 1; /** how they sound, where build and age do not say */ voice?: Voice; /** there on every level of detail */ always?: true; /** what they sit on where it is no stool of ours: one that is there, or a chair */ on?: 'there' | 'chair'; /** metres to the middle of their table */ reach?: number; /** which of SCENES */ scene: number }
+type Who = Omit<Extra, 'scene'>;
+/** Those who are there together or not at all. The more it is worth, the sooner it is on; `ring` is where children run: x, z, radius. */
+export interface Scene { who: Extra[]; worth: number; x: number; z: number; ring?: readonly [number, number, number]; /** a low table of ours between the seats */ table?: boolean }
+/** Standing: who needs no seat. */ export const upright = (e: Extra) => e.does !== 'chess' && e.does !== 'sip' && e.does !== 'eat' && e.does !== 'rest';
 /** The same for a driver at the school square. */ export const SCHOOL_FARE = { x: 416.2, z: 240.9, yaw: -PI / 2 };
 export const BOARD = { x: -8.1, z: -92.3 }, FARE = { x: 5.2, z: -79.9, yaw: PI / 2 };
 /** Low tables the town has at the phở shop and the café, 0.45 m high. */
 export const TABLES = [{ x: -9.6, z: -103.4, food: true }, { x: -17, z: -103.2, food: false }] as const;
-const REACH = 0.74, pair = (does: Extra['does'], c: { x: number; z: number }, roles: [Role, Role], voices: [Voice, Voice]): Extra[] => [{ does, role: roles[0], x: c.x - REACH, z: c.z, yaw: -PI / 2, mate: 0, voice: voices[0] }, { does, role: roles[1], x: c.x + REACH, z: c.z, yaw: PI / 2, mate: 1, voice: voices[1] }];
-/** `low` has the first three of them, `medium` seven. */
-export const EXTRAS: readonly Extra[] = [
-  ...pair('chess', BOARD, ['elder', 'elder'], ['ong', 'tu']), { does: 'rest', role: 'driver', x: FARE.x + 0.22, z: FARE.z, yaw: PI, voice: 'chu' },
-  ...pair('eat', TABLES[0], ['guest', 'guest'], ['teen', 'trai']), { does: 'exercise', role: 'aunt', x: -3.9, z: -83.4, yaw: 0 }, { does: 'exercise', role: 'elder', x: -2.4, z: -84.2, yaw: 0 },
-  ...pair('sip', TABLES[1], ['guest', 'aunt'], ['chi', 'co']), { does: 'exercise', role: 'aunt', x: -3.9, z: -85.2, yaw: 0 }, { does: 'exercise', role: 'elder', x: -2.4, z: -86, yaw: 0 },
-  { does: 'fish', role: 'driver', x: PIER.x + 4.5, z: -203.4, yaw: -0.35, voice: 'tu', always: true }, { does: 'serve', role: 'clerk', x: SHOWROOM.seller.x, z: SHOWROOM.seller.z, yaw: SHOWROOM.seller.yaw, voice: 'anh', always: true },
-  ...(ISLAND.on ? SCHOOL_STREET() : []),
-];
-/** At the school on the island: the caretaker by the gate, a driver waiting at the square, two doing their stretching before the penguin. See town/academy.ts. */
-function SCHOOL_STREET(): Extra[] { return [{ does: 'serve', role: 'elder', x: 399.2, z: 225.3, yaw: PI, voice: 'ong', always: true }, { does: 'rest', role: 'driver', x: SCHOOL_FARE.x - 0.22, z: SCHOOL_FARE.z, yaw: 0, voice: 'chu', always: true }, { does: 'exercise', role: 'aunt', x: 408.2, z: 246.9, yaw: 0, always: true }, { does: 'exercise', role: 'elder', x: 412.6, z: 247.3, yaw: 0, always: true }]; }
-/** Room each of them takes, knees and all; and the board's table. */
-export const extraColliders = (many: number): Extract<Collider, { t: 'c' }>[] => { const e = EXTRAS.slice(0, many).map(e => { const o = upright(e) ? 0 : 0.14; return { t: 'c' as const, x: e.x - Math.sin(e.yaw) * o, z: e.z - Math.cos(e.yaw) * o, r: upright(e) ? 0.3 : 0.36 }; }); return [...e, { t: 'c', ...BOARD, r: 0.3 }]; };
+const REACH = 0.74, pair = (does: Does, c: { x: number; z: number }, roles: [Role, Role], voices: [Voice?, Voice?] = [], reach = REACH, on?: 'there'): Who[] => [{ does, role: roles[0], x: c.x - reach, z: c.z, yaw: -PI / 2, mate: 0, voice: voices[0], reach, on }, { does, role: roles[1], x: c.x + reach, z: c.z, yaw: PI / 2, mate: 1, voice: voices[1], reach, on }];
+/** On two of the three cane chairs round a table, which stand as in town/bits.ts. */
+const chairs = (x: number, z: number, rot: number, roles: [Role, Role], first = 0): Who[] => roles.map((role, i) => { const a = ((first + i) % 3) * 2.094 + 0.5 + rot; return { does: 'sip', role, x: x + Math.sin(a) * REACH, z: z + Math.cos(a) * REACH, yaw: Math.atan2(Math.sin(a), Math.cos(a)), mate: i as 0 | 1, on: 'chair', reach: REACH }; });
+const one = (does: Does, role: Role, x: number, z: number, yaw: number, more: Partial<Who> = {}): Who => ({ does, role, x, z, yaw, ...more }), toward = (x: number, z: number, tx: number, tz: number) => Math.atan2(x - tx, z - tz);
+/** Two children with a shuttlecock, and who looks after them. */
+const shuttle = (ax: number, az: number, bx: number, bz: number, mx: number, mz: number, kids: [Role, Role] = ['kid', 'kid']): Who[] => [one('shuttle', kids[0], ax, az, toward(ax, az, bx, bz), { mate: 0 }), one('shuttle', kids[1], bx, bz, toward(bx, bz, ax, az), { mate: 1 }), one('watch', 'aunt', mx, mz, toward(mx, mz, (ax + bx) / 2, (az + bz) / 2))];
+const tag = (x: number, z: number, r: number, mx: number, mz: number, kids: [Role, Role] = ['kid', 'kid']): Who[] => [one('tag', kids[0], x, z - r, PI / 2, { mate: 0 }), one('tag', kids[1], x + r, z, 0, { mate: 1 }), one('watch', 'guest', mx, mz, toward(mx, mz, x, z))];
+const LIST: Omit<Scene, 'x' | 'z'>[] = [], put = (worth: number, who: Who[], more: Partial<Scene> = {}) => { LIST.push({ worth, who: who.map(e => ({ ...e, scene: LIST.length })), ...more }); };
+{ // ---- the square
+  put(1.2, pair('chess', BOARD, ['elder', 'elder'], ['ong', 'tu'])); put(1.5, [one('rest', 'driver', FARE.x + 0.22, FARE.z, PI, { voice: 'chu' })]);
+  put(1.15, pair('eat', TABLES[0], ['guest', 'guest'], ['teen', 'trai'])); put(0.5, [one('exercise', 'aunt', -3.9, -83.4, 0), one('exercise', 'elder', -2.4, -84.2, 0)]);
+  put(1.1, pair('sip', TABLES[1], ['guest', 'aunt'], ['chi', 'co'])); put(0.4, [one('exercise', 'aunt', -3.9, -85.2, 0), one('exercise', 'elder', -2.4, -86, 0)]);
+  put(1.6, shuttle(1.2, -85.1, 4.2, -84.6, 3.1, -82.4)); put(1.3, [one('serve', 'keeper', 14.2, -85.5, 2.64)]); put(1.2, [one('serve', 'keeper', -13.7, -83.5, 3.59)]);
+  put(0.9, tag(1, -98.4, 1.9, 4, -100.6), { ring: [1, -98.4, 1.9] }); put(0.9, pair('eat', { x: -6.7, z: -103.2 }, ['clerk', 'guest'], [], 0.56, 'there'));
+  put(1, chairs(7, -103.4, 11.9, ['guest', 'clerk'])); put(0.9, chairs(9.8, -103.2, 16.66, ['aunt', 'guest'], 1)); put(0.6, chairs(16.4, -103.2, 27.88, ['clerk', 'guest'])); put(0.8, chairs(-14.2, -102.6, -24.14, ['guest', 'clerk'], 1)); put(0.7, chairs(-16, -99.8, -27.2, ['clerk', 'aunt']));
+}
+{ // ---- the market: somebody behind the stalls, and a bite at the corner
+  for (let i = 0; i < 5; i++) { put(1.35 - 0.1 * i, [one('serve', 'keeper', 29.2 + i * 6, -85.3, 0)]); put(1.3 - 0.1 * i, [one('serve', 'keeper', 29.2 + i * 6, -83.2, PI)]); }
+  put(1, pair('eat', { x: 52, z: -93.6 }, ['guest', 'clerk'], [], 0.56, 'there')); put(1, [one('serve', 'keeper', -60.5, -90.6, 4.34)]);
+}
+{ // ---- the seafront, the beach and the pier
+  put(1.5, shuttle(-46.6, -140.4, -43.6, -139.9, -44.9, -138.3)); put(1.4, [one('serve', 'keeper', 24.2, -140.6, 2.94)]);
+  for (const [x, a, b] of [[-28, 'guest', 'clerk'], [4.3, 'aunt', 'guest'], [20, 'clerk', 'aunt']] as const) put(1.2, [one('sip', a, x - 0.62, -141.9, -0.12, { mate: 0, reach: 0.62 }), one('sip', b, x + 0.62, -141.9, 0.12, { mate: 1, reach: 0.62 })], { table: true });
+  put(1.4, [one('kite', 'kid', -40.6, -148.6, -0.5), one('watch', 'clerk', -41.9, -148, -0.6)]); put(1.1, [one('kite', 'kid', 10.4, -149.4, 0.35), one('watch', 'aunt', 11.7, -148.8, 0.4)]); put(1, tag(-13.6, -153.6, 2.1, -10.6, -152.2), { ring: [-13.6, -153.6, 2.1] });
+  put(0.9, chairs(-34, -128.4, -34, ['guest', 'aunt'])); put(0.8, chairs(-30, -128.4, -30, ['clerk', 'guest'], 1)); put(0.9, chairs(43.6, -128.5, 43.6, ['aunt', 'guest'])); put(0.8, chairs(35.6, -128.5, 35.6, ['guest', 'clerk'], 1));
+  put(1.1, [one('fish', 'elder', 32.75, -188.4, PI / 2), one('watch', 'kid', 32.75, -187.3, PI / 2)]); put(1, [one('fish', 'driver', 9.6, -162.2, 0.1)]);
+  put(9, [one('fish', 'driver', PIER.x + 4.5, -203.4, -0.35, { voice: 'tu', always: true })]); put(9, [one('serve', 'clerk', SHOWROOM.seller.x, SHOWROOM.seller.z, SHOWROOM.seller.yaw, { voice: 'anh', always: true })]);
+}
+if (ISLAND.on) { // ---- at the school: the caretaker by the gate, a driver at the square, children round the penguin and before the gate, stretching, parents with a coffee, and the gardens at the end of the street. See town/academy.ts and island/gardens.ts.
+  put(9, [one('serve', 'elder', 399.2, 225.3, PI, { voice: 'ong', always: true })]); put(1.3, [one('rest', 'driver', SCHOOL_FARE.x - 0.22, SCHOOL_FARE.z, 0, { voice: 'chu' })]); put(0.8, [one('exercise', 'aunt', 408.2, 246.4, 0), one('exercise', 'elder', 413, 246.6, 0)]);
+  put(1.6, tag(410.7, 250.6, 2.5, 406.3, 253.4, ['pupil', 'pupil']), { ring: [410.7, 250.6, 2.5] }); put(1.5, shuttle(404.4, 226.4, 407.5, 226.2, 409.2, 226.7, ['pupil', 'pupil'])); put(1.3, [one('watch', 'clerk', 401.6, 226.5, -0.4), one('watch', 'guest', 402.6, 226.3, 0.5)]);
+  put(1.2, [one('sip', 'aunt', 418.9, 243.1, PI + 0.12, { mate: 0, reach: 0.62 }), one('sip', 'guest', 417.66, 243.1, PI - 0.12, { mate: 1, reach: 0.62 })], { table: true }); put(1, shuttle(403.4, 259.4, 406.4, 259.8, 405, 257.6, ['kid', 'pupil']));
+  put(1.2, [one('tend', 'farmer', 364, 222.7, 0), one('tend', 'aunt', 361.6, 222.7, 0)]); put(1.1, [one('tend', 'farmer', 364.4, 247.2, PI), one('watch', 'kid', 362.8, 247.2, PI)]);
+}
+export const SCENES: readonly Scene[] = LIST.map(s => ({ ...s, x: s.who.reduce((n, e) => n + e.x, 0) / s.who.length, z: s.who.reduce((n, e) => n + e.z, 0) / s.who.length }));
+/** Everybody in them. How many are on at the same time is up to stage.ts. */
+export const EXTRAS: readonly Extra[] = SCENES.flatMap(s => s.who);
+/** Room one of them takes, knees and all. */
+export const roomOf = (e: Extra): { x: number; z: number; r: number } => { const o = upright(e) ? 0 : 0.14; return { x: e.x - Math.sin(e.yaw) * o, z: e.z - Math.cos(e.yaw) * o, r: upright(e) ? 0.3 : 0.36 }; };
+export const extraColliders = (many: number): Extract<Collider, { t: 'c' }>[] => [...EXTRAS.slice(0, many).map(e => ({ t: 'c' as const, ...roomOf(e) })), { t: 'c', ...BOARD, r: 0.3 }];
 
 /** One vehicle on the road: the rider, who sits behind, whether a child sits between the two, and the goods. Never more than two grown-ups. */
-export interface Trip { id: VehicleId | 'cyclo' | 'bus'; /** only in the old town, or only in the city */ where?: 'town' | 'city'; role?: Role; behind?: Role; child?: true; load?: Load }
+export interface Trip { id: VehicleId | 'cyclo' | 'bus'; /** only in the old town, or only outside it */ where?: 'town' | 'road'; role?: Role; behind?: Role; child?: true; load?: Load }
 /** In the order they are sent out: `low` has the first three, `medium` six. Everyday bikes; a supercar only as the last on `high`. */
 export const TRIPS: readonly (Trip & { id: VehicleId | 'cyclo' })[] = [
   { id: 'wavealpha110', role: 'rider', load: 'crates' }, { id: 'vision110', role: 'sunny', behind: 'rider' }, { id: 'cyclo', role: 'cyclist', behind: 'aunt' },
   { id: 'vario160', role: 'rider' }, { id: 'sirius', role: 'sunny', load: 'box' }, { id: 'vision110', role: 'rider', behind: 'sunny', child: true },
   { id: 'exciter155', role: 'rider', behind: 'rider' }, { id: 'wavealpha110', role: 'sunny', load: 'bags' }, { id: 'huracan' },
 ];
-/** On the island, where they drive on every road: mostly scooters. The first few are made on `low`, more on the others; there is always one more than may be out, so that the same one does not come by again and again. */
+/** On the island, where they drive on every road: mostly scooters, often two or three together. The first few are made on `low`, more on the others; there are always more than may be out, so that the same one does not come by again and again. */
 export const FLEET: readonly Trip[] = [
-  { id: 'vision110', role: 'sunny', behind: 'rider' }, { id: 'wavealpha110', role: 'courier', load: 'meal' }, { id: 'vios', role: 'clerk' }, { id: 'bus', role: 'clerk', where: 'city' }, { id: 'cyclo', role: 'cyclist', behind: 'aunt', where: 'town' },
-  { id: 'vario160', role: 'rider' }, { id: 'vision110', role: 'rider', behind: 'sunny', child: true }, { id: 'sirius', role: 'sunny', load: 'box' }, { id: 'exciter155', role: 'rider', behind: 'rider' }, { id: 'wavealpha110', role: 'rider', load: 'crates' }, { id: 'vario160', role: 'courier', load: 'meal' },
+  { id: 'vision110', role: 'sunny', behind: 'rider' }, { id: 'wavealpha110', role: 'courier', load: 'meal' }, { id: 'vario160', role: 'rider' }, { id: 'bicycle', role: 'student' }, { id: 'vios', role: 'clerk' },
+  { id: 'vision110', role: 'rider', behind: 'sunny', child: true }, { id: 'bus', role: 'clerk', where: 'road' }, { id: 'cyclo', role: 'cyclist', behind: 'aunt', where: 'town' }, { id: 'sirius', role: 'sunny', load: 'box' },
+  { id: 'phuonghoang', role: 'farmer' }, { id: 'exciter155', role: 'rider', behind: 'rider' }, { id: 'wavealpha110', role: 'rider', load: 'crates' }, { id: 'vario160', role: 'courier', load: 'meal' },
 ];

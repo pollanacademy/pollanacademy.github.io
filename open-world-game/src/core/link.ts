@@ -11,7 +11,8 @@ import type { Target } from './route.ts';
 import type { GameState } from './types.ts';
 
 /** What is on the phone. */
-export const APPS = ['map', 'bank', 'jobs', 'book', 'garage', 'camera', 'music', 'moves', 'settings'] as const;
+/** `friends` is shown only where one can play with friends. */
+export const APPS = ['map', 'friends', 'bank', 'jobs', 'book', 'garage', 'camera', 'music', 'moves', 'settings'] as const;
 export type App = (typeof APPS)[number];
 
 export interface PhoneLink {

@@ -1,6 +1,6 @@
 import { ISLAND } from './config.ts';
 import { ashore } from '../island/shore.ts';
-import { INDOORS, LANE_GAP } from './town.ts';
+import { INDOORS, ITEMS, KERB, LANE_GAP, SEA_Y } from './town.ts';
 import { AREAS, TREES, YARD, pondDist, type AreaId, type Rect } from './layout.ts';
 
 /** `top`: height of something one can look over, like a railing. Without it, nobody sees past. */
@@ -40,6 +40,10 @@ function fenceBoxes(): Collider[] {
   return out;
 }
 
+/** Things overhead that one walks under but a view must not enter: parasols and the like. Between `y0` and `y1`. */
+export interface Hood { x: number; z: number; r: number; y0: number; y1: number }
+export const HOODS: Hood[] = ITEMS.filter(i => i.kind === 'umbrella' || i.kind === 'cart').map(i => { const y = i.z < -143.6 ? SEA_Y + 0.4 : KERB; return i.kind === 'cart' ? { x: i.x, z: i.z, r: 1.15, y0: y + 0.9, y1: y + 2.75 } : { x: i.x, z: i.z, r: 1.55, y0: y + 1.75, y1: y + 2.95 }; });
+
 const cell = (i: number, j: number) => (i + 2048) * 4096 + j + 2048, NONE: Collider[] = [];
 
 export class Collision {
@@ -77,6 +81,7 @@ export class Collision {
       if (c.t === 'c' ? c.r < 1.6 : Math.max(c.hx, c.hz) < 1.5) continue;
       this.probe.x = x; this.probe.z = z; if (push(c, this.probe, r)) return true;
     }
+    if (z < -76 && z > -156 && Math.abs(x) < 74) for (const o of HOODS) if (y > o.y0 && y < o.y1 && Math.hypot(x - o.x, z - o.z) < o.r + r) return true;
     for (const c of this.tall) { this.probe.x = x; this.probe.z = z; if (push(c, this.probe, r)) return true; }
     return false;
   }

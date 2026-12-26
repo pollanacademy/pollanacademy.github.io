@@ -52,7 +52,7 @@ export interface WheelSpec {
 }
 /** Wheel round its own axle, which lies along x. */
 export function wheel(k: Kit, o: WheelSpec) {
-  const fine = !low(k), seg = fine ? 56 : 28, n = fine ? o.spokes ?? 36 : Math.min(18, o.spokes ?? 18), m = fine ? 10 : 6, t = o.tyre, R = o.r - (o.knobs && fine ? o.knobs[2] : 0), mid = R - t, top = R - 2 * t + .007, deep = o.deep ?? .02, w = o.half ?? .0135, bed = top - deep, fl = o.flange ?? .0285;
+  const fine = !low(k), seg = fine ? 56 : 36, n = fine ? o.spokes ?? 36 : Math.min(18, o.spokes ?? 18), m = fine ? 10 : 6, t = o.tyre, R = o.r - (o.knobs && fine ? o.knobs[2] : 0), mid = R - t, top = R - 2 * t + .007, deep = o.deep ?? .02, w = o.half ?? .0135, bed = top - deep, fl = o.flange ?? .0285;
   const band = (a: number, b: number) => k.lathe(Array.from({ length: m + 1 }, (_, i): [number, number] => { const q = a + (i / m) * (b - a); return [mid + Math.cos(q) * t, Math.sin(q) * t * 1.02]; }), seg);
   k.push(0, 0, 0, 0, 0, -Math.PI / 2); if (o.wall === undefined) { RUBBER(k); band(-2.35, 2.35); } else { RUBBER(k); band(-1.05, 1.05); on(k, Z.plain, o.wall, .8); band(-2.35, -1.05); band(1.05, 2.35); }
   (o.rim ?? (q => STEEL(q, .24, 0xc9ccd0)))(k); k.lathe([[top - .004, -w + .001], [top, -w], [top - .0005, -w + .003], [bed + .005, -w + .003], [bed, -w * .45], [bed, w * .45], [bed + .005, w - .003], [top - .0005, w - .003], [top, w], [top - .004, w - .001]], seg); k.pop();

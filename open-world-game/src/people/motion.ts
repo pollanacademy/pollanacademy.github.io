@@ -37,7 +37,7 @@ export class Mover {
   private rest: THREE.Vector3[]; private step: THREE.Vector3[]; private out: Float32Array; private shape: Shape;
   private feet = [new Foot(), new Foot()]; private arms = [new Arm(), new Arm()]; private time: number; private phase = 0; private yaw = NaN; private speed = 0; private accel = 0; private spin = 0;
   private weight = 0; private go = 0; private fly = 0; private box = 0; private pole = 0; private load = 0; private stand = 0; private look = 0; private wheel = 0; private crouch = new Spring(150, 17); private sway = new Spring(60, 6); private swing = new Spring(60, 6); private drop = 0; private dropV = 0; private vy = 0; private wasAir = false;
-  private blink = 2; private lid = 0; private dart = 1; private eyeX = 0; private eyeY = 0; private ex = 0; private ey = 0;
+  private blink = 2; /** eyelids, 0 open to 1 shut */ lid = 0; private dart = 1; private eyeX = 0; private eyeY = 0; private ex = 0; private ey = 0;
   private seated = false; private shift = V(); private shiftYaw = 0; private lastHip = V(); private lastYaw = 0; private lastWorld = new THREE.Matrix4(); private fresh = true;
   private asked: Emote | null = null; private over = false; private act: Emote | null = null; private since = 0; private raise = 0; private above = false; private em = 0; private benched = false; private pole3 = V(); private readonly habit: number;
   /** What is being done now, null once it is over. */

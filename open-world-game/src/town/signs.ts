@@ -11,23 +11,30 @@ export class Signs {
   private pos: number[] = []; private nor: number[] = []; private uv: number[] = []; private idx: number[] = [];
   private jobs: { x: number; y: number; w: number; h: number; a: string; b: string; look: Look }[] = [];
   private seen = new Map<string, Slot>();
-  private used = 0;
-  private size: number; private cols: number;
+  private used = 0; private small: [number, number][] = []; /** Signs that found no room and show a plain board. */ missed = 0;
+  private size: number; private cols: number; private pack: boolean;
+  /** Cells taken, and how many there are; the last one is kept for the plain board. */ get count() { return this.used; } get room() { return this.cols * ROWS - 1; }
   get faces() { return this.pos.length / 12; }
-  /** `cols`: at most so many times 16 signs; the picture grows wider with them. */
-  constructor(size: number, cols = COLS) { this.size = size; this.cols = cols; }
-  private slot(a: string, b: string, look: Look, tall: boolean): Slot {
-    const key = `${a}|${b}|${look.bg}|${tall}`; let s = this.seen.get(key); if (s) return s;
-    const W = this.size / COLS, H = this.size / ROWS, n = tall ? 3 : 1;
-    if (this.used % ROWS + n > ROWS) this.used += ROWS - this.used % ROWS;
-    const c = Math.floor(this.used / ROWS), r = this.used % ROWS; this.used += n; if (c >= this.cols) throw new Error('too many signs');
-    this.jobs.push({ x: c * W, y: r * H, w: W, h: H * n, a, b, look });
-    s = { u0: (c * W + 3) / this.size, u1: (c * W + W - 3) / this.size, v1: 1 - (r * H + 3) / this.size, v0: 1 - ((r + n) * H - 3) / this.size };
-    this.seen.set(key, s); return s;
+  /** `cols`: at most so many times 16 signs; the picture grows wider with them. `pack`: signs narrower than 1.6 m share a cell, four to one. */
+  constructor(size: number, cols = COLS, pack = false) { this.size = size; this.cols = cols; this.pack = pack; }
+  /** The next free cell, `n` high; null when the picture is full. */
+  private cell(n: number): [number, number] | null {
+    let at = this.used; if (at % ROWS + n > ROWS) at += ROWS - at % ROWS; if (at + n > this.room) return null; this.used = at + n; return [Math.floor(at / ROWS) * this.size / COLS, (at % ROWS) * this.size / ROWS];
+  }
+  private slot(a: string, b: string, look: Look, tall: boolean, tiny: boolean): Slot {
+    const key = `${a}|${b}|${look.bg}|${tall}|${tiny}`; let s = this.seen.get(key); if (s) return s;
+    let w = this.size / COLS, h = (this.size / ROWS) * (tall ? 3 : 1), at: [number, number] | null;
+    if (tiny) { w /= 2; h /= 2; if (!this.small.length) { const c = this.cell(1); if (c) for (const [i, j] of [[1, 1], [0, 1], [1, 0], [0, 0]]) this.small.push([c[0] + i * w, c[1] + j * h]); } at = this.small.pop() ?? null; } else at = this.cell(tall ? 3 : 1);
+    if (!at) { // full: a plain board instead, never a game that stops
+      if (!this.missed++ && typeof location !== 'undefined' && location.search.includes('debug')) console.warn(`signs: no room for "${a}"`); const full = this.seen.get(''); if (full) return full;
+      w = this.size / COLS; h = this.size / ROWS; at = [(this.cols - 1) * w, (ROWS - 1) * h]; this.used = this.cols * ROWS; a = b = ''; look = { bg: '#e9dfc8', ink: '#e9dfc8' };
+    }
+    const [x, y] = at; this.jobs.push({ x, y, w, h, a, b, look }); s = { u0: (x + 3) / this.size, u1: (x + w - 3) / this.size, v1: 1 - (y + 3) / this.size, v0: 1 - (y + h - 3) / this.size };
+    this.seen.set(a ? key : '', s); return s;
   }
   /** Flat sign in the kit's current frame, centred on x,y and facing +Z. */
   face(k: Kit, w: number, h: number, x: number, y: number, z: number, a: string, b: string, look: Look) {
-    const s = this.slot(a, b, look, h > w * 0.6), v = new THREE.Vector3(), n = new THREE.Vector3(0, 0, 1).transformDirection(k.m), i = this.pos.length / 3;
+    const tall = h > w * 0.6, s = this.slot(a, b, look, tall, this.pack && !tall && w < 1.6), v = new THREE.Vector3(), n = new THREE.Vector3(0, 0, 1).transformDirection(k.m), i = this.pos.length / 3;
     for (const [q, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { v.set(x + (q * w) / 2, y + (t * h) / 2, z).applyMatrix4(k.m); this.pos.push(v.x, v.y, v.z); this.nor.push(n.x, n.y, n.z); this.uv.push(q < 0 ? s.u0 : s.u1, t < 0 ? s.v0 : s.v1); }
     this.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }

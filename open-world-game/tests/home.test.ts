@@ -53,10 +53,10 @@ test('pictures hang on the nearest wall, facing the room, not over windows or ta
   const s = rich().home; assert.equal(put(s, 'poster', 2.5, -2.9), 'ok'); const t = s.pieces[0]; assert.ok(Math.abs(t.x - (flat.w / 2 - 0.0225)) < 1e-3); assert.ok(Math.abs(t.yaw - Math.PI / 2) < 1e-9);
   assert.equal(put(s, 'poster', 1.3, -0.1), 'taken'); assert.equal(put(s, 'sofa', 2.2, -2.9, Math.PI / 2), 'ok'); assert.equal(put(s, 'wardrobe', -2.4, -3, -Math.PI / 2), 'ok'); assert.equal(put(s, 'poster', -2.6, -3), 'taken');
 });
-test('every piece finds a free spot in every empty home', () => { for (const h of H.HOMES) for (const p of H.PIECES) { const s = rich().home; if (!H.lives(s, h.id)) s.owned.push(h.id); if (p.on === 'tile') continue; if (p.on === 'table') { assert.equal(H.freeSpot(s, h, p.id, { x: 0, z: -3, yaw: 0 }), null); s.store.table = 1; const t = H.freeSpot(s, h, 'table', { x: 0, z: -3, yaw: 0 })!; assert.equal(H.place(s, h.id, 'table', t), 'ok'); } const q = H.freeSpot(s, h, p.id, { x: 0, z: -3, yaw: 0 }); assert.ok(q, p.id); assert.equal(H.fits(s, h, p.id, q), 'ok'); assert.deepEqual(H.settle(h, p.id, q), q, p.id); } });
+test('every piece finds a free spot in every empty home', () => { for (const h of H.HOMES) for (const p of H.PIECES) { const s = rich().home; if (!H.lives(s, h.id)) s.owned.push(h.id); if (p.on === 'tile') continue; if (!H.suited(h, p)) { assert.equal(H.freeSpot(s, h, p.id, { x: 0, z: -3, yaw: 0 }), null, `${h.id} ${p.id}`); continue; } if (p.on === 'table') { assert.equal(H.freeSpot(s, h, p.id, { x: 0, z: -3, yaw: 0 }), null); s.store.table = 1; const t = H.freeSpot(s, h, 'table', { x: 0, z: -3, yaw: 0 })!; assert.equal(H.place(s, h.id, 'table', t), 'ok'); } const q = H.freeSpot(s, h, p.id, { x: 0, z: -3, yaw: 0 }); assert.ok(q, p.id); assert.equal(H.fits(s, h, p.id, q), 'ok'); assert.deepEqual(H.settle(h, p.id, q), q, p.id); } });
 test('what is built into a home stands in it, and openings leave each other room', () => {
   for (const h of H.HOMES) {
-    for (const f of h.fixed) { assert.ok(Math.abs(f.x) + f.w / 2 <= h.w / 2 + 0.01 && f.z + f.d / 2 <= 0.01 && f.z - f.d / 2 >= -h.d - 0.01, h.id); if (f.top) assert.ok(Math.abs(f.top[0]) <= f.w / 2 && Math.abs(f.top[1]) <= f.w / 2); assert.ok(H.doorways(h).every(d => !H.clash(d, f)), h.id); }
+    for (const f of h.fixed) { const side = Math.abs(Math.sin(f.yaw)) > 0.5, fw = side ? f.d : f.w, fd = side ? f.w : f.d; assert.ok(Math.abs(f.x) + fw / 2 <= h.w / 2 + 0.01 && f.z + fd / 2 <= 0.01 && f.z - fd / 2 >= -h.d - 0.01, h.id); if (f.top) assert.ok(Math.abs(f.top[0]) <= f.w / 2 && Math.abs(f.top[1]) <= f.w / 2); assert.ok(H.doorways(h).every(d => !H.clash(d, f)), h.id); }
     for (const o of h.openings) { assert.ok(Math.abs(o.a) + o.w / 2 < H.WALLS(h)[o.wall].len / 2 && o.y + o.h + (o.kind === 'open' || o.kind === 'louvre' ? 0.3 : 0) < h.h, `${h.id} ${o.wall}${o.a}`); for (const q of h.openings) if (q !== o && q.wall === o.wall) assert.ok(Math.abs(o.a - q.a) > (o.w + q.w) / 2 + 0.2, `${h.id} ${o.wall}`); }
   }
 });
@@ -94,7 +94,10 @@ test('street door and room can be walked in, and walls hold', () => {
   for (const h of H.HOMES) {
     const d = H.streetDoor(h), a = { x: d.x, z: d.z }; col.resolve(a, 0.32); assert.ok(Math.hypot(a.x - d.x, a.z - d.z) < 0.3, h.id); assert.ok(allowedSpot(d.x, d.z));
     const o = H.roomAt(h), e = H.entry(h), b = { x: o.x + e.x, z: o.z + e.z }; col.resolve(b, 0.32); assert.ok(Math.hypot(b.x - o.x - e.x, b.z - o.z - e.z) < 0.05); assert.equal(floorAt(b.x, b.z), 0);
-    for (const [x, z] of [[-h.w / 2 - 0.2, -3], [h.w / 2 + 0.2, -3], [0, 0.2], [0, -h.d - 0.2]]) { const q = { x: o.x + x, z: o.z + z }; col.resolve(q, 0.32); assert.ok(Math.abs(q.x - o.x) <= h.w / 2 && q.z <= o.z && q.z >= o.z - h.d, `${x},${z}`); }
+    // walking at a wall from inside, whatever is built along it, and a push through it where nothing is
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const z of [-1.5, -3, -h.d + 1.5]) { const q = { x: o.x, z: o.z + z }; for (let i = 0; i < 120; i++) { q.x += dx * 0.1; q.z += dz * 0.1; col.resolve(q, 0.32); } assert.ok(Math.abs(q.x - o.x) <= h.w / 2 && q.z <= o.z && q.z >= o.z - h.d, `${h.id} walks out ${dx},${dz} from ${z}`); }
+    const bare = (x: number) => [-3, -7.2].find(z => !h.fixed.some(f => H.clash({ x, z, yaw: 0, w: 1.2, d: 0.7 }, f)))!;
+    for (const [x, z] of [[-h.w / 2 - 0.2, bare(-h.w / 2)], [h.w / 2 + 0.2, bare(h.w / 2)], [0, 0.2], [0, -h.d - 0.2]]) { const q = { x: o.x + x, z: o.z + z }; col.resolve(q, 0.32); assert.ok(Math.abs(q.x - o.x) <= h.w / 2 && q.z <= o.z && q.z >= o.z - h.d, `${x},${z}`); }
   }
 });
 test('what stands on a table goes where the table goes', () => {
@@ -173,4 +176,9 @@ test('showroom garages: every place is inside the walls and clear of the others,
 test('the café: till, upgrades and doors do not get in each other’s way', () => {
   const h = H.homeOf('cafe')!, all = [S.TILL, ...S.UPGRADES.map(u => u.at), H.entry(h), H.entry(h, 'shophouse')]; all.forEach((a, i) => all.forEach((b, j) => { if (j > i) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 0.9, `${i} ${j}`); }));
   for (const a of all) assert.ok(!h.fixed.some(f => H.clash({ x: a.x, z: a.z, yaw: 0, w: 0.6, d: 0.6 }, f)));
+});
+test('what comes with a home fits in it, and the villa shares no furniture with any other', () => {
+  for (const h of H.ROOMS) { const s = H.newHomes(); s.owned.push(H.whole(h).id, h.id); for (const t of h.comes ?? []) s.pieces.push({ ...t, home: h.id }); assert.ok(s.pieces.length <= H.ROOM_MAX, h.id); for (const t of s.pieces) assert.equal(H.fits(s, h, t.id, t, t), 'ok', `${h.id} ${t.id} ${t.x} ${t.z}`); }
+  const villa = H.homeOf('villa')!; for (const h of H.ROOMS) for (const t of h.comes ?? []) assert.equal(!!H.pieceOf(t.id)!.lux, !!H.whole(h).lux, `${h.id} ${t.id}`);
+  const s = rich().home; s.store.vsofa = 1; assert.equal(H.place(s, flat.id, 'vsofa', { x: 0, z: -3, yaw: 0 }), 'out'); assert.equal(s.store.vsofa, 1); s.owned.push(villa.id); assert.equal(H.place(s, villa.id, 'vsofa', { x: 0, z: -4, yaw: 0 }), 'ok');
 });

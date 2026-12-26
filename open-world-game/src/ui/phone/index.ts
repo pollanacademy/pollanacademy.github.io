@@ -59,7 +59,7 @@ export class Phone {
   private go(app: App | null, focus = true): void {
     const was = this.app; this.app = app; this.told = ''; this.frame.dataset.app = app ?? 'home'; this.head.hidden = !app || app === 'camera'; this.title.textContent = app ? this.w.app[app] : '';
     this.camera(app === 'camera'); if (app === 'camera') { this.tick = null; if (focus) this.first?.focus({ preventScroll: true }); return; }
-    const p: Page = !app ? this.homePage() : { map: () => this.map(), bank: () => this.bank(), jobs: () => this.jobs(), book: () => this.book(), garage: () => this.garage(), music: () => this.music(), moves: () => this.moves(), settings: () => this.settings() }[app]();
+    const p: Page = !app || app === 'friends' ? this.homePage() : { map: () => this.map(), bank: () => this.bank(), jobs: () => this.jobs(), book: () => this.book(), garage: () => this.garage(), music: () => this.music(), moves: () => this.moves(), settings: () => this.settings() }[app]();
     this.body.replaceChildren(...p.body); this.body.scrollTop = 0; this.tick = p.tick ?? null; this.at = 0; if (was !== app) replay(this.body, 'in'); this.update();
     if (focus) (was && !app ? this.body.querySelector<HTMLElement>(`[data-app=${was}]`) : this.first)?.focus({ preventScroll: true });
   }
@@ -108,7 +108,7 @@ export class Phone {
   // ---- the first screen
   private homePage(): Page {
     const time = h('b', { class: 'ph-time k-num' }), day = h('p', { class: 'ph-date' }), way = h('div'), dots = new Map<App, HTMLElement>(); let was = ' ', min = -1;
-    const apps = h('div', { class: 'ph-apps' }, ...APPS.map((a, i) => { const d = h('i', { class: 'ph-dot', hidden: true }); dots.set(a, d); return h('button', { type: 'button', 'data-app': a, 'data-first': i === 0, onclick: () => this.go(a) }, h('span', { class: `ph-ico a-${a}`, html: APP_ICON[a] }, d), h('span', {}, this.w.app[a])); }));
+    const apps = h('div', { class: 'ph-apps' }, ...APPS.filter(a => a !== 'friends' || this.api.company).map((a, i) => { const d = h('i', { class: 'ph-dot', hidden: true }); dots.set(a, d); return h('button', { type: 'button', 'data-app': a, 'data-first': i === 0, onclick: () => (a === 'friends' ? this.api.company?.open() : this.go(a)) }, h('span', { class: `ph-ico a-${a}`, html: APP_ICON[a] }, d), h('span', {}, this.w.app[a])); }));
     return { body: [h('div', { class: 'ph-paperbox', html: WALLPAPER }), h('div', { class: 'ph-lock' }, time, day, way), apps], tick: () => {
       const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); if (m !== min) { min = m; time.textContent = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false }); const s = d.toLocaleDateString(this.lang === 'en' ? 'en-GB' : 'vi-VN', { weekday: 'long', day: 'numeric', month: 'long' }); day.textContent = s[0].toUpperCase() + s.slice(1); }
       const n = waiting(this.api.state).length, b = dots.get('book')!, s = `${this.sign()}|${n}`; if (s === was) return; was = s; b.hidden = !n; b.textContent = String(n); way.replaceChildren(...[this.going()].filter(e => !!e));

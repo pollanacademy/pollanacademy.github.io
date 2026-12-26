@@ -1,4 +1,4 @@
-// Wardrobe, gestures and benches in the real page: node tests/closet.mjs <base url> <outDir> [quality] [w] [h] [touch]
+// Wardrobe, gestures and benches in the real page: node tests/closet.mjs <base url> <outDir> [quality] [w] [h] [touch]; '-' for <outDir> takes no pictures, which is much faster without a graphics card
 import { createRequire } from 'node:module';
 const { chromium } = createRequire('/')('playwright');
 const [base, out, q = 'low', w = '960', h = '540', touch = ''] = process.argv.slice(2);
@@ -9,9 +9,9 @@ const p = await c.newPage(), errs = [], name = touch ? `${w}x${h}` : 'pc';
 p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/ReadPixels|KHR_parallel/.test(m.text())) errs.push(m.type() + ': ' + m.text().slice(0, 300)); });
 p.on('pageerror', e => errs.push('pageerror: ' + e.stack?.slice(0, 500)));
 const t0 = Date.now(), check = (n, ok, x = '') => { console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ok ? 'PASS' : 'FAIL', n, x); if (!ok) process.exitCode = 1; };
-const ready = () => p.waitForFunction(() => window.__game?.player && window.__game.ui.screen === 'title', null, { timeout: 100000 });
+const ready = () => p.waitForFunction(() => window.__game?.player && window.__game.ui.screen === 'title', null, { timeout: 250000 });
 const noDraw = () => p.evaluate(() => { const e = __game.parts.env; e.__draw = e.render.bind(e); e.render = () => {}; });
-const shot = async n => { await p.evaluate(() => new Promise(r => { const e = __game.parts.env; e.render = d => { e.__draw(d); e.render = () => {}; r(); }; })); await p.screenshot({ path: `${out}/closet-${name}-${n}.png`, timeout: 60000 }); };
+const shot = async n => { if (out === '-') return; await p.evaluate(() => new Promise(r => { const e = __game.parts.env; e.render = d => { e.__draw(d); e.render = () => {}; r(); }; })); await p.screenshot({ path: `${out}/closet-${name}-${n}.png`, timeout: 60000 }); };
 const until = (f, ms = 15000) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false), on = (f, a) => p.evaluate(f, a), wait = ms => p.waitForTimeout(ms);
 const tap = async sel => { const l = p.locator(sel).first(); if (touch) await l.tap({ force: true }); else await l.click({ force: true }); };
 await p.goto(base + '?debug&lang=vi', { waitUntil: 'commit' }); await ready(); await noDraw(); await tap('#ui .title button'); await wait(300);
@@ -27,8 +27,9 @@ await pick('bag', 1); await tap('.closet .lot-main'); await wait(200); s = await
 await pick('body', 1); s = await st(); check('the other build', s.look.build === 'b' && s.on.build === 'b'); await shot('4body');
 const inside = await on(() => { const r = document.querySelector('.closet .sheet').getBoundingClientRect(), m = document.querySelector('.closet .lot-main').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight + 1 && m.bottom <= innerHeight && m.height >= 40; }); check('the panel and its button fit the screen', inside);
 await tap('.closet .x'); check('closes', await until(() => __game.ui.screen === 'play', 15000)); s = await st(); check('keeps what is worn', s.on.top === 'aodai' && s.on.hat === 'nonla');
+const waved = until(() => __game.body.emote === 'wave', 60000); // asked for beforehand: on a slow computer the wave is over by the time the key comes back
 if (touch) { await tap('.hud-book'); await wait(300); await tap('.ph-apps [data-app="moves"]'); await wait(200); await shot('5tray'); await tap('.pv button'); } else { await p.keyboard.press('g'); await wait(150); await shot('5tray'); await p.keyboard.press('1'); }
-check('waves', await until(() => __game.body.emote === 'wave', 4000)); await on(() => { __game.player.yaw += Math.PI; }); await wait(900); await shot('6wave'); check('and stops by itself', await until(() => __game.motion.emote === null, 15000));
+check('waves', await waved); await on(() => { __game.player.yaw += Math.PI; }); await wait(900); await shot('6wave'); check('and stops by itself', await until(() => __game.motion.emote === null, 15000));
 await on(() => __game.emote('dance')); await until(() => __game.body.emote === 'dance', 3000); await wait(600); await shot('7dance');
 if (!touch) { await p.keyboard.down('w'); check('walking ends it', await until(() => __game.motion.emote === null, 4000)); await p.keyboard.up('w'); }
 await on(() => { const g = __game; g.motion.emote = null; g.player.place(8, -140.2 - 1.9, Math.PI); g.player.body = 0; }); // in front of a seafront bench

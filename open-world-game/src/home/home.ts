@@ -4,6 +4,7 @@ import { playerLevel } from '../core/levels.ts';
 import type { TownSave } from '../core/jobs.ts';
 import { FIRST, isVehicle, sizeOf, VEHICLES, type GarageState } from '../vehicles/garage.ts';
 import type { VehicleId } from '../vehicles/types.ts';
+import { estateColliders } from './plot.ts';
 import { newShop, parseShop, type ShopSave } from './shop.ts';
 import { ARCADE, BUILDINGS, INDOORS } from '../core/town.ts';
 
@@ -12,7 +13,7 @@ import { ARCADE, BUILDINGS, INDOORS } from '../core/town.ts';
  * On a wall, `a` runs to the right as seen from inside the room, 0 in the middle.
  */
 export type Wall = 's' | 'n' | 'w' | 'e';
-export interface Opening { wall: Wall; a: number; y: number; w: number; h: number; /** `open` and `louvre` are windows by their shutters, `front` is the way in, `inner` leads to a room nobody sees, `vent` is a wall of pierced bricks */ kind: 'open' | 'louvre' | 'front' | 'inner' | 'vent'; /** the room behind it, by its id */ to?: string }
+export interface Opening { wall: Wall; a: number; y: number; w: number; h: number; /** `open` and `louvre` are windows by their shutters, `front` is the way in, `inner` leads to a room nobody sees, `vent` is a wall of pierced bricks */ kind: 'open' | 'louvre' | 'glass' | 'front' | 'inner' | 'vent'; /** the room behind it, by its id */ to?: string; /** Where one stands to go through, if not before the door itself: the foot of a stair. */ foot?: { x: number; z: number; yaw: number } }
 export interface Rect { x: number; z: number; w: number; d: number; yaw: number }
 export interface Look { wall: number; dado: number; line: number; tile: number; border: number; wood: number; paint: number; /** glazed tiles on the lower part of the walls */ glazed?: boolean; /** window bars; none without */ iron?: number; /** painted boards overhead instead of bare ones */ ceiling?: number }
 /** A place for one vehicle in the town, nose along `yaw`. `big`: a car fits. */
@@ -21,7 +22,7 @@ export interface Home {
   id: string; vi: string; en: string; price: number; /** player's level it takes */ need: number; building: string;
   w: number; d: number; h: number; /** height of the floor above the pavement outside */ floor: number;
   openings: Opening[]; /** built in, cannot be moved: the sink */ fixed: (Rect & { h: number; /** free stretch of the top, along it, 0 in the middle */ top?: [number, number] })[]; look: Look; /** the house number and street by the door, once somebody lives there */ plate: [string, string];
-  /** A wall across the room with its middle at z, this wide, to be passed on both sides. */ across?: { z: number; w: number }; /** Tray ceiling, polished slabs and framed walls instead of boards, cement tiles and a painted dado. */ fine?: boolean; /** A stretch of wall in timber fins. */ fins?: { wall: Wall; a: number; w: number }; /** Room for vehicles outside, the best places first. */ bays: Bay[]; /** Furniture that comes with the house. */ comes?: { id: string; x: number; z: number; yaw: number }[];
+  /** A wall across the room with its middle at z, this wide, to be passed on both sides. */ across?: { z: number; w: number }; /** Tray ceiling, polished slabs and framed walls instead of boards, cement tiles and a painted dado. */ fine?: boolean; /** The villa's own shell (mansion.ts) and furniture nobody else is offered. */ lux?: boolean; /** Lamps that light the walls: x, y, z, strength, reach. */ lamps?: [number, number, number, number, number][]; /** A stretch of wall in timber fins. */ fins?: { wall: Wall; a: number; w: number }; /** Room for vehicles outside, the best places first. */ bays: Bay[]; /** Furniture that comes with the house. */ comes?: { id: string; x: number; z: number; yaw: number }[];
   /** Middle of its own front, east of the middle of a building it shares. */ off?: number; /** The street door opens into this one of its rooms. */ way?: string;
   /** A further room of this home. With a price it is bought on its own, by whoever has the home. */ part?: string; /** Open to the sky. */ roof?: boolean; /** The shop (shop.ts): not for one's own furniture. */ shop?: boolean; /** The showroom garage: marked places, in the room's own measure. */ stands?: Bay[];
 }
@@ -58,7 +59,10 @@ export const HOMES: readonly Home[] = [
     fixed: [{ x: -1.95, z: -0.29, w: 2.2, d: 0.58, yaw: 0, h: 0.88, top: [0.02, 1.07] }],
     look: { wall: 0xfdfcf8, dado: 0xa9d0dc, line: 0x2f6b7a, tile: 0x3f6f88, border: 0xb99a7e, wood: 0xb58a62, paint: 0x2f6b66, iron: 0xf2f6f2, ceiling: 0xf6f5ee }, plate: ['12', 'Đường Biển'], bays: [{ x: -18.4, z: -128.75, yaw: -Math.PI / 2, big: true }, { x: -5.4, z: -128.75, yaw: -Math.PI / 2, big: true }, { x: -14.8, z: -128.3, yaw: 0.35 }, { x: -9.6, z: -128.3, yaw: 0.35 }],
     // the hall with the altar looks at the sea, the kitchen is at the back, where one comes in
-    across: { z: -2.3, w: 3.3 }, comes: [{ id: 'ancestor', x: 0, z: -2.67, yaw: 0 }],
+    across: { z: -2.3, w: 3.3 }, comes: [
+      { id: 'ancestor', x: 0, z: -2.67, yaw: 0 }, { id: 'bigrug', x: 1.75, z: -5.7, yaw: Math.PI / 2 }, { id: 'cinema', x: 3.17, z: -5.6, yaw: Math.PI / 2 }, { id: 'bigsofa', x: 0.2, z: -5.55, yaw: -Math.PI / 2 }, { id: 'chaise', x: 0.55, z: -7.05, yaw: -Math.PI / 2 }, { id: 'stonetable', x: 1.75, z: -5.6, yaw: -Math.PI / 2 }, { id: 'lotus', x: 1.75, z: -5.5, yaw: -Math.PI / 2 },
+      { id: 'table', x: -2.35, z: -5.35, yaw: Math.PI / 2 }, { id: 'chair', x: -1.85, z: -5.35, yaw: Math.PI / 2 }, { id: 'chair', x: -2.85, z: -5.35, yaw: -Math.PI / 2 }, { id: 'areca', x: 2.9, z: -7.5, yaw: 0 }, { id: 'fiddle', x: -2.95, z: -7.5, yaw: 0 }, { id: 'ceilingfan', x: -1.9, z: -4.4, yaw: 0 },
+    ],
   },
   {
     // one room up a staircase, a window on the lane, a bed over a desk: the first key of one's own
@@ -69,21 +73,23 @@ export const HOMES: readonly Home[] = [
     comes: [{ id: 'loftbed', x: -1.29, z: -4.3, yaw: -Math.PI / 2 }],
   },
   {
-    // a garden on both sides, and the sun through three tall windows to the west and south
-    id: 'villa', vi: 'Biệt thự sân vườn', en: 'Garden villa', price: 2000000, need: 80, building: 'villa1', w: 9.4, d: 6.8, h: 3.9, floor: 0.12,
+    // one tall hall from the street to the pool: the screen on its wall of stone, the long table by the door, the kitchen along the east side, a stair to the rooms above
+    id: 'villa', vi: 'Biệt thự sân vườn', en: 'Garden villa', price: 2000000, need: 80, building: 'villa1', w: 13, d: 10, h: 5.4, floor: 0.12, lux: true,
     openings: [
-      { wall: 's', a: 2.6, y: 0.14, w: 1.5, h: 2.5, kind: 'open' }, { wall: 's', a: 0.35, y: 0.14, w: 1.5, h: 2.5, kind: 'open' }, { wall: 'w', a: 1.35, y: 0.14, w: 1.5, h: 2.5, kind: 'open' }, { wall: 'n', a: -3.1, y: 0.62, w: 1.4, h: 2.02, kind: 'open' }, { wall: 'n', a: 3.1, y: 0.62, w: 1.4, h: 2.02, kind: 'open' },
-      { wall: 'n', a: 0, y: 0, w: 1.2, h: 2.4, kind: 'front' }, { wall: 'e', a: -2.3, y: 0, w: 0.95, h: 2.3, kind: 'inner', to: 'villa-garage' },
+      { wall: 's', a: 4, y: 0.02, w: 2.9, h: 4.4, kind: 'glass' }, { wall: 's', a: 0, y: 0.02, w: 2.9, h: 4.4, kind: 'glass' }, { wall: 's', a: -4, y: 0.02, w: 2.9, h: 4.4, kind: 'glass' }, { wall: 'w', a: 3.15, y: 0.02, w: 2.1, h: 4.4, kind: 'glass' },
+      { wall: 'n', a: 0.2, y: 0, w: 1.6, h: 2.8, kind: 'front' }, { wall: 'e', a: -2.4, y: 0, w: 0.95, h: 2.4, kind: 'inner', to: 'villa-garage' }, { wall: 'e', a: -4.4, y: 3, w: 0.9, h: 2.1, kind: 'inner', foot: { x: 1.5, z: -9.2, yaw: -Math.PI / 2 } },
     ],
-    fixed: [{ x: 3.1, z: -0.31, w: 2.8, d: 0.6, yaw: 0, h: 0.9, top: [0.02, 1.36] }], fine: true, fins: { wall: 'w', a: -1.3, w: 2.9 },
-    // the screen on the timber wall with the corner sofa before it, the island at the kitchen, and old carved chairs under the window to the street
+    // fridge and ovens, the counter, the pantry, the ledge under the screen, the stair
+    fixed: [{ x: 6.17, z: -5.225, w: 1.75, d: 0.66, yaw: Math.PI / 2, h: 2.75 }, { x: 6.17, z: -3.025, w: 2.65, d: 0.66, yaw: Math.PI / 2, h: 0.92, top: [-1.3, -0.45] }, { x: 6.17, z: -1.1, w: 1.2, d: 0.66, yaw: Math.PI / 2, h: 2.75 }, { x: -6.23, z: -3.5, w: 4.34, d: 0.54, yaw: -Math.PI / 2, h: 0.56 }, { x: 4.22, z: -9.41, w: 4.56, d: 1.18, yaw: 0, h: 3.9 }],
+    lamps: [[-3.6, 2, -7.7, 0.07, 1.5], [3.8, 1.9, -4.15, 0.03, 0.9], [3.8, 1.9, -3.2, 0.03, 0.9], [3.8, 1.9, -2.25, 0.03, 0.9], [5.7, 1.7, -3, 0.05, 0.8], [-3.6, 3.4, -9.6, 0.05, 0.9], [-6.1, 2.7, -0.95, 0.04, 1.2], [-6.1, 2.7, -6.05, 0.04, 1.2], [3.4, 1.2, -9, 0.04, 1], [0.25, 3.4, -5.4, 0.08, 2]],
     comes: [
-      { id: 'bigrug', x: -2.2, z: -2.1, yaw: Math.PI / 2 }, { id: 'cinema', x: -4.4, z: -2.1, yaw: -Math.PI / 2 }, { id: 'bigsofa', x: -0.55, z: -2.5, yaw: Math.PI / 2 }, { id: 'chaise', x: -0.9, z: -1, yaw: Math.PI / 2 }, { id: 'stonetable', x: -2.2, z: -2.45, yaw: Math.PI / 2 }, { id: 'lotus', x: -2.2, z: -2.6, yaw: Math.PI / 2 },
-      { id: 'island', x: 3, z: -1.95, yaw: 0 }, { id: 'barstool', x: 2.4, z: -2.65, yaw: Math.PI }, { id: 'barstool', x: 3, z: -2.65, yaw: Math.PI }, { id: 'barstool', x: 3.6, z: -2.65, yaw: Math.PI }, { id: 'fridge', x: 1.3, z: -0.35, yaw: 0 },
-      { id: 'pearl', x: 4.45, z: -3.95, yaw: Math.PI / 2 }, { id: 'bigart', x: 4.675, z: -3.95, yaw: Math.PI / 2 }, { id: 'armchair', x: -4.2, z: -5.75, yaw: -Math.PI / 2 }, { id: 'teatable', x: -3.15, z: -5.75, yaw: 0 }, { id: 'armchair', x: -2.1, z: -5.75, yaw: Math.PI / 2 }, { id: 'teaset', x: -3.15, z: -5.75, yaw: Math.PI },
-      { id: 'areca', x: -4.25, z: -0.4, yaw: 0 }, { id: 'fiddle', x: 1.4, z: -6.35, yaw: 0 }, { id: 'aircon', x: 1.6, z: -6.695, yaw: Math.PI },
+      { id: 'vrug', x: -3.75, z: -3.4, yaw: Math.PI / 2 }, { id: 'vsofa', x: -2.02, z: -3.2, yaw: Math.PI / 2 }, { id: 'vchaise', x: -3.48, z: -4.33, yaw: Math.PI / 2 }, { id: 'vtables', x: -4.2, z: -2.8, yaw: Math.PI / 2 }, { id: 'varm', x: -4.95, z: -1.1, yaw: -0.35 }, { id: 'varm', x: -3.5, z: -1.05, yaw: 0.3 }, { id: 'vside', x: -1.85, z: -1.2, yaw: Math.PI / 2 }, { id: 'vside', x: -1.85, z: -5.2, yaw: Math.PI / 2 },
+      { id: 'vdining', x: -3.6, z: -7.7, yaw: 0 }, { id: 'vdchair', x: -4.62, z: -6.98, yaw: 0 }, { id: 'vdchair', x: -4.62, z: -8.42, yaw: Math.PI }, { id: 'vdchair', x: -3.94, z: -6.98, yaw: 0 }, { id: 'vdchair', x: -3.94, z: -8.42, yaw: Math.PI }, { id: 'vdchair', x: -3.26, z: -6.98, yaw: 0 }, { id: 'vdchair', x: -3.26, z: -8.42, yaw: Math.PI }, { id: 'vdchair', x: -2.58, z: -6.98, yaw: 0 }, { id: 'vdchair', x: -2.58, z: -8.42, yaw: Math.PI }, { id: 'vdchair', x: -5.45, z: -7.7, yaw: -Math.PI / 2 }, { id: 'vdchair', x: -1.75, z: -7.7, yaw: Math.PI / 2 },
+      { id: 'vheir', x: -3.6, z: -9.7, yaw: Math.PI }, { id: 'vart', x: -3.6, z: -9.95, yaw: Math.PI }, { id: 'vart2', x: -1.5, z: -9.95, yaw: Math.PI },
+      { id: 'vhall', x: 0.25, z: -5.4, yaw: 0 }, { id: 'vpiano', x: 0.75, z: -1.7, yaw: 0 }, { id: 'vbench', x: 0.75, z: -2.8, yaw: Math.PI }, { id: 'visland', x: 3.8, z: -3.2, yaw: Math.PI / 2 }, { id: 'vstool', x: 3.2, z: -4.25, yaw: -Math.PI / 2 }, { id: 'vstool', x: 3.2, z: -3.55, yaw: -Math.PI / 2 }, { id: 'vstool', x: 3.2, z: -2.85, yaw: -Math.PI / 2 }, { id: 'vstool', x: 3.2, z: -2.15, yaw: -Math.PI / 2 },
+      { id: 'vrunner', x: 3.55, z: -6.95, yaw: 0 }, { id: 'vtree', x: -5.95, z: -0.7, yaw: 0 }, { id: 'vtree', x: 2.15, z: -0.85, yaw: 1.2 }, { id: 'vbird', x: -5.95, z: -6.35, yaw: 0 },
     ],
-    look: { wall: 0xe9e2d2, dado: 0xdcd3c0, line: 0xc9b996, tile: 0xcfc6b6, border: 0x8a7a66, wood: 0x7a5236, paint: 0x3f5f52 }, plate: ['1', 'Đường Vườn'], bays: [{ x: -12.8, z: -61, yaw: 0, big: true }, { x: -10.4, z: -61, yaw: 0, big: true }, { x: -25.6, z: -61, yaw: 0, big: true }, { x: -28.1, z: -61, yaw: 0, big: true }],
+    look: { wall: 0xf3ede2, dado: 0xf3ede2, line: 0xc9b996, tile: 0xcfc6b6, border: 0x8a7a66, wood: 0x744a30, paint: 0x2c2d2b }, plate: ['1', 'Đường Vườn'], bays: [{ x: -12.8, z: -61, yaw: 0, big: true }, { x: -10.4, z: -61, yaw: 0, big: true }, { x: -25.6, z: -61, yaw: 0, big: true }, { x: -28.1, z: -61, yaw: 0, big: true }],
   },
   {
     // a tube house on the promenade: living room and kitchen below, a bedroom, a room for the ancestors, and the roof
@@ -131,14 +137,15 @@ export const frontX = (h: Home) => BUILDINGS.find(q => q.id === h.building)!.x +
 /** Where to stand in the street to go in, and how the player stands there after coming out. Under an arcade that is at the back of the covered walk, turned a little to look past its pillar. */
 export function streetDoor(h: Home) { const b = BUILDINGS.find(q => q.id === h.building)!, s = b.face === 's' ? 1 : -1; return { x: frontX(h), z: b.z + s * (b.style === 'arcade' ? 0.75 - ARCADE : 0.75), r: 1.15, yaw: (s > 0 ? Math.PI : 0) - (b.style === 'arcade' ? 0.55 : 0) }; }
 /** Just inside the door, looking into the room. In the room's own measure. */
-export function entry(h: Home, from?: string) { const f = (from && h.openings.find(o => o.to === from)) || (frontOf(h) ?? h.openings.find(o => o.to)!), p = onWall(h, f.wall, f.a, 0.75); return { ...p, r: f.to ? 0.8 : 1.05 }; }
+export function entry(h: Home, from?: string) { const f = (from && h.openings.find(o => o.to === from)) || (frontOf(h) ?? h.openings.find(o => o.to)!); if (f.foot) return { ...f.foot, r: 0.75 }; const p = onWall(h, f.wall, f.a, 0.75); return { ...p, r: f.to ? 0.8 : 1.05 }; }
 
 /** Shelves of the furniture list, in this order. */
 export const KINDS = ['living', 'kitchen', 'altar', 'decor'] as const;
 export type Kind = (typeof KINDS)[number];
 /** `on`: the floor, flat on it (others may stand on top), a wall with its middle at height `y`, the kitchen counter, the ceiling, a table (whatever has a `top` at that height), or `tile`, a new floor for the whole home. `round`: people walk round it. `legs`: things with `tuck` go some way under it. */
-export interface Piece { id: string; vi: string; en: string; price: number; kind: Kind; w: number; d: number; h: number; on: 'floor' | 'rug' | 'wall' | 'counter' | 'ceiling' | 'table' | 'tile'; y?: number; top?: number; round?: boolean; legs?: boolean; tuck?: boolean }
+export interface Piece { /** Only offered in the villa, and only stands there. */ lux?: boolean; id: string; vi: string; en: string; price: number; kind: Kind; w: number; d: number; h: number; on: 'floor' | 'rug' | 'wall' | 'counter' | 'ceiling' | 'table' | 'tile'; y?: number; top?: number; round?: boolean; legs?: boolean; tuck?: boolean }
 const p = (id: string, vi: string, en: string, kind: Kind, price: number, w: number, d: number, h: number, o: Partial<Piece> = {}): Piece => ({ id, vi, en, kind, price, w, d, h, on: 'floor', ...o });
+const V = { lux: true } as const;
 /** Prices as in a real shop here, in units of 500 ₫: a rice cooker 600.000, a bed 5 million, a piano 70. */
 export const PIECES: readonly Piece[] = [
   p('bed', 'Giường trải chiếu', 'Sedge-mat bed', 'living', 10000, 1.66, 2.08, 1.02),
@@ -204,11 +211,32 @@ export const PIECES: readonly Piece[] = [
   p('fiddle', 'Bàng Singapore', 'Fiddle-leaf fig', 'decor', 2800, 0.7, 0.7, 1.85, { round: true }),
   p('bigart', 'Tranh lớn sông nước miền Tây', 'Large painting of the delta', 'decor', 22000, 1.7, 0.05, 1.1, { on: 'wall', y: 1.72 }),
   p('lotus', 'Sách và bình bông sen', 'Books and a jar of lotus', 'decor', 1600, 0.48, 0.28, 0.5, { on: 'table' }),
+  p('vsofa', 'Sofa len lông cừu ba chỗ', 'Deep bouclé sofa', 'living', 160000, 3.42, 1.16, 0.88, V),
+  p('vchaise', 'Ghế nằm nối góc', 'Chaise for the bouclé sofa', 'living', 90000, 1.14, 1.76, 0.5, V),
+  p('varm', 'Ghế da xoay', 'Leather tub chair', 'living', 78000, 0.84, 0.84, 0.82, V),
+  p('vtables', 'Cặp bàn trà đá cẩm thạch', 'Pair of marble coffee tables', 'living', 84000, 1.86, 1.12, 0.46, V),
+  p('vside', 'Bàn góc và đèn gốm', 'Side table with a ceramic lamp', 'living', 32000, 0.5, 0.5, 1.12, { round: true, ...V }),
+  p('vpiano', 'Đàn đại dương cầm', 'Grand piano', 'living', 200000, 1.54, 1.86, 1.05, { legs: true, ...V }),
+  p('vbench', 'Ghế đàn bọc da', 'Leather piano bench', 'living', 12000, 0.74, 0.38, 0.5, { tuck: true, ...V }),
+  p('vheir', 'Tủ gụ khảm xà cừ gia truyền', 'Heirloom cabinet in rosewood and pearl', 'living', 200000, 2.4, 0.52, 1.45, V),
+  p('vdining', 'Bàn ăn mặt đá mười chỗ', 'Marble dining table for ten', 'kitchen', 150000, 3.22, 1.2, 0.76, { legs: true, ...V }),
+  p('vdchair', 'Ghế ăn bọc len', 'Upholstered dining chair', 'kitchen', 14000, 0.58, 0.58, 0.87, { tuck: true, ...V }),
+  p('visland', 'Đảo bếp đá cẩm thạch', 'Waterfall marble island', 'kitchen', 170000, 3, 1.12, 0.92, { legs: true, ...V }),
+  p('vstool', 'Ghế quầy bọc len', 'Upholstered counter stool', 'kitchen', 11000, 0.48, 0.48, 0.94, { tuck: true, ...V }),
+  p('vhall', 'Bàn tròn tiền sảnh và lan hồ điệp', 'Round hall table with orchids', 'decor', 96000, 1.2, 1.2, 1.9, { round: true, ...V }),
+  p('vrunner', 'Thảm lối đi', 'Hall runner', 'decor', 36000, 4.6, 1.3, 0.02, { on: 'rug', ...V }),
+  p('vrug', 'Thảm len dày', 'Thick wool rug', 'decor', 88000, 5, 4, 0.02, { on: 'rug', ...V }),
+  p('vart', 'Tranh sơn mài ruộng bậc thang', 'Lacquer of rice terraces', 'decor', 120000, 2.5, 0.1, 1.35, { on: 'wall', y: 2.45, ...V }),
+  p('vart2', 'Tranh sen vàng', 'Gold lotus on black lacquer', 'decor', 58000, 0.95, 0.1, 1.45, { on: 'wall', y: 1.95, ...V }),
+  p('vtree', 'Đa cảnh chậu đá', 'Tall fig in a stone tub', 'decor', 24000, 0.9, 0.9, 2.6, { round: true, ...V }),
+  p('vbird', 'Thiên điểu trắng', 'White bird of paradise', 'decor', 22000, 0.8, 0.8, 2.3, { round: true, ...V }),
   p('tile-lotus', 'Gạch bông sen', 'Lotus cement tiles', 'decor', 14000, 0, 0, 0, { on: 'tile' }),
   p('tile-star', 'Gạch bông sao', 'Star cement tiles', 'decor', 14000, 0, 0, 0, { on: 'tile' }),
   p('tile-vine', 'Gạch bông dây lá', 'Vine cement tiles', 'decor', 16000, 0, 0, 0, { on: 'tile' }),
   p('tile-red', 'Gạch tàu đỏ', 'Red clay tiles', 'decor', 9000, 0, 0, 0, { on: 'tile' }),
 ];
+/** Is this one offered in that home, and may it stand there? */
+export const suited = (h: Home, q: Piece) => !q.lux || !!whole(h).lux;
 export const pieceOf = (id: string): Piece | undefined => PIECES.find(q => q.id === id);
 
 /** Something put down in a home. `yaw` as everywhere: 0 looks north. Ids and homes this version does not know, from a newer save, stay in the list untouched. */
@@ -283,7 +311,7 @@ export const ACROSS = 0.16;
 /** Where the lamp hangs that comes with the home. */
 export const LAMP = (h: Home) => ({ x: 0.25, z: -h.d * 0.54 });
 /** Ground in front of a door that has to stay free. */
-export const doorways = (h: Home): Rect[] => h.openings.filter(o => o.kind === 'front' || o.kind === 'inner').map(o => { const far = o.kind === 'front' ? 1.1 : 0.65, q = onWall(h, o.wall, o.a, far / 2); return { x: q.x, z: q.z, yaw: q.yaw, w: o.w + (o.kind === 'front' ? 0.1 : 0), d: far }; });
+export const doorways = (h: Home): Rect[] => h.openings.filter(o => o.kind === 'front' || o.kind === 'inner').map(o => { if (o.foot) return { x: o.foot.x, z: o.foot.z, yaw: 0, w: 0.7, d: 0.9 }; const far = o.kind === 'front' ? 1.1 : 0.65, q = onWall(h, o.wall, o.a, far / 2); return { x: q.x, z: q.z, yaw: q.yaw, w: o.w + (o.kind === 'front' ? 0.1 : 0), d: far }; });
 /** The grid point nearest to where somebody points, with the edges kept inside the room. Things for the wall slide along the nearest wall and face the room. */
 export function settle(h: Home, id: string, at: Spot): Spot {
   const q = pieceOf(id)!;
@@ -298,7 +326,7 @@ export function settle(h: Home, id: string, at: Spot): Spot {
 }
 /** May this piece stand there? `but` is the one being moved. */
 export function fits(s: HomeState, h: Home, id: string, at: Spot, but?: Placed): Fit {
-  const q = pieceOf(id); if (!q || q.on === 'tile') return 'out'; const me = rect(q, at), [lo, hi] = span(q, h), e = 0.02;
+  const q = pieceOf(id); if (!q || q.on === 'tile' || !suited(h, q)) return 'out'; const me = rect(q, at), [lo, hi] = span(q, h), e = 0.02;
   if (corners(me).some(([x, z]) => Math.abs(x) > h.w / 2 + e || z > e || z < -h.d - e)) return 'out';
   if (piers(h).some(r => clash(me, r))) return 'taken'; if (h.across && q.on === 'ceiling' && Math.abs(at.z - h.across.z) < q.d / 2 + 0.1) return 'taken';
   if (q.on === 'ceiling' && Math.hypot(at.x - LAMP(h).x, at.z - LAMP(h).z) < q.w / 2 + 0.32) return 'taken';
@@ -346,6 +374,7 @@ const SEATS: Record<string, readonly Seating[]> = {
   sofa: [-0.582, 0, 0.582].map(u => ({ u, v: 0.115, turn: 0, h: 0.42, ahead: 0.665 })),
   salon: [-0.58, 0, 0.58].map(u => ({ u, v: 0.06, turn: 0, h: 0.46, ahead: 0.6 })), armchair: [{ u: 0, v: 0.05, turn: 0, h: 0.46, ahead: 0.62 }], stool: [{ u: 0, v: 0, turn: 0, h: 0.4, ahead: 0.5 }],
   bigsofa: [-0.55, 0.35].map(u => ({ u, v: 0.12, turn: 0, h: 0.42, ahead: 0.72 })), chaise: [{ u: 0, v: 0.58, turn: 0, h: 0.42, ahead: 0.62 }],
+  vsofa: [-0.955, 0, 0.955].map(u => ({ u, v: 0.16, turn: 0, h: 0.47, ahead: 0.74 })), vchaise: [{ u: 0, v: 0.5, turn: 0, h: 0.47, ahead: 0.7 }], varm: [{ u: 0, v: 0.06, turn: 0, h: 0.45, ahead: 0.72 }], vdchair: [{ u: 0, v: 0.02, turn: 0, h: 0.5, ahead: 0.6 }], vbench: [{ u: 0, v: 0, turn: 0, h: 0.5, ahead: 0.6 }],
   chair: [{ u: 0, v: 0.02, turn: 0, h: 0.495, ahead: 0.56 }],
   bed: [-1, 1].map(s => ({ u: s * 0.53, v: 0.05, turn: (-s * Math.PI) / 2, h: 0.515, ahead: 0.64 })),
 };
@@ -371,10 +400,10 @@ export function solids(s: HomeState, h: Home): { all: Collider[]; tall: Collider
 }
 /** Walls and built-in parts of every home, in the world. Walls are thick so that nothing gets through them. */
 export function homeColliders(): Collider[] {
-  return ROOMS.flatMap(h => { const o = roomAt(h), T = 0.5; return [
+  return [...estateColliders(), ...ROOMS.flatMap(h => { const o = roomAt(h), T = 0.5; return [
     ...(Object.values(WALLS(h)).map((q): Collider => ({ t: 'b', x: o.x + q.x + Math.sin(q.yaw) * T, z: o.z + q.z + Math.cos(q.yaw) * T, hx: q.len / 2 + 2 * T, hz: T, rot: q.yaw }))),
     ...piers(h).map((f): Collider => ({ t: 'b', x: o.x + f.x, z: o.z + f.z, hx: f.w / 2, hz: f.d / 2, rot: 0 })), ...h.fixed.map((f): Collider => ({ t: 'b', x: o.x + f.x, z: o.z + f.z, hx: f.w / 2, hz: f.d / 2, rot: f.yaw })),
-  ]; });
+  ]; })];
 }
 
 const KEEP = 400, idLike = (v: unknown): v is string => typeof v === 'string' && /^[a-z][\w-]{0,39}$/i.test(v), fine = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e3;

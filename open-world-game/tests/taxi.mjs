@@ -1,4 +1,4 @@
-// Motorbike taxi in the real page: node tests/taxi.mjs <base url> <outDir> [quality] [vehicle id] [w] [h] [touch]
+// Motorbike taxi in the real page: node tests/taxi.mjs <base url> <outDir> [quality] [vehicle id] [w] [h] [touch]; '-' for <outDir> takes no pictures, which is much faster without a graphics card
 import { createRequire } from 'node:module';
 const { chromium } = createRequire('/')('playwright');
 const [base, out, q = 'low', id = 'vario160', w = '960', h = '540', touch = ''] = process.argv.slice(2);
@@ -8,8 +8,8 @@ await c.addInitScript(q => localStorage.setItem('bennang-settings-v1', JSON.stri
 const p = await c.newPage(), errs = []; p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/ReadPixels|KHR_parallel/.test(m.text())) errs.push(m.text().slice(0, 300)); }); p.on('pageerror', e => errs.push(e.stack?.slice(0, 500)));
 const t0 = Date.now(), check = (n, ok, x = '') => { console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ok ? 'PASS' : 'FAIL', n, x); if (!ok) process.exitCode = 1; };
 const on = (f, a) => p.evaluate(f, a), until = (f, ms = 15000) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false), wait = ms => p.waitForTimeout(ms);
-const shot = async n => { await on(() => new Promise(r => { const e = __game.parts.env; e.render = d => { e.__draw(d); e.render = () => {}; r(); }; })); await p.screenshot({ path: `${out}/taxi-${id}-${touch ? w + '-' : ''}${n}.png`, timeout: 60000 }); };
-await p.goto(base + '?debug&lang=vi', { waitUntil: 'commit' }); await p.waitForFunction(() => window.__game?.ui?.screen === 'title', null, { timeout: 100000 });
+const shot = async n => { if (out === '-') return; await on(() => new Promise(r => { const e = __game.parts.env; e.render = d => { e.__draw(d); e.render = () => {}; r(); }; })); await p.screenshot({ path: `${out}/taxi-${id}-${touch ? w + '-' : ''}${n}.png`, timeout: 60000 }); };
+await p.goto(base + '?debug&lang=vi', { waitUntil: 'commit' }); await p.waitForFunction(() => window.__game?.ui?.screen === 'title', null, { timeout: 250000 });
 await on(() => { const e = __game.parts.env; e.__draw = e.render.bind(e); e.render = () => {}; }); await p.locator('#ui .title button').first().click({ force: true }); await wait(300);
 await on(id => { const g = __game; const t = g.state.town, was = { runs: t.runs, fares: t.fares, fish: t.fish }; g.state.money = 2e7; Object.assign(t, { runs: 1e4, fares: 1e4, fish: { crab: 2e4 } }); g.buyVehicle(id, Object.values(g.state.garage.owned).find(v => v.id === id)?.paint ?? ''); Object.assign(t, was); if (!g.state.garage.owned.some(v => v.id === id)) g.state.garage.owned.push({ id, paint: 'x' }); g.state.garage.out = { id, x: 0, z: -73.6, yaw: -Math.PI / 2 }; g.ride.sync(g.state.garage); g.player.place(0, -75, 0); g.ride.enter(0, -75); }, id);
 check('on the bike', await until(() => __game.ride.riding)); const money = await on(() => __game.state.money);
