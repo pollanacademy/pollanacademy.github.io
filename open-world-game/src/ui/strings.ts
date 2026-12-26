@@ -1,4 +1,4 @@
-import type { PlaceId, TravelId } from '../core/town.ts';
+import type { PlaceId } from '../core/town.ts';
 import type { AreaId } from '../core/layout.ts';
 import type { ToolId, UpgradeId } from '../core/config.ts';
 import type { QualityId } from '../core/types.ts';
@@ -18,7 +18,6 @@ const vi = {
   pause: 'Tạm dừng', resume: 'Chơi tiếp', pauseNote: 'Trò chơi tự lưu, bạn thoát lúc nào cũng được.',
   money: 'Tiền', coins: 'xu', bag: 'Túi cỏ', bagWorth: 'Bán được', bagFull: 'Đầy túi, về quầy bán', bagFullShort: 'Đã đầy túi', bagNear: 'Sắp đầy túi',
   bagFullMsg: 'Túi cỏ đã đầy', bagFullSub: 'Mang cỏ về quầy thu mua để bán, rồi cắt tiếp.',
-  travel: 'Đi nhanh đến', travelTo: { garden: 'Vườn nhà', town: 'Thị trấn', beach: 'Bãi biển', pier: 'Cầu tàu', showroom: 'Showroom xe' } as Record<TravelId, string>,
   places: {
     lane: ['Đường làng', 'Lối đi giữa vườn và thị trấn'], gateGreen: ['Cổng thị trấn', 'Thị trấn Pollan'], plaza: ['Quảng trường', 'Đài phun nước và cây cổ thụ'], lanternStreet: ['Phố Đèn Lồng', 'Hoa, đèn lồng và quán trà'],
     courtyard: ['Sân giếng cổ', 'Góc yên tĩnh sau phố'], market: ['Chợ Bến', 'Trái cây, rau và cá tươi'], seafront: ['Đường biển', 'Quán ăn nhìn ra vịnh'], beach: ['Bãi biển', 'Cát mịn và thuyền thúng'], pier: ['Cầu tàu', 'Ngắm vịnh từ chòi lá'], palmRoad: ['Đường Hàng Dừa', 'Vòng quanh thị trấn'], showroom: ['Showroom Pollan', 'Xe máy, xe hơi và xưởng xe'],
@@ -118,7 +117,6 @@ const en: Strings = {
   pause: 'Paused', resume: 'Continue', pauseNote: 'The game saves by itself, so you can leave at any time.',
   money: 'Money', coins: 'coins', bag: 'Grass bag', bagWorth: 'Worth', bagFull: 'Bag full, go and sell', bagFullShort: 'Bag full', bagNear: 'Nearly full',
   bagFullMsg: 'Your bag is full', bagFullSub: 'Take the grass to the buying stall, then carry on.',
-  travel: 'Travel to', travelTo: { garden: 'Garden', town: 'Town', beach: 'Beach', pier: 'Pier', showroom: 'Showroom' },
   places: {
     lane: ['Country lane', 'From the gardens to town'], gateGreen: ['Town gate', 'Pollan Town'], plaza: ['Town square', 'The fountain and the old tree'], lanternStreet: ['Lantern Street', 'Flowers, lanterns and tea'],
     courtyard: ['Old Well Courtyard', 'A quiet corner behind the street'], market: ['Market', 'Fruit, vegetables and fresh fish'], seafront: ['Seafront', 'Cafés facing the bay'], beach: ['Beach', 'Soft sand and basket boats'], pier: ['Pier', 'The bay from the thatched shelter'], palmRoad: ['Coconut Road', 'All the way round town'], showroom: ['Pollan Showroom', 'Scooters, cars and a garage'],

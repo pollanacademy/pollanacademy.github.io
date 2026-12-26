@@ -197,7 +197,6 @@ export class Ui implements UiModule {
         h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.openCloset() }, t.closet.title),
         h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.openBook() }, t.book.title),
         h('button', { class: 'btn quiet', type: 'button', onclick: () => this.openSettings('pause') }, t.settings),
-        h('div', { class: 'travel', role: 'group', 'aria-label': t.travel }, h('span', { class: 'travel-h' }, t.travel), ...([...(GARDEN ? ['garden' as const] : []), 'town', 'showroom', 'beach', 'pier'] as const).map(id => h('button', { class: 'btn quiet', type: 'button', onclick: () => this.api.travel(id) }, t.travelTo[id]))),
         h('a', { class: 'btn quiet', href: HOME }, t.site),
         h('p', { class: 'fine' }, t.pauseNote)));
   }

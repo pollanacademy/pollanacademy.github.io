@@ -5,6 +5,7 @@ import type { Item, STALLS } from '../core/town.ts';
 import { L } from '../world/bake.ts';
 import type { Kit, V3 } from '../world/kit.ts';
 import { GREEN, type Plants } from '../world/plants.ts';
+import { foodCart } from './cart.ts';
 import type { Signs } from './signs.ts';
 
 const IRON = 0x25302c, BRASS = 0xc9a55c;
@@ -85,18 +86,6 @@ function umbrella(k: Kit, c: number) {
     k.sheet(3, 4, (u, v) => { const a = a0 + (a1 - a0) * u, r = R * v, sag = 0.07 * Math.sin(u * 3.1416) * v; return [Math.sin(a) * r * (1 - 0.03 * Math.sin(u * 3.14)), 2.66 - 0.55 * Math.pow(v, 1.25) - sag, Math.cos(a) * r]; }, { two: true, flip: false }); k.sheet(3, 1, (u, v) => { const a = a0 + (a1 - a0) * u; return [Math.sin(a) * R * (1 - 0.03 * Math.sin(u * 3.14)), 2.11 - 0.07 * Math.sin(u * 3.1416) - v * 0.14, Math.cos(a) * R]; }, { two: true });
     k.mat(L.wood, 0xc9a478, { weather: 0 }).beam([0, 2.6, 0], [Math.sin(a0) * R * 0.98, 2.1, Math.cos(a0) * R * 0.98], 0.014, 0.014, { b: 0 }); }
 }
-function cart(k: Kit, sg: Signs, c: number) {
-  k.mat(L.paint, c, { weather: 2, vary: 0.02 }).box(1.7, 0.62, 0.85, 0, 0.72, 0, { b: 0.02 }); k.mat(L.wood, 0xc99c66, { weather: 1 }).box(1.86, 0.05, 1.0, 0, 1.06, 0, { b: 0.012 });
-  for (const s of [-1, 1]) { k.push(s * 0.5, 0.33, 0.46); k.mat(L.plain, 0x1f1d1b, { weather: 0 }).tube(Array.from({ length: 19 }, (_, i): V3 => { const a = (i / 18) * 6.2832; return [Math.cos(a) * 0.31, Math.sin(a) * 0.31, 0]; }), 0.022, 6); k.mat(L.paint, 0xf0e3c4, { weather: 2 }); for (let i = 0; i < 5; i++) { const a = (i / 5) * 3.1416; k.beam([Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0], [-Math.cos(a) * 0.3, -Math.sin(a) * 0.3, 0], 0.018, 0.018, { b: 0 }); } k.pop(); }
-  k.mat(L.wood, 0x8a5f3a, { weather: 1 }); for (const x of [-0.84, 0.84]) for (const z of [-0.42, 0.42]) k.box(0.045, 1.25, 0.045, x, 1.7, z, { b: 0.006 }); k.tube([[-0.9, 1.0, 0.3], [-1.25, 1.02, 0.3], [-1.25, 1.02, -0.3], [-0.9, 1.0, -0.3]], 0.02, 6);
-  // rounded striped roof
-  for (let i = 0; i < 9; i++) { const a = -1.05 + i * 0.2333; k.mat(L.plain, i % 2 ? 0xf6eedb : c, { weather: 0, vary: 0.02 }).sheet(1, 6, (u, v) => [a + u * 0.2333, 2.3 + 0.2 * Math.sin(v * 3.1416), -0.62 + v * 1.24], { two: true, flip: true }); k.sheet(2, 1, (u, v) => [a + u * 0.2333, 2.3 - v * (0.13 + 0.04 * Math.sin(u * 3.14)), 0.62], { two: true }); }
-  const fr = [0xe8a03a, 0xd9583f, 0x8fb54a, 0xf0d060, 0xe9e0cf]; for (let i = 0; i < 24; i++) k.mat(L.plain, fr[(i * 7) % 5], { weather: 0, vary: 0.12 }).rock(0.065, 0.06, 0.065, -0.7 + (i % 8) * 0.13, 1.14 + (i > 15 ? 0.09 : 0), -0.15 + Math.floor((i % 16) / 8) * 0.14, { det: 1, rough: 0.05, sq: 0 });
-  for (let i = 0; i < 4; i++) k.mat(L.plain, 0xf0f4ef, { weather: 0, rough: 0.4 }).lathe([[0.001, 0], [0.035, 0], [0.045, 0.16], [0.001, 0.16]], 8, 0.45 + i * 0.1, 1.09, 0.25);
-  silkLantern(k, -0.7, 1.95, 0.5, 0.11, 0xe0523a, 0.5, 2.28); silkLantern(k, 0.7, 1.95, 0.5, 0.11, 0xf0b63a, 0.5, 2.28);
-  const names: Record<number, [string, string]> = { 0xc9503a: ['Trái Cây Tươi', 'Fresh fruit'], 0x3a7f8c: ['Nước Mía', 'Sugarcane juice'], 0xd9a43a: ['Bánh Tráng Nướng', 'Grilled rice paper'], 0xe0b23f: ['Bắp Nướng', 'Grilled corn'], 0x3f8f86: ['Dừa Lạnh', 'Cold coconut'] }, t = names[c] ?? names[0xc9503a];
-  sg.face(k, 1.45, 0.36, 0, 0.74, 0.432, t[0], t[1], { bg: '#f6ecd3', ink: '#8a2f22', sub: '#6b5a40', line: '#c98a45' });
-}
 function hull(k: Kit, l: number, w: number, h: number, color: number, band: number) {
   const f = (o: number) => (u: number, v: number): V3 => { const x = (u - 0.5) * l, q = u * 2 - 1, beam = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(q), 2.6)), 0.62), sheer = h + 0.42 * h * Math.pow(Math.abs(q), 2.4), a = (v - 0.5) * 3.1416; return [x * (1 + 0.05 * Math.cos(a)), sheer - (sheer) * Math.pow(Math.max(0, Math.cos(a)), 0.75) * (0.5 + 0.5 * beam) + o * 0.02, Math.sin(a) * (w / 2) * beam * (1 - o * 0.05) * (0.86 + 0.14 * Math.abs(Math.sin(a)))]; };
   k.mat(L.paint, color, { weather: 4, vary: 0.02 }).sheet(26, 14, f(0), { flip: false, two: false }); k.sheet(26, 14, f(0), { flip: true });
@@ -133,7 +122,7 @@ export function stall(k: Kit, pl: Plants, goods: (typeof STALLS)[number]['goods'
 export function item(k: Kit, f: Kit, pl: Plants, sg: Signs, i: Item, y: number) {
   const t = ['lamp', 'umbrella', 'boat', 'thung', 'cart', 'planter'].includes(i.kind) ? k : f, c = i.c ?? 0xffffff; t.push(i.x, y, i.z, i.rot);
   switch (i.kind) {
-    case 'lamp': lamp(t); break; case 'bench': bench(t); break; case 'umbrella': umbrella(t, c); break; case 'cart': cart(t, sg, c); break; case 'boat': fishingBoat(t, c); break; case 'thung': thung(t); break;
+    case 'lamp': lamp(t); break; case 'bench': bench(t); break; case 'umbrella': umbrella(t, c); break; case 'cart': foodCart(t, sg, c); break; case 'boat': fishingBoat(t, c); break; case 'thung': thung(t); break;
     case 'table': roundTable(t, 0, 0, 0.38, c); for (let j = 0; j < 2; j++) t.mat(L.plain, 0xf4f0e6, { weather: 0, rough: 0.5 }).lathe([[0.001, 0], [0.03, 0], [0.04, 0.07], [0.034, 0.07], [0.001, 0.05]], 10, 0.14 - j * 0.3, 0.735, 0.1 - j * 0.16); t.mat(L.plain, 0x3f7f8a, { weather: 0, rough: 0.4 }).lathe([[0.001, 0], [0.035, 0], [0.045, 0.05], [0.02, 0.11], [0.024, 0.13], [0.001, 0.13]], 10, 0.02, 0.735, -0.14); break;
     case 'chairs': for (let j = 0; j < 3; j++) { const a = j * 2.094 + 0.5; t.push(Math.sin(a) * 0.74, 0, Math.cos(a) * 0.74, a + Math.PI); chair(t, [0xf0e2c4, 0xc9503a, 0x3f7f8a][Math.abs(Math.round(i.x)) % 3]); t.pop(); } break;
     case 'planter': { t.mat(L.stone, 0xe9dcc6, { weather: 6 }).lathe([[0.001, 0], [0.34, 0], [0.34, 0.08], [0.2, 0.18], [0.2, 0.26], [0.5, 0.56], [0.55, 0.72], [0.55, 0.78], [0.47, 0.78], [0.44, 0.7], [0.001, 0.68]], 22); shrub(t, pl, 0, 0.62, 0, 0.56, 0.86, [GREEN.deep, GREEN.mid, 0x5f8f3a], 0.085, i.x < 0 ? 0xd9307a : 0xe8603a, 90); break; }

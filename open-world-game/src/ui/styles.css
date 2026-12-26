@@ -178,7 +178,6 @@ body[data-prompt]:not([data-prompt=""]) .is-touch .th { opacity: 0; }
 
 .pause .sheet { width: min(21em, 100%); }
 .pause-body { display: grid; gap: .65em; padding: 1.3em 1.4em 1.4em; } .pause-body .fine { margin-top: .4em; text-align: center; }
-.travel { display: grid; grid-template-columns: repeat(auto-fit, minmax(6em, 1fr)); gap: .5em; } .travel-h { grid-column: 1 / -1; font-size: .88em; color: var(--muted); margin-top: .2em; } .travel .btn { padding-inline: .4em; }
 .todo { width: 17em; } .todo.swap { animation: cc-fade .3s ease-out; }
 .todo h2 { margin-bottom: .15em; } .todo-sub { font-size: .88em; color: var(--muted); margin-bottom: .2em; }
 .guide.todo li { align-items: center; padding: .2em 0; color: var(--ink); } .todo li[hidden] { display: none; } .todo li b { flex: 1; }
