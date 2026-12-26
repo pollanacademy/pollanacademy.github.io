@@ -25,6 +25,7 @@ export function choose(local: boolean, note: Note, guest: boolean, online: Onlin
   if (online.read === 'none') return local ? 'local' : guest ? 'guest' : 'new';
   if (online.read !== 'ok') return 'hold';
   if (!local) return 'online';
+  if (online.rev !== note.rev && online.tag?.startsWith('gift.')) return 'online'; // changed by the school for this player: no device may write its older one over it
   if (isOurs(note, online)) return 'local';
   return note.dirty ? 'ask' : 'online';
 }

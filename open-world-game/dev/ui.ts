@@ -108,7 +108,7 @@ const api: GameApi = {
   resume() { log.push('resume'); go('play'); },
   openCloset() { log.push('closet'); go('closet'); }, showLook(look, turn) { log.push(look ? `look ${turn.toFixed(2)}` : 'look off'); }, aim: () => {}, openPhone: () => {}, link: { at: () => ({ x: 0, z: -76, face: 0 }), riding: () => false, job: () => null, photo() {}, aim() {}, zoom() {}, selfie() {}, pose() {}, shoot: () => Promise.resolve(null), station: 'bay' }, emote(id) { log.push(`emote ${id}`); },
   openBook() { log.push('book'); go('book'); }, claim: key => claim(state, key), stamp: key => stamp(state, key) === 'ok', goBy: id => goBy(state, id),
-  buyItem(slot, id) { const d = W.buy(state, slot, id); if (d === 'money') ui.denied('money'); log.push(`item ${id} ${d}`); return d === 'ok'; }, wearItem: (slot, id, c, t) => W.wear(state.wardrobe, slot, id, c, t) === 'ok', setBody: (b, k) => W.body(state.wardrobe, b, k) === 'ok',
+  atClothes: () => true, buyItem(slot, id) { const d = W.buy(state, slot, id); if (d === 'money') ui.denied('money'); log.push(`item ${id} ${d}`); return d === 'ok'; }, wearItem: (slot, id, c, t) => W.wear(state.wardrobe, slot, id, c, t) === 'ok', setBody: (b, k) => W.body(state.wardrobe, b, k) === 'ok',
   interact() {
     log.push('interact');
     const p = prompt();

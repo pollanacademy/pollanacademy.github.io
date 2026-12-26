@@ -76,10 +76,10 @@ export class Closet {
 
   refresh(force = false): void {
     const s = this.api.state, { lang, t } = this, x = t.closet, want = this.wanted, money = Math.floor(s.money), key = `${money}|${want?.slot}${want?.item.id}|${this.told}`; if (!force && key === this.key) return; this.key = key;
-    this.purse.textContent = vnd(lang, money); const can = !want || s.money >= want.item.price;
+    this.purse.textContent = vnd(lang, money); const shop = !want || this.api.atClothes(), can = shop && (!want || s.money >= want.item.price);
     this.main.className = `buy lot-main${can ? ' can' : ''}`; this.main.setAttribute('aria-disabled', String(!can));
     this.main.replaceChildren(...(want ? [x.buy, h('span', { class: 'sum' }, vnd(lang, want.item.price))] : [t.resume]));
-    this.note.textContent = want ? can ? x.trying(want.item[lang]) : `${t.missing(vnd(lang, Math.max(1, Math.ceil(want.item.price - s.money))))}. ${x.earn}` : this.told || x.hint; this.note.classList.toggle('warn', !can);
+    this.note.textContent = !shop ? (lang === 'vi' ? 'Muốn mua thì ghé Nắng Boutique, Đồ Biển hoặc Tiệm May Lụa' : 'Sold at Nắng Boutique, Đồ Biển and Tiệm May Lụa') : want ? can ? x.trying(want.item[lang]) : `${t.missing(vnd(lang, Math.max(1, Math.ceil(want.item.price - s.money))))}. ${x.earn}` : this.told || x.hint; this.note.classList.toggle('warn', !can);
   }
   private act(): void {
     const want = this.wanted; if (!want) return this.api.resume(); const l = this.look, r = RACKS.find(q => q.slot === want.slot)!;

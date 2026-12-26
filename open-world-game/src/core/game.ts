@@ -346,7 +346,10 @@ export class Game implements GameApi {
   }
   /** Says what has to be bought first, and leads to the nearest place that has it. */
   private need(g: GearId) { const p = this.player.pos, c = sellerOf(g, p.x, p.z); this.pocket.go({ x: c.x, z: c.z, by: 'place', id: c.id }); this.parts.audio.play('open', 0.6); this.ui.lacking(g, c.id); }
+  /** Clothes are sold at the boutique, the beach shop and the tailor's only; what one owns can be put on anywhere. */
+  atClothes(): boolean { const p = this.player.pos; return BUILDINGS.some((b, i) => (b.trade === 'clothes' || b.trade === 'tailor') && Math.hypot(door(i).x - p.x, door(i).z - p.z) < 6); }
   buyItem(slot: Slot, id: string): boolean {
+    if (!this.atClothes()) { this.parts.audio.play('denied'); return false; }
     const r = buyItem(this.state, slot, id); if (r !== 'ok') { this.parts.audio.play('denied'); if (r === 'money') this.ui.denied('money'); return false; }
     this.pocket.bank.note('clothes', `${slot}:${id}`); this.parts.audio.play('buy'); this.save(); return true;
   }

@@ -34,7 +34,6 @@ export function titleScreen(api: GameApi, t: Strings, lang: Lang, langs: HTMLEle
         line(item('go-town', api.hasSave ? x.go : x.play, () => api.enter('town'), true), 'main'),
         h('li', { class: 'title-about' }, ...about),
         GARDEN && line(item('go-garden', t.goGarden, () => api.enter('garden'))),
-        line(companyLine(api, 'ti', svg(FLOWER, 'fl'))),
         line(accountLine(api, 'ti', svg(FLOWER, 'fl'))),
         line(item('title-settings', t.settings, settings)),
         h('li', { class: 'title-lang' }, h('span', {}, t.language), langs),

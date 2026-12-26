@@ -22,7 +22,7 @@ const { PI } = Math;
  * watch: a grown-up who has an eye on them. bring: a courier at a door with a parcel in both arms. tend: on one knee by a garden bed, up again now and then.
  */
 export type Does = 'sweep' | 'chess' | 'sip' | 'eat' | 'rest' | 'exercise' | 'fish' | 'serve' | 'tag' | 'shuttle' | 'kite' | 'watch' | 'tend' | 'bring';
-export interface Extra { does: Does; role: Role; x: number; z: number; yaw: number; /** the other one at the table */ mate?: 0 | 1; /** how they sound, where build and age do not say */ voice?: Voice; /** there on every level of detail */ always?: true; /** what a seller sells */ sells?: Ware; /** the service a courier rides for */ firm?: FirmId; /** what they sit on where it is no stool of ours: one that is there, or a chair */ on?: 'there' | 'chair'; /** metres to the middle of their table */ reach?: number; /** which of SCENES */ scene: number }
+export interface Extra { does: Does; role: Role; x: number; z: number; yaw: number; /** the other one at the table */ mate?: 0 | 1; /** how they sound, where build and age do not say */ voice?: Voice; /** there on every level of detail */ always?: true; /** what a seller sells */ sells?: Ware; /** the service a courier rides for */ firm?: FirmId; /** where a sweeper's bin stands, seen from them; without it at (1.5, -0.6) */ bin?: readonly [number, number]; /** what they sit on where it is no stool of ours: one that is there, or a chair */ on?: 'there' | 'chair'; /** metres to the middle of their table */ reach?: number; /** which of SCENES */ scene: number }
 type Who = Omit<Extra, 'scene'>;
 /** Those who are there together or not at all. The more it is worth, the sooner it is on; `ring` is where children run: x, z, radius. */
 export interface Scene { who: Extra[]; worth: number; x: number; z: number; ring?: readonly [number, number, number]; /** a low table of ours between the seats */ table?: boolean }
@@ -49,7 +49,7 @@ const LIST: Omit<Scene, 'x' | 'z'>[] = [], put = (worth: number, who: Who[], mor
   put(2.4, [one('watch', 'kid', 5.5, -82.85, toward(5.5, -82.85, 5.9, -81.7)), one('watch', 'guest', 4.7, -82.5, toward(4.7, -82.5, 5.9, -81.7)), one('serve', 'keeper', 6.9, -81.4, 1.2)]);
   const stools = (i: number, roles: [Role, Role], first = 0): Who[] => roles.map((role, n) => { const { x, z, yaw, reach } = coffeeStool(i, first + n * 2); return one('sip', role, x, z, yaw, { mate: n as 0 | 1, on: 'there', reach }); });
   put(2, stools(2, ['clerk', 'guest'])); put(1.3, stools(0, ['aunt', 'clerk'], 1));
-  put(1.1, [one('sweep', 'sweeper', -13.4, -94.6, 0.6)]);
+  put(1.1, [one('sweep', 'sweeper', -13.4, -94.6, 0.6, { bin: [-1.5, 0.5] })]);
   put(0.9, tag(1, -98.4, 1.9, 4, -100.6), { ring: [1, -98.4, 1.9] }); put(0.9, pair('eat', { x: -6.7, z: -103.2 }, ['clerk', 'guest'], [], 0.56, 'there'));
   put(1, chairs(6.7, -103.4, 11.39, ['guest', 'clerk'])); put(0.9, chairs(9.8, -103.2, 16.66, ['aunt', 'guest'], 1)); put(0.6, chairs(17, -103.2, 28.9, ['clerk', 'guest'])); put(0.8, chairs(-14.2, -102.6, -24.14, ['guest', 'clerk'], 1)); put(0.7, chairs(-16, -99.8, -27.2, ['clerk', 'aunt']));
 }
@@ -87,6 +87,7 @@ export const SERVING: readonly Extra[] = LIST.flatMap(s => s.who).filter(e => e.
 const REST = LIST.map(s => ({ ...s, who: s.who.filter(e => e.does !== 'serve') })).filter(s => s.who.length).map((s, i) => ({ ...s, who: s.who.map(e => ({ ...e, scene: i })) }));
 export const SCENES: readonly Scene[] = REST.map(s => ({ ...s, x: s.who.reduce((n, e) => n + e.x, 0) / s.who.length, z: s.who.reduce((n, e) => n + e.z, 0) / s.who.length }));
 /** Everybody in them. How many are on at the same time is up to stage.ts. */
+export const binOf = (e: Extra) => ({ x: e.x + (e.bin?.[0] ?? 1.5), z: e.z + (e.bin?.[1] ?? -0.6) });
 export const EXTRAS: readonly Extra[] = SCENES.flatMap(s => s.who);
 /** Room one of them takes, knees and all. */
 export const roomOf = (e: Extra): { x: number; z: number; r: number } => { const o = upright(e) ? 0 : 0.14; return { x: e.x - Math.sin(e.yaw) * o, z: e.z - Math.cos(e.yaw) * o, r: upright(e) ? 0.3 : 0.36 }; };

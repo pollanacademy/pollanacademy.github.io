@@ -330,7 +330,7 @@ export interface GameApi {
   /** Go by the title of this achievement, or by none. */
   goBy(feat: string | null): boolean;
   showLook(look: Look | null, turn: number): void;
-  buyItem(slot: Slot, id: string): boolean;
+  buyItem(slot: Slot, id: string): boolean; /** standing before a shop that sells clothes */ atClothes(): boolean;
   wearItem(slot: Slot, id: string, colour?: number, trim?: number): boolean;
   setBody(build: Look['build'], skin: number): boolean;
   emote(id: Emote): void;

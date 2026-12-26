@@ -13,7 +13,7 @@ export const MODELS: Record<string, Model> = { ...WEST, ...NORTH, ...SOUTH, ...P
 export function sells(o: Spot): Seller[] {
   if (o.id.startsWith('sạp')) return [seller(o.x, o.z, o.rot, 0.2, -1.2, o.id === 'sạp 0' ? 'fruit' : undefined)];
   if (/^chốt (gác|cảng)/.test(o.id)) return [{ ...seller(o.x, o.z, o.rot, 0, 0.1), role: 'clerk' }];
-  if (/^xe (hủ|cơm|bánh)/.test(o.id)) return [seller(o.x, o.z, o.rot, 0.1, -0.72, 'food')];
+  if (/^xe (hủ|cơm|bánh)/.test(o.id)) return [seller(o.x, o.z, o.rot, 0.1, -0.72, o.id.startsWith('xe hủ') ? 'noodles' : o.id.startsWith('xe bánh mì') ? 'banhmi' : undefined)];
   if (o.id.startsWith('quầy tính tiền')) return [{ ...seller(o.x, o.z, o.rot, -0.72, -0.5, undefined, Math.PI / 2), role: 'clerk' }];
-  if (o.id.startsWith('quầy ')) return [seller(o.x, o.z, o.rot, 0, -1, o.id === 'quầy trái cây' ? 'fruit' : 'food')]; return [];
+  if (o.id.startsWith('quầy ')) return [seller(o.x, o.z, o.rot, 0, -1, o.id === 'quầy trái cây' ? 'fruit' : undefined)]; return [];
 }
