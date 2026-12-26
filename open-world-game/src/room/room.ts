@@ -19,7 +19,7 @@ export type Why = 'login' | 'waiting' | 'closed' | 'name' | 'often' | 'busy' | '
 export type Way = 'direct' | 'weak' | 'coming' | 'away' | 'other';
 
 export class Mate {
-  readonly track = new Track(); look: Required<Look> | null = null; plate: string | null = null; said: { i: number; at: number } | null = null; boast = -1e9; muted = false; /** sent far too much, or nonsense */ cut = false;
+  readonly track = new Track(); look: Required<Omit<Look, 'duty'>> | null = null; plate: string | null = null; said: { i: number; at: number } | null = null; boast = -1e9; muted = false; /** sent far too much, or nonsense */ cut = false;
   row: Row; link: Link | null = null; readonly born: number; tries = 0; next = 0; /** number of the offer that is under way */ n = 0; heard = -1e9; asked = -1e9; lookOut = false;
   private frames = new Gate(45, 45); private words = new Gate(3, 8, 200); private letters = new Gate(6, 24, 200);
   constructor(row: Row, now: number) { this.row = row; this.born = now; }

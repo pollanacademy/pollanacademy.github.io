@@ -15,7 +15,7 @@ const css = (c: number) => '#' + c.toString(16).padStart(6, '0');
 /** Clothes, hair and build, with the player standing in the free part of the window. What is owned is put on at once; the rest is only tried on until it is bought. */
 export class Closet {
   readonly el: HTMLElement; readonly stage: HTMLElement;
-  private api: GameApi; private t: Strings; private lang: Lang; private tab: Tab = 'top'; private look!: Required<Look>; private turn = 0; private key = ''; private told = '';
+  private api: GameApi; private t: Strings; private lang: Lang; private tab: Tab = 'top'; private look!: Required<Omit<Look, 'duty'>>; private turn = 0; private key = ''; private told = '';
   private tabs = {} as Record<Tab, HTMLInputElement>; private bar: HTMLElement; private cards = h('div', { class: 'closet-items', role: 'radiogroup' }); private colours = h('div', { class: 'closet-colours' });
   private purse = h('b'); private note = h('p', { class: 'lot-note', role: 'status' }); private main: HTMLButtonElement; private body: HTMLElement;
 

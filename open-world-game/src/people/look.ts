@@ -12,7 +12,7 @@ export type Choice = keyof typeof CHOICES;
 export const COLOURS = ['skin', 'hairColor', 'topColor', 'trim', 'bottomColor', 'shoeColor', 'hatColor', 'glassesColor', 'bagColor', 'neckColor', 'maskColor'] as const;
 export type Tint = (typeof COLOURS)[number];
 
-export const DEFAULT_LOOK: Required<Look> = {
+export const DEFAULT_LOOK: Required<Omit<Look, 'duty'>> = {
   build: 'a', skin: 0xd9a47c, hair: 'short', hairColor: 0x1d1613, top: 'tee', topColor: 0xe9e4d8, trim: 0xf0ead8, bottom: 'jeans', bottomColor: 0x42464e, shoes: 'sneakers', shoeColor: 0xf1efe9,
   hat: 'none', hatColor: 0xb9a27a, glasses: 'none', glassesColor: 0x1b1a1a, bag: 'none', bagColor: 0x4a5a48, neck: 'none', neckColor: 0x24262b, mask: 'none', maskColor: 0x8fb3c9, age: 'adult', face: 0, girth: 0, beard: 'none',
 };
@@ -24,9 +24,9 @@ export const PRINTS: Record<number, [number, number]> = { 0xb7476b: [1, 0xf3dfe0
 /** Size against a grown person. */
 export const stature = (l: Pick<Look, 'age' | 'build'>) => (l.age === 'child' ? 0.745 : l.age === 'teen' ? (l.build === 'a' ? 0.945 : 0.955) : l.age === 'old' ? 0.965 : 1);
 /** Whatever was saved, field by field: what is missing or damaged becomes the default, the rest stays. */
-export function parseLook(v: unknown): Required<Look> {
+export function parseLook(v: unknown): Required<Omit<Look, 'duty'>> {
   const l = { ...DEFAULT_LOOK }; if (!v || typeof v !== 'object') return l; const o = v as Record<string, unknown>;
-  const pick = <K extends Choice>(k: K) => { const x = o[k]; if (Object.hasOwn(o, k) && (CHOICES[k] as readonly unknown[]).includes(x)) l[k] = x as Required<Look>[K]; };
+  const pick = <K extends Choice>(k: K) => { const x = o[k]; if (Object.hasOwn(o, k) && (CHOICES[k] as readonly unknown[]).includes(x)) l[k] = x as Required<Omit<Look, 'duty'>>[K]; };
   for (const k of Object.keys(CHOICES) as Choice[]) pick(k);
   for (const k of COLOURS) { const x = o[k]; if (Object.hasOwn(o, k) && typeof x === 'number' && Number.isInteger(x) && x >= 0 && x <= 0xffffff) l[k] = x; }
   if (Object.hasOwn(o, 'face') && Number.isInteger(o.face) && (o.face as number) >= 0 && (o.face as number) < 1e6) l.face = o.face as number;
@@ -34,7 +34,7 @@ export function parseLook(v: unknown): Required<Look> {
   if (!fits(l)) l.bottom = 'wide'; return l;
 }
 /** The same seed always gives the same person. */
-export function randomLook(seed: number): Required<Look> {
+export function randomLook(seed: number): Required<Omit<Look, 'duty'>> {
   const r = rng(seed * 7 + 11), of = <T>(l: readonly T[]): T => l[Math.floor(r() * l.length) % l.length], build = of(['a', 'b'] as const), b = build === 'b', top = of(['tee', 'tee', 'shirt', 'shirt', 'polo', 'linen', 'hoodie', 'jersey', ...(b ? ['aodai', 'aodai'] as const : ['aodai'] as const)] as const), low = of(b ? ['jeans', 'chinos', 'shorts', 'skirt', 'wide'] as const : ['jeans', 'jeans', 'chinos', 'shorts', 'wide'] as const), bottom = fits({ top, bottom: low }) ? low : 'wide';
   return {
     ...DEFAULT_LOOK, build, face: 1 + Math.floor(r() * 9999), girth: (Math.round(r() * 130) - 60) / 100, skin: of([0xe8bd98, 0xdcab82, 0xd9a47c, 0xc98f66, 0xb67c55, 0x8f5d3f]), hair: of(b ? ['long', 'long', 'bob', 'bun', 'curly', 'ponytail', 'braid'] as const : ['short', 'short', 'curtain', 'curly'] as const), hairColor: of([0x15110f, 0x1d1613, 0x1d1613, 0x2b1d15, 0x3d281a, 0x8d8983]),

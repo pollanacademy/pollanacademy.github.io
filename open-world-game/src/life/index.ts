@@ -274,7 +274,7 @@ export class Life {
 
   /** For the police: 2 where the player can see a vehicle, less where not; whether no house stands between two places; and whose blue lights the others let pass. */
   sight(x: number, z: number) { return this.look(x, z, this.plan.road); } clear(ax: number, az: number, bx: number, bz: number) { return !this.hidden(ax, az, bx, bz); } readonly sirens: { x: number; z: number }[] = [];
-  /** An officer stands at the zebra before the school; `stopped` is where they hold up the traffic. */ readonly led = { on: false }; get stopped() { return this.drive?.stopped; } /** nobody drives over this zebra now */ zebra(c: { x: number; z: number; alongZ: boolean }) { return this.drive?.clear(c, 9) ?? true; }
+  /** An officer stands at the zebra before the school; `stopped` is where they hold up the traffic. */ readonly led = { on: false }; get stopped() { return this.drive?.stopped; } /** the police wave somebody in, and let them go */ get stream() { return this.drive; } /** nobody drives over this zebra now */ zebra(c: { x: number; z: number; alongZ: boolean }) { return this.drive?.clear(c, 9) ?? true; }
   setQuality(q: Quality) {
     const p = planOf(q); this.rack?.setQuality(q.id); if (p === this.plan) return; const old = this.plan; this.plan = p; const w = this.crowd; if (!w) return;
     // different figures are made again one by one; vehicles keep the shape they have

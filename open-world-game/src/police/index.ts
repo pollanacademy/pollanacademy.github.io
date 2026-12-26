@@ -1,5 +1,6 @@
 /** The traffic police: they direct the traffic where the player is, stop those who break the rules, and follow those who drive off. What is decided is in rules.ts. */
 import * as THREE from 'three';
+import { Human } from '../people/human.ts';
 import type { Collider, Collision } from '../core/collide.ts';
 import { floorAt } from '../core/ground.ts';
 import type { Ctx, GameState } from '../core/types.ts';
@@ -11,6 +12,7 @@ import { asphalt, SCHOOL_ZEBRA } from '../life/ways.ts';
 import { groupOf, VEHICLES } from '../vehicles/garage.ts';
 import type { VehicleId } from '../vehicles/types.ts';
 import { Card } from './card.ts';
+import { Check, type Speech, type Stream } from './check.ts';
 import { Chaser, Trail } from './chaser.ts';
 import { Garage, SIZE, type Kind, type Patrol } from './vehicles/index.ts';
 import { Guard } from './officer.ts';
@@ -18,7 +20,7 @@ import { BIKE, CAR, CROSS, OFFICER, Road, type Spot } from './place.ts';
 import { Case, classOf, Judge, LAW, type News, type Offence, type Sight } from './rules.ts';
 import { DOOR, LORRY, solids, Still, YARD } from './scene.ts';
 import { Siren } from './siren.ts';
-import { OFFICERS, WORDS } from './words.ts';
+import { OFFICERS, STOP, WORDS } from './words.ts';
 
 const { hypot, PI } = Math;
 /** Who directs at the crossing; the first four go with the vehicles (words.ts). */
@@ -30,7 +32,7 @@ export interface Beat {
   /** Takes the fine out of the purse and writes it down. */ pay(n: number): void; save(): void; /** The job that runs is over. */ off(): void; /** Player and vehicle to the yard. */ bring(car: Spot, foot: Spot): void;
   life(): Folk | null;
 }
-export interface Folk { /** 2 in the picture, 1 hidden, less behind the camera */ sight?(x: number, z: number): number; /** no house between two places */ clear?(ax: number, az: number, bx: number, bz: number): boolean; /** those with blue lights, whom others let pass */ sirens?: { x: number; z: number }[]; /** where an officer holds up the traffic */ stopped?: { x: number; z: number }[]; /** an officer is at the school's zebra */ led?: { on: boolean }; /** nobody drives over it now */ zebra?(c: { x: number; z: number; alongZ: boolean }): boolean }
+export interface Folk { /** 2 in the picture, 1 hidden, less behind the camera */ sight?(x: number, z: number): number; /** no house between two places */ clear?(ax: number, az: number, bx: number, bz: number): boolean; /** those with blue lights, whom others let pass */ sirens?: { x: number; z: number }[]; /** where an officer holds up the traffic */ stopped?: { x: number; z: number }[]; /** the traffic, for stopping somebody */ readonly stream?: Stream | null; /** an officer is at the school's zebra */ led?: { on: boolean }; /** nobody drives over it now */ zebra?(c: { x: number; z: number; alongZ: boolean }): boolean }
 /** The player in this frame. `id` is what they drive, null on foot. */
 export interface Me { x: number; z: number; yaw: number; v: number; id: VehicleId | null; /** no menu is open */ playing: boolean; safe: boolean }
 /** Where a squad does its duty: who directs, and what stands beside them. */
@@ -50,8 +52,8 @@ export class Police {
   }
   async init(pause: () => Promise<unknown>) {
     const { ctx, col, built } = this.host, q = ctx.quality.id, detail = q === 'low' ? 0.4 : q === 'high' ? 1 : 0.7; this.still = new Still(ctx.uniforms.uTime, built, detail); await pause(); await this.still.build(detail, Math.min(4, ctx.renderer.capabilities.getMaxAnisotropy())); await pause(); this.garage = new Garage(q === 'high');
-    for (const k of KINDS) { const c = this.garage.make(k); c.hide(); this.cars.push(c); this.group.add(c.model.root); await pause(); } for (const b of [false, false, true, false, false]) { this.men.push(new Guard(b, q === 'high' ? 1 : 0.5, this.group)); await pause(); }
-    { const c = this.lorry = this.garage.make('truck'); c.hide(); this.group.add(c.model.root); await pause(); for (const [i, id] of (['wavealpha110', 'vision110', 'airblade160'] as const).entries()) { const m = plainBike(id), s = c.load[i]; m.position.set(s.x, s.y, s.z); m.rotation.y = s.yaw; c.model.tilt.add(m); this.towed.push(m); await pause(); } } this.solid = solids(); this.solid.push({ t: 'b', x: LORRY.x, z: LORRY.z, hx: SIZE.truck.half, hz: SIZE.truck.long, rot: LORRY.yaw }); col.loose.push(...this.solid, ...this.shells); ctx.scene.add(this.still.root, this.group); this.ready = true;
+    for (const k of KINDS) { const c = this.garage.make(k); c.hide(); this.cars.push(c); this.group.add(c.model.root); await pause(); } for (let n = 0; n < 5; n++) { this.men.push(new Guard(n, n === 0, q === 'high' ? 1 : 0.5, this.group)); await pause(); }
+    { const c = this.lorry = this.garage.make('truck'); c.hide(); this.group.add(c.model.root); await pause(); for (const [i, id] of (['wavealpha110', 'vision110', 'airblade160'] as const).entries()) { const m = plainBike(id), s = c.load[i]; m.position.set(s.x, s.y, s.z); m.rotation.y = s.yaw; c.model.tilt.add(m); this.towed.push(m); await pause(); } } this.solid = solids(); this.solid.push({ t: 'b', x: LORRY.x, z: LORRY.z, hx: SIZE.truck.half, hz: SIZE.truck.long, rot: LORRY.yaw }); col.loose.push(...this.solid, ...this.shells); ctx.scene.add(this.still.root, this.group); this.ready = true; void Human.police().catch(console.warn);
   }
   /** Runs on the clock of the lights. */ private get clock() { return this.host.ctx.uniforms.uTime.value; }
   /** The vehicle of the player has to stand. */ get hold() { return this.case.phase === 'card' || this.case.phase === 'station'; }
@@ -85,7 +87,7 @@ export class Police {
 
   update(dt: number, me: Me) {
     if (!this.ready) return; const c = this.case, { card } = this; this.t += dt; card.show(me.playing, this.host.lang()); if (dt <= 0) return; if (!me.playing) { this.siren.play(0, dt); if (c.phase === 'calm') { this.duties(dt, me); this.draw(dt, me); } return; }
-    card.update(dt);
+    card.update(dt); card.float(dt, this.eye);
     // what the player does, and who sees it
     const v = Math.abs(me.v), s = me.v < 0 ? -1 : 1, place = this.road.step(dt, this.clock, me.x, me.z, -Math.sin(me.yaw) * s, -Math.cos(me.yaw) * s, v, !!me.id && groupOf(me.id) === 'bicycle'); if (!me.id) this.judge.clear(); this.offence = me.id ? this.judge.step(place, dt) : null;
     const chase = c.phase === 'chase'; this.seen = (chase || !!this.offence) && [...this.chasers.filter(q => q.on), ...this.walkers()].some(p => hypot(p.x - me.x, p.z - me.z) < (chase ? 70 : LAW.sight) && this.clear(p.x, p.z, me.x, me.z));
@@ -99,17 +101,21 @@ export class Police {
 
   // ---- calm, and a stop at the kerb
   private beside(b: Spot): Spot { return { x: b.x - Math.cos(b.yaw) * 1.05, z: b.z + Math.sin(b.yaw) * 1.05, yaw: b.yaw + 0.9 }; }
-  private begin(D: Duty) { this.duty = D; const b = this.men[0], a = this.men[LEAD], s = this.beside(D.bikes[0]); a.put(D.lead.x, D.lead.z, D.lead.yaw); b.put(s.x, s.z, s.yaw); }
+  private begin(D: Duty) { this.check.end(this.host.life()?.stream); this.check.wait = 5; this.duty = D; const b = this.men[0], a = this.men[LEAD], s = this.beside(D.bikes[0]); a.put(D.lead.x, D.lead.z, D.lead.yaw); b.put(s.x, s.z, s.yaw); }
   private duties(dt: number, me: Me) {
     const c = this.case; if (c.phase === 'calm' && (this.wait -= dt) <= 0) { this.wait = 0.5; let d = 1e9, D = DUTIES[0]; for (const q of DUTIES) { const e = hypot(q.x - me.x, q.z - me.z) * q.near; if (e < d) { d = e; D = q; } } const old = this.duty, seen = (q: Duty) => hypot(q.x - me.x, q.z - me.z) < 70 && this.sight(q.x, q.z) === 2; if (d > 190) this.duty = null; else if (d < 170 && old !== D && !(old && (seen(old) || seen(D)))) this.begin(D); }
     const D = this.duty, F = this.host.life(); if (F?.led) F.led.on = D?.what === 'zebra'; if (!D) { if (F?.stopped) F.stopped.length = 0; return; } if (D.what === 'zebra') this.helping(dt, F); else if (F?.stopped) F.stopped.length = 0; this.thanks = Math.max(0, this.thanks - dt); const turn = (g: Guard, yaw: number) => { const a = yaw - g.yaw; g.yaw += Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 3)); };
     for (const i of [0, LEAD]) {
-      const g = this.men[i];
-      if (this.thanks > 0 && hypot(g.x - me.x, g.z - me.z) < 5) { g.goal = null; g.motion.speed = 0; g.pose = 'waveon'; g.face(me.x, me.z, dt); continue; } const post = i ? D.lead : this.beside(D.bikes[0]);
+      const g = this.men[i]; if (i === (D.what === 'road' ? LEAD : 0) && (c.phase === 'calm' && !(D.what === 'zebra' && this.halting && !this.check.step) ? this.check.run(dt, g, F?.stream, this.say, this.solve, () => { const d = hypot(g.x - me.x, g.z - me.z); if (d < 60) this.siren.whistle(0.5 * (1 - d / 60)); }) : (this.check.end(F?.stream), false))) continue;
+      if (this.thanks > 0 && hypot(g.x - me.x, g.z - me.z) < 5) { g.goal = null; g.motion.speed = 0; g.pose = 'waveon'; g.face(me.x, me.z, dt); continue; } const quiet = c.phase !== 'stop' && !(D.what === 'zebra' && (this.halting || i)) && !(i && D.what === 'lights'), at = i ? D.lead : this.beside(D.bikes[0]), post = quiet ? { ...g.beat(at, dt), yaw: at.yaw } : at;
+      if (quiet && !me.id && hypot(g.x - me.x, g.z - me.z) < 3.2 && !g.goal) { g.motion.speed = 0; g.face(me.x, me.z, dt); g.pose = (this.met[i] = (this.met[i] ?? 0) + dt) < 2.2 ? 'salute' : null; continue; } if (hypot(g.x - me.x, g.z - me.z) > 9) this.met[i] = 0;
       if (hypot(g.x - post.x, g.z - post.z) > 0.45) { if (this.sight(g.x, g.z) < 2 && this.sight(post.x, post.z) < 2) g.put(post.x, post.z, post.yaw); else g.goal ??= { x: post.x, z: post.z }; } if (!g.walk(dt, this.solve)) continue;
-      if (c.phase === 'stop' && hypot(g.x - me.x, g.z - me.z) < LAW.sight) { g.pose = 'point'; g.face(me.x, me.z, dt); } else if (D.what === 'zebra') { g.pose = this.halting ? 'halt' : i ? 'waveon' : null; turn(g, this.halting ? post.yaw + (i ? 1 : -1) * 0.9 : post.yaw); } else if (i && D.what === 'lights') { const l = signal(this.clock, 0), change = l.lamp === 'yellow' || (l.lamp === 'red' && l.left > 27); turn(g, l.lamp === 'red' ? -PI / 2 : 0); g.pose = change ? 'halt' : l.left % 9 < 3 ? 'waveon' : 'direct'; } else { g.pose = null; turn(g, post.yaw); }
+      if (c.phase === 'stop' && hypot(g.x - me.x, g.z - me.z) < LAW.sight) { g.pose = 'point'; g.face(me.x, me.z, dt); } else if (D.what === 'zebra') { g.pose = this.halting ? 'halt' : i ? 'waveon' : g.watch; turn(g, this.halting ? post.yaw + (i ? 1 : -1) * 0.9 : post.yaw); } else if (i && D.what === 'lights') { const l = signal(this.clock, 0), change = l.lamp === 'yellow' || (l.lamp === 'red' && l.left > 27); turn(g, l.lamp === 'red' ? -PI / 2 : 0); g.pose = change ? 'halt' : l.left % 9 < 3 ? 'waveon' : 'direct'; } else { g.pose = g.watch; turn(g, post.yaw); }
     }
   }
+  /** licence and registration, please */ readonly check = new Check(); private say: Speech = (who, line, x, y, z, secs) => this.card.talk(who === 'officer' ? 0 : 1, STOP[this.host.lang()][line], x, y, z, secs);
+  private at = new THREE.Vector3(); private eye = { project: (x: number, y: number, z: number) => { const C = this.host.ctx.camera, v = this.at.set(x, y, z), far = v.distanceTo(C.position); v.project(C); return v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1 ? null : { x: (v.x * 0.5 + 0.5) * innerWidth, y: (0.5 - v.y * 0.5) * innerHeight, far }; } };
+  /** how long each has had one near */ private met: number[] = [];
   /** At the school: they stop the traffic for ten seconds in every twenty-four and see the pupils over. */
   private halting = false; private turn = 0;
   private helping(dt: number, F: Folk | null) {

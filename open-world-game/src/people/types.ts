@@ -17,11 +17,12 @@ export interface Look {
   hat?: 'none' | 'nonla' | 'cap' | 'bucket' | 'helmet' | 'khandong'; hatColor?: number;
   /** khanran: checked scarf of the south; redscarf: of school children */ neck?: 'none' | 'khanran' | 'redscarf'; neckColor?: number;
   /** cloth mask against sun and dust */ mask?: 'none' | 'cloth'; maskColor?: number;
-  age?: 'child' | 'teen' | 'adult' | 'mid' | 'old'; /** a whole number: another face for each, 0 the plain one */ face?: number; /** -1 slim to 1 full */ girth?: number; beard?: 'none' | 'stubble' | 'moustache';
+  age?: 'child' | 'teen' | 'adult' | 'mid' | 'old'; /** a whole number: another face for each, 0 the plain one */ face?: number; /** in the uniform of the traffic police: which officer, from 0 */ duty?: number; /** -1 slim to 1 full */ girth?: number; beard?: 'none' | 'stubble' | 'moustache';
   glasses?: 'none' | 'round' | 'square' | 'sun'; glassesColor?: number;
   bag?: 'none' | 'backpack'; bagColor?: number;
 }
-export type Emote = 'wave' | 'cheer' | 'dance' | 'think' | 'bow' | 'phone' | /** down on one knee to a cat or dog: not in the list of gestures, it comes with petting one */ 'pet' | /** slow morning exercise, for as long as it is set */ 'exercise' | /** on a bench or stool: a sip of tea */ 'sip' | /** on a bench or stool: moving a piece on a board */ 'move';
+export type Emote = 'wave' | 'cheer' | 'dance' | 'think' | 'bow' | 'phone' | /** down on one knee to a cat or dog: not in the list of gestures, it comes with petting one */ 'pet' | /** slow morning exercise, for as long as it is set */ 'exercise' | /** on a bench or stool: a sip of tea */ 'sip' | /** on a bench or stool: moving a piece on a board */ 'move' | /** what traffic officers do: stop, show the way, wave through, point, salute, write a ticket, hold the speed camera, speak into the radio on the shoulder */ Signal;
+export type Signal = 'halt' | 'direct' | 'usher' | 'point' | 'salute' | 'write' | 'measure' | 'radio';
 export interface Motion {
   /** Ground speed in m/s, forward positive, and sideways to the right. */ speed: number; side: number;
   /** Off the ground: vertical speed in m/s, else null. */ air: number | null;

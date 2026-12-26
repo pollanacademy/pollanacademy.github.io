@@ -4,7 +4,7 @@ import { waiting } from '../core/book.ts';
 import type { Feat } from '../core/feats.ts';
 import { goalOf, type Mission } from '../core/missions.ts';
 import type { Job } from '../core/levels.ts';
-import type { Emote } from '../people/types.ts';
+import type { Emote, Signal } from '../people/types.ts';
 import { FISH, STARS, type Catch } from '../core/jobs.ts';
 import './styles.css';
 import './gear.css';
@@ -35,7 +35,7 @@ import type { Lang, Strings } from './strings.ts';
 import { accountLine, companyLine, paintAccount, titleScreen } from './title.ts';
 
 type Modal = 'title' | 'pause' | 'shop' | 'settings' | 'dealer' | 'garage' | 'closet' | 'decor' | 'book' | 'phone' | 'gear';
-type Gesture = Exclude<Emote, 'pet' | 'exercise' | 'sip' | 'move'>;
+type Gesture = Exclude<Emote, Signal | 'pet' | 'exercise' | 'sip' | 'move'>;
 const EMOTES: Gesture[] = ['wave', 'bow', 'cheer', 'dance', 'think', 'phone'];
 /** A panel at the side with something live beside it. */
 const isLot = (s: UiScreen): s is 'dealer' | 'garage' | 'closet' | 'decor' => s === 'dealer' || s === 'garage' || s === 'closet' || s === 'decor';

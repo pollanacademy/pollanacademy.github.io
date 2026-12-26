@@ -52,8 +52,8 @@ export const FOLK: Record<Area, Role[]> = {
 export const roleOf = (area: Area, id: string): Role | undefined => FOLK[area].find(r => r.id === id);
 export const isOut = (r: Role, hour: number) => !r.hours || r.hours.some(([a, b]) => hour >= a && hour < b);
 /** Someone in this role; the same seed gives the same person. `rides`: about to sit on a motorbike, so without a hat that a helmet does not go over. */
-export function folkLook(area: Area, id: string, seed: number, rides = false): Required<Look> {
-  const role = roleOf(area, id); if (!role) throw new Error(`no ${id} in the ${area}`); const r = rng(seed), shape = role.shapes[(seed >>> 0) % role.shapes.length], l: Required<Look> = { ...DEFAULT_LOOK, ...shape }, old = l.age === 'old', mid = l.age === 'mid', outdoor = !role.place.some(p => p === 'office' || p === 'cafe');
+export function folkLook(area: Area, id: string, seed: number, rides = false): Required<Omit<Look, 'duty'>> {
+  const role = roleOf(area, id); if (!role) throw new Error(`no ${id} in the ${area}`); const r = rng(seed), shape = role.shapes[(seed >>> 0) % role.shapes.length], l: Required<Omit<Look, 'duty'>> = { ...DEFAULT_LOOK, ...shape }, old = l.age === 'old', mid = l.age === 'mid', outdoor = !role.place.some(p => p === 'office' || p === 'cafe');
   l.face = 1 + Math.floor(r() * 9998); l.skin = r.of(outdoor || area === 'countryside' ? TANNED : FAIR); l.hairColor = r.of(old ? GREY : mid ? GREYING : BLACK); l.girth = (Math.round((1 + Math.max(-1, Math.min(1, (shape.girth ?? (mid ? 0.15 : old ? -0.2 : l.age === 'adult' ? 0 : -0.35)) + (r() + r() - 1) * 0.65))) * 100) - 100) / 100;
   if (l.build === 'a' && (old || mid) && l.beard === 'none' && r() < 0.35) l.beard = old || r() < 0.4 ? 'moustache' : 'stubble';
   Object.assign(l, role.tones?.(r, l)); if (rides && l.hat !== 'none' && l.hat !== 'helmet') l.hat = 'none'; return l;

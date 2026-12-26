@@ -7,7 +7,7 @@ import { hands } from './hands.ts';
 import { head, type Neck } from './head.ts';
 import { Mover } from './motion.ts';
 import { CHIN, COUNT, EYE, J, shapeFor } from './rig.ts';
-import { Kit } from './real/kit.ts';
+import { Kit, type Hat, type Held } from './real/kit.ts';
 import { dress, newDye, paint, type Dye } from './real/paint.ts';
 import { shoes } from './shoes.ts';
 import { BOTTOMS, Pack, personMaterial, TOPS, Z, type Tones } from './skin.ts';
@@ -92,12 +92,17 @@ export class Human {
       }
       if (this.extra) this.extra.geometry = g; else this.extra = this.skinned(g);
     }
-    if (this.extra) this.extra.visible = any;
+    if (this.extra) this.extra.visible = any; if (l.duty !== undefined && kit.badge) { this.capped = true; this.gear ??= this.skinned(); this.gear.material = kit.badge; this.carry(this.on, this.held); }
   }
+  private gear: THREE.SkinnedMesh | null = null; private on: Hat = 'cap'; private held: Held = null;
+  /** An officer's cap or helmet, and what is in the hands. */
+  carry(on: Hat, held: Held) { this.on = on; this.held = held; if (this.gear && this.kit && this.look.duty !== undefined) this.gear.geometry = this.kit.gear(this.look.duty, this.detail > 0.7 ? 0 : 1, on, held); }
+  /** Everybody on duty gets the uniform. */
+  static async police() { const k = Human.kit; if (!k) return; await k.police(); for (const h of [...Human.living]) if (h.kit === k && h.look.duty !== undefined) h.setLook(h.look); }
   /** Out of the new clothes, for somebody they do not fit yet: the old body needs its own colours again. */
   private undo() { if (!this.real) return; this.real.body.dispose(); this.real.head.dispose(); this.real = null; this.body.material = this.hair.material = this.mat; this.body.onBeforeShadow = this.body.onAfterShadow = () => {}; this.hair.castShadow = this.body.castShadow; if (this.extra) this.extra.visible = false; }
   /** Throws a shadow or not. */
-  shade(on: boolean) { this.body.castShadow = on; if (!this.real) this.hair.castShadow = on; for (const m of [this.extra, this.hat, this.gadget]) if (m) m.castShadow = on; }
+  shade(on: boolean) { this.body.castShadow = on; if (!this.real) this.hair.castShadow = on; for (const m of [this.extra, this.hat, this.gadget, this.gear]) if (m) m.castShadow = on; }
   setLook(l: Look) {
     this.look = { ...l }; this.art = artOf(l.top); if (this.art) { sheet(); l = { ...l, top: 'tee' }; } if (this.off & 1) l = { ...l, hat: 'none' }; if (this.off & 2) l = { ...l, bag: 'none' };
     const flat = !!(this.off & 4), key = keyOf(l, this.detail, flat), kit = this.kit?.fits(l) ? this.kit : null; if (kit) this.wear(kit, l); else if (key !== this.key || this.real) { this.undo(); const s = borrow(l, this.detail, flat); if (this.key) giveBack(this.key); this.key = key; this.body.geometry = s.body; if (s.hair) this.hair.geometry = s.hair; this.hair.visible = !!s.hair; this.mover.fit(shapeFor(l)); } this.mover.bag = l.bag === 'backpack'; this.mover.gown = l.top === 'aodai' || l.top === 'nguthan'; this.mover.years = YEARS[l.age ?? 'adult']; this.mover.girth = l.girth ?? 0; { const n = l.face ?? 0, w = REST[l.age === 'old' ? 'old' : l.age === 'child' ? 'child' : l.build]; this.mover.manner = n ? w[n % w.length] : 0; } this.mover.headSize = l.age === 'child' ? kit ? 1.07 : 1.30 : l.age === 'teen' ? 1.04 : 1; this.mover.trunk = l.age === 'child' && !kit ? 1.09 : 1; this.mover.tall = l.hair === 'curly' ? 0.022 : l.hair === 'bun' ? 0.012 : 0;
@@ -117,9 +122,9 @@ export class Human {
     if (m.seat && k < 1) { const h = m.seat.seat.hip, d = m.seat.seat.door, q = m.seat.t; this.fig.position.set((d[0] + (h[0] - d[0]) * q) * (1 - k), h[1] * (1 - k) * q * q, (d[2] + (h[2] - d[2]) * q) * (1 - k)); }
     this.root.updateWorldMatrix(true, false); this.mover.gaze = this.gaze; this.mover.talk = this.talk; this.open += (this.talk - this.open) * (1 - Math.exp(-dt * 24)); this.mat.tones.talk.value = this.open; if (this.real) this.real.dye.face.value.set(this.rested + (1 - this.rested) * this.mover.lid, this.open, 0.35, m.helmet || this.capped ? this.brow : 0); this.mover.grown = m.seat && m.seat.kind !== 'bench' ? Math.min(1, m.seat.t * 3) : 0; this.mover.update(dt, s, this.root.matrixWorld);
     this.parcelAt.position.copy(this.mover.parcel.pos); this.parcelAt.quaternion.copy(this.mover.parcel.rot); this.rodAt.position.copy(this.mover.rod.pos); this.rodAt.quaternion.copy(this.mover.rod.rot); this.poleAt.position.copy(this.mover.yoke.pos); this.poleAt.quaternion.copy(this.mover.yoke.rot);
-    if (m.helmet) { const l = this.look, loose = !this.real && LOOSE[l.hair] && this.detail >= 0.35, o = this.real ? this.kit!.outfit(l) : null, k = o ? 'real' + o.fig + this.detail : loose ? [this.detail, l.build, l.age === 'child', l.hair, hooded(l)].join() : '' + this.detail; if (k !== this.under) { let g = hats.get(k); if (!g) { const p = helmet(this.detail); if (o) { const [y, z, q] = this.kit!.lift(o), w = 1.05 * q, ey = CHIN + EYE[1]; for (let i = 0; i < p.pos.length; i += 3) { p.pos[i] *= w; p.pos[i + 1] = (p.pos[i + 1] - ey) * q + ey + y; p.pos[i + 2] = (p.pos[i + 2] + 0.01) * w - 0.01 - z; } } g = Pack.join([p, ...(this.real ? [] : [tucked(this.detail)]), ...(loose ? [hair(shapeFor(l), l, this.detail, true)] : [])]); hats.set(k, g); } if (this.hat) this.hat.geometry = g; else this.hat = this.skinned(g); this.under = k; } }
+    if (m.helmet && !this.gear) { const l = this.look, loose = !this.real && LOOSE[l.hair] && this.detail >= 0.35, o = this.real ? this.kit!.outfit(l) : null, k = o ? 'real' + o.fig + this.detail : loose ? [this.detail, l.build, l.age === 'child', l.hair, hooded(l)].join() : '' + this.detail; if (k !== this.under) { let g = hats.get(k); if (!g) { const p = helmet(this.detail); if (o) { const [y, z, q] = this.kit!.lift(o), w = 1.05 * q, ey = CHIN + EYE[1]; for (let i = 0; i < p.pos.length; i += 3) { p.pos[i] *= w; p.pos[i + 1] = (p.pos[i + 1] - ey) * q + ey + y; p.pos[i + 2] = (p.pos[i + 2] + 0.01) * w - 0.01 - z; } } g = Pack.join([p, ...(this.real ? [] : [tucked(this.detail)]), ...(loose ? [hair(shapeFor(l), l, this.detail, true)] : [])]); hats.set(k, g); } if (this.hat) this.hat.geometry = g; else this.hat = this.skinned(g); this.under = k; } }
     const call = this.mover.phone > 0.3; if (call && !this.gadget) { const k = 'phone' + shapeFor(this.look).id; let g = hats.get(k); if (!g) hats.set(k, g = Pack.join([phone(shapeFor(this.look))])); this.gadget = this.skinned(g); } if (this.gadget) this.gadget.visible = call;
-    if (this.hat) this.hat.visible = m.helmet; this.hair.visible = !!this.real || !m.helmet && this.detail >= 0.35;
+    if (this.hat) this.hat.visible = m.helmet && !this.gear; this.hair.visible = !!this.real || !m.helmet && this.detail >= 0.35;
   }
   dispose() { Human.living.delete(this); giveBack(this.key); this.key = ''; this.real?.body.dispose(); this.real?.head.dispose(); this.mat.dispose(); this.frame.dispose(); this.root.removeFromParent(); }
 }

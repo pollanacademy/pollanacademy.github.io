@@ -56,7 +56,7 @@ export function unpack(b: unknown): Frame | null {
 }
 
 /** What goes over the sure channel: clothes, one of the ready-made phrases, something new in the garage, and goodbye. Never words of somebody's own. */
-export type Event = { t: 'look'; look: Required<Look>; /** number plate of the vehicle that is out */ plate?: string } | { t: 'say'; i: number } | /** just bought */ { t: 'got'; what: 'vehicle' | 'home'; id: string } | { t: 'bye' };
+export type Event = { t: 'look'; look: Required<Omit<Look, 'duty'>>; /** number plate of the vehicle that is out */ plate?: string } | { t: 'say'; i: number } | /** just bought */ { t: 'got'; what: 'vehicle' | 'home'; id: string } | { t: 'bye' };
 export const PHRASES = 24;
 export function readEvent(raw: unknown): Event | null {
   if (typeof raw !== 'string' || raw.length > 900) return null; let o: Record<string, unknown>; try { o = JSON.parse(raw); } catch { return null; }

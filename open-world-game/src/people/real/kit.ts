@@ -19,10 +19,14 @@ const PICS: Record<string, Files> = {
   'h-hoa': [new URL('./h-hoa.webp', import.meta.url).href, new URL('./h-hoa-s.webp', import.meta.url).href, new URL('./h-hoa-n.webp', import.meta.url).href],
   'h-my': [new URL('./h-my.webp', import.meta.url).href, new URL('./h-my-s.webp', import.meta.url).href, new URL('./h-my-n.webp', import.meta.url).href],
   'h-boy': [new URL('./h-boy.webp', import.meta.url).href, new URL('./h-boy-s.webp', import.meta.url).href, new URL('./h-boy-n.webp', import.meta.url).href],
+  'csgt-m': [new URL('./csgt-m.webp', import.meta.url).href, new URL('./csgt-m-s.webp', import.meta.url).href, new URL('./csgt-m-n.webp', import.meta.url).href],
+  'h-bao': [new URL('./h-bao.webp', import.meta.url).href, new URL('./h-bao-s.webp', import.meta.url).href, new URL('./h-bao-n.webp', import.meta.url).href],
   'h-girl': [new URL('./h-girl.webp', import.meta.url).href, new URL('./h-girl-s.webp', import.meta.url).href, new URL('./h-girl-n.webp', import.meta.url).href],
 };
 /** The player's parts come first; the town's follow once the game runs. */
 const FIRST = ['tee-m', 'polo-m', 'h-nam', 'tee-f', 'h-linh'], FOLK = new URL('./folk.bin', import.meta.url).href, TOWN = new URL('./town.bin', import.meta.url).href;
+/** The traffic police, with everything they carry. */ const LAW = ['csgt-m', 'h-bao'], COP = new URL('./cop.bin', import.meta.url).href, GEAR = [new URL('./gear.webp', import.meta.url).href, new URL('./gear-s.webp', import.meta.url).href] as const, FACES = ['h-bao', 'h-nam', 'h-minh', 'h-bao', 'h-nam', 'h-minh'];
+export type Hat = 'cap' | 'helmet'; export type Held = 'baton' | 'radar' | 'pad' | null;
 export interface Outfit { fig: 'm' | 'f' | 'c'; body: string; head: string }
 const HANG: Record<Outfit['fig'], Shape['hang']> = { m: [0.09, -0.035, 0.17, 0.6, 0.20], f: [0.09, -0.04, 0.14, 0.6, 0.18], c: [0.05, -0.02, 0.14, 0.5, 0.18] }, GATHERED: Partial<Record<Look['hair'], 1>> = { bun: 1, curly: 1 }, TIED: Partial<Record<Look['hair'], 1>> = { ponytail: 1, braid: 1 }, SHIRTS: Partial<Record<Look['top'], 1>> = { shirt: 1, linen: 1, office: 1, nguthan: 1, baba: 1, dobo: 1 }, LOOSE: Partial<Record<Look['top'], 1>> = { dobo: 1, baba: 1 };
 export class Kit {
@@ -35,13 +39,20 @@ export class Kit {
   /** `small`: half pictures and no folds, for phones. */
   static async load(small: boolean): Promise<Kit> { const k = new Kit(!small); await k.get(FOLK, FIRST); return k; }
   /** The clothes and faces of the town. */
-  town = () => this.rest ??= this.get(TOWN, Object.keys(PICS).filter(n => !FIRST.includes(n))); private rest: Promise<void> | null = null;
-  get complete() { return this.files.length > 1; }
+  town = () => this.rest ??= this.get(TOWN, Object.keys(PICS).filter(n => !FIRST.includes(n) && !LAW.includes(n))).then(() => { this.all = true; }); private all = false; private rest: Promise<void> | null = null;
+  get complete() { return this.all; }
+  /** The officers' uniform, head and gear, once. */
+  police = () => this.law ??= (async () => { await this.get(COP, LAW); const t = await new THREE.TextureLoader().loadAsync(GEAR[this.folds ? 0 : 1]); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; this.badge = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, roughness: 0.52, metalness: 0.04, side: THREE.DoubleSide }); })(); private law: Promise<void> | null = null; badge: THREE.Material | null = null;
+  /** What officer `n` wears and carries, as one mesh. */
+  gear(n: number, level: number, on: Hat, held: Held) {
+    const key = ['gear', n % 6, level, on, held].join(); let g = this.made.get(key); if (g) return g; this.made.set(key, g = assemble(this.files, 'm', [['g-kit', level], ['g-' + on, 0], ...(held ? [['g-' + held, 0] as const] : [])]));
+    const u = g.attributes.uv; for (let i = 0; i < u.count; i++) { const x = u.getX(i) * 1024, y = (1 - u.getY(i)) * 1024; if (x < 338 && y > 469 && y < 607) u.setXY(i, (x + (n % 3) * 341) / 1024, 1 - (y + (Math.floor(n / 3) % 2) * 140) / 1024); } return g;
+  }
   /** Can this one be dressed with what is here? */
   fits(l: Look) { return this.complete || l.age !== 'child'; }
   /** what of the library a look is made of */
   outfit(l: Look): Outfit {
-    const n = l.face ?? 0, all = this.complete; if (l.age === 'child') return { fig: 'c', body: 'kid', head: l.build === 'a' ? 'h-boy' : 'h-girl' };
+    const n = l.face ?? 0, all = this.complete; if (l.duty !== undefined && this.badge) { const h = FACES[l.duty % FACES.length]; return { fig: 'm', body: 'csgt-m', head: all || h !== 'h-minh' ? h : 'h-bao' }; } if (l.age === 'child') return { fig: 'c', body: 'kid', head: l.build === 'a' ? 'h-boy' : 'h-girl' };
     if (l.build === 'a') return { fig: 'm', body: l.bottom === 'shorts' ? 'polo-m' : all && SHIRTS[l.top] ? 'shirt-m' : 'tee-m', head: !all ? 'h-nam' : l.age === 'old' ? 'h-old' : l.hair === 'curtain' || l.hair === 'curly' || n % 2 ? 'h-minh' : 'h-nam' };
     return { fig: 'f', body: all && LOOSE[l.top] ? 'dobo-f' : 'tee-f', head: !all ? 'h-linh' : l.age === 'old' || GATHERED[l.hair] ? 'h-hoa' : TIED[l.hair] || n && n % 3 === 0 ? 'h-my' : 'h-linh' };
   }

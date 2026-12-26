@@ -8,7 +8,7 @@ export interface Swatch { vi: string; en: string; hex: number }
 export interface Item { id: string; vi: string; en: string; price: number; colours: Swatch[]; trims?: Swatch[] }
 export interface Rack { slot: Slot; vi: string; en: string; /** the field of the look its colour goes into */ tint: Tint; items: Item[] }
 /** `owned` holds what was bought, as 'slot:id', and colours had for stamps, as 'slot:id:colour'; free things are never listed. */
-export interface WardrobeState { owned: string[]; look: Required<Look> }
+export interface WardrobeState { owned: string[]; look: Required<Omit<Look, 'duty'>> }
 
 const c = (vi: string, en: string, hex: number): Swatch => ({ vi, en, hex }), i = (id: string, vi: string, en: string, price: number, colours: Swatch[], trims?: Swatch[]): Item => ({ id, vi, en, price, colours, trims });
 const CREAM = c('Trắng kem', 'Cream', 0xe9e4d8), WHITE = c('Trắng', 'White', 0xf1efe9), INK = c('Đen than', 'Charcoal', 0x2b2d31), NAVY = c('Xanh đậm', 'Navy', 0x2c3a52), SEA = c('Xanh biển', 'Sea blue', 0x3d6f8f), SKY = c('Xanh trời', 'Sky blue', 0xa9c6d6), MOSS = c('Xanh rêu', 'Moss', 0x5b6b4a), LEAF = c('Xanh lá', 'Leaf green', 0x4f8a62), BRICK = c('Đỏ gạch', 'Brick red', 0xb8483a), SUN = c('Vàng nắng', 'Sun yellow', 0xe0a33a), ROSE = c('Hồng đất', 'Dusty rose', 0xc98a94), PLUM = c('Tím mận', 'Plum', 0x6f4a68), SAND = c('Vàng cát', 'Sand', 0xc3a67c), TAN = c('Nâu da bò', 'Tan leather', 0x9a6238), BROWN = c('Nâu gỗ', 'Wood brown', 0x5f4030), GOLD = c('Vàng ánh kim', 'Gold', 0xd9a441), JADE = c('Xanh ngọc', 'Jade', 0x2f7f78), TEAK = c('Đồi mồi', 'Tortoiseshell', 0x5a3a24), AUBERGINE = c('Tím cà', 'Aubergine', 0x6b4a6e), EARTH = c('Nâu đất', 'Earth brown', 0x5c4a3a), SILK = c('Đen lụa', 'Black silk', 0x1c1b1e), RUBBER = c('Đen', 'Black', 0x26282a);
@@ -81,7 +81,7 @@ export function buy(s: Dresser, slot: Slot, id: string): Deal { const r = canBuy
 function complete(w: WardrobeState) { for (const k of [...w.owned]) { const o = SETS[k]; if (o && !owns(w, ...o)) w.owned.push(o.join(':')); } }
 
 /** The look with one thing changed, for the mirror: also for things that are not bought yet. A thing that does not come in the colour one has gets its first colour. */
-export function tryOn(l: Look, slot: Slot, id: string, colour?: number, trim?: number): Required<Look> {
+export function tryOn(l: Look, slot: Slot, id: string, colour?: number, trim?: number): Required<Omit<Look, 'duty'>> {
   const x = itemOf(slot, id), o = { ...DEFAULT_LOOK, ...l }; if (!x) return o; const k = RACK[slot].tint, was = worn(o, slot).id === id;
   Object.assign(o, { [slot]: id }); const has = (list: Swatch[], hex: number) => list.some(q => q.hex === hex);
   const all = [...x.colours, ...limitedFor(slot, id)]; if (x.colours.length) o[k] = colour !== undefined && has(all, colour) ? colour : was || has(x.colours, o[k]) ? o[k] : x.colours[0].hex;
