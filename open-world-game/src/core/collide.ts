@@ -4,7 +4,11 @@ import { INDOORS, ITEMS, KERB, LANE_GAP, SEA_Y } from './town.ts';
 import { AREAS, TREES, YARD, pondDist, type AreaId, type Rect } from './layout.ts';
 
 /** `top`: height of something one can look over, like a railing. Without it, nobody sees past. */
-export type Collider = ({ t: 'c'; x: number; z: number; r: number } | { t: 'b'; x: number; z: number; hx: number; hz: number; rot: number }) & { top?: number };
+export type Collider = ({ t: 'c'; x: number; z: number; r: number } | { t: 'b'; x: number; z: number; hx: number; hz: number; rot: number }) & { top?: number; /** where feet stand on it, measured once somebody climbs it: from there up it is ground and no wall */ up?: number; /** not to be climbed */ no?: boolean };
+/** True where (x, z) is over it, `more` metres past its sides included. */
+export function inside(c: Collider, x: number, z: number, more = 0): boolean { const dx = x - c.x, dz = z - c.z; if (c.t === 'c') return Math.hypot(dx, dz) < c.r + more; const co = Math.cos(c.rot), si = Math.sin(c.rot); return Math.abs(dx * co - dz * si) < c.hx + more && Math.abs(dx * si + dz * co) < c.hz + more; }
+/** Standing this much lower than its top one still walks up onto it, m. */
+const STEP = 0.55;
 
 const POST = 0.1; // half thickness of a fence
 
@@ -77,7 +81,7 @@ export class Collision {
   /** True where a view from (x, z), at height y, would be inside something as big as a house or a wall. Posts, pots and benches do not count. */
   blocks(x: number, z: number, r: number, y = 0): boolean {
     for (const c of this.near.get(cell(Math.floor(x / 4), Math.floor(z / 4))) ?? NONE) {
-      if (c.top !== undefined && y > c.top) continue;
+      if (c.top !== undefined && y > c.top || c.up !== undefined && y > c.up + 0.15) continue;
       if (c.t === 'c' ? c.r < 1.6 : Math.max(c.hx, c.hz) < 1.5) continue;
       this.probe.x = x; this.probe.z = z; if (push(c, this.probe, r)) return true;
     }
@@ -88,13 +92,17 @@ export class Collision {
   private probe = { x: 0, z: 0 };
   openGate(id: AreaId) { this.gates.delete(id); }
 
-  /** Push a circle of radius r out of everything it overlaps. Moves p in place. */
-  resolve(p: { x: number; z: number }, r: number) {
+  /** Everything solid close to a place. */
+  around(x: number, z: number): Collider[] { return [...this.near.get(cell(Math.floor(x / 4), Math.floor(z / 4))) ?? NONE, ...this.loose.filter(c => inside(c, x, z, 1.7))]; }
+  /** The thing one would walk into at a place. */
+  at(x: number, z: number, ok: (c: Collider) => boolean): Collider | null { for (const g of this.gates.values()) if (inside(g, x, z)) return null; return this.around(x, z).find(c => inside(c, x, z) && ok(c)) ?? null; }
+  /** Push a circle of radius r out of everything it overlaps. Moves p in place. `feet`: how high it stands, for things climbed onto. */
+  resolve(p: { x: number; z: number }, r: number, feet = -1e9) {
     for (let pass = 0; pass < 3; pass++) {
       let hit = false;
-      for (const c of this.near.get(cell(Math.floor(p.x / 4), Math.floor(p.z / 4))) ?? NONE) if (push(c, p, r)) hit = true;
+      for (const c of this.near.get(cell(Math.floor(p.x / 4), Math.floor(p.z / 4))) ?? NONE) if (!(c.up !== undefined && feet > c.up - STEP) && push(c, p, r)) hit = true;
       for (const c of this.gates.values()) if (push(c, p, r)) hit = true;
-      for (const c of this.loose) if (push(c, p, r)) hit = true;
+      for (const c of this.loose) if (!(c.up !== undefined && feet > c.up - STEP) && push(c, p, r)) hit = true;
       if (this.wild) { if (p.x < INDOORS && ashore(p)) hit = true; }
       else if (pondDist(p.x, p.z) < 1.06) {
         const e = 0.05, d = pondDist(p.x, p.z);

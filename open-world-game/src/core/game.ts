@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { eye } from './climb.ts';
 import { STATIONS as SONGS } from '../audio/music.ts';
 import { homeOf, streetDoor } from '../home/home.ts';
 import { VEHICLES } from '../vehicles/garage.ts';
@@ -191,6 +192,7 @@ export class Game implements GameApi {
       else if (e === 'stop') { a.setVehicle(null); a.play('engineStop'); parts.input.setDriving(false); }
       else if (e === 'left') { this.keepSpot(); this.save(); }
     };
+    this.player.probe = eye(this.ctx.renderer, this.ctx.scene, () => [this.body?.root]);
     this.player.onLand = v => { parts.audio.play('land', Math.min(1, v / 6)); };
     this.player.onStep = () => {
       if (ISLAND.on && !this.indoor && this.place() === 'lane') return parts.audio.footstep(surfaceAt(this.player.pos.x, this.player.pos.z));
@@ -760,7 +762,7 @@ export class Game implements GameApi {
     if (this.home?.decor) { this.home.decor.view(this.ui.pictureArea(), dt || 1 / 60); if (body) body.root.visible = false; return; }
     if (this.shown) { this.showCamera(this.shown, dt || 1 / 60); this.exhibits(); if (body) body.root.visible = false; this.life?.ground?.(0, 0, 0, 0); return; }
     this.exhibits(); if (this.mirror && body) { this.mirrorCamera(dt, body); this.home?.clear(cam.position); return; } this.home?.clear(null);
-    const lift = ride.busy ? null : this.company?.lift() ?? null, seat = lift?.seat ?? ride.seat(), j = this.jobs, fishing = j.phase !== 'off'; m.seat = seat; m.speed = seat ? 0 : p.along; m.side = seat ? 0 : p.across; m.air = p.air; m.helmet = seat?.kind === 'bike' && seat.t > 0.35 && (lift ? lift.helmet : groupOf(ride.id!) !== 'bicycle');
+    const lift = ride.busy ? null : this.company?.lift() ?? null, seat = lift?.seat ?? ride.seat(), j = this.jobs, fishing = j.phase !== 'off'; m.seat = seat; m.speed = seat ? 0 : p.along; m.side = seat ? 0 : p.across; m.air = p.air; { const c = p.climb; m.climb = c && !seat ? { kind: c.kind, t: c.t, edge: c.top - p.pos.y, ahead: (c.ex - p.pos.x) * c.dx + (c.ez - p.pos.z) * c.dz } : null; } m.helmet = seat?.kind === 'bike' && seat.t > 0.35 && (lift ? lift.helmet : groupOf(ride.id!) !== 'bicycle');
     m.hold = seat ? null : j.carry ? 'parcel' : this.state.gear.own.includes('rod') && this.place() === 'pier' && p.pos.z < -172 ? 'rod' : null;
     if (shot) { m.emote = shot.self && !m.hold && !seat ? shot.pose : null; if (!ride.busy && !sat && !lift) p.body = shot.yaw; }
     else if (this.ui.screen === 'phone' && !ride.busy && !m.hold && settings.view === 'third') m.emote = 'phone';

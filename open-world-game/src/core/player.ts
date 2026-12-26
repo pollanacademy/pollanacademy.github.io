@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { PLAYER, STATS, TOOL_SHAPE } from './config.ts';
 import type { Collision } from './collide.ts';
 import { floorAt } from './ground.ts';
+import { EDGE, inside, look, rise, type Climb, type Heights, type Probe } from './climb.ts';
 import { SPAWN } from './layout.ts';
 import type { GameState } from './types.ts';
 
@@ -30,15 +31,41 @@ export class Player {
   /** Upward speed while off the ground, else null. */
   air: number | null = null;
   /** The body looks where the player looks (first person, fishing), so it sidesteps instead of turning. */ private facing = false; /** Which way one means to go: kept while a wall takes all the speed, so that turning away from it is not forgotten. */ private way = SPAWN.yaw; /** seconds pressed without getting anywhere */ private jam = 0; private gain = 0; private swing = 0;
+  /** Looks at what stands in front, for climbing; without it the button only jumps. */ probe: Probe | null = null; /** What is being climbed, and how far, 0 to 1. */ climb: (Climb & { t: number; sx: number; sy: number; sz: number; v: number }) | null = null; /** Heights around, while one stands on something. */ private high: { x: number; z: number; h: Heights } | null = null;
   onLand?: (speed: number) => void;
   onStep?: () => void;
   private col: Collision;
   constructor(col: Collision) { this.col = col; this.y = floorAt(this.pos.x, this.pos.z); }
 
-  place(x: number, z: number, yaw: number) { this.pos.set(x, 0, z); this.yaw = yaw; this.body = this.way = yaw; this.jam = 0; this.vx = this.vz = 0; this.air = null; this.pitch = WORK_PITCH; this.pos.y = this.y = floorAt(x, z); }
-  jump() { if (this.air === null) this.air = 3.9; }
+  place(x: number, z: number, yaw: number) { this.pos.set(x, 0, z); this.yaw = yaw; this.body = this.way = yaw; this.jam = 0; this.climb = this.high = null; this.vx = this.vz = 0; this.air = null; this.pitch = WORK_PITCH; this.pos.y = this.y = floorAt(x, z); }
+  /** Up or over what is in front of one if it can be climbed, else a plain jump. True when it is a climb. */
+  jump(): boolean {
+    if (this.air !== null || this.climb) return false; const v = Math.hypot(this.vx, this.vz), a = v > 0.4 ? Math.atan2(-this.vx, -this.vz) : this.free ? this.body : this.yaw;
+    // straight at it, or the way one was heading before it took the speed
+    const c = this.probe && this.free ? look(this.col, floorAt, this.probe, this.pos, -Math.sin(a), -Math.cos(a), v, PLAYER.radius) ?? (this.jam > 0 || v < 0.4 ? look(this.col, floorAt, this.probe, this.pos, -Math.sin(this.way), -Math.cos(this.way), v, PLAYER.radius) : null) : null;
+    if (!c) { this.air = 3.9; return false; } this.climb = { ...c, t: 0, sx: this.pos.x, sy: this.y, sz: this.pos.z, v }; this.air = 0; return true;
+  }
+  /** Along the ledge: the hands take hold, the body comes up after them, the feet go over. */
+  private climbing(dt: number, c: NonNullable<Player['climb']>) {
+    c.t = Math.min(1, c.t + dt / c.seconds); const t = c.t, up = c.top - c.sy, off = 0.36, k = (a: number, b: number) => smooth((t - a) / (b - a)), hx = c.ex - c.dx * off, hz = c.ez - c.dz * off; let gx: number, gz: number, y: number;
+    if (c.kind === 'vault') { const f = t; gx = c.sx + (c.x - c.sx) * f; gz = c.sz + (c.z - c.sz) * f; const peak = c.sy + Math.max(0.12, up - 0.28); y = t < 0.5 ? c.sy + (peak - c.sy) * Math.sin(Math.PI * t) : c.y + (peak - c.y) * Math.sin(Math.PI * t); }
+    else { const near = k(0, 0.2), over = c.kind === 'up' ? k(0.58, 0.96) : k(0.55, 0.9); gx = c.sx + (hx - c.sx) * near; gz = c.sz + (hz - c.sz) * near; gx += (c.x - gx) * over; gz += (c.z - gz) * over; const crest = c.kind === 'up' ? c.y : c.top - 0.12; y = c.sy + (crest - c.sy) * k(0.14, 0.7); if (c.kind === 'over') y += (Math.max(c.y, crest - 1.1) - crest) * k(0.74, 1); }
+    this.speed = this.forward = 0; this.pos.set(gx, y, gz); this.y = y; const d = wrap(Math.atan2(-c.dx, -c.dz) - this.body); this.body += d * (1 - Math.exp(-dt * 14)); this.swing = 0;
+    if (t < 1) return; this.climb = null; this.way = Math.atan2(-c.dx, -c.dz); const v = c.kind === 'vault' ? Math.min(3.2, c.v) : 0; this.vx = c.dx * v; this.vz = c.dz * v;
+    if (c.kind === 'up') { this.air = null; this.survey(true); } else { const f = floorAt(gx, gz); if (y - f > 0.12) this.air = -2; else { this.air = null; this.y = this.pos.y = f; } this.onLand?.(2); }
+  }
+  /** Keeps the heights around while one stands on something, and lets go of them on the ground. */
+  private survey(now = false) {
+    const p = this.pos; if (!this.probe || !now && !this.high) return; if (!now && this.y < floorAt(p.x, p.z) + 0.12) { this.high = null; return; }
+    if (now || Math.abs(p.x - this.high!.x) > EDGE || Math.abs(p.z - this.high!.z) > EDGE) { this.high = { x: p.x, z: p.z, h: this.probe(p.x, p.z, this.y + 1.5) }; rise(this.col, this.high.h, p.x, p.z); }
+  }
+  /** What the feet rest on: the ground, or what one has climbed. */
+  private under(): number {
+    const p = this.pos, low = floorAt(p.x, p.z), H = this.high; if (!H) return low; let m = low;
+    if (this.col.around(p.x, p.z).some(c => c.up !== undefined && this.y > c.up - 0.55 && inside(c, p.x, p.z, 0.14))) for (const [a, b] of [[0, 0], [0.11, 0], [-0.11, 0], [0, 0.11], [0, -0.11]]) { const y = H.h(p.x + a, p.z + b); if (y < this.y + 0.55) m = Math.max(m, y); } return m;
+  }
   /** Carried along by a vehicle. */
-  ride(y: number, yaw: number) { this.y = this.pos.y = y; this.body = this.way = yaw; this.vx = this.vz = this.speed = this.forward = 0; this.air = null; }
+  ride(y: number, yaw: number) { this.climb = this.high = null; this.y = this.pos.y = y; this.body = this.way = yaw; this.vx = this.vz = this.speed = this.forward = 0; this.air = null; }
   /** Turn the body the way it walks. `face` keeps it turned to where the player looks. */
   turnBody(dt: number, face: boolean) {
     this.facing = face; const go = Math.hypot(this.vx, this.vz) > 0.2; if (!go && !face) { this.swing = 0; return; }
@@ -72,6 +99,7 @@ export class Player {
     const s = this.gain * dt; v = Math.abs(s) > Math.abs(dv) ? want : v + s; if (want === 0 && v < 0.06) v = 0; this.way = h; this.vx = -Math.sin(h) * v; this.vz = -Math.cos(h) * v;
   }
   move(dt: number, mx: number, my: number, sprint: boolean, cutting: boolean, load: number, s: GameState) {
+    if (this.climb) return this.climbing(dt, this.climb); this.survey();
     const len = Math.hypot(mx, my);
     if (len > 1) { mx /= len; my /= len; }
     const shape = TOOL_SHAPE[s.tool];
@@ -87,9 +115,9 @@ export class Player {
     const n = Math.max(1, Math.ceil((Math.hypot(this.vx, this.vz) * dt) / 0.15));
     for (let i = 0; i < n; i++) {
       this.pos.x += (this.vx * dt) / n; this.pos.z += (this.vz * dt) / n;
-      this.col.resolve(this.pos, PLAYER.radius);
+      this.col.resolve(this.pos, PLAYER.radius, this.high ? this.y : undefined);
     }
-    if (len > 0.3 && Math.hypot(this.pos.x - ox, this.pos.z - oz) < 0.25 * dt) { if ((this.jam += dt) > 0.7) { this.jam = 0; this.col.free(this.pos, PLAYER.radius); } } else this.jam = 0;
+    if (len > 0.3 && Math.hypot(this.pos.x - ox, this.pos.z - oz) < 0.25 * dt) { if ((this.jam += dt) > 0.7 && !this.high) { this.jam = 0; this.col.free(this.pos, PLAYER.radius); } } else this.jam = 0;
     const dx = this.pos.x - ox, dz = this.pos.z - oz;
     this.speed = dt > 0 ? Math.hypot(dx, dz) / dt : 0;
     this.forward = dt > 0 ? -(dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / dt : 0;
@@ -98,8 +126,8 @@ export class Player {
     this.bob += this.speed * dt * Math.PI / (0.35 + 0.26 * this.speed); // once per step, as long as the feet take them
     if (Math.floor(this.bob / Math.PI) !== before && this.speed > 0.4 && this.air === null) this.onStep?.();
     this.amp += (Math.min(1, this.speed / 3) - this.amp) * (1 - Math.exp(-dt * 6));
-    const floor = floorAt(this.pos.x, this.pos.z);
-    if (this.air === null && this.y - floor > 0.45) this.air = 0; // walked off an edge
+    const floor = this.under();
+    if (this.air === null && this.y - floor > (this.high ? 0.3 : 0.45)) this.air = 0; // walked off an edge
     if (this.air === null) this.y += (floor - this.y) * (1 - Math.exp(-dt * 14));
     else { this.air -= 11.5 * dt; this.y += this.air * dt; if (this.y <= floor) { this.onLand?.(-this.air); this.y = floor; this.air = null; } }
     this.pos.y = this.y;

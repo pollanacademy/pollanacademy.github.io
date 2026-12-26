@@ -46,7 +46,7 @@ export class Police {
   private judge = new Judge(); private road = new Road(); private siren: Siren; private trail = new Trail(); private last = -1; private duty: Duty | null = null; private near: Lane[] = []; private offence: Offence | null = null; private t = 0; private wait = 0; private busy = 0; private thanks = 0; private taken = 0;
   constructor(host: Beat, home: HTMLElement) {
     this.host = host; this.case = new Case(() => host.state().police); this.card = new Card(home); this.siren = new Siren(() => host.sound());
-    const open = (x: number, z: number, wide: boolean) => this.free(x, z, wide ? 0.95 : 0.45); this.chasers = KINDS.map((k, i) => new Chaser(k !== 'bike', i % 2, SIZE[k], open, i + 1)); this.shells = KINDS.map(k => ({ t: 'b', x: 1e5, z: 1e5, hx: SIZE[k].half, hz: SIZE[k].long, rot: 0 }));
+    const open = (x: number, z: number, wide: boolean) => this.free(x, z, wide ? 0.95 : 0.45); this.chasers = KINDS.map((k, i) => new Chaser(k !== 'bike', i % 2, SIZE[k], open, i + 1)); this.shells = KINDS.map(k => ({ t: 'b', x: 1e5, z: 1e5, hx: SIZE[k].half, hz: SIZE[k].long, rot: 0, no: true }));
   }
   async init(pause: () => Promise<unknown>) {
     const { ctx, col, built } = this.host, q = ctx.quality.id, detail = q === 'low' ? 0.4 : q === 'high' ? 1 : 0.7; this.still = new Still(ctx.uniforms.uTime, built, detail); await pause(); await this.still.build(detail, Math.min(4, ctx.renderer.capabilities.getMaxAnisotropy())); await pause(); this.garage = new Garage(q === 'high');
