@@ -57,7 +57,7 @@ export class Player {
   /** Keeps the heights around while one stands on something, and lets go of them on the ground. */
   private survey(now = false) {
     const p = this.pos; if (!this.probe || !now && !this.high) return; if (!now && this.y < floorAt(p.x, p.z) + 0.12) { this.high = null; return; }
-    if (now || Math.abs(p.x - this.high!.x) > EDGE || Math.abs(p.z - this.high!.z) > EDGE) { this.high = { x: p.x, z: p.z, h: this.probe(p.x, p.z, this.y + 1.5) }; rise(this.col, this.high.h, p.x, p.z); }
+    if (now || Math.abs(p.x - this.high!.x) > EDGE || Math.abs(p.z - this.high!.z) > EDGE) { this.high = { x: p.x, z: p.z, h: this.probe.down(p.x, p.z, this.y + 1.5) }; rise(this.col, this.high.h, p.x, p.z); }
   }
   /** What the feet rest on: the ground, or what one has climbed. */
   private under(): number {

@@ -519,7 +519,7 @@ export class Game implements GameApi {
     const h = floorAt(x, z), clear = (q: { x: number; z: number }) => { const w = { ...q }; this.col.resolve(w, 0.4); return Math.hypot(w.x - q.x, w.z - q.z) < 0.02 && allowedSpot(q.x, q.z) && onRoad(q.x, q.z) < road && floorAt(q.x, q.z) > -0.2; };
     for (const r of far) for (let i = 0; i < 12; i++) { const a = (i * 5 * Math.PI) / 6 + r, q = { x: x + Math.sin(a) * r, z: z + Math.cos(a) * r }; if (Math.abs(floorAt(q.x, q.z) - h) < 0.5 + r * 0.08 && clear(q)) return q; } return null;
   }
-  enter(to: 'town' | 'garden') { if (this.account?.locked()) return this.account.open(); if (this.hasSave && !!this.place() === (to === 'town')) this.resume(); else this.travel(to); }
+  enter(to: 'town' | 'garden') { if (this.account?.locked()) return this.account.open(); { const q = this.player.pos; this.player.probe?.down(q.x, q.z, q.y + 2); /* once, so that the first climb does not wait for it */ } if (this.hasSave && !!this.place() === (to === 'town')) this.resume(); else this.travel(to); }
   at() { const o = this.porch ?? (this.hall?.inside ? this.hall.street : null); if (o) return { x: o.x, z: o.z, yaw: o.yaw, face: o.yaw, car: null, in: true }; const p = this.player, r = this.ride, d = r?.drive; return p ? { x: p.pos.x, z: p.pos.z, yaw: p.yaw, face: r?.busy && d ? d.yaw : p.body, car: d && !r.busy ? { x: d.x, z: d.z } : null } : null; }
   spot() {
     const p = this.prompt, q = p && this.thing(p); if (!q) return null; const v = SPOT.set(q.x, floorAt(q.x, q.z) + q.y, q.z).project(this.ctx.camera); return v.z < 1 ? { x: (v.x + 1) / 2, y: (1 - v.y) / 2 } : null;
