@@ -3,6 +3,7 @@ import { SEA_Y } from '../core/town.ts';
 import { bayHeight } from '../core/ground.ts';
 import { plotAt } from './fields.ts';
 import { amount, clay } from './grid.ts';
+import { dune } from '../shores/dune.ts';
 import { DISTRICTS, RIVERS, SITES, VERGE, eachRoad, type Level } from './plan.ts';
 
 const ss = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -89,7 +90,7 @@ let roadY = 0, roadW = 0, side = 0, deck = 0, under = 0;
 /** Height of the ground of the island. Roads lie in it: level across, with the land running up to them on both sides. */
 export function islandHeight(x: number, z: number): number {
   const t = townShare(x, z); let h = t < 1 ? wildAt(x, z) : 0;
-  if (t < 1) h = bedded(x, z, levelled(x, z, h));
+  if (t < 1) h = bedded(x, z, levelled(x, z, h)) + dune(x, z);
   if (t > 0) h = h * (1 - t) + bayHeight(x, z) * t;
   if (Math.abs(x) < 69.2 && z < -57.6 && z > -210) return h; // streets of the town
   roadY = roadW = side = under = 0; const wide = 13 - 9 * (t < 1 ? flatness : 0); // on level ground a road takes only a narrow strip
