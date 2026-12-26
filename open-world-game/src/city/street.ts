@@ -64,8 +64,8 @@ export class Lamps {
 const BLUE: Look = { bg: '#1a4fa0', ink: '#ffffff', sub: '#ffffff', line: '#ffffff' };
 const pole = (k: Kit, h: number, r = .038) => { k.mat(L.stone, 0x9f9a8e, { weather: 4 }).cyl([0, 0, 0], [0, .05, 0], .16, .15, 12); k.mat(L.metal, STEEL, { metal: .6, rough: .8, weather: 2, vary: .02 }).cyl([0, .04, 0], [0, h, 0], r, r, 10); };
 /** Name plate of a street, read along x from both sides; it sticks out from its pole at 0. */
-export function namePlates(k: Kit, sg: Signs, name: string) {
-  k.mat(L.plain, 0x1a4fa0, { metal: .2, rough: .7, weather: 1, vary: 0 }).box(1.98, .52, .03, 1.05, 0, 0, { b: .008 }); k.mat(L.metal, STEEL, { metal: .6 }); for (const e of [-.1, .1]) k.box(.1, .03, .1, 0, e, 0, flat); for (const s of [1, -1]) { k.push(1.05, 0, s * .017, s > 0 ? 0 : Math.PI); sg.face(k, 1.92, .48, 0, 0, 0, name.toUpperCase(), 'P. Hoa Sứ', BLUE); k.pop(); }
+export function namePlates(k: Kit, sg: Signs, name: string, ward = 'P. Hoa Sứ') {
+  k.mat(L.plain, 0x1a4fa0, { metal: .2, rough: .7, weather: 1, vary: 0 }).box(1.98, .52, .03, 1.05, 0, 0, { b: .008 }); k.mat(L.metal, STEEL, { metal: .6 }); for (const e of [-.1, .1]) k.box(.1, .03, .1, 0, e, 0, flat); for (const s of [1, -1]) { k.push(1.05, 0, s * .017, s > 0 ? 0 : Math.PI); sg.face(k, 1.92, .48, 0, 0, 0, name.toUpperCase(), ward, BLUE); k.pop(); }
 }
 /** Bus stop: steel shelter with a glass back, bench, route board and the blue plate at the kerb. Opens towards +z; 5 m wide, 1.6 m deep. */
 export function busStop(k: Kit, gl: Kit, sg: Signs, name: string, lines: string, fine = true) {

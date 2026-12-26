@@ -46,12 +46,12 @@ export const GABLES: Record<string, Model> = { 'gable 0': { draw: plainSide(0xa9
 
 /** The open side walls that can be seen from a street, each with its picture; the numbers of their houses go into `open`. */
 export function gables(...a: Parameters<typeof gabling>): Spot[] { const g = gabling(...a); for (;;) { const r = g.next(); if (r.done) return r.value; } }
-/** The same with pauses. */
-export function* gabling(houses: readonly { x: number; y?: number; z: number; rot: number; w: number }[], lots: readonly Lot[], open?: Set<number>): Generator<void, Spot[]> {
+/** The same with pauses. `onto`: more than 0 on asphalt; `kinds`: which pictures, one after the other. */
+export function* gabling(houses: readonly { x: number; y?: number; z: number; rot: number; w: number }[], lots: readonly Lot[], open?: Set<number>, onto = kerb, kinds: readonly number[] = [1, 0, 5, 3, 4, 0, 2, 5, 1, 4]): Generator<void, Spot[]> {
   const all = [...houses.map(h => ({ ...h, d: 12 })), ...lots.map(l => ({ ...l, ...FOOT[l.kind] }))], out: Spot[] = []; let n = 0;
   for (const [i, h] of all.slice(0, houses.length).entries()) { if (i % 50 === 49) yield; const near = all.filter(b => b !== h && Math.abs(b.x - h.x) < 45 && Math.abs(b.z - h.z) < 45); for (const e of [-1, 1]) {
     const c = Math.cos(h.rot), s = Math.sin(h.rot), at = (u: number, v: number): P => { const a = e * (h.w / 2 + u); return [h.x + a * c + v * s, h.z - a * s + v * c]; }, free = (u: number, v: number) => { const [x, z] = at(u, v); return near.every(b => { const dx = x - b.x, dz = z - b.z, C = Math.cos(b.rot), S = Math.sin(b.rot), q = dx * C - dz * S, t = dx * S + dz * C; return !(Math.abs(q) < b.w / 2 && t < 0 && t > -b.d); }); };
-    if (![-.8, -4, -8, -11.5].every(v => free(1.2, v)) || ![4, 8, 13].some(u => kerb(...at(u, -5)) > 0)) continue; const [x, z] = at(.005, -6); open?.add(i); out.push({ id: `gable ${[1, 0, 5, 3, 4, 0, 2, 5, 1, 4][n++ % 10]}`, x, y: h.y ?? 0, z, rot: h.rot + e * Math.PI / 2 });
+    if (![-.8, -4, -8, -11.5].every(v => free(1.2, v)) || ![4, 8, 13].some(u => onto(...at(u, -5)) > 0)) continue; const [x, z] = at(.005, -6); open?.add(i); out.push({ id: `gable ${kinds[n++ % kinds.length]}`, x, y: h.y ?? 0, z, rot: h.rot + e * Math.PI / 2 });
   } }
   return out;
 }
