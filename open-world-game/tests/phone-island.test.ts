@@ -12,7 +12,7 @@ import { PLACES, READY, ROADS, along } from '../src/island/plan.ts';
 const from = TRAVEL.town, spots = () => spotsOf(newState());
 test('with the island on, what stands is on the map and nothing else, with the names everybody asks for', () => {
   ISLAND.on = false; const few = spots().length; ISLAND.on = true; const l = spots(), isle = l.filter(p => p.id.startsWith('isle:'));
-  assert.deepEqual(isle.map(p => p.id.slice(5)).sort(), PLACES.filter(p => READY.has(p.id) || ['city', 'beach'].includes(p.id)).map(p => p.id).sort()); for (const p of isle) assert.equal(!!p.soon, !READY.has(p.id.slice(5)), 'what is not built is a name at most'); for (const p of isle) if (p.soon) assert.ok(p.bare, 'and no way leads there'); assert.equal(l.length, few + isle.length + 2); assert.equal(new Set(l.map(p => p.id)).size, l.length);
+  assert.deepEqual(isle.map(p => p.id.slice(5)).sort(), PLACES.filter(p => READY.has(p.id) || ['city', 'beach', 'market'].includes(p.id)).map(p => p.id).sort()); for (const p of isle) assert.equal(!!p.soon, !READY.has(p.id.slice(5)) && p.id !== 'isle:market', 'what is not built is a name at most'); for (const p of isle) if (p.soon) assert.ok(p.bare, 'and no way leads there'); assert.equal(l.length, few + isle.length + 2); assert.equal(new Set(l.map(p => p.id)).size, l.length);
   for (const id of ['city', 'beach']) READY.add(id); const names = spots().map(p => p.name?.[0]); for (const n of ['Núi Cánh Cụt', 'Thành phố Pollan', 'Đồng bằng Sông Nắng', 'Bãi Cánh Cụt', 'Thị trấn Pollan', 'Trường Pollan', 'Công an phường Pollan', 'Bãi giữ xe']) assert.ok(names.includes(n), n);
   assert.ok(spots().filter(p => p.main).length >= 6);
 });

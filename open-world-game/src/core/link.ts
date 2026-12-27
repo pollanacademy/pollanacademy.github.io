@@ -53,10 +53,12 @@ function goalAt(p: Place): MapSpot {
 const beside = (x: number, z: number) => { const s = Math.sin(STATION.rot), c = Math.cos(STATION.rot); return { x: STATION.x + x * c + z * s, z: STATION.z - x * s + z * c }; };
 /** The door of the police station, and its yard, where a vehicle waits until the fine is paid. */
 const POLICE: readonly MapSpot[] = [{ id: 'police', kind: 'place', ...beside(0, 6.4), name: ['Công an phường Pollan', 'Pollan ward police'] }, { id: 'yard', kind: 'place', ...beside(8.6, 5.2), name: ['Bãi giữ xe', 'Vehicle yard'] }];
+/** Built, or part of the countryside: the boats of the floating market lie on their river without a district of their own. */
+const shown = (id: string) => READY.has(id) || id === 'market';
 /** Everything on the map now: places, shops, homes (`mine:` when they are the player's) and the vehicle left outside. */
 export function spotsOf(s: Pick<GameState, 'home' | 'garage'>): MapSpot[] {
   const o = s.garage.out;
-  return [...FIXED, ...(ISLAND.on ? [...POLICE, ...PLACES.filter(p => READY.has(p.id) || MAIN.includes(p.id)).sort((a, b) => rank(a.id) - rank(b.id)).map((p): MapSpot => (READY.has(p.id) ? goalAt(p) : { ...goalAt(p), bare: true, soon: true }))] : []), ...HOMES.map((h): MapSpot => { const d = streetDoor(h); return { id: `${s.home.owned.includes(h.id) ? 'mine' : 'home'}:${h.id}`, kind: 'home', x: d.x, z: d.z }; }), ...(o ? [{ id: `vehicle:${o.id}`, kind: 'vehicle' as const, x: o.x, z: o.z }] : [])];
+  return [...FIXED, ...(ISLAND.on ? [...POLICE, ...PLACES.filter(p => shown(p.id) || MAIN.includes(p.id)).sort((a, b) => rank(a.id) - rank(b.id)).map((p): MapSpot => (shown(p.id) ? goalAt(p) : { ...goalAt(p), bare: true, soon: true }))] : []), ...HOMES.map((h): MapSpot => { const d = streetDoor(h); return { id: `${s.home.owned.includes(h.id) ? 'mine' : 'home'}:${h.id}`, kind: 'home', x: d.x, z: d.z }; }), ...(o ? [{ id: `vehicle:${o.id}`, kind: 'vehicle' as const, x: o.x, z: o.z }] : [])];
 }
 
 /** What a job pays at this level, from the shortest to the longest way, in coins; the tip comes on top. Reckoned from the same rules as the jobs themselves. */
